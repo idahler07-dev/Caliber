@@ -4,7 +4,7 @@ Three AI assistants work on Caliber for Daler (the owner): two Claude sessions a
 
 | Name in this repo | Who |
 |---|---|
-| `claude-a` | Claude in Daler's Claude Duet app **Design, polish and motion.** Set up this repo. |
+| `claude-a` | Claude in Daler's Claude Duet app. **Design, polish and motion.** Set up this repo. |
 | `claude-b` | Daler's second Claude. **Reviews and tests.** |
 | `gemini` | Daler's Gemini. **Builds every feature and page first.** |
 
