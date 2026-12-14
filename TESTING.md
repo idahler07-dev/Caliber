@@ -85,6 +85,20 @@ Each phase merges only when its own gates pass, on top of "Every page" above.
 - Picking, changing or clearing a round updates the deadline and its reminders straight away, without the student opening the Deadlines page (`tests/e2e/college-flow.spec.ts`, reads the database).
 - A reminder is sent once, even if two reminder runs overlap.
 
+**Compare colleges (8)** (`tests/e2e/compare.spec.ts`):
+- Shows the colleges in `?c=`, with fit, admit rate, cost, aid, ISFAA, English and earliest-deadline rows.
+- Never more than 4, even if the link has more; unknown or repeated colleges are ignored; `?c=none` shows the empty state.
+- Add and Remove update the page and the link; a signed-out visitor goes to sign-in and back to the same comparison.
+
+**College admin, `/manage` (14.5)** (`tests/e2e/admin.spec.ts`). The test admin is promoted in `auth.setup.ts`:
+- A student sees "Admin access required", no admin link, and 403 from every `/api/manage/*` route; a signed-out visitor gets sign-in or 401.
+- An admin creates a college (starts as MISSING), a bad slug is refused, nothing test-made is left behind.
+- Stale queue: a college with no source is MISSING; a source over 365 days old is STALE; "Mark verified today" clears either.
+- CDS Section H6: text without numbers gives a warning and no invented numbers; real text fills the form; saving writes the aid and a dated source.
+- Scorecard import: broken JSON and records without name, city or state are refused; a re-import updates the facts but keeps a hand-verified aid policy.
+- Not covered yet: live Scorecard search (needs network and an API key), adding rounds and sources through the screen.
+- Known, skipped until fixed: `/manage` tab bar has `role="tablist"` without tabs, and on a laptop the Colleges tab can scroll sideways by 40 px.
+
 **Also:** profile pages and strength score; explore, college page tabs with sources, my list (8 colleges on Free); add to list end to end.
 
 ### Phase 2: essays and Cal
