@@ -82,7 +82,7 @@ Each phase merges only when its own gates pass, on top of "Every page" above.
 - Days left in the student's zone; amber under 14 days, red under 3 or passed.
 - Reminders 14, 3 and 1 day before, or the student's own choice; none sent after the deadline.
 - Home shows the next five.
-- Picking, changing or clearing a round updates the deadline and its reminders straight away, without the student opening the Deadlines page (`tests/e2e/college-flow.spec.ts`).
+- Picking, changing or clearing a round updates the deadline and its reminders straight away, without the student opening the Deadlines page (`tests/e2e/college-flow.spec.ts`, reads the database).
 - A reminder is sent once, even if two reminder runs overlap.
 
 **Also:** profile pages and strength score; explore, college page tabs with sources, my list (8 colleges on Free); add to list end to end.
