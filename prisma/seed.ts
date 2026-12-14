@@ -11,6 +11,7 @@ import {
   PrismaClient,
   TestPolicy,
 } from "../src/generated/prisma/client";
+import { SEED_QUESTIONS } from "../src/lib/sat/bank-seed";
 
 const connectionString =
   process.env.DATABASE_URL ??
@@ -1436,6 +1437,15 @@ async function main() {
       ],
     });
   }
+
+  for (const q of SEED_QUESTIONS) {
+    const data = {
+      skill: q.skill, difficulty: q.difficulty, passage: q.passage ?? null, stem: q.stem,
+      choicesJson: q.choices, answer: q.answer, hint: q.hint, explanation: q.explanation,
+    };
+    await prisma.satQuestion.upsert({ where: { ref: q.ref }, create: { ref: q.ref, ...data }, update: data });
+  }
+  console.log(`Seeded ${SEED_QUESTIONS.length} SAT practice questions.`);
 
   const totalColleges = await prisma.college.count();
   console.log(`Seeded ${SAMPLE_COLLEGES.length} sample colleges. Total colleges in DB: ${totalColleges}`);
