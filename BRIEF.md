@@ -10,7 +10,7 @@ Read this first. Read PLAN.md only for the sections your task needs (each issue 
 
 **Roles:** gemini builds every feature first; claude-a polishes design, words and motion; claude-b reviews and tests; Daler decides and merges. Rules: COLLAB.md. Handover rules: PLAN.md 15.
 
-**Stack:** Next.js App Router, React 19, TypeScript, Tailwind v4, shadcn/ui on Radix, Motion, Lucide, Postgres (Neon) + Prisma, Vercel (Frankfurt). Auth copied from PREPSITE. Light theme only.
+**Stack:** Next.js App Router, React 19, TypeScript, Tailwind v4, shadcn/ui on Radix, Motion, Lucide, Postgres (Neon) + Prisma, Vercel (Frankfurt). Everything built new; no code from the old site. Light theme only.
 
 **Design:** `design/` is the source of truth (README there). Ink `#0B1B2B` text and buttons; cyan `#0797B9` only for Cal, logo and progress; Plus Jakarta Sans; 248px sidebar on desktop, top bar + 5 bottom tabs on phone; laptop and phone designed equally.
 
