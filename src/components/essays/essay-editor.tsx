@@ -582,7 +582,7 @@ export function EssayEditor({
           {highlightedQuote ? (
             <div className="flex items-start justify-between gap-3 rounded-2xl border border-cal/30 bg-cal/5 px-4 py-3 text-sm">
               <div className="min-w-0 space-y-0.5">
-                <p className="text-xs font-semibold text-[#0a7d9a]">
+                <p className="text-xs font-semibold text-[#06677f]">
                   Anchored sentence from Cal&apos;s comment
                 </p>
                 <p className="text-ink">&ldquo;{highlightedQuote}&rdquo;</p>
@@ -798,7 +798,7 @@ export function EssayEditor({
                                   <p className="leading-relaxed text-ink">
                                     {comment.diagnosis}
                                   </p>
-                                  <p className="font-medium leading-relaxed text-[#0a7d9a]">
+                                  <p className="font-medium leading-relaxed text-[#06677f]">
                                     Ask yourself: {comment.question}
                                   </p>
                                 </div>
