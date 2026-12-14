@@ -255,3 +255,12 @@ Round 7 log
 - **Faces matched to their triggers:** looking at a button means open eyes (excited) not closed arcs; a bad email or wrong code gets the worried face, not the sheepish oops; the reassuring lean smiles instead of winking; focused brows are flatter so "ready" reads determined, not angry.
 - **Sign-in:** Cal sits inside the card's top corner, level with the logo, clear of the heading and fields; looks at Google when you point at it, nods when you continue, rolls back when you go back, turns away for the code, worries at a wrong code, cheers when you're in.
 - Onboarding: the step label is plain text again and the selected answer is a clean outline without a coloured glow.
+
+## Round 9 (Daler, 17:42)
+
+- **Moves across pages are back**, and never over content: after the grade and SAT answers Cal rolls off with the old page and rolls back in with the new one (he lives in his own empty row, so nothing is covered). Picking a country or a major sends him to the answer: beside it on a laptop, or along his own row to its far end on a phone, where he looks down at it.
+- **Peeking:** `CalPeek` wraps any card; Cal stands behind its top edge and holds on with two small mitts in his own glass colour, lit like the ball. He rises when the card appears, glances at the card then at you, follows the pointer over the card, ducks and pops up when tapped (giggling), and peeks again after a minute of quiet. Used on the home page's next-step card and the sign-in card.
+- **Ask Cal:** Cal is bigger than the button and only his top half shows, as if standing behind it; he rises and looks at the words on hover; pressing rolls him across the button and the chat opens as he arrives.
+- **Green:** a clear green (#15803d) instead of the teal-leaning jade; white text 5.0:1.
+- **Button motion:** the tick only appears when an answer is actually right (Check answer now shows "Not quite" with a red shake when it isn't). Navigation buttons shoot their arrow ahead before the spinner; Save fills the bookmark; Reset spins; Delete drops the lid.
+- **Sign-in:** a plain line icon (no tinted tile), fewer words ("Enter the code we sent to …", "Resend in 0:26", shorter legal line), Cal peeking over the card instead of sitting under the preview's Kit button, which now sits at the bottom left; Cal turns away while you type the code.

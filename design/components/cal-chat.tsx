@@ -1,45 +1,74 @@
 "use client";
 /*
  * Ask Cal and the chat panel, from the UI kit.
- * - Outside the chat, "Ask Cal" opens it: tiny Cal looks your way on hover and hops on tap.
+ * - Outside the chat, "Ask Cal" opens it: a big half-visible Cal rolls across the button as it opens.
  * - Inside the chat, sending is a plain round arrow button, grey until you type.
  * - Cal's bubbles are grey on the left, yours are ink on the right. Typing dots while Cal answers.
  * Enter sends, Shift + Enter makes a new line.
  */
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { ArrowUp } from "lucide-react";
 import { Button } from "./button";
 import { Cal } from "./cal";
 import { Textarea } from "./controls";
 import { cn } from "@/lib/utils";
 
+/*
+ * Ask Cal: a big Cal half-risen out of the bottom of the button, like he is
+ * standing just behind it. He rises a little and looks at the words on hover;
+ * on press he rolls across the button (the face turns by the distance, the
+ * light stays put) and the chat opens as he arrives.
+ */
 export function AskCalButton({ onOpen, size = "lg", className }: { onOpen?: () => void; size?: "default" | "lg"; className?: string }) {
+  const h = size === "lg" ? 48 : 40;
+  const S = Math.round(h * 1.3); // Cal is bigger than the button: only his top shows
+  const R = (S * 52) / 110;
+  const still = useReducedMotion();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const roll = useTransform(x, (v) => (v / R) * (180 / Math.PI));
   const [look, setLook] = React.useState(false);
-  const [hop, setHop] = React.useState(false);
-  const t = React.useRef(0);
-  React.useEffect(() => () => clearTimeout(t.current), []);
+  const [busy, setBusy] = React.useState(false);
+  const ref = React.useRef<HTMLButtonElement>(null);
+  const press = async () => {
+    if (busy) return;
+    if (still) return onOpen?.();
+    setBusy(true);
+    const w = (ref.current?.offsetWidth ?? 160) - S * 0.55;
+    await animate(y, -3, { duration: 0.1 });
+    await animate(x, w, { duration: 0.5, ease: [0.5, 0, 0.3, 1] });
+    onOpen?.();
+    await animate(x, 0, { duration: 0.45, ease: [0.4, 0, 0.2, 1] });
+    await animate(y, 0, { type: "spring", stiffness: 400, damping: 18 });
+    setBusy(false);
+  };
   return (
     <Button
+      ref={ref}
       size={size}
       shape="round"
-      onMouseEnter={() => setLook(true)}
-      onMouseLeave={() => setLook(false)}
-      onClick={() => {
-        setHop(true);
-        clearTimeout(t.current);
-        t.current = window.setTimeout(() => {
-          setHop(false);
-          onOpen?.();
-        }, 420);
+      onPointerEnter={() => {
+        setLook(true);
+        if (!busy) animate(y, -5, { type: "spring", stiffness: 420, damping: 20 });
       }}
+      onPointerLeave={() => {
+        setLook(false);
+        if (!busy) animate(y, 0, { type: "spring", stiffness: 420, damping: 20 });
+      }}
+      onClick={press}
       className={cn(
-        "gap-2.5 pr-5 pl-2 shadow-[inset_0_1px_0_rgba(255,255,255,.14),inset_0_0_0_1px_rgba(255,255,255,.06),0_0_0_1px_var(--ink),0_1px_2px_rgba(11,27,43,.3),0_6px_16px_-6px_rgba(11,27,43,.4)]",
+        "relative overflow-hidden pr-5 shadow-[inset_0_1px_0_rgba(255,255,255,.14),inset_0_0_0_1px_rgba(255,255,255,.06),0_0_0_1px_var(--ink),0_1px_2px_rgba(11,27,43,.3),0_6px_16px_-6px_rgba(11,27,43,.4)]",
         className,
       )}
+      style={{ paddingLeft: S * 0.92 }}
     >
-      <Cal look={look ? { x: 0.75, y: 0.15 } : undefined} react={hop ? "right" : null} size={size === "lg" ? 30 : 26} />
-      Ask Cal
+      <motion.span aria-hidden className="pointer-events-none absolute left-1" style={{ x, y, top: h * 0.14 }}>
+        <Cal size={S} shadow={false} alive={false} look={look ? { x: 0.8, y: -0.1 } : undefined} roll={roll} mood={busy ? "happy" : "calm"} />
+      </motion.span>
+      <motion.span animate={{ opacity: busy ? 0 : 1, x: busy ? 8 : 0 }} transition={{ duration: 0.2 }}>
+        Ask Cal
+      </motion.span>
     </Button>
   );
 }

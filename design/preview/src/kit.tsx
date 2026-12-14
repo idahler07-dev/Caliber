@@ -6,6 +6,7 @@ import { AnswerChoice, AnswerGroup, Badge, Card, Checkbox, Chip, FieldError, Inp
 import { CRing, Spinner } from "../../components/c-ring";
 import { Cal, CalHero, type CalMood, type CalReaction } from "../../components/cal";
 import { CAL_JOURNEYS, CAL_REACTS, CalStage, useCalStage, type CalJourney, type CalReact } from "../../components/cal-stage";
+import { CalPeek } from "../../components/cal-peek";
 import { AskCalButton, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
 import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
@@ -84,6 +85,7 @@ export function Kit() {
   const [mood, setMood] = React.useState<CalMood>("calm");
   const [reaction, setReaction] = React.useState<CalReaction>(null);
   const [gaze, setGaze] = React.useState(4);
+  const checks = React.useRef(0); // the demo answer alternates: right, then wrong
   const [msgs, setMsgs] = React.useState<ChatMessage[]>([
     { id: 1, from: "cal", text: "Hi, I'm Cal. Which year do you want to start university?" },
   ]);
@@ -209,9 +211,9 @@ export function Kit() {
             <Button variant="secondary">Search<Kbd>⌘K</Kbd></Button>
             <Button disabled>Disabled</Button>
           </Demo>
-          <Demo label="Lesson key and confirming buttons (press them)">
+          <Demo label="Each button has its own motion: a tick only when an answer is right (press Check answer twice)">
             <Button variant="tactile" size="lg">Check answer</Button>
-            <ConfirmButton variant="tactile" size="lg" label="Check answer" kind="check" doneLabel="Correct" />
+            <ConfirmButton variant="tactile" size="lg" label="Check answer" kind="check" doneLabel="Correct" verify={() => (checks.current = (checks.current + 1) % 2) === 1} />
             <ConfirmButton variant="secondary" label="Save" leadKind="bookmark" kind="bookmark" doneLabel="Saved" />
             <ConfirmButton variant="soft" label="Reset" leadKind="reset" kind="reset" doneLabel="Reset" />
             <ConfirmButton label="Start practice" loads trail={<ArrowRight />} />
@@ -405,9 +407,17 @@ export function Kit() {
           <div className="grid grid-cols-[auto_1fr] items-start gap-8 max-md:grid-cols-1">
             <CalChat messages={msgs} typing={typing} onSend={reply} />
             <div className="flex flex-col gap-6">
-              <Demo label="Ask Cal">
-                <AskCalButton />
-                <AskCalButton size="default" />
+              <Demo label="Ask Cal (press it: Cal rolls across and the chat opens)">
+                <AskCalButton onOpen={() => toast("The chat opens here")} />
+                <AskCalButton size="default" onOpen={() => toast("The chat opens here")} />
+              </Demo>
+              <Demo label="Cal peeking over a card (tap him)" className="block">
+                <CalPeek size={60}>
+                  <Card className="gap-1.5">
+                    <div className="text-body font-bold">Finish your Why Brown essay</div>
+                    <div className="text-label text-muted-foreground">120 of 250 words · due in 9 days</div>
+                  </Card>
+                </CalPeek>
               </Demo>
               <Demo label="Quick replies" className="flex-col items-start">
                 <QuickReplies label="Start year" options={["2027", "2028", "2029", "Not sure yet"]} onPick={reply} />

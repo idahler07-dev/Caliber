@@ -10,13 +10,13 @@
  */
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bookmark, RotateCcw, Trash2 } from "lucide-react";
+import { Bookmark, RotateCcw, Trash2, X } from "lucide-react";
 import { Button, type ButtonProps } from "./button";
 import { Spinner } from "./c-ring";
 import { cn } from "@/lib/utils";
 
 type Kind = "check" | "bookmark" | "delete" | "reset";
-type State = "idle" | "loading" | "done";
+type State = "idle" | "loading" | "done" | "wrong";
 
 const swap = {
   hidden: { opacity: 0, y: 8, filter: "blur(2px)" },
@@ -65,6 +65,7 @@ export function ConfirmButton({
   kind,
   doneLabel,
   loads,
+  verify,
   state: forced,
   className,
   onClick,
@@ -77,7 +78,8 @@ export function ConfirmButton({
   kbd?: React.ReactNode;
   kind?: Kind; // confirms with this icon + doneLabel
   doneLabel?: string;
-  loads?: boolean; // only shows a spinner (navigation)
+  loads?: boolean; // navigation: the arrow shoots ahead, then a spinner
+  verify?: () => boolean; // for "check": the tick only when this says the answer is right
   state?: State; // force a state (for docs)
 }) {
   const [own, setOwn] = React.useState<State>("idle");
@@ -91,14 +93,21 @@ export function ConfirmButton({
   const handle = (e: React.MouseEvent<HTMLButtonElement>) => {
     onClick?.(e);
     if (forced || state !== "idle" || (!kind && !loads)) return;
+    if (loads && !kind) {
+      // the arrow shoots ahead first, then the spinner while the next page loads
+      setOwn("loading");
+      later(1250, () => setOwn("idle"));
+      return;
+    }
     setOwn("loading");
     if (kind) {
       later(kind === "reset" ? 850 : 700, () => {
-        setOwn("done");
-        setAnnounce(doneLabel ?? "");
+        const right = kind !== "check" || !verify || verify();
+        setOwn(right ? "done" : "wrong");
+        setAnnounce(right ? (doneLabel ?? "") : "Not quite");
         later(1500, () => setOwn("idle"));
       });
-    } else later(1100, () => setOwn("idle"));
+    }
   };
 
   const Lead = leadKind ? LEAD[leadKind] : null;
@@ -106,7 +115,7 @@ export function ConfirmButton({
     <>
       {Lead ? <Lead className="size-4" /> : lead}
       {label}
-      {trail}
+      {trail && <span className="trail inline-flex">{trail}</span>}
       {kbd}
     </>
   );
@@ -128,6 +137,9 @@ export function ConfirmButton({
         isCheck && props.variant !== "soft" && "data-[state=done]:bg-ok! data-[state=done]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_0_0_1px_var(--ok-dark),0_1px_2px_rgba(11,27,43,.25)]!",
         isCheck && props.variant === "tactile" && "data-[state=done]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_var(--lip)_0_var(--ok-dark)]!",
         isCheck && props.variant === "soft" && "data-[state=done]:bg-ok-bg! data-[state=done]:text-ok!",
+        isCheck && "data-[state=wrong]:bg-bad! data-[state=wrong]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_0_0_1px_var(--bad-dark),0_1px_2px_rgba(11,27,43,.25)]!",
+        isCheck && props.variant === "tactile" && "data-[state=wrong]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_var(--lip)_0_var(--bad-dark)]!",
+        loads && "[&_.trail]:transition-transform [&_.trail]:duration-200 hover:[&_.trail]:translate-x-0.5",
         className,
       )}
     >
@@ -140,7 +152,22 @@ export function ConfirmButton({
               {idle}
             </motion.span>
           )}
-          {state === "loading" && (
+          {state === "loading" && loads && !kind && (
+            <motion.span key="go" aria-hidden="true" className="relative inline-flex items-center gap-2" initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+              <motion.span className="inline-flex items-center gap-2" animate={{ opacity: [1, 1, 0] }} transition={{ duration: 0.45, times: [0, 0.5, 1] }}>
+                {label}
+                {trail && (
+                  <motion.span className="inline-flex" animate={{ x: [0, -3, 26], opacity: [1, 1, 0] }} transition={{ duration: 0.42, times: [0, 0.3, 1], ease: "easeIn" }}>
+                    {trail}
+                  </motion.span>
+                )}
+              </motion.span>
+              <motion.span className="absolute inset-0 grid place-items-center" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.38, duration: 0.2 }}>
+                <Spinner />
+              </motion.span>
+            </motion.span>
+          )}
+          {state === "loading" && !(loads && !kind) && (
             <motion.span key="load" aria-hidden="true" variants={swap} initial="hidden" animate="shown" exit="gone" className="grid place-items-center">
               {kind === "reset" ? (
                 <motion.span className="flex" animate={{ rotate: -360 }} transition={{ repeat: Infinity, duration: 0.7, ease: "linear" }}>
@@ -149,6 +176,14 @@ export function ConfirmButton({
               ) : (
                 <Spinner />
               )}
+            </motion.span>
+          )}
+          {state === "wrong" && (
+            <motion.span key="wrong" aria-hidden="true" variants={swap} initial="hidden" animate="shown" exit="gone" className="inline-flex items-center gap-1.5">
+              <motion.span className="flex" animate={{ x: [0, -4, 4, -3, 2, 0] }} transition={{ duration: 0.4 }}>
+                <X className="size-[17px]" strokeWidth={2.5} />
+              </motion.span>
+              Not quite
             </motion.span>
           )}
           {state === "done" && kind && (

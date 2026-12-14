@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 
 export type CalReact = "hop" | "nod" | "wiggle" | "spin" | "lean" | "peek" | "bounce" | "lookAround" | "shimmy" | "stretch" | "bow" | "ready" | "excited";
 export type CalJourney = "leap" | "skip" | "drop" | "flip";
-export type CalMove = CalReact | "react" | "cheer" | "oops" | "think" | "rollBack" | "rollAcross" | "dizzy";
+export type CalMove = CalReact | "react" | "cheer" | "oops" | "think" | "rollBack" | "rollAcross" | "rollThrough" | "dizzy";
 
 export const CAL_REACTS: CalReact[] = ["hop", "nod", "wiggle", "spin", "lean", "peek", "bounce", "lookAround", "shimmy", "stretch", "bow", "ready", "excited"];
 const REACTS = CAL_REACTS;
@@ -260,7 +260,7 @@ export function useCalStage(size: number) {
     setMood("calm");
   };
 
-  const play = async (move: CalMove, opts: { away?: number } = {}) => {
+  const play = async (move: CalMove, opts: { away?: number; dir?: -1 | 1; gap?: number } = {}) => {
     if (busy.current) return;
     busy.current = true;
     try {
@@ -315,6 +315,21 @@ export function useCalStage(size: number) {
           await run(x, 0, { type: "spring", stiffness: 110, damping: 6 });
         });
         await wait(1300);
+      } else if (move === "rollThrough") {
+        // leaves with the old page and arrives with the new one: rolls off the way the
+        // page goes, comes back in from the other side, and settles with a small rock
+        const away = opts.away ?? (typeof window === "undefined" ? 600 : window.innerWidth / 2 + size);
+        const d = opts.dir ?? -1;
+        await rollWith(async (jump) => {
+          await squashTo(1.06, 0.93, 0.08);
+          void squashTo(1, 1, 0.18);
+          await run(x, d * away, { duration: 0.42, ease: [0.5, 0, 0.9, 0.6] });
+          jump(-d * away);
+          y.jump(0);
+          await wait(opts.gap ?? 160);
+          await run(x, d * -r * 0.25, { duration: 0.5, ease: [0.15, 0.7, 0.35, 1] });
+          await run(x, 0, { type: "spring", stiffness: 240, damping: 14 });
+        });
       }
     } finally {
       busy.current = false;
@@ -419,7 +434,17 @@ export function useCalStage(size: number) {
   };
   const offsetOnto = offsetBeside;
 
-  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, gaze, offsetOnto, offsetBeside, size, busy };
+  /* Cal's own lane: the empty row he lives in. Returns the offset of its right or left end. */
+  const laneEnd = (side: -1 | 1) => {
+    const home = root.current?.getBoundingClientRect();
+    if (!home) return null;
+    const lane = root.current?.closest("[data-cal-lane]")?.getBoundingClientRect() ?? { left: 12, right: window.innerWidth - 12 };
+    const cx = home.left + home.width / 2;
+    const to = side > 0 ? lane.right - size / 2 - 4 : lane.left + size / 2 + 4;
+    return Math.abs(to - cx) < size ? null : { x: to - cx, y: 0 };
+  };
+
+  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, gaze, offsetOnto, offsetBeside, laneEnd, size, busy };
 }
 
 /* A tiny driver for a 0..1 progress with a listener, without a React hook. */

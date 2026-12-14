@@ -10,6 +10,7 @@ import {
   House,
   LayoutGrid,
   Mail,
+  MailCheck,
   MessageCircleMore,
   Sparkles,
   Target,
@@ -23,6 +24,7 @@ import { Spinner } from "../../components/c-ring";
 import { CRing } from "../../components/c-ring";
 import { Cal, CalHero } from "../../components/cal";
 import { CalStage, useCalStage, type CalReact } from "../../components/cal-stage";
+import { CalPeek } from "../../components/cal-peek";
 import { AskCalButton, QuickReplies } from "../../components/cal-chat";
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
@@ -37,7 +39,7 @@ function BackToKit() {
   return (
     <a
       href="#kit"
-      className="fixed bottom-4 left-4 z-40 flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-label font-semibold text-white no-underline shadow-[var(--sh-md)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring max-md:top-[68px] max-md:right-3 max-md:bottom-auto max-md:left-auto"
+      className="fixed bottom-4 left-4 z-40 flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-label font-semibold text-white no-underline shadow-[var(--sh-md)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring max-md:bottom-[76px] max-md:left-3 max-md:h-8 max-md:px-3 max-md:opacity-90"
     >
       <ArrowLeft className="size-3.5" />
       Kit
@@ -95,7 +97,7 @@ export function SignInScreen() {
 
   /* Cal perches on the card: he reads along as you type the email, looks away
      while you type the code (it's yours), and reacts to the result. */
-  const cal = useCalStage(56);
+  const cal = useCalStage(60);
   const emailRef = React.useRef<HTMLInputElement>(null);
   const followText = (el: HTMLInputElement | null) => {
     if (!el) return;
@@ -159,18 +161,16 @@ export function SignInScreen() {
     <div className="dots grid min-h-dvh place-items-center px-4 py-10">
       <BackToKit />
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }} className="w-full max-w-[420px]">
+        {/* Cal peeks over the card's top edge, holding on: never on the form itself */}
+        <CalPeek size={60} cal={<CalStage stage={cal} follow={false} />}>
         <Card className="relative gap-0 rounded-[28px] p-8 shadow-[0_0_0_1px_var(--border),var(--sh-md)] max-sm:p-6">
-          {/* Cal sits in the card's top corner, level with the logo, clear of the heading and fields */}
-          <div className="pointer-events-none absolute top-6 right-6 max-sm:top-5 max-sm:right-5">
-            <CalStage stage={cal} follow={false} />
-          </div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EO } }} exit={{ opacity: 0, x: -16, transition: { duration: 0.15 } }}>
               {step === "start" ? (
                 <>
                   <CaliberLogo className="h-7" />
                   <h1 className="mt-8 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Sign in to Caliber</h1>
-                  <p className="mt-1.5 text-body leading-6 text-ink-2">New to Caliber? An account is created when you sign in.</p>
+                  <p className="mt-1.5 text-body leading-6 text-ink-2">New here? Signing in creates your account.</p>
                   <Button
                     variant="secondary"
                     size="lg"
@@ -223,12 +223,10 @@ export function SignInScreen() {
                     <ArrowLeft />
                     Back
                   </Button>
-                  <div className="mt-6 grid size-12 place-items-center rounded-[14px] bg-cal-bg text-cal-text shadow-[inset_0_0_0_1px_var(--cal-line)]">
-                    <Mail className="size-[22px]" aria-hidden="true" />
-                  </div>
-                  <h1 className="mt-5 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Check your inbox</h1>
+                  <MailCheck className="mt-6 size-8 text-ink" strokeWidth={1.75} aria-hidden="true" />
+                  <h1 className="mt-4 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Check your inbox</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">
-                    Enter the 6-digit code sent to <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>. The code expires in 10 minutes.
+                    Enter the code we sent to <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>.
                   </p>
                   <div className="mt-6">
                     <CodeInput
@@ -246,7 +244,7 @@ export function SignInScreen() {
                       {state === "checking" && <><Spinner className="size-3.5" />Verifying…</>}
                       {state === "error" && "Incorrect code. Try again or request a new one."}
                       {state === "success" && <><Check className="size-3.5" strokeWidth={3} />You're signed in.</>}
-                      {state === "idle" && "Type or paste the code."}
+                      {state === "idle" && "The code expires in 10 minutes."}
                     </p>
                   </div>
                   {mailbox && (
@@ -257,8 +255,7 @@ export function SignInScreen() {
                       </a>
                     </Button>
                   )}
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t pt-4 text-label">
-                    <span className="text-muted-foreground">Didn't receive it?</span>
+                  <div className="mt-4 flex justify-center text-label">
                     {wait > 0 ? (
                       <span className="font-medium tabular-nums text-muted-foreground">Resend in 0:{String(wait).padStart(2, "0")}</span>
                     ) : (
@@ -272,12 +269,13 @@ export function SignInScreen() {
             </motion.div>
           </AnimatePresence>
           <p className="mt-7 border-t pt-5 text-[12.5px] leading-5 text-muted-foreground">
-            By continuing, you agree to Caliber's{" "}
-            <a href="#sign-in" className="font-medium text-ink-2 underline decoration-ink/25 underline-offset-2 hover:decoration-current">Terms of Service</a> and{" "}
-            <a href="#sign-in" className="font-medium text-ink-2 underline decoration-ink/25 underline-offset-2 hover:decoration-current">Privacy Policy</a>. Caliber is for students 13 and older.
+            By continuing, you agree to the{" "}
+            <a href="#sign-in" className="font-medium text-ink-2 underline decoration-ink/25 underline-offset-2 hover:decoration-current">Terms</a> and{" "}
+            <a href="#sign-in" className="font-medium text-ink-2 underline decoration-ink/25 underline-offset-2 hover:decoration-current">Privacy Policy</a>. For students 13 and older.
           </p>
         </Card>
-        <p className="mt-4 text-center text-xs text-muted-foreground">Preview: the code 123456 signs you in; any other code shows the error.</p>
+        </CalPeek>
+        <p className="mt-4 text-center text-xs text-muted-foreground">Preview: code 123456 signs you in.</p>
       </motion.div>
     </div>
   );
@@ -285,13 +283,13 @@ export function SignInScreen() {
 
 /* ---------------- Onboarding (PLAN 5.2): one question per page ---------------- */
 /* What Cal does after each answer (see design/MASTER-PLAN.md, round 6 choreography map). */
-type Beat = { move: CalReact } | { trip: true; then?: "rollOff" };
+type Beat = ({ move: CalReact } | { trip: true; then?: "rollOff" }) & { exit?: "rollThrough" };
 type Q = { key: string; ask: (a: Record<string, string>) => string; hint?: string; options?: string[]; typed?: { label: string; placeholder: string; prefill?: string }; beat: (answer: string) => Beat };
 const QUESTIONS: Q[] = [
   { key: "name", ask: () => "Hi, I'm Cal. What should I call you?", hint: "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name", prefill: "Priya" }, beat: () => ({ move: "bow" }) },
-  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"], beat: (a) => ({ move: a === "Grade 12" || a === "Gap year" ? "ready" : "bounce" }) },
+  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"], beat: (a) => ({ move: a === "Grade 12" || a === "Gap year" ? "ready" : "bounce", exit: "rollThrough" }) },
   { key: "country", ask: () => "Where do you live?", hint: "I'll only show aid that's open to students from your country.", options: ["India", "Uzbekistan", "Nigeria", "Vietnam", "Brazil", "Somewhere else"], beat: () => ({ trip: true }) },
-  { key: "sat", ask: () => "Have you taken the SAT?", options: ["Yes", "It's booked", "Not yet"], beat: (a) => ({ move: a === "Yes" ? "excited" : a === "Not yet" ? "lean" : "nod" }) },
+  { key: "sat", ask: () => "Have you taken the SAT?", options: ["Yes", "It's booked", "Not yet"], beat: (a) => ({ move: a === "Yes" ? "excited" : a === "Not yet" ? "lean" : "nod", exit: "rollThrough" }) },
   { key: "major", ask: () => "What do you want to study?", options: ["Computer science", "Business", "Biology", "Economics", "Not sure yet"], beat: () => ({ trip: true, then: "rollOff" }) },
 ];
 
@@ -493,13 +491,15 @@ export function OnboardingScreen() {
         await pause(450);
         cal.setMood("calm");
       } else if ("trip" in beat && pickEl) {
-        // go and stand beside the picked answer if there is free room; never on top of it.
-        // On a phone there is no room: Cal leans toward it and looks instead.
-        const beside = cal.offsetBeside(pickEl);
-        if (beside) await cal.jumpTo(beside);
-        else await Promise.all([cal.play("lean"), pause(300)]);
+        // go to the picked answer without covering anything: stand beside it if there is
+        // free room (laptop); otherwise hop along his own empty row to its far end and look down at it
+        const beside = cal.offsetBeside(pickEl) ?? cal.laneEnd(1);
+        if (beside) {
+          await cal.jumpTo(beside);
+          cal.lookAt(pickEl);
+        } else await Promise.all([cal.play("lean"), pause(300)]);
+        await pause(350);
         cal.lookAt(null);
-        await pause(250);
         if (beat.then === "rollOff") {
           // the last answer starts the search: Cal rolls off toward the results and comes back as the loader
           go("finding", 1);
@@ -520,6 +520,15 @@ export function OnboardingScreen() {
         return;
       } else if ("move" in beat) {
         await Promise.all([cal.play(beat.move), pause(320)]);
+        if (beat.exit === "rollThrough" && !last) {
+          // Cal leaves with this page and arrives with the next one
+          cal.lookAt(null);
+          const ride = cal.play("rollThrough", { dir: -1, gap: 260 });
+          await pause(150);
+          go(i + 1, 1);
+          await ride;
+          return;
+        }
       }
       cal.lookAt(null);
       if (last) {
@@ -590,7 +599,7 @@ export function OnboardingScreen() {
       <main className="mx-auto grid w-full max-w-[1040px] flex-1 grid-cols-1 content-start gap-x-20 px-5 pt-8 pb-14 sm:pt-12 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:content-center lg:pt-6">
         {/* left: Cal and the question */}
         <div className="flex flex-col items-center lg:items-start">
-          <div className="relative grid place-items-center">
+          <div data-cal-lane className="flex w-full justify-center lg:justify-start">
             <CalStage stage={cal} follow={false} title={step === "finding" ? "Cal is finding colleges" : "Cal"} />
           </div>
           <div className="mt-6 w-full sm:mt-8" aria-live="polite">
@@ -814,6 +823,7 @@ export function HomeScreen() {
       <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 pt-8 max-lg:grid-cols-1 max-md:pt-6">
         <div className="flex flex-col gap-5">
           {/* Next step: the one primary action of the page */}
+          <CalPeek size={64}>
           <Card className="gap-4 bg-ink p-6 text-white shadow-[var(--sh-md)] max-md:p-5">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.06em] text-white/70">
               <Target className="size-3.5" aria-hidden="true" />
@@ -834,6 +844,7 @@ export function HomeScreen() {
               <span className="text-sm text-white/70">{mode === "new" ? "5 min" : "120 of 250 words · due in 9 days"}</span>
             </div>
           </Card>
+          </CalPeek>
 
           {mode !== "loading" && mode === "new" && (
             <Card>
