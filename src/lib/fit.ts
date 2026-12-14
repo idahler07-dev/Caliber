@@ -70,11 +70,11 @@ export function fitScore(parts: FitParts): {
     }
   }
 
-  if (signalsCompared === 0 || activeWeight <= 0) {
+  if (signalsCompared < 3 || activeWeight <= 0) {
     return {
       score: null,
       parts: outParts,
-      signalsCompared: 0,
+      signalsCompared,
     };
   }
 
