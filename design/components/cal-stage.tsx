@@ -610,32 +610,49 @@ export function useCalStage(size: number) {
   };
 
   /*
-   * A big leap over to the chosen card: he lands on its top edge at the empty
-   * right end, gives it a happy squash, and springs back home. Only where the
-   * landing covers nothing; returns false otherwise (then point from his row).
+   * A big leap down to the chosen card, quick and varied: he lands on its top
+   * edge at the empty right end (or, when that would cover text above it,
+   * partly over the card's own right end), squashes, `onLanded` fires (a page
+   * can change right then), and he leaps home. Each time the jump differs: a
+   * high arc, a spinning flip, or a long flat dive; and the landing either
+   * sticks or bounces once. About 1.2 s in all; the page changes at about 0.5 s.
    */
-  const bounceOn = async (el: Element | null) => {
+  const lastLeap = React.useRef<string>("");
+  const bounceOn = async (el: Element | null, opts: { onLanded?: () => void } = {}) => {
     const home = root.current?.getBoundingClientRect();
     if (!el || !home || busy.current) return false;
     const b = el.getBoundingClientRect();
-    const cx = b.right - size * 0.62 - 10;
-    const land0 = { left: cx - size * 0.5, right: cx + size * 0.5, top: b.top - size * 0.98, bottom: b.top - 1 };
-    if (coversSomething(land0)) return false;
-    const to = { x: cx - (home.left + home.width / 2), y: b.top - home.top - size * (107 / 110) };
-    if (still) return true;
-    await jumpTo(to, "leap");
+    const cx = b.right - size * 0.56 - 8;
+    const onEdge = { left: cx - size * 0.5, right: cx + size * 0.5, top: b.top - size * 0.98, bottom: b.top - 1 };
+    const bottom = coversSomething(onEdge) ? b.bottom - 6 : b.top; // over the card's own empty right end if the edge isn't free
+    const to = { x: cx - (home.left + home.width / 2), y: bottom - home.top - size * (107 / 110) };
+    if (still) {
+      opts.onLanded?.();
+      return true;
+    }
     busy.current = true;
     try {
+      const kind = pickOther(["high", "flip", "flat"], lastLeap.current);
+      lastLeap.current = kind;
+      const bounce = Math.random() < 0.5;
+      setMood(kind === "flip" ? "wow" : "happy");
+      await Promise.all([squashTo(1.08, 0.9, 0.08), run(eyeY, 0.75, { duration: 0.08 })]);
+      const drop = Math.max(0, to.y - y.get());
+      const h = kind === "high" ? r * 2.2 + drop * 0.25 : kind === "flip" ? r * 1.6 + drop * 0.2 : r * 0.5;
+      await arc(to.x, to.y, h, kind === "flat" ? 0.38 : 0.46, kind === "flip" ? Math.sign(to.x - x.get() || 1) : 0);
+      opts.onLanded?.();
+      await land(bounce ? [r * 0.22] : []);
       setMood("happy");
       lookAt(el);
-      await squashTo(1.1, 0.88, 0.1);
-      await settle();
-      await wait(280);
+      await wait(140);
+      lookAt(null);
+      await Promise.all([squashTo(1.08, 0.9, 0.07), run(eyeY, 0.75, { duration: 0.07 })]);
+      await arc(0, 0, r * 1.2 + Math.max(0, y.get()) * 0.35, 0.48);
+      await land([r * 0.12]);
+      setMood("calm");
     } finally {
       busy.current = false;
     }
-    lookAt(null);
-    await jumpTo({ x: 0, y: 0 }, "leap");
     return true;
   };
 

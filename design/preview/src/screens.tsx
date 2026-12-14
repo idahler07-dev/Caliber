@@ -277,8 +277,8 @@ export function SignInScreen() {
 /* What Cal does after each answer (see design/MASTER-PLAN.md, round 6 choreography map). */
 /*
  * One planned move per step, each a different kind, so the five questions feel like a little story:
- * name: a bow · grade: a peek over the answers, pointing at yours · country: a roll off with the page, back in, and dizzy
- * SAT: a big leap over to the answer you chose, a bounce on it, and back · major: a roll that turns into the loader.
+ * name: a bow · grade: a nod, then a peek over the new answers · country: a roll off with the page, back in, and dizzy
+ * SAT: a quick leap onto the answer you chose, then home · major: a roll that turns into the loader.
  */
 type Beat = { kind: "bow" | "peek" | "roll" | "leap" | "load"; face?: CalReact };
 type Q = { key: string; ask: (a: Record<string, string>) => string; hint?: string; options?: string[]; typed?: { label: string; placeholder: string; prefill?: string }; beat: (answer: string) => Beat };
@@ -470,18 +470,36 @@ export function OnboardingScreen() {
   }, [step]);
 
   // the last answer: Cal rolls off with the page, rolls back in and turns into the loader, then the summary shows
+  /*
+   * Timing: the next page always comes about 0.2 s after an answer (0.5 s at most, for the leap), and Cal's
+   * move runs alongside the page change, never in front of it. Answering again while he is still moving is
+   * fine: he simply skips what he was doing.
+   */
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  // the last answer: Cal rolls off with the page, rolls back in and turns into the loader, then the summary shows
   const toSummary = async () => {
-    const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
     cal.lookAt(null);
     const ride = cal.play("rollAcross", { calm: true });
-    await pause(200);
+    await pause(180);
     go("finding", 1);
     await ride;
     cal.setLoading(true);
-    await pause(2600);
+    await pause(1800);
     cal.setLoading(false);
-    await pause(800);
+    await pause(700);
     go("recap", 1);
+  };
+
+  // after the page has changed: a quick peek over the new answers, eyes on them, then home
+  const peekNewAnswers = async () => {
+    await pause(420); // the new answers are in
+    const list = document.querySelector("[role=radiogroup]");
+    const first = list?.querySelector("[data-choice]") ?? null;
+    const ok = (await cal.peekOver(list)) || (await cal.peekOver(first));
+    if (!ok) return void (await cal.play("lookAround"));
+    await pause(900);
+    if (!moving.current) await cal.leaveTo({ x: 0, y: 0 });
   };
 
   const answer = async (text: string) => {
@@ -489,58 +507,62 @@ export function OnboardingScreen() {
     moving.current = true;
     quiet.current.forEach(clearTimeout);
     setPicked(text);
-    const next = { ...answers, [q.key]: text };
-    setAnswers(next);
-    const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    try {
-      const skip = text === "Skip for now";
-      const pickEl = q.options && !skip ? document.querySelector(`[data-choice="${CSS.escape(text)}"]`) : null;
-      const beat: Beat = skip ? { kind: "bow" } : q.beat(text);
-      cal.lookAt(pickEl);
-      const next1 = () => go(i + 1, 1);
-
-      if (skip) {
-        cal.setMood("thinking");
-        await pause(450);
-        cal.setMood("calm");
-        cal.lookAt(null);
-        if (i === QUESTIONS.length - 1) return void (await toSummary());
-        next1();
-      } else if (beat.kind === "bow") {
-        await Promise.all([cal.play("bow"), pause(320)]);
-        cal.lookAt(null);
-        next1();
-      } else if (beat.kind === "peek") {
-        // in behind the top edge of the answers (a free spot, varied entry and pose), pointing at yours;
-        // with no free room above them (most phones) he points from his own row instead
-        // no room above the list (phones): peek over the chosen answer itself, at its empty right end
-        const peeked = (await cal.peekOver(pickEl?.closest("[role=radiogroup]") ?? null, { point: pickEl })) || (await cal.peekOver(pickEl, { point: pickEl }));
-        if (!peeked) await cal.pointAt(pickEl);
-        await pause(450);
-        cal.lookAt(null);
-        // one move: he pushes off the edge, the cards leave under him, he lands home as the next page settles
-        if (peeked) await cal.leaveTo({ x: 0, y: 0 }, { onLift: next1 });
-        else (await cal.unpoint(), await cal.play("nod"), next1());
-      } else if (beat.kind === "roll") {
-        // a roll off with the page, back in with the next one, and dizzy as he rocks to a stop
-        await Promise.all([cal.play(beat.face ?? "nod"), pause(320)]);
-        cal.lookAt(null);
-        const ride = cal.play("rollAcross");
+    setAnswers({ ...answers, [q.key]: text });
+    const peeking = !Number.isNaN(cal.line.get()); // still peeking over these answers from the last step
+    const skip = text === "Skip for now";
+    const pickEl = q.options && !skip ? document.querySelector(`[data-choice="${CSS.escape(text)}"]`) : null;
+    const beat: Beat = skip ? { kind: "bow" } : q.beat(text);
+    const last = i === QUESTIONS.length - 1;
+    const next1 = () => {
+      go(i + 1, 1);
+      moving.current = false;
+    };
+    cal.lookAt(pickEl);
+    if (peeking) {
+      // the push-off out of the peek is this step's move: the page changes as he lifts off
+      if (beat.kind === "load" || (skip && last)) {
+        await cal.leaveTo({ x: 0, y: 0 });
+        moving.current = false;
+        return void toSummary();
+      }
+      void cal.leaveTo({ x: 0, y: 0 });
+      await pause(150);
+      return next1();
+    }
+    if (beat.kind === "load" || (skip && last)) {
+      moving.current = false;
+      return void toSummary();
+    }
+    if (skip) {
+      cal.setMood("thinking");
+      await pause(200);
+      cal.setMood("calm");
+      next1();
+    } else if (beat.kind === "bow") {
+      void cal.play("bow");
+      await pause(220);
+      next1();
+    } else if (beat.kind === "peek") {
+      // a nod at your answer as the page changes, then a peek over the new answers
+      void cal.play("nod");
+      await pause(200);
+      next1();
+      void peekNewAnswers();
+    } else if (beat.kind === "roll") {
+      // a roll off with the page, back in with the next one, and dizzy as he rocks to a stop
+      cal.lookAt(null);
+      void cal.play("rollAcross");
+      await pause(180);
+      next1();
+    } else if (beat.kind === "leap") {
+      // a quick big leap onto the answer you chose; the page changes as he lands, and he leaps home
+      const leapt = cal.bounceOn(pickEl, { onLanded: next1 });
+      if (!(await Promise.race([leapt, pause(60).then(() => "running" as const)]))) {
+        void cal.play(beat.face ?? "nod");
         await pause(200);
         next1();
-        await ride;
-      } else if (beat.kind === "leap") {
-        // a big leap over to the answer you chose, a bounce on its edge, and back home
-        const leapt = await cal.bounceOn(pickEl);
-        if (!leapt) (await cal.pointAt(pickEl), await pause(500), await cal.unpoint());
-        await cal.play(beat.face ?? "nod");
-        cal.lookAt(null);
-        next1();
-      } else {
-        await toSummary();
       }
-    } finally {
-      moving.current = false;
+      await leapt;
     }
   };
 
