@@ -1,10 +1,12 @@
-import Link from "next/link";
-import { FileText } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
-import { EmptyState } from "@/components/ui/states";
+import { EssayLibrary } from "@/components/essays/essay-library";
+import { listEssaysForUser } from "@/server/essays";
+import { requireCurrentUser } from "@/server/session";
 
-export default function EssaysPage() {
+export default async function EssaysPage() {
+  const user = await requireCurrentUser("/essays");
+  const initialData = await listEssaysForUser(user.id);
+
   return (
     <div className="space-y-8">
       <PageHeader
@@ -12,16 +14,7 @@ export default function EssaysPage() {
         title="Essays"
         lede="Build stories from your own prompts and get structured feedback—nothing is ever written for you."
       />
-      <EmptyState
-        icon={<FileText className="size-5" aria-hidden="true" />}
-        title="Your essay workspace is ready"
-        description="Platform statements (Common App, UC PIQs) and college supplements will appear here in Phase 2."
-        action={
-          <Button asChild variant="secondary">
-            <Link href="/home">Back to Home</Link>
-          </Button>
-        }
-      />
+      <EssayLibrary initialData={initialData} />
     </div>
   );
 }

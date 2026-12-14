@@ -87,6 +87,10 @@ const APPLY_ITEMS: NavItem[] = [
     label: en.nav.essays,
     icon: FileText,
     matchPrefix: ["/essays"],
+    children: [
+      { href: "/essays", label: "All essays" },
+      { href: "/essays/build", label: "Build my essay" },
+    ],
   },
   {
     href: "/money",
@@ -133,6 +137,7 @@ const QUICK_JUMP_LINKS = [
   { label: "Applications", section: "Apply", href: "/applications" },
   { label: "Deadlines", section: "Apply", href: "/deadlines" },
   { label: "Essays", section: "Apply", href: "/essays" },
+  { label: "Build my essay", section: "Apply", href: "/essays/build" },
   { label: "Money & financial aid", section: "Apply", href: "/money" },
   { label: "SAT overview", section: "SAT", href: "/sat" },
   { label: "SAT practice", section: "SAT", href: "/sat/practice" },
