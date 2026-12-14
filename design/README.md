@@ -105,3 +105,7 @@ Use the named sizes, never a pixel value: `text-overline` 11, `text-caption` 12,
 ## Cal on the move (`components/cal-stage.tsx`)
 
 `const cal = useCalStage(size)` and `<CalStage stage={cal} />`. Then `cal.play("react")` for a random in-place reaction, `cal.jumpTo(cal.offsetOnto(element))` to leap onto any element and `cal.jumpTo({ x: 0, y: 0 })` to come home, `cal.play("rollAcross")`, `cal.play("rollBack")`, `cal.play("cheer")`, `cal.setLoading(true)` for the loader. Play moves on events only; Cal is calm at rest. Reduced motion turns every move into an expression change.
+
+## Class merging (important for the app)
+
+The kit's components merge classes with `cn()` from `@/lib/utils`. That helper must use `extendTailwindMerge` with the kit's named text sizes (see `preview/src/lib/utils.ts`). With plain `twMerge`, `text-body` or `text-label` is read as a colour and the real colour beside it is dropped, so button labels go dark on dark buttons.

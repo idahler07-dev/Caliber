@@ -130,7 +130,7 @@ function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
       return (
         <>
           <path d="M-6.2-2.6L6.2-0.6V3.6A6.2 6.2 0 0 1-6.2 3.6Z" fill="currentColor" transform={side < 0 ? undefined : "scale(-1 1)"} />
-          <path d={side < 0 ? "M-8.5-10l14 2.6" : "M8.5-10l-14 2.6"} {...ink} strokeWidth="4" />
+          <path d={side < 0 ? "M-8-12l13 1.2" : "M8-12l-13 1.2"} {...ink} strokeWidth="3.4" />
         </>
       );
     case "oops":
@@ -174,18 +174,14 @@ const OPEN: Look[] = ["calm", "wow", "focused", "worried", "oops", "thinking", "
  * ends, the arc shrinks back to a dot at the top, drops to the middle and
  * splits into the eyes.
  */
-const M_TOP = [
-  "M65.17 86C65.17 84 65.17 82 65.17 80C[REDACTED-PAN]",
-  "M63.6 85C63.6 83.33 63.6 81.67 63.6 80C63.6 78.33 63.6 76.67 63.6 75",
-  "M72 85C72 83.33 72 81.67 72 80C72 78.33 72 76.67 72 75",
-  "M77.8 80C77.8 78.78 78.78 77.8 80 77.8C81.22 77.8 82.2 78.78 82.2 80",
-];
-const M_BOT = [
-  "M94.83 86C94.83 84 94.83 82 94.83 80C94.83 78 94.83 76 94.83 74",
-  "M96.4 85C96.4 83.33 96.4 81.67 96.4 80C96.4 78.33 96.4 76.67 96.4 75",
-  "M88 85C88 83.33 88 81.67 88 80C88 78.33 88 76.67 88 75",
-  "M77.8 80C77.8 81.22 78.78 82.2 80 82.2C81.22 82.2 82.2 81.22 82.2 80",
-];
+/* a vertical pill from y0 to y1 at x, written as two curves so it can morph into the other shapes */
+const pill = (x: number, y0: number, y1: number) => {
+  const m = (y0 + y1) / 2, a = y0 + (m - y0) / 3, b = y0 + ((m - y0) * 2) / 3;
+  const c = m + (y1 - m) / 3, d = m + ((y1 - m) * 2) / 3;
+  return `M${x} ${y0}C${x} ${a.toFixed(2)} ${x} ${b.toFixed(2)} ${x} ${m}C${x} ${c.toFixed(2)} ${x} ${d.toFixed(2)} ${x} ${y1}`;
+};
+const M_TOP = [pill(65.17, 86, 74), pill(63.6, 85, 75), pill(72, 85, 75), "M77.8 80C77.8 78.78 78.78 77.8 80 77.8C81.22 77.8 82.2 78.78 82.2 80"];
+const M_BOT = [pill(94.83, 86, 74), pill(96.4, 85, 75), pill(88, 85, 75), "M77.8 80C77.8 81.22 78.78 82.2 80 82.2C81.22 82.2 82.2 81.22 82.2 80"];
 const M_W = [12.36, 13.4, 14, 17];
 const M_TIMES = [0, 0.25, 0.6, 1];
 const RING = 33; // ring radius in the 160 box, inside the 52 ball
@@ -193,7 +189,7 @@ const ARC_W = 14;
 const DOT_TOP = 80 - RING;
 const CIRC = 2 * Math.PI * RING; // dash lengths in real units (pathLength is not drawn the same everywhere)
 
-function Loader({ still, closing }: { still: boolean; closing: boolean }) {
+function Loader({ still, closing, onClosed }: { still: boolean; closing: boolean; onClosed: () => void }) {
   const [stage, setStage] = React.useState<"melt" | "dot" | "arc">(still ? "arc" : "melt");
   const dotY = useMotionValue(80);
   const dotX = useMotionValue(80);
@@ -247,6 +243,8 @@ function Loader({ still, closing }: { still: boolean; closing: boolean }) {
         await go(dotY, 80, { duration: 0.3, ease: [0.4, 0, 0.2, 1] });
         if (!live) return;
         setStage("melt");
+        await wait(560); // the dot splits back into the eyes
+        if (live) onClosed(); // only now does the face take over: never two sets of eyes
       }
     })();
     return () => {
@@ -331,9 +329,7 @@ export function Cal({
     setClosing(!loading);
   }
   React.useEffect(() => {
-    if (!closing) return;
-    const t = setTimeout(() => setClosing(false), still ? 0 : 1350);
-    return () => clearTimeout(t);
+    if (closing && still) setClosing(false);
   }, [closing, still]);
 
   const aim = (): [number, number] =>
@@ -372,10 +368,10 @@ export function Cal({
 
   // Where the face points: explicit look, pointer, mood, or now-and-then glances.
   React.useEffect(() => {
-    const [y, p] = aim();
+    const [y, p] = loading || closing ? [0, 0] : aim();
     yawT.set(y);
     pitchT.set(p);
-    if (look || reaction || mood === "thinking" || !live) return;
+    if (look || reaction || mood === "thinking" || !live || loading || closing) return;
     if (follow) {
       const on = (e: PointerEvent) => {
         const r = ref.current?.getBoundingClientRect();
@@ -401,7 +397,7 @@ export function Cal({
     t = window.setTimeout(glance, 4000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [look?.x, look?.y, follow, live, mood, reaction]);
+  }, [look?.x, look?.y, follow, live, mood, reaction, loading, closing]);
 
   // Natural blinks: lids close fast, open a little slower, every 3 to 7 seconds.
   React.useEffect(() => {
@@ -508,7 +504,7 @@ export function Cal({
           <ellipse cx="80" cy="128" rx="60" ry="34" fill={`url(#${id("a")})`} />
 
           {/* the face: one rigid piece, inside the glass */}
-          {(loading || closing) && <Loader still={!!still} closing={closing} />}
+          {(loading || closing) && <Loader still={!!still} closing={closing} onClosed={() => setClosing(false)} />}
           <TrackedG t={face} opacity={loading || closing ? 0 : 1}>
             {([-1, 1] as const).map((side) => (
               <TrackedG key={side} t={side < 0 ? eyeL : eyeR} color={(side < 0 ? inkL : inkR).get()} colorFrom={side < 0 ? inkL : inkR}>

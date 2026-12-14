@@ -27,26 +27,21 @@ export function StatTile({ label, value, line, className }: { label: string; val
 }
 
 /*
- * StatGroup: headline facts in one card, split by hairlines (Stripe-style).
+ * StatGroup: headline facts in an open grid on the card, no inner boxes.
  * 2 by 2 on phone, 4 across from 768px. Figures never wrap; context sits on
  * its own line under the figure.
  */
 export type Stat = { label: string; value: React.ReactNode; line?: React.ReactNode; extra?: React.ReactNode };
 
 export function StatGroup({ stats, className }: { stats: Stat[]; className?: string }) {
+  // no boxes: the facts sit on the card in an open grid, each with a short accent rule above it
   return (
-    <dl
-      className={cn(
-        "grid grid-cols-2 overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)] md:grid-cols-4",
-        "[&>div]:border-border [&>div:nth-child(odd)]:border-r [&>div:nth-child(-n+2)]:border-b md:[&>div]:border-b-0 md:[&>div]:border-r md:[&>div:last-child]:border-r-0",
-        className,
-      )}
-    >
+    <dl className={cn("grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4", className)}>
       {stats.map((s) => (
-        <div key={s.label} className="flex min-w-0 flex-col gap-1 p-5 max-md:p-4">
+        <div key={s.label} className="flex min-w-0 flex-col gap-1 border-t-2 border-ink/10 pt-3">
           <dt className="text-label font-medium leading-5 text-muted-foreground">{s.label}</dt>
           <dd className="whitespace-nowrap text-[28px] font-extrabold leading-9 tracking-[-.025em] text-ink tabular-nums max-md:text-h3 max-md:leading-7">{s.value}</dd>
-          {s.extra && <dd className="mt-0.5">{s.extra}</dd>}
+          {s.extra && <dd className="mt-1">{s.extra}</dd>}
           {s.line && <dd className="text-label leading-[18px] text-muted-foreground">{s.line}</dd>}
         </div>
       ))}
@@ -106,7 +101,7 @@ export function CategoryTag({ category, className }: { category: keyof typeof CA
 export function DeadlinePill({ daysLeft, done }: { daysLeft: number; done?: boolean }) {
   if (done)
     return (
-      <Badge variant="ok">
+      <Badge variant="ok" dot={false}>
         <CircleCheck aria-hidden="true" />
         Submitted
       </Badge>
@@ -121,7 +116,7 @@ export function DeadlinePill({ daysLeft, done }: { daysLeft: number; done?: bool
   const text = daysLeft === 0 ? "Due today" : daysLeft === 1 ? "Due tomorrow" : `${daysLeft} days left`;
   const variant = daysLeft < 3 ? "bad" : daysLeft < 14 ? "warn" : "muted";
   return (
-    <Badge variant={variant} className="tabular-nums">
+    <Badge variant={variant} dot={false} className="tabular-nums">
       {variant !== "muted" && <Clock aria-hidden="true" />}
       {text}
     </Badge>

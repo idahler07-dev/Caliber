@@ -68,7 +68,7 @@ export function useCalStage(size: number) {
   const tilt = useTransform(() => tiltBase.get() + amp.get() * 5 * Math.sin(phase.get() + 0.6));
   const [reaction, setReaction] = React.useState<CalReaction>(null);
   const [mood, setMood] = React.useState<CalMood>("calm");
-  const [loading, setLoading] = React.useState(false);
+  const [loading, setLoadingState] = React.useState(false);
   const busy = React.useRef(false);
   const last = React.useRef<{ react?: CalReact; journey?: CalJourney }>({});
   const rolls = React.useRef<number[]>([]);
@@ -186,7 +186,7 @@ export function useCalStage(size: number) {
     } else if (k === "lean") {
       const s = Math.random() < 0.5 ? -1 : 1;
       await Promise.all([run(tiltBase, s * 9, { duration: 0.25, ease: "easeOut" }), run(yawOff, s * 0.3, { duration: 0.25 }), run(x, s * r * 0.15, { duration: 0.25 })]);
-      setMood("wink");
+      setMood("happy"); // warm and reassuring
       await wait(450);
       await Promise.all([run(tiltBase, 0, SETTLE), run(yawOff, 0, { duration: 0.5 }), run(x, 0, SETTLE)]);
     } else if (k === "peek") {
@@ -367,6 +367,19 @@ export function useCalStage(size: number) {
     }
   };
 
+  // the loader starts and ends from calm eyes looking ahead, so the hand-back matches exactly
+  const setLoading = (on: boolean) => {
+    setMood("calm");
+    setReaction(null);
+    gazeYaw.set(0);
+    gazePitch.set(0);
+    yawOff.set(0);
+    pitchOff.set(0);
+    eyeS.set(1);
+    eyeY.set(1);
+    setLoadingState(on);
+  };
+
   /* Look at a spot on the page (an element), or back at the student with null. */
   const gaze = (yv: number, pv: number) => {
     animate(gazeYaw, yv, { type: "spring", stiffness: 120, damping: 18 });
@@ -387,15 +400,26 @@ export function useCalStage(size: number) {
     gaze(yv, pv);
   };
 
-  /* Offset from home that puts Cal sitting on top of an element, near its right end. */
-  const offsetOnto = (el: Element | null) => {
+  /*
+   * Where Cal can stand next to an element without covering anything: in the
+   * free space to its right (or left), resting on the same baseline. Returns
+   * null when there is no free gutter (most phones): then Cal stays where he
+   * is and looks at it instead. Cal never lands on top of text or buttons.
+   */
+  const offsetBeside = (el: Element | null) => {
     const home = root.current?.getBoundingClientRect();
     if (!el || !home) return null;
     const b = el.getBoundingClientRect();
-    return { x: b.right - size * 0.5 - 14 - (home.left + home.width / 2), y: b.top - home.bottom + size * 0.02 };
+    const need = size + 16;
+    const vw = window.innerWidth;
+    const bottom = b.bottom - home.bottom; // stand on the element's baseline
+    if (vw - b.right >= need) return { x: b.right + 8 + size / 2 - (home.left + home.width / 2), y: bottom };
+    if (b.left >= need) return { x: b.left - 8 - size / 2 - (home.left + home.width / 2), y: bottom };
+    return null;
   };
+  const offsetOnto = offsetBeside;
 
-  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, gaze, offsetOnto, size, busy };
+  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, gaze, offsetOnto, offsetBeside, size, busy };
 }
 
 /* A tiny driver for a 0..1 progress with a listener, without a React hook. */

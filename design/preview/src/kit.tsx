@@ -511,7 +511,7 @@ function CalMoves() {
   const trip = async (k?: CalJourney) => {
     const pool = [0, 1, 2].filter((n) => n !== at);
     const to = pool[Math.floor(Math.random() * pool.length)]!;
-    const target = to === 0 ? { x: 0, y: 0 } : cal.offsetOnto(spots.current[to] ?? null);
+    const target = to === 0 ? { x: 0, y: 0 } : cal.offsetBeside(spots.current[to] ?? null);
     if (!target) return;
     setNote(k ? JOURNEY_NOTES[k] : "Picks the jump from the distance: far below drops, above or far sideways leaps, near skips.");
     await cal.jumpTo(target, k);
@@ -523,14 +523,14 @@ function CalMoves() {
   };
   return (
     <Demo label="Cal's moves: reactions, jumps around the page, rolls, dizzy, loader" className="flex-col items-stretch gap-5 overflow-x-clip">
-      <div ref={box} className="relative grid h-[260px] grid-cols-[1fr_auto] grid-rows-[auto_1fr_auto] max-sm:h-[300px]">
+      <div ref={box} className="relative grid h-[280px] grid-cols-[1fr_auto_1fr] grid-rows-[auto_1fr_auto] max-sm:h-[300px]">
         <div className="col-start-1 row-start-1 flex items-end">
           <CalStage stage={cal} follow={false} />
         </div>
-        <div ref={(e) => void (spots.current[1] = e)} className="col-start-2 row-start-2 self-center rounded-2xl bg-white px-5 py-3 text-label font-semibold text-ink-2 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
+        <div ref={(e) => void (spots.current[1] = e)} className="col-start-2 row-start-2 self-center justify-self-center rounded-2xl bg-white px-5 py-3 text-label font-semibold text-ink-2 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
           A card
         </div>
-        <div ref={(e) => void (spots.current[2] = e)} className="col-span-2 row-start-3 h-11 w-[60%] rounded-2xl bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)] max-sm:w-[85%]" />
+        <div ref={(e) => void (spots.current[2] = e)} className="col-span-2 row-start-3 h-11 w-[70%] rounded-2xl bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)] max-sm:w-[55%]" />
       </div>
       <div className="flex flex-col gap-3">
         <MoveRow title="Jump to another spot">

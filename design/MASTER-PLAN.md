@@ -244,3 +244,14 @@ Round 7 log
 - Onboarding: two columns on laptop (Cal and question left, answers right), segmented step header, step pill, larger heading, lettered answer cards (press A to E), soft glow behind Cal, skeleton college cards while searching, name field in a card.
 - Home: next-step hero with a cyan glow, Cal looking at the button, essay progress and a second quiet action; an at-a-glance row (list, deadlines, SAT estimate, essays); one heading style; Ask Cal card tinted and with Cal.
 - Review: sampled loader, jumps and the new moves frame by frame; fixed two arcs showing at once, a dot size jump, slow closing, a too-long excited move.
+
+## Round 8 (Daler's phone check, 17:18)
+
+- **Labels vanishing on dark buttons:** the class merger read the kit's named text sizes (`text-body`, `text-label`) as colours and dropped `text-white`. Fixed by teaching it the size names; the app's `@/lib/utils` needs the same (README).
+- **Eyes wrong after loading:** the left eye's calm shape in the loader had a broken path, so the left eye drew wrong at the start and end of every load. The eye shapes are now generated in code. The face also only takes over once the loader has fully finished, and the loader starts and ends from calm, level eyes.
+- **Cal covering content:** new rule, Cal never stands on text, values or buttons. A "go to" move lands in free space beside the thing; with no free room (phones) Cal stays where he is, leans toward it and looks at it.
+- **Glows and neon:** removed the round-7 glows, the gradient bar and the lit gradient on buttons; the home page is back to the calmer round-6 version.
+- **Painted highlights:** status tags are now white with a firm outline in the status colour and a solid dot, no fill. The college card's stats are no longer boxed: an open grid with a short rule above each fact.
+- **Faces matched to their triggers:** looking at a button means open eyes (excited) not closed arcs; a bad email or wrong code gets the worried face, not the sheepish oops; the reassuring lean smiles instead of winking; focused brows are flatter so "ready" reads determined, not angry.
+- **Sign-in:** Cal sits inside the card's top corner, level with the logo, clear of the heading and fields; looks at Google when you point at it, nods when you continue, rolls back when you go back, turns away for the code, worries at a wrong code, cheers when you're in.
+- Onboarding: the step label is plain text again and the selected answer is a clean outline without a coloured glow.

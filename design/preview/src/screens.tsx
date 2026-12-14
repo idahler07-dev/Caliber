@@ -27,7 +27,7 @@ import { AskCalButton, QuickReplies } from "../../components/cal-chat";
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
-import { CollegeLogo, DeadlinePill, MeterBar, StatGroup } from "../../components/data";
+import { CollegeLogo, DeadlinePill } from "../../components/data";
 import { CodeInput, type CodeState } from "../../components/code-input";
 import { cn } from "@/lib/utils";
 
@@ -95,7 +95,7 @@ export function SignInScreen() {
 
   /* Cal perches on the card: he reads along as you type the email, looks away
      while you type the code (it's yours), and reacts to the result. */
-  const cal = useCalStage(64);
+  const cal = useCalStage(56);
   const emailRef = React.useRef<HTMLInputElement>(null);
   const followText = (el: HTMLInputElement | null) => {
     if (!el) return;
@@ -105,8 +105,9 @@ export function SignInScreen() {
   };
   React.useEffect(() => {
     if (step === "code" && state === "idle") {
-      cal.setMood("content"); // eyes closed, turned away: not peeking at your code
-      cal.gaze(0.42, 0.12);
+      // turned away to the side with closed, smiling eyes: he isn't peeking at your code
+      cal.setMood("content");
+      cal.gaze(0.42, 0.14);
     }
     if (state === "checking") {
       cal.setMood("thinking");
@@ -134,7 +135,7 @@ export function SignInScreen() {
       void cal.play("oops");
       return;
     }
-    cal.setMood("happy");
+    void cal.play("nod"); // got it: the code is on its way
     setSending(true);
     setTimeout(() => {
       setSending(false);
@@ -159,7 +160,8 @@ export function SignInScreen() {
       <BackToKit />
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }} className="w-full max-w-[420px]">
         <Card className="relative gap-0 rounded-[28px] p-8 shadow-[0_0_0_1px_var(--border),var(--sh-md)] max-sm:p-6">
-          <div className="pointer-events-none absolute -top-[54px] right-7 max-sm:right-5">
+          {/* Cal sits in the card's top corner, level with the logo, clear of the heading and fields */}
+          <div className="pointer-events-none absolute top-6 right-6 max-sm:top-5 max-sm:right-5">
             <CalStage stage={cal} follow={false} />
           </div>
           <AnimatePresence mode="wait" initial={false}>
@@ -169,7 +171,17 @@ export function SignInScreen() {
                   <CaliberLogo className="h-7" />
                   <h1 className="mt-8 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Sign in to Caliber</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">New to Caliber? An account is created when you sign in.</p>
-                  <Button variant="secondary" size="lg" className="mt-7 w-full" onClick={() => toast("Google's sign-in window opens here")}>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    className="mt-7 w-full"
+                    onPointerEnter={(e) => cal.lookAt(e.currentTarget)}
+                    onPointerLeave={() => cal.lookAt(null)}
+                    onClick={() => {
+                      void cal.play("nod");
+                      toast("Google's sign-in window opens here");
+                    }}
+                  >
                     <GoogleG />
                     Continue with Google
                   </Button>
@@ -207,7 +219,7 @@ export function SignInScreen() {
                 </>
               ) : (
                 <>
-                  <Button variant="ghost" size="sm" className="-ml-2" onClick={() => setStep("start")}>
+                  <Button variant="ghost" size="sm" className="-ml-2" onClick={() => { void cal.play("rollBack"); setStep("start"); }}>
                     <ArrowLeft />
                     Back
                   </Button>
@@ -330,7 +342,7 @@ function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; o
               "group/opt flex h-[58px] items-center gap-3.5 rounded-[18px] bg-white pr-4 pl-3 text-left text-field font-semibold text-ink outline-none max-sm:h-14",
               "shadow-[0_0_0_1px_var(--border),0_1px_2px_rgba(11,27,43,.05)] transition-[background-color,box-shadow,transform] duration-150",
               "hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(11,27,43,.2),0_6px_16px_-8px_rgba(11,27,43,.25)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
-              on && "bg-cal-bg shadow-[0_0_0_2px_var(--cal-strong),0_6px_16px_-8px_rgba(7,137,170,.45)] hover:shadow-[0_0_0_2px_var(--cal-strong),0_6px_16px_-8px_rgba(7,137,170,.45)]",
+              on && "shadow-[0_0_0_2px_var(--cal-strong)] hover:translate-y-0 hover:shadow-[0_0_0_2px_var(--cal-strong)]",
             )}
           >
             <span
@@ -381,7 +393,7 @@ function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode;
   return (
     <div className="flex flex-col items-center gap-2.5 text-center lg:items-start lg:text-left">
       {step && (
-        <motion.div variants={RISE} className="rounded-full bg-cal-bg px-2.5 py-1 text-overline font-bold uppercase text-cal-text shadow-[inset_0_0_0_1px_var(--cal-line)]">
+        <motion.div variants={RISE} className="text-overline font-bold uppercase text-muted-foreground">
           {step}
         </motion.div>
       )}
@@ -481,8 +493,11 @@ export function OnboardingScreen() {
         await pause(450);
         cal.setMood("calm");
       } else if ("trip" in beat && pickEl) {
-        // jump onto the picked answer (the kind of jump comes from the distance)
-        await cal.jumpTo(cal.offsetOnto(pickEl)!);
+        // go and stand beside the picked answer if there is free room; never on top of it.
+        // On a phone there is no room: Cal leans toward it and looks instead.
+        const beside = cal.offsetBeside(pickEl);
+        if (beside) await cal.jumpTo(beside);
+        else await Promise.all([cal.play("lean"), pause(300)]);
         cal.lookAt(null);
         await pause(250);
         if (beat.then === "rollOff") {
@@ -498,8 +513,10 @@ export function OnboardingScreen() {
         }
         // ride back up with the next page
         go(i + 1, 1);
-        await pause(380);
-        await cal.jumpTo({ x: 0, y: 0 });
+        if (beside) {
+          await pause(380);
+          await cal.jumpTo({ x: 0, y: 0 });
+        }
         return;
       } else if ("move" in beat) {
         await Promise.all([cal.play(beat.move), pause(320)]);
@@ -519,16 +536,17 @@ export function OnboardingScreen() {
     }
   };
 
-  // recap: Cal drops down onto the main button and looks at it
+  // recap: Cal points at the next step. With free room he hops down beside the main
+  // button; without it he stays put, looks at it with open eyes and gives a small bounce.
   const cta = React.useRef<HTMLButtonElement>(null);
   React.useEffect(() => {
     if (step !== "recap") return;
     const t = window.setTimeout(async () => {
-      const to = cal.offsetOnto(cta.current);
-      if (!to) return;
-      await cal.jumpTo(to);
+      const to = cal.offsetBeside(cta.current);
+      if (to) await cal.jumpTo(to);
+      else await cal.play("bounce");
+      cal.setMood("excited");
       cal.lookAt(cta.current);
-      cal.setMood("happy");
     }, 700);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -573,7 +591,6 @@ export function OnboardingScreen() {
         {/* left: Cal and the question */}
         <div className="flex flex-col items-center lg:items-start">
           <div className="relative grid place-items-center">
-            <span aria-hidden className="absolute size-[150%] rounded-full bg-[radial-gradient(closest-side,var(--cal-bg),transparent)]" />
             <CalStage stage={cal} follow={false} title={step === "finding" ? "Cal is finding colleges" : "Cal"} />
           </div>
           <div className="mt-6 w-full sm:mt-8" aria-live="polite">
@@ -794,80 +811,34 @@ export function HomeScreen() {
         }
       />
 
-      <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 pt-8 max-lg:grid-cols-1 max-md:gap-5 max-md:pt-6">
+      <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 pt-8 max-lg:grid-cols-1 max-md:pt-6">
         <div className="flex flex-col gap-5">
-          {/* Next step: the one primary action of the page, with Cal pointing at it */}
-          <Card className="relative gap-5 overflow-hidden bg-ink p-7 text-white shadow-[var(--sh-md)] max-md:p-5">
-            <span aria-hidden className="pointer-events-none absolute -top-24 -right-20 size-[320px] rounded-full bg-[radial-gradient(closest-side,rgba(79,205,232,.32),transparent)]" />
-            <span aria-hidden className="pointer-events-none absolute -bottom-32 left-1/3 size-[260px] rounded-full bg-[radial-gradient(closest-side,rgba(79,205,232,.12),transparent)]" />
-            <div className="relative flex items-start justify-between gap-4">
-              <div className="flex min-w-0 flex-col gap-3">
-                <div className="flex items-center gap-2 text-overline font-bold uppercase text-cal-bg/80">
-                  <Target className="size-3.5" aria-hidden="true" />
-                  Next step
-                </div>
-                {mode === "loading" ? (
-                  <Loading label="Loading your next step">
-                    <div className="h-8 w-64 max-w-full rounded-lg bg-white/12" />
-                  </Loading>
-                ) : (
-                  <div className="text-h2 font-extrabold tracking-[-.02em] text-balance max-md:text-h3">{mode === "new" ? "Add your SAT score" : "Finish your Why Brown essay"}</div>
-                )}
-                <p className="text-body text-white/70">{mode === "new" ? "It sharpens your chances at every college. About 5 minutes." : "Brown's early decision deadline is November 1, 9:59 AM your time."}</p>
-              </div>
-              <div className="shrink-0 max-sm:hidden">
-                <Cal size={72} look={{ x: -0.6, y: -0.5 }} mood={mode === "new" ? "excited" : "focused"} />
-              </div>
+          {/* Next step: the one primary action of the page */}
+          <Card className="gap-4 bg-ink p-6 text-white shadow-[var(--sh-md)] max-md:p-5">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.06em] text-white/70">
+              <Target className="size-3.5" aria-hidden="true" />
+              Next step
             </div>
-            {mode === "filled" && (
-              <div className="relative flex flex-col gap-2">
-                <div className="flex justify-between text-label text-white/70">
-                  <span>120 of 250 words</span>
-                  <span className="font-semibold text-white">Due in 9 days</span>
-                </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-white/12" role="meter" aria-label="Essay 48% written" aria-valuenow={48} aria-valuemin={0} aria-valuemax={100}>
-                  <div className="h-full w-[48%] rounded-full bg-[linear-gradient(90deg,#4FCDE8,#9BE7F6)]" />
-                </div>
-              </div>
+            {mode === "loading" ? (
+              <Loading label="Loading your next step">
+                <div className="h-7 w-2/3 rounded-lg bg-white/12" />
+              </Loading>
+            ) : (
+              <div className="text-h3 font-bold leading-8 tracking-[-.015em]">{mode === "new" ? "Add your SAT score" : "Finish your Why Brown essay"}</div>
             )}
-            <div className="relative flex flex-wrap items-center gap-3">
-              <Button size="lg" className="bg-white bg-none text-ink shadow-[0_1px_2px_rgba(0,0,0,.2),0_6px_16px_-6px_rgba(0,0,0,.45)] hover:bg-cal-bg hover:shadow-[0_1px_2px_rgba(0,0,0,.2),0_8px_20px_-6px_rgba(0,0,0,.5)]">
+            <div className="flex flex-wrap items-center gap-3">
+              <Button size="lg" className="bg-white text-ink shadow-none hover:bg-white/90">
                 {mode === "new" ? "Add score" : "Open essay"}
                 <ArrowRight />
               </Button>
-              <Button variant="ghost" size="lg" className="text-white/80 hover:bg-white/10 hover:text-white">
-                {mode === "new" ? "Do it later" : "See all tasks"}
-              </Button>
+              <span className="text-sm text-white/70">{mode === "new" ? "5 min" : "120 of 250 words · due in 9 days"}</span>
             </div>
           </Card>
-
-          {/* At a glance */}
-          {mode === "loading" ? (
-            <Skeleton className="h-[104px] w-full rounded-[20px]" />
-          ) : (
-            <StatGroup
-              stats={
-                mode === "new"
-                  ? [
-                      { label: "Colleges on your list", value: "0", line: "Build your list next" },
-                      { label: "Deadlines this month", value: "0" },
-                      { label: "SAT estimate", value: "—", line: "Take a practice set" },
-                      { label: "Essays", value: "0 of 0", line: "Come with your list" },
-                    ]
-                  : [
-                      { label: "Colleges on your list", value: "8", line: "2 reach, 4 match, 2 safety" },
-                      { label: "Deadlines this month", value: "3", line: "Next in 2 days" },
-                      { label: "SAT estimate", value: "1345", line: "Range 1310 to 1380" },
-                      { label: "Essays", value: "2 of 6", extra: <MeterBar value={33} label="2 of 6 essays done" /> },
-                    ]
-              }
-            />
-          )}
 
           {mode !== "loading" && mode === "new" && (
             <Card>
               <div className="flex items-center justify-between">
-                <h2 className="text-title font-bold tracking-[-.015em]">Finish setting up</h2>
+                <h2 className="text-lg font-bold tracking-[-.01em]">Finish setting up</h2>
                 <span className="text-label font-medium tabular-nums text-muted-foreground">2 of 5</span>
               </div>
               <div className="-mx-2 -my-2 flex flex-col">
@@ -884,7 +855,7 @@ export function HomeScreen() {
 
           <Card>
             <div className="flex items-center justify-between">
-              <h2 className="text-title font-bold tracking-[-.015em]">Upcoming deadlines</h2>
+              <h2 className="text-lg font-bold tracking-[-.01em]">Upcoming deadlines</h2>
               <Button variant="link" size="sm">See all</Button>
             </div>
             {mode === "loading" && (
@@ -923,7 +894,7 @@ export function HomeScreen() {
 
           <Card className="gap-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-title font-bold tracking-[-.015em]">SAT today</h2>
+              <h2 className="text-lg font-bold tracking-[-.01em]">SAT today</h2>
               <span className="text-label font-medium text-muted-foreground">Estimate 1310–1380</span>
             </div>
             {mode === "loading" ? (
@@ -943,13 +914,10 @@ export function HomeScreen() {
 
         {/* Right rail */}
         <aside aria-label="Shortcuts" className="flex flex-col gap-5">
-          <Card className="items-start gap-4 bg-cal-bg shadow-[0_0_0_1px_var(--cal-line)] max-md:hidden">
-            <div className="flex items-center gap-3">
-              <Cal size={44} mood="happy" />
-              <div>
-                <h2 className="text-body font-bold">Not sure where to start?</h2>
-                <p className="mt-0.5 text-label text-ink-2">Cal knows your list and deadlines.</p>
-              </div>
+          <Card className="items-start gap-3 max-md:hidden">
+            <div>
+              <h2 className="text-base font-bold">Not sure where to start?</h2>
+              <p className="mt-1 text-sm leading-[22px] text-ink-2">Cal knows your list and deadlines.</p>
             </div>
             <AskCalButton size="default" />
           </Card>

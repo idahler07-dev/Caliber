@@ -253,35 +253,37 @@ export function Chip({
 }
 
 /* ---------- Status tag (shows a status only, never filters) ----------
- * Colour in small, firm doses (like Linear, Stripe and GitHub): a light tint,
- * a clear border, dark text, and an optional solid dot. Text on every tint
- * passes WCAG AA (checked in CI). "solid" is for the one state that needs
- * attention now, such as overdue.
+ * No painted fills: a white tag with a firm 1.5px outline in the status
+ * colour, a solid status dot and dark text, so colour marks the status
+ * without highlighting the words. Text passes WCAG AA on white (checked in
+ * CI). "solid" is kept for the one state that needs attention now (overdue).
  */
 const TAG = {
-  ok: "bg-ok-bg text-ok-dark shadow-[inset_0_0_0_1px_var(--ok-line)] [--dot:var(--ok-dot)]",
-  bad: "bg-bad-bg text-bad-dark shadow-[inset_0_0_0_1px_var(--bad-line)] [--dot:var(--bad-dot)]",
-  warn: "bg-warn-bg text-warn shadow-[inset_0_0_0_1px_var(--warn-line)] [--dot:var(--warn-dot)]",
-  cal: "bg-cal-bg text-cal-text shadow-[inset_0_0_0_1px_var(--cal-line)] [--dot:var(--cal)]",
-  muted: "bg-white text-ink-2 shadow-[inset_0_0_0_1px_var(--input)] [--dot:var(--dis)]",
-  streak: "bg-streak-bg text-streak-text shadow-[inset_0_0_0_1px_#ffcca7] [--dot:var(--streak)]",
-  solid: "bg-bad text-white shadow-[inset_0_0_0_1px_var(--bad-dark)] [--dot:#fff]",
+  ok: "text-ok-dark shadow-[inset_0_0_0_1.5px_var(--ok-line)] [--dot:var(--ok-dot)]",
+  bad: "text-bad-dark shadow-[inset_0_0_0_1.5px_var(--bad-line)] [--dot:var(--bad-dot)]",
+  warn: "text-warn shadow-[inset_0_0_0_1.5px_var(--warn-line)] [--dot:var(--warn-dot)]",
+  cal: "text-cal-text shadow-[inset_0_0_0_1.5px_var(--cal-line)] [--dot:var(--cal)]",
+  muted: "text-ink-2 shadow-[inset_0_0_0_1.5px_var(--input)] [--dot:var(--dis)]",
+  streak: "text-streak-text shadow-[inset_0_0_0_1.5px_#ffcca7] [--dot:var(--streak)]",
+  solid: "bg-bad! text-white shadow-[inset_0_0_0_1px_var(--bad-dark)] [--dot:#fff]",
 } as const;
+const DOTTED = new Set<keyof typeof TAG>(["ok", "bad", "warn", "cal", "streak"]);
 
 export function Badge({
   variant = "muted",
-  dot = false,
+  dot,
   className,
   children,
   ...props
 }: React.ComponentProps<"span"> & { variant?: keyof typeof TAG; dot?: boolean }) {
+  const showDot = dot ?? DOTTED.has(variant);
   return (
     <span
       data-slot="badge"
-      className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold leading-none [&>svg]:size-3.5", TAG[variant], className)}
+      className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2.5 text-xs font-semibold leading-none [&>svg]:size-3.5", TAG[variant], className)}
       {...props}
     >
-      {dot && <span aria-hidden="true" className="size-1.5 rounded-full bg-(--dot)" />}
+      {showDot && <span aria-hidden="true" className="size-2 rounded-full bg-(--dot)" />}
       {children}
     </span>
   );

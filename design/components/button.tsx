@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  *   edge (5px on lg) and sinks when pressed. Once per lesson screen, never in menus.
  * - Labels: a verb, one to three words, sentence case.
  * - Sizes: sm 32px / md 40px / lg 48px, radius 10 / 12 / 14. Every button keeps a 44x44 tap area.
- * - Depth: primary has a lit top edge and a soft drop; secondary is a crisp
+ * - Depth: primary has a soft drop; secondary is a crisp
  *   outline with a hairline shadow; ghost has no edge until hovered. All press
  *   the same way: down 1px and a touch smaller, quickly.
  */
@@ -26,10 +26,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: [
-          "bg-ink bg-[linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0)_55%)] text-white hover:bg-ink-hover",
+          "bg-ink text-white hover:bg-ink-hover",
           "shadow-[inset_0_1px_0_rgba(255,255,255,.2),inset_0_-1px_0_rgba(0,0,0,.3),0_0_0_1px_var(--ink),0_1px_2px_rgba(11,27,43,.28),0_4px_12px_-4px_rgba(11,27,43,.35)]",
           "hover:shadow-[inset_0_1px_0_rgba(255,255,255,.22),inset_0_-1px_0_rgba(0,0,0,.3),0_0_0_1px_var(--ink),0_2px_4px_rgba(11,27,43,.26),0_8px_18px_-6px_rgba(11,27,43,.4)]",
-          "active:bg-none active:shadow-[inset_0_1px_3px_rgba(0,0,0,.45),0_0_0_1px_var(--ink)]",
+          "active:shadow-[inset_0_1px_3px_rgba(0,0,0,.45),0_0_0_1px_var(--ink)]",
           "disabled:bg-border disabled:text-dis disabled:shadow-none",
         ],
         secondary: [
