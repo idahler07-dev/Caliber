@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; email?: string; code?: string }>;
+  searchParams: Promise<{ next?: string; email?: string }>;
 }) {
   const params = await searchParams;
   const nextPath = safeNextPath(params.next, "/home");
@@ -34,7 +34,6 @@ export default async function SignInPage({
         googleEnabled={isGoogleAuthEnabled}
         demoEnabled={isDemoAuthEnabled}
         initialEmail={typeof params.email === "string" ? params.email : ""}
-        initialCode={typeof params.code === "string" ? params.code : ""}
       />
     </main>
   );

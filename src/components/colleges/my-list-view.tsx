@@ -12,6 +12,7 @@ import {
   type AffordabilityRiskKind,
   type FitCategoryKind,
 } from "@/components/ui/states";
+import { CollegeLogoPlaceholder } from "@/components/colleges/college-logo-placeholder";
 import {
   checkRoundConflicts,
   type RoundType,
@@ -143,14 +144,17 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
           <li key={item.collegeId}>
             <Card className="space-y-3 p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <Link
-                    href={`/colleges/${item.slug}`}
-                    className="text-base font-semibold text-ink hover:underline"
-                  >
-                    {item.name}
-                  </Link>
-                  <p className="text-sm text-ink-2">{item.location}</p>
+                <div className="flex min-w-0 items-start gap-3">
+                  <CollegeLogoPlaceholder name={item.name} size="sm" className="mt-0.5" />
+                  <div className="min-w-0">
+                    <Link
+                      href={`/colleges/${item.slug}`}
+                      className="text-base font-semibold text-ink hover:underline"
+                    >
+                      {item.name}
+                    </Link>
+                    <p className="text-sm text-ink-2">{item.location}</p>
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <CategoryTag category={item.category} />

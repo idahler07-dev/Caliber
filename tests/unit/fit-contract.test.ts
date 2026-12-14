@@ -39,15 +39,33 @@ describe("fit weights contract (8.5)", () => {
     expect(r.score).toBeCloseTo((80 * 0.35 + 100 * 0.2 + 50 * 0.2) / 0.75, 5);
   });
 
-  it("returns null score when no parts have data", () => {
-    const r = fitScore({
+  it("returns null score when fewer than 3 parts have data, preserving signalsCompared", () => {
+    const zero = fitScore({
       academic: null,
       affordability: null,
       major: null,
       preferences: null,
     });
-    expect(r.score).toBeNull();
-    expect(r.signalsCompared).toBe(0);
+    expect(zero.score).toBeNull();
+    expect(zero.signalsCompared).toBe(0);
+
+    const one = fitScore({
+      academic: 85,
+      affordability: null,
+      major: null,
+      preferences: null,
+    });
+    expect(one.score).toBeNull();
+    expect(one.signalsCompared).toBe(1);
+
+    const two = fitScore({
+      academic: 80,
+      affordability: null,
+      major: null,
+      preferences: 50,
+    });
+    expect(two.score).toBeNull();
+    expect(two.signalsCompared).toBe(2);
   });
 
   it("keeps scores bounded between 0 and 100", () => {

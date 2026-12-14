@@ -17,6 +17,7 @@ import {
   CategoryTag,
   EmptyState,
 } from "@/components/ui/states";
+import { CollegeLogoPlaceholder } from "@/components/colleges/college-logo-placeholder";
 import { en } from "@/messages/en";
 
 export type ExploreCollegeRow = {
@@ -196,14 +197,19 @@ export function ExploreView({
                 {filtered.map((c) => (
                   <tr key={c.id} className="transition-colors hover:bg-subtle">
                     <td className="px-4 py-3.5">
-                      <Link
-                        href={`/colleges/${c.slug}`}
-                        className="font-bold text-ink underline-offset-4 hover:underline"
-                      >
-                        {c.name}
-                      </Link>
-                      <div className="text-xs text-muted-foreground">
-                        {c.city}, {c.state} · {c.control === "PRIVATE" ? "Private" : "Public"}
+                      <div className="flex items-center gap-3">
+                        <CollegeLogoPlaceholder name={c.name} size="sm" />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/colleges/${c.slug}`}
+                            className="font-bold text-ink underline-offset-4 hover:underline"
+                          >
+                            {c.name}
+                          </Link>
+                          <div className="text-xs text-muted-foreground">
+                            {c.city}, {c.state} · {c.control === "PRIVATE" ? "Private" : "Public"}
+                          </div>
+                        </div>
                       </div>
                     </td>
                     <td className="px-4 py-3.5 font-medium text-ink">
@@ -259,15 +265,18 @@ export function ExploreView({
           <div className="grid gap-3 md:hidden">
             {filtered.map((c) => (
               <Card key={c.id} className="gap-3 p-4">
-                <div className="space-y-1">
-                  <Link
-                    href={`/colleges/${c.slug}`}
-                    className="inline-flex min-h-11 items-center text-base font-bold text-ink underline-offset-4 hover:underline"
-                  >
-                    {c.name}
-                  </Link>
-                  <div className="text-xs text-muted-foreground">
-                    {c.city}, {c.state} · {c.control === "PRIVATE" ? "Private" : "Public"}
+                <div className="flex items-start gap-3">
+                  <CollegeLogoPlaceholder name={c.name} size="md" className="mt-1" />
+                  <div className="min-w-0 space-y-1">
+                    <Link
+                      href={`/colleges/${c.slug}`}
+                      className="inline-flex min-h-11 items-center text-base font-bold text-ink underline-offset-4 hover:underline"
+                    >
+                      {c.name}
+                    </Link>
+                    <div className="text-xs text-muted-foreground">
+                      {c.city}, {c.state} · {c.control === "PRIVATE" ? "Private" : "Public"}
+                    </div>
                   </div>
                 </div>
 
