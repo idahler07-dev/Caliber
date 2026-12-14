@@ -3,7 +3,7 @@ import {
   ApplicationsView,
   type ApplicationProp,
 } from "@/components/applications-view";
-import { formatDeadline } from "@/lib/deadlines";
+import { formatDeadline, resolveRoundDeadline } from "@/lib/deadlines";
 import { listApplications, startableColleges } from "@/server/applications";
 import { requireCurrentUser } from "@/server/session";
 
@@ -18,20 +18,34 @@ export default async function ApplicationsPage() {
     startableColleges(user.id),
   ]);
 
-  const applications: ApplicationProp[] = apps.map((a) => ({
-    id: a.id,
-    slug: a.college.slug,
-    name: a.college.name,
-    status: a.status,
-    deadlineDisplay: a.deadlineAt ? formatDeadline(a.deadlineAt, "America/New_York", tz) : null,
-    items: a.items.map((i) => ({
-      id: i.id,
-      groupName: i.groupName,
-      title: i.title,
-      done: i.done,
-      notes: i.notes,
-    })),
-  }));
+  const applications: ApplicationProp[] = apps.map((a) => {
+    let deadlineDisplay: string | null = null;
+    if (a.round) {
+      deadlineDisplay = resolveRoundDeadline(
+        a.round.deadlineAt,
+        a.round.timeRule,
+        a.round.collegeTimeZone,
+        tz,
+      ).display;
+    } else if (a.deadlineAt) {
+      deadlineDisplay = formatDeadline(a.deadlineAt, "America/New_York", tz);
+    }
+
+    return {
+      id: a.id,
+      slug: a.college.slug,
+      name: a.college.name,
+      status: a.status,
+      deadlineDisplay,
+      items: a.items.map((i) => ({
+        id: i.id,
+        groupName: i.groupName,
+        title: i.title,
+        done: i.done,
+        notes: i.notes,
+      })),
+    };
+  });
 
   return (
     <div className="space-y-8">

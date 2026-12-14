@@ -46,7 +46,13 @@ export async function syncApplicationDeadlines(
   const wanted = new Set<string>();
 
   for (const entry of entries) {
-    if (!entry.round) continue;
+    if (!entry.round) {
+      await prisma.application.updateMany({
+        where: { userId, collegeId: entry.collegeId },
+        data: { roundType: "RD", deadlineAt: null },
+      });
+      continue;
+    }
     wanted.add(entry.collegeId);
     const resolved = resolveRoundDeadline(
       entry.round.deadlineAt,
@@ -87,13 +93,30 @@ export async function syncApplicationDeadlines(
       });
       await replaceReminders(current.id, userId, resolved.at);
     }
+
+    await prisma.application.updateMany({
+      where: { userId, collegeId: entry.collegeId },
+      data: {
+        roundType: entry.round.roundType,
+        deadlineAt: resolved.at,
+      },
+    });
   }
 
   const stale = existing.filter((d) => d.collegeId && !wanted.has(d.collegeId));
   if (stale.length > 0) {
+    const staleCollegeIds = stale
+      .map((d) => d.collegeId)
+      .filter((id): id is string => Boolean(id));
     await prisma.deadline.deleteMany({
       where: { id: { in: stale.map((d) => d.id) }, userId },
     });
+    if (staleCollegeIds.length > 0) {
+      await prisma.application.updateMany({
+        where: { userId, collegeId: { in: staleCollegeIds } },
+        data: { roundType: "RD", deadlineAt: null },
+      });
+    }
   }
 }
 

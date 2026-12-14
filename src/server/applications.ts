@@ -1,14 +1,21 @@
 import { prisma } from "@/lib/db";
 import { buildChecklist } from "@/lib/admissions/checklist";
+import { resolveRoundDeadline } from "@/lib/deadlines";
 
 export async function startApplication(userId: string, collegeId: string) {
-  const entry = await prisma.listEntry.findUnique({
-    where: { userId_collegeId: { userId, collegeId } },
-    include: {
-      round: true,
-      college: { include: { requirements: true, aid: true } },
-    },
-  });
+  const [entry, user] = await Promise.all([
+    prisma.listEntry.findUnique({
+      where: { userId_collegeId: { userId, collegeId } },
+      include: {
+        round: true,
+        college: { include: { requirements: true, aid: true } },
+      },
+    }),
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { timeZone: true },
+    }),
+  ]);
   if (!entry) {
     return { ok: false as const, error: "not_on_list" as const };
   }
@@ -45,12 +52,22 @@ export async function startApplication(userId: string, collegeId: string) {
       : null,
   });
 
+  const tz = user?.timeZone || "UTC";
+  const resolvedDeadlineAt = entry.round
+    ? resolveRoundDeadline(
+        entry.round.deadlineAt,
+        entry.round.timeRule,
+        entry.round.collegeTimeZone,
+        tz,
+      ).at
+    : null;
+
   const app = await prisma.application.create({
     data: {
       userId,
       collegeId,
       roundType: entry.round?.roundType ?? "RD",
-      deadlineAt: entry.round?.deadlineAt ?? null,
+      deadlineAt: resolvedDeadlineAt,
       platform: req?.platform ?? "COMMON_APP",
       status: "PLANNING",
       items: {
@@ -67,14 +84,27 @@ export async function startApplication(userId: string, collegeId: string) {
 }
 
 export async function listApplications(userId: string) {
-  return prisma.application.findMany({
-    where: { userId },
-    orderBy: { createdAt: "asc" },
-    include: {
-      college: { select: { slug: true, name: true } },
-      items: { orderBy: { position: "asc" } },
-    },
-  });
+  const [apps, entries] = await Promise.all([
+    prisma.application.findMany({
+      where: { userId },
+      orderBy: { createdAt: "asc" },
+      include: {
+        college: { select: { slug: true, name: true } },
+        items: { orderBy: { position: "asc" } },
+      },
+    }),
+    prisma.listEntry.findMany({
+      where: { userId },
+      include: { round: true },
+    }),
+  ]);
+  const roundByCollege = new Map(
+    entries.map((entry) => [entry.collegeId, entry.round] as const),
+  );
+  return apps.map((app) => ({
+    ...app,
+    round: roundByCollege.get(app.collegeId) ?? null,
+  }));
 }
 
 export async function startableColleges(userId: string) {

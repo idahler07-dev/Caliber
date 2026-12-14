@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/controls";
+import { CollegeLogoPlaceholder } from "@/components/colleges/college-logo-placeholder";
 
 export type AppItemProp = {
   id: string;
@@ -103,17 +104,20 @@ export function ApplicationsView({
         return (
           <Card key={app.id} className="space-y-4 p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <Link
-                  href={`/colleges/${app.slug}`}
-                  className="text-base font-semibold text-ink hover:underline"
-                >
-                  {app.name}
-                </Link>
-                <p className="text-sm text-ink-2">
-                  {done} of {app.items.length} done
-                  {app.deadlineDisplay ? ` · ${app.deadlineDisplay}` : ""}
-                </p>
+              <div className="flex min-w-0 items-start gap-3">
+                <CollegeLogoPlaceholder name={app.name} size="sm" className="mt-0.5" />
+                <div>
+                  <Link
+                    href={`/colleges/${app.slug}`}
+                    className="text-base font-semibold text-ink hover:underline"
+                  >
+                    {app.name}
+                  </Link>
+                  <p className="text-sm text-ink-2">
+                    {done} of {app.items.length} done
+                    {app.deadlineDisplay ? ` · ${app.deadlineDisplay}` : ""}
+                  </p>
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 <select
