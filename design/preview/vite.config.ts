@@ -17,5 +17,7 @@ export default defineConfig({
     },
     dedupe: ["react", "react-dom", "motion", "radix-ui"],
   },
+  // the app's own postcss.config.mjs sits higher up the tree; the kit uses the Tailwind Vite plugin, not PostCSS
+  css: { postcss: { plugins: [] } },
   server: { fs: { allow: [here("..")] } },
 });
