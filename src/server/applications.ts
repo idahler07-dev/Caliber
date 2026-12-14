@@ -1,0 +1,157 @@
+import { prisma } from "@/lib/db";
+import { buildChecklist } from "@/lib/admissions/checklist";
+import { resolveRoundDeadline } from "@/lib/deadlines";
+
+export async function startApplication(userId: string, collegeId: string) {
+  const [entry, user] = await Promise.all([
+    prisma.listEntry.findUnique({
+      where: { userId_collegeId: { userId, collegeId } },
+      include: {
+        round: true,
+        college: { include: { requirements: true, aid: true } },
+      },
+    }),
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { timeZone: true },
+    }),
+  ]);
+  if (!entry) {
+    return { ok: false as const, error: "not_on_list" as const };
+  }
+
+  const existing = await prisma.application.findUnique({
+    where: { userId_collegeId: { userId, collegeId } },
+  });
+  if (existing) {
+    return { ok: true as const, id: existing.id, created: false };
+  }
+
+  const req = entry.college.requirements;
+  const aid = entry.college.aid;
+  const items = buildChecklist({
+    platform: req?.platform ?? "COMMON_APP",
+    supplementCount: req?.supplementCount ?? 0,
+    recCount: req?.recCount ?? 2,
+    interviewPolicy: req?.interviewPolicy ?? null,
+    englishMinIelts: req?.englishMinIelts ?? null,
+    englishMinToefl: req?.englishMinToefl ?? null,
+    englishMinDet: req?.englishMinDet ?? null,
+    englishWaiverAvailable: req?.englishWaiverAvailable ?? false,
+    appFeeUsd: req?.appFeeUsd ?? null,
+    feeWaiverAvailable: req?.feeWaiverAvailable ?? false,
+    testPolicy: entry.college.testPolicy ?? null,
+    aid: aid
+      ? {
+          isfaaAccepted: aid.isfaaAccepted,
+          cssProfileRequired: aid.cssProfileRequired,
+          cssFeeWaiverAvailable: aid.cssFeeWaiverAvailable,
+          meetsFullNeedIntl: aid.meetsFullNeedIntl,
+          meritAidIntl: aid.meritAidIntl,
+        }
+      : null,
+  });
+
+  const tz = user?.timeZone || "UTC";
+  const resolvedDeadlineAt = entry.round
+    ? resolveRoundDeadline(
+        entry.round.deadlineAt,
+        entry.round.timeRule,
+        entry.round.collegeTimeZone,
+        tz,
+      ).at
+    : null;
+
+  const app = await prisma.application.create({
+    data: {
+      userId,
+      collegeId,
+      roundType: entry.round?.roundType ?? "RD",
+      deadlineAt: resolvedDeadlineAt,
+      platform: req?.platform ?? "COMMON_APP",
+      status: "PLANNING",
+      items: {
+        create: items.map((item, position) => ({
+          groupName: item.groupName,
+          title: item.title,
+          notes: item.notes ?? null,
+          position,
+        })),
+      },
+    },
+  });
+  return { ok: true as const, id: app.id, created: true };
+}
+
+export async function listApplications(userId: string) {
+  const [apps, entries] = await Promise.all([
+    prisma.application.findMany({
+      where: { userId },
+      orderBy: { createdAt: "asc" },
+      include: {
+        college: { select: { slug: true, name: true } },
+        items: { orderBy: { position: "asc" } },
+      },
+    }),
+    prisma.listEntry.findMany({
+      where: { userId },
+      include: { round: true },
+    }),
+  ]);
+  const roundByCollege = new Map(
+    entries.map((entry) => [entry.collegeId, entry.round] as const),
+  );
+  return apps.map((app) => ({
+    ...app,
+    round: roundByCollege.get(app.collegeId) ?? null,
+  }));
+}
+
+export async function startableColleges(userId: string) {
+  const [entries, apps] = await Promise.all([
+    prisma.listEntry.findMany({
+      where: { userId },
+      orderBy: { position: "asc" },
+      include: { college: { select: { id: true, name: true } } },
+    }),
+    prisma.application.findMany({ where: { userId }, select: { collegeId: true } }),
+  ]);
+  const started = new Set(apps.map((a) => a.collegeId));
+  return entries
+    .filter((e) => !started.has(e.collegeId))
+    .map((e) => ({ collegeId: e.collegeId, name: e.college.name }));
+}
+
+export async function setItemDone(userId: string, itemId: string, done: boolean) {
+  const res = await prisma.applicationItem.updateMany({
+    where: { id: itemId, application: { userId } },
+    data: { done },
+  });
+  return res.count > 0;
+}
+
+export async function setApplicationStatus(
+  userId: string,
+  applicationId: string,
+  status:
+    | "PLANNING"
+    | "IN_PROGRESS"
+    | "SUBMITTED"
+    | "ACCEPTED"
+    | "WAITLISTED"
+    | "DEFERRED"
+    | "REJECTED",
+) {
+  const res = await prisma.application.updateMany({
+    where: { id: applicationId, userId },
+    data: { status },
+  });
+  return res.count > 0;
+}
+
+export async function deleteApplication(userId: string, applicationId: string) {
+  const res = await prisma.application.deleteMany({
+    where: { id: applicationId, userId },
+  });
+  return res.count > 0;
+}
