@@ -330,3 +330,9 @@ Round 12 log
 - Icons: Phosphor, regular, filled when selected; target, sparkles and clock icons removed; tags and due dates use dots.
 - Logos: flat Caliber mark and app icon (no gradients, glints or shadows); school monograms in the school's colour.
 - Layout: the preview's controls moved out of the page into a thin preview bar at the top (no more Kit button on top of content); home header greets and says what matters; Ask Cal sits in the top bar and grows into the chat from there; deadlines are shorter rows; the tab bar shows the selected tab with a filled icon; onboarding questions are left aligned.
+
+## Round 13 (Daler, 18:53)
+
+- **One Cal on home:** the peeking Cal on the next-step card is gone; Cal on home is the one in Ask Cal.
+- **Onboarding, one planned move per step, each a different kind:** name, a bow; grade, a peek over the answers pointing at yours (from his own row when there is no free room) and a push-off home as the page changes; country, a roll off with the page and back in with the next; SAT, a big leap over to the answer you chose, a bounce on its top edge at the empty right end, and a leap home (only where that landing covers nothing; otherwise he points from his row); major, a roll off with the page that comes back in and turns straight into the loader, then the summary. The summary keeps its peek and point at "Show my colleges".
+- **Step bar:** one segment per question, and the current question's segment fills fully (question 2 of 5 shows two full segments); the half-filled segment is gone. Segments fill with a short ease instead of a spring that overshot.

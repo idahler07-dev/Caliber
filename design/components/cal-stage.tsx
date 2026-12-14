@@ -276,7 +276,7 @@ export function useCalStage(size: number) {
     setMood("calm");
   };
 
-  const play = async (move: CalMove, opts: { away?: number; dir?: -1 | 1; gap?: number } = {}) => {
+  const play = async (move: CalMove, opts: { away?: number; dir?: -1 | 1; gap?: number; calm?: boolean } = {}) => {
     if (busy.current) return;
     busy.current = true;
     try {
@@ -333,7 +333,7 @@ export function useCalStage(size: number) {
           await wait(140);
           // comes back in fast, overshoots home, and rocks to a stop
           await run(x, r * 0.55, { duration: 0.7, ease: [0.15, 0.6, 0.35, 1] });
-          void dizzySpell();
+          if (!opts.calm) void dizzySpell();
           await run(x, 0, { type: "spring", stiffness: 110, damping: 6 });
         });
         await wait(1300);
@@ -609,6 +609,36 @@ export function useCalStage(size: number) {
     ptSide.set(0);
   };
 
+  /*
+   * A big leap over to the chosen card: he lands on its top edge at the empty
+   * right end, gives it a happy squash, and springs back home. Only where the
+   * landing covers nothing; returns false otherwise (then point from his row).
+   */
+  const bounceOn = async (el: Element | null) => {
+    const home = root.current?.getBoundingClientRect();
+    if (!el || !home || busy.current) return false;
+    const b = el.getBoundingClientRect();
+    const cx = b.right - size * 0.62 - 10;
+    const land0 = { left: cx - size * 0.5, right: cx + size * 0.5, top: b.top - size * 0.98, bottom: b.top - 1 };
+    if (coversSomething(land0)) return false;
+    const to = { x: cx - (home.left + home.width / 2), y: b.top - home.top - size * (107 / 110) };
+    if (still) return true;
+    await jumpTo(to, "leap");
+    busy.current = true;
+    try {
+      setMood("happy");
+      lookAt(el);
+      await squashTo(1.1, 0.88, 0.1);
+      await settle();
+      await wait(280);
+    } finally {
+      busy.current = false;
+    }
+    lookAt(null);
+    await jumpTo({ x: 0, y: 0 }, "leap");
+    return true;
+  };
+
   /* A wave from wherever he is: one hand comes out beside him and waves twice. */
   const wave = async (side: -1 | 1 = 1) => {
     if (still || busy.current || ptSide.get()) return;
@@ -723,7 +753,7 @@ export function useCalStage(size: number) {
     return Math.abs(to - cx) < size ? null : { x: to - cx, y: 0 };
   };
 
-  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, gaze, offsetOnto, offsetBeside, laneEnd, peekOver, unpeek, leaveTo, pointAt, unpoint, wave, gest, line, handsOn, handL, handR, spread, press, ptSide, ptX, ptY, ptRot, ptFlip, finger, poke, pokeDir, size, busy };
+  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, gaze, offsetOnto, offsetBeside, laneEnd, peekOver, unpeek, leaveTo, pointAt, unpoint, wave, bounceOn, gest, line, handsOn, handL, handR, spread, press, ptSide, ptX, ptY, ptRot, ptFlip, finger, poke, pokeDir, size, busy };
 }
 
 /* A tiny driver for a 0..1 progress with a listener, without a React hook. */

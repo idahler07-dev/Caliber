@@ -275,14 +275,19 @@ export function SignInScreen() {
 
 /* ---------------- Onboarding (PLAN 5.2): one question per page ---------------- */
 /* What Cal does after each answer (see design/MASTER-PLAN.md, round 6 choreography map). */
-type Beat = ({ move: CalReact } | { trip: true; then?: "rollOff" }) & { exit?: "rollThrough" };
+/*
+ * One planned move per step, each a different kind, so the five questions feel like a little story:
+ * name: a bow · grade: a peek over the answers, pointing at yours · country: a roll off with the page and back in
+ * SAT: a big leap over to the answer you chose, a bounce on it, and back · major: a roll that turns into the loader.
+ */
+type Beat = { kind: "bow" | "peek" | "roll" | "leap" | "load"; face?: CalReact };
 type Q = { key: string; ask: (a: Record<string, string>) => string; hint?: string; options?: string[]; typed?: { label: string; placeholder: string; prefill?: string }; beat: (answer: string) => Beat };
 const QUESTIONS: Q[] = [
-  { key: "name", ask: () => "Hi, I'm Cal. What should I call you?", hint: "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name", prefill: "Priya" }, beat: () => ({ move: "bow" }) },
-  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"], beat: (a) => ({ move: a === "Grade 12" || a === "Gap year" ? "ready" : "nod", exit: "rollThrough" }) },
-  { key: "country", ask: () => "Where do you live?", hint: "I'll only show aid that's open to students from your country.", options: ["India", "Uzbekistan", "Nigeria", "Vietnam", "Brazil", "Somewhere else"], beat: () => ({ trip: true }) },
-  { key: "sat", ask: () => "Have you taken the SAT?", options: ["Yes", "It's booked", "Not yet"], beat: (a) => ({ move: a === "Yes" ? "excited" : a === "Not yet" ? "lean" : "nod", exit: "rollThrough" }) },
-  { key: "major", ask: () => "What do you want to study?", options: ["Computer science", "Business", "Biology", "Economics", "Not sure yet"], beat: () => ({ trip: true, then: "rollOff" }) },
+  { key: "name", ask: () => "Hi, I'm Cal. What should I call you?", hint: "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name", prefill: "Priya" }, beat: () => ({ kind: "bow" }) },
+  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"], beat: () => ({ kind: "peek" }) },
+  { key: "country", ask: () => "Where do you live?", hint: "I'll only show aid that's open to students from your country.", options: ["India", "Uzbekistan", "Nigeria", "Vietnam", "Brazil", "Somewhere else"], beat: () => ({ kind: "roll", face: "nod" }) },
+  { key: "sat", ask: () => "Have you taken the SAT?", options: ["Yes", "It's booked", "Not yet"], beat: (a) => ({ kind: "leap", face: a === "Yes" ? "excited" : a === "Not yet" ? "lean" : "nod" }) },
+  { key: "major", ask: () => "What do you want to study?", options: ["Computer science", "Business", "Biology", "Economics", "Not sure yet"], beat: () => ({ kind: "load" }) },
 ];
 
 type Step = number | "finding" | "recap";
@@ -364,14 +369,15 @@ function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; o
 /* Step header: one segment per question, the current one filling. */
 function Steps({ at, total }: { at: number; total: number }) {
   return (
-    <div className="flex items-center gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.min(at, total)} aria-label={at < total ? `Question ${at + 1} of ${total}` : "All questions answered"}>
+    <div className="flex items-center gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.min(at + 1, total)} aria-label={at < total ? `Question ${at + 1} of ${total}` : "All questions answered"}>
+      {/* one segment per question; the current question's segment is full (question 2 of 5 = two full segments), never a half bar */}
       {Array.from({ length: total }, (_, n) => (
         <span key={n} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-track">
           <motion.span
-            className="absolute inset-y-0 left-0 rounded-full bg-cal-strong"
+            className="absolute inset-0 origin-left rounded-full bg-cal-strong"
             initial={false}
-            animate={{ width: n < at ? "100%" : n === at ? "35%" : "0%" }}
-            transition={{ type: "spring", stiffness: 160, damping: 24 }}
+            animate={{ scaleX: n <= at ? 1 : 0 }}
+            transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1], delay: n === at ? 0.08 : 0 }}
           />
         </span>
       ))}
@@ -463,6 +469,21 @@ export function OnboardingScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
+  // the last answer: Cal rolls off with the page, rolls back in and turns into the loader, then the summary shows
+  const toSummary = async () => {
+    const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    cal.lookAt(null);
+    const ride = cal.play("rollAcross", { calm: true });
+    await pause(200);
+    go("finding", 1);
+    await ride;
+    cal.setLoading(true);
+    await pause(2600);
+    cal.setLoading(false);
+    await pause(800);
+    go("recap", 1);
+  };
+
   const answer = async (text: string) => {
     if (!q || moving.current) return;
     moving.current = true;
@@ -474,68 +495,52 @@ export function OnboardingScreen() {
     try {
       const skip = text === "Skip for now";
       const pickEl = q.options && !skip ? document.querySelector(`[data-choice="${CSS.escape(text)}"]`) : null;
-      const beat: Beat = skip ? { move: "nod" } : q.beat(text);
+      const beat: Beat = skip ? { kind: "bow" } : q.beat(text);
       cal.lookAt(pickEl);
-      const last = i === QUESTIONS.length - 1;
+      const next1 = () => go(i + 1, 1);
+      // the page leaves with him and the next one comes in as he rolls back in
+      const rollWithPage = async () => {
+        cal.lookAt(null);
+        const ride = cal.play("rollThrough", { dir: -1, gap: 260 });
+        await pause(150);
+        next1();
+        await ride;
+      };
 
       if (skip) {
         cal.setMood("thinking");
         await pause(450);
         cal.setMood("calm");
-      } else if ("trip" in beat && pickEl) {
-        // Cal gets in behind the top edge of the list (a varied free spot, entry and pose) and points at your pick.
-        // With no free spot above the list (most phones) he stays in his own row and points from there.
-        const list = pickEl.closest("[role=radiogroup]");
-        const peeked = await cal.peekOver(list, { point: pickEl });
+        cal.lookAt(null);
+        if (i === QUESTIONS.length - 1) return void (await toSummary());
+        next1();
+      } else if (beat.kind === "bow") {
+        await Promise.all([cal.play("bow"), pause(320)]);
+        cal.lookAt(null);
+        next1();
+      } else if (beat.kind === "peek") {
+        // in behind the top edge of the answers (a free spot, varied entry and pose), pointing at yours;
+        // with no free room above them (most phones) he points from his own row instead
+        const peeked = await cal.peekOver(pickEl?.closest("[role=radiogroup]") ?? null, { point: pickEl });
         if (!peeked) await cal.pointAt(pickEl);
         await pause(450);
-        if (beat.then === "rollOff") {
-          // the last answer starts the search: out of the peek with a push-off as the page changes, then a roll off to search
-          if (peeked) await cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go("finding", 1) });
-          else (await cal.unpoint(), go("finding", 1));
-          await cal.play("rollAcross");
-          cal.setLoading(true);
-          await pause(2600);
-          cal.setLoading(false);
-          await pause(800);
-          go("recap", 1);
-          return;
-        }
         cal.lookAt(null);
-        if (peeked) {
-          // one move: he pushes off the edge, the cards leave under him, he lands home as the next page settles
-          await cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go(i + 1, 1) });
-        } else {
-          // from his row: the hand goes back, and he rolls off with this page and back in with the next
-          await cal.unpoint();
-          const ride = cal.play("rollThrough", { dir: -1, gap: 260 });
-          await pause(150);
-          go(i + 1, 1);
-          await ride;
-        }
-        return;
-      } else if ("move" in beat) {
-        await Promise.all([cal.play(beat.move), pause(320)]);
-        if (beat.exit === "rollThrough" && !last) {
-          // Cal leaves with this page and arrives with the next one
-          cal.lookAt(null);
-          const ride = cal.play("rollThrough", { dir: -1, gap: 260 });
-          await pause(150);
-          go(i + 1, 1);
-          await ride;
-          return;
-        }
+        // one move: he pushes off the edge, the cards leave under him, he lands home as the next page settles
+        if (peeked) await cal.leaveTo({ x: 0, y: 0 }, { onLift: next1 });
+        else (await cal.unpoint(), await cal.play("nod"), next1());
+      } else if (beat.kind === "roll") {
+        await Promise.all([cal.play(beat.face ?? "nod"), pause(320)]);
+        await rollWithPage();
+      } else if (beat.kind === "leap") {
+        // a big leap over to the answer you chose, a bounce on its edge, and back home
+        const leapt = await cal.bounceOn(pickEl);
+        if (!leapt) (await cal.pointAt(pickEl), await pause(500), await cal.unpoint());
+        await cal.play(beat.face ?? "nod");
+        cal.lookAt(null);
+        next1();
+      } else {
+        await toSummary();
       }
-      cal.lookAt(null);
-      if (last) {
-        go("finding", 1);
-        await cal.play("rollAcross");
-        cal.setLoading(true);
-        await pause(2600);
-        cal.setLoading(false);
-        await pause(800);
-        go("recap", 1);
-      } else go(i + 1, 1);
     } finally {
       moving.current = false;
     }
@@ -826,7 +831,6 @@ export function HomeScreen() {
       <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 pt-8 max-lg:grid-cols-1 max-md:pt-6">
         <div className="flex flex-col gap-5">
           {/* Next step: the one primary action of the page */}
-          <CalPeek size={64}>
           <Card className="gap-4 bg-ink p-6 text-white shadow-[var(--sh-md)] max-md:p-5">
             <div className="text-xs font-semibold uppercase tracking-[.06em] text-white/70">
               Next step
@@ -836,7 +840,7 @@ export function HomeScreen() {
                 <div className="h-7 w-2/3 rounded-lg bg-white/12" />
               </Loading>
             ) : (
-              <div data-cal-point className="text-h3 font-bold leading-8 tracking-[-.015em]">{mode === "new" ? "Add your SAT score" : "Finish your Why Brown essay"}</div>
+              <div className="text-h3 font-bold leading-8 tracking-[-.015em]">{mode === "new" ? "Add your SAT score" : "Finish your Why Brown essay"}</div>
             )}
             <div className="flex flex-wrap items-center gap-3">
               <Button size="lg" className="bg-white text-ink shadow-none hover:bg-white/90">
@@ -846,7 +850,6 @@ export function HomeScreen() {
               <span className="text-sm text-white/70">{mode === "new" ? "5 min" : "120 of 250 words · due in 9 days"}</span>
             </div>
           </Card>
-          </CalPeek>
 
           {mode !== "loading" && mode === "new" && (
             <Card>
