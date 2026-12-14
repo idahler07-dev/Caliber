@@ -110,12 +110,8 @@ function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
     case "wink":
       return side < 0 ? <path d={PILL} {...ink} strokeWidth={EYE_W} /> : <path d="M-8 2.5C-6-2.2-3.2-3.8 0-3.8S6-2.2 8 2.5" {...ink} strokeWidth="6.5" />;
     case "worried":
-      return (
-        <>
-          <path d="M0 3.5V-2.5" {...ink} strokeWidth={EYE_W} />
-          <path d={side < 0 ? "M-7.5-13L5-17.5" : "M7.5-13L-5-17.5"} {...ink} strokeWidth="4" />
-        </>
-      );
+      // bold, no brows: a lid slants down toward the outer corner, so the inner corners rise
+      return <path d="M-7.2-4L7.2-9.4V4.4A7.2 7.2 0 0 1-7.2 4.4Z" fill="currentColor" transform={side < 0 ? undefined : "scale(-1 1)"} />;
     case "wow":
       // surprise: big round eyes, raised
       return <ellipse cy="-2" rx="10" ry="11.6" fill="currentColor" />;
@@ -123,24 +119,14 @@ function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
       // eager: taller, bolder pills, lifted
       return <path d="M0 6V-9" {...ink} strokeWidth={EYE_W * 1.22} />;
     case "sad":
-      // a lid slants down toward the outer corner, eyes sit lower
-      return <path d="M-6.4 0.2L6.4-3.6V4.4A6.4 6.4 0 0 1-6.4 4.4Z" fill="currentColor" transform={side < 0 ? "translate(0 1.5) scale(1.15)" : "translate(0 1.5) scale(-1.15 1.15)"} />;
+      // low and heavy-lidded: the lid slants down to the outer corner, the eyes sit lower
+      return <path d="M-7.2 0.2L7.2-3.4V4.2A7.2 7.2 0 0 1-7.2 4.2Z" fill="currentColor" transform={side < 0 ? "translate(0 3) scale(1.15)" : "translate(0 3) scale(-1.15 1.15)"} />;
     case "focused":
-      // a lid comes down over the top of the eye: determined
-      return (
-        <>
-          <path d="M-6.2-2.6L6.2-0.6V3.6A6.2 6.2 0 0 1-6.2 3.6Z" fill="currentColor" transform={side < 0 ? undefined : "scale(-1 1)"} />
-          <path d={side < 0 ? "M-8-12l13 1.2" : "M8-12l-13 1.2"} {...ink} strokeWidth="3.4" />
-        </>
-      );
+      // determined: a flat lid lowered over the top of each eye, no brows
+      return <path d="M-7-3.6H7V3.6A7 7 0 0 1-7 3.6Z" fill="currentColor" />;
     case "oops":
-      // small eyes glancing down, a sweat drop on one side
-      return (
-        <>
-          <ellipse cy="2.5" rx="4.6" ry="5.4" fill="currentColor" />
-          {side > 0 && <path d="M15-15c-2.6 3.4-3.8 5.4-3.8 7.1a3.8 3.8 0 0 0 7.6 0c0-1.7-1.2-3.7-3.8-7.1z" fill="#E9FBFF" stroke={EYE} strokeWidth="1.6" />}
-        </>
-      );
+      // a wince: both eyes squeezed into bold, slightly tilted bars
+      return <path d={side < 0 ? "M-7-1.6L7 1.6" : "M7-1.6L-7 1.6"} {...ink} strokeWidth="6.5" />;
     case "love":
       return <path d="M0 9.5c-12-7.2-6.4-17.8 0-11.6 6.4-6.2 12 4.4 0 11.6z" fill="currentColor" />;
     case "dizzy":
@@ -154,7 +140,7 @@ function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
     case "thinking":
       // one eye narrowed under a lid, the other open
       return side < 0 ? (
-        <path d="M-6.6-2.2H6.6V1.6A6.6 6.6 0 0 1-6.6 1.6Z" fill="currentColor" />
+        <path d="M-7-3H7V2.6A7 7 0 0 1-7 2.6Z" fill="currentColor" />
       ) : (
         <path d={PILL} {...ink} strokeWidth={EYE_W} />
       );
@@ -163,7 +149,7 @@ function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
   }
 }
 
-const OPEN: Look[] = ["calm", "wow", "focused", "worried", "oops", "thinking", "excited", "sad"];
+const OPEN: Look[] = ["calm", "wow", "focused", "worried", "thinking", "excited"];
 
 /*
  * Cal's loader. The eyes slide together and melt into one dot (from the

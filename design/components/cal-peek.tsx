@@ -19,20 +19,26 @@ import { animate, motion, useMotionValue, useReducedMotion } from "motion/react"
 import { Cal, type CalMood } from "./cal";
 import { cn } from "@/lib/utils";
 
-function Hand({ id }: { id: string }) {
+/*
+ * A hand: one soft rounded nub in Cal's own glass, lit from the top-left like
+ * the ball, with a faint contact shadow where it presses on the edge. No
+ * fingers, no outlines: it reads as part of the same ball.
+ */
+export function CalHand({ id, w = 20 }: { id: string; w?: number }) {
+  const h = w * 0.62;
   return (
-    <svg viewBox="0 0 22 14" width="22" height="14" aria-hidden="true" className="block">
+    <svg viewBox="0 0 20 14" width={w} height={h * 1.13} aria-hidden="true" className="block overflow-visible">
       <defs>
-        <radialGradient id={id} cx="35%" cy="25%" r="85%">
-          <stop offset="0" stopColor="#9BE7F6" />
-          <stop offset=".5" stopColor="#4FCDE8" />
-          <stop offset="1" stopColor="#1BAFD3" />
+        <radialGradient id={id} cx="32%" cy="22%" r="90%">
+          <stop offset="0" stopColor="#A6ECF8" />
+          <stop offset=".45" stopColor="#4FCDE8" />
+          <stop offset="1" stopColor="#0E9CC2" />
         </radialGradient>
       </defs>
-      {/* a mitt with three soft knuckles over the edge */}
-      <path d="M2 9C2 4.6 4.6 2 8 2h6c3.4 0 6 2.6 6 7v1.4c0 1-.8 1.6-1.7 1.6H3.7C2.8 12 2 11.4 2 10.4Z" fill={`url(#${id})`} stroke="#0787AA" strokeWidth="1" />
-      <path d="M8 6.5v3M11 6v3.5M14 6.5v3" stroke="#0787AA" strokeWidth="1" strokeLinecap="round" opacity=".55" />
-      <path d="M5 4.6c1-.9 2.2-1.3 3.4-1.3" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".7" />
+      <ellipse cx="10" cy="12.6" rx="8.4" ry="1.4" fill="#0A2742" opacity=".14" />
+      <rect x="1" y="2" width="18" height="10.4" rx="5.2" fill={`url(#${id})`} />
+      <rect x="1" y="2" width="18" height="10.4" rx="5.2" fill="none" stroke="#0787AA" strokeOpacity=".35" strokeWidth=".8" />
+      <ellipse cx="6.6" cy="4.6" rx="3" ry="1.2" fill="#fff" opacity=".55" />
     </svg>
   );
 }
@@ -125,9 +131,9 @@ export function CalPeek({
       <div className="relative z-10">{children}</div>
       {/* the hands grip the edge in front of the card; they sink out of sight with Cal, never over the content */}
       <div aria-hidden className={cn("pointer-events-none absolute top-0 z-20 overflow-hidden", side === "right" ? "right-7" : "left-7")} style={{ width: size, height: show + 6 }}>
-        <motion.div className="absolute flex justify-between" style={{ top: show - 8, left: -size * 0.06, right: -size * 0.06, y: rise }}>
-          <Hand id={uid + "l"} />
-          <Hand id={uid + "r"} />
+        <motion.div className="absolute flex justify-between" style={{ top: show - size * 0.12, left: 0, right: 0, y: rise }}>
+            <CalHand id={uid + "l"} w={Math.round(size * 0.32)} />
+          <CalHand id={uid + "r"} w={Math.round(size * 0.32)} />
         </motion.div>
       </div>
     </div>
