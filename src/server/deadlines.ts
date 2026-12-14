@@ -72,7 +72,9 @@ export async function syncApplicationDeadlines(
       await replaceReminders(created.id, userId, resolved.at);
     } else if (
       current.dueAt.getTime() !== resolved.at.getTime() ||
-      current.title !== title
+      current.title !== title ||
+      current.timeRule !== entry.round.timeRule ||
+      current.sourceTimeZone !== resolved.effectiveTimeZone
     ) {
       await prisma.deadline.update({
         where: { id: current.id },
@@ -93,6 +95,15 @@ export async function syncApplicationDeadlines(
       where: { id: { in: stale.map((d) => d.id) }, userId },
     });
   }
+}
+
+export async function syncApplicationDeadlinesForUser(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { timeZone: true, deletedAt: true },
+  });
+  if (!user || user.deletedAt) return;
+  await syncApplicationDeadlines(userId, user.timeZone || "UTC");
 }
 
 export async function listDeadlines(userId: string) {
@@ -159,18 +170,20 @@ export async function sendDueReminders(
   let sent = 0;
   let skipped = 0;
   for (const r of due) {
+    const claimed = await prisma.reminder.updateMany({
+      where: { id: r.id, sentAt: null },
+      data: { sentAt: now },
+    });
+    if (claimed.count !== 1) continue;
+
     const email = r.user.email;
-    // Skip finished, past, or unreachable items but mark them handled.
+    // Skip finished, past, or unreachable items (already claimed as handled).
     if (
       !email ||
       r.user.deletedAt ||
       r.deadline.completed ||
       r.deadline.dueAt.getTime() <= now.getTime()
     ) {
-      await prisma.reminder.update({
-        where: { id: r.id },
-        data: { sentAt: now },
-      });
       skipped += 1;
       continue;
     }
@@ -186,13 +199,15 @@ export async function sendDueReminders(
         `Due in ${r.offsetDays} day${r.offsetDays === 1 ? "" : "s"}: ${r.deadline.title}`,
         `${r.deadline.title} is due ${when} (${tz}).\n\nConfirm the exact time on the college's own site.\n\n— Caliber`,
       );
-      await prisma.reminder.update({
-        where: { id: r.id },
-        data: { sentAt: now },
-      });
       sent += 1;
     } catch {
-      // leave unsent; the next cron run retries
+      // Release claim so the next cron run can retry.
+      await prisma.reminder
+        .updateMany({
+          where: { id: r.id, sentAt: now },
+          data: { sentAt: null },
+        })
+        .catch(() => {});
     }
   }
   return { checked: due.length, sent, skipped };

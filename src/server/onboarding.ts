@@ -4,6 +4,7 @@ import {
   SatStatus,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
+import { syncApplicationDeadlinesForUser } from "@/server/deadlines";
 
 function isValidIanaTimeZone(tz: string): boolean {
   try {
@@ -47,7 +48,7 @@ export async function saveOnboardingProgress(
   userId: string,
   input: OnboardingPatchInput,
 ) {
-  return prisma.$transaction(async (tx) => {
+  const profile = await prisma.$transaction(async (tx) => {
     if (input.preferredName || input.ageConfirmed === true || input.timeZone) {
       await tx.user.update({
         where: { id: userId },
@@ -59,7 +60,7 @@ export async function saveOnboardingProgress(
       });
     }
 
-    const profile = await tx.studentProfile.upsert({
+    const saved = await tx.studentProfile.upsert({
       where: { userId },
       update: {
         ...(input.preferredName !== undefined && {
@@ -115,8 +116,13 @@ export async function saveOnboardingProgress(
       });
     }
 
-    return profile;
+    return saved;
   });
+
+  if (input.timeZone) {
+    await syncApplicationDeadlinesForUser(userId);
+  }
+  return profile;
 }
 
 export async function completeOnboarding(
@@ -124,7 +130,7 @@ export async function completeOnboarding(
   input: OnboardingCompleteInput,
 ) {
   const now = new Date();
-  return prisma.$transaction(async (tx) => {
+  const profile = await prisma.$transaction(async (tx) => {
     await tx.user.update({
       where: { id: userId },
       data: {
@@ -135,7 +141,7 @@ export async function completeOnboarding(
       },
     });
 
-    const profile = await tx.studentProfile.upsert({
+    const saved = await tx.studentProfile.upsert({
       where: { userId },
       update: {
         preferredName: input.preferredName,
@@ -181,6 +187,11 @@ export async function completeOnboarding(
       });
     }
 
-    return profile;
+    return saved;
   });
+
+  if (input.timeZone) {
+    await syncApplicationDeadlinesForUser(userId);
+  }
+  return profile;
 }
