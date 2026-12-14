@@ -18,12 +18,12 @@
  * vector-sharp at every size. Rule: never more than one Cal on a screen.
  */
 import * as React from "react";
-import { animate, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
 
 const EYE = "#0A2742";
-export type CalMood = "calm" | "thinking" | "wow" | "focused" | "oops" | "love";
-export type CalReaction = "right" | "wrong" | null;
+export type CalMood = "calm" | "thinking" | "wow" | "focused" | "oops" | "love" | "happy";
+export type CalReaction = "right" | "wrong" | "dizzy" | null;
 
 /* The original artwork's geometry (160 box): ball at 80,80 radius 52; eyes at x 65.17 and 94.83. */
 const R = 52;
@@ -58,7 +58,7 @@ function TrackedG({ t, children, ...rest }: { t: MotionValue<string>; children: 
  * original's pills (round-capped strokes); expressions change the shape,
  * never add a white dot on top (the glass does the shine).
  */
-type Look = CalMood | "worried" | "smile";
+type Look = CalMood | "worried" | "smile" | "dizzy";
 function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
   switch (look) {
     case "smile":
@@ -83,12 +83,71 @@ function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
       return <path d={side < 0 ? "M-5.5-8L5.5 0-5.5 8" : "M5.5-8L-5.5 0 5.5 8"} fill="none" stroke={EYE} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />;
     case "love":
       return <path d="M0 10c-12.5-7.5-6.5-18.5 0-12 6.5-6.5 12.5 4.5 0 12z" fill={EYE} />;
+    case "dizzy":
+      // spiral eyes that turn slowly (still for reduced motion)
+      return (
+        <g>
+          <path d="M0 0m-2.2 0a2.2 2.2 0 1 1 4.4 0a4.6 4.6 0 1 1-9.2 0a7 7 0 1 1 14 0a9.2 9.2 0 1 1-18.4 0" fill="none" stroke={EYE} strokeWidth="3" strokeLinecap="round" />
+          <animateTransform attributeName="transform" type="rotate" from={side < 0 ? "0" : "360"} to={side < 0 ? "360" : "0"} dur="1.1s" repeatCount="indefinite" />
+        </g>
+      );
     case "thinking":
       // one eye half-closed while it thinks
       return <path d={side < 0 ? "M0 2.5V-2.5" : `M0 ${EYE_HALF}V${-EYE_HALF}`} stroke={EYE} strokeWidth={EYE_W} strokeLinecap="round" />;
     default:
       return <path d={`M0 ${EYE_HALF}V${-EYE_HALF}`} stroke={EYE} strokeWidth={EYE_W} strokeLinecap="round" />;
   }
+}
+
+/*
+ * Cal's loader, from the original animation: the eyes slide together, melt
+ * into one dot, open into a ring, then close into the C of the logo, which
+ * spins (two easing turns per loop). The two eyes become the top and bottom
+ * halves of the C, so it reads as the same Cal, busy.
+ */
+const L_TOP = [
+  "M65.17 86C65.17 84 65.17 82 65.17 80C65.17 78 65.17 76 65.17 74",
+  "M72 85C72 83.33 72 81.67 72 80C72 78.33 72 76.67 72 75",
+  "M77.8 80C77.8 78.78 78.78 77.8 80 77.8C81.22 77.8 82.2 78.78 82.2 80",
+  "M42 80C42 59.01 59.01 42 80 42C100.99 42 118 59.01 118 80",
+  "M46 80C46 61.22 61.22 46 80 46C98.78 46 114 61.22 114 80",
+  "M46 80C46 65.92 54.67 53.3 67.82 48.26C80.96 43.21 95.85 46.79 105.27 57.25",
+];
+const L_BOT = [
+  "M94.83 86C94.83 84 94.83 82 94.83 80C94.83 78 94.83 76 94.83 74",
+  "M88 85C88 83.33 88 81.67 88 80C88 78.33 88 76.67 88 75",
+  "M77.8 80C77.8 81.22 78.78 82.2 80 82.2C81.22 82.2 82.2 81.22 82.2 80",
+  "M42 80C42 100.99 59.01 118 80 118C100.99 118 118 100.99 118 80",
+  "M46 80C46 98.78 61.22 114 80 114C98.78 114 114 98.78 114 80",
+  "M46 80C46 94.08 54.67 106.7 67.82 111.74C80.96 116.79 95.85 113.21 105.27 102.75",
+];
+const L_W = [12.36, 14, 17, 10.5, 14, 14];
+const L_TIMES = [0, 0.18, 0.36, 0.62, 0.8, 1];
+
+function Loader({ still, closing }: { still: boolean; closing: boolean }) {
+  const spin = useMotionValue(0);
+  React.useEffect(() => {
+    if (still) return;
+    if (closing) {
+      // finish the turn upright, then the C melts back into the eyes
+      const a = animate(spin, Math.ceil(spin.get() / 360) * 360, { duration: 0.35, ease: "easeOut" });
+      return () => a.stop();
+    }
+    let a: { stop: () => void } | undefined;
+    const t = window.setTimeout(() => {
+      a = animate(spin, [0, 720], { duration: 1.9, ease: [0.5, 0, 0.25, 1], repeat: Infinity, repeatDelay: 0.15 });
+    }, 900);
+    return () => (clearTimeout(t), a?.stop());
+  }, [still, closing, spin]);
+  const rot = useTransform(spin, (v) => `rotate(${v.toFixed(1)} 80 80)`);
+  const rev = <T,>(a: T[]) => [...a].reverse();
+  const morph = { duration: still ? 0 : closing ? 0.7 : 0.9, times: L_TIMES, ease: "easeInOut" as const, delay: closing && !still ? 0.3 : 0 };
+  return (
+    <TrackedG t={rot} fill="none" stroke={EYE} strokeLinecap="round" strokeLinejoin="round">
+      <motion.path initial={{ d: L_TOP[0], strokeWidth: L_W[0] }} animate={{ d: closing ? rev(L_TOP) : L_TOP, strokeWidth: closing ? rev(L_W) : L_W }} transition={morph} />
+      <motion.path initial={{ d: L_BOT[0], strokeWidth: L_W[0] }} animate={{ d: closing ? rev(L_BOT) : L_BOT, strokeWidth: closing ? rev(L_W) : L_W }} transition={morph} />
+    </TrackedG>
+  );
 }
 
 export function Cal({
@@ -99,6 +158,8 @@ export function Cal({
   alive,
   size = 30,
   shadow,
+  loading = false,
+  roll,
   className,
   title,
   /* older call sites */
@@ -112,6 +173,8 @@ export function Cal({
   alive?: boolean;
   size?: number;
   shadow?: boolean; // ground shadow; default from 56px
+  loading?: boolean; // Cal's loader: the eyes melt into the C and spin
+  roll?: MotionValue<number>; // degrees the face has turned while rolling
   className?: string;
   title?: string;
   happy?: boolean;
@@ -123,6 +186,19 @@ export function Cal({
   const reaction: CalReaction = react ?? (happy ? "right" : down ? "wrong" : null);
   const ground = shadow ?? size >= 56;
   const ref = React.useRef<SVGSVGElement>(null);
+
+  // when loading ends, the loader plays backwards before the face comes back
+  const [closing, setClosing] = React.useState(false);
+  const wasLoading = React.useRef(loading);
+  React.useEffect(() => {
+    if (wasLoading.current && !loading) {
+      setClosing(true);
+      const t = setTimeout(() => setClosing(false), still ? 0 : 1050);
+      wasLoading.current = loading;
+      return () => clearTimeout(t);
+    }
+    wasLoading.current = loading;
+  }, [loading, still]);
 
   const aim = (): [number, number] =>
     look ? [look.x * MAX_YAW, look.y * MAX_PITCH] : reaction === "wrong" ? [0, -0.16] : mood === "thinking" ? [0.24, 0.18] : [0, 0];
@@ -136,7 +212,7 @@ export function Cal({
   const sway = useMotionValue(0); // wobble
   const squash = useMotionValue(1);
 
-  const face = useTransform(() => faceTransform(yaw.get(), pitch.get()));
+  const face = useTransform(() => `rotate(${(roll?.get() ?? 0).toFixed(1)} 80 80) ` + faceTransform(yaw.get(), pitch.get()));
   const lids = useTransform(() => `scale(1 ${blink.get().toFixed(3)})`);
   const body = useTransform(
     () => `translate(${sway.get().toFixed(2)} ${(-lift.get()).toFixed(2)}) translate(80 132) scale(${(2 - squash.get()).toFixed(3)} ${squash.get().toFixed(3)}) translate(-80 -132)`,
@@ -198,11 +274,15 @@ export function Cal({
       const b = animate(lift, [0, 0, 8, 0], { duration: 0.6, times: [0, 0.15, 0.48, 1], ease: "easeOut" });
       return () => (a.stop(), b.stop());
     }
+    if (reaction === "dizzy") {
+      const d = animate(sway, [0, -2.5, 2.5, -2, 2, -1, 0], { duration: 1.6, ease: "easeInOut" });
+      return () => d.stop();
+    }
     const c = animate(sway, [0, -3, 2.5, -1, 0], { duration: 0.45, ease: "easeOut" });
     return () => c.stop();
   }, [reaction, still, squash, lift, sway]);
 
-  const eyes: Look = reaction === "right" ? "smile" : reaction === "wrong" ? "worried" : mood;
+  const eyes: Look = reaction === "right" ? "smile" : reaction === "wrong" ? "worried" : reaction === "dizzy" ? "dizzy" : mood === "happy" ? "smile" : mood;
   const view = ground ? "14 14 132 140" : "25 25 110 110";
   const h = ground ? Math.round((size * 140) / 132) : size;
   const id = (k: string) => uid + k;
@@ -276,7 +356,8 @@ export function Cal({
           <ellipse cx="80" cy="128" rx="60" ry="34" fill={`url(#${id("a")})`} />
 
           {/* the face: one rigid piece, inside the glass */}
-          <TrackedG t={face}>
+          {(loading || closing) && <Loader still={!!still} closing={closing} />}
+          <TrackedG t={face} opacity={loading || closing ? 0 : 1}>
             {([-1, 1] as const).map((side) => (
               <g key={side} transform={`translate(${(80 + side * EX).toFixed(2)} 80)`}>
                 <TrackedG t={lids}>

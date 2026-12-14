@@ -151,3 +151,16 @@ Daler: Cal's eyes still look wrong when he turns, and he moves too much; "proper
 - Idle: looks at you most of the time; a small glance every 5 to 9 seconds, back after 1 to 2.5. Blinks every 3 to 7 seconds. CalHero no longer floats.
 - Tried a soft pink blush on smiles and hearts: on the cyan glass it read as a grey smudge, so it was dropped.
 - Stills: `cal-turns-and-expressions.png` (round 3 above, now below, expressions with the original for reference).
+
+## Round 4b (Daler, 14:01): loader back, moves, one question per page
+
+Plan
+- Bring back Cal's loader. It was the original logo loop in `brand/cal-hero.svg` (the eyes slide together, melt into a dot, open into a ring, close into the C and spin), lost in round 2 when the hero became the live Cal. Rebuild it from the same keyframes as a `loading` prop on Cal, and play it backwards when loading ends.
+- Moves, only on events, calm at rest: hop (answer lands), cheer (goal done), oops, roll back (going back a page; three quick ones make Cal dizzy), roll across (off one edge, in from the other, then dizzy). Anticipation, squash on push-off and landing, stretch only going up, springy settle. Rolling turns the face only; the glass light stays fixed. Reduced motion: expressions only. Built with Motion `animate` sequences (`components/cal-stage.tsx`).
+- Onboarding: one question per page. Pages slide in the direction you move (Back slides the other way), big tap targets, one tap answers and moves on. After the last answer Cal rolls across, turns into the loader on a "Finding colleges" page, then cheers on the recap.
+
+Log
+- `cal.tsx`: `loading` (loader from the original keyframes, reverses into the eyes), `roll` (face turn), `react="dizzy"` (spiral eyes turning opposite ways, small wobble), `mood="happy"`.
+- `cal-stage.tsx`: `useCalStage(size)` + `CalStage` with a contact shadow that shrinks as Cal leaves the ground.
+- Onboarding rewritten; kit has a "Cal's moves" demo with each move and the loader.
+- Checked: stills of loader keyframes, roll and dizzy (resvg); types, build, axe (0 failing on all four pages), contrast (28 pairs pass). Motion timing still needs a look on a real phone.

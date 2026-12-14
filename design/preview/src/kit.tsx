@@ -5,6 +5,7 @@ import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { AnswerChoice, AnswerGroup, Badge, Card, Checkbox, Chip, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented, Switch, Textarea, Tile } from "../../components/controls";
 import { CRing, Spinner } from "../../components/c-ring";
 import { Cal, CalHero, type CalMood, type CalReaction } from "../../components/cal";
+import { CalStage, useCalStage, type CalMove } from "../../components/cal-stage";
 import { AskCalButton, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
 import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
@@ -140,7 +141,7 @@ export function Kit() {
             </div>
           </Demo>
           <Demo label="Moods (tap one)">
-            {(["calm", "thinking", "wow", "focused", "oops", "love"] as CalMood[]).map((m) => (
+            {(["calm", "happy", "thinking", "wow", "focused", "oops", "love"] as CalMood[]).map((m) => (
               <button
                 key={m}
                 type="button"
@@ -164,6 +165,7 @@ export function Kit() {
               <span className="text-[13px] text-muted-foreground">{reaction === "right" ? "Hops once and smiles." : reaction === "wrong" ? "Worried brows, eyes down, one small wobble." : "Calm, waiting for an answer."}</span>
             </div>
           </Demo>
+          <CalMoves />
         </Block>
 
         <Block id="foundations" title="Colour and type" lede="Named roles only. Every text pair passes WCAG AA, checked in CI.">
@@ -474,5 +476,45 @@ export function Kit() {
         </div>
       </Sheet>
     </div>
+  );
+}
+
+/* Cal's moves: each one plays only when something happens, then Cal settles. */
+const MOVES: { move: CalMove | "loader"; label: string; note: string }[] = [
+  { move: "hop", label: "Hop", note: "An answer lands: a small hop with squash and a smile." },
+  { move: "cheer", label: "Cheer", note: "A goal is done: two hops, the second smaller." },
+  { move: "oops", label: "Oops", note: "Something went wrong: worried brows and one small shake." },
+  { move: "rollBack", label: "Roll back", note: "Going back a page. Three quick ones in a row make Cal dizzy." },
+  { move: "rollAcross", label: "Roll across", note: "Rolls off the right edge, back in from the left, then a dizzy moment." },
+  { move: "loader", label: "Loader", note: "The eyes melt into the C and spin, as in the original logo animation." },
+];
+
+function CalMoves() {
+  const cal = useCalStage(88);
+  const [note, setNote] = React.useState("Calm at rest. Pick a move.");
+  const run = async (m: (typeof MOVES)[number]) => {
+    setNote(m.note);
+    if (m.move === "loader") {
+      cal.setLoading(true);
+      await new Promise((r) => setTimeout(r, 3200));
+      cal.setLoading(false);
+      return;
+    }
+    await cal.play(m.move, m.move === "rollAcross" ? { away: 520 } : undefined);
+  };
+  return (
+    <Demo label="Cal's moves (each plays once, on an event)" className="flex-col items-stretch gap-5 overflow-hidden">
+      <div className="flex h-[120px] items-end justify-center">
+        <CalStage stage={cal} />
+      </div>
+      <div className="flex flex-wrap justify-center gap-2">
+        {MOVES.map((m) => (
+          <Button key={m.move} variant="secondary" size="sm" onClick={() => run(m)}>
+            {m.label}
+          </Button>
+        ))}
+      </div>
+      <p className="text-center text-[13px] text-muted-foreground" aria-live="polite">{note}</p>
+    </Demo>
   );
 }

@@ -22,6 +22,7 @@ import { Card, FieldError, Input, Label, ListRow, Overline, Progress, Segmented 
 import { Spinner } from "../../components/c-ring";
 import { CRing } from "../../components/c-ring";
 import { Cal, CalHero } from "../../components/cal";
+import { CalStage, useCalStage } from "../../components/cal-stage";
 import { AskCalButton, QuickReplies } from "../../components/cal-chat";
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
@@ -221,149 +222,237 @@ export function SignInScreen() {
   );
 }
 
-/* ---------------- Onboarding chat (PLAN 5.2) ---------------- */
-type Q = { key: string; ask: (a: Record<string, string>) => string; options?: string[]; typed?: { label: string; placeholder: string; prefill?: string } };
+/* ---------------- Onboarding (PLAN 5.2): one question per page ---------------- */
+type Q = { key: string; ask: (a: Record<string, string>) => string; hint?: string; options?: string[]; typed?: { label: string; placeholder: string; prefill?: string } };
 const QUESTIONS: Q[] = [
-  { key: "name", ask: () => "Hi, I'm Cal. I'll help you get into a US college. First, what should I call you?", typed: { label: "Your name", placeholder: "First name", prefill: "Priya" } },
+  { key: "name", ask: () => "Hi, I'm Cal. What should I call you?", hint: "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name", prefill: "Priya" } },
   { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"] },
-  { key: "country", ask: () => "Where do you live?", options: ["India", "Uzbekistan", "Nigeria", "Vietnam", "Brazil", "Somewhere else"] },
-  { key: "sat", ask: (a) => `Good to know. I'll show aid that's open to students from ${a.country}. Have you taken the SAT?`, options: ["Yes", "It's booked", "Not yet"] },
+  { key: "country", ask: () => "Where do you live?", hint: "I'll only show aid that's open to students from your country.", options: ["India", "Uzbekistan", "Nigeria", "Vietnam", "Brazil", "Somewhere else"] },
+  { key: "sat", ask: () => "Have you taken the SAT?", options: ["Yes", "It's booked", "Not yet"] },
   { key: "major", ask: () => "What do you want to study?", options: ["Computer science", "Business", "Biology", "Economics", "Not sure yet"] },
 ];
 
-type Bubble = { id: string; from: "cal" | "me"; text: string };
+type Step = number | "finding" | "recap";
+
+function ChoiceList({ name, options, picked, onPick }: { name: string; options: string[]; picked?: string; onPick: (v: string) => void }) {
+  return (
+    <div role="radiogroup" aria-label={name} className="flex flex-col gap-2">
+      {options.map((o) => {
+        const on = picked === o;
+        return (
+          <button
+            key={o}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onPick(o)}
+            className={cn(
+              "flex h-14 items-center justify-between rounded-2xl border bg-white px-4 text-left text-[16px] font-medium text-ink outline-none transition-[border-color,background-color,box-shadow] duration-150",
+              "hover:border-ink/25 hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              on ? "border-cal-strong bg-cal-bg shadow-[inset_0_0_0_1px_var(--cal-strong)]" : "border-border",
+            )}
+          >
+            {o}
+            <motion.span
+              aria-hidden
+              initial={false}
+              animate={{ scale: on ? 1 : 0.4, opacity: on ? 1 : 0 }}
+              transition={{ type: "spring", stiffness: 600, damping: 28 }}
+              className="grid size-6 place-items-center rounded-full bg-cal-strong text-white"
+            >
+              <Check className="size-3.5" strokeWidth={3} />
+            </motion.span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const PAGE = {
+  enter: (d: number) => ({ opacity: 0, x: d * 48 }),
+  center: { opacity: 1, x: 0 },
+  exit: (d: number) => ({ opacity: 0, x: d * -48 }),
+};
 
 export function OnboardingScreen() {
   const [answers, setAnswers] = React.useState<Record<string, string>>({});
-  const [i, setI] = React.useState(0);
-  const [typing, setTyping] = React.useState(false);
-  const [bubbles, setBubbles] = React.useState<Bubble[]>([{ id: "q0", from: "cal", text: QUESTIONS[0]!.ask({}) }]);
+  const [step, setStep] = React.useState<Step>(0);
+  const [dir, setDir] = React.useState(1);
   const [draft, setDraft] = React.useState(QUESTIONS[0]!.typed?.prefill ?? "");
-  const end = React.useRef<HTMLDivElement>(null);
-  const done = i >= QUESTIONS.length;
-  const q = QUESTIONS[i];
+  const [picked, setPicked] = React.useState<string>();
+  const [small, setSmall] = React.useState(false);
+  const heading = React.useRef<HTMLHeadingElement>(null);
+  const cal = useCalStage(small ? 80 : 104);
+  const moving = React.useRef(false);
 
   React.useEffect(() => {
-    end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [bubbles, typing, done]);
+    const m = window.matchMedia("(max-width: 639px)");
+    const on = () => setSmall(m.matches);
+    on();
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
 
-  const answer = (text: string) => {
-    if (!q || typing) return;
+  const i = typeof step === "number" ? step : QUESTIONS.length;
+  const q = typeof step === "number" ? QUESTIONS[step] : undefined;
+
+  const go = (to: Step, d: number) => {
+    setDir(d);
+    setPicked(undefined);
+    setStep(to);
+    if (typeof to === "number") setDraft(answers[QUESTIONS[to]!.key] && !QUESTIONS[to]!.options ? answers[QUESTIONS[to]!.key]! : (QUESTIONS[to]!.typed?.prefill ?? ""));
+  };
+
+  const answer = async (text: string) => {
+    if (!q || moving.current) return;
+    moving.current = true;
+    setPicked(text);
     const next = { ...answers, [q.key]: text };
     setAnswers(next);
-    setBubbles((b) => [...b, { id: "a" + i, from: "me", text }]);
-    setTyping(true);
-    setTimeout(() => {
-      setTyping(false);
-      const n = QUESTIONS[i + 1];
-      if (n) {
-        setBubbles((b) => [...b, { id: "q" + (i + 1), from: "cal", text: n.ask(next) }]);
-        setDraft(n.typed?.prefill ?? "");
-      }
-      setI(i + 1);
-    }, 700);
+    const last = i === QUESTIONS.length - 1;
+    if (!last) {
+      void cal.play(text === "Skip for now" ? "think" : "hop");
+      await new Promise((r) => setTimeout(r, 260)); // let the pick show, and the hop lead
+      if (text === "Skip for now") cal.setMood("calm");
+      go(i + 1, 1);
+      moving.current = false;
+      return;
+    }
+    // last answer: Cal rolls off one side and back in, then turns into the loader
+    go("finding", 1);
+    await cal.play("rollAcross");
+    cal.setLoading(true);
+    await new Promise((r) => setTimeout(r, 2600));
+    cal.setLoading(false);
+    go("recap", 1);
+    void cal.play("cheer");
+    moving.current = false;
   };
 
   const back = () => {
-    if (i === 0 || typing) return;
-    const prev = i - 1;
-    setBubbles((b) => b.slice(0, Math.max(1, b.findIndex((x) => x.id === "a" + prev))));
-    setI(prev);
-    setDraft(QUESTIONS[prev]!.typed?.prefill ?? "");
+    if (typeof step !== "number" || step === 0 || moving.current) return;
+    void cal.play("rollBack");
+    go(step - 1, -1);
   };
 
+  const restart = () => {
+    setAnswers({});
+    go(0, -1);
+  };
+
+  const summary = [answers.name, answers.grade, answers.country, answers.major, answers.sat === "Yes" ? "SAT taken" : answers.sat === "It's booked" ? "SAT booked" : answers.sat === "Not yet" ? "SAT not yet" : undefined].filter(
+    (x) => x && x !== "Skip for now",
+  );
+
   return (
-    <div className="flex min-h-dvh flex-col bg-white">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-white">
       <BackToKit />
       <header className="sticky top-0 z-20 bg-white/92 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[720px] items-center gap-2 px-3">
-          <Button variant="ghost" size="sm" onClick={back} disabled={i === 0 || done}>
+          <Button variant="ghost" size="sm" onClick={back} disabled={typeof step !== "number" || step === 0}>
             <ArrowLeft />
             Back
           </Button>
           <div className="flex-1 px-2">
-            <Progress value={(Math.min(i, QUESTIONS.length) / QUESTIONS.length) * 100} aria-label={`Question ${Math.min(i + 1, QUESTIONS.length)} of ${QUESTIONS.length}`} className="h-1.5" />
+            <Progress value={(i / QUESTIONS.length) * 100} aria-label={typeof step === "number" ? `Question ${i + 1} of ${QUESTIONS.length}` : "All questions answered"} className="h-1.5" />
           </div>
-          <Button variant="ghost" size="sm" onClick={() => answer("Skip for now")} disabled={done}>
-            Skip for now
+          <Button variant="ghost" size="sm" onClick={() => answer("Skip for now")} disabled={typeof step !== "number" || step === 0}>
+            Skip
           </Button>
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-[720px] flex-1 flex-col px-4 pb-10">
-        <div className="flex flex-col items-center pt-6 pb-4 max-md:hidden">
-          <CalHero size={96} />
-        </div>
-        <div role="log" aria-live="polite" aria-label="Chat with Cal" className="flex flex-col gap-2.5">
-          <AnimatePresence initial={false}>
-            {bubbles.map((b, bi) => (
-              <motion.div
-                key={b.id}
-                layout
-                initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ type: "spring", stiffness: 480, damping: 34 }}
-                className={cn("flex max-w-[85%] items-end gap-2", b.from === "me" ? "self-end" : "self-start")}
-              >
-                {b.from === "cal" && (bi === bubbles.map((x) => x.from).lastIndexOf("cal") ? <Cal size={26} className="mb-0.5 md:hidden" /> : <span className="w-[26px] shrink-0 md:hidden" />)}
-                <div className={cn("rounded-[20px] px-4 py-2.5 text-[15px] leading-[22px]", b.from === "me" ? "rounded-br-md bg-ink text-white" : "rounded-bl-md bg-muted text-ink")}>{b.text}</div>
-              </motion.div>
-            ))}
-            {typing && (
-              <motion.div key="typing" role="status" aria-label="Cal is typing" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} className="flex gap-1 self-start rounded-[20px] rounded-bl-md bg-muted px-4 py-3.5">
-                {[0, 1, 2].map((d) => (
-                  <motion.span key={d} className="size-1.5 rounded-full bg-ink/45" animate={{ y: [0, -3, 0] }} transition={{ repeat: Infinity, duration: 0.8, delay: d * 0.12 }} />
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
+      <main className="mx-auto flex w-full max-w-[560px] flex-1 flex-col px-5 pt-6 pb-10 sm:pt-12">
+        <div className="flex justify-center">
+          <CalStage stage={cal} title={step === "finding" ? "Cal is finding colleges" : "Cal"} />
         </div>
 
-        <div className="mt-5">
-          {!typing && q?.options && <QuickReplies key={q.key} label={q.ask(answers)} options={q.options} onPick={answer} />}
-          {!typing && q?.typed && (
-            <form
-              key={q.key}
-              className="flex items-end gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (draft.trim()) answer(draft.trim());
-              }}
+        <div className="relative mt-6 flex-1" aria-live="polite">
+          <AnimatePresence mode="wait" custom={dir} initial={false}>
+            <motion.section
+              key={String(step)}
+              custom={dir}
+              variants={PAGE}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.28, ease: EO }}
+              onAnimationComplete={(d) => d === "center" && heading.current?.focus({ preventScroll: true })}
+              className="flex flex-col gap-6"
             >
-              <div className="flex flex-1 flex-col gap-1.5">
-                <Label htmlFor={"ob-" + q.key} className="sr-only">{q.typed.label}</Label>
-                <Input id={"ob-" + q.key} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={q.typed.placeholder} className="h-12" autoFocus />
-              </div>
-              <Button size="lg" type="submit" disabled={!draft.trim()}>
-                Next
-                <ArrowRight />
-              </Button>
-            </form>
-          )}
-          {done && (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }}>
-              <Card className="gap-4 rounded-[24px]">
-                <div className="flex items-center gap-2.5">
-                  <Cal size={32} react="right" />
-                  <div className="text-sm font-semibold">Here's what I have</div>
+              {q && (
+                <>
+                  <div className="flex flex-col gap-2 text-center">
+                    <Overline className="text-muted-foreground">
+                      {i + 1} of {QUESTIONS.length}
+                    </Overline>
+                    <h1 ref={heading} tabIndex={-1} className="text-[24px] leading-[32px] font-bold tracking-[-0.01em] text-ink outline-none sm:text-[28px] sm:leading-[36px]">
+                      {q.ask(answers)}
+                    </h1>
+                    {q.hint && <p className="text-[15px] leading-6 text-ink-2">{q.hint}</p>}
+                  </div>
+                  {q.options && <ChoiceList name={q.ask(answers)} options={q.options} picked={picked ?? answers[q.key]} onPick={answer} />}
+                  {q.typed && (
+                    <form
+                      className="flex flex-col gap-3"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (draft.trim()) void answer(draft.trim());
+                      }}
+                    >
+                      <div className="flex flex-col gap-1.5">
+                        <Label htmlFor={"ob-" + q.key}>{q.typed.label}</Label>
+                        <Input id={"ob-" + q.key} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={q.typed.placeholder} autoComplete="given-name" className="h-12 text-[16px]" />
+                      </div>
+                      <Button size="lg" type="submit" disabled={!draft.trim()}>
+                        Continue
+                        <ArrowRight />
+                      </Button>
+                    </form>
+                  )}
+                </>
+              )}
+
+              {step === "finding" && (
+                <div className="flex flex-col gap-2 text-center" role="status">
+                  <h1 ref={heading} tabIndex={-1} className="text-[24px] leading-[32px] font-bold text-ink outline-none sm:text-[28px] sm:leading-[36px]">
+                    Finding colleges that fit you
+                  </h1>
+                  <p className="text-[15px] leading-6 text-ink-2">Checking costs, aid and your chances. This takes a few seconds.</p>
                 </div>
-                <p className="text-[15px] leading-6 text-ink">
-                  {[answers.name, answers.grade, answers.country, answers.major, answers.sat === "Yes" ? "SAT taken" : answers.sat === "It's booked" ? "SAT booked" : "SAT not yet"].filter((x) => x && x !== "Skip for now").join(" · ")}
-                </p>
-                <div className="flex gap-2 max-sm:flex-col">
-                  <Button size="lg" onClick={() => (location.hash = "#home")}>
-                    Looks right, show my colleges
-                    <ArrowRight />
-                  </Button>
-                  <Button variant="secondary" size="lg" onClick={() => { setI(0); setAnswers({}); setBubbles([{ id: "q0", from: "cal", text: QUESTIONS[0]!.ask({}) }]); setDraft("Priya"); }}>
-                    Change something
-                  </Button>
+              )}
+
+              {step === "recap" && (
+                <div className="flex flex-col gap-5">
+                  <div className="flex flex-col gap-2 text-center">
+                    <h1 ref={heading} tabIndex={-1} className="text-[24px] leading-[32px] font-bold text-ink outline-none sm:text-[28px] sm:leading-[36px]">
+                      {answers.name && answers.name !== "Skip for now" ? `You're all set, ${answers.name}` : "You're all set"}
+                    </h1>
+                    <p className="text-[15px] leading-6 text-ink-2">Here's what I have. You can change it any time in your profile.</p>
+                  </div>
+                  <Card className="gap-2 rounded-[20px]">
+                    {QUESTIONS.slice(1).map((qq) => (
+                      <div key={qq.key} className="flex items-center justify-between gap-4 py-1.5 text-[15px]">
+                        <span className="text-ink-2">{{ grade: "Grade", country: "Lives in", sat: "SAT", major: "Wants to study" }[qq.key]}</span>
+                        <span className="font-semibold text-ink">{answers[qq.key] && answers[qq.key] !== "Skip for now" ? answers[qq.key] : "Not given"}</span>
+                      </div>
+                    ))}
+                  </Card>
+                  <div className="flex flex-col gap-2">
+                    <Button size="lg" onClick={() => (location.hash = "#home")}>
+                      Show my colleges
+                      <ArrowRight />
+                    </Button>
+                    <Button variant="ghost" size="lg" onClick={restart}>
+                      Change answers
+                    </Button>
+                  </div>
+                  <span className="sr-only">{summary.join(", ")}</span>
                 </div>
-              </Card>
-            </motion.div>
-          )}
-          <div ref={end} />
+              )}
+            </motion.section>
+          </AnimatePresence>
         </div>
       </main>
     </div>
