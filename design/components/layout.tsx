@@ -1,51 +1,63 @@
 "use client";
 /*
- * Page frame from the UI kit.
- * Desktop: 248px sidebar (slate 2 background, hairline on the right) + content
- * column of max 1080px with 56px side padding. Sidebar: logo block on top,
- * grouped links (uppercase overline per group), a white pill that slides to the
- * current link, footer text pinned to the bottom.
- * Phone (under 768px): sticky 56px top bar (white 92% + blur) with the logo and
- * a menu button that drops the same nav as a floating panel; content padding 18px.
- * Sections: 56px top/bottom padding (40px on phone), a hairline under each.
+ * App frame, from the UI kit and PLAN.md 3.2.
+ * Desktop (1024px+): 248px sidebar (slate 2, hairline on the right): logo block,
+ *   grouped links with an icon and an uppercase overline per group, a white pill
+ *   that slides to the current link, footer pinned to the bottom.
+ * Tablet (768-1023px): the sidebar shrinks to a 64px icon rail; labels become tooltips.
+ * Phone (under 768px): 56px top bar (white 92% + blur) with the logo or a back
+ *   arrow, the page title and actions (Ask Cal, avatar); 5 bottom tabs.
+ * Content column up to 1080px with 56px side padding (18px on phone).
  */
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown } from "lucide-react";
-import { Button } from "./button";
+import { motion } from "motion/react";
+import { ArrowLeft, type LucideIcon } from "lucide-react";
+import { Tooltip } from "./overlays";
 import { cn } from "@/lib/utils";
 
-export type NavGroup = { title: string; links: { href: string; label: string }[] };
+export type NavLink = { href: string; label: string; icon?: LucideIcon };
+export type NavGroup = { title?: string; links: NavLink[] };
 
-export function SideNav({ groups, current, onPick }: { groups: NavGroup[]; current?: string; onPick?: () => void }) {
+const SPRING = { type: "spring", stiffness: 520, damping: 40 } as const;
+
+export function SideNav({ groups, current, rail = false }: { groups: NavGroup[]; current?: string; rail?: boolean }) {
   const id = React.useId();
   return (
-    <nav>
-      {groups.map((g) => (
-        <div key={g.title} className="mb-3.5 flex flex-col gap-px">
-          <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[.06em] text-muted-foreground">{g.title}</div>
+    <nav aria-label="Main" className="flex flex-col gap-3.5">
+      {groups.map((g, gi) => (
+        <div key={g.title ?? gi} className="flex flex-col gap-px">
+          {g.title &&
+            (rail ? (
+              <div className="mx-auto my-1.5 h-px w-6 bg-border" aria-hidden="true" />
+            ) : (
+              <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[.06em] text-muted-foreground">{g.title}</div>
+            ))}
           {g.links.map((l) => {
             const on = current === l.href;
-            return (
+            const Icon = l.icon;
+            const link = (
               <a
                 key={l.href}
                 href={l.href}
-                onClick={onPick}
                 aria-current={on ? "page" : undefined}
+                aria-label={rail ? l.label : undefined}
                 className={cn(
-                  "relative rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-2 no-underline transition-colors duration-150 hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ring",
+                  "relative flex items-center gap-2.5 rounded-lg text-sm font-medium text-ink-2 no-underline outline-2 -outline-offset-2 outline-transparent transition-colors duration-150 hover:bg-soft hover:text-ink focus-visible:outline-ring",
+                  rail ? "mx-auto size-10 justify-center" : "h-9 px-2.5",
                   on && "font-semibold text-ink hover:bg-transparent",
                 )}
               >
-                {on && (
-                  <motion.span
-                    layoutId={"nav-" + id}
-                    className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_var(--border),var(--sh-xs)]"
-                    transition={{ type: "spring", stiffness: 520, damping: 40 }}
-                  />
-                )}
-                <span className="relative">{l.label}</span>
+                {on && <motion.span layoutId={"nav-" + id} className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_var(--border),var(--sh-xs)]" transition={SPRING} />}
+                {Icon && <Icon className={cn("relative size-[18px] shrink-0", on ? "text-ink" : "text-muted-foreground")} strokeWidth={2} aria-hidden="true" />}
+                {!rail && <span className="relative truncate">{l.label}</span>}
               </a>
+            );
+            return rail ? (
+              <Tooltip key={l.href} content={l.label} side="right">
+                {link}
+              </Tooltip>
+            ) : (
+              link
             );
           })}
         </div>
@@ -54,91 +66,148 @@ export function SideNav({ groups, current, onPick }: { groups: NavGroup[]; curre
   );
 }
 
-export function AppFrame({
-  logo,
-  brand,
-  sub,
-  groups,
-  current,
-  footer,
-  children,
-}: {
-  logo: React.ReactNode; // e.g. <CaliberMark className="h-7" />
-  brand: string;
-  sub?: string;
-  groups: NavGroup[];
-  current?: string;
-  footer?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  const [open, setOpen] = React.useState(false);
+/* Phone bottom tabs (PLAN 3.2): Home, Colleges, Apply, SAT, Cal. */
+export function BottomTabs({ tabs, current }: { tabs: NavLink[]; current?: string }) {
+  const id = React.useId();
   return (
-    <>
-      <header className="sticky top-0 z-20 hidden items-center justify-between border-b bg-white/92 px-4 py-2.5 backdrop-blur-md max-md:flex">
-        <div className="flex items-center gap-2.5">
-          {logo}
-          <b className="text-sm font-bold">{brand}</b>
-        </div>
-        <div className="relative">
-          <Button variant="secondary" size="sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-            Menu
-            <ChevronDown className={cn("transition-transform duration-200", open && "rotate-180")} />
-          </Button>
-          <AnimatePresence>
-            {open && (
-              <motion.div
-                initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] } }}
-                exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12, ease: [0.7, 0, 0.84, 0] } }}
-                className="absolute top-[calc(100%+8px)] right-0 w-60 origin-top-right rounded-[14px] bg-white px-1.5 pt-2.5 shadow-[0_0_0_1px_rgba(11,27,43,.06),var(--sh-lg)]"
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-30 border-t bg-white/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+    >
+      <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+        {tabs.map((t) => {
+          const on = current === t.href;
+          const Icon = t.icon;
+          return (
+            <li key={t.href}>
+              <a
+                href={t.href}
+                aria-current={on ? "page" : undefined}
+                className={cn(
+                  "flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold no-underline outline-2 -outline-offset-4 outline-transparent transition-colors duration-150 focus-visible:outline-ring",
+                  on ? "text-ink" : "text-muted-foreground",
+                )}
               >
-                <SideNav groups={groups} current={current} onPick={() => setOpen(false)} />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </header>
-
-      <div className="grid min-h-screen grid-cols-[248px_minmax(0,1fr)] max-md:block">
-        <aside className="sticky top-0 flex h-screen flex-col gap-4.5 overflow-auto border-r bg-subtle px-3.5 py-5 max-md:hidden">
-          <div className="flex items-center gap-2.5 px-2">
-            {logo}
-            <div>
-              <b className="block text-sm font-bold tracking-[-.01em]">{brand}</b>
-              {sub && <span className="block text-xs font-medium leading-tight text-muted-foreground">{sub}</span>}
-            </div>
-          </div>
-          <SideNav groups={groups} current={current} />
-          {footer && <div className="mt-auto px-2.5 text-xs leading-normal text-muted-foreground">{footer}</div>}
-        </aside>
-        <main className="mx-auto w-full max-w-[1080px] px-14 pb-24 max-md:px-4.5">{children}</main>
-      </div>
-    </>
+                <span className="relative grid h-7 w-12 place-items-center">
+                  {on && <motion.span layoutId={"tab-" + id} className="absolute inset-0 rounded-full bg-soft" transition={SPRING} />}
+                  {Icon && <Icon className="relative size-5" strokeWidth={on ? 2.25 : 2} aria-hidden="true" />}
+                </span>
+                {t.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
-/* Page header: overline, 48px extra-bold title, one-line lede, optional right side (e.g. Cal). */
-export function PageHeader({ kicker, title, lede, aside }: { kicker?: string; title: string; lede?: string; aside?: React.ReactNode }) {
+/* Phone top bar: logo (or back arrow on inner pages), title, actions. */
+export function TopBar({ logo, title, back, actions }: { logo: React.ReactNode; title?: string; back?: string; actions?: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-8 border-b pt-14 pb-10 max-md:flex-col-reverse max-md:items-start max-md:pt-7 max-md:pb-8">
-      <div>
-        {kicker && <div className="mb-2 text-xs font-semibold uppercase tracking-[.06em] text-muted-foreground">{kicker}</div>}
-        <h1 className="text-5xl font-extrabold leading-[52px] tracking-[-.035em] max-md:text-4xl max-md:leading-[42px]">{title}</h1>
-        {lede && <p className="mt-2.5 max-w-[58ch] text-base leading-[26px] text-ink-2">{lede}</p>}
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-white/92 px-2 backdrop-blur-md md:hidden">
+      {back ? (
+        <a href={back} aria-label="Back" className="grid size-11 place-items-center rounded-full text-ink outline-2 -outline-offset-4 outline-transparent hover:bg-soft focus-visible:outline-ring">
+          <ArrowLeft className="size-5" />
+        </a>
+      ) : (
+        <div className="flex h-11 items-center pl-2">{logo}</div>
+      )}
+      {title && <b className="min-w-0 flex-1 truncate text-[15px] font-bold tracking-[-.01em]">{title}</b>}
+      <div className="ml-auto flex items-center gap-1.5">{actions}</div>
+    </header>
+  );
+}
+
+export function AppFrame({
+  logo,
+  mark,
+  brand,
+  sub,
+  groups,
+  tabs,
+  current,
+  title,
+  back,
+  actions,
+  footer,
+  children,
+}: {
+  logo: React.ReactNode; // full logo, e.g. <CaliberLogo className="h-6" />
+  mark: React.ReactNode; // the C alone, for the tablet rail
+  brand?: string;
+  sub?: string;
+  groups: NavGroup[];
+  tabs: NavLink[]; // phone bottom tabs, 5 at most
+  current?: string;
+  title?: string; // phone top bar title on inner pages
+  back?: string; // phone back link on inner pages
+  actions?: React.ReactNode; // phone top bar right side
+  footer?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="min-h-dvh">
+      <TopBar logo={logo} title={title} back={back} actions={actions} />
+      <div className="md:grid md:grid-cols-[64px_minmax(0,1fr)] lg:grid-cols-[248px_minmax(0,1fr)]">
+        <aside aria-label="Sidebar" className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r bg-subtle py-5 md:flex md:px-2 lg:px-3.5">
+          <div className="flex h-9 items-center justify-center lg:hidden">{mark}</div>
+          <div className="hidden items-center gap-2.5 px-2.5 lg:flex">
+            {logo}
+            {brand && (
+              <div className="sr-only">
+                {brand}
+                {sub && `, ${sub}`}
+              </div>
+            )}
+          </div>
+          <div className="lg:hidden">
+            <SideNav groups={groups} current={current} rail />
+          </div>
+          <div className="hidden lg:block">
+            <SideNav groups={groups} current={current} />
+          </div>
+          {footer && <div className="mt-auto hidden px-2.5 text-xs leading-normal text-muted-foreground lg:block">{footer}</div>}
+        </aside>
+        <main id="main" className="mx-auto w-full max-w-[1080px] px-14 pb-24 max-lg:px-10 max-md:px-4.5 max-md:pb-28">
+          {children}
+        </main>
       </div>
-      {aside}
+      <BottomTabs tabs={tabs} current={current} />
     </div>
   );
 }
 
-/* Content section with overline, title, lede; content fades up once when scrolled into view. */
+/* Page header (PLAN 11.3): overline, H1 32/40, one-line description, actions on the right (under the title on phone). */
+export function PageHeader({ kicker, title, lede, aside }: { kicker?: string; title: string; lede?: string; aside?: React.ReactNode }) {
+  return (
+    <div className="flex items-end justify-between gap-6 border-b pt-12 pb-8 max-md:flex-col max-md:items-start max-md:gap-4 max-md:pt-6 max-md:pb-6">
+      <div className="min-w-0">
+        {kicker && <div className="mb-2 text-xs font-semibold uppercase tracking-[.06em] text-muted-foreground">{kicker}</div>}
+        <h1 className="text-[32px] font-extrabold leading-10 tracking-[-.025em] text-ink max-md:text-[28px] max-md:leading-9">{title}</h1>
+        {lede && <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-2">{lede}</p>}
+      </div>
+      {aside && <div className="flex shrink-0 items-center gap-2">{aside}</div>}
+    </div>
+  );
+}
+
+/* Content section (PLAN 11.3): overline, H2 24/32, lede; content fades up once when scrolled into view. */
 export function Section({ id, kicker, title, lede, children }: { id?: string; kicker?: string; title: string; lede?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="border-b py-14 max-md:py-10">
+    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className="border-b py-12 last:border-b-0 max-md:py-8">
       {kicker && <div className="mb-2 text-xs font-semibold uppercase tracking-[.06em] text-muted-foreground">{kicker}</div>}
-      <h2 className="text-[32px] font-extrabold leading-[38px] tracking-[-.03em] text-ink max-md:text-[28px] max-md:leading-[34px]">{title}</h2>
-      {lede && <p className="mt-2.5 max-w-[58ch] text-base leading-[26px] text-ink-2">{lede}</p>}
-      <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -80px 0px" }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
+      <h2 id={id ? `${id}-title` : undefined} className="text-2xl font-bold leading-8 tracking-[-.02em] text-ink">
+        {title}
+      </h2>
+      {lede && <p className="mt-2 max-w-[60ch] text-[15px] leading-6 text-ink-2">{lede}</p>}
+      <motion.div
+        className="mt-6"
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      >
         {children}
       </motion.div>
     </section>

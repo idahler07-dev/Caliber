@@ -36,7 +36,7 @@ const buttonVariants = cva(
         soft: "bg-soft text-ink hover:bg-soft-hover active:bg-soft-press disabled:bg-muted disabled:text-dis",
         ghost: "bg-transparent text-ink-2 hover:bg-soft hover:text-ink active:bg-soft-hover disabled:text-dis",
         destructive: [
-          "bg-bad text-white hover:bg-[#bc2e12] active:bg-bad-dark focus-visible:outline-bad",
+          "bg-bad text-white hover:bg-bad-hover active:bg-bad-dark focus-visible:outline-bad",
           "shadow-[inset_0_1px_0_rgba(255,255,255,.2),inset_0_-1px_0_rgba(0,0,0,.2),0_0_0_1px_var(--bad-dark),0_1px_2px_rgba(11,27,43,.25)]",
           "disabled:bg-border disabled:text-dis disabled:shadow-none",
         ],
@@ -49,12 +49,12 @@ const buttonVariants = cva(
           "disabled:translate-y-0 disabled:bg-muted disabled:text-dis disabled:shadow-[0_var(--lip)_0_var(--input)]",
         ],
         "tactile-ok": [
-          "[--lip:4px] bg-ok text-white hover:bg-[#1d7a61]",
+          "[--lip:4px] bg-ok text-white hover:bg-ok-hover",
           "shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_var(--lip)_0_var(--ok-dark),0_calc(var(--lip)+3px)_10px_-3px_rgba(11,27,43,.22)]",
           "mb-[var(--lip)] duration-300 ease-spring active:scale-100 active:translate-y-(--lip) active:shadow-none active:duration-[34ms]",
         ],
         "tactile-bad": [
-          "[--lip:4px] bg-bad text-white hover:bg-[#c2300f] focus-visible:outline-bad",
+          "[--lip:4px] bg-bad text-white hover:bg-bad-hover focus-visible:outline-bad",
           "shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_var(--lip)_0_var(--bad-dark),0_calc(var(--lip)+3px)_10px_-3px_rgba(11,27,43,.22)]",
           "mb-[var(--lip)] duration-300 ease-spring active:scale-100 active:translate-y-(--lip) active:shadow-none active:duration-[34ms]",
         ],

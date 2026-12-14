@@ -24,12 +24,14 @@ export function CRing({
   size = 40,
   done = false,
   label = false,
+  title,
   className,
 }: {
   value?: number; // 0..1
   size?: number;
   done?: boolean;
   label?: boolean; // show % inside
+  title?: string; // e.g. "62% mastered"; without it the ring is decorative
   className?: string;
 }) {
   const sw = size >= 32 ? 3.6 : 4.2;
@@ -67,7 +69,7 @@ export function CRing({
 
   const v = done ? 1 : value;
   return (
-    <svg ref={ref} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={cn("overflow-visible text-ink", className)}>
+    <svg ref={ref} width={size} height={size} viewBox="0 0 24 24" role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true} className={cn("overflow-visible text-ink", className)}>
       <path d={arc(r, 40, 320)} fill="none" stroke="var(--track)" strokeWidth={sw} strokeLinecap="round" />
       {v > 0 && <path className="draw" pathLength={1} d={arc(r, 40, 40 + 280 * v)} fill="none" stroke="var(--cal)" strokeWidth={sw} strokeLinecap="round" />}
       {done && (

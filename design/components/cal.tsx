@@ -108,7 +108,7 @@ export function Cal({
 }
 
 /* Large animated Cal. Copy brand/cal-hero.svg to public/brand/. */
-export function CalHero({ className, title }: { className?: string; title?: string }) {
+export function CalHero({ className, title, src = "/brand/cal-hero.svg" }: { className?: string; title?: string; src?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/brand/cal-hero.svg" alt={title ?? ""} aria-hidden={title ? undefined : true} className={cn("size-[132px] select-none", className)} draggable={false} />;
+  return <img src={src} alt={title ?? ""} aria-hidden={title ? undefined : true} className={cn("size-[132px] select-none", className)} draggable={false} />;
 }

@@ -26,14 +26,20 @@ components/controls.tsx    Input, Textarea, Label, FieldError, Checkbox, Switch,
                            filter Chip, status Badge, Kbd, Card, Tile, Overline, ListRow, AnswerChoice
 components/c-ring.tsx      C-ring (progress, mastery, % label) and the C spinner
 components/cal.tsx         Cal (small, interactive) and CalHero (large animated)
-components/cal-chat.tsx    Ask Cal button and the chat panel
-components/layout.tsx      App frame (248px sidebar / phone top bar), PageHeader, Section
+components/cal-chat.tsx    Ask Cal button, the chat panel, and QuickReplies (onboarding answer chips)
+components/layout.tsx      App frame (248px sidebar, 64px tablet rail, phone top bar + 5 bottom tabs), PageHeader, Section
+components/overlays.tsx    Dialog, Sheet (right on desktop, bottom on phone), Tooltip
+components/feedback.tsx    Skeleton, Loading, EmptyState, ErrorState, OfflineBanner, Toaster + toast (Sonner)
+components/data.tsx        StatTile, FactRow ("Not verified"), CategoryTag, DeadlinePill, CollegeLogo, SourceNote, Tabs
+components/code-input.tsx  6-digit sign-in code box (input-otp)
 components/logo.tsx        Logo and mark components (artwork in brand/caliber-brand.ts)
+preview/                   Live sheet of every component and the Phase 0 screens (npm install, npm run dev)
+MASTER-PLAN.md             Design plan and review log for the Phase 0 polish (#12)
 brand/                     logo.svg, logo-dark.svg, mark.svg, mark-dark.svg, app-icon.svg, cal-hero.svg,
                            favicons, PWA icons, apple-touch-icon, og.png, logo-email.png, caliber-brand.ts
 ```
 
-Stack the code expects: Next.js + React 19, Tailwind CSS v4, shadcn/ui on Radix (`@radix-ui/react-*`), `class-variance-authority`, `motion`, `lucide-react`, and `cn()` from `@/lib/utils` (clsx + tailwind-merge). Font: Plus Jakarta Sans, weights 400 to 800. In `components/logo.tsx`, point the import at wherever `caliber-brand.ts` lands.
+Stack the code expects: Next.js + React 19, Tailwind CSS v4, shadcn/ui on Radix (the `radix-ui` package), `class-variance-authority`, `motion`, `lucide-react`, `sonner`, `input-otp`, and `cn()` from `@/lib/utils` (clsx + tailwind-merge). Wrap the app in Motion's `<MotionConfig reducedMotion="user">` and mount `<Toaster />` once. Font: Plus Jakarta Sans, weights 400 to 800. In `components/logo.tsx`, point the import at wherever `caliber-brand.ts` lands.
 
 ## Foundations
 
@@ -46,9 +52,10 @@ Stack the code expects: Next.js + React 19, Tailwind CSS v4, shadcn/ui on Radix 
 | tile (slate 3) | `#F0F0F3` | Tiles, inputs, table heads |
 | border (slate 5) | `#E0E1E6` | Hairlines and dividers |
 | subtle (slate 2) | `#F9F9FB` | Sidebar, hovered rows |
-| correct (jade 11) | `#208368` on `#E6F7ED` | Right answers |
-| wrong (tomato 11) | `#D13415` on `#FEEBE7` | Wrong answers, delete |
-| streak (orange 9) | `#F76B15` | Once per screen at most |
+| correct (jade 11) | `#208368` fill; text on its tint `#17604C` on `#E6F7ED` | Right answers |
+| wrong (tomato 11) | `#D13415` fill; text on its tint `#A82A10` on `#FEEBE7` | Wrong answers, delete |
+| due soon (amber) | `#A25F00` on `#FFF7C2` | Due soon, Match tag |
+| streak (orange 10) | `#EF5F00` | Once per screen at most |
 | cal (cyan 10) | `#0797B9` | Cal, the logo and progress rings only |
 
 **Type** (Plus Jakarta Sans):

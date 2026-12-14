@@ -18,7 +18,7 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
     <input
       data-slot="input"
       className={cn(
-        "h-10 w-full min-w-0 rounded-[10px] bg-white px-3 text-[15px] text-ink outline-none placeholder:text-dis",
+        "h-10 w-full min-w-0 rounded-[10px] bg-white px-3 text-[15px] text-ink outline-none placeholder:text-muted-foreground",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow,background-color] duration-150 ease-out",
         "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
         "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] aria-invalid:focus-visible:shadow-[0_0_0_2px_var(--bad),0_0_0_5px_rgba(209,52,21,.12)]",
@@ -37,7 +37,7 @@ export function Textarea({ className, ...props }: React.ComponentProps<"textarea
     <textarea
       data-slot="textarea"
       className={cn(
-        "flex field-sizing-content min-h-16 w-full rounded-[10px] bg-white px-3 py-2 text-[15px] text-ink outline-none placeholder:text-dis",
+        "flex field-sizing-content min-h-16 w-full rounded-[10px] bg-white px-3 py-2 text-[15px] text-ink outline-none placeholder:text-muted-foreground",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
         className,
       )}
@@ -68,6 +68,7 @@ export function FieldError({ id, msg }: { id?: string; msg?: string }) {
           exit={{ height: 0, opacity: 0 }}
           transition={{ duration: 0.2, ease: EASE }}
           className="overflow-hidden"
+          role="alert"
         >
           <span className="flex items-center gap-1.5 pt-1.5 text-[13px] font-medium text-bad">
             <CircleAlert className="size-3.5 shrink-0" />
@@ -85,7 +86,7 @@ export function Checkbox({ className, ...props }: React.ComponentProps<typeof Ch
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-[5px] bg-white text-white shadow-[inset_0_0_0_1.5px_var(--input)] outline-2 outline-offset-2 outline-transparent",
+        "peer relative grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-[5px] after:absolute after:-inset-[13px] bg-white text-white shadow-[inset_0_0_0_1.5px_var(--input)] outline-2 outline-offset-2 outline-transparent",
         "transition-[background-color,box-shadow,transform] duration-150 ease-out hover:shadow-[inset_0_0_0_1.5px_var(--dis)] focus-visible:outline-ring active:scale-90",
         "data-[state=checked]:bg-ink data-[state=checked]:shadow-none",
         "disabled:cursor-not-allowed disabled:bg-muted disabled:shadow-[inset_0_0_0_1.5px_var(--border)]",
@@ -117,7 +118,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
     <SwitchPrimitive.Root
       data-slot="switch"
       className={cn(
-        "peer group/sw relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full p-0.5 outline-2 outline-offset-2 outline-transparent",
+        "peer group/sw relative inline-flex h-6 w-10 after:absolute after:-inset-x-0.5 after:-inset-y-2.5 shrink-0 cursor-pointer items-center rounded-full p-0.5 outline-2 outline-offset-2 outline-transparent",
         "bg-soft-press shadow-[inset_0_1px_2px_rgba(11,27,43,.12)] transition-colors duration-200 ease-out focus-visible:outline-ring data-[state=checked]:bg-ink",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
@@ -171,7 +172,7 @@ export function Segmented<T extends string>({
         <ToggleGroupPrimitive.Item
           key={o.value}
           value={o.value}
-          className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-[13.5px] font-semibold text-ink-2 outline-2 outline-offset-1 outline-transparent transition-colors duration-150 hover:text-ink focus-visible:outline-ring data-[state=on]:text-ink [&_svg]:size-4"
+          className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 after:absolute after:-inset-y-1.5 after:inset-x-0 text-[13.5px] font-semibold text-ink-2 outline-2 outline-offset-1 outline-transparent transition-colors duration-150 hover:text-ink focus-visible:outline-ring data-[state=on]:text-ink [&_svg]:size-4"
         >
           {value === o.value && (
             <motion.span
@@ -204,7 +205,7 @@ export function Chip({
       pressed={pressed}
       onPressedChange={onPressedChange}
       className={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-3 text-[13px] font-semibold outline-2 outline-offset-2 outline-transparent transition-[background-color,color,box-shadow] duration-150 ease-out focus-visible:outline-ring active:scale-[.97]",
+        "relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-3 text-[13px] font-semibold after:absolute after:-inset-y-1.5 after:inset-x-0 outline-2 outline-offset-2 outline-transparent transition-[background-color,color,box-shadow] duration-150 ease-out focus-visible:outline-ring active:scale-[.97]",
         pressed ? "bg-ink text-white" : "bg-white text-ink-2 shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle hover:text-ink",
       )}
     >
@@ -243,12 +244,14 @@ export function Chip({
 }
 
 /* ---------- Status tag (shows a status only, never filters) ---------- */
+/* Text on every tint passes WCAG AA (checked in CI). */
 const TAG = {
-  ok: "bg-ok-bg text-ok shadow-[inset_0_0_0_1px_rgba(32,131,104,.18)]",
-  bad: "bg-bad-bg text-bad shadow-[inset_0_0_0_1px_rgba(209,52,21,.18)]",
-  cal: "bg-cal/10 text-[#0a7d9a] shadow-[inset_0_0_0_1px_rgba(7,151,185,.2)]",
+  ok: "bg-ok-bg text-ok-dark shadow-[inset_0_0_0_1px_var(--ok-line)]",
+  bad: "bg-bad-bg text-bad-dark shadow-[inset_0_0_0_1px_var(--bad-line)]",
+  warn: "bg-warn-bg text-warn shadow-[inset_0_0_0_1px_var(--warn-line)]",
+  cal: "bg-cal-bg text-cal-text shadow-[inset_0_0_0_1px_var(--cal-line)]",
   muted: "bg-muted text-ink-2",
-  streak: "bg-[#fff1e7] text-[#cc4e00]",
+  streak: "bg-streak-bg text-streak-text",
 } as const;
 
 export function Badge({ variant = "muted", className, ...props }: React.ComponentProps<"span"> & { variant?: keyof typeof TAG }) {

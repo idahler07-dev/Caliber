@@ -84,7 +84,7 @@ export function CalChat({
           <span className="text-xs text-muted-foreground">Your tutor</span>
         </div>
       </div>
-      <div ref={list} className="flex flex-1 flex-col gap-2 overflow-y-auto px-4 py-4" aria-live="polite">
+      <div ref={list} role="log" aria-label="Chat with Cal" className="flex flex-1 flex-col gap-2 overflow-y-auto px-4 py-4" aria-live="polite">
         <AnimatePresence initial={false}>
           {messages.map((m) => (
             <motion.div
@@ -99,7 +99,7 @@ export function CalChat({
             </motion.div>
           ))}
           {typing && (
-            <motion.div key="typing" {...pop} exit={{ opacity: 0, transition: { duration: 0.1 } }} className="flex gap-1 self-start rounded-[18px] rounded-bl-md bg-muted px-3.5 py-3" aria-label="Cal is typing">
+            <motion.div key="typing" {...pop} exit={{ opacity: 0, transition: { duration: 0.1 } }} className="flex gap-1 self-start rounded-[18px] rounded-bl-md bg-muted px-3.5 py-3" role="status" aria-label="Cal is typing">
               {[0, 1, 2].map((i) => (
                 <motion.span key={i} className="size-1.5 rounded-full bg-ink/45" animate={{ y: [0, -3, 0] }} transition={{ repeat: Infinity, duration: 0.8, delay: i * 0.12 }} />
               ))}
@@ -130,5 +130,35 @@ export function CalChat({
         <p className="mt-1.5 px-2 text-[11px] text-muted-foreground">Enter to send · Shift + Enter for a new line</p>
       </div>
     </div>
+  );
+}
+
+/*
+ * Quick replies (onboarding, PLAN 5.2): answer chips under Cal's question.
+ * One tap answers; they slide in one after another; the whole row stays
+ * reachable by keyboard and each chip keeps a 44px tap area.
+ */
+export function QuickReplies({ options, onPick, label }: { options: string[]; onPick: (o: string) => void; label: string }) {
+  return (
+    <motion.div
+      role="group"
+      aria-label={label}
+      className="flex flex-wrap gap-2"
+      initial="hidden"
+      animate="shown"
+      variants={{ shown: { transition: { staggerChildren: 0.04, delayChildren: 0.08 } } }}
+    >
+      {options.map((o) => (
+        <motion.button
+          key={o}
+          type="button"
+          onClick={() => onPick(o)}
+          variants={{ hidden: { opacity: 0, y: 6 }, shown: { opacity: 1, y: 0, transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] } } }}
+          className="relative h-10 cursor-pointer rounded-full bg-white px-4 text-sm font-semibold text-ink shadow-[0_0_0_1px_var(--input),var(--sh-xs)] outline-2 outline-offset-2 outline-transparent transition-[background-color,box-shadow,transform] duration-150 ease-out after:absolute after:-inset-y-0.5 after:inset-x-0 hover:bg-subtle hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:outline-ring active:scale-[.97]"
+        >
+          {o}
+        </motion.button>
+      ))}
+    </motion.div>
   );
 }
