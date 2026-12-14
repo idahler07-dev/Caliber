@@ -342,3 +342,22 @@ Round 12 log
 - Follow-up (19:04): after the SAT leap the page now waits for Cal: he lands on your answer, holds a beat (0.38 s), and the page changes only as he pushes off for home, so he is never left sitting on the next page's answers. The other steps keep about 0.45 s.
 - Follow-up (19:23): the pointing hand is a plain one-finger point now (the thumb is gone). Before the summary the loader starts as soon as Cal rolls back in: no 1.3 s hold and a quick settle instead of the long rock.
 - Follow-up (19:25): no pointing hand on the summary any more (he looks at "Show my colleges" from his row when there's no free room). Cal now sits on the top layer (above the sticky header and every card; dialogs and sheets moved above him), so a leap is never cut off by a white layer, and the top of every leap is kept on screen.
+
+## Logo polish plan (Daler, 19:37)
+
+How strong marks and lockups are built (Stripe, Linear, Duolingo, Notion, Airbnb's guidelines): one flat colour per part; the symbol and the word share a stroke weight so neither looks bolder; the symbol sits on the wordmark's baseline and reaches its ascender line (optical, a touch over, because round shapes look smaller); the gap between them is a fixed share of the symbol (about a third); letter spacing tightened for display sizes; small sizes get their own cut (fewer details, bigger eyes) rather than a shrunk copy; and the files are generated from one source so the app, the icons and the PNGs never drift.
+
+What I'll check and change:
+1. **Wordmark:** compare the current Outfit ExtraBold with Outfit Bold and Plus Jakarta Sans (our UI font) in ExtraBold and Bold, at a few letter spacings; pick by weight match with the C, the "r" ending (the current slanted cut reads odd) and legibility at 24 px.
+2. **Mark:** check the C's opening, its weight against the letters, and the eyes' size and spacing; no glints.
+3. **Lockup:** mark height from the wordmark's baseline to its ascender line (plus a small optical overshoot), gap about a third of the mark, coral i-dot kept as the one accent and sized to the letter's own dot.
+4. **Small cuts:** favicon (16, 32), top bar (24 px high), app icon; each checked at real size.
+5. **One source:** a script that writes every file in `design/brand/` (SVG and PNG) from `caliber-brand.ts`.
+6. Review at real sizes, fix, review again.
+
+Logo log
+- Compared four wordmarks (Outfit 800 and 700, Plus Jakarta Sans 800 and 700, each at 0 and -3% spacing). Picked Plus Jakarta Sans ExtraBold at -2.5%: it is the app's own font, its weight sits right next to the heavy C, and its r ends cleanly (Outfit's slanted r cut read odd).
+- The first lockup (ascender at 1/1.1 of the mark) made the word overpower the C; settled on an ascender of 0.74 of the mark with the word's x-height band centred on the C, at a gap of 0.3 of the mark.
+- Jakarta's own i-dot is square; the logo uses a round coral dot of the stem's width, which echoes Cal.
+- Tried redrawing the C as an even ring at four weights; the original C (a heavier back and a counter shifted toward the opening, like a head turned toward the word) reads better, so it stays, flat.
+- `design/brand/make-brand.mjs` now writes every brand file (logo, dark logo, marks, app icon, favicons, PWA and Apple icons, maskable icon with the 80% safe zone, email logo, social image) from `caliber-brand.ts`, and can rebuild the wordmark paths.
