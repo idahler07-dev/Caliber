@@ -1,3 +1,4 @@
+import { normalizeListOrder } from "@/lib/admissions/list-order";
 import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { prisma } from "@/lib/db";
 
@@ -136,19 +137,22 @@ export async function getRoundOptions(collegeIds: string[]) {
 export async function reorderList(userId: string, orderedCollegeIds: string[]) {
   const owned = await prisma.listEntry.findMany({
     where: { userId },
+    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
     select: { collegeId: true },
   });
-  const ownedIds = new Set(owned.map((o) => o.collegeId));
-  const ids = orderedCollegeIds.filter((id) => ownedIds.has(id));
+  const finalOrder = normalizeListOrder(
+    owned.map((o) => o.collegeId),
+    orderedCollegeIds,
+  );
   await prisma.$transaction(
-    ids.map((collegeId, position) =>
+    finalOrder.map((collegeId, position) =>
       prisma.listEntry.update({
         where: { userId_collegeId: { userId, collegeId } },
         data: { position },
       }),
     ),
   );
-  return { ok: true as const, count: ids.length };
+  return { ok: true as const, count: finalOrder.length };
 }
 
 export async function setEntryRound(
