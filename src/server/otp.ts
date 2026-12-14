@@ -14,7 +14,9 @@ const OTP_TTL_MS = 10 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 30 * 1000;
 const SEND_WINDOW_MS = 10 * 60 * 1000;
 const VERIFY_WINDOW_MS = 10 * 60 * 1000;
+const IP_SEND_WINDOW_MS = 60 * 60 * 1000;
 const MAX_SENDS_PER_WINDOW = 5;
+const MAX_SENDS_PER_IP_PER_HOUR = 20;
 const MAX_VERIFY_ATTEMPTS = 5;
 
 const emailSchema = z.string().email();
@@ -48,10 +50,27 @@ export type RequestOtpResult =
 export async function requestEmailOtp({
   email: rawEmail,
   nextPath,
+  clientIp,
 }: {
   email: string;
   nextPath?: string | null;
+  clientIp?: string | null;
 }): Promise<RequestOtpResult> {
+  if (clientIp) {
+    const ipLimit = await checkAndIncrementRateLimit({
+      key: `otp:ip:${clientIp}`,
+      limit: MAX_SENDS_PER_IP_PER_HOUR,
+      windowMs: IP_SEND_WINDOW_MS,
+    });
+    if (!ipLimit.allowed) {
+      return {
+        ok: false,
+        reason: "rate_limited",
+        retryAfterSeconds: ipLimit.retryAfterSeconds,
+      };
+    }
+  }
+
   const email = normalizeEmail(rawEmail);
   if (!emailSchema.safeParse(email).success) {
     return { ok: false, reason: "invalid_email" };
@@ -104,7 +123,7 @@ export async function requestEmailOtp({
     process.env.NEXT_PUBLIC_APP_URL ??
     "http://localhost:3000";
   const safeNext = safeNextPath(nextPath, "/home");
-  const signInUrl = `${baseUrl}/sign-in?email=${encodeURIComponent(email)}&code=${encodeURIComponent(code)}&next=${encodeURIComponent(safeNext)}`;
+  const signInUrl = `${baseUrl}/sign-in?email=${encodeURIComponent(email)}&next=${encodeURIComponent(safeNext)}`;
 
   await sendOtpEmail({ to: email, code, signInUrl });
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { extractClientIp } from "@/lib/client-ip";
 import { requestEmailOtp } from "@/server/otp";
 
 const bodySchema = z.object({
@@ -18,9 +19,11 @@ export async function POST(request: Request) {
       );
     }
 
+    const clientIp = extractClientIp(request.headers) ?? "unknown";
     const result = await requestEmailOtp({
       email: parsed.data.email,
       nextPath: parsed.data.next,
+      clientIp,
     });
 
     if (!result.ok) {
