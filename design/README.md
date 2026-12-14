@@ -1,0 +1,92 @@
+# Caliber design kit
+
+The starting point for the fresh Caliber site. Collected on Dec 14, 2026 from Daler's two design pages:
+
+- **UI kit page** (first page): layout, colours, type, spacing, buttons, form controls, components, motion and Cal the tutor.
+- **Brand kit page** (second page): the logo, the app icon, favicons and the social image.
+
+Nothing here is wired into a site yet. It is the source to plan and build from.
+
+## Picks where the two pages differed
+
+| Part | Taken from | Why |
+|---|---|---|
+| Colours, type, buttons, forms, layout | UI kit | Daler's choice. Ink `#0B1B2B` on white, Radix slate greys, cyan only for Cal and progress. |
+| App logo, wordmark, icons, favicon | Brand kit | Daler's choice. The cyan C with ink eyes and "caliber" with a coral i-dot. The UI kit's own logo (C with a graduation cap and orange tassel) is not used: the cap blurs at 24px and adds a second accent colour. |
+| Cal the tutor | UI kit, plus the brand kit's extra moods | The UI kit Cal is the same glass orb with ink eyes, but it comes as working code: blinks, looks toward you, smiles and hops on a right answer, drops its eyes on a wrong one, and the large version's eyes melt into the C and spin. The brand kit's moods (thinking, wow, focused, oops, love) are added to it for the AI counselor. |
+| Brand cyan | Both | Cal and progress use the UI kit's `#0797B9`. The logo keeps its own gradient (`#16B3DB` to `#0590B8`), which reads the same. |
+
+## Files
+
+```
+tokens.css                 Tailwind v4 theme: colours, shadows, radius, easing, keyframes
+components/button.tsx      Button: default, secondary, soft, ghost, destructive, link, tactile (+ ok / bad)
+components/confirm-button.tsx  Button that loads, then confirms ("Saved", "Deleted"), and the round Play button
+components/controls.tsx    Input, Textarea, Label, FieldError, Checkbox, Switch, Progress, Segmented switch,
+                           filter Chip, status Badge, Kbd, Card, Tile, Overline, ListRow, AnswerChoice
+components/c-ring.tsx      C-ring (progress, mastery, % label) and the C spinner
+components/cal.tsx         Cal (small, interactive) and CalHero (large animated)
+components/cal-chat.tsx    Ask Cal button and the chat panel
+components/layout.tsx      App frame (248px sidebar / phone top bar), PageHeader, Section
+components/logo.tsx        Logo and mark components (artwork in brand/caliber-brand.ts)
+brand/                     logo.svg, logo-dark.svg, mark.svg, mark-dark.svg, app-icon.svg, cal-hero.svg,
+                           favicons, PWA icons, apple-touch-icon, og.png, logo-email.png, caliber-brand.ts
+```
+
+Stack the code expects: Next.js + React 19, Tailwind CSS v4, shadcn/ui on Radix (`@radix-ui/react-*`), `class-variance-authority`, `motion`, `lucide-react`, and `cn()` from `@/lib/utils` (clsx + tailwind-merge). Font: Plus Jakarta Sans, weights 400 to 800. In `components/logo.tsx`, point the import at wherever `caliber-brand.ts` lands.
+
+## Foundations
+
+**Colour roles.** Use the named roles, never raw hex in screens.
+
+| Role | Value | Use |
+|---|---|---|
+| ink | `#0B1B2B` | Headings, body, the main button |
+| muted text (slate 11) | `#60646C` | Hints, meta, captions |
+| tile (slate 3) | `#F0F0F3` | Tiles, inputs, table heads |
+| border (slate 5) | `#E0E1E6` | Hairlines and dividers |
+| subtle (slate 2) | `#F9F9FB` | Sidebar, hovered rows |
+| correct (jade 11) | `#208368` on `#E6F7ED` | Right answers |
+| wrong (tomato 11) | `#D13415` on `#FEEBE7` | Wrong answers, delete |
+| streak (orange 9) | `#F76B15` | Once per screen at most |
+| cal (cyan 10) | `#0797B9` | Cal, the logo and progress rings only |
+
+**Type** (Plus Jakarta Sans):
+
+| Style | Size / line · weight · tracking |
+|---|---|
+| Display | 44/48 · 800 · −3% (34/40 on phone) |
+| Heading 1 | 32/40 · 800 · −2.5% |
+| Heading 2 | 24/32 · 700 · −2% |
+| Heading 3 | 18/26 · 700 · −1% |
+| Body | 16/26 · 400 · ink-2 |
+| Label | 14/20 · 600 |
+| Small | 13/20 · 500 · muted |
+| Overline | 12/16 · 600 · +6% · uppercase · muted |
+
+Numbers use tabular figures everywhere.
+
+**Spacing** steps by 4: 4, 8, 12, 16, 20, 24, 32, 48. **Corners** grow with size: 6 key caps and chips, 8 to 10 small buttons and inputs, 12 buttons and choices, 14 large buttons and menus, 20 cards and tiles, 28 to 32 phone sheets and chat, full for badges and the play button.
+
+**Elevation.** Soft neutral shadows plus a 1px hairline. xs buttons and inputs, sm cards at rest, md raised cards and menus, lg sheets and dialogs. Shadows show height, never colour.
+
+**Motion.** 100ms hovers and colour, 150ms press and anything leaving, 200ms state changes and expanding, 300ms sheets and page moves. Ease-out `cubic-bezier(.16,1,.3,1)` to enter, ease-in to leave. One spring, kept for learning moments (the lesson key, the play button, Cal). Only position and fade animate, never size. Everything switches off for reduced motion.
+
+**Icons.** Lucide at a 2px stroke, the set shadcn/ui uses. Icons next to a label are hidden from screen readers. Common ones: arrow-right (Next), play (Practise), check, x, plus, chevron-down, lightbulb (Hint), flag (Mark), bookmark (Save), rotate-ccw (Reset), search, sparkles (Ask Cal), trash-2, ellipsis, timer, message-circle-more, target, book-open-text (Reading), calculator (Math), trophy, layers, chart-line, brain.
+
+## Component rules
+
+- **Buttons.** One primary per screen; everything else steps down (secondary, soft, ghost, link). Labels start with a verb, one to three words, sentence case. Never two primaries side by side, never "OK" or "Submit". Sizes: sm 32px for rows and toolbars, md 40px default, lg 48px for onboarding, end of a set and phone footers. Every button has a 44×44 tap area. Icon-only buttons get a label and a tooltip.
+- **Tactile key.** Only for Check answer and Continue in a lesson: ink with a 4px solid edge (5px on lg), sinks in 34ms, springs back in 300ms. Once per lesson screen, never in menus. After checking, the feedback sheet slides up from the bottom in green ("Nice work") or red ("Not quite"), and its button turns green or red to match.
+- **Confirming.** Buttons that go somewhere only load. Buttons that change something show their own icon and a past-tense word, then return. Destructive actions always confirm first in a dialog.
+- **Forms.** Label above the field. Error shows on leaving the field and clears the moment it is fixed. Disabled fields say why they are locked.
+- **Checkbox** for picking several things; **Switch** for settings that apply at once; **Segmented switch** for two or three options (Math / Reading and Writing) instead of a tab bar; **Chips** filter a list and show a tick when on; **Badges** only show a status.
+- **Progress.** Cyan fills mastery. A set strip keeps each answer's colour (green right, red wrong, pulsing grey for the current one).
+- **Answer choices** are a radio group: arrow keys move, the letter tile fills ink when picked, green or red after checking, and a wrong one shakes.
+- **Cal.** Small Cal in the Ask Cal button, chat header and feedback sheet. Large animated Cal on the landing page, onboarding and empty states. Never more than one Cal on a screen.
+
+## Layout
+
+- **Desktop:** 248px sidebar on the left (slate 2 background, hairline on its right): logo block on top, grouped links with an uppercase overline per group, a white pill that slides to the current page, small text pinned at the bottom. Content column up to 1080px wide with 56px side padding.
+- **Phone (under 768px):** a sticky top bar (white 92% with blur) holding the logo and a Menu button that drops the same navigation as a floating panel. Content padding 18px. Grids fall to one column.
+- **Pages:** a header with overline, 48px extra-bold title and one-line lede; sections separated by hairlines with 56px of air (40px on phone).

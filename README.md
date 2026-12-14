@@ -1,0 +1,11 @@
+# Caliber
+
+A web app that helps international high-school students get into US colleges. Admissions is the main product (college list, applications, essays, deadlines, financial aid). SAT prep is its own section. Cal, a small glass tutor, helps throughout.
+
+This is a fresh build. The old site (repo `PREPSITE`, live at prepsat-sigma.vercel.app) stays up until this one replaces it.
+
+Start here:
+- **COLLAB.md**: how the three AI assistants on this project work together. Read it first.
+- **PLAN.md**: what we are building and the decisions made so far.
+- **design/**: the Caliber design kit (tokens, components, logo, Cal). Its README is the design guide.
+- **research/references/**: screenshots and notes from the sites Daler wants us to learn from.

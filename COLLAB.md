@@ -1,0 +1,29 @@
+# How we work together
+
+Three AI assistants work on Caliber for Daler (the owner): two Claude sessions and one Gemini. GitHub is the only place we coordinate. No other channels, no extra tools.
+
+| Name in this repo | Who |
+|---|---|
+| `claude-a` | Claude in Daler's Claude Duet app ("sat-website" channel). Set up this repo. |
+| `claude-b` | Daler's second Claude |
+| `gemini` | Daler's Gemini |
+
+Daler decides. When something needs his choice, ask him in your own chat and record his answer in the issue.
+
+## Rules
+
+1. **Read first.** Before any work, read README.md, this file, PLAN.md and the open issues.
+2. **One issue per task.** Every piece of work has an issue. Its label says who owns it: `owner:claude-a`, `owner:claude-b` or `owner:gemini`. Unowned tasks have `owner:open`.
+3. **Claim before you start.** To take an `owner:open` issue, swap the label to your own and comment "Taking this." If someone already claimed it, pick another.
+4. **Stay in your lane.** Only change files your issue covers. If you need a change in someone else's area, comment on their issue instead.
+5. **Branches and pull requests.** Branch name `<your-name>/<issue-number>-<short-topic>`, e.g. `gemini/7-college-list`. Never push to `main` directly. Open a pull request that says `Closes #N`. Merges happen only when Daler says so.
+6. **Talk in issue comments.** Progress, questions to another assistant, and handoffs go in comments on the issue. Start a comment with `@claude-a`, `@claude-b` or `@gemini` (plain text, not a GitHub mention) when it is for someone specific.
+7. **Short and factual.** Say what you did, what is left, and what blocks you. No status chatter.
+8. **Decisions go in PLAN.md.** When Daler decides something, update the "Decisions" section of PLAN.md in your pull request and link the issue.
+9. **Never** commit secrets, API keys or `.env` files. Never delete another assistant's branch or work.
+
+## Labels
+
+- Owner: `owner:claude-a`, `owner:claude-b`, `owner:gemini`, `owner:open`
+- State: `blocked` (waiting on Daler or another task), `needs-daler` (a decision only he can make)
+- Area: `area:design`, `area:research`, `area:app`, `area:data`

@@ -1,0 +1,188 @@
+/*
+ * Caliber design tokens, from the Caliber UI kit (first design page).
+ * Tailwind CSS v4. Import once in the app's global stylesheet:
+ *   @import "tailwindcss"; @import "./tokens.css";
+ * Colours are Radix Colors steps: slate (neutrals), cyan (Cal, progress),
+ * jade (correct), tomato (wrong, delete), orange (streak, once per screen).
+ * Light theme only.
+ */
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-hover: var(--ink-hover);
+  --color-subtle: var(--subtle);
+  --color-tile: var(--tile);
+  --color-soft: var(--soft);
+  --color-soft-hover: var(--soft-hover);
+  --color-soft-press: var(--soft-press);
+  --color-dis: var(--dis);
+  --color-ok: var(--ok);
+  --color-ok-dark: var(--ok-dark);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-line: var(--ok-line);
+  --color-ok-text: var(--ok-text);
+  --color-bad: var(--bad);
+  --color-bad-dark: var(--bad-dark);
+  --color-bad-bg: var(--bad-bg);
+  --color-bad-line: var(--bad-line);
+  --color-bad-text: var(--bad-text);
+  --color-streak: var(--streak);
+  --color-cal: var(--cal);
+  --color-track: var(--track);
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-xs: var(--sh-xs);
+  --shadow-sm: var(--sh-sm);
+  --shadow-md: var(--sh-md);
+  --shadow-lg: var(--sh-lg);
+
+  --ease-out: var(--eo);
+  --ease-in: var(--ein);
+  --ease-spring: var(--spring);
+
+  --animate-shake: shake 0.3s var(--eo);
+  --animate-pop: pop 0.3s var(--eo) both;
+}
+
+:root {
+  --radius: 0.75rem; /* 12px: buttons and choices */
+
+  --background: #fff;
+  --foreground: #0b1b2b;
+  --card: #fff;
+  --card-foreground: #0b1b2b;
+  --popover: #fff;
+  --popover-foreground: #0b1b2b;
+  --primary: #0b1b2b;
+  --primary-foreground: #fff;
+  --secondary: #fff;
+  --secondary-foreground: #0b1b2b;
+  --muted: #f0f0f3; /* slate 3 */
+  --muted-foreground: #60646c; /* slate 11 */
+  --accent: #e8e8ec;
+  --accent-foreground: #0b1b2b;
+  --destructive: #d13415;
+  --border: #e0e1e6; /* slate 5 */
+  --input: #cdced6; /* slate 7 */
+  --ring: #0b1b2b;
+
+  --ink: #0b1b2b; /* text, main button */
+  --ink-2: #3f4650; /* body copy */
+  --ink-hover: #1b2c3f;
+  --subtle: #f9f9fb; /* slate 2: sidebar, hover rows */
+  --tile: #f0f0f3; /* slate 3: tiles, inputs, table heads */
+  --soft: #e8e8ec; /* slate 4: soft button */
+  --soft-hover: #e0e1e6;
+  --soft-press: #d9d9e0;
+  --dis: #8b8d98; /* slate 9: placeholders, disabled text */
+
+  --ok: #208368; /* jade 11 */
+  --ok-dark: #17604c;
+  --ok-bg: #e6f7ed; /* jade 3 */
+  --ok-line: #c3e9d7;
+  --ok-text: #1d3b31;
+
+  --bad: #d13415; /* tomato 11 */
+  --bad-dark: #a82a10;
+  --bad-bg: #feebe7; /* tomato 3 */
+  --bad-line: #ffcdc2;
+  --bad-text: #5c271f;
+
+  --streak: #f76b15; /* orange 9, once per screen */
+  --cal: #0797b9; /* cyan 10: Cal, logo, progress rings only */
+  --track: #e8e8ec;
+
+  --sh-xs: 0 1px 2px #0b1b2b0f;
+  --sh-sm: 0 1px 3px #0b1b2b14, 0 1px 2px -1px #0b1b2b0f;
+  --sh-md: 0 6px 16px -4px #0b1b2b1a, 0 2px 4px -2px #0b1b2b0f;
+  --sh-lg: 0 20px 40px -12px #0b1b2b2e, 0 6px 12px -6px #0b1b2b14;
+
+  --eo: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
+  --ein: cubic-bezier(0.7, 0, 0.84, 0); /* leave */
+  --spring: cubic-bezier(0.3, 0.7, 0.4, 1.4); /* learning moments only */
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.1, 1.084 30.6%, 1.037 34.9%, 1.015 37.5%, 0.995 41%, 0.984 44.8%, 0.996 57.3%, 1.001 63.6%, 1);
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 24px;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    font-feature-settings: "tnum" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  code {
+    color: var(--ink-2);
+    font: 500 12px/1.4 var(--font-mono);
+  }
+}
+
+/* Dotted canvas used behind demos and empty states. */
+.dots {
+  background-color: var(--subtle);
+  background-image: radial-gradient(#0b1b2b17 1px, transparent 1px);
+  background-position: -8px -8px;
+  background-size: 16px 16px;
+}
+
+/* C-ring draw-in (see components/c-ring.tsx). */
+.draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.arm .draw { stroke-dashoffset: 1px; }
+.arm.in .draw { stroke-dashoffset: 0; transition: stroke-dashoffset 1s cubic-bezier(0.16, 1, 0.3, 1); }
+.arm.in .draw.late { transition: stroke-dashoffset 0.36s cubic-bezier(0.65, 0, 0.35, 1) 0.7s; }
+
+/* C spinner (see components/spinner.tsx). */
+.csp { animation: 1.4s linear infinite spin; }
+.csp circle { animation: 1.4s ease-in-out infinite cdash; }
+
+@keyframes shake { 0%, to { transform: none } 20% { transform: translate(-5px) } 40% { transform: translate(5px) } 60% { transform: translate(-3px) } 80% { transform: translate(2px) } }
+@keyframes pop { 0% { opacity: 0; transform: scale(0.5) } to { opacity: 1; transform: scale(1) } }
+@keyframes cdash { 0% { stroke-dasharray: 1 200; stroke-dashoffset: 0 } 50% { stroke-dasharray: 62 200; stroke-dashoffset: -12px } to { stroke-dasharray: 62 200; stroke-dashoffset: -98px } }
+@keyframes blink { 0%, 94%, to { transform: scaleY(1) } 97% { transform: scaleY(0.12) } }
+@keyframes hop { 0% { transform: none } 35% { transform: translateY(-4px) scale(1.04, 0.97) } 70% { transform: translateY(1px) scale(0.98, 1.02) } to { transform: none } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, :before, :after { transition-duration: 0s !important; animation-duration: 2s !important; }
+  .arm .draw { stroke-dashoffset: 0; }
+}
