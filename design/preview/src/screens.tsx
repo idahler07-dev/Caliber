@@ -25,7 +25,7 @@ import { CRing } from "../../components/c-ring";
 import { Cal, CalHero } from "../../components/cal";
 import { CalStage, useCalStage, type CalReact } from "../../components/cal-stage";
 import { CalPeek } from "../../components/cal-peek";
-import { AskCalButton, QuickReplies } from "../../components/cal-chat";
+import { AskCal, QuickReplies, type ChatMessage } from "../../components/cal-chat";
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
@@ -491,15 +491,13 @@ export function OnboardingScreen() {
         await pause(450);
         cal.setMood("calm");
       } else if ("trip" in beat && pickEl) {
-        // a big leap over the answers, landing in a peek over the top edge of the list, eyes on your pick
+        // Cal gets in behind the top edge of the list (a varied spot, entry and pose) and points at your pick
         const list = pickEl.closest("[role=radiogroup]");
-        const peeked = await cal.peekOver(list);
-        cal.lookAt(pickEl);
-        await pause(650);
+        const peeked = await cal.peekOver(list, { point: pickEl });
+        await pause(450);
         if (beat.then === "rollOff") {
-          // the last answer starts the search: out of the peek, he rolls off toward the results and back, then the loader
-          go("finding", 1);
-          await cal.unpeek();
+          // the last answer starts the search: he pushes off as the page changes, then rolls off to search
+          await cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go("finding", 1) });
           await cal.play("rollAcross");
           cal.setLoading(true);
           await pause(2600);
@@ -508,14 +506,10 @@ export function OnboardingScreen() {
           go("recap", 1);
           return;
         }
-        // the page changes under him; he pops out and leaps back up to his place
-        go(i + 1, 1);
-        if (peeked) {
-          await pause(420);
-          await cal.unpeek();
-          cal.lookAt(null);
-          await cal.jumpTo({ x: 0, y: 0 }, "leap");
-        }
+        // one move: he pushes off the edge, the cards leave under him, he lands home as the next page settles
+        cal.lookAt(null);
+        if (peeked) await cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go(i + 1, 1) });
+        else go(i + 1, 1);
         return;
       } else if ("move" in beat) {
         await Promise.all([cal.play(beat.move), pause(320)]);
@@ -551,10 +545,10 @@ export function OnboardingScreen() {
     if (step !== "recap") return;
     const t = window.setTimeout(async () => {
       // a big leap down to peek over the summary, eyes on the next step
-      const ok = await cal.peekOver(document.querySelector("[data-recap]"));
+      const ok = await cal.peekOver(document.querySelector("[data-recap]"), { point: cta.current });
       if (!ok) await cal.play("nod");
       cal.setMood("excited");
-      cal.lookAt(cta.current);
+      if (!ok) cal.lookAt(cta.current);
     }, 700);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -562,18 +556,17 @@ export function OnboardingScreen() {
 
   const back = () => {
     if (typeof step !== "number" || step === 0 || moving.current) return;
-    if (!Number.isNaN(cal.line.get())) void cal.unpeek().then(() => cal.jumpTo({ x: 0, y: 0 }, "leap"));
-    else void cal.play("rollBack");
-    go(step - 1, -1);
+    if (!Number.isNaN(cal.line.get())) void cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go(step - 1, -1) });
+    else {
+      void cal.play("rollBack");
+      go(step - 1, -1);
+    }
   };
 
   const restart = async () => {
-    await cal.unpeek();
-    await cal.jumpTo({ x: 0, y: 0 }, "leap");
-    cal.setMood("calm");
     cal.lookAt(null);
-    setAnswers({});
-    go(0, -1);
+    await cal.leaveTo({ x: 0, y: 0 }, { onLift: () => (setAnswers({}), go(0, -1)) });
+    cal.setMood("calm");
   };
 
   const shown = (k: string) => (answers[k] && answers[k] !== "Skip for now" ? answers[k] : undefined);
@@ -759,6 +752,17 @@ function Avatar() {
 
 export function HomeScreen() {
   const [mode, setMode] = React.useState<"filled" | "new" | "loading">("filled");
+  // Ask Cal's chat (a sample: Cal answers with a short canned line)
+  const [chat, setChat] = React.useState<ChatMessage[]>([{ id: 0, from: "cal", text: "Hi Priya. Your Why Brown essay is next. Want to work on it together?" }]);
+  const [typing, setTyping] = React.useState(false);
+  const say = (text: string) => {
+    setChat((m) => [...m, { id: m.length, from: "me", text }]);
+    setTyping(true);
+    window.setTimeout(() => {
+      setTyping(false);
+      setChat((m) => [...m, { id: m.length, from: "cal", text: "Good plan. Start with the one thing you'd miss most if you didn't go." }]);
+    }, 1200);
+  };
   // Only Home is built in this preview: other nav links say so instead of leaving.
   const notYet = (e: React.MouseEvent) => {
     const a = (e.target as HTMLElement).closest("a");
@@ -835,7 +839,7 @@ export function HomeScreen() {
                 <div className="h-7 w-2/3 rounded-lg bg-white/12" />
               </Loading>
             ) : (
-              <div className="text-h3 font-bold leading-8 tracking-[-.015em]">{mode === "new" ? "Add your SAT score" : "Finish your Why Brown essay"}</div>
+              <div data-cal-point className="text-h3 font-bold leading-8 tracking-[-.015em]">{mode === "new" ? "Add your SAT score" : "Finish your Why Brown essay"}</div>
             )}
             <div className="flex flex-wrap items-center gap-3">
               <Button size="lg" className="bg-white text-ink shadow-none hover:bg-white/90">
@@ -931,7 +935,7 @@ export function HomeScreen() {
               <h2 className="text-base font-bold">Not sure where to start?</h2>
               <p className="mt-1 text-sm leading-[22px] text-ink-2">Cal knows your list and deadlines.</p>
             </div>
-            <AskCalButton size="default" />
+            <AskCal size="default" anchor="right" chat={{ messages: chat, typing, onSend: say }} />
           </Card>
           <Card className="gap-3">
             <div className="flex items-center gap-3">

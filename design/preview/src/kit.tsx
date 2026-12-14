@@ -7,7 +7,7 @@ import { CRing, Spinner } from "../../components/c-ring";
 import { Cal, CalHero, type CalMood, type CalReaction } from "../../components/cal";
 import { CAL_JOURNEYS, CAL_REACTS, CalStage, useCalStage, type CalJourney, type CalReact } from "../../components/cal-stage";
 import { CalPeek } from "../../components/cal-peek";
-import { AskCalButton, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
+import { AskCal, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
 import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
 import { EmptyState, ErrorState, Loading, OfflineBanner, Skeleton, toast } from "../../components/feedback";
@@ -407,14 +407,14 @@ export function Kit() {
           <div className="grid grid-cols-[auto_1fr] items-start gap-8 max-md:grid-cols-1">
             <CalChat messages={msgs} typing={typing} onSend={reply} />
             <div className="flex flex-col gap-6">
-              <Demo label="Ask Cal (press it: Cal rolls across and the chat opens)">
-                <AskCalButton onOpen={() => toast("The chat opens here")} />
-                <AskCalButton size="default" onOpen={() => toast("The chat opens here")} />
+              <Demo label="Ask Cal (press it: Cal rolls across, wipes the label, and the button grows into the chat)">
+                <AskCal chat={{ messages: msgs, typing, onSend: reply }} />
+                <AskCal size="default" chat={{ messages: msgs, typing, onSend: reply }} />
               </Demo>
               <Demo label="Cal peeking over a card (tap him)" className="block">
                 <CalPeek size={60}>
                   <Card className="gap-1.5">
-                    <div className="text-body font-bold">Finish your Why Brown essay</div>
+                    <div data-cal-point className="text-body font-bold">Finish your Why Brown essay</div>
                     <div className="text-label text-muted-foreground">120 of 250 words · due in 9 days</div>
                   </Card>
                 </CalPeek>
@@ -557,8 +557,12 @@ function CalMoves() {
           ))}
         </MoveRow>
         <MoveRow title="Poses">
-          <Button size="sm" onClick={async () => { setNote("A big leap over the card, then he drops in behind the bar's top edge and holds on."); await cal.unpeek(); await cal.peekOver(spots.current[2] ?? null, "right"); }}>Leap into a peek</Button>
-          <Button variant="secondary" size="sm" onClick={async () => { setNote("Hands off, a pop out from behind the edge, a big leap home."); await cal.unpeek(); await cal.jumpTo({ x: 0, y: 0 }, "leap"); setAt(0); }}>Leap home</Button>
+          <Button size="sm" onClick={async () => { setNote("A different spot, way in and pose each time: leap in, dive and rise, or roll along the edge; two hands, one hand and a tilt, or chin on the edge."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.peekOver(spots.current[2] ?? null); }}>Peek (varied)</Button>
+          <Button variant="secondary" size="sm" onClick={async () => { setNote("Peeks, then the nearer hand lets go and points at the card with one finger."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.peekOver(spots.current[2] ?? null, { point: spots.current[1] }); }}>Peek and point</Button>
+          {(["leap", "dive", "roll"] as const).map((k) => (
+            <Button key={k} variant="secondary" size="sm" onClick={async () => { setNote({ leap: "Over the top and down in behind the edge.", dive: "A dive in behind the bar, then a slow rise, eyes first.", roll: "Lands on the edge further along, rolls along it and sinks in." }[k]); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.peekOver(spots.current[2] ?? null, { entry: k }); }}>{{ leap: "Leap in", dive: "Dive in", roll: "Roll in" }[k]}</Button>
+          ))}
+          <Button variant="secondary" size="sm" onClick={async () => { setNote("Hands press on the edge, he pushes off and leaps home in one move."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); }}>Leave the peek</Button>
         </MoveRow>
         <MoveRow title="Rolls, dizzy and loading">
           <Button variant="secondary" size="sm" onClick={() => { setNote("Back a page. Three quick ones in a row and Cal gets dizzy without stopping."); void cal.play("rollBack"); }}>Roll back</Button>

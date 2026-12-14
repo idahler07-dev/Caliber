@@ -271,3 +271,24 @@ Round 7 log
 - **Peek pose:** Cal leaps over what is in between and drops in behind the top edge of a card, so only his top shows; his hands land on the edge and he looks down at the card. Popping out takes the hands off and lifts him clear before the next move. In onboarding he leaps into a peek over the answer list when you pick a country (then pops out and leaps home as the next page arrives), and when you pick a major (then pops out and rolls off to search); on the summary he leaps down to peek over it, eyes on "Show my colleges". This covers a little of the space above the card for a moment, which is the one cover we allow.
 - **Hands:** a single soft rounded nub each, in Cal's own glass, lit from the top-left, with a faint contact shadow; no fingers, no outlines.
 - **Faces:** bold and minimal, no brows, no sweat, no tiny eyes. Worried is a tall eye with a lid slanting down to the outer corner; focused is a flat lid; oops is a wince of two bold bars; sad sits low with heavy lids.
+
+## Round 11 plan (Daler, 18:11 and 18:12)
+
+What was wrong, and the fix for each.
+
+1. **Peek to the next page snapped.** The cards slid away while Cal was still holding the old edge, then he popped and jumped after the new page was in. Fix: one continuous move. His hands press on the edge, he pushes off out of the peek, and the page changes at that push-off, so the old cards leave under him while he is in the air and he lands home as the new page settles. The clip lets go on its own once he is above the edge. Same for the last answer (he pushes off, then rolls off to search) and for Back and Change answers.
+2. **Pointing.** When he peeks at something on a card, the hand nearer it lets go of the edge, lifts a little, turns toward it and a short finger slides out of the mitt, with two small pokes, then goes back. Minimal: the same glass mitt plus one capsule finger, no thumb, no outline.
+3. **Varied peeks.** Each peek picks, never the same twice in a row:
+   - **Spot:** left, centre or right along the edge, only where nothing above the edge would be covered (checked against the text and buttons on the page).
+   - **Entry:** leap in from above; dive in behind the card and rise up at the spot like a periscope; or land on the edge further along and roll along it, sinking in at the spot.
+   - **Pose:** two hands; one hand with the head tilted; chin on the edge (lower, hands close together under the chin).
+   - The home and sign-in peeks (`CalPeek`) also vary their spot, rise (spring, slow rise, quick pop) and head tilt.
+4. **Ask Cal.** Cal fills the button's round end, the full height of the button. Pressing: he rolls across the button and the label is wiped away behind him as he goes; at the far end the button grows into the chat panel (one surface morphing from pill to panel, from ink to white) while Cal hops up to his seat in the chat header; the chat content fades in last. Closing reverses it. Escape and a tap outside close it; focus moves into the message box and back to the button.
+
+Tools: Motion (`animate`, motion values, `AnimatePresence`), the existing stage, Lucide for the close icon. Review: frame sampling of each new move, then polish.
+
+Round 11 log
+- Peek to the next page is one move now: hands press, push-off, the page changes at the push-off and he lands home as the new page settles (sampled: push-off at 3.45 s, page change one frame later, landing about 0.8 s after). Back, Change answers and the last answer use the same push-off.
+- Pointing: the nearer hand lets go, lifts, comes forward a little and a finger slides out; two small pokes, then it goes back. The angle is kept between 40° up and 50° down so it always reads as pointing.
+- Varied peeks: spot (only free ones, else a corner), entry (leap, dive and rise, roll along the edge) and pose (two hands, one hand with a tilt, chin on the edge), never the same twice in a row. Sampled each entry; raised the chin pose so the eyes stay clear of the edge. `CalPeek` (home and sign-in) also varies its spot, its rise (spring, slow, pop with a wobble) and tilt, and points at the card's task (`data-cal-point`).
+- Ask Cal: Cal fills the round end of the button; he rolls across and wipes the label; the button grows into the chat (ink to white early, so no grey in between) while Cal hops into his header seat; Escape, a tap outside or the close button reverse it and focus goes back to the button. Checked the open and close sequence step by step in a test page.

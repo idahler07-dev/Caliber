@@ -106,6 +106,10 @@ Use the named sizes, never a pixel value: `text-overline` 11, `text-caption` 12,
 
 `const cal = useCalStage(size)` and `<CalStage stage={cal} />`. Then `cal.play("react")` for a random in-place reaction, `cal.jumpTo(cal.offsetOnto(element))` to leap onto any element and `cal.jumpTo({ x: 0, y: 0 })` to come home, `cal.play("rollAcross")`, `cal.play("rollBack")`, `cal.play("cheer")`, `cal.setLoading(true)` for the loader. Play moves on events only; Cal is calm at rest. Reduced motion turns every move into an expression change.
 
+Peeking: `cal.peekOver(card, { point: element })` gets him in behind the card's top edge (a varied free spot, entry and pose; pass `spot`, `entry` or `pose` to fix one) and points at `element`. `cal.leaveTo({ x: 0, y: 0 }, { onLift })` is the way out: hands press, he pushes off and leaps; `onLift` fires at the push-off, so change the page there and he lands as it settles. `CalPeek` wraps a card for the home and sign-in peeks; put `data-cal-point` on the card's task to have him point at it.
+
+Ask Cal: `<AskCal chat={{ messages, typing, onSend }} anchor="left|right" />` rolls Cal across, wipes the label and grows into the chat panel; without `chat` it calls `onOpen` and rolls back. `AskCalButton` is the same component.
+
 ## Class merging (important for the app)
 
 The kit's components merge classes with `cn()` from `@/lib/utils`. That helper must use `extendTailwindMerge` with the kit's named text sizes (see `preview/src/lib/utils.ts`). With plain `twMerge`, `text-body` or `text-label` is read as a colour and the real colour beside it is dropped, so button labels go dark on dark buttons.
