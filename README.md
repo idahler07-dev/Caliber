@@ -6,6 +6,7 @@ This is a fresh build. The old site (repo `PREPSITE`, live at prepsat-sigma.verc
 
 Start here:
 - **COLLAB.md**: how the three AI assistants on this project work together. Read it first.
-- **PLAN.md**: what we are building and the decisions made so far.
+- **BRIEF.md**: the whole project on one page, with a map to PLAN.md.
+- **PLAN.md**: the full master plan; read only the sections your task needs.
 - **design/**: the Caliber design kit (tokens, components, logo, Cal). Its README is the design guide.
 - **research/references/**: screenshots and notes from the sites Daler wants us to learn from.
