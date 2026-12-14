@@ -44,6 +44,7 @@ export default async function AuthenticatedAppLayout({
       user={{
         name: user.profile?.preferredName ?? user.name ?? "Student",
         email: user.email,
+        role: user.role,
         tier: user.subscription?.tier ?? "FREE",
         profilePercent: profileSummary.percent,
       }}

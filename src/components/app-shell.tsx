@@ -17,6 +17,7 @@ import {
   LogOut,
   Search,
   Settings,
+  Shield,
   Sparkles,
   User,
   Users,
@@ -32,6 +33,7 @@ import { en } from "@/messages/en";
 export type AppShellUser = {
   name: string;
   email: string;
+  role?: string;
   tier: string;
   profilePercent: number;
 };
@@ -215,14 +217,21 @@ export function AppShell({
   }, [pathname]);
 
   const filteredLinks = React.useMemo(() => {
+    const allLinks =
+      user.role === "ADMIN"
+        ? [
+            ...QUICK_JUMP_LINKS,
+            { label: "College admin (/manage)", section: "Admin", href: "/manage" },
+          ]
+        : QUICK_JUMP_LINKS;
     const q = query.trim().toLowerCase();
-    if (!q) return QUICK_JUMP_LINKS;
-    return QUICK_JUMP_LINKS.filter(
+    if (!q) return allLinks;
+    return allLinks.filter(
       (item) =>
         item.label.toLowerCase().includes(q) ||
         item.section.toLowerCase().includes(q),
     );
-  }, [query]);
+  }, [query, user.role]);
 
   const initials = getInitials(user.name || user.email);
 
@@ -336,6 +345,15 @@ export function AppShell({
           <Users className="size-4" aria-hidden="true" />
           Parent access
         </Link>
+        {user.role === "ADMIN" ? (
+          <Link
+            href="/manage"
+            className="flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-ink-2 hover:bg-subtle hover:text-ink"
+          >
+            <Shield className="size-4" aria-hidden="true" />
+            College admin
+          </Link>
+        ) : null}
       </div>
       <div className="border-t pt-1">
         <button
