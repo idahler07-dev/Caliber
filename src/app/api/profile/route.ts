@@ -1,0 +1,113 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { auth } from "@/lib/auth";
+import {
+  academicsSchema,
+  activityCreateSchema,
+  addActivity,
+  addHonor,
+  deleteActivity,
+  deleteHonor,
+  honorCreateSchema,
+  preferencesSchema,
+  updateAcademicsAndTests,
+  updatePreferences,
+} from "@/server/profile";
+
+const patchBodySchema = z.discriminatedUnion("section", [
+  academicsSchema,
+  preferencesSchema,
+]);
+
+const postBodySchema = z.discriminatedUnion("kind", [
+  activityCreateSchema,
+  honorCreateSchema,
+]);
+
+const deleteBodySchema = z.object({
+  kind: z.enum(["activity", "honor"]),
+  id: z.string().trim().min(1).max(64),
+});
+
+export async function PATCH(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const json = await request.json().catch(() => null);
+  const parsed = patchBodySchema.safeParse(json);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "validation_error", issues: parsed.error.issues },
+      { status: 400 },
+    );
+  }
+
+  if (parsed.data.section === "academics") {
+    const profile = await updateAcademicsAndTests(session.user.id, parsed.data);
+    return NextResponse.json({
+      ok: true,
+      gpaNormalized4: profile.gpaNormalized4,
+    });
+  }
+
+  await updatePreferences(session.user.id, parsed.data);
+  return NextResponse.json({ ok: true });
+}
+
+export async function POST(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const json = await request.json().catch(() => null);
+  const parsed = postBodySchema.safeParse(json);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "validation_error", issues: parsed.error.issues },
+      { status: 400 },
+    );
+  }
+
+  if (parsed.data.kind === "activity") {
+    const res = await addActivity(session.user.id, parsed.data);
+    if (!res.ok) {
+      return NextResponse.json(
+        { error: res.error, limit: res.limit },
+        { status: 400 },
+      );
+    }
+    return NextResponse.json({ ok: true, id: res.activity.id });
+  }
+
+  const res = await addHonor(session.user.id, parsed.data);
+  if (!res.ok) {
+    return NextResponse.json(
+      { error: res.error, limit: res.limit },
+      { status: 400 },
+    );
+  }
+  return NextResponse.json({ ok: true, id: res.honor.id });
+}
+
+export async function DELETE(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const json = await request.json().catch(() => null);
+  const parsed = deleteBodySchema.safeParse(json);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "validation_error" }, { status: 400 });
+  }
+
+  const ok =
+    parsed.data.kind === "activity"
+      ? await deleteActivity(session.user.id, parsed.data.id)
+      : await deleteHonor(session.user.id, parsed.data.id);
+
+  return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
+}

@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card, Overline } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";
 import { EmptyState } from "@/components/ui/states";
+import { SettingsForm } from "@/components/settings-form";
 import { requireCurrentUser } from "@/server/session";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const user = await requireCurrentUser("/settings");
@@ -50,10 +52,15 @@ export default async function SettingsPage() {
         </div>
       </Card>
 
+      <SettingsForm
+        initialName={user.name ?? user.profile?.preferredName ?? ""}
+        initialTimeZone={user.timeZone || "UTC"}
+      />
+
       <EmptyState
         icon={<Settings className="size-5" aria-hidden="true" />}
-        title="Additional preferences ship in Phase 1 & 4"
-        description="Reminder lead-time controls, data export, and 7-day undo account deletion will live here."
+        title="Billing & parent controls"
+        description="Subscription billing, data export, and 7-day undo account deletion ship in Phase 4."
         action={
           <div className="flex flex-wrap justify-center gap-2">
             <Button asChild variant="secondary">
