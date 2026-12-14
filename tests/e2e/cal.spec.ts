@@ -3,6 +3,7 @@ import { Client } from "pg";
 import { STORAGE } from "./routes";
 
 test.use({ storageState: STORAGE });
+test.describe.configure({ mode: "serial" }); // tests share one database user
 test.beforeEach(({}, info) => {
   test.skip(info.project.name !== "laptop", "laptop only (shared user data)");
 });

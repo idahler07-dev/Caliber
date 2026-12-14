@@ -30,5 +30,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // Test-only secret so the Paddle webhook signature path can be exercised.
+    env: { PADDLE_WEBHOOK_SECRET: "e2e-paddle-secret" },
   },
 });

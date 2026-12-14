@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Globe, Settings } from "lucide-react";
+import { Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, Overline } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";
-import { EmptyState } from "@/components/ui/states";
+import { AccountControls } from "@/components/account/account-controls";
 import { SettingsForm } from "@/components/settings-form";
 import { requireCurrentUser } from "@/server/session";
 
@@ -57,21 +57,16 @@ export default async function SettingsPage() {
         initialTimeZone={user.timeZone || "UTC"}
       />
 
-      <EmptyState
-        icon={<Settings className="size-5" aria-hidden="true" />}
-        title="Billing & parent controls"
-        description="Subscription billing, data export, and 7-day undo account deletion ship in Phase 4."
-        action={
-          <div className="flex flex-wrap justify-center gap-2">
-            <Button asChild variant="secondary">
-              <Link href="/settings/plan">Plan &amp; billing</Link>
-            </Button>
-            <Button asChild variant="secondary">
-              <Link href="/settings/parent">Parent access</Link>
-            </Button>
-          </div>
-        }
-      />
+      <AccountControls email={user.email} purgeAt={user.deletionRequestedAt ? new Date(user.deletionRequestedAt.getTime() + 7 * 86_400_000).toISOString() : null} />
+
+      <div className="flex flex-wrap gap-2">
+        <Button asChild variant="secondary">
+          <Link href="/settings/plan">Plan &amp; billing</Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link href="/settings/parent">Parent access</Link>
+        </Button>
+      </div>
     </div>
   );
 }
