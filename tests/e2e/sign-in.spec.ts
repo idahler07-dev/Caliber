@@ -1,0 +1,27 @@
+import { expect, test } from "@playwright/test";
+import { publicPages } from "./routes";
+
+// PLAN.md 5.1
+const signIn = publicPages.find((p) => p.name === "sign-in")!.path;
+
+test("offers Google and email, with the age and terms lines", async ({ page }) => {
+  await page.goto(signIn);
+  await expect(page.getByRole("button", { name: /continue with google/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /continue with email/i })).toBeVisible();
+  await expect(page.getByText("By continuing you agree to the Terms and Privacy Policy.")).toBeVisible();
+  await expect(page.getByText("You must be 13 or older.")).toBeVisible();
+});
+
+test("every button has a 44 by 44 tap area", async ({ page }) => {
+  await page.goto(signIn);
+  for (const button of await page.getByRole("button").all()) {
+    const box = await button.boundingBox();
+    if (!box) continue;
+    expect(box.width, await button.innerText()).toBeGreaterThanOrEqual(44);
+    expect(box.height, await button.innerText()).toBeGreaterThanOrEqual(44);
+  }
+});
+
+// Need a test mailbox or a test-only code in CI first (TESTING.md).
+test.fixme("email code: sending, sent with 'Resend in 30 s', wrong code, expired code, too many tries", async () => {});
+test.fixme("code box moves to the next digit by itself and accepts paste", async () => {});
