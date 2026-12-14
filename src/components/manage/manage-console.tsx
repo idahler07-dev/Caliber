@@ -690,6 +690,8 @@ export function ManageConsole({
           <Button
             key={item.id}
             type="button"
+            role="tab"
+            aria-selected={tab === item.id}
             variant={tab === item.id ? "default" : "secondary"}
             className="min-h-11 px-4"
             onClick={() => setTab(item.id)}
@@ -701,7 +703,7 @@ export function ManageConsole({
 
       {/* TAB 1: COLLEGES & EDITOR */}
       {tab === "colleges" ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_1fr]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
           <Card className="space-y-4 p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="relative flex-1">
@@ -795,7 +797,7 @@ export function ManageConsole({
                   ) : null}
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
                   <div className="space-y-1">
                     <Label htmlFor="m-name">College name</Label>
                     <Input
@@ -986,7 +988,7 @@ export function ManageConsole({
                 {/* International aid */}
                 <div className="space-y-3 border-t pt-4">
                   <h3 className="text-sm font-bold text-ink">International aid</h3>
-                  <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="grid gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))]">
                     <div className="space-y-1">
                       <Label htmlFor="m-aid-policy">Intl aid policy</Label>
                       <select
@@ -1077,7 +1079,7 @@ export function ManageConsole({
                 {/* Requirements */}
                 <div className="space-y-3 border-t pt-4">
                   <h3 className="text-sm font-bold text-ink">Requirements</h3>
-                  <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="grid gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))]">
                     <div className="space-y-1">
                       <Label htmlFor="m-platform">Platform</Label>
                       <select
@@ -1169,7 +1171,7 @@ export function ManageConsole({
                 </div>
 
                 {/* Source attribution on save */}
-                <div className="grid gap-3 border-t pt-4 sm:grid-cols-2">
+                <div className="grid gap-3 border-t pt-4 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
                   <div className="space-y-1">
                     <Label htmlFor="m-src-name">
                       Verified source name (optional log on save)
@@ -1243,7 +1245,7 @@ export function ManageConsole({
 
                 <form
                   onSubmit={addRound}
-                  className="grid gap-3 border-t pt-4 sm:grid-cols-3"
+                  className="grid gap-3 border-t pt-4 sm:grid-cols-[repeat(3,minmax(0,1fr))]"
                 >
                   <div className="space-y-1">
                     <Label htmlFor="r-name">Round name</Label>
@@ -1308,7 +1310,7 @@ export function ManageConsole({
                       required
                     />
                   </div>
-                  <div className="flex items-end gap-3">
+                  <div className="flex flex-wrap items-end gap-3">
                     <label className="flex min-h-11 items-center gap-1.5 text-xs text-ink">
                       <input
                         type="checkbox"
@@ -1511,7 +1513,7 @@ export function ManageConsole({
                 </ul>
               ) : null}
 
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))]">
                 <div className="space-y-1">
                   <Label htmlFor="h6-policy">Intl aid policy</Label>
                   <select

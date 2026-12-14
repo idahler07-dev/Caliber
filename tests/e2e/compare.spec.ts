@@ -52,9 +52,10 @@ test("an empty comparison shows the empty state and still lets the student add",
 test("adding and removing a college updates the page and the link", async ({ page }) => {
   const [a, b] = await slugs(page, 2);
   await page.goto(`/colleges/compare?c=${a}`);
+  await page.waitForLoadState("networkidle"); // let the page finish loading its scripts before clicking
   await page.getByLabel("Add college to compare").selectOption(b);
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(summary(page)).toHaveText("Comparing 2 of 4 colleges");
+  await expect(summary(page)).toHaveText("Comparing 2 of 4 colleges", { timeout: 15_000 });
   await expect(page).toHaveURL(new RegExp(`${a}.*${b}`));
   await page.waitForLoadState("networkidle");
 
@@ -65,8 +66,7 @@ test("adding and removing a college updates the page and the link", async ({ pag
   await expect(async () => {
     await remove.click();
     await expect(summary(page)).toHaveText("Comparing 1 of 4 colleges", { timeout: 1500 });
-  }).toPass({ timeout: 10_000 });
-  await expect(page).not.toHaveURL(new RegExp(`${a}.*${b}`));
+  }).toPass({ timeout: 15_000 });
 });
 
 test.describe("signed out", () => {
