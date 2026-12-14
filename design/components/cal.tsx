@@ -6,14 +6,14 @@
  * small glint), with the eyes set inside the glass: the highlights are drawn
  * over the eyes, so the eyes read as part of the ball, not stuck on top.
  *
- * Gaze follows the original's own look-left and look-right poses: the eyes
- * travel round the ball, narrow as they turn away (foreshortening), and tip a
- * few degrees with the head. The light stays where it is. Blinks squash the
- * eyes; a right answer turns them into the original's smile and Cal hops; a
- * wrong answer drops the eyes and Cal wobbles once.
+ * Turning: the two eyes are one rigid face fixed to the ball. A single
+ * transform moves the whole face round the sphere, foreshortens both eyes by
+ * the same angle, and tips the face a few degrees, so the eyes never slide
+ * against each other. The glass and its light stay where they are.
  *
- * Alive (default from 40px): blinks at random and glances now and then; with
- * `follow`, the eyes follow the pointer. Reduced motion keeps Cal still.
+ * Alive (default from 40px): calm. It blinks every few seconds and now and
+ * then glances a little to one side, then back. With `follow`, the face turns
+ * gently toward the pointer. Reduced motion keeps Cal still.
  * All movement is written straight into SVG attributes, so the artwork stays
  * vector-sharp at every size. Rule: never more than one Cal on a screen.
  */
@@ -28,20 +28,18 @@ export type CalReaction = "right" | "wrong" | null;
 /* The original artwork's geometry (160 box): ball at 80,80 radius 52; eyes at x 65.17 and 94.83. */
 const R = 52;
 const SPREAD = Math.asin(14.83 / R); // 0.289 rad
-const MAX_YAW = 0.42; // a little short of the original look-left pose (eye from x 65 to 43), which clipped under the rim light
-const MAX_PITCH = 0.28; // the original look-up and look-down poses, slightly gentler
+const MAX_YAW = 0.3; // about 17 degrees: the face stays well inside the ball
+const MAX_PITCH = 0.22; // about 13 degrees
 const EYE_W = 12.36;
 const EYE_HALF = 6; // half the straight part; the round caps add EYE_W / 2 each end
-const GAZE = { stiffness: 170, damping: 22, mass: 0.8 };
+const GAZE = { stiffness: 110, damping: 20, mass: 1 }; // unhurried head turns
 
-function eyeAt(side: -1 | 1, yaw: number, pitch: number) {
-  const theta = side * SPREAD + yaw;
-  return {
-    x: 80 + R * Math.sin(theta) * Math.cos(pitch),
-    y: 80 - R * Math.sin(pitch),
-    sx: Math.cos(theta) / Math.cos(SPREAD), // 1 when looking ahead
-    sy: Math.cos(pitch),
-  };
+/* One transform for the whole face (both eyes): moved round the sphere, foreshortened, tipped. */
+function faceTransform(yaw: number, pitch: number) {
+  const dx = R * Math.sin(yaw) * Math.cos(pitch);
+  const dy = -R * Math.sin(pitch);
+  const tilt = yaw * (180 / Math.PI) * 0.18; // a few degrees at most
+  return `rotate(${tilt.toFixed(2)} 80 80) translate(${dx.toFixed(2)} ${dy.toFixed(2)}) translate(80 80) scale(${Math.cos(yaw).toFixed(4)} ${Math.cos(pitch).toFixed(4)}) translate(-80 -80)`;
 }
 
 /* A group whose transform attribute follows a motion value: no re-render, no CSS transform, stays sharp. */
@@ -55,12 +53,25 @@ function TrackedG({ t, children, ...rest }: { t: MotionValue<string>; children: 
   );
 }
 
-/* One eye, drawn round its own centre in the 160 box. Calm eyes are the original's pills (round-capped strokes). */
-function Eye({ mood, side, smile }: { mood: CalMood; side: -1 | 1; smile: boolean }) {
-  if (smile) return <path d="M-9 5C-8-1-5.5-4.5 0-4.5S8-1 9 5" fill="none" stroke={EYE} strokeWidth="8" strokeLinecap="round" />;
-  switch (mood) {
+/*
+ * One eye, drawn round its own centre in the 160 box. Calm eyes are the
+ * original's pills (round-capped strokes); expressions change the shape,
+ * never add a white dot on top (the glass does the shine).
+ */
+type Look = CalMood | "worried" | "smile";
+function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
+  switch (look) {
+    case "smile":
+      return <path d="M-9 5C-8-1-5.5-4.5 0-4.5S8-1 9 5" fill="none" stroke={EYE} strokeWidth="8" strokeLinecap="round" />;
+    case "worried":
+      return (
+        <>
+          <path d="M0 3V-3" stroke={EYE} strokeWidth={EYE_W} strokeLinecap="round" />
+          <path d={side < 0 ? "M-7-13.5L5-17.5" : "M7-13.5L-5-17.5"} stroke={EYE} strokeWidth="3.6" strokeLinecap="round" />
+        </>
+      );
     case "wow":
-      return <circle r="9" fill={EYE} />;
+      return <circle r="9.5" fill={EYE} />;
     case "focused":
       return (
         <>
@@ -71,7 +82,10 @@ function Eye({ mood, side, smile }: { mood: CalMood; side: -1 | 1; smile: boolea
     case "oops":
       return <path d={side < 0 ? "M-5.5-8L5.5 0-5.5 8" : "M5.5-8L-5.5 0 5.5 8"} fill="none" stroke={EYE} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />;
     case "love":
-      return <path d="M0 9c-11.5-7-6-17 0-11 6-6 11.5 4 0 11z" fill={EYE} />;
+      return <path d="M0 10c-12.5-7.5-6.5-18.5 0-12 6.5-6.5 12.5 4.5 0 12z" fill={EYE} />;
+    case "thinking":
+      // one eye half-closed while it thinks
+      return <path d={side < 0 ? "M0 2.5V-2.5" : `M0 ${EYE_HALF}V${-EYE_HALF}`} stroke={EYE} strokeWidth={EYE_W} strokeLinecap="round" />;
     default:
       return <path d={`M0 ${EYE_HALF}V${-EYE_HALF}`} stroke={EYE} strokeWidth={EYE_W} strokeLinecap="round" />;
   }
@@ -111,33 +125,24 @@ export function Cal({
   const ref = React.useRef<SVGSVGElement>(null);
 
   const aim = (): [number, number] =>
-    look ? [look.x * MAX_YAW, look.y * MAX_PITCH] : reaction === "wrong" ? [0, -0.22] : mood === "thinking" ? [0.3, 0.24] : [0, 0];
+    look ? [look.x * MAX_YAW, look.y * MAX_PITCH] : reaction === "wrong" ? [0, -0.16] : mood === "thinking" ? [0.24, 0.18] : [0, 0];
   const [y0, p0] = aim();
   const yawT = useMotionValue(y0);
   const pitchT = useMotionValue(p0);
   const yaw = useSpring(yawT, GAZE);
   const pitch = useSpring(pitchT, GAZE);
-  const blink = useSpring(1, { stiffness: 1000, damping: 45 });
+  const blink = useMotionValue(1);
   const lift = useMotionValue(0); // hop, in 160-box units
   const sway = useMotionValue(0); // wobble
   const squash = useMotionValue(1);
 
-  const eyeT = (side: -1 | 1) =>
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    useTransform(() => {
-      const e = eyeAt(side, yaw.get(), pitch.get());
-      const droop = reaction === "wrong" ? 0.82 : 1;
-      return `translate(${e.x.toFixed(2)} ${e.y.toFixed(2)}) scale(${e.sx.toFixed(3)} ${(e.sy * blink.get() * droop).toFixed(3)})`;
-    });
-  const left = eyeT(-1);
-  const right = eyeT(1);
-  // The eyes tip a little with the head, round the ball's centre.
-  const tip = useTransform(() => `rotate(${(yaw.get() * 6).toFixed(2)} 80 80)`);
-  // Hop and wobble move the whole ball from its base; squash keeps the base on the ground.
+  const face = useTransform(() => faceTransform(yaw.get(), pitch.get()));
+  const lids = useTransform(() => `scale(1 ${blink.get().toFixed(3)})`);
   const body = useTransform(
     () => `translate(${sway.get().toFixed(2)} ${(-lift.get()).toFixed(2)}) translate(80 132) scale(${(2 - squash.get()).toFixed(3)} ${squash.get().toFixed(3)}) translate(-80 -132)`,
   );
 
+  // Where the face points: explicit look, pointer, mood, or now-and-then glances.
   React.useEffect(() => {
     const [y, p] = aim();
     yawT.set(y);
@@ -147,7 +152,7 @@ export function Cal({
       const on = (e: PointerEvent) => {
         const r = ref.current?.getBoundingClientRect();
         if (!r) return;
-        const reach = Math.max(260, r.width * 4);
+        const reach = Math.max(320, r.width * 5);
         const dx = (e.clientX - (r.left + r.width / 2)) / reach;
         const dy = (e.clientY - (r.top + r.height / 2)) / reach;
         yawT.set(Math.max(-1, Math.min(1, dx)) * MAX_YAW);
@@ -157,52 +162,51 @@ export function Cal({
       return () => window.removeEventListener("pointermove", on);
     }
     let t = 0;
+    let away = false;
     const glance = () => {
-      const home = Math.random() < 0.5;
-      yawT.set(home ? 0 : (Math.random() * 2 - 1) * MAX_YAW * 0.7);
-      pitchT.set(home ? 0 : (Math.random() * 2 - 1) * MAX_PITCH * 0.5);
-      t = window.setTimeout(glance, 1800 + Math.random() * 2800);
+      // Mostly looks at you; sometimes a small glance to one side, then back.
+      away = !away && Math.random() < 0.55;
+      yawT.set(away ? (Math.random() < 0.5 ? -1 : 1) * MAX_YAW * (0.35 + Math.random() * 0.25) : 0);
+      pitchT.set(away ? (Math.random() * 2 - 1) * MAX_PITCH * 0.3 : 0);
+      t = window.setTimeout(glance, away ? 1400 + Math.random() * 1200 : 5000 + Math.random() * 4000);
     };
-    t = window.setTimeout(glance, 1400);
+    t = window.setTimeout(glance, 4000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [look?.x, look?.y, follow, live, mood, reaction]);
 
-  // Random blinks, sometimes a double blink.
+  // Natural blinks: lids close fast, open a little slower, every 3 to 7 seconds.
   React.useEffect(() => {
     if (!live) return;
     let t = 0;
-    const shut = (then: () => void) => {
-      blink.set(0.08);
-      t = window.setTimeout(() => {
-        blink.set(1);
-        then();
-      }, 120);
-    };
+    let a: { stop: () => void } | undefined;
     const next = () => {
-      t = window.setTimeout(() => shut(() => (Math.random() < 0.2 ? (t = window.setTimeout(() => shut(next), 160)) : next())), 2600 + Math.random() * 3400);
+      t = window.setTimeout(() => {
+        a = animate(blink, [1, 0.06, 0.06, 1], { duration: 0.22, times: [0, 0.32, 0.45, 1], ease: "easeInOut" });
+        next();
+      }, 3000 + Math.random() * 4000);
     };
     next();
-    return () => clearTimeout(t);
+    return () => (clearTimeout(t), a?.stop());
   }, [live, blink]);
 
   // Reactions.
   React.useEffect(() => {
     if (still || !reaction) return;
     if (reaction === "right") {
-      const a = animate(squash, [1, 0.94, 1.05, 0.98, 1], { duration: 0.7, times: [0, 0.15, 0.45, 0.75, 1] });
-      const b = animate(lift, [0, 0, 11, 0, 2.6, 0], { duration: 0.85, times: [0, 0.12, 0.42, 0.68, 0.84, 1], ease: "easeOut" });
+      const a = animate(squash, [1, 0.95, 1.04, 1], { duration: 0.6, times: [0, 0.18, 0.5, 1] });
+      const b = animate(lift, [0, 0, 8, 0], { duration: 0.6, times: [0, 0.15, 0.48, 1], ease: "easeOut" });
       return () => (a.stop(), b.stop());
     }
-    const c = animate(sway, [0, -4, 3.5, -2, 1, 0], { duration: 0.55, ease: "easeOut" });
+    const c = animate(sway, [0, -3, 2.5, -1, 0], { duration: 0.45, ease: "easeOut" });
     return () => c.stop();
   }, [reaction, still, squash, lift, sway]);
 
-  const smile = reaction === "right";
-  const eyeMood: CalMood = reaction === "wrong" ? "calm" : mood;
+  const eyes: Look = reaction === "right" ? "smile" : reaction === "wrong" ? "worried" : mood;
   const view = ground ? "14 14 132 140" : "25 25 110 110";
   const h = ground ? Math.round((size * 140) / 132) : size;
   const id = (k: string) => uid + k;
+  const EX = R * Math.sin(SPREAD); // 14.83: half the distance between the eyes
 
   return (
     <svg
@@ -270,19 +274,20 @@ export function Cal({
         <circle cx="80" cy="80" r={R} fill={`url(#${id("b")})`} />
         <g clipPath={`url(#${id("c")})`}>
           <ellipse cx="80" cy="128" rx="60" ry="34" fill={`url(#${id("a")})`} />
+
+          {/* the face: one rigid piece, inside the glass */}
+          <TrackedG t={face}>
+            {([-1, 1] as const).map((side) => (
+              <g key={side} transform={`translate(${(80 + side * EX).toFixed(2)} 80)`}>
+                <TrackedG t={lids}>
+                  <Eye look={eyes} side={side} />
+                </TrackedG>
+              </g>
+            ))}
+          </TrackedG>
         </g>
 
-        {/* eyes, inside the glass */}
-        <TrackedG t={tip}>
-          <TrackedG t={left}>
-            <Eye mood={eyeMood} side={-1} smile={smile} />
-          </TrackedG>
-          <TrackedG t={right}>
-            <Eye mood={eyeMood} side={1} smile={smile} />
-          </TrackedG>
-        </TrackedG>
-
-        {/* the glass: light stays put while the eyes move under it */}
+        {/* the glass: light stays put while the face moves under it */}
         <ellipse cx="64" cy="54" rx="20" ry="13" transform="rotate(-34 64 54)" fill="#fff" opacity=".22" filter={`url(#${id("f5")})`} />
         <g filter={`url(#${id("f07")})`}>
           <rect width="160" height="160" fill={`url(#${id("l1")})`} mask={`url(#${id("m1")})`} />
@@ -293,7 +298,7 @@ export function Cal({
         <ellipse cx="107" cy="58" rx="4" ry="2.2" transform="rotate(48 107 58)" fill="#fff" opacity=".45" filter={`url(#${id("f07")})`} />
       </TrackedG>
 
-      {smile && !still && (
+      {reaction === "right" && !still && (
         <path d="M132 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFC53D">
           <animate attributeName="opacity" values="0;1;0" dur=".9s" fill="freeze" />
         </path>
@@ -302,19 +307,10 @@ export function Cal({
   );
 }
 
-/* Large Cal for the landing page, onboarding and empty states: the same Cal, floating gently, eyes following the pointer. */
+/* Large Cal for the landing page, onboarding and empty states: the same Cal, still, its face turning gently toward the pointer. */
 export function CalHero({ className, title, size = 132, follow = true }: { className?: string; title?: string; size?: number; follow?: boolean; src?: string }) {
-  const still = useReducedMotion();
-  const y = useMotionValue(0);
-  React.useEffect(() => {
-    if (still) return;
-    const a = animate(y, [0, -3, 0], { duration: 2.25, repeat: Infinity, ease: "easeInOut" });
-    return () => a.stop();
-  }, [still, y]);
-  const ref = React.useRef<HTMLDivElement>(null);
-  useMotionValueEvent(y, "change", (v) => ref.current && (ref.current.style.transform = `translateY(${v.toFixed(2)}px)`));
   return (
-    <div ref={ref} className={cn("inline-grid place-items-center", className)}>
+    <div className={cn("inline-grid place-items-center", className)}>
       <Cal size={size} follow={follow} alive shadow title={title} />
     </div>
   );

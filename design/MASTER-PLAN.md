@@ -139,3 +139,15 @@ Daler: round 2's Cal looked low quality, the eyes floated, the shine went flat w
 - Email: "Email address", placeholder "name@example.com", errors "Enter your email address." / "Enter a valid email address.", code screen "Enter the 6-digit code sent to …", "Incorrect code. Try again or request a new one.", "Verifying…", "Didn't receive it?".
 
 - **Daler, 13:58:** round 2 colours were better. Category tags back to round 2 (white pill with a coloured dot); round 3 tag tokens removed. Round 3 Cal and wording stay.
+
+# Round 4: Cal attached and calmer (Dec 14, 13:59)
+
+Daler: Cal's eyes still look wrong when he turns, and he moves too much; "properly attach" the eyes. Also improve Cal overall.
+
+**Plan.** Treat the face as one rigid piece fixed to the ball: one transform moves both eyes together round the sphere, foreshortens them by the same angle and tips them a few degrees, so they never slide against each other. Smaller turns (17° sideways, 13° up or down), slower turns, rare small glances, no bobbing. Clearer expressions without new decoration: worried brows for a wrong answer, one half-closed eye for thinking. Natural blinks (fast close, slightly slower open). Compare stills at seven turn angles against round 3 and keep the original as the quality floor.
+
+**Log.**
+- Face transform replaces the per-eye math; eyes clipped inside the ball.
+- Idle: looks at you most of the time; a small glance every 5 to 9 seconds, back after 1 to 2.5. Blinks every 3 to 7 seconds. CalHero no longer floats.
+- Tried a soft pink blush on smiles and hearts: on the cyan glass it read as a grey smudge, so it was dropped.
+- Stills: `cal-turns-and-expressions.png` (round 3 above, now below, expressions with the original for reference).

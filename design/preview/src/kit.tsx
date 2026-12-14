@@ -119,7 +119,7 @@ export function Kit() {
               <CaliberLogo tone="dark" className="h-7" />
             </div>
           </Demo>
-          <Demo label="Cal is alive: breathes, blinks, glances around, follows your pointer" className="justify-center gap-10 py-10 max-md:gap-6">
+          <Demo label="Cal: blinks, glances now and then, turns gently toward your pointer" className="justify-center gap-10 py-10 max-md:gap-6">
             <CalHero size={120} />
             <div className="flex flex-col items-center gap-3">
               <Cal size={72} look={LOOKS[gaze]!.v} alive />
@@ -161,7 +161,7 @@ export function Kit() {
                 <Button variant="secondary" size="sm" onClick={() => { setReaction(null); requestAnimationFrame(() => setReaction("wrong")); }}>Wrong answer</Button>
                 <Button variant="ghost" size="sm" onClick={() => setReaction(null)}>Reset</Button>
               </div>
-              <span className="text-[13px] text-muted-foreground">{reaction === "right" ? "Hops, smiles and sparkles." : reaction === "wrong" ? "Wobbles; eyes drop. Stays until the next answer." : "Calm, waiting for an answer."}</span>
+              <span className="text-[13px] text-muted-foreground">{reaction === "right" ? "Hops once and smiles." : reaction === "wrong" ? "Worried brows, eyes down, one small wobble." : "Calm, waiting for an answer."}</span>
             </div>
           </Demo>
         </Block>
