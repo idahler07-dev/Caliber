@@ -448,7 +448,7 @@ User, StudentProfile, Grade, TestScore, Activity, Honor, Preference; College, Co
 - Launch with about 150 colleges internationals apply to most, checked by hand, then grow.
 
 ### 14.3 Engines
-- SAT estimate, adaptive tests, spaced review and study plan: copied from PREPSITE and adapted.
+- SAT estimate, adaptive tests, spaced review and study plan: built new.
 - Fit and category: section 8.5.
 - Profile strength: completeness and quality checks per section, explained line by line.
 - Deadline feed: rounds, test dates, aid forms and own items, with reminder jobs.
@@ -457,7 +457,7 @@ User, StudentProfile, Grade, TestScore, Activity, Honor, Preference; College, Co
 ### 14.4 Tech
 - Next.js (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui on Radix, Motion, Lucide.
 - Postgres (Neon) with Prisma; Vercel in Frankfurt next to the database.
-- Sign-in: Auth.js with Google and email code (copied from PREPSITE).
+- Sign-in: Auth.js with Google and email code, built new.
 - Payments: Polar or Paddle (global tax handled). **Needs Daler**.
 - Email: a transactional provider (Resend or similar).
 - Analytics: PostHog. Errors: Sentry later.
@@ -564,10 +564,10 @@ Daler's split (December 14): **Gemini builds every feature and page as a working
 5. Nothing merges without Daler's word.
 
 ### Phases (Gemini builds, then claude-a polishes)
-- **Phase 0, foundations:** Next.js app, kit components and tokens, app frame (sidebar and phone tabs), database schema v1 with 20 sample colleges, sign-in, Cal's onboarding chat (auth copied from PREPSITE).
+- **Phase 0, foundations:** Next.js app, kit components and tokens, app frame (sidebar and phone tabs), database schema v1 with 20 sample colleges, sign-in, Cal's onboarding chat.
 - **Phase 1, admissions core:** profile pages and profile strength; college explore, college page with tabs and sources, my list, fit engine; applications and deadlines with reminders; college data import (Scorecard and Daler's database).
 - **Phase 2, essays and Cal:** essay library, editor, versions, build tracks, feedback; Cal side panel with counselor context and limits.
-- **Phase 3, SAT:** SAT engine copied from PREPSITE; practice, question player, diagnostic, tests, results, review, progress, question bank with Daler's questions.
+- **Phase 3, SAT:** SAT engine built new; practice, question player, diagnostic, tests, results, review, progress, question bank with Daler's questions.
 - **Phase 4, money, Plus and launch:** money pages; plans, payments, Plus panels, parent access; admin; landing and pricing pages.
 - **Every phase ends with** claude-a's polish pass, claude-b's test pass, a phone check of every page, then Daler's merge.
 
@@ -586,7 +586,7 @@ Daler's split (December 14): **Gemini builds every feature and page as a working
 10. Starting colleges: Daler's list, or the 150 most applied-to by internationals.
 
 ## 17. Decisions made
-- 2026-12-14: Fresh start in this repo; PREPSITE stays live until replaced.
+- 2026-12-14: Fresh start in this repo. No code comes from the old site; everything is built new from this plan and the design kit.
 - 2026-12-14: Design is the Caliber design kit in `design/`; light theme only.
 - 2026-12-14: Plan first; build after Daler approves this plan.
 - 2026-12-14: Three assistants coordinate through GitHub only (COLLAB.md).

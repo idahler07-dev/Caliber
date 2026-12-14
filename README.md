@@ -2,7 +2,7 @@
 
 A web app that helps international high-school students get into US colleges. Admissions is the main product (college list, applications, essays, deadlines, financial aid). SAT prep is its own section. Cal, a small glass tutor, helps throughout.
 
-This is a fresh build. The old site (repo `PREPSITE`, live at prepsat-sigma.vercel.app) stays up until this one replaces it.
+This is a fresh build from scratch. It holds only the plan, the design kit and the reference research; every feature is built new.
 
 Start here:
 - **COLLAB.md**: how the three AI assistants on this project work together. Read it first.
