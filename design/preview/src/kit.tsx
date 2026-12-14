@@ -4,14 +4,26 @@ import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { AnswerChoice, AnswerGroup, Badge, Card, Checkbox, Chip, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented, Switch, Textarea, Tile } from "../../components/controls";
 import { CRing, Spinner } from "../../components/c-ring";
-import { Cal, CalHero, type CalMood } from "../../components/cal";
+import { Cal, CalHero, type CalMood, type CalReaction } from "../../components/cal";
 import { AskCalButton, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
 import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
 import { EmptyState, ErrorState, Loading, OfflineBanner, Skeleton, toast } from "../../components/feedback";
-import { CategoryTag, CollegeLogo, DeadlinePill, FactRow, SourceNote, StatTile, TabPanel, Tabs } from "../../components/data";
+import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, FactRow, MeterBar, SourceNote, StatGroup, TabPanel, Tabs } from "../../components/data";
 import { CodeInput } from "../../components/code-input";
 import { PreviewBar } from "./preview-bar";
+
+const LOOKS = [
+  { name: "Look up left", arrow: "↖", v: { x: -1, y: 1 } },
+  { name: "Look up", arrow: "↑", v: { x: 0, y: 1 } },
+  { name: "Look up right", arrow: "↗", v: { x: 1, y: 1 } },
+  { name: "Look left", arrow: "←", v: { x: -1, y: 0 } },
+  { name: "Look ahead", arrow: "•", v: { x: 0, y: 0 } },
+  { name: "Look right", arrow: "→", v: { x: 1, y: 0 } },
+  { name: "Look down left", arrow: "↙", v: { x: -1, y: -1 } },
+  { name: "Look down", arrow: "↓", v: { x: 0, y: -1 } },
+  { name: "Look down right", arrow: "↘", v: { x: 1, y: -1 } },
+];
 
 function Block({ id, title, lede, children }: { id: string; title: string; lede?: string; children: React.ReactNode }) {
   return (
@@ -69,8 +81,8 @@ export function Kit() {
   const [sheet, setSheet] = React.useState(false);
   const [tab, setTab] = React.useState("fit");
   const [mood, setMood] = React.useState<CalMood>("calm");
-  const [happy, setHappy] = React.useState(false);
-  const [down, setDown] = React.useState(false);
+  const [reaction, setReaction] = React.useState<CalReaction>(null);
+  const [gaze, setGaze] = React.useState(4);
   const [msgs, setMsgs] = React.useState<ChatMessage[]>([
     { id: 1, from: "cal", text: "Hi, I'm Cal. Which year do you want to start university?" },
   ]);
@@ -107,7 +119,27 @@ export function Kit() {
               <CaliberLogo tone="dark" className="h-7" />
             </div>
           </Demo>
-          <Demo label="Cal moods (tap one)">
+          <Demo label="Cal is alive: breathes, blinks, glances around, follows your pointer" className="justify-center gap-10 py-10 max-md:gap-6">
+            <CalHero size={120} />
+            <div className="flex flex-col items-center gap-3">
+              <Cal size={72} look={LOOKS[gaze]!.v} alive />
+              <div role="group" aria-label="Where Cal looks" className="grid grid-cols-3 gap-1">
+                {LOOKS.map((l, i) => (
+                  <button
+                    key={l.name}
+                    type="button"
+                    aria-label={l.name}
+                    aria-pressed={gaze === i}
+                    onClick={() => setGaze(i)}
+                    className={"grid size-9 cursor-pointer place-items-center rounded-lg text-sm outline-2 outline-offset-2 outline-transparent transition-colors focus-visible:outline-ring " + (gaze === i ? "bg-ink text-white" : "bg-white text-ink-2 shadow-[inset_0_0_0_1px_var(--border)] hover:bg-subtle")}
+                  >
+                    {l.arrow}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Demo>
+          <Demo label="Moods (tap one)">
             {(["calm", "thinking", "wow", "focused", "oops", "love"] as CalMood[]).map((m) => (
               <button
                 key={m}
@@ -116,17 +148,20 @@ export function Kit() {
                 aria-pressed={mood === m}
                 className={"flex cursor-pointer flex-col items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring " + (mood === m ? "bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)] text-ink" : "text-muted-foreground hover:bg-white/60")}
               >
-                <Cal mood={m} size={44} />
+                <Cal mood={m} size={44} alive={false} />
                 {m}
               </button>
             ))}
           </Demo>
-          <Demo label="Cal reacts">
-            <Cal size={56} happy={happy} down={down} />
-            <Button variant="soft" size="sm" onClick={() => { setDown(false); setHappy(true); setTimeout(() => setHappy(false), 1200); }}>Right answer</Button>
-            <Button variant="soft" size="sm" onClick={() => { setHappy(false); setDown(true); setTimeout(() => setDown(false), 1200); }}>Wrong answer</Button>
-            <div className="ml-auto max-md:ml-0">
-              <CalHero src="./cal-hero.svg" className="size-28" />
+          <Demo label="Cal reacts to an answer" className="gap-6">
+            <Cal size={64} react={reaction} alive />
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" size="sm" onClick={() => { setReaction(null); requestAnimationFrame(() => setReaction("right")); }}>Right answer</Button>
+                <Button variant="secondary" size="sm" onClick={() => { setReaction(null); requestAnimationFrame(() => setReaction("wrong")); }}>Wrong answer</Button>
+                <Button variant="ghost" size="sm" onClick={() => setReaction(null)}>Reset</Button>
+              </div>
+              <span className="text-[13px] text-muted-foreground">{reaction === "right" ? "Hops, smiles and sparkles." : reaction === "wrong" ? "Wobbles; eyes drop. Stays until the next answer." : "Calm, waiting for an answer."}</span>
             </div>
           </Demo>
         </Block>
@@ -237,12 +272,14 @@ export function Kit() {
 
         <Block id="status" title="Status and progress" lede="Status never by colour alone. Cyan fills progress.">
           <Demo label="Badges and tags">
-            <Badge variant="ok">Meets full need</Badge>
-            <Badge variant="bad">Overdue</Badge>
-            <Badge variant="warn">Due soon</Badge>
-            <Badge variant="cal">Cal's pick</Badge>
-            <Badge variant="streak">5-day streak</Badge>
-            <Badge>Not started</Badge>
+            <Badge variant="ok" dot>Meets full need</Badge>
+            <Badge variant="warn" dot>Need-aware</Badge>
+            <Badge variant="bad" dot>No aid for internationals</Badge>
+            <Badge variant="cal" dot>Cal's pick</Badge>
+            <Badge variant="streak" dot>5-day streak</Badge>
+            <Badge dot>Not started</Badge>
+          </Demo>
+          <Demo label="College category: a neutral pill with a coloured dot, so it never reads as a warning">
             <CategoryTag category="reach" />
             <CategoryTag category="match" />
             <CategoryTag category="safety" />
@@ -269,47 +306,54 @@ export function Kit() {
         </Block>
 
         <Block id="data" title="Data" lede="Numbers are tabular. Missing facts say Not verified, never a guess.">
-          <div className="grid grid-cols-4 gap-3 max-lg:grid-cols-2">
-            <StatTile label="Your fit" value="71%" line={<span className="flex items-center gap-1.5"><CategoryTag category="match" />Possibly affordable</span>} />
-            <StatTile label="Admission rate" value="17%" line="2024, College Scorecard" />
-            <StatTile label="SAT middle 50%" value="1420–1540" line="Test-optional" />
-            <StatTile label="Cost per year" value="$84,200" line="Before aid · Need + merit" />
-          </div>
-          <Card className="gap-4">
-            <div className="flex items-center gap-3">
-              <CollegeLogo name="Brown University" />
-              <CollegeLogo name="University of Rochester" />
-              <CollegeLogo name="Tufts University" size={32} />
-              <div className="ml-2 min-w-0">
-                <div className="font-bold">Brown University</div>
-                <div className="text-[13px] text-muted-foreground">Providence, RI · Private · 7,200 undergraduates</div>
-              </div>
-            </div>
+          <Card className="gap-5">
+            <CollegeHeader
+              name="Halden University"
+              meta="Sample college · Private · 6,800 undergraduates"
+              aside={<Button variant="secondary" size="sm" className="max-sm:hidden"><Plus />Add to list</Button>}
+            />
+            <StatGroup
+              stats={[
+                { label: "Your fit", value: "71%", extra: <div className="flex flex-col gap-2"><MeterBar value={71} label="Fit 71%" /><div className="flex flex-wrap items-center gap-1.5"><CategoryTag category="match" /><Badge variant="warn">Possibly affordable</Badge></div></div> },
+                { label: "Admission rate", value: "17%", line: "2024 · sample" },
+                { label: "SAT middle 50%", value: "1420–1540", line: "Test-optional" },
+                { label: "Cost per year", value: "$84,200", line: "Before aid · Meets full need" },
+              ]}
+            />
             <Tabs label="College details" value={tab} onValueChange={setTab} tabs={[{ value: "fit", label: "Fit" }, { value: "applying", label: "Applying" }, { value: "aid", label: "Costs & aid" }, { value: "academics", label: "Academics" }, { value: "students", label: "Students" }]}>
               {["fit", "applying", "aid", "academics", "students"].map((t) => (
-                <TabPanel key={t} value={t} className="pt-2 outline-none">
+                <TabPanel key={t} value={t} className="pt-1 outline-none">
                   <dl>
                     <FactRow label="Meets full need for internationals" value="Yes" hint="The college covers the full gap between cost and what your family can pay." />
                     <FactRow label="Internationals on aid" value="61%" />
                     <FactRow label="English minimum (IELTS)" />
                     <FactRow label="CSS Profile due" value="Nov 1, 2027" hint="A form many private colleges use to work out aid." />
                   </dl>
-                  <SourceNote>Brown's financial aid page, checked Dec 2, 2026. Common Data Set 2025–26.</SourceNote>
+                  <SourceNote>Sample figures for this preview. Real pages name each source and the date it was checked.</SourceNote>
                 </TabPanel>
               ))}
             </Tabs>
           </Card>
+          <Demo label="College logos: official logo in a tile, or a monogram when there is none">
+            <CollegeLogo name="Brown University" size={48} />
+            <CollegeLogo name="University of Rochester" size={48} />
+            <CollegeLogo name="Tufts University" size={48} />
+            <CollegeLogo name="Massachusetts Institute of Technology" size={40} />
+            <CollegeLogo name="New York University" size={32} />
+            <span className="text-[13px] text-muted-foreground">Official logos show here once their source is chosen.</span>
+          </Demo>
           <Card className="gap-1 p-2">
             {[
               ["Write 'Why Brown'", "250 words · Brown", 9],
-              ["Ask Ms. Karimova for a letter", "Recommendation · Rochester", 2],
+              ["Ask Ms. Karimova for a recommendation letter", "Recommendation · Rochester", 2],
               ["Submit CSS Profile", "Aid form · Tufts", 31],
+              ["Pay the application fee", "Application · Tufts", -2],
             ].map(([t, m, d]) => (
-              <ListRow key={t as string}>
-                <div className="grid size-9 place-items-center rounded-[10px] bg-tile text-ink-2"><CalendarClock className="size-[18px]" /></div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold">{t}</div>
-                  <div className="truncate text-[13px] text-muted-foreground">{m}</div>
+              <ListRow key={t as string} className="items-start">
+                <div className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-tile text-ink-2"><CalendarClock className="size-[18px]" /></div>
+                <div className="min-w-0 flex-1 pt-px">
+                  <div className="line-clamp-2 text-sm font-semibold leading-5">{t}</div>
+                  <div className="truncate text-[13px] leading-5 text-muted-foreground">{m}</div>
                 </div>
                 <DeadlinePill daysLeft={d as number} />
               </ListRow>

@@ -38,7 +38,7 @@ export function AskCalButton({ onOpen, size = "lg", className }: { onOpen?: () =
         className,
       )}
     >
-      <Cal look={look} happy={hop} size={size === "lg" ? 30 : 26} />
+      <Cal look={look ? { x: 0.75, y: 0.15 } : undefined} react={hop ? "right" : null} size={size === "lg" ? 30 : 26} />
       Ask Cal
     </Button>
   );

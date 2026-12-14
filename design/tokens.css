@@ -45,12 +45,15 @@
   --color-ok-line: var(--ok-line);
   --color-ok-text: var(--ok-text);
   --color-ok-hover: var(--ok-hover);
+  --color-ok-dot: var(--ok-dot);
   --color-bad: var(--bad);
   --color-bad-dark: var(--bad-dark);
   --color-bad-bg: var(--bad-bg);
   --color-bad-line: var(--bad-line);
   --color-bad-text: var(--bad-text);
   --color-bad-hover: var(--bad-hover);
+  --color-bad-dot: var(--bad-dot);
+  --color-warn-dot: var(--warn-dot);
   --color-warn: var(--warn);
   --color-warn-bg: var(--warn-bg);
   --color-warn-line: var(--warn-line);
@@ -61,6 +64,7 @@
   --color-cal-bg: var(--cal-bg);
   --color-cal-line: var(--cal-line);
   --color-cal-text: var(--cal-text);
+  --color-cal-strong: var(--cal-strong);
   --color-track: var(--track);
 
   --radius-lg: var(--radius);
@@ -116,19 +120,22 @@
   --ok-dark: #17604c; /* text on --ok-bg (6.7:1) */
   --ok-hover: #1d7a61;
   --ok-bg: #e6f7ed; /* jade 3 */
-  --ok-line: #c3e9d7;
+  --ok-line: #acdec8; /* jade 6 */
+  --ok-dot: #29a383; /* jade 9 */
   --ok-text: #1d3b31;
 
   --bad: #d13415; /* tomato 11: fills, borders, text on white */
   --bad-dark: #a82a10; /* text on --bad-bg (6.1:1) */
   --bad-hover: #bc2e12;
   --bad-bg: #feebe7; /* tomato 3 */
-  --bad-line: #ffcdc2;
+  --bad-line: #fdbdaf; /* tomato 6 */
+  --bad-dot: #e54d2e; /* tomato 9 */
   --bad-text: #5c271f;
 
   --warn: #a25f00; /* amber, "due soon": text on --warn-bg (4.6:1) */
   --warn-bg: #fff7c2;
-  --warn-line: #f2dd8b;
+  --warn-line: #f3d673; /* amber 6 */
+  --warn-dot: #ffb224; /* amber 9, a touch deeper */
 
   --streak: #ef5f00; /* orange 10, once per screen (3.3:1 on white) */
   --streak-bg: #fff1e7;
@@ -136,9 +143,10 @@
 
   --cal: #0797b9; /* cyan 10: Cal, logo, progress rings only */
   --cal-bg: #e6f5f8; /* cal at 10% on white */
-  --cal-line: #c3e6ee;
+  --cal-line: #b6e3ee;
+  --cal-strong: #0789aa; /* rings and bars: 3.3:1 on the track, 4.1:1 on white */
   --cal-text: #0a7792; /* text on --cal-bg (4.6:1) */
-  --track: #f2f2f5; /* ring and bar track: cal on it is 3.06:1 */
+  --track: #e8e8ec; /* slate 4: ring and bar track */
 
   --sh-xs: 0 1px 2px #0b1b2b0f;
   --sh-sm: 0 1px 3px #0b1b2b14, 0 1px 2px -1px #0b1b2b0f;

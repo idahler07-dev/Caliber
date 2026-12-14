@@ -18,7 +18,8 @@ import {
 } from "lucide-react";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
-import { Card, Input, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
+import { Card, FieldError, Input, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
+import { Spinner } from "../../components/c-ring";
 import { CRing } from "../../components/c-ring";
 import { Cal, CalHero } from "../../components/cal";
 import { AskCalButton, QuickReplies } from "../../components/cal-chat";
@@ -26,7 +27,7 @@ import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
 import { CollegeLogo, DeadlinePill } from "../../components/data";
-import { CodeInput } from "../../components/code-input";
+import { CodeInput, type CodeState } from "../../components/code-input";
 import { cn } from "@/lib/utils";
 
 const EO = [0.16, 1, 0.3, 1] as const;
@@ -54,12 +55,34 @@ function GoogleG() {
   );
 }
 
-/* ---------------- Sign-in (PLAN 5.1) ---------------- */
+/* ---------------- Sign-in (PLAN 5.1) ----------------
+ * Wording follows Google's branding rules ("Continue with Google") and the
+ * pattern Linear, Vercel and Notion use: one screen with Google and email,
+ * then "Check your inbox" with the address shown and a shortcut to the mailbox.
+ */
+const MAILBOX: [RegExp, string, string][] = [
+  [/@(gmail|googlemail)\.com$/i, "Open Gmail", "https://mail.google.com/"],
+  [/@(outlook|hotmail|live|msn)\./i, "Open Outlook", "https://outlook.live.com/mail/"],
+  [/@(yahoo|ymail)\./i, "Open Yahoo Mail", "https://mail.yahoo.com/"],
+];
+
+function Divider() {
+  return (
+    <div className="my-5 flex items-center gap-3 text-xs font-medium text-muted-foreground" aria-hidden="true">
+      <span className="h-px flex-1 bg-border" />
+      or
+      <span className="h-px flex-1 bg-border" />
+    </div>
+  );
+}
+
 export function SignInScreen() {
-  const [step, setStep] = React.useState<"start" | "email" | "code">("start");
+  const [step, setStep] = React.useState<"start" | "code">("start");
   const [email, setEmail] = React.useState("");
+  const [touched, setTouched] = React.useState(false);
+  const [sending, setSending] = React.useState(false);
   const [code, setCode] = React.useState("");
-  const [wrong, setWrong] = React.useState(false);
+  const [state, setState] = React.useState<CodeState>("idle");
   const [wait, setWait] = React.useState(0);
   React.useEffect(() => {
     if (wait <= 0) return;
@@ -67,96 +90,132 @@ export function SignInScreen() {
     return () => clearTimeout(t);
   }, [wait]);
   const valid = /^\S+@\S+\.\S+$/.test(email);
+  const mailbox = MAILBOX.find(([re]) => re.test(email));
+
+  const send = (e: React.FormEvent) => {
+    e.preventDefault();
+    setTouched(true);
+    if (!valid) return;
+    setSending(true);
+    setTimeout(() => {
+      setSending(false);
+      setStep("code");
+      setWait(30);
+      setCode("");
+      setState("idle");
+    }, 700);
+  };
+  const check = (v: string) => {
+    setState("checking");
+    setTimeout(() => {
+      if (v === "123456") {
+        setState("success");
+        setTimeout(() => toast("Signed in"), 500);
+      } else setState("error");
+    }, 650);
+  };
 
   return (
     <div className="dots grid min-h-dvh place-items-center px-4 py-10">
       <BackToKit />
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }} className="w-full max-w-[420px]">
         <Card className="gap-0 rounded-[28px] p-8 shadow-[0_0_0_1px_var(--border),var(--sh-md)] max-sm:p-6">
-          <CaliberLogo className="h-7 self-start" />
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={step} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.2, ease: EO } }} exit={{ opacity: 0, x: -12, transition: { duration: 0.15 } }}>
-              {step === "start" && (
+            <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EO } }} exit={{ opacity: 0, x: -16, transition: { duration: 0.15 } }}>
+              {step === "start" ? (
                 <>
-                  <h1 className="mt-8 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Get into the right US college</h1>
-                  <p className="mt-2 text-[15px] leading-6 text-ink-2">Sign in to build your list, track deadlines and practise for the SAT.</p>
-                  <div className="mt-7 flex flex-col gap-2.5">
-                    <Button variant="secondary" size="lg" className="w-full" onClick={() => toast("Google sign-in opens here")}>
-                      <GoogleG />
-                      Continue with Google
+                  <CaliberLogo className="h-7" />
+                  <h1 className="mt-8 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Sign in to Caliber</h1>
+                  <p className="mt-1.5 text-[15px] leading-6 text-ink-2">New here? Your account is created when you sign in.</p>
+                  <Button variant="secondary" size="lg" className="mt-7 w-full" onClick={() => toast("Google's sign-in window opens here")}>
+                    <GoogleG />
+                    Continue with Google
+                  </Button>
+                  <Divider />
+                  <form onSubmit={send} noValidate>
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="si-email">Email</Label>
+                      <Input
+                        id="si-email"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        onBlur={() => email && setTouched(true)}
+                        aria-invalid={(touched && !valid) || undefined}
+                        aria-describedby="si-email-err"
+                        placeholder="you@example.com"
+                        className="h-12"
+                      />
+                      <FieldError id="si-email-err" msg={touched && !valid ? "Enter an email like name@example.com." : undefined} />
+                    </div>
+                    <Button size="lg" className="mt-3 w-full" type="submit" aria-busy={sending || undefined}>
+                      {sending ? <Spinner /> : "Continue with email"}
                     </Button>
-                    <Button size="lg" className="w-full" onClick={() => setStep("email")}>
-                      <Mail />
-                      Continue with email
-                    </Button>
-                  </div>
+                  </form>
                 </>
-              )}
-              {step === "email" && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!valid) return;
-                    setStep("code");
-                    setWait(30);
-                  }}
-                >
-                  <h1 className="mt-8 text-[28px] font-extrabold leading-9 tracking-[-.025em]">What's your email?</h1>
-                  <p className="mt-2 text-[15px] leading-6 text-ink-2">We'll send a 6-digit code and a sign-in link.</p>
-                  <div className="mt-6 flex flex-col gap-1.5">
-                    <Label htmlFor="si-email">Email</Label>
-                    <Input id="si-email" type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="h-12" />
-                  </div>
-                  <Button size="lg" className="mt-4 w-full" disabled={!valid} type="submit">
-                    Send code
-                  </Button>
-                  <Button variant="ghost" className="mt-2 w-full" type="button" onClick={() => setStep("start")}>
-                    Use another way
-                  </Button>
-                </form>
-              )}
-              {step === "code" && (
+              ) : (
                 <>
-                  <h1 className="mt-8 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Check your email</h1>
-                  <p className="mt-2 text-[15px] leading-6 text-ink-2">
-                    We sent a code to <b className="font-semibold text-ink">{email}</b>.
+                  <Button variant="ghost" size="sm" className="-ml-2" onClick={() => setStep("start")}>
+                    <ArrowLeft />
+                    Back
+                  </Button>
+                  <div className="mt-6 grid size-12 place-items-center rounded-[14px] bg-cal-bg text-cal-text shadow-[inset_0_0_0_1px_var(--cal-line)]">
+                    <Mail className="size-[22px]" aria-hidden="true" />
+                  </div>
+                  <h1 className="mt-5 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Check your inbox</h1>
+                  <p className="mt-1.5 text-[15px] leading-6 text-ink-2">
+                    Enter the 6-digit code we sent to <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>. It expires in 10 minutes.
                   </p>
                   <div className="mt-6">
                     <CodeInput
                       value={code}
-                      invalid={wrong}
+                      state={state}
+                      autoFocus
                       aria-describedby="si-code-msg"
                       onChange={(v) => {
                         setCode(v);
-                        setWrong(false);
+                        if (state === "error") setState("idle");
                       }}
-                      onComplete={(v) => {
-                        if (v !== "123456") setWrong(true);
-                        else toast("Signed in");
-                      }}
+                      onComplete={check}
                     />
-                    <p id="si-code-msg" role={wrong ? "alert" : undefined} className={cn("mt-3 text-[13px] leading-5", wrong ? "font-medium text-bad" : "text-muted-foreground")}>
-                      {wrong ? "That code didn't match. Try again or get a new one." : "Tip for this preview: 123456 signs you in."}
+                    <p id="si-code-msg" role="status" className={cn("mt-3 flex min-h-5 items-center gap-1.5 text-[13px] leading-5", state === "error" ? "font-medium text-bad" : state === "success" ? "font-medium text-ok-dark" : "text-muted-foreground")}>
+                      {state === "checking" && <><Spinner className="size-3.5" />Checking the code…</>}
+                      {state === "error" && "That code didn't match. Try again or get a new one."}
+                      {state === "success" && <><Check className="size-3.5" strokeWidth={3} />You're signed in.</>}
+                      {state === "idle" && "You can paste the whole code."}
                     </p>
                   </div>
-                  <div className="mt-6 flex items-center justify-between gap-3">
-                    <Button variant="ghost" size="sm" onClick={() => setStep("email")}>
-                      Change email
+                  {mailbox && (
+                    <Button asChild variant="secondary" className="mt-5 w-full">
+                      <a href={mailbox[2]} target="_blank" rel="noreferrer">
+                        <Mail />
+                        {mailbox[1]}
+                      </a>
                     </Button>
-                    <Button variant="secondary" size="sm" disabled={wait > 0} onClick={() => { setWait(30); toast("New code sent"); }}>
-                      {wait > 0 ? <span className="tabular-nums">Resend in {wait} s</span> : "Send a new code"}
-                    </Button>
+                  )}
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t pt-4 text-[13px]">
+                    <span className="text-muted-foreground">Didn't get it?</span>
+                    {wait > 0 ? (
+                      <span className="font-medium tabular-nums text-muted-foreground">Resend in 0:{String(wait).padStart(2, "0")}</span>
+                    ) : (
+                      <Button variant="link" size="sm" onClick={() => { setWait(30); setCode(""); setState("idle"); toast("We sent a new code"); }}>
+                        Resend code
+                      </Button>
+                    )}
                   </div>
                 </>
               )}
             </motion.div>
           </AnimatePresence>
-          <p className="mt-8 border-t pt-5 text-[13px] leading-5 text-muted-foreground">
-            By continuing you agree to the{" "}
-            <a href="#sign-in" className="font-medium text-ink underline decoration-ink/25 underline-offset-2 hover:decoration-current">Terms</a> and{" "}
-            <a href="#sign-in" className="font-medium text-ink underline decoration-ink/25 underline-offset-2 hover:decoration-current">Privacy Policy</a>. You must be 13 or older.
+          <p className="mt-7 border-t pt-5 text-[12.5px] leading-5 text-muted-foreground">
+            By continuing, you agree to Caliber's{" "}
+            <a href="#sign-in" className="font-medium text-ink-2 underline decoration-ink/25 underline-offset-2 hover:decoration-current">Terms of Service</a> and{" "}
+            <a href="#sign-in" className="font-medium text-ink-2 underline decoration-ink/25 underline-offset-2 hover:decoration-current">Privacy Policy</a>. Caliber is for students 13 and older.
           </p>
         </Card>
+        <p className="mt-4 text-center text-xs text-muted-foreground">Preview: the code 123456 signs you in; any other code shows the error.</p>
       </motion.div>
     </div>
   );
@@ -233,7 +292,7 @@ export function OnboardingScreen() {
 
       <main className="mx-auto flex w-full max-w-[720px] flex-1 flex-col px-4 pb-10">
         <div className="flex flex-col items-center pt-6 pb-4 max-md:hidden">
-          <CalHero src="./cal-hero.svg" className="size-24" />
+          <CalHero size={96} />
         </div>
         <div role="log" aria-live="polite" aria-label="Chat with Cal" className="flex flex-col gap-2.5">
           <AnimatePresence initial={false}>
@@ -286,7 +345,7 @@ export function OnboardingScreen() {
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }}>
               <Card className="gap-4 rounded-[24px]">
                 <div className="flex items-center gap-2.5">
-                  <Cal size={32} happy />
+                  <Cal size={32} react="right" />
                   <div className="text-sm font-semibold">Here's what I have</div>
                 </div>
                 <p className="text-[15px] leading-6 text-ink">
@@ -488,15 +547,15 @@ export function HomeScreen() {
             {mode === "filled" && (
               <div className="-mx-2 -my-2 flex flex-col">
                 {[...DEADLINES].sort((a, b) => a[4] - b[4]).map(([college, what, round, date, days]) => (
-                  <ListRow key={what} className="cursor-pointer max-sm:items-start">
+                  <ListRow key={what} className="cursor-pointer items-start">
                     <CollegeLogo name={college} />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold">{what}</div>
+                    <div className="min-w-0 flex-1 pt-0.5">
+                      <div className="line-clamp-2 text-sm font-semibold leading-5">{what}</div>
                       <div className="truncate text-[13px] text-muted-foreground">
                         {college} · {round} · {date} your time
                       </div>
                     </div>
-                    <DeadlinePill daysLeft={days} />
+                    <span className="pt-2"><DeadlinePill daysLeft={days} /></span>
                   </ListRow>
                 ))}
               </div>

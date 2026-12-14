@@ -73,3 +73,53 @@ All from PLAN 14b, all widely used by product teams: **shadcn/ui on Radix** (`ra
 ## 7. Decisions for Daler
 
 None block this work. Noted for later: none of the kit's choices change the brand (colours, logo, Cal stay as they are).
+
+---
+
+# Round 2 plan: Daler's phone review (Dec 14, 13:08)
+
+Daler checked the preview on his phone and sent 7 screenshots. Same order: plan, design, review, polish rounds.
+
+## What the screenshots show
+
+| Problem | Where |
+|---|---|
+| Two different Cals: small flat ones and a big glossy one; "Cal reacts" shows no visible reaction | Brand, Cal reacts |
+| Tags look pastel and washed out; Reach, Overdue, Due tomorrow and Due today are the same red | Status and progress |
+| Progress rings look like broken arcs: the fill starts at the bottom and the track is almost invisible | Rings and bars |
+| Stat cards feel loose; "1420–1540" breaks over two lines; "Possibly affordable" wraps beside its tag | Data |
+| College "logos" are only initials in circles | Data |
+| Toggle feels stiff: the switch thumb slides on a CSS curve while also stretching | Choices |
+| Long list rows are cut off ("Ask Ms. Karimova…") | Data |
+| Sign-in wording sounds unfinished ("Use another way", a preview tip inside the card) | Sign-in |
+| Code entry: heavy red borders, no success or checking state | Sign-in, Forms |
+| Preview tabs cut "Home" off on a phone | Preview bar |
+
+## How top products handle the same things
+
+- **Colour (Linear, Stripe, Vercel Geist, GitHub Primer, Duolingo):** the interface stays mostly neutral; colour comes in small, saturated doses: a solid dot, an icon, one filled badge for the one state that needs attention. Large pale fills everywhere read as washed out. So: **more vibrant, in smaller doses**. Tints get a firmer border and darker text; categories (Reach, Match, Safety) become neutral pills with a solid coloured dot, so they never look like warnings; only "overdue" is a solid red badge.
+- **Mascot (Duolingo, Headspace):** one drawing everywhere, at every size, with the same light and the same eyes; reactions are big enough to see (a hop and smiling eyes, a wobble and drooping eyes).
+- **Stats (Stripe dashboard, Linear insights):** one card holding a grid of figures split by hairlines; label small and grey, figure large, one line of context; nothing wraps.
+- **Logos (Common App, Niche, College Board BigFuture):** the college's own logo in a square tile with a hairline; a monogram tile when there is none.
+- **Toggles (iOS, Radix Themes, Linear):** a spring on the thumb's position, nothing else moving.
+- **Sign-in (Linear, Vercel, Notion, Google's own branding rules):** "Continue with Google" exactly, a divider, email on the same screen, then "Check your inbox" with the address shown, an "Open Gmail" shortcut for Gmail addresses, a resend timer, and one line of legal text.
+
+## What changes
+
+1. **Cal:** one drawing at every size, using the hero's light (gradient, rim, highlight, ground shadow on large sizes). `CalHero` becomes the same component, large and floating. Reactions: right answer = spring hop + smiling eyes + small sparkle; wrong answer = side wobble + drooping eyes. They stay until the next answer so they can be seen.
+2. **Tags:** `Badge` gets firmer tints (border step 6, text step 11 or darker) and an optional dot; `CategoryTag` becomes a neutral pill with a coloured dot; `DeadlinePill` uses neutral, amber, red tint, and solid red for overdue.
+3. **Rings:** the fill starts at the top tip of the C and runs round like writing the letter; track slate 4; fill a half-step deeper cyan (`--cal-strong`, 3.3:1 on the track).
+4. **Stats:** new `StatGroup`: one card, 2×2 on phone and 4 across on desktop, hairline dividers, figures that never wrap; fit shows its bar and tag on their own line.
+5. **Logos:** `CollegeLogo` becomes a rounded square tile that shows the official logo with its source, or a clean monogram. Where logos come from is still Daler's call (PLAN 13); see the PR.
+6. **Motion:** Switch thumb on a Motion spring; Chip tick grows with a spring without pushing the text; one shared spring for Segmented, tabs, nav pill and toggles.
+7. **Sign-in and code:** rewritten copy; code slots with a calm error (red outline, light red fill, shake once), a checking state, and a success state.
+8. **Lists and preview:** rows wrap to two lines instead of cutting; shorter preview tabs.
+
+Tools stay the same: shadcn/ui on Radix, Tailwind v4, Motion, Lucide, Sonner, input-otp.
+
+## Round 2 log
+
+- **Design:** done as planned above, plus Daler's later notes on Cal: livelier (breathing, random blinks, glances, pointer follow) and correct turning (eyes ride a sphere: they foreshorten and close up on the far side, the head tips a few degrees, the light stays fixed; eye shine brightens a little toward the light and each eye sits in a faint shadow, all kept small).
+- **Review:** rendered Cal at 12 poses to an image (resvg) and looked at them. Found: eyes too small next to the logo and hero, gaze too far (eyes reached the rim), smile read as eyebrows, a glint sat on the right eye. Rendered the rings: they now read as a C being written.
+- **Polish:** eyes 20% larger and a little wider apart; gaze range cut to about 29° sideways and 19° up or down; smile rounder; glints moved off the eyes. Type-check, build, contrast (28 of 28) and axe (0 on every page) all clean.
+- **Still not checked in a real browser:** layout of the HTML parts (tags, stat group, sign-in) and the motion itself. Daler's next look on his phone is the check.

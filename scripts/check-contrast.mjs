@@ -66,7 +66,8 @@ const pairs = [
   ["background", "ok", TEXT, "white label on the green button"],
   ["background", "bad", TEXT, "white label on the red button"],
   ["cal", "background", UI, "Cal and progress rings"],
-  ["cal", "track", UI, "progress ring against its track"],
+  ["cal-strong", "track", UI, "progress ring and bar against the track"],
+  ["cal-strong", "background", UI, "progress ring on white"],
   ["streak", "background", UI, "streak flame icon"],
   ["ring", "background", UI, "focus ring"],
 ];

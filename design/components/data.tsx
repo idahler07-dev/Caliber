@@ -11,7 +11,8 @@
 import * as React from "react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { motion } from "motion/react";
-import { CircleCheck, CircleHelp, Clock, Info } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleHelp, Clock, Info } from "lucide-react";
+import { Badge } from "./controls";
 import { Tooltip } from "./overlays";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,43 @@ export function StatTile({ label, value, line, className }: { label: string; val
       <div className="text-[13px] font-medium leading-5 text-muted-foreground">{label}</div>
       <div className="mt-1 text-[32px] font-extrabold leading-10 tracking-[-.025em] text-ink tabular-nums max-md:text-[26px] max-md:leading-8">{value}</div>
       {line && <div className="mt-1 text-[13px] leading-5 text-ink-2">{line}</div>}
+    </div>
+  );
+}
+
+/*
+ * StatGroup: headline facts in one card, split by hairlines (Stripe-style).
+ * 2 by 2 on phone, 4 across from 768px. Figures never wrap; context sits on
+ * its own line under the figure.
+ */
+export type Stat = { label: string; value: React.ReactNode; line?: React.ReactNode; extra?: React.ReactNode };
+
+export function StatGroup({ stats, className }: { stats: Stat[]; className?: string }) {
+  return (
+    <dl
+      className={cn(
+        "grid grid-cols-2 overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)] md:grid-cols-4",
+        "[&>div]:border-border [&>div:nth-child(odd)]:border-r [&>div:nth-child(-n+2)]:border-b md:[&>div]:border-b-0 md:[&>div]:border-r md:[&>div:last-child]:border-r-0",
+        className,
+      )}
+    >
+      {stats.map((s) => (
+        <div key={s.label} className="flex min-w-0 flex-col gap-1 p-5 max-md:p-4">
+          <dt className="text-[13px] font-medium leading-5 text-muted-foreground">{s.label}</dt>
+          <dd className="whitespace-nowrap text-[28px] font-extrabold leading-9 tracking-[-.025em] text-ink tabular-nums max-md:text-[22px] max-md:leading-7">{s.value}</dd>
+          {s.extra && <dd className="mt-0.5">{s.extra}</dd>}
+          {s.line && <dd className="text-[13px] leading-[18px] text-muted-foreground">{s.line}</dd>}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/* Small bar for a share, e.g. fit. Cyan fills it. */
+export function MeterBar({ value, label }: { value: number; label: string }) {
+  return (
+    <div role="meter" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} className="h-1.5 w-full overflow-hidden rounded-full bg-track">
+      <div className="h-full rounded-full bg-cal-strong" style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   );
 }
@@ -47,64 +85,107 @@ export function FactRow({ label, value, hint, source }: { label: string; value?:
   );
 }
 
+/* Reach / Match / Safety: a neutral pill with a coloured dot, so a category never reads as a warning. */
 const CATEGORY = {
-  reach: { word: "Reach", cls: "bg-bad-bg text-bad-dark shadow-[inset_0_0_0_1px_var(--bad-line)]" },
-  match: { word: "Match", cls: "bg-warn-bg text-warn shadow-[inset_0_0_0_1px_var(--warn-line)]" },
-  safety: { word: "Safety", cls: "bg-ok-bg text-ok-dark shadow-[inset_0_0_0_1px_var(--ok-line)]" },
+  reach: { word: "Reach", dot: "bg-bad-dot" },
+  match: { word: "Match", dot: "bg-warn-dot" },
+  safety: { word: "Safety", dot: "bg-ok-dot" },
 } as const;
 
 export function CategoryTag({ category, className }: { category: keyof typeof CATEGORY; className?: string }) {
   const c = CATEGORY[category];
-  return <span className={cn("inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold", c.cls, className)}>{c.word}</span>;
-}
-
-export function DeadlinePill({ daysLeft, done }: { daysLeft: number; done?: boolean }) {
-  if (done)
-    return (
-      <span className="inline-flex h-6 items-center gap-1 rounded-full bg-ok-bg px-2.5 text-xs font-semibold text-ok-dark shadow-[inset_0_0_0_1px_var(--ok-line)]">
-        <CircleCheck className="size-3" aria-hidden="true" />
-        Submitted
-      </span>
-    );
-  const tone = daysLeft < 3 ? "bad" : daysLeft < 14 ? "warn" : "muted";
-  const text = daysLeft < 0 ? `${-daysLeft} ${-daysLeft === 1 ? "day" : "days"} ago` : daysLeft === 0 ? "Due today" : daysLeft === 1 ? "Due tomorrow" : `${daysLeft} days left`;
   return (
-    <span
-      className={cn(
-        "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-semibold tabular-nums",
-        tone === "bad" && "bg-bad-bg text-bad-dark shadow-[inset_0_0_0_1px_var(--bad-line)]",
-        tone === "warn" && "bg-warn-bg text-warn shadow-[inset_0_0_0_1px_var(--warn-line)]",
-        tone === "muted" && "bg-muted text-ink-2",
-      )}
-    >
-      {tone !== "muted" && <Clock className="size-3" aria-hidden="true" />}
-      {text}
+    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2.5 text-xs font-semibold text-ink shadow-[inset_0_0_0_1px_var(--input)]", className)}>
+      <span aria-hidden="true" className={cn("size-2 rounded-full", c.dot)} />
+      {c.word}
     </span>
   );
 }
 
-export function CollegeLogo({ name, src, size = 40, className }: { name: string; src?: string; size?: number; className?: string }) {
+/* Days left (PLAN 6.5): neutral from 14 days, amber under 14, red tint under 3, solid red once passed. */
+export function DeadlinePill({ daysLeft, done }: { daysLeft: number; done?: boolean }) {
+  if (done)
+    return (
+      <Badge variant="ok">
+        <CircleCheck aria-hidden="true" />
+        Submitted
+      </Badge>
+    );
+  if (daysLeft < 0)
+    return (
+      <Badge variant="solid">
+        <CircleAlert aria-hidden="true" />
+        {-daysLeft === 1 ? "1 day late" : `${-daysLeft} days late`}
+      </Badge>
+    );
+  const text = daysLeft === 0 ? "Due today" : daysLeft === 1 ? "Due tomorrow" : `${daysLeft} days left`;
+  const variant = daysLeft < 3 ? "bad" : daysLeft < 14 ? "warn" : "muted";
+  return (
+    <Badge variant={variant} className="tabular-nums">
+      {variant !== "muted" && <Clock aria-hidden="true" />}
+      {text}
+    </Badge>
+  );
+}
+
+/*
+ * College logo (PLAN 13): the college's own logo in a rounded square tile with
+ * a hairline, sized to the row. `src` comes from the college record, which also
+ * stores where the logo came from (`source`, shown on hover and to screen
+ * readers). With no logo, or one that fails to load, a monogram tile in the
+ * kit's neutrals: never a guessed or redrawn logo.
+ */
+export function CollegeLogo({
+  name,
+  src,
+  source,
+  size = 40,
+  className,
+}: {
+  name: string;
+  src?: string;
+  source?: string;
+  size?: number;
+  className?: string;
+}) {
   const [broken, setBroken] = React.useState(false);
-  const initials = name
-    .replace(/^(The|University of)\s+/i, "")
-    .split(/\s+/)
-    .filter((w) => /^[A-Z]/.test(w))
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("");
+  const words = name.replace(/^(The)\s+/i, "").split(/\s+/);
+  const core = words.filter((w) => /^[A-Z]/.test(w) && !/^(University|College|Institute|Of)$/i.test(w));
+  const initials = (core.length ? core : words).slice(0, 2).map((w) => w[0]).join("");
+  const radius = Math.round(size * 0.26);
+  const show = src && !broken;
   return (
     <span
-      className={cn("grid shrink-0 place-items-center overflow-hidden rounded-full bg-white shadow-[0_0_0_1px_var(--border)]", className)}
-      style={{ width: size, height: size }}
+      title={show && source ? `${name} logo · ${source}` : undefined}
+      className={cn("relative grid shrink-0 place-items-center overflow-hidden bg-white shadow-[0_0_0_1px_var(--border),var(--sh-xs)]", className)}
+      style={{ width: size, height: size, borderRadius: radius }}
     >
-      {src && !broken ? (
-        <img src={src} alt="" className="size-full object-contain p-1" onError={() => setBroken(true)} />
+      {show ? (
+        <img src={src} alt={`${name} logo`} className="size-full object-contain p-[12%]" onError={() => setBroken(true)} />
       ) : (
-        <span aria-hidden="true" className="font-bold text-ink-2" style={{ fontSize: size * 0.36 }}>
+        <span
+          aria-hidden="true"
+          className="grid size-full place-items-center bg-[linear-gradient(160deg,var(--subtle),var(--tile))] font-extrabold tracking-[-.02em] text-ink-2"
+          style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.34 : 0.42)) }}
+        >
           {initials || name[0]}
         </span>
       )}
     </span>
+  );
+}
+
+/* College header row: logo, name, place and facts. Wraps cleanly on phones. */
+export function CollegeHeader({ name, meta, logo, source, aside }: { name: string; meta: string; logo?: string; source?: string; aside?: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-3.5">
+      <CollegeLogo name={name} src={logo} source={source} size={52} />
+      <div className="min-w-0 flex-1">
+        <div className="text-lg font-bold leading-6 tracking-[-.01em] text-ink">{name}</div>
+        <div className="text-[13px] leading-5 text-muted-foreground">{meta}</div>
+      </div>
+      {aside}
+    </div>
   );
 }
 

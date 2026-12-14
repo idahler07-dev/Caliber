@@ -25,12 +25,12 @@ components/confirm-button.tsx  Button that loads, then confirms ("Saved", "Delet
 components/controls.tsx    Input, Textarea, Label, FieldError, Checkbox, Switch, Progress, Segmented switch,
                            filter Chip, status Badge, Kbd, Card, Tile, Overline, ListRow, AnswerChoice
 components/c-ring.tsx      C-ring (progress, mastery, % label) and the C spinner
-components/cal.tsx         Cal (small, interactive) and CalHero (large animated)
+components/cal.tsx         Cal at every size (3D gaze, blinks, breathing, reactions, moods) and CalHero (the same Cal, large and floating)
 components/cal-chat.tsx    Ask Cal button, the chat panel, and QuickReplies (onboarding answer chips)
 components/layout.tsx      App frame (248px sidebar, 64px tablet rail, phone top bar + 5 bottom tabs), PageHeader, Section
 components/overlays.tsx    Dialog, Sheet (right on desktop, bottom on phone), Tooltip
 components/feedback.tsx    Skeleton, Loading, EmptyState, ErrorState, OfflineBanner, Toaster + toast (Sonner)
-components/data.tsx        StatTile, FactRow ("Not verified"), CategoryTag, DeadlinePill, CollegeLogo, SourceNote, Tabs
+components/data.tsx        StatGroup, MeterBar, FactRow ("Not verified"), CategoryTag, DeadlinePill, CollegeLogo, CollegeHeader, SourceNote, Tabs
 components/code-input.tsx  6-digit sign-in code box (input-otp)
 components/logo.tsx        Logo and mark components (artwork in brand/caliber-brand.ts)
 preview/                   Live sheet of every component and the Phase 0 screens (npm install, npm run dev)

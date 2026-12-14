@@ -2,7 +2,7 @@ import { CaliberLogo } from "../../components/logo";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  ["kit", "Components"],
+  ["kit", "Kit"],
   ["sign-in", "Sign-in"],
   ["onboarding", "Onboarding"],
   ["home", "Home"],
