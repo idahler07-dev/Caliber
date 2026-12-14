@@ -18,18 +18,26 @@ const arc = (r: number, from: number, to: number) => {
   const [x2, y2] = pt(r, to);
   return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${+(to - from > 180)} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
 };
+/* The fill starts at the C's top tip and runs round the left, the way the letter is written. */
+const arcBack = (r: number, from: number, to: number) => {
+  const [x1, y1] = pt(r, from);
+  const [x2, y2] = pt(r, to);
+  return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${+(from - to > 180)} 0 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+};
 
 export function CRing({
   value = 0,
   size = 40,
   done = false,
   label = false,
+  title,
   className,
 }: {
   value?: number; // 0..1
   size?: number;
   done?: boolean;
   label?: boolean; // show % inside
+  title?: string; // e.g. "62% mastered"; without it the ring is decorative
   className?: string;
 }) {
   const sw = size >= 32 ? 3.6 : 4.2;
@@ -67,11 +75,11 @@ export function CRing({
 
   const v = done ? 1 : value;
   return (
-    <svg ref={ref} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={cn("overflow-visible text-ink", className)}>
+    <svg ref={ref} width={size} height={size} viewBox="0 0 24 24" role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true} className={cn("overflow-visible text-ink", className)}>
       <path d={arc(r, 40, 320)} fill="none" stroke="var(--track)" strokeWidth={sw} strokeLinecap="round" />
-      {v > 0 && <path className="draw" pathLength={1} d={arc(r, 40, 40 + 280 * v)} fill="none" stroke="var(--cal)" strokeWidth={sw} strokeLinecap="round" />}
+      {v > 0 && <path className="draw" pathLength={1} d={arcBack(r, 320, 320 - 280 * Math.max(v, 0.02))} fill="none" stroke="var(--cal-strong)" strokeWidth={sw} strokeLinecap="round" />}
       {done && (
-        <path className="draw late" pathLength={1} d="M8 12.4l2.7 2.7 5.3-5.6" fill="none" stroke="var(--cal)" strokeWidth={size >= 40 ? 2.6 : 3} strokeLinecap="round" strokeLinejoin="round" />
+        <path className="draw late" pathLength={1} d="M8 12.4l2.7 2.7 5.3-5.6" fill="none" stroke="var(--cal-strong)" strokeWidth={size >= 40 ? 2.6 : 3} strokeLinecap="round" strokeLinejoin="round" />
       )}
       {!done && label && (
         <text x="12" y="12" dy=".36em" textAnchor="middle" fontSize={size >= 48 ? 5.6 : 6.6} fontWeight={800} letterSpacing="-.25" fill="currentColor">

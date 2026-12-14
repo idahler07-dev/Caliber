@@ -18,7 +18,7 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
     <input
       data-slot="input"
       className={cn(
-        "h-10 w-full min-w-0 rounded-[10px] bg-white px-3 text-[15px] text-ink outline-none placeholder:text-dis",
+        "h-10 w-full min-w-0 rounded-[10px] bg-white px-3 text-body max-sm:h-11 max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow,background-color] duration-150 ease-out",
         "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
         "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] aria-invalid:focus-visible:shadow-[0_0_0_2px_var(--bad),0_0_0_5px_rgba(209,52,21,.12)]",
@@ -37,7 +37,7 @@ export function Textarea({ className, ...props }: React.ComponentProps<"textarea
     <textarea
       data-slot="textarea"
       className={cn(
-        "flex field-sizing-content min-h-16 w-full rounded-[10px] bg-white px-3 py-2 text-[15px] text-ink outline-none placeholder:text-dis",
+        "flex field-sizing-content min-h-16 w-full rounded-[10px] bg-white px-3 py-2 text-body max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
         className,
       )}
@@ -68,8 +68,9 @@ export function FieldError({ id, msg }: { id?: string; msg?: string }) {
           exit={{ height: 0, opacity: 0 }}
           transition={{ duration: 0.2, ease: EASE }}
           className="overflow-hidden"
+          role="alert"
         >
-          <span className="flex items-center gap-1.5 pt-1.5 text-[13px] font-medium text-bad">
+          <span className="flex items-center gap-1.5 pt-1.5 text-label font-medium text-bad">
             <CircleAlert className="size-3.5 shrink-0" />
             {msg}
           </span>
@@ -85,7 +86,7 @@ export function Checkbox({ className, ...props }: React.ComponentProps<typeof Ch
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-[5px] bg-white text-white shadow-[inset_0_0_0_1.5px_var(--input)] outline-2 outline-offset-2 outline-transparent",
+        "peer relative grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-[5px] after:absolute after:-inset-[13px] bg-white text-white shadow-[inset_0_0_0_1.5px_var(--input)] outline-2 outline-offset-2 outline-transparent",
         "transition-[background-color,box-shadow,transform] duration-150 ease-out hover:shadow-[inset_0_0_0_1.5px_var(--dis)] focus-visible:outline-ring active:scale-90",
         "data-[state=checked]:bg-ink data-[state=checked]:shadow-none",
         "disabled:cursor-not-allowed disabled:bg-muted disabled:shadow-[inset_0_0_0_1.5px_var(--border)]",
@@ -111,23 +112,31 @@ export function Checkbox({ className, ...props }: React.ComponentProps<typeof Ch
   );
 }
 
-/* ---------- Switch: the thumb stretches while pressed ---------- */
+/* One spring for every toggle-like movement in the kit (switch, segmented, tabs, nav pill). */
+export const TOGGLE_SPRING = { type: "spring", stiffness: 700, damping: 38, mass: 0.7 } as const;
+
+/* ---------- Switch: the thumb slides on a spring and squeezes slightly while pressed ---------- */
 export function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
       className={cn(
-        "peer group/sw relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full p-0.5 outline-2 outline-offset-2 outline-transparent",
-        "bg-soft-press shadow-[inset_0_1px_2px_rgba(11,27,43,.12)] transition-colors duration-200 ease-out focus-visible:outline-ring data-[state=checked]:bg-ink",
+        "peer group/sw relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center justify-start rounded-full p-0.5 outline-2 outline-offset-2 outline-transparent after:absolute after:-inset-x-0.5 after:-inset-y-2.5",
+        "bg-soft-press shadow-[inset_0_1px_2px_rgba(11,27,43,.12)] transition-colors duration-200 ease-out focus-visible:outline-ring data-[state=checked]:justify-end data-[state=checked]:bg-ink",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb
-        data-slot="switch-thumb"
-        className="pointer-events-none block h-5 w-5 rounded-full bg-white shadow-[0_1px_2px_rgba(11,27,43,.25),0_2px_6px_-2px_rgba(11,27,43,.2)] transition-[transform,width] duration-200 ease-out data-[state=checked]:translate-x-4 group-active/sw:w-6 group-active/sw:data-[state=checked]:translate-x-3"
-      />
+      <SwitchPrimitive.Thumb asChild>
+        <motion.span
+          layout
+          transition={TOGGLE_SPRING}
+          whileTap={{ scaleX: 1.12, scaleY: 0.94 }}
+          data-slot="switch-thumb"
+          className="pointer-events-none block size-5 rounded-full bg-white shadow-[0_1px_2px_rgba(11,27,43,.25),0_2px_6px_-2px_rgba(11,27,43,.2)]"
+        />
+      </SwitchPrimitive.Thumb>
     </SwitchPrimitive.Root>
   );
 }
@@ -137,7 +146,7 @@ export function Progress({ className, value, ...props }: React.ComponentProps<ty
   return (
     <ProgressPrimitive.Root data-slot="progress" className={cn("relative h-2 w-full overflow-hidden rounded-full bg-track", className)} value={value} {...props}>
       <ProgressPrimitive.Indicator
-        className="h-full w-full flex-1 rounded-full bg-cal transition-transform duration-700 ease-out"
+        className="h-full w-full flex-1 rounded-full bg-cal-strong transition-transform duration-700 ease-out"
         style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
       />
     </ProgressPrimitive.Root>
@@ -171,13 +180,13 @@ export function Segmented<T extends string>({
         <ToggleGroupPrimitive.Item
           key={o.value}
           value={o.value}
-          className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-[13.5px] font-semibold text-ink-2 outline-2 outline-offset-1 outline-transparent transition-colors duration-150 hover:text-ink focus-visible:outline-ring data-[state=on]:text-ink [&_svg]:size-4"
+          className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 after:absolute after:-inset-y-1.5 after:inset-x-0 text-[13.5px] font-semibold text-ink-2 outline-2 outline-offset-1 outline-transparent transition-colors duration-150 hover:text-ink focus-visible:outline-ring data-[state=on]:text-ink [&_svg]:size-4"
         >
           {value === o.value && (
             <motion.span
               layoutId={id}
               className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_rgba(11,27,43,.06),var(--sh-sm)]"
-              transition={{ type: "spring", stiffness: 500, damping: 38 }}
+              transition={TOGGLE_SPRING}
             />
           )}
           <span className="relative inline-flex items-center gap-1.5">{o.label}</span>
@@ -204,60 +213,79 @@ export function Chip({
       pressed={pressed}
       onPressedChange={onPressedChange}
       className={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-3 text-[13px] font-semibold outline-2 outline-offset-2 outline-transparent transition-[background-color,color,box-shadow] duration-150 ease-out focus-visible:outline-ring active:scale-[.97]",
+        "relative inline-flex h-8 cursor-pointer items-center gap-0 rounded-full px-3 text-label font-semibold after:absolute after:-inset-y-1.5 after:inset-x-0 outline-2 outline-offset-2 outline-transparent transition-[background-color,color,box-shadow] duration-150 ease-out focus-visible:outline-ring active:scale-[.97]",
         pressed ? "bg-ink text-white" : "bg-white text-ink-2 shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle hover:text-ink",
       )}
     >
       <AnimatePresence initial={false}>
         {pressed && (
-          <motion.svg
+          <motion.span
             key="t"
-            viewBox="0 0 24 24"
-            className="size-3.5"
             aria-hidden="true"
+            className="-ml-0.5 inline-flex overflow-hidden"
             initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 14, opacity: 1 }}
+            animate={{ width: 16, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
-            transition={{ duration: 0.18, ease: EASE }}
+            transition={TOGGLE_SPRING}
           >
-            <motion.path
-              d="M5 12.5l4.5 4.5L19 7.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={3}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.22, delay: 0.05 }}
-            />
-          </motion.svg>
+            <svg viewBox="0 0 24 24" className="size-3.5 shrink-0">
+              <motion.path
+                d="M5 12.5l4.5 4.5L19 7.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.22, delay: 0.06, ease: EASE }}
+              />
+            </svg>
+          </motion.span>
         )}
       </AnimatePresence>
       {children}
       {count != null && (
-        <span className={cn("ml-0.5 rounded-full px-1.5 text-[11px] leading-[18px]", pressed ? "bg-white/15" : "bg-muted text-ink-2")}>{count}</span>
+        <span className={cn("ml-1.5 rounded-full px-1.5 text-overline leading-[18px]", pressed ? "bg-white/15" : "bg-muted text-ink-2")}>{count}</span>
       )}
     </TogglePrimitive.Root>
   );
 }
 
-/* ---------- Status tag (shows a status only, never filters) ---------- */
+/* ---------- Status tag (shows a status only, never filters) ----------
+ * No painted fills: a white tag with a firm 1.5px outline in the status
+ * colour, a solid status dot and dark text, so colour marks the status
+ * without highlighting the words. Text passes WCAG AA on white (checked in
+ * CI). "solid" is kept for the one state that needs attention now (overdue).
+ */
 const TAG = {
-  ok: "bg-ok-bg text-ok shadow-[inset_0_0_0_1px_rgba(32,131,104,.18)]",
-  bad: "bg-bad-bg text-bad shadow-[inset_0_0_0_1px_rgba(209,52,21,.18)]",
-  cal: "bg-cal/10 text-[#0a7d9a] shadow-[inset_0_0_0_1px_rgba(7,151,185,.2)]",
-  muted: "bg-muted text-ink-2",
-  streak: "bg-[#fff1e7] text-[#cc4e00]",
+  ok: "text-ok-dark shadow-[inset_0_0_0_1.5px_var(--ok-line)] [--dot:var(--ok-dot)]",
+  bad: "text-bad-dark shadow-[inset_0_0_0_1.5px_var(--bad-line)] [--dot:var(--bad-dot)]",
+  warn: "text-warn shadow-[inset_0_0_0_1.5px_var(--warn-line)] [--dot:var(--warn-dot)]",
+  cal: "text-cal-text shadow-[inset_0_0_0_1.5px_var(--cal-line)] [--dot:var(--cal)]",
+  muted: "text-ink-2 shadow-[inset_0_0_0_1.5px_var(--input)] [--dot:var(--dis)]",
+  streak: "text-streak-text shadow-[inset_0_0_0_1.5px_#ffcca7] [--dot:var(--streak)]",
+  solid: "bg-bad! text-white shadow-[inset_0_0_0_1px_var(--bad-dark)] [--dot:#fff]",
 } as const;
+const DOTTED = new Set<keyof typeof TAG>(["ok", "bad", "warn", "cal", "streak"]);
 
-export function Badge({ variant = "muted", className, ...props }: React.ComponentProps<"span"> & { variant?: keyof typeof TAG }) {
+export function Badge({
+  variant = "muted",
+  dot,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"span"> & { variant?: keyof typeof TAG; dot?: boolean }) {
+  const showDot = dot ?? DOTTED.has(variant);
   return (
     <span
       data-slot="badge"
-      className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-semibold [&>svg]:size-3", TAG[variant], className)}
+      className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2.5 text-xs font-semibold leading-none [&>svg]:size-3.5", TAG[variant], className)}
       {...props}
-    />
+    >
+      {showDot && <span aria-hidden="true" className="size-2 rounded-full bg-(--dot)" />}
+      {children}
+    </span>
   );
 }
 
@@ -267,7 +295,7 @@ export function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
     <kbd
       data-slot="kbd"
       className={cn(
-        "inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-muted px-1 font-sans text-[11px] font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--input),inset_0_-1.5px_0_var(--input)] [&>svg]:size-3",
+        "inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-muted px-1 font-sans text-overline font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--input),inset_0_-1.5px_0_var(--input)] [&>svg]:size-3",
         "[[data-variant=default]_&]:bg-white/13 [[data-variant=default]_&]:text-white/90 [[data-variant=default]_&]:shadow-[inset_0_1px_0_rgba(255,255,255,.12),inset_0_-1.5px_0_rgba(0,0,0,.35)]",
         "[[data-variant=tactile]_&]:bg-white/13 [[data-variant=tactile]_&]:text-white/90 [[data-variant=tactile]_&]:shadow-[inset_0_1px_0_rgba(255,255,255,.12),inset_0_-1.5px_0_rgba(0,0,0,.35)]",
         className,
@@ -298,7 +326,7 @@ export function Tile({ className, ...props }: React.ComponentProps<"div">) {
 
 /* Small uppercase heading over a group. */
 export function Overline({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("mb-3 text-[11px] font-semibold uppercase tracking-[.06em] text-muted-foreground", className)} {...props} />;
+  return <div className={cn("mb-3 text-overline font-semibold uppercase tracking-[.06em] text-muted-foreground", className)} {...props} />;
 }
 
 /* Row inside a card list: icon/ring, title + meta, optional trailing control. */
@@ -323,7 +351,7 @@ export function AnswerChoice({
       data-slot="answer-choice"
       data-result={result}
       className={cn(
-        "group/ac flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white p-3 text-left text-[15px] font-medium text-ink",
+        "group/ac flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white p-3 text-left text-body font-medium text-ink",
         "shadow-[inset_0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring",
         "transition-[box-shadow,background-color,transform] duration-150 ease-out hover:bg-subtle active:scale-[.985] disabled:cursor-default",
         "data-[state=checked]:bg-subtle data-[state=checked]:shadow-[inset_0_0_0_2px_var(--ink)]",

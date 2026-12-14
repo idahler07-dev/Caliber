@@ -26,7 +26,7 @@ async function openAccountMenu(page: Page, email: string) {
   await button.click();
 }
 
-const tab = (page: Page, name: RegExp | string) => page.getByRole("button", { name });
+const tab = (page: Page, name: RegExp | string) => page.getByRole("tab", { name });
 const toast = (page: Page, text: string | RegExp) => page.locator("[data-sonner-toast]").filter({ hasText: text }).first();
 
 test.describe("who can open /manage", () => {

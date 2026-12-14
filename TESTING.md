@@ -97,7 +97,7 @@ Each phase merges only when its own gates pass, on top of "Every page" above.
 - CDS Section H6: text without numbers gives a warning and no invented numbers; real text fills the form; saving writes the aid and a dated source.
 - Scorecard import: broken JSON and records without name, city or state are refused; a re-import updates the facts but keeps a hand-verified aid policy.
 - Not covered yet: live Scorecard search (needs network and an API key), adding rounds and sources through the screen.
-- Known, skipped until fixed: `/manage` tab bar has `role="tablist"` without tabs, and on a laptop the Colleges tab can scroll sideways by 40 px.
+- Fixed: the tab bar now has real tabs, and the Colleges tab no longer scrolls sideways on a laptop.
 
 **Also:** profile pages and strength score; explore, college page tabs with sources, my list (8 colleges on Free); add to list end to end.
 

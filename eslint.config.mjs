@@ -20,6 +20,12 @@ const eslintConfig = [
     ],
   },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  {
+    // src/components/ui is copied from design/components (the design owner's files),
+    // so it is not edited here; this rule is the only one the kit trips.
+    files: ["src/components/ui/**"],
+    rules: { "react/no-unescaped-entities": "off" },
+  },
 ];
 
 export default eslintConfig;
