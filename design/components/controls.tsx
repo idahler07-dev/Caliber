@@ -7,7 +7,7 @@
 import * as React from "react";
 import { Checkbox as CheckboxPrimitive, Label as LabelPrimitive, Progress as ProgressPrimitive, RadioGroup as RadioGroupPrimitive, Switch as SwitchPrimitive, Toggle as TogglePrimitive, ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
 import { AnimatePresence, motion } from "motion/react";
-import { CircleAlert } from "lucide-react";
+import { AlertCircle } from "./icons";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -71,7 +71,7 @@ export function FieldError({ id, msg }: { id?: string; msg?: string }) {
           role="alert"
         >
           <span className="flex items-center gap-1.5 pt-1.5 text-label font-medium text-bad">
-            <CircleAlert className="size-3.5 shrink-0" />
+            <AlertCircle className="size-3.5 shrink-0" />
             {msg}
           </span>
         </motion.p>

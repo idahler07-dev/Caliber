@@ -9,7 +9,7 @@
  */
 import * as React from "react";
 import { Toaster as Sonner, toast } from "sonner";
-import { RotateCcw, WifiOff, type LucideIcon } from "lucide-react";
+import { Offline, Undo, type Icon } from "./icons";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +44,7 @@ export function EmptyState({
   action,
   className,
 }: {
-  icon: LucideIcon;
+  icon: Icon;
   title: string;
   line: string;
   action?: React.ReactNode;
@@ -53,7 +53,7 @@ export function EmptyState({
   return (
     <div className={cn("flex flex-col items-center px-6 py-10 text-center", className)}>
       <div className="grid size-12 place-items-center rounded-[14px] bg-tile text-ink-2 shadow-[inset_0_0_0_1px_rgba(11,27,43,.04)]">
-        <Icon className="size-[22px]" strokeWidth={2} aria-hidden="true" />
+        <Icon className="size-[22px]" aria-hidden="true" />
       </div>
       <h3 className="mt-4 text-base font-bold leading-6 tracking-[-.01em] text-ink">{title}</h3>
       <p className="mt-1 max-w-[36ch] text-sm leading-[22px] text-muted-foreground">{line}</p>
@@ -69,7 +69,7 @@ export function ErrorState({ onRetry, line = "We couldn't load this. Your work i
       <p className="mt-1 max-w-[40ch] text-sm leading-[22px] text-muted-foreground">{line}</p>
       {onRetry && (
         <Button variant="secondary" className="mt-5" onClick={onRetry}>
-          <RotateCcw />
+          <Undo />
           Try again
         </Button>
       )}
@@ -80,7 +80,7 @@ export function ErrorState({ onRetry, line = "We couldn't load this. Your work i
 export function OfflineBanner() {
   return (
     <div role="status" className="flex items-center gap-2.5 rounded-xl bg-warn-bg px-3.5 py-2.5 text-sm font-medium text-warn shadow-[inset_0_0_0_1px_var(--warn-line)]">
-      <WifiOff className="size-4 shrink-0" aria-hidden="true" />
+      <Offline className="size-4 shrink-0" aria-hidden="true" />
       You're offline. Changes will save when you're back.
     </div>
   );

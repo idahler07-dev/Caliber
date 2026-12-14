@@ -10,7 +10,7 @@
 import * as React from "react";
 import { Dialog as D, Tooltip as T } from "radix-ui";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { X } from "lucide-react";
+import { Close } from "./icons";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +34,7 @@ function CloseX() {
   return (
     <D.Close asChild>
       <Button variant="ghost" size="icon-sm" shape="round" aria-label="Close" className="absolute top-3.5 right-3.5">
-        <X />
+        <Close />
       </Button>
     </D.Close>
   );

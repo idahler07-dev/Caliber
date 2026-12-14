@@ -11,7 +11,7 @@
 import * as React from "react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { motion } from "motion/react";
-import { CircleAlert, CircleCheck, CircleHelp, Clock, Info } from "lucide-react";
+import { HelpCircle, Info } from "./icons";
 import { Badge } from "./controls";
 import { Tooltip } from "./overlays";
 import { cn } from "@/lib/utils";
@@ -67,7 +67,7 @@ export function FactRow({ label, value, hint, source }: { label: string; value?:
         {hint && (
           <Tooltip content={hint}>
             <button type="button" aria-label={`What is ${label}?`} className="relative grid size-4 cursor-help place-items-center rounded-full text-muted-foreground outline-2 outline-offset-2 outline-transparent after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-ring">
-              <CircleHelp className="size-3.5" />
+              <HelpCircle className="size-3.5" />
             </button>
           </Tooltip>
         )}
@@ -97,27 +97,24 @@ export function CategoryTag({ category, className }: { category: keyof typeof CA
   );
 }
 
-/* Days left (PLAN 6.5): neutral from 14 days, amber under 14, red tint under 3, solid red once passed. */
+/* Days left (PLAN 6.5): neutral from 14 days, amber under 14, red under 3, solid red once passed. The status dot, not an icon, carries the colour, like every tag. */
 export function DeadlinePill({ daysLeft, done }: { daysLeft: number; done?: boolean }) {
   if (done)
     return (
-      <Badge variant="ok" dot={false}>
-        <CircleCheck aria-hidden="true" />
+      <Badge variant="ok">
         Submitted
       </Badge>
     );
   if (daysLeft < 0)
     return (
       <Badge variant="solid">
-        <CircleAlert aria-hidden="true" />
         {-daysLeft === 1 ? "1 day late" : `${-daysLeft} days late`}
       </Badge>
     );
   const text = daysLeft === 0 ? "Due today" : daysLeft === 1 ? "Due tomorrow" : `${daysLeft} days left`;
   const variant = daysLeft < 3 ? "bad" : daysLeft < 14 ? "warn" : "muted";
   return (
-    <Badge variant={variant} dot={false} className="tabular-nums">
-      {variant !== "muted" && <Clock aria-hidden="true" />}
+    <Badge variant={variant} dot={variant !== "muted"} className="tabular-nums">
       {text}
     </Badge>
   );
@@ -135,12 +132,14 @@ export function CollegeLogo({
   src,
   source,
   size = 40,
+  color,
   className,
 }: {
   name: string;
   src?: string;
   source?: string;
   size?: number;
+  color?: string; // the college's own colour, from its record; the monogram tile takes it
   className?: string;
 }) {
   const [broken, setBroken] = React.useState(false);
@@ -152,7 +151,7 @@ export function CollegeLogo({
   return (
     <span
       title={show && source ? `${name} logo · ${source}` : undefined}
-      className={cn("relative grid shrink-0 place-items-center overflow-hidden bg-white shadow-[0_0_0_1px_var(--border),var(--sh-xs)]", className)}
+      className={cn("relative grid shrink-0 place-items-center overflow-hidden bg-white", show && "shadow-[0_0_0_1px_var(--border),var(--sh-xs)]", className)}
       style={{ width: size, height: size, borderRadius: radius }}
     >
       {show ? (
@@ -160,8 +159,8 @@ export function CollegeLogo({
       ) : (
         <span
           aria-hidden="true"
-          className="grid size-full place-items-center bg-[linear-gradient(160deg,var(--subtle),var(--tile))] font-extrabold tracking-[-.02em] text-ink-2"
-          style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.34 : 0.42)) }}
+          className="grid size-full place-items-center font-semibold tracking-[-.01em] text-white"
+          style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.36 : 0.44)), background: color ?? "var(--ink)" }}
         >
           {initials || name[0]}
         </span>
@@ -171,10 +170,10 @@ export function CollegeLogo({
 }
 
 /* College header row: logo, name, place and facts. Wraps cleanly on phones. */
-export function CollegeHeader({ name, meta, logo, source, aside }: { name: string; meta: string; logo?: string; source?: string; aside?: React.ReactNode }) {
+export function CollegeHeader({ name, meta, logo, source, color, aside }: { name: string; meta: string; logo?: string; source?: string; color?: string; aside?: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3.5">
-      <CollegeLogo name={name} src={logo} source={source} size={52} />
+      <CollegeLogo name={name} src={logo} source={source} color={color} size={52} />
       <div className="min-w-0 flex-1">
         <div className="text-lg font-bold leading-6 tracking-[-.01em] text-ink">{name}</div>
         <div className="text-label leading-5 text-muted-foreground">{meta}</div>

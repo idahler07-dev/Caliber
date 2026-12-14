@@ -11,11 +11,11 @@
  */
 import * as React from "react";
 import { motion } from "motion/react";
-import { ArrowLeft, type LucideIcon } from "lucide-react";
+import { ArrowLeft, type Icon } from "./icons";
 import { Tooltip } from "./overlays";
 import { cn } from "@/lib/utils";
 
-export type NavLink = { href: string; label: string; icon?: LucideIcon };
+export type NavLink = { href: string; label: string; icon?: Icon };
 export type NavGroup = { title?: string; links: NavLink[] };
 
 const SPRING = { type: "spring", stiffness: 520, damping: 40 } as const;
@@ -48,7 +48,7 @@ export function SideNav({ groups, current, rail = false }: { groups: NavGroup[];
                 )}
               >
                 {on && <motion.span layoutId={"nav-" + id} className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_var(--border),var(--sh-xs)]" transition={SPRING} />}
-                {Icon && <Icon className={cn("relative size-[18px] shrink-0", on ? "text-ink" : "text-muted-foreground")} strokeWidth={2} aria-hidden="true" />}
+                {Icon && <Icon filled={on} className={cn("relative size-[18px] shrink-0", on ? "text-ink" : "text-muted-foreground")} aria-hidden="true" />}
                 {!rail && <span className="relative truncate">{l.label}</span>}
               </a>
             );
@@ -81,7 +81,6 @@ function useMinWidth(px: number) {
 
 /* Phone bottom tabs (PLAN 3.2): Home, Colleges, Apply, SAT, Cal. */
 export function BottomTabs({ tabs, current }: { tabs: NavLink[]; current?: string }) {
-  const id = React.useId();
   return (
     <nav
       aria-label="Main tabs"
@@ -102,8 +101,7 @@ export function BottomTabs({ tabs, current }: { tabs: NavLink[]; current?: strin
                 )}
               >
                 <span className="relative grid h-7 w-12 place-items-center">
-                  {on && <motion.span layoutId={"tab-" + id} className="absolute inset-0 rounded-full bg-soft" transition={SPRING} />}
-                  {Icon && <Icon className="relative size-5" strokeWidth={on ? 2.25 : 2} aria-hidden="true" />}
+                  {Icon && <Icon filled={on} className="relative size-6" aria-hidden="true" />}
                 </span>
                 {t.label}
               </a>

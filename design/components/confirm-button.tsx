@@ -6,11 +6,11 @@
  *   past-tense word ("Saved", "Deleted", "Correct"), then return.
  * - Width never changes between states (all labels are stacked in one grid cell).
  * - Loading sets aria-busy; the result is announced to screen readers.
- * The kit animates the icons with lucide-animated; this version uses motion on lucide icons.
+ * The icons are the kit's Phosphor set (components/icons.tsx), animated with Motion.
  */
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bookmark, RotateCcw, Trash2, X } from "lucide-react";
+import { Bookmark, Close, Trash, Undo } from "./icons";
 import { Button, type ButtonProps } from "./button";
 import { Spinner } from "./c-ring";
 import { cn } from "@/lib/utils";
@@ -34,25 +34,25 @@ function DoneIcon({ kind }: { kind: Kind }) {
   if (kind === "bookmark")
     return (
       <motion.span className="flex" initial={{ scaleY: 1 }} animate={{ scaleY: [1, 1.3, 0.9, 1.05, 1], scaleX: [1, 0.9, 1.1, 0.95, 1] }} transition={{ duration: 0.6 }}>
-        <Bookmark className="size-[17px]" fill="currentColor" />
+        <Bookmark className="size-[17px]" filled />
       </motion.span>
     );
   if (kind === "delete")
     return (
       <motion.span className="flex" initial={{ y: -2 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 500, damping: 30 }}>
-        <Trash2 className="size-[17px]" />
+        <Trash className="size-[17px]" />
       </motion.span>
     );
   return (
     <motion.span className="flex" initial={{ rotate: 0 }} animate={{ rotate: -360 }} transition={{ type: "spring", stiffness: 110, damping: 15 }}>
-      <RotateCcw className="size-[17px]" />
+      <Undo className="size-[17px]" />
     </motion.span>
   );
 }
 
 const LEAD: Record<"delete" | "reset" | "bookmark", React.ComponentType<{ className?: string }>> = {
-  delete: Trash2,
-  reset: RotateCcw,
+  delete: Trash,
+  reset: Undo,
   bookmark: Bookmark,
 };
 
@@ -171,7 +171,7 @@ export function ConfirmButton({
             <motion.span key="load" aria-hidden="true" variants={swap} initial="hidden" animate="shown" exit="gone" className="grid place-items-center">
               {kind === "reset" ? (
                 <motion.span className="flex" animate={{ rotate: -360 }} transition={{ repeat: Infinity, duration: 0.7, ease: "linear" }}>
-                  <RotateCcw className="size-[17px]" />
+                  <Undo className="size-[17px]" />
                 </motion.span>
               ) : (
                 <Spinner />
@@ -181,7 +181,7 @@ export function ConfirmButton({
           {state === "wrong" && (
             <motion.span key="wrong" aria-hidden="true" variants={swap} initial="hidden" animate="shown" exit="gone" className="inline-flex items-center gap-1.5">
               <motion.span className="flex" animate={{ x: [0, -4, 4, -3, 2, 0] }} transition={{ duration: 0.4 }}>
-                <X className="size-[17px]" strokeWidth={2.5} />
+                <Close className="size-[17px]" bold />
               </motion.span>
               Not quite
             </motion.span>

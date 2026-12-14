@@ -38,7 +38,7 @@ export type LogoTone = "light" | "dark" | "mono";
 
 /** Inner SVG for the Cal mark in the 120 box. `id` keeps gradient ids unique on a page. */
 export function markInner(tone: LogoTone, id: string, opts: { shine?: boolean } = {}): string {
-  const shine = opts.shine ?? true;
+  const shine = opts.shine ?? false; // flat by default: one solid colour, no glints
   const eyes = (fill: string, withShine: boolean) =>
     CAL_EYES.map(
       (e) =>
@@ -46,9 +46,10 @@ export function markInner(tone: LogoTone, id: string, opts: { shine?: boolean } 
         (withShine ? `<circle cx="${e.sx}" cy="${e.sy}" r="${e.sr}" fill="#FFFFFF"/>` : ""),
     ).join("");
   if (tone === "mono") return `<path d="${CAL_C}" fill="currentColor" fill-rule="evenodd"/>${eyes("currentColor", false)}`;
-  const grad = `<defs><linearGradient id="${id}c" gradientUnits="userSpaceOnUse" x1="31" y1="20" x2="79" y2="100"><stop offset="0" stop-color="${BRAND.cyanTop}"/><stop offset="1" stop-color="${BRAND.cyanBottom}"/></linearGradient></defs>`;
+  void id;
   const eyeFill = tone === "dark" ? BRAND.white : BRAND.ink;
-  return `${grad}<path d="${CAL_C}" fill="url(#${id}c)" fill-rule="evenodd"/>${eyes(eyeFill, shine && tone === "light")}`;
+  const c = tone === "dark" ? BRAND.cyanTop : BRAND.cyan; // flat brand cyan (a touch lighter on dark backgrounds)
+  return `<path d="${CAL_C}" fill="${c}" fill-rule="evenodd"/>${eyes(eyeFill, shine && tone === "light")}`;
 }
 
 /** Inner SVG for the full logo in its 331.11×80 box. */
@@ -61,14 +62,13 @@ export function logoInner(tone: LogoTone, id: string): string {
 export const LOGO_VIEWBOX = "0 0 331.11 80";
 export const MARK_VIEWBOX = "23 18 73.05 84";
 
-/** App icon (120 box): white C with ink eyes on a cyan tile with a soft drop shadow. */
+/** App icon (120 box): flat white C with ink eyes on a solid cyan tile. No gradients, glints or shadows. */
 export function appIconInner(id: string, opts: { rounded?: boolean; dark?: boolean } = {}): string {
   const rounded = opts.rounded ?? true;
-  const top = opts.dark ? "#14406A" : BRAND.tileTop;
-  const bottom = opts.dark ? BRAND.ink : BRAND.tileBottom;
-  const eye = opts.dark ? "#22B8DA" : BRAND.ink;
-  const clip = rounded ? `<clipPath id="${id}r"><rect width="120" height="120" rx="27"/></clipPath>` : "";
-  return `<defs>${clip}<linearGradient id="${id}bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient><linearGradient id="${id}c" gradientUnits="userSpaceOnUse" x1="35" y1="20" x2="75" y2="100"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D3EEF6"/></linearGradient><filter id="${id}d" filterUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="200"><feGaussianBlur stdDeviation="2.6"/></filter></defs><g${rounded ? ` clip-path="url(#${id}r)"` : ""}><rect width="120" height="120" fill="url(#${id}bg)"/><g filter="url(#${id}d)" opacity=".3" transform="translate(0 2.6)"><path d="${CAL_C}" fill="#023E55" fill-rule="evenodd"/></g><path d="${CAL_C}" fill="url(#${id}c)" fill-rule="evenodd"/>${CAL_EYES.map((e) => `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${eye}"/><circle cx="${e.sx}" cy="${e.sy}" r="${e.sr}" fill="#FFFFFF"/>`).join("")}</g>`;
+  const bg = opts.dark ? BRAND.ink : BRAND.cyan;
+  const eye = opts.dark ? BRAND.cyanTop : BRAND.ink;
+  const clip = rounded ? `<defs><clipPath id="${id}r"><rect width="120" height="120" rx="27"/></clipPath></defs>` : "";
+  return `${clip}<g${rounded ? ` clip-path="url(#${id}r)"` : ""}><rect width="120" height="120" fill="${bg}"/><path d="${CAL_C}" fill="#FFFFFF" fill-rule="evenodd"/>${CAL_EYES.map((e) => `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${eye}"/>`).join("")}</g>`;
 }
 
 /** Favicon (120 box): flat white C with bigger ink eyes on a cyan tile, readable at 16px. */

@@ -20,37 +20,36 @@ import { Cal, type CalMood } from "./cal";
 import { cn } from "@/lib/utils";
 
 /*
- * A hand: one soft rounded nub in Cal's own glass, lit from the top-left like
- * the ball, with a faint contact shadow where it presses on the edge. When
- * `finger` (0..1) is above 0, one short capsule finger slides out of the mitt
- * toward the right (mirror the hand to point left). No thumb, no outlines.
+ * A hand: one flat, soft mitt in Cal's own cyan, shaded a touch darker
+ * toward the bottom like the lower half of his ball. No outline, no
+ * highlight, no rim, so it reads as part of him. With `finger` (0..1) one
+ * rounded finger slides out of the mitt to the right (mirror the hand to point
+ * left). Palm and finger share one gradient, so there is no seam between them.
+ * Pointing, the mitt closes into a rounded fist and the finger (half the
+ * fist's height, rounded) reaches about two thirds of a fist past it, with a
+ * small thumb on top, like a cartoon glove.
  */
-export function CalHand({ id, w = 20, finger }: { id: string; w?: number; finger?: MotionValue<number> }) {
-  const h = w * 0.62;
-  const grip = useTransform(finger ?? ZERO, [0, 1], [0.14, 0]); // the contact shadow goes when the hand lifts
+export function CalHand({ id, w = 20, finger, grip }: { id: string; w?: number; finger?: MotionValue<number>; grip?: MotionValue<number> }) {
+  const f = finger ?? ZERO;
+  const shade = useTransform(() => (grip ? grip.get() : 1) * (1 - f.get()) * 0.16); // a shadow on the edge only while the hand rests on it
+  // pointing: the flat mitt closes into a rounded fist (narrower, a touch taller) as the finger comes out
+  const px = useTransform(f, [0, 1], [1, 3.4]);
+  const py = useTransform(f, [0, 1], [2, 1.2]);
+  const pw = useTransform(f, [0, 1], [18, 13.2]);
+  const ph = useTransform(f, [0, 1], [10.4, 12]);
+  const pr = useTransform(f, [0, 1], [5.2, 5.6]);
   return (
-    <svg viewBox="0 0 20 14" width={w} height={h * 1.13} aria-hidden="true" className="block overflow-visible">
+    <svg viewBox="0 0 20 14" width={w} height={(w * 14) / 20} aria-hidden="true" className="block overflow-visible">
       <defs>
-        <radialGradient id={id} cx="32%" cy="22%" r="90%">
-          <stop offset="0" stopColor="#A6ECF8" />
-          <stop offset=".45" stopColor="#4FCDE8" />
-          <stop offset="1" stopColor="#0E9CC2" />
-        </radialGradient>
-        <linearGradient id={id + "f"} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7FDDF2" />
-          <stop offset="1" stopColor="#1BAFD3" />
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="0" y2="13">
+          <stop offset="0" stopColor="#5AD2EC" />
+          <stop offset="1" stopColor="#16A9CF" />
         </linearGradient>
       </defs>
-      <motion.ellipse cx="10" cy="12.6" rx="8.4" ry="1.4" fill="#0A2742" style={{ opacity: grip }} />
-      {finger && (
-        <motion.g style={{ scaleX: finger, originX: 0, originY: 0.5, transformBox: "fill-box" }}>
-          <rect x="13" y="4.4" width="12.5" height="4.6" rx="2.3" fill={`url(#${id}f)`} />
-          <rect x="13" y="4.4" width="12.5" height="4.6" rx="2.3" fill="none" stroke="#0787AA" strokeOpacity=".35" strokeWidth=".7" />
-        </motion.g>
-      )}
-      <rect x="1" y="2" width="18" height="10.4" rx="5.2" fill={`url(#${id})`} />
-      <rect x="1" y="2" width="18" height="10.4" rx="5.2" fill="none" stroke="#0787AA" strokeOpacity=".35" strokeWidth=".8" />
-      <ellipse cx="6.6" cy="4.6" rx="3" ry="1.2" fill="#fff" opacity=".55" />
+      <motion.ellipse cx="10" cy="12.9" rx="7.6" ry="1.2" fill="#0A2742" style={{ opacity: shade }} />
+      {finger && <motion.rect x="9" y="2.4" width="16" height="5.8" rx="2.9" fill={`url(#${id})`} style={{ scaleX: f, originX: 0, transformBox: "fill-box" }} />}
+      <motion.rect x={px} y={py} width={pw} height={ph} rx={pr} fill={`url(#${id})`} />
+      {finger && <motion.rect x="5.2" y="0.2" width="7.4" height="4.4" rx="2.2" fill={`url(#${id})`} style={{ opacity: f, scale: f, originX: 0.2, originY: 1 }} />}
     </svg>
   );
 }
@@ -77,6 +76,7 @@ export function CalPeek({
   const rise = useMotionValue(still ? 0 : hidden); // 0 = peeking, larger = hidden behind the card
   const slide = useMotionValue(0); // where along the edge he peeks, px from his home corner (toward the middle)
   const tilt = useMotionValue(0);
+  const faceRoll = useMotionValue(0);
   const handsOp = useTransform(rise, [0, size * 0.4], [1, 0]); // the hands let go as he sinks
   // pointing: the hand nearer the thing lets go, lifts, turns to it, and a finger slides out
   const pt = { side: useMotionValue(0), x: useMotionValue(0), y: useMotionValue(0), rot: useMotionValue(0), flip: useMotionValue(1), finger: useMotionValue(0), poke: useMotionValue(0) };
@@ -123,7 +123,7 @@ export function CalPeek({
     pt.flip.set(dx < 0 ? -1 : 1);
     setLook({ x: Math.max(-1, Math.min(1, dx / 220)), y: Math.max(-1, Math.min(1, -dy / 220)) });
     const sp = { type: "spring", stiffness: 380, damping: 24 } as const;
-    const deg = Math.max(-40, Math.min(50, (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI)); // kept readable as pointing, never dangling
+    const deg = Math.max(-25, Math.min(32, (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI)); // kept near level so it reads as pointing, never dangling
     animate(pt.y, lift, sp);
     animate(pt.x, s * size * 0.08, sp);
     animate(pt.rot, deg, sp);
@@ -170,26 +170,74 @@ export function CalPeek({
     return () => clearTimeout(t);
   }, [peek]);
 
-  // after a long quiet, one duck and peek again somewhere else along the edge (only once per minute)
+  /* A wave: the nearer hand lets go of the edge and waves. */
+  const wave = async () => {
+    const s = side === "right" ? -1 : 1; // the hand toward the middle of the card
+    pt.side.set(s);
+    pt.flip.set(s);
+    setMood("happy");
+    await Promise.all([animate(pt.y, -size * 0.24, { type: "spring", stiffness: 380, damping: 22 }), animate(pt.rot, -55, { duration: 0.18 })]);
+    await animate(pt.rot, [-55, -25, -60, -25, -50], { duration: 0.9, ease: "easeInOut" });
+    await Promise.all([animate(pt.y, 0, { duration: 0.18 }), animate(pt.rot, 0, { duration: 0.18 })]);
+    pt.side.set(0);
+    setMood("calm");
+  };
+
+  // Quiet time: every 25 to 40 s one move, never the same twice in a row: a wave, a look
+  // around, a point at the task, or a duck and a peek from another spot along the edge.
   React.useEffect(() => {
     if (still) return;
-    const iv = window.setInterval(async () => {
-      if (busy.current) return;
-      busy.current = true;
-      await animate(rise, hidden, { duration: 0.25, ease: "easeIn" });
-      busy.current = false;
-      await new Promise((r) => setTimeout(r, 900));
-      void peek();
-    }, 60000);
-    return () => clearInterval(iv);
-  }, [peek, rise, hidden, still]);
+    let last: string | undefined;
+    let t = 0;
+    const next = () => {
+      t = window.setTimeout(async () => {
+        if (!busy.current && document.visibilityState === "visible") {
+          const moves = ["wave", "look", "repeek", ...(box.current?.querySelector("[data-cal-point]") ? ["point"] : [])].filter((m) => m !== last);
+          const m = moves[Math.floor(Math.random() * moves.length)]!;
+          last = m;
+          busy.current = true;
+          if (m === "wave") await wave();
+          else if (m === "point") await point();
+          else if (m === "look") {
+            const s = Math.random() < 0.5 ? -1 : 1;
+            setLook({ x: s, y: 0.1 });
+            await new Promise((r) => setTimeout(r, 700));
+            setLook({ x: -s, y: 0.2 });
+            await new Promise((r) => setTimeout(r, 800));
+            setLook(undefined);
+          } else {
+            await animate(rise, hidden, { duration: 0.25, ease: "easeIn" });
+            busy.current = false;
+            await new Promise((r) => setTimeout(r, 700));
+            await peek();
+          }
+          busy.current = false;
+        }
+        next();
+      }, 25000 + Math.random() * 15000);
+    };
+    next();
+    return () => clearTimeout(t);
+  }, [peek, rise, hidden, still]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // a tap on him: a duck and giggle, a happy spin, or a wave, never the same twice in a row
+  const lastTap = React.useRef<string>("");
   const duck = async () => {
     if (still || busy.current) return;
     busy.current = true;
-    setMood("giggle");
-    await animate(rise, size * 0.5, { duration: 0.16, ease: "easeIn" });
-    await animate(rise, 0, { type: "spring", stiffness: 420, damping: 14 });
+    const pool = ["duck", "spin", "wave"].filter((m) => m !== lastTap.current);
+    const m = (lastTap.current = pool[Math.floor(Math.random() * pool.length)]!);
+    if (m === "duck") {
+      setMood("giggle");
+      await animate(rise, size * 0.5, { duration: 0.16, ease: "easeIn" });
+      await animate(rise, 0, { type: "spring", stiffness: 420, damping: 14 });
+    } else if (m === "spin") {
+      setMood("happy");
+      await animate(rise, -size * 0.12, { duration: 0.16, ease: "easeOut" });
+      await animate(faceRoll, [0, 360], { duration: 0.55, ease: [0.4, 0, 0.2, 1] }); // the face turns round inside the glass, the light stays
+      faceRoll.set(0);
+      await animate(rise, 0, { type: "spring", stiffness: 420, damping: 16 });
+    } else await wave();
     setMood("calm");
     busy.current = false;
   };
@@ -214,7 +262,7 @@ export function CalPeek({
           <motion.div style={{ y: rise, rotate: tilt, originY: 1 }}>{cal}</motion.div>
         ) : (
           <motion.button type="button" aria-label="Cal" onClick={duck} className="block cursor-pointer outline-none" style={{ y: rise, rotate: tilt, originY: 1 }}>
-            <Cal size={size} shadow={false} alive look={look} mood={mood} />
+            <Cal size={size} shadow={false} alive look={look} mood={mood} roll={faceRoll} bounce={ZERO} />
           </motion.button>
         )}
       </motion.div>
@@ -241,9 +289,10 @@ function PeekHand({ pt, pokeDir, s, size, id }: { pt: Pt; pokeDir: React.RefObje
   const scaleX = useTransform(() => (act() ? pt.flip.get() : 1) * big.get());
   const scaleY = big;
   const finger = useTransform(() => (act() ? pt.finger.get() : 0));
+  const grip = useTransform((): number => (act() ? 0 : 1));
   return (
     <motion.div className={cn("absolute top-0", s < 0 ? "left-0" : "right-0")} style={{ x, y, rotate, scaleX, scaleY, originY: 0.85 }}>
-      <CalHand id={id} w={w} finger={finger} />
+      <CalHand id={id} w={w} finger={finger} grip={grip} />
     </motion.div>
   );
 }

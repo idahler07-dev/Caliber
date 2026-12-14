@@ -36,6 +36,7 @@ const REACTS = CAL_REACTS;
 export const CAL_JOURNEYS: CalJourney[] = ["leap", "skip", "drop", "flip"];
 const JOURNEYS = CAL_JOURNEYS;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const HAND_OUT = 0.6; // a hand beside him (not peeking): its centre sits this many Cal widths from his centre
 const SETTLE = { type: "spring", stiffness: 520, damping: 16, mass: 0.6 } as const;
 const pickOther = <T,>(list: T[], last: T | undefined) => {
   const pool = list.filter((x) => x !== last);
@@ -75,6 +76,7 @@ export function useCalStage(size: number) {
   const ptFlip = useMotionValue(1);
   const finger = useMotionValue(0);
   const poke = useMotionValue(0);
+  const gest = useMotionValue(0); // a hand out beside him when he is not peeking (to point or wave from his own row)
   const pokeDir = React.useRef({ x: 0, y: 0 });
   const eyeY = useMotionValue(1); // eye squash: squint before a push-off, squash on landing
   const gazeYaw = useMotionValue(0); // where Cal is looking on the page (radians), set by lookAt
@@ -114,7 +116,7 @@ export function useCalStage(size: number) {
       run(pitchOff, ty > y0 + r ? -0.14 : 0.06, { duration: 0.25 }),
       run(tiltBase, dir * 7, { duration: duration * 0.45, ease: "easeOut" }),
       run(eyeY, 1, { duration: 0.12 }),
-      run(eyeS, 1.1, { duration: 0.2 }),
+      run(eyeS, 1.05, { duration: 0.2 }),
     ]);
     await Promise.all([p.go(duration), squashTo(0.94, 1.07, duration * 0.3).then(() => squashTo(1, 1, duration * 0.4)), look]);
     stop();
@@ -127,7 +129,7 @@ export function useCalStage(size: number) {
     void run(pitchOff, [-0.16, 0], { duration: 0.45, ease: [0.2, 0.8, 0.3, 1] });
     void run(eyeY, [0.72, 1.08, 1], { duration: 0.42, times: [0, 0.45, 1], ease: "easeOut" });
     void run(eyeS, 1, { duration: 0.35 });
-    await squashTo(1.12, 0.86, 0.07);
+    await squashTo(1.09, 0.91, 0.07);
     for (const b of bounces) {
       await squashTo(1, 1, 0.06);
       await run(y, y.get() - b, { duration: 0.14, ease: [0.2, 0.7, 0.3, 1] });
@@ -207,8 +209,8 @@ export function useCalStage(size: number) {
       await Promise.all([run(tiltBase, 0, SETTLE), run(yawOff, 0, { duration: 0.5 }), run(x, 0, SETTLE)]);
     } else if (k === "peek") {
       setMood("wow");
-      void run(eyeS, [1, 0.85, 1.18, 1.08], { duration: 0.6, times: [0, 0.3, 0.55, 1] });
-      await squashTo(1.12, 0.84, 0.18);
+      void run(eyeS, [1, 0.9, 1.1, 1.04], { duration: 0.6, times: [0, 0.3, 0.55, 1] });
+      await squashTo(1.08, 0.9, 0.18);
       await Promise.all([run(pitchOff, 0.28, { duration: 0.3 }), run(y, [0, -r * 0.3, 0], { duration: 0.4, ease: "easeOut" }), squashTo(1, 1, 0.15)]);
       await settle();
       await wait(200);
@@ -229,7 +231,7 @@ export function useCalStage(size: number) {
     } else if (k === "ready") {
       // determined: narrows the eyes, crouches and holds, then springs up a touch, set to go
       setMood("focused");
-      await Promise.all([squashTo(1.08, 0.88, 0.28), run(pitchOff, -0.08, { duration: 0.28 })]);
+      await Promise.all([squashTo(1.06, 0.92, 0.28), run(pitchOff, -0.08, { duration: 0.28 })]);
       await wait(260);
       await Promise.all([squashTo(0.97, 1.04, 0.14), run(y, -r * 0.12, { duration: 0.16, ease: "easeOut" }), run(pitchOff, 0.04, { duration: 0.2 })]);
       await Promise.all([run(y, 0, { duration: 0.16 }), run(pitchOff, 0, { duration: 0.3 })]);
@@ -238,7 +240,7 @@ export function useCalStage(size: number) {
     } else if (k === "excited") {
       // big eager eyes and a tall stretch with a happy shimmy: no little hops
       setMood("excited");
-      await Promise.all([run(eyeS, [1, 1.24, 1.16], { duration: 0.35 }), run(sx, 0.9, { duration: 0.22 }), run(sy, 1.12, { duration: 0.22 }), run(pitchOff, 0.16, { duration: 0.25 })]);
+      await Promise.all([run(eyeS, [1, 1.08, 1.04], { duration: 0.35 }), run(sx, 0.94, { duration: 0.22 }), run(sy, 1.07, { duration: 0.22 }), run(pitchOff, 0.16, { duration: 0.25 })]);
       await Promise.all([
         run(tiltBase, [0, -6, 6, -4, 0], { duration: 0.6, ease: "easeInOut" }),
         run(x, [0, -3, 3, -2, 0], { duration: 0.6, ease: "easeInOut" }),
@@ -265,7 +267,7 @@ export function useCalStage(size: number) {
       ]);
     } else if (k === "stretch") {
       // a slow stretch up, a little hang, and a soft settle
-      await Promise.all([run(sx, 0.9, { duration: 0.45, ease: "easeInOut" }), run(sy, 1.12, { duration: 0.45, ease: "easeInOut" }), run(pitchOff, 0.22, { duration: 0.45 })]);
+      await Promise.all([run(sx, 0.94, { duration: 0.45, ease: "easeInOut" }), run(sy, 1.07, { duration: 0.45, ease: "easeInOut" }), run(pitchOff, 0.22, { duration: 0.45 })]);
       setMood("content");
       await wait(300);
       await Promise.all([run(sx, 1.06, { duration: 0.18 }), run(sy, 0.93, { duration: 0.18 }), run(pitchOff, 0, { duration: 0.4 })]);
@@ -294,7 +296,7 @@ export function useCalStage(size: number) {
         // one big leap straight up with the face spinning round, a landing squash, then a beaming face
         setReaction("right");
         setMood("excited");
-        await Promise.all([squashTo(1.12, 0.84, 0.14), run(eyeY, 0.7, { duration: 0.12 })]);
+        await Promise.all([squashTo(1.08, 0.9, 0.14), run(eyeY, 0.7, { duration: 0.12 })]);
         await arc(x.get(), y.get(), r * 1.6, 0.62, 1);
         await land([]);
         setReaction(null);
@@ -372,7 +374,7 @@ export function useCalStage(size: number) {
       const down = Math.max(0, to.y - y.get()); // how far it drops
       setMood(k === "flip" ? "wow" : "happy");
       // anticipation: a crouch with a squint, a beat before the push-off
-      await Promise.all([squashTo(1.12, 0.84, 0.14), run(eyeY, 0.7, { duration: 0.12 })]);
+      await Promise.all([squashTo(1.08, 0.9, 0.14), run(eyeY, 0.7, { duration: 0.12 })]);
       await wait(40);
       if (k === "leap") {
         await arc(to.x, to.y, r * 1.2 + up * 0.6 + down * 0.45, t);
@@ -478,7 +480,9 @@ export function useCalStage(size: number) {
     const show = pose === "chin" ? 0.76 : 0.84; // how much of him shows above the edge
     const box = (cx: number) => ({ left: cx - size * 0.56, right: cx + size * 0.56, top: b.top - size * show - 2, bottom: b.top - 1 });
     const free = (Object.keys(spots) as ("left" | "centre" | "right")[]).filter((k) => !coversSomething(box(spots[k])));
-    const spot = opts.spot ?? pick<"left" | "centre" | "right">(free.length ? free : ["left", "right"], lastPeek.current.spot); // no free spot: a corner, which covers least
+    // never over the question or anything else: with no free spot there is no peek (he points from his own row instead)
+    if (!opts.spot && !free.length) return false;
+    const spot = opts.spot ?? pick<"left" | "centre" | "right">(free, lastPeek.current.spot);
     const cx = spots[spot];
     // a roll needs a second free spot at least a body away to land on
     const rollFrom = (Object.keys(spots) as ("left" | "centre" | "right")[]).find((k) => k !== spot && free.includes(k) && Math.abs(spots[k] - cx) > size * 1.1);
@@ -505,7 +509,7 @@ export function useCalStage(size: number) {
     try {
       restPose();
       setMood("happy");
-      await Promise.all([squashTo(1.12, 0.84, 0.14), run(eyeY, 0.7, { duration: 0.12 })]);
+      await Promise.all([squashTo(1.08, 0.9, 0.14), run(eyeY, 0.7, { duration: 0.12 })]);
       if (entry === "leap") {
         // over the top, then down in behind the edge
         const above = ty - size * 0.34;
@@ -563,20 +567,22 @@ export function useCalStage(size: number) {
   /* While peeking: the hand nearer the thing lets go, lifts, turns to it, and a finger slides out; two small pokes. */
   const pointAt = async (el: Element | null) => {
     const home = root.current?.getBoundingClientRect();
-    if (!el || !home || Number.isNaN(line.get())) return;
+    if (!el || !home) return;
+    const peeking = !Number.isNaN(line.get());
     const t = el.getBoundingClientRect();
     const tcx = t.left + Math.min(t.width / 2, 120), tcy = t.top + t.height / 2; // the start of it, where its words are
     const cx = home.left + home.width / 2 + x.get();
     const side = tcx < cx ? -1 : 1;
-    const hx = cx + side * spread.get() * size * 0.5;
-    const lift = -size * 0.16;
-    const shift = side * Math.min(size * 0.16, Math.abs(tcx - hx) * 0.2);
-    const hy = home.top + line.get() - size * 0.12 + size * 0.11 + lift;
-    const dx = tcx - (hx + shift), dy = tcy - hy;
+    // the hand's resting place: on the edge at his side when peeking, else beside his body
+    const hx = cx + side * (peeking ? spread.get() * 0.5 : HAND_OUT) * size;
+    const hy = home.top + (peeking ? line.get() - size * 0.12 : y.get() + size * 0.5) + size * 0.11;
+    const lift = peeking ? -size * 0.16 : -size * 0.04;
+    const shift = side * (peeking ? Math.min(size * 0.16, Math.abs(tcx - hx) * 0.2) : size * 0.06);
+    const dx = tcx - (hx + shift), dy = tcy - (hy + lift);
     const n = Math.hypot(dx, dy) || 1;
     pokeDir.current = { x: dx / n, y: dy / n };
     const flip = dx < 0 ? -1 : 1;
-    const deg = Math.max(-40, Math.min(50, (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI)); // kept readable as pointing, never dangling
+    const deg = Math.max(-25, Math.min(32, (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI)); // kept near level so it reads as pointing, never dangling
     ptSide.set(side);
     ptFlip.set(flip);
     lookAt(el);
@@ -585,9 +591,11 @@ export function useCalStage(size: number) {
       ptY.set(lift);
       ptRot.set(deg);
       finger.set(1);
+      gest.set(peeking ? 0 : 1);
       return;
     }
     const sp = { type: "spring", stiffness: 380, damping: 24 } as const;
+    if (!peeking) void run(gest, 1, { duration: 0.14 });
     void run(tiltBase, side * 4, { type: "spring", stiffness: 200, damping: 18 }); // a small lean into it
     await Promise.all([run(ptY, lift, sp), run(ptX, shift, sp), run(ptRot, deg, sp), wait(90).then(() => run(finger, 1, { duration: 0.2, ease: [0.2, 0.8, 0.3, 1] }))]);
     for (let k = 0; k < 2; k++) await run(poke, [0, 1, 0], { duration: 0.26, ease: "easeInOut" });
@@ -595,8 +603,31 @@ export function useCalStage(size: number) {
   const unpoint = async () => {
     if (!ptSide.get()) return;
     const sp = { type: "spring", stiffness: 420, damping: 30 } as const;
+    void run(tiltBase, 0, sp);
     await Promise.all([run(finger, 0, { duration: 0.12 }), run(ptX, 0, sp), run(ptY, 0, sp), run(ptRot, 0, sp)]);
+    if (gest.get() > 0) await run(gest, 0, { duration: 0.12 });
     ptSide.set(0);
+  };
+
+  /* A wave from wherever he is: one hand comes out beside him and waves twice. */
+  const wave = async (side: -1 | 1 = 1) => {
+    if (still || busy.current || ptSide.get()) return;
+    busy.current = true;
+    try {
+      ptSide.set(side);
+      ptFlip.set(side);
+      setMood("happy");
+      const peeking = !Number.isNaN(line.get());
+      if (!peeking) await run(gest, 1, { duration: 0.12 });
+      await Promise.all([run(ptY, -size * (peeking ? 0.22 : 0.16), { type: "spring", stiffness: 380, damping: 22 }), run(ptRot, -55, { duration: 0.18 })]);
+      await run(ptRot, [-55, -25, -60, -25, -50], { duration: 0.9, ease: "easeInOut" });
+      await Promise.all([run(ptY, 0, { duration: 0.18 }), run(ptRot, 0, { duration: 0.18 })]);
+      if (!peeking) await run(gest, 0, { duration: 0.12 });
+      ptSide.set(0);
+      setMood("calm");
+    } finally {
+      busy.current = false;
+    }
   };
 
   /*
@@ -625,7 +656,7 @@ export function useCalStage(size: number) {
       last.current.journey = k;
       setMood(k === "flip" ? "wow" : "happy");
       // press: hands push down on the edge, body squashes, eyes squint
-      await Promise.all([run(press, 0.78, { duration: 0.1 }), squashTo(1.12, 0.86, 0.12), run(eyeY, 0.72, { duration: 0.1 }), run(tiltBase, 0, { duration: 0.12 })]);
+      await Promise.all([run(press, 0.78, { duration: 0.1 }), squashTo(1.08, 0.9, 0.12), run(eyeY, 0.72, { duration: 0.1 }), run(tiltBase, 0, { duration: 0.12 })]);
       opts.onLift?.();
       void run(press, 1, { duration: 0.2 });
       void run(handsOn, 0, { duration: 0.14 });
@@ -692,7 +723,7 @@ export function useCalStage(size: number) {
     return Math.abs(to - cx) < size ? null : { x: to - cx, y: 0 };
   };
 
-  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, gaze, offsetOnto, offsetBeside, laneEnd, peekOver, unpeek, leaveTo, pointAt, unpoint, line, handsOn, handL, handR, spread, press, ptSide, ptX, ptY, ptRot, ptFlip, finger, poke, pokeDir, size, busy };
+  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, gaze, offsetOnto, offsetBeside, laneEnd, peekOver, unpeek, leaveTo, pointAt, unpoint, wave, gest, line, handsOn, handL, handR, spread, press, ptSide, ptX, ptY, ptRot, ptFlip, finger, poke, pokeDir, size, busy };
 }
 
 /* A tiny driver for a 0..1 progress with a listener, without a React hook. */
@@ -713,19 +744,23 @@ function progress() {
 
 export type CalStageState = ReturnType<typeof useCalStage>;
 
-export function CalStage({ stage, follow = true, className, title }: { stage: CalStageState; follow?: boolean; className?: string; title?: string }) {
+export function CalStage({ stage, follow = true, behind, className, title }: { stage: CalStageState; follow?: boolean; behind?: boolean; className?: string; title?: string }) {
   const { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, line, reaction, mood, loading, size } = stage;
   // contact shadow: stays on the ground while Cal is in the air nearby, fades on long trips
   const shadowScale = useTransform(y, [-size, 0, size], [0.55, 1, 0.55]);
   const shadowOpacity = useTransform(y, [-size, 0, size], [0.3, 1, 0]);
   // the peek pose: everything below the card's edge is hidden behind the card
+  // The clip sits on a layer that never moves, tilts or squashes, so the cut is always the card's own straight top edge.
   const clip = useTransform(() => {
     const l = line.get();
     if (Number.isNaN(l)) return "none";
-    const cut = Math.max(0, size * 1.04 - (l - y.get()));
-    return `inset(-${size}px -${size}px ${cut.toFixed(1)}px -${size}px)`;
+    const far = 4000;
+    return `inset(-${far}px -${far}px ${(size * 1.04 - l).toFixed(1)}px -${far}px)`;
   });
-  const handsTop = useTransform(() => (Number.isNaN(line.get()) ? 0 : line.get() - size * 0.12));
+  // hands: on the card's edge when peeking, else beside his body (hidden until he gestures)
+  const handsTop = useTransform(() => (Number.isNaN(line.get()) ? y.get() + size * 0.5 : line.get() - size * 0.12));
+  // behind a card there is no ground to bounce light up onto his underside, so that pale rim goes
+  const bounce = useTransform(() => (behind ? 0 : Number.isNaN(line.get()) ? 1 : Math.min(1, Math.max(0, (line.get() - y.get() - size * 1.04) / (size * 0.2)))));
   const uid = "st" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <div ref={root} className={cn("relative z-30 inline-grid place-items-center", className)} style={{ width: size, height: size * 1.04 }}>
@@ -734,7 +769,8 @@ export function CalStage({ stage, follow = true, className, title }: { stage: Ca
         className="absolute bottom-0 left-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(7,40,60,0.22),transparent)]"
         style={{ width: size * 0.66, height: size * 0.12, x, translateX: "-50%", scale: shadowScale, opacity: shadowOpacity }}
       />
-      <motion.div className="absolute top-0 left-0" style={{ x, y, scaleX: sx, scaleY: sy, rotate: tilt, transformOrigin: "50% 95%", clipPath: clip }}>
+      <motion.div className="absolute inset-0" style={{ clipPath: clip }}>
+      <motion.div className="absolute top-0 left-0" style={{ x, y, scaleX: sx, scaleY: sy, rotate: tilt, transformOrigin: "50% 95%" }}>
         <Cal
           size={size}
           shadow={false}
@@ -746,9 +782,11 @@ export function CalStage({ stage, follow = true, className, title }: { stage: Ca
           turn={{ yaw: turnYaw, pitch: turnPitch }}
           dizzy={dizzy}
           eyeSize={{ s: eyeS, y: eyeY }}
+          bounce={bounce}
           loading={loading}
           title={title}
         />
+      </motion.div>
       </motion.div>
       <HandSlot stage={stage} side={-1} top={handsTop} id={uid + "l"} />
       <HandSlot stage={stage} side={1} top={handsTop} id={uid + "r"} />
@@ -758,21 +796,23 @@ export function CalStage({ stage, follow = true, className, title }: { stage: Ca
 
 /* One of Cal's hands in the peek pose: on the edge at his side, or pointing. */
 function HandSlot({ stage, side, top, id }: { stage: CalStageState; side: -1 | 1; top: MotionValue<number>; id: string }) {
-  const { x, size, spread, handsOn, handL, handR, press, ptSide, ptX, ptY, ptRot, ptFlip, finger, poke, pokeDir } = stage;
+  const { x, size, spread, handsOn, handL, handR, press, ptSide, ptX, ptY, ptRot, ptFlip, finger, poke, pokeDir, gest, line } = stage;
   const w = Math.round(size * 0.32);
   const act = () => ptSide.get() === side;
-  const on = useTransform(() => handsOn.get() * (act() ? 1 : side < 0 ? handL.get() : handR.get()));
+  const peeking = () => !Number.isNaN(line.get());
+  const on = useTransform(() => (peeking() ? handsOn.get() * (act() ? 1 : side < 0 ? handL.get() : handR.get()) : act() ? gest.get() : 0));
   const sc = useTransform(on, [0, 1], [0.6, 1]);
-  const tx = useTransform(() => x.get() + size / 2 + side * spread.get() * size * 0.5 - w / 2 + (act() ? ptX.get() + poke.get() * pokeDir.current.x * size * 0.06 : 0));
+  const tx = useTransform(() => x.get() + size / 2 + side * (peeking() ? spread.get() * 0.5 : HAND_OUT) * size - w / 2 + (act() ? ptX.get() + poke.get() * pokeDir.current.x * size * 0.06 : 0));
   const ty = useTransform(() => (act() ? ptY.get() + poke.get() * pokeDir.current.y * size * 0.06 : 0));
   const rot = useTransform(() => (act() ? ptRot.get() : 0));
-  const big = useTransform(() => (act() ? 1 + 0.15 * finger.get() : 1)); // the pointing hand comes forward a little
+  const big = useTransform(() => (act() ? 1 + 0.08 * finger.get() : 1)); // the pointing hand comes forward a little
   const scX = useTransform(() => (act() ? ptFlip.get() : 1) * sc.get() * big.get());
   const scY = useTransform(() => sc.get() * big.get() * (act() ? 1 : press.get()));
   const fing = useTransform(() => (act() ? finger.get() : 0));
+  const grip = useTransform((): number => (peeking() && !act() ? 1 : 0));
   return (
     <motion.div aria-hidden className="pointer-events-none absolute left-0" style={{ top, x: tx, y: ty, rotate: rot, scaleX: scX, scaleY: scY, opacity: on, originY: 0.85 }}>
-      <CalHand id={id} w={w} finger={fing} />
+      <CalHand id={id} w={w} finger={fing} grip={grip} />
     </motion.div>
   );
 }

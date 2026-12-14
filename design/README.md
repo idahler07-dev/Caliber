@@ -39,7 +39,7 @@ brand/                     logo.svg, logo-dark.svg, mark.svg, mark-dark.svg, app
                            favicons, PWA icons, apple-touch-icon, og.png, logo-email.png, caliber-brand.ts
 ```
 
-Stack the code expects: Next.js + React 19, Tailwind CSS v4, shadcn/ui on Radix (the `radix-ui` package), `class-variance-authority`, `motion`, `lucide-react`, `sonner`, `input-otp`, and `cn()` from `@/lib/utils` (clsx + tailwind-merge). Wrap the app in Motion's `<MotionConfig reducedMotion="user">` and mount `<Toaster />` once. Font: Plus Jakarta Sans, weights 400 to 800. In `components/logo.tsx`, point the import at wherever `caliber-brand.ts` lands.
+Stack the code expects: Next.js + React 19, Tailwind CSS v4, shadcn/ui on Radix (the `radix-ui` package), `class-variance-authority`, `motion`, `@phosphor-icons/react` (through `components/icons.tsx`), `sonner`, `input-otp`, and `cn()` from `@/lib/utils` (clsx + tailwind-merge). Wrap the app in Motion's `<MotionConfig reducedMotion="user">` and mount `<Toaster />` once. Font: Plus Jakarta Sans, weights 400 to 800. In `components/logo.tsx`, point the import at wherever `caliber-brand.ts` lands.
 
 ## Foundations
 
@@ -79,7 +79,7 @@ Numbers use tabular figures everywhere.
 
 **Motion.** 100ms hovers and colour, 150ms press and anything leaving, 200ms state changes and expanding, 300ms sheets and page moves. Ease-out `cubic-bezier(.16,1,.3,1)` to enter, ease-in to leave. One spring, kept for learning moments (the lesson key, the play button, Cal). Only position and fade animate, never size. Everything switches off for reduced motion.
 
-**Icons.** Lucide at a 2px stroke, the set shadcn/ui uses. Icons next to a label are hidden from screen readers. Common ones: arrow-right (Next), play (Practise), check, x, plus, chevron-down, lightbulb (Hint), flag (Mark), bookmark (Save), rotate-ccw (Reset), search, sparkles (Ask Cal), trash-2, ellipsis, timer, message-circle-more, target, book-open-text (Reading), calculator (Math), trophy, layers, chart-line, brain.
+**Icons.** One set: Phosphor Icons (`@phosphor-icons/react`), regular weight everywhere, the filled weight only for the selected tab. Screens import from `components/icons.tsx` (the kit's own names), never from the library, so the set changes in one place. Icons are for scanning and acting; none sit next to a label as decoration. Status tags and due dates use the coloured dot, not an icon. Sizes: 16 in text and small buttons, 18 to 24 in navigation. Icons next to a label are hidden from screen readers. College logos we can't use are monograms: two letters, white, on the school's own colour.
 
 ## Component rules
 

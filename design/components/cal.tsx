@@ -114,10 +114,10 @@ function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
       return <path d="M-7.2-4L7.2-9.4V4.4A7.2 7.2 0 0 1-7.2 4.4Z" fill="currentColor" transform={side < 0 ? undefined : "scale(-1 1)"} />;
     case "wow":
       // surprise: big round eyes, raised
-      return <ellipse cy="-2" rx="10" ry="11.6" fill="currentColor" />;
+      return <ellipse cy="-1.5" rx="9.2" ry="10.8" fill="currentColor" />;
     case "excited":
       // eager: taller, bolder pills, lifted
-      return <path d="M0 6V-9" {...ink} strokeWidth={EYE_W * 1.22} />;
+      return <path d="M0 5V-8.5" {...ink} strokeWidth={EYE_W * 1.1} />;
     case "sad":
       // low and heavy-lidded: the lid slants down to the outer corner, the eyes sit lower
       return <path d="M-7.2 0.2L7.2-3.4V4.2A7.2 7.2 0 0 1-7.2 4.2Z" fill="currentColor" transform={side < 0 ? "translate(0 3) scale(1.15)" : "translate(0 3) scale(-1.15 1.15)"} />;
@@ -276,6 +276,7 @@ export function Cal({
   turn,
   dizzy,
   eyeSize,
+  bounce,
   className,
   title,
   /* older call sites */
@@ -294,6 +295,7 @@ export function Cal({
   turn?: { yaw: MotionValue<number>; pitch: MotionValue<number> }; // extra head turn from a move (radians)
   dizzy?: MotionValue<number>; // 0..1: blends the eyes into turning spirals
   eyeSize?: { s: MotionValue<number>; y: MotionValue<number> }; // eye scale and extra squash from a move
+  bounce?: MotionValue<number>; // the light bounced up from the ground onto his underside; off when he is behind a card
   className?: string;
   title?: string;
   happy?: boolean;
@@ -345,7 +347,7 @@ export function Cal({
   const inkL = useTransform(() => eyeInk(yawAll(), pitchAll(), -1));
   const inkR = useTransform(() => eyeInk(yawAll(), pitchAll(), 1));
   const lids = useTransform(() => {
-    const k = eyeSize?.s.get() ?? 1;
+    const k = Math.min(1.12, Math.max(0.85, eyeSize?.s.get() ?? 1)); // capped: moves never stack into oversized eyes
     return `scale(${k.toFixed(3)} ${(k * (eyeSize?.y.get() ?? 1) * blink.get()).toFixed(3)})`;
   });
   const body = useTransform(
@@ -519,7 +521,7 @@ export function Cal({
         <g filter={`url(#${id("f07")})`}>
           <rect width="160" height="160" fill={`url(#${id("l1")})`} mask={`url(#${id("m1")})`} />
         </g>
-        <rect width="160" height="160" fill={`url(#${id("l2")})`} mask={`url(#${id("m2")})`} />
+        <motion.rect width="160" height="160" fill={`url(#${id("l2")})`} mask={`url(#${id("m2")})`} style={{ opacity: bounce ?? 1 }} />
         <ellipse cx="59" cy="47" rx="9" ry="6" transform="rotate(-38 59 47)" fill={`url(#${id("sp")})`} />
         <ellipse cx="58.6" cy="46.6" rx="3.6" ry="2.3" transform="rotate(-38 58.6 46.6)" fill="#fff" />
         <ellipse cx="107" cy="58" rx="4" ry="2.2" transform="rotate(48 107 58)" fill="#fff" opacity=".45" filter={`url(#${id("f07")})`} />

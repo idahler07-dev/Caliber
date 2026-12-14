@@ -292,3 +292,41 @@ Round 11 log
 - Pointing: the nearer hand lets go, lifts, comes forward a little and a finger slides out; two small pokes, then it goes back. The angle is kept between 40° up and 50° down so it always reads as pointing.
 - Varied peeks: spot (only free ones, else a corner), entry (leap, dive and rise, roll along the edge) and pose (two hands, one hand with a tilt, chin on the edge), never the same twice in a row. Sampled each entry; raised the chin pose so the eyes stay clear of the edge. `CalPeek` (home and sign-in) also varies its spot, its rise (spring, slow, pop with a wobble) and tilt, and points at the card's task (`data-cal-point`).
 - Ask Cal: Cal fills the round end of the button; he rolls across and wipes the label; the button grows into the chat (ink to white early, so no grey in between) while Cal hops into his header seat; Escape, a tap outside or the close button reverse it and focus goes back to the button. Checked the open and close sequence step by step in a test page.
+
+## Round 12 plan (Daler, 18:35, two phone screenshots)
+
+What I took from the screenshots, and how good products handle the same thing.
+
+**Seen on the phone**
+- Step 5: Cal peeked over the answers and covered the question ("What do you want t…y?"). The rule was "only free spots", but with no free spot it fell back to a corner anyway. He is also big there (84 px).
+- The hands read as separate glossy pills with a light rim and a white highlight, not as part of Cal. The pointing hand was a pill with a stick.
+- The cut where Cal goes behind the card can slant: the clip sat on the same layer as his tilt, so any lean tilted the cut line too. That is the "abrupt cut" mid move.
+- Some moves stack eye growth on top of each other (excited eyes × in-flight eyes) and squash the body hard, so eyes get too big and the body goes out of shape.
+- Home: the preview's own switch (Sample / New student / Loading) sits in the page and makes it look unfinished; decorative icons (target, sparkles, clock) are sprinkled about; university logos are single letters.
+
+**How others do it** (Duolingo for a mascot that lives in the UI; Linear, Stripe and Apple's tab bars for restraint)
+- A mascot never sits on the question or the answers; it has its own place and gestures from there.
+- One icon set, one stroke weight, one size per context; the selected tab uses the filled version of the same icon. Icons only where they help you scan or act, never as decoration next to a label.
+- Flat brand marks: one solid colour, no gradient, no glints.
+- Monograms for logos we cannot use: same shape, same size, the school's own colour, two letters.
+
+**Plan**
+1. **Never cover.** A peek only happens where nothing above the card would be covered; with no free spot Cal stays in his own row and a hand pops out beside him to point at your answer. Onboarding Cal shrinks to 72 px on phones (96 on laptops).
+2. **Clean cut.** The clip moves to a layer that never tilts or squashes, so the edge is always exactly the card's straight top edge.
+3. **Hands, redrawn.** One flat shape in Cal's mid cyan with a soft lower shade, no outline, no highlight, no rim. Pointing: the same mitt with one rounded finger as a single shape (no seams), proportioned like a cartoon glove (finger about 0.45 of the palm's height, a little longer than the palm is wide). Hands live beside him too, so he can wave and point from anywhere.
+4. **Eyes and body in shape.** Eye growth is capped (never more than 1.12× however moves stack) and squash and stretch are gentler.
+5. **Home moves, varied.** The peeking Cal on the next-step card does different things: rises at different spots and speeds, waves, points at the task, looks around, ducks and giggles when tapped, re-peeks somewhere else.
+6. **Icons.** Phosphor Icons (regular weight, filled when selected) across the kit: rounded ends that match Plus Jakarta and Cal. Decorative icons removed.
+7. **Logos.** Flat Caliber mark (solid cyan, no gradient, no glints); university monograms in each school's colour.
+8. **Layout.** Home on a phone: a real header (greeting and date), the preview switch moved into the preview's floating bar, the next step as the one hero, deadlines as clean rows with monograms and a plain due label, a tab bar with filled selected icons. Onboarding: the question left aligned under the step bar, answers right under it, Cal in his own row.
+9. Review in rounds: sample every move frame by frame, then fix and sample again.
+
+Round 12 log
+- Never cover: a peek needs a free spot above the card; without one (most phones) Cal points from his own row with a hand beside him. The step 5 cover from the screenshot can't happen any more.
+- Clean cut: the clip is on a still layer (no tilt, squash or roll), so the edge is always straight; the pale "bounced light" rim under the ball is switched off while he is behind a card (that rim was the white outline).
+- Hands: flat mitts, no outline or highlight; pointing closes into a rounded fist with one finger and a small thumb, held near level (25° up to 32° down) so it never dangles. Sampled up close at rest, pointing from a peek, pointing from his row and waving; the edge shadow only shows while a hand rests on the edge.
+- Eyes and body: eye growth capped at 1.12× whatever stacks, excited and wow eyes smaller, crouch and landing squash gentler; onboarding Cal 72 px on phones, 96 on laptops.
+- Home: the peeking Cal does something different each time (wave, look around, point at the task, duck and re-peek elsewhere; on tap a duck and giggle, a face spin or a wave), 25 to 40 s apart.
+- Icons: Phosphor, regular, filled when selected; target, sparkles and clock icons removed; tags and due dates use dots.
+- Logos: flat Caliber mark and app icon (no gradients, glints or shadows); school monograms in the school's colour.
+- Layout: the preview's controls moved out of the page into a thin preview bar at the top (no more Kit button on top of content); home header greets and says what matters; Ask Cal sits in the top bar and grows into the chat from there; deadlines are shorter rows; the tab bar shows the selected tab with a filled icon; onboarding questions are left aligned.

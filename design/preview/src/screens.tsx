@@ -1,22 +1,6 @@
 import * as React from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpenText,
-  Check,
-  FileText,
-  GraduationCap,
-  House,
-  LayoutGrid,
-  Mail,
-  MailCheck,
-  MessageCircleMore,
-  Sparkles,
-  Target,
-  UserRound,
-  Wallet,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Book, Chat, Check, File, GraduationCap, Grid, Home, Mail, MailOpen, User, Wallet } from "../../components/icons";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { Card, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
@@ -35,15 +19,21 @@ import { cn } from "@/lib/utils";
 
 const EO = [0.16, 1, 0.3, 1] as const;
 
-function BackToKit() {
+/*
+ * The preview's own strip: a thin bar above the page, in the page's flow, so it
+ * never sits on the screen it previews. Holds the way back to the kit and any
+ * preview-only switch (like the home page's sample states).
+ */
+function PreviewBar({ children }: { children?: React.ReactNode }) {
   return (
-    <a
-      href="#kit"
-      className="fixed bottom-4 left-4 z-40 flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-label font-semibold text-white no-underline shadow-[var(--sh-md)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring max-md:bottom-[76px] max-md:left-3 max-md:h-8 max-md:px-3 max-md:opacity-90"
-    >
-      <ArrowLeft className="size-3.5" />
-      Kit
-    </a>
+    <div className="flex h-10 items-center gap-3 border-b bg-subtle px-3 text-label text-muted-foreground sm:px-4">
+      <a href="#kit" className="flex items-center gap-1.5 rounded-md px-1.5 py-1 font-semibold text-ink no-underline outline-2 outline-offset-2 outline-transparent hover:bg-soft focus-visible:outline-ring">
+        <ArrowLeft className="size-3.5" />
+        Kit
+      </a>
+      <span className="max-sm:hidden">Design preview</span>
+      {children && <div className="ml-auto">{children}</div>}
+    </div>
   );
 }
 
@@ -158,11 +148,12 @@ export function SignInScreen() {
   };
 
   return (
-    <div className="dots grid min-h-dvh place-items-center px-4 py-10">
-      <BackToKit />
+    <>
+    <PreviewBar />
+    <div className="dots grid min-h-[calc(100dvh-40px)] place-items-center px-4 py-10">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }} className="w-full max-w-[420px]">
         {/* Cal peeks over the card's top edge, holding on: never on the form itself */}
-        <CalPeek size={60} cal={<CalStage stage={cal} follow={false} />}>
+        <CalPeek size={60} cal={<CalStage stage={cal} follow={false} behind />}>
         <Card className="relative gap-0 rounded-[28px] p-8 shadow-[0_0_0_1px_var(--border),var(--sh-md)] max-sm:p-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EO } }} exit={{ opacity: 0, x: -16, transition: { duration: 0.15 } }}>
@@ -223,7 +214,7 @@ export function SignInScreen() {
                     <ArrowLeft />
                     Back
                   </Button>
-                  <MailCheck className="mt-6 size-8 text-ink" strokeWidth={1.75} aria-hidden="true" />
+                  <MailOpen className="mt-6 size-8 text-ink" aria-hidden="true" />
                   <h1 className="mt-4 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Check your inbox</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">
                     Enter the code we sent to <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>.
@@ -243,7 +234,7 @@ export function SignInScreen() {
                     <p id="si-code-msg" role="status" className={cn("mt-3 flex min-h-5 items-center gap-1.5 text-label leading-5", state === "error" ? "font-medium text-bad" : state === "success" ? "font-medium text-ok-dark" : "text-muted-foreground")}>
                       {state === "checking" && <><Spinner className="size-3.5" />Verifying…</>}
                       {state === "error" && "Incorrect code. Try again or request a new one."}
-                      {state === "success" && <><Check className="size-3.5" strokeWidth={3} />You're signed in.</>}
+                      {state === "success" && <><Check className="size-3.5" bold />You're signed in.</>}
                       {state === "idle" && "The code expires in 10 minutes."}
                     </p>
                   </div>
@@ -278,6 +269,7 @@ export function SignInScreen() {
         <p className="mt-4 text-center text-xs text-muted-foreground">Preview: code 123456 signs you in.</p>
       </motion.div>
     </div>
+    </>
   );
 }
 
@@ -360,7 +352,7 @@ function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; o
               transition={{ type: "spring", stiffness: 600, damping: 28 }}
               className="grid size-6 place-items-center rounded-full bg-cal-strong text-white"
             >
-              <Check className="size-3.5" strokeWidth={3} />
+              <Check className="size-3.5" bold />
             </motion.span>
           </motion.button>
         );
@@ -389,7 +381,7 @@ function Steps({ at, total }: { at: number; total: number }) {
 
 function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode; hint?: React.ReactNode; refEl: React.Ref<HTMLHeadingElement>; step?: string }) {
   return (
-    <div className="flex flex-col items-center gap-2.5 text-center lg:items-start lg:text-left">
+    <div className="flex flex-col items-start gap-2.5 text-left">
       {step && (
         <motion.div variants={RISE} className="text-overline font-bold uppercase text-muted-foreground">
           {step}
@@ -415,7 +407,7 @@ export function OnboardingScreen() {
   const [picked, setPicked] = React.useState<string>();
   const [small, setSmall] = React.useState(false);
   const heading = React.useRef<HTMLHeadingElement>(null);
-  const cal = useCalStage(small ? 84 : 108);
+  const cal = useCalStage(small ? 72 : 96);
   const moving = React.useRef(false);
 
   React.useEffect(() => {
@@ -491,13 +483,16 @@ export function OnboardingScreen() {
         await pause(450);
         cal.setMood("calm");
       } else if ("trip" in beat && pickEl) {
-        // Cal gets in behind the top edge of the list (a varied spot, entry and pose) and points at your pick
+        // Cal gets in behind the top edge of the list (a varied free spot, entry and pose) and points at your pick.
+        // With no free spot above the list (most phones) he stays in his own row and points from there.
         const list = pickEl.closest("[role=radiogroup]");
         const peeked = await cal.peekOver(list, { point: pickEl });
+        if (!peeked) await cal.pointAt(pickEl);
         await pause(450);
         if (beat.then === "rollOff") {
-          // the last answer starts the search: he pushes off as the page changes, then rolls off to search
-          await cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go("finding", 1) });
+          // the last answer starts the search: out of the peek with a push-off as the page changes, then a roll off to search
+          if (peeked) await cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go("finding", 1) });
+          else (await cal.unpoint(), go("finding", 1));
           await cal.play("rollAcross");
           cal.setLoading(true);
           await pause(2600);
@@ -506,10 +501,18 @@ export function OnboardingScreen() {
           go("recap", 1);
           return;
         }
-        // one move: he pushes off the edge, the cards leave under him, he lands home as the next page settles
         cal.lookAt(null);
-        if (peeked) await cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go(i + 1, 1) });
-        else go(i + 1, 1);
+        if (peeked) {
+          // one move: he pushes off the edge, the cards leave under him, he lands home as the next page settles
+          await cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go(i + 1, 1) });
+        } else {
+          // from his row: the hand goes back, and he rolls off with this page and back in with the next
+          await cal.unpoint();
+          const ride = cal.play("rollThrough", { dir: -1, gap: 260 });
+          await pause(150);
+          go(i + 1, 1);
+          await ride;
+        }
         return;
       } else if ("move" in beat) {
         await Promise.all([cal.play(beat.move), pause(320)]);
@@ -546,9 +549,8 @@ export function OnboardingScreen() {
     const t = window.setTimeout(async () => {
       // a big leap down to peek over the summary, eyes on the next step
       const ok = await cal.peekOver(document.querySelector("[data-recap]"), { point: cta.current });
-      if (!ok) await cal.play("nod");
-      cal.setMood("excited");
-      if (!ok) cal.lookAt(cta.current);
+      if (!ok) await cal.pointAt(cta.current); // no free room over the summary: he points from his own row
+      cal.setMood("happy");
     }, 700);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -556,6 +558,7 @@ export function OnboardingScreen() {
 
   const back = () => {
     if (typeof step !== "number" || step === 0 || moving.current) return;
+    void cal.unpoint();
     if (!Number.isNaN(cal.line.get())) void cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go(step - 1, -1) });
     else {
       void cal.play("rollBack");
@@ -565,6 +568,7 @@ export function OnboardingScreen() {
 
   const restart = async () => {
     cal.lookAt(null);
+    await cal.unpoint();
     await cal.leaveTo({ x: 0, y: 0 }, { onLift: () => (setAnswers({}), go(0, -1)) });
     cal.setMood("calm");
   };
@@ -574,7 +578,7 @@ export function OnboardingScreen() {
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-white">
-      <BackToKit />
+      <PreviewBar />
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md">
         <div className="mx-auto grid h-16 max-w-[1040px] grid-cols-[auto_1fr_auto] items-center gap-4 px-4">
           <Button variant="ghost" size="sm" onClick={back} disabled={typeof step !== "number" || step === 0} aria-label="Previous question">
@@ -592,8 +596,8 @@ export function OnboardingScreen() {
 
       <main className="mx-auto grid w-full max-w-[1040px] flex-1 grid-cols-1 content-start gap-x-20 px-5 pt-8 pb-14 sm:pt-12 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:content-center lg:pt-6">
         {/* left: Cal and the question */}
-        <div className="flex flex-col items-center lg:items-start">
-          <div data-cal-lane className="flex w-full justify-center lg:justify-start">
+        <div className="flex flex-col items-start">
+          <div data-cal-lane className="flex w-full justify-start">
             <CalStage stage={cal} follow={false} title={step === "finding" ? "Cal is finding colleges" : "Cal"} />
           </div>
           <div className="mt-6 w-full sm:mt-8" aria-live="polite">
@@ -705,31 +709,31 @@ export function OnboardingScreen() {
 
 /* ---------------- Home (PLAN 6) ---------------- */
 const GROUPS: NavGroup[] = [
-  { links: [{ href: "#home", label: "Home", icon: House }] },
+  { links: [{ href: "#home", label: "Home", icon: Home }] },
   {
     title: "Apply",
     links: [
       { href: "#colleges", label: "Colleges", icon: GraduationCap },
-      { href: "#applications", label: "Applications", icon: LayoutGrid },
-      { href: "#essays", label: "Essays", icon: FileText },
+      { href: "#applications", label: "Applications", icon: Grid },
+      { href: "#essays", label: "Essays", icon: File },
       { href: "#money", label: "Money", icon: Wallet },
     ],
   },
   {
     title: "Prepare",
     links: [
-      { href: "#sat", label: "SAT", icon: BookOpenText },
-      { href: "#profile", label: "Profile", icon: UserRound },
+      { href: "#sat", label: "SAT", icon: Book },
+      { href: "#profile", label: "Profile", icon: User },
     ],
   },
-  { links: [{ href: "#cal", label: "Cal", icon: MessageCircleMore }] },
+  { links: [{ href: "#cal", label: "Cal", icon: Chat }] },
 ];
 const TABS: NavLink[] = [
-  { href: "#home", label: "Home", icon: House },
+  { href: "#home", label: "Home", icon: Home },
   { href: "#colleges", label: "Colleges", icon: GraduationCap },
-  { href: "#applications", label: "Apply", icon: LayoutGrid },
-  { href: "#sat", label: "SAT", icon: BookOpenText },
-  { href: "#cal", label: "Cal", icon: MessageCircleMore },
+  { href: "#applications", label: "Apply", icon: Grid },
+  { href: "#sat", label: "SAT", icon: Book },
+  { href: "#cal", label: "Cal", icon: Chat },
 ];
 
 const SETUP = [
@@ -740,6 +744,8 @@ const SETUP = [
   ["Build your list", 10, false],
 ] as const;
 
+// each school's own colour, for its monogram (sample data; the app takes it from the college record)
+const SCHOOL_COLOR: Record<string, string> = { "Brown University": "#4E3629", "University of Rochester": "#003B71", "Tufts University": "#3172AE" };
 const DEADLINES = [
   ["Brown University", "Why Brown essay", "ED", "Nov 1, 9:59 AM", 9],
   ["University of Rochester", "CSS Profile", "EA", "Nov 15, 9:59 AM", 23],
@@ -774,6 +780,18 @@ export function HomeScreen() {
   };
   return (
     <div onClickCapture={notYet}>
+    <PreviewBar>
+      <Segmented
+        label="Preview state"
+        value={mode}
+        onChange={setMode}
+        options={[
+          { value: "filled", label: "Sample" },
+          { value: "new", label: "New student" },
+          { value: "loading", label: "Loading" },
+        ]}
+      />
+    </PreviewBar>
     <AppFrame
       logo={<CaliberLogo className="h-6" />}
       mark={<CaliberMark className="h-7" />}
@@ -783,10 +801,7 @@ export function HomeScreen() {
       current="#home"
       actions={
         <>
-          <Button variant="secondary" size="sm" shape="round" className="pl-1.5" aria-label="Ask Cal">
-            <Cal size={22} />
-            Ask Cal
-          </Button>
+          <AskCal size="default" anchor="right" chat={{ messages: chat, typing, onSend: say }} />
           <Avatar />
         </>
       }
@@ -806,32 +821,14 @@ export function HomeScreen() {
         </div>
       }
     >
-      <BackToKit />
-      <PageHeader
-        kicker="Sunday, December 14"
-        title="Good afternoon, Priya"
-        lede="Here's what to do today."
-        aside={
-          <Segmented
-            label="Preview state"
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: "filled", label: "Sample" },
-              { value: "new", label: "New student" },
-              { value: "loading", label: "Loading" },
-            ]}
-          />
-        }
-      />
+      <PageHeader kicker="Sunday, December 14" title="Good afternoon, Priya" lede={mode === "new" ? "Let's set you up. It takes about ten minutes." : "One thing matters most today."} />
 
       <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 pt-8 max-lg:grid-cols-1 max-md:pt-6">
         <div className="flex flex-col gap-5">
           {/* Next step: the one primary action of the page */}
           <CalPeek size={64}>
           <Card className="gap-4 bg-ink p-6 text-white shadow-[var(--sh-md)] max-md:p-5">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.06em] text-white/70">
-              <Target className="size-3.5" aria-hidden="true" />
+            <div className="text-xs font-semibold uppercase tracking-[.06em] text-white/70">
               Next step
             </div>
             {mode === "loading" ? (
@@ -860,7 +857,7 @@ export function HomeScreen() {
               <div className="-mx-2 -my-2 flex flex-col">
                 {SETUP.map(([t, min, ok]) => (
                   <ListRow key={t} className="cursor-pointer">
-                    <span className={cn("grid size-6 place-items-center rounded-full", ok ? "bg-ink text-white" : "shadow-[inset_0_0_0_1.5px_var(--input)]")}>{ok && <Check className="size-3.5" strokeWidth={3} />}</span>
+                    <span className={cn("grid size-6 place-items-center rounded-full", ok ? "bg-ink text-white" : "shadow-[inset_0_0_0_1.5px_var(--input)]")}>{ok && <Check className="size-3.5" bold />}</span>
                     <span className={cn("flex-1 text-sm font-semibold", ok && "text-muted-foreground line-through decoration-1")}>{t}</span>
                     <span className="text-label tabular-nums text-muted-foreground">{min} min</span>
                   </ListRow>
@@ -871,7 +868,7 @@ export function HomeScreen() {
 
           <Card>
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold tracking-[-.01em]">Upcoming deadlines</h2>
+              <h2 className="text-lg font-bold tracking-[-.01em]">Deadlines</h2>
               <Button variant="link" size="sm">See all</Button>
             </div>
             {mode === "loading" && (
@@ -894,11 +891,11 @@ export function HomeScreen() {
               <div className="-mx-2 -my-2 flex flex-col">
                 {[...DEADLINES].sort((a, b) => a[4] - b[4]).map(([college, what, round, date, days]) => (
                   <ListRow key={what} className="cursor-pointer items-start">
-                    <CollegeLogo name={college} />
+                    <CollegeLogo name={college} color={SCHOOL_COLOR[college]} />
                     <div className="min-w-0 flex-1 pt-0.5">
-                      <div className="line-clamp-2 text-sm font-semibold leading-5">{what}</div>
+                      <div className="truncate text-sm font-semibold leading-5">{what}</div>
                       <div className="truncate text-label text-muted-foreground">
-                        {college} · {round} · {date} your time
+                        {college.replace(/^University of /, "").replace(/ University$/, "")} · {round} · {date.split(",")[0]}
                       </div>
                     </div>
                     <span className="pt-2"><DeadlinePill daysLeft={days} /></span>
@@ -930,13 +927,6 @@ export function HomeScreen() {
 
         {/* Right rail */}
         <aside aria-label="Shortcuts" className="flex flex-col gap-5">
-          <Card className="items-start gap-3 max-md:hidden">
-            <div>
-              <h2 className="text-base font-bold">Not sure where to start?</h2>
-              <p className="mt-1 text-sm leading-[22px] text-ink-2">Cal knows your list and deadlines.</p>
-            </div>
-            <AskCal size="default" anchor="right" chat={{ messages: chat, typing, onSend: say }} />
-          </Card>
           <Card className="gap-3">
             <div className="flex items-center gap-3">
               <CRing value={0.6} size={56} label title="Profile strength 60%" />
@@ -946,7 +936,6 @@ export function HomeScreen() {
               </div>
             </div>
             <Button variant="soft" size="sm" className="self-start">
-              <Sparkles />
               Improve profile
             </Button>
           </Card>

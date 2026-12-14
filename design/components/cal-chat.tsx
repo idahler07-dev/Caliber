@@ -8,7 +8,7 @@
  */
 import * as React from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
-import { ArrowUp, X } from "lucide-react";
+import { ArrowUp, Close } from "./icons";
 import { Button } from "./button";
 import { Cal } from "./cal";
 import { Textarea } from "./controls";
@@ -282,7 +282,7 @@ export function CalChat({
         </div>
         {onClose && (
           <Button variant="ghost" size="icon-sm" shape="round" aria-label="Close chat" onClick={onClose} className="ml-auto">
-            <X className="size-4" />
+            <Close className="size-4" />
           </Button>
         )}
       </div>

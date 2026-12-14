@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowRight, Bookmark, CalendarClock, GraduationCap, ListPlus, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
+import { ArrowRight, Bookmark, Calendar, GraduationCap, ListPlus, Plus, Search, Sliders, Trash } from "../../components/icons";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { AnswerChoice, AnswerGroup, Badge, Card, Checkbox, Chip, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented, Switch, Textarea, Tile } from "../../components/controls";
@@ -198,7 +198,7 @@ export function Kit() {
             <Button variant="secondary">Add to list</Button>
             <Button variant="soft">Preview</Button>
             <Button variant="ghost">Skip for now</Button>
-            <Button variant="destructive"><Trash2 />Delete essay</Button>
+            <Button variant="destructive"><Trash />Delete essay</Button>
             <Button variant="link">See sources</Button>
           </Demo>
           <Demo label="Sizes, icons and keys">
@@ -262,7 +262,7 @@ export function Kit() {
             <Chip pressed={chips.need} onPressedChange={(p) => setChips({ ...chips, need: p })} count={42}>Meets full need</Chip>
             <Chip pressed={chips.merit} onPressedChange={(p) => setChips({ ...chips, merit: p })}>Merit aid</Chip>
             <Chip pressed={chips.testopt} onPressedChange={(p) => setChips({ ...chips, testopt: p })}>Test-optional</Chip>
-            <Button variant="secondary" size="sm" onClick={() => setSheet(true)}><SlidersHorizontal />Filters</Button>
+            <Button variant="secondary" size="sm" onClick={() => setSheet(true)}><Sliders />Filters</Button>
           </Demo>
           <Demo label="Answer choices (arrow keys move)" className="block">
             <AnswerGroup value={answer} onValueChange={setAnswer} aria-label="Answer" className="max-w-[520px]">
@@ -339,11 +339,11 @@ export function Kit() {
             </Tabs>
           </Card>
           <Demo label="College logos: official logo in a tile, or a monogram when there is none">
-            <CollegeLogo name="Brown University" size={48} />
-            <CollegeLogo name="University of Rochester" size={48} />
-            <CollegeLogo name="Tufts University" size={48} />
-            <CollegeLogo name="Massachusetts Institute of Technology" size={40} />
-            <CollegeLogo name="New York University" size={32} />
+            <CollegeLogo name="Brown University" color="#4E3629" size={48} />
+            <CollegeLogo name="University of Rochester" color="#003B71" size={48} />
+            <CollegeLogo name="Tufts University" color="#3172AE" size={48} />
+            <CollegeLogo name="Massachusetts Institute of Technology" color="#A31F34" size={40} />
+            <CollegeLogo name="New York University" color="#57068C" size={32} />
             <span className="text-label text-muted-foreground">Official logos show here once their source is chosen.</span>
           </Demo>
           <Card className="gap-1 p-2">
@@ -354,7 +354,7 @@ export function Kit() {
               ["Pay the application fee", "Application · Tufts", -2],
             ].map(([t, m, d]) => (
               <ListRow key={t as string} className="items-start">
-                <div className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-tile text-ink-2"><CalendarClock className="size-[18px]" /></div>
+                <div className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-tile text-ink-2"><Calendar className="size-[18px]" /></div>
                 <div className="min-w-0 flex-1 pt-px">
                   <div className="line-clamp-2 text-sm font-semibold leading-5">{t}</div>
                   <div className="truncate text-label leading-5 text-muted-foreground">{m}</div>
@@ -394,8 +394,8 @@ export function Kit() {
 
         <Block id="overlays" title="Dialogs, sheets, tooltips and toasts" lede="Sheets slide from the right on laptop and up from the bottom on phone. Toasts offer Undo.">
           <Demo label="Open one">
-            <Button variant="destructive" onClick={() => setDialog(true)}><Trash2 />Delete essay</Button>
-            <Button variant="secondary" onClick={() => setSheet(true)}><SlidersHorizontal />Filters</Button>
+            <Button variant="destructive" onClick={() => setDialog(true)}><Trash />Delete essay</Button>
+            <Button variant="secondary" onClick={() => setSheet(true)}><Sliders />Filters</Button>
             <Button variant="secondary" onClick={() => toast("Added to your list", { action: { label: "Undo", onClick: () => toast("Removed") } })}><Bookmark />Add to list</Button>
             <Tooltip content="Early Decision: you apply early and promise to attend if admitted.">
               <Button variant="link">What is ED?</Button>
@@ -563,6 +563,8 @@ function CalMoves() {
             <Button key={k} variant="secondary" size="sm" onClick={async () => { setNote({ leap: "Over the top and down in behind the edge.", dive: "A dive in behind the bar, then a slow rise, eyes first.", roll: "Lands on the edge further along, rolls along it and sinks in." }[k]); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.peekOver(spots.current[2] ?? null, { entry: k }); }}>{{ leap: "Leap in", dive: "Dive in", roll: "Roll in" }[k]}</Button>
           ))}
           <Button variant="secondary" size="sm" onClick={async () => { setNote("Hands press on the edge, he pushes off and leaps home in one move."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); }}>Leave the peek</Button>
+          <Button variant="secondary" size="sm" onClick={async () => { setNote("From his own row, when there is no free room over a card: a hand comes out beside him and points."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.pointAt(spots.current[1] ?? null); await new Promise((r) => setTimeout(r, 900)); await cal.unpoint(); cal.lookAt(null); }}>Point from his row</Button>
+          <Button variant="secondary" size="sm" onClick={() => { setNote("A wave, from wherever he is."); void cal.wave(Math.random() < 0.5 ? -1 : 1); }}>Wave</Button>
         </MoveRow>
         <MoveRow title="Rolls, dizzy and loading">
           <Button variant="secondary" size="sm" onClick={() => { setNote("Back a page. Three quick ones in a row and Cal gets dizzy without stopping."); void cal.play("rollBack"); }}>Roll back</Button>
