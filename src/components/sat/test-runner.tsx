@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { AnswerChoice, AnswerGroup, Card } from "@/components/ui/controls";
-import { Calculator, ReferenceSheet } from "./calculator";
+import { CalculatorPanel, ReferenceSheet } from "./calculator";
 
 type Q = { id: string; passage: string | null; stem: string; choices: string[]; chosen: string | null; answer?: string; explanation?: string };
 type T = { id: string; status: string; section: "RW" | "MATH"; module: number; route: string | null; scoreEstimate: number | null; questions: Q[] };
@@ -69,7 +69,7 @@ export function TestRunner({ initial }: { initial: T }) {
           <Button variant="secondary" onClick={() => setTool(tool === "ref" ? null : "ref")} aria-pressed={tool === "ref"}>Reference</Button>
         </div>
       ) : null}
-      {tool === "calc" ? <Card><Calculator /></Card> : null}
+      {tool === "calc" ? <Card><CalculatorPanel /></Card> : null}
       {tool === "ref" ? <Card><ReferenceSheet /></Card> : null}
       <ol className="space-y-4">
         {t.questions.map((q, n) => (

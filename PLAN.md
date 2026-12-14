@@ -641,5 +641,6 @@ Explicitly deferred to **after launch / post-MVP** so launch isn't delayed (unle
   - SAT: 32 original starter questions (not from the College Board); practice tests are short 2-module adaptive tests per section (4 questions per module for now), scores are rough estimates, review days 1/3/7/21, Free = one practice test. Daler's real bank imports through `POST /api/manage/sat-questions`.
   - Parent links: 90 days, max 3 active, hashed tokens, essays/budget never queried. Budget on /money is typed in the browser and never stored.
   - Account deletion: 7-day undo, then a daily cron purges (`/api/cron/purge`, needs `CRON_SECRET`).
-  - Not built yet: Desmos, opt-in anonymized aid outcomes, weekly parent digest email, Parent-Pay link, real Paddle checkout button, official-score import UI beyond the existing profile fields, onboarding e2e tests (need a mailbox hook).
+  - Later same day: Desmos (loads only when `NEXT_PUBLIC_DESMOS_API_KEY` is set, falls back to the built-in calculator if the key is missing or the script fails), weekly parent summary email (`/api/cron/digest`, Mondays; summary text only, no link because link tokens are never stored; one per link per 6 days), onboarding e2e tests.
+  - Not built yet: opt-in anonymized aid outcomes, Parent-Pay link, real Paddle checkout button, official-score import UI beyond the existing profile fields.
 

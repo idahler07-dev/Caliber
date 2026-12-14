@@ -127,3 +127,17 @@ describe("seed question bank", () => {
     expect(sectionOf("conventions")).toBe("RW");
   });
 });
+
+import { calculatorKind, desmosKey, desmosScriptUrl } from "@/lib/sat/desmos";
+describe("Desmos gating", () => {
+  it("needs a plausible key, otherwise uses the built-in calculator", () => {
+    expect(desmosKey(undefined)).toBeNull();
+    expect(desmosKey("")).toBeNull();
+    expect(desmosKey("bad key!")).toBeNull();
+    expect(desmosKey("abcd1234efgh")).toBe("abcd1234efgh");
+    expect(calculatorKind(null, false)).toBe("builtin");
+    expect(calculatorKind("abcd1234efgh", false)).toBe("desmos");
+    expect(calculatorKind("abcd1234efgh", true)).toBe("builtin");
+    expect(desmosScriptUrl("a b")).toContain("apiKey=a%20b");
+  });
+});

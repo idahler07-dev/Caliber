@@ -13,6 +13,7 @@ import { Client } from "pg";
 async function cleanup() {
   const c = new Client({ connectionString: process.env.DATABASE_URL });
   await c.connect();
+  await c.query(`delete from "RateLimit" where key like 'essay-feedback:%'`);
   await c.query(`delete from "Essay" where "userId" in (select id from "User" where email in ('e2e-student@caliber.example','e2e-admin@caliber.example'))`);
   await c.end();
 }
