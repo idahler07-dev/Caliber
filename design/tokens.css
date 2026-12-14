@@ -8,8 +8,36 @@
  */
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Type scale: one name per job, each with its line height. Phone sizes
+     step down one level for h1 and display (see README). */
+  --text-overline: 11px;
+  --text-overline--line-height: 16px;
+  --text-overline--letter-spacing: 0.06em;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-label: 13px;
+  --text-label--line-height: 18px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-field: 16px; /* never smaller: phones zoom into smaller inputs */
+  --text-field--line-height: 24px;
+  --text-lead: 17px;
+  --text-lead--line-height: 26px;
+  --text-title: 20px;
+  --text-title--line-height: 28px;
+  --text-h3: 22px;
+  --text-h3--line-height: 30px;
+  --text-h2: 24px;
+  --text-h2--line-height: 32px;
+  --text-h1: 32px;
+  --text-h1--line-height: 40px;
+  --text-display: 44px;
+  --text-display--line-height: 48px;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -44,13 +72,27 @@
   --color-ok-bg: var(--ok-bg);
   --color-ok-line: var(--ok-line);
   --color-ok-text: var(--ok-text);
+  --color-ok-hover: var(--ok-hover);
+  --color-ok-dot: var(--ok-dot);
   --color-bad: var(--bad);
   --color-bad-dark: var(--bad-dark);
   --color-bad-bg: var(--bad-bg);
   --color-bad-line: var(--bad-line);
   --color-bad-text: var(--bad-text);
+  --color-bad-hover: var(--bad-hover);
+  --color-bad-dot: var(--bad-dot);
+  --color-warn-dot: var(--warn-dot);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-line: var(--warn-line);
   --color-streak: var(--streak);
+  --color-streak-bg: var(--streak-bg);
+  --color-streak-text: var(--streak-text);
   --color-cal: var(--cal);
+  --color-cal-bg: var(--cal-bg);
+  --color-cal-line: var(--cal-line);
+  --color-cal-text: var(--cal-text);
+  --color-cal-strong: var(--cal-strong);
   --color-track: var(--track);
 
   --radius-lg: var(--radius);
@@ -102,21 +144,37 @@
   --soft-press: #d9d9e0;
   --dis: #8b8d98; /* slate 9: placeholders, disabled text */
 
-  --ok: #208368; /* jade 11 */
-  --ok-dark: #17604c;
-  --ok-bg: #e6f7ed; /* jade 3 */
-  --ok-line: #c3e9d7;
-  --ok-text: #1d3b31;
+  --ok: #15803d; /* clear green: fills, borders, white text on top (5.0:1) */
+  --ok-dark: #166534; /* text on --ok-bg and white; the tactile lip */
+  --ok-hover: #12733a;
+  --ok-bg: #eaf7ee;
+  --ok-line: #a6dcb6;
+  --ok-dot: #22a352;
+  --ok-text: #14532d;
 
-  --bad: #d13415; /* tomato 11 */
-  --bad-dark: #a82a10;
+  --bad: #d13415; /* tomato 11: fills, borders, text on white */
+  --bad-dark: #a82a10; /* text on --bad-bg (6.1:1) */
+  --bad-hover: #bc2e12;
   --bad-bg: #feebe7; /* tomato 3 */
-  --bad-line: #ffcdc2;
+  --bad-line: #fdbdaf; /* tomato 6 */
+  --bad-dot: #e54d2e; /* tomato 9 */
   --bad-text: #5c271f;
 
-  --streak: #f76b15; /* orange 9, once per screen */
+  --warn: #a25f00; /* amber, "due soon": text on --warn-bg (4.6:1) */
+  --warn-bg: #fff7c2;
+  --warn-line: #f3d673; /* amber 6 */
+  --warn-dot: #ffb224; /* amber 9, a touch deeper */
+
+  --streak: #ef5f00; /* orange 10, once per screen (3.3:1 on white) */
+  --streak-bg: #fff1e7;
+  --streak-text: #bc4800;
+
   --cal: #0797b9; /* cyan 10: Cal, logo, progress rings only */
-  --track: #e8e8ec;
+  --cal-bg: #e6f5f8; /* cal at 10% on white */
+  --cal-line: #b6e3ee;
+  --cal-strong: #0789aa; /* rings and bars: 3.3:1 on the track, 4.1:1 on white */
+  --cal-text: #0a7792; /* text on --cal-bg (4.6:1) */
+  --track: #e8e8ec; /* slate 4: ring and bar track */
 
   --sh-xs: 0 1px 2px #0b1b2b0f;
   --sh-sm: 0 1px 3px #0b1b2b14, 0 1px 2px -1px #0b1b2b0f;
@@ -176,13 +234,26 @@
 .csp { animation: 1.4s linear infinite spin; }
 .csp circle { animation: 1.4s ease-in-out infinite cdash; }
 
+@keyframes tip-in { from { opacity: 0; transform: scale(0.96) } }
+@keyframes tip-out { to { opacity: 0; transform: scale(0.98) } }
+@keyframes shimmer { from { background-position: 150% 0 } to { background-position: -50% 0 } }
+@keyframes blink-caret { 0%, to { opacity: 1 } 50% { opacity: 0 } }
+@keyframes spin { to { transform: rotate(360deg) } }
 @keyframes shake { 0%, to { transform: none } 20% { transform: translate(-5px) } 40% { transform: translate(5px) } 60% { transform: translate(-3px) } 80% { transform: translate(2px) } }
 @keyframes pop { 0% { opacity: 0; transform: scale(0.5) } to { opacity: 1; transform: scale(1) } }
 @keyframes cdash { 0% { stroke-dasharray: 1 200; stroke-dashoffset: 0 } 50% { stroke-dasharray: 62 200; stroke-dashoffset: -12px } to { stroke-dasharray: 62 200; stroke-dashoffset: -98px } }
 @keyframes blink { 0%, 94%, to { transform: scaleY(1) } 97% { transform: scaleY(0.12) } }
 @keyframes hop { 0% { transform: none } 35% { transform: translateY(-4px) scale(1.04, 0.97) } 70% { transform: translateY(1px) scale(0.98, 1.02) } to { transform: none } }
 
+/* Reduced motion: nothing moves. Spinners keep turning slowly so loading still shows. */
 @media (prefers-reduced-motion: reduce) {
-  *, :before, :after { transition-duration: 0s !important; animation-duration: 2s !important; }
+  *, :before, :after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .csp { animation: 2.4s linear infinite spin !important; }
+  .csp circle { animation: none !important; stroke-dasharray: 44 200; }
   .arm .draw { stroke-dashoffset: 0; }
 }
