@@ -26,8 +26,8 @@ import { cn } from "@/lib/utils";
  * rounded finger slides out of the mitt to the right (mirror the hand to point
  * left). Palm and finger share one gradient, so there is no seam between them.
  * Pointing, the mitt closes into a rounded fist and the finger (half the
- * fist's height, rounded) reaches about two thirds of a fist past it, with a
- * small thumb on top, like a cartoon glove.
+ * fist's height, rounded) reaches about two thirds of a fist past it: a
+ * plain one-finger point, no thumb.
  */
 export function CalHand({ id, w = 20, finger, grip }: { id: string; w?: number; finger?: MotionValue<number>; grip?: MotionValue<number> }) {
   const f = finger ?? ZERO;
@@ -49,7 +49,6 @@ export function CalHand({ id, w = 20, finger, grip }: { id: string; w?: number; 
       <motion.ellipse cx="10" cy="12.9" rx="7.6" ry="1.2" fill="#0A2742" style={{ opacity: shade }} />
       {finger && <motion.rect x="9" y="2.4" width="16" height="5.8" rx="2.9" fill={`url(#${id})`} style={{ scaleX: f, originX: 0, transformBox: "fill-box" }} />}
       <motion.rect x={px} y={py} width={pw} height={ph} rx={pr} fill={`url(#${id})`} />
-      {finger && <motion.rect x="5.2" y="0.2" width="7.4" height="4.4" rx="2.2" fill={`url(#${id})`} style={{ opacity: f, scale: f, originX: 0.2, originY: 1 }} />}
     </svg>
   );
 }

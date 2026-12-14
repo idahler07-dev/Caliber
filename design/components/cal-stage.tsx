@@ -336,9 +336,10 @@ export function useCalStage(size: number) {
           // comes back in fast, overshoots home, and rocks to a stop
           await run(x, r * 0.55, { duration: 0.7, ease: [0.15, 0.6, 0.35, 1] });
           if (!opts.calm) void dizzySpell();
-          await run(x, 0, { type: "spring", stiffness: 110, damping: 6 });
+          // calm (into the loader): a quick settle, so the loader starts right away; otherwise a long dizzy rock
+          await run(x, 0, opts.calm ? { type: "spring", stiffness: 320, damping: 26 } : { type: "spring", stiffness: 110, damping: 6 });
         });
-        await wait(1300);
+        if (!opts.calm) await wait(1300); // the dizzy spell plays out; calm hands straight on (to the loader)
       } else if (move === "rollThrough") {
         // leaves with the old page and arrives with the new one: rolls off the way the
         // page goes, comes back in from the other side, and settles with a small rock
