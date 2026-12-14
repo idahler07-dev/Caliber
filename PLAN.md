@@ -13,7 +13,7 @@ How to read this: sections 1 and 2 say what Caliber is and what we learned from 
 **Promise on the landing page (unified tagline):** "Get into the right US college." (replaces the earlier "From first SAT to acceptance letter.").
 
 **Who it is for**
-- Main user: a student aged 14 to 18 anywhere outside the US (global, English only, default user time zone `"UTC"`, zero single-country defaults) who wants a US university. Often the first in the family to apply there, often without a school counselor who knows the US system. Designed equally for laptop (essays, research, full tests) and phone (quick checks, practice).
+- Main user: a student aged 14 to 18 anywhere outside the US (global, English only, auto-detects the browser's IANA time zone via `Intl.DateTimeFormat().resolvedOptions().timeZone` with `"UTC"` DB fallback and zero single-country defaults) who wants a US university. Often the first in the family to apply there, often without a school counselor who knows the US system. Designed equally for laptop (essays, research, full tests) and phone (quick checks, practice).
 - Second user: the parent who pays (including via Parent-Pay link) and views read-only progress over a revokable, expiring signed link, without ever seeing essays or budget (enforced at the DB query layer).
 - Later: schools and tutors with groups of students (after launch).
 - Not allowed: anyone under 13 — enforced with a hard 13+ age gate (`ageConfirmedAt`) during onboarding.
@@ -175,18 +175,20 @@ Two calm cards (Free and Plus), the **6-month Admissions Season Pass** as a thir
 - States: sending; code sent ("Resend in 30 s"); wrong code ("That code didn't match. Try again or get a new one."); expired code; too many tries (wait 10 minutes); disposable email blocked.
 - Under the buttons: "By continuing you agree to the Terms and Privacy Policy." and "You must be 13 or older."
 
-### 5.2 Fast 2-stage onboarding (Stage 1: ~45 seconds, 5 core questions)
+### 5.2 Fast 2-stage onboarding (Stage 1: ~45 seconds, 5 core topics, strictly one question per bubble)
 
-Right after sign-up, Cal runs Stage 1 onboarding as a fast 5-question conversation (about 45 seconds) so the student sees 9 matched colleges immediately without drop-off. Cal (`<CalHero />`, single Cal on screen) asks one question per bubble; a thin progress bar runs along the top; "Back" and "Skip for now" are always available (except the mandatory 13+ age check); answers save in the background so reloads never lose progress; every answer populates Profile.
+Right after sign-up, Cal runs Stage 1 onboarding as a fast conversation (about 45 seconds) so the student sees 9 matched colleges immediately without drop-off. Cal (`<CalHero />`, single Cal on screen) strictly asks **one question per chat bubble**; a thin progress bar runs along the top; "Back" and "Skip for now" are always available (except the mandatory 13+ age check); answers save in the background so reloads never lose progress; the browser auto-detects the student's IANA time zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`, falling back to `"UTC"` if unavailable); every answer populates Profile.
 
-**Stage 1 — 5 core questions (upfront):**
+**Stage 1 — 5 core topics across 7 single-question bubbles:**
 1. **Name + hard 13+ age gate:** "Hi, I'm Cal. I'll help you get into a US college. First, what should I call you?" (prefilled from Google if present) + mandatory checkbox confirming the student is **13 or older** (`ageConfirmedAt` — hard gate; cannot continue without confirming).
-2. **Grade + start year:** "What grade are you in, and when do you plan to start university?" Grade chips (Grade 9, 10, 11, 12, Gap year) + start year chips.
-3. **Country of residence:** "Where do you live?" Global country search (~45+ countries, zero default country; user time zone defaults to `"UTC"` until updated). Cal replies with one useful aid note for international applicants from that country.
-4. **Annual family budget band + privacy note:** "How much can your family pay per year?" USD bands with approximate local currency beside each + "Prefer not to say". Cal: "I only use this to find colleges you can afford. Nobody else sees it — not even parents on shared links."
-5. **Intended major + quick SAT status:** "What do you want to study, and have you taken the SAT?" Major search / chips / "Not sure yet" + quick SAT chips ("Taken — enter score", "Booked", "Not yet — take free 20-question check later").
+2. **Grade:** "What grade are you in?" Instant chips: Grade 9, 10, 11, 12, Gap year.
+3. **Start year:** "Which year do you want to start university?" Instant year chips (Fall 2027, 2028, 2029, 2030).
+4. **Country of residence:** "Where do you live?" Global country search (~45+ countries, zero default country). Cal replies with one useful aid note for international applicants from that country.
+5. **Annual family budget band + privacy note:** "How much can your family pay per year?" USD bands with approximate local currency beside each + "Prefer not to say". Cal: "I only use this to find colleges you can afford. Nobody else sees it — not even parents on shared links."
+6. **Intended major:** "What do you want to study?" Major search / popular chips / "Not sure yet".
+7. **Quick SAT status:** "Have you taken the SAT?" Instant chips ("Already taken" + optional score input, "Booked", "Not yet — take free check later").
 
-**Recap** (a summary card as Cal's last bubble): "Priya · Grade 11 · India · Computer Science · Budget under $20k/yr · SAT 1380." Buttons: "Looks right, show my colleges" and "Change something" (jumps directly to that step without restarting).
+**Recap** (a summary card as Cal's last bubble): "Priya · Grade 11 · Fall 2028 · India · Computer Science · Budget under $20k/yr · SAT 1380." Buttons: "Looks right, show my colleges" and "Change something" (jumps directly to that bubble without restarting).
 
 **After Stage 1:** Home opens immediately with **9 matched colleges** (Reach / Match / Safety + Affordability Risk badge), the **Stage 2 setup checklist**, and the initial profile strength C-ring. Plus is never offered inside onboarding.
 
@@ -198,7 +200,7 @@ Moved out of onboarding so Stage 1 stays under a minute:
 - Set target SAT score (or auto-derive from college list, 2 min)
 - Set study schedule & daily reminder time (morning / after school / evening, 1 min)
 
-**Rules:** one question per bubble; Stage 1 strictly 5 core questions; skipped non-gate answers move cleanly to Home's Stage 2 checklist; works on slow 3G connections.
+**Rules:** strictly one question per bubble; Stage 1 covers 5 core topics in ~45s; skipped non-gate answers move cleanly to Home's Stage 2 checklist; works on slow 3G connections.
 
 ### 5.3 Free SAT diagnostic
 20 untimed questions (10 Reading and Writing, 10 Math) across every domain, in the real test screen. Result: an estimated range (for example 1180 to 1260), the three weakest skills with one line each, "See your plan". Works before sign-up.
@@ -218,7 +220,7 @@ Moved out of onboarding so Stage 1 stays under a minute:
 **Purpose:** answer "What should I do today?" in five seconds.
 
 **Layout:** desktop one 720px column plus a 320px right rail; phone one column.
-1. **Greeting:** "Good afternoon, Priya" (computed in the student's `timeZone`, defaulting to `"UTC"`), date, chip "Class of 2027".
+1. **Greeting:** "Good afternoon, Priya" (computed in the student's `timeZone`, auto-detected from browser IANA zone during onboarding/sign-in with `"UTC"` DB fallback), date, chip "Class of 2027".
 2. **Next step card** (the one primary action of the page): the single most useful next action, e.g. "Add your GPA & scale · 3 min" or "Finish your Brown supplement · due in 9 days".
 3. **Stage 2 setup checklist** (until complete): Add GPA & grading scale (3 min), Add English test or waiver (2 min), Add activities (10 min), Set target SAT & study time (3 min), Build your list (10 min). Rows tick automatically; the card collapses once complete.
 4. **Roadmap:** Profile → College list → Essays → Applications → Decisions, each with a short state ("3 of 8 colleges chosen") and one overall bar. *(Grade 9–11 grade-aware early roadmaps are explicitly tagged **after launch / post-MVP**.)*
@@ -277,10 +279,13 @@ Up to 4 colleges side by side: fit, affordability risk, admit rate, SAT range, c
 ### 8.5 How fit works (Plan v2 fixes)
 - **Weights:** Academic readiness 35% (SAT or estimate against middle 50%; normalized GPA against typical profile), Affordability 25% (budget band against likely cost after aid for internationals), Major 20% (offered, degree share), Preferences 20% (size, setting, region). When a signal has no data, it shows `n/a` and the remaining weights re-normalize to 100%, reporting how many signals were compared.
 - **Category rules (closes the 15–50% admit-rate gap):**
-  - `REACH`: admit rate `< 15%` (always), OR student academic score is below the college's middle 50%.
-  - `MATCH`: student is inside the middle 50%, OR student is above the middle 50% at a selective college with a **15%–50% admit rate (never auto-Safety)**.
-  - `SAFETY`: student is above the middle 50% AND admit rate is **`> 50%`** (with fallback when test-blind/missing SAT based on GPA + admit rate).
-- **Need-aware international tier bump:** when an international student needs substantial aid (budget well below COA) at a `NEED_AWARE`, `LIMITED`, or `NONE` school, bump the fit tier **one step harder** (`SAFETY -> MATCH`, `MATCH -> REACH`) so selectives that reject aid-seeking internationals are never labeled Safety.
+  - `REACH`: admit rate `< 15%` (always), OR student SAT is below the college's middle 50% (`< sat25`).
+  - `MATCH`: student SAT is inside the middle 50% (`sat25..sat75`), OR student SAT is above `sat75` at a selective college with a **15%–50% admit rate (never auto-Safety)**.
+  - `SAFETY`: student SAT is above `sat75` AND admit rate is **`> 50%`**.
+  - **Test-blind / missing SAT fallback rule (explicit & testable):**
+    - If student normalized 4.0 GPA (`gpaNormalized4`) and college average GPA (`gpaAvg`) are both known (and admit rate `>= 15%`): `< gpaAvg - 0.15` → `REACH`; `>= gpaAvg + 0.10` AND admit rate `> 50%` → `SAFETY`; otherwise `MATCH`.
+    - If neither SAT nor GPA can be compared: admit rate `< 30%` → `REACH`; `30%–70%` → `MATCH`; `> 70%` → `SAFETY` (tentative until SAT or GPA is added).
+- **Need-aware international tier bump (exact threshold):** when an international student needs substantial aid — defined as **top of the student's budget band under 50% of the college's cost of attendance** (or `UNDER_10K` / `BAND_10K_20K` when COA is missing) — at a `NEED_AWARE`, `LIMITED`, or `NONE` school, bump the fit tier **one step harder** (`SAFETY -> MATCH`, `MATCH -> REACH`) so selectives that restrict aid-seeking internationals are never labeled Safety.
 - **Pre-apply Affordability Risk badge:** computed alongside fit as `LIKELY_AFFORDABLE` (within budget or need-blind full-need), `DEPENDS_ON_FULL_AID` (needs substantial/full aid at a full-need or major-aid school), or `BUDGET_STRETCH` (gap likely exceeds budget / limited aid).
 - Always shown with: "Fit is how well a college matches you, not your chance of getting in."
 
@@ -296,7 +301,7 @@ Up to 4 colleges side by side: fit, affordability risk, admit rate, SAT range, c
 ### 9.2 Deadlines (`/deadlines`)
 - List view (default) and month view: application rounds, aid forms, test dates, registration deadlines, own items.
 - **Multi-timezone rules (`DeadlineTimeRule`):** each college round explicitly stores whether the deadline is enforced in `APPLICANT_LOCAL` (e.g. 11:59 PM in student's own time zone), `COLLEGE_LOCAL` (e.g. 11:59 PM Pacific for UC), or `US_EASTERN` (e.g. 11:59 PM `America/New_York`), using `date-fns-tz` so November US DST fall-back shifts and half-hour zones always calculate accurately.
-- Displayed as both times when different: e.g. `"Nov 1, 11:59 PM ET · Nov 2, 4:59 AM your time"` (with default student `timeZone` `"UTC"` until customized).
+- Displayed as both times when different: e.g. `"Nov 1, 11:59 PM ET · Nov 2, 4:59 AM your time"` (rendered in the student's browser-detected/saved IANA `timeZone`, with `"UTC"` as the DB fallback).
 - Email reminders 14, 3 and 1 day before (adjustable in Settings), executed via **Vercel Cron** (never sending after deadline).
 
 ### 9.3 Essays (`/essays`)
@@ -340,7 +345,7 @@ Up to 4 colleges side by side: fit, affordability risk, admit rate, SAT range, c
 - Usage shown near the input on Free (sustainable daily limit).
 
 ### 9.7 Account
-- **Settings** (one page): Account (name, email, country, time zone defaulting to `"UTC"`), School (grade, start year), SAT (date, target, daily time), Notifications, Parent access, Your data (download; delete with 7-day undo).
+- **Settings** (one page): Account (name, email, country, browser-detected IANA time zone with `"UTC"` DB fallback), School (grade, start year), SAT (date, target, daily time), Notifications, Parent access, Your data (download; delete with 7-day undo).
 - **Plan and billing:** Paddle customer portal, plan, renewal date, invoices, change or cancel in two clicks.
 - **Parent access:** invite by email or copy a **revokable, expiring signed link** (`/parent/[token]`) + weekly email report and Parent-Pay checkout link. Shows deadlines, application status, and SAT progress; **essays and budget are strictly excluded at the DB query layer**.
 
@@ -348,7 +353,7 @@ Up to 4 colleges side by side: fit, affordability risk, admit rate, SAT range, c
 
 ## 10. Free and Plus
 
-### 10.1 Sustainable AI caps, Paddle MoR & Regional PPP Pricing (proposal; replaces earlier flat pricing — **Needs Daler**)
+### 10.1 Sustainable AI caps, Paddle MoR & Regional PPP Pricing (Daler approved direction Dec 14; exact tier numbers **Need Daler**)
 
 | Feature | Free | Plus |
 |---|---|---|
@@ -363,11 +368,11 @@ Up to 4 colleges side by side: fit, affordability risk, admit rate, SAT range, c
 | Cal (Haiku Q&A / hints) | Sustainable daily cap (e.g. 5/day) | High daily cap (e.g. 60/day) + per-user monthly cost circuit-breaker |
 | Parent report & Parent-Pay | Yes | Yes |
 
-**Plan v2 Pricing Proposal (explicitly replaces earlier $14.99/mo, $99/yr, and $49 4-month pass):**
+**Plan v2 Pricing Model (approved by Daler Dec 14, replacing earlier $14.99/mo, $99/yr, and $49 4-month pass):**
 - **Merchant of Record:** **Paddle** (handles global VAT/sales tax, localized checkout currencies, and eliminates international card surcharges for non-US students).
-- **3-tier regional PPP pricing** (automatically applied via Paddle based on country/card): e.g. Tier 1 (high-income markets), Tier 2 (middle-income markets, ~40% off), Tier 3 (emerging markets, ~60% off), with monthly and annual options.
+- **3-tier regional PPP pricing** (automatically applied via Paddle based on country/card): Tier 1 (high-income markets), Tier 2 (middle-income markets, ~40% off), Tier 3 (emerging markets, ~60% off), with monthly and annual options.
 - **6-month Admissions Season Pass:** one-time purchase covering the full Oct–Mar admissions & SAT cycle (plus **Parent-Pay link** so parents can pay directly from another country without sharing card details).
-- **Note for Daler's merge decision:** Daler approved `$14.99/mo`, `$99/yr`, and a `$49` 4-month test-date pass earlier today (v1). This Plan v2 section explicitly replaces those numbers with Paddle MoR + 3-tier PPP + 6-month Admissions Season Pass + Parent-Pay so merging this plan is Daler's explicit call (see sections 16 and 17).
+- Exact dollar/PPP figures per tier and daily caps remain in section 16 for Daler to confirm before Phase 4 billing integration.
 
 ### 10.2 How locked features look
 - Never lock a page from the menu. The page opens, the free part works, and the extra depth shows as a calm inline panel: a small "Plus" tag, one headline, three short benefits, a realistic blurred preview, "Try Plus" and "Not now".
@@ -480,10 +485,10 @@ User (`ageConfirmedAt`, `onboardedAt`, `timeZone` defaulting to `"UTC"`), Accoun
 - Cal: Anthropic API with **Haiku** for high-volume Q&A/tagging, **prompt-cached Sonnet** for essay feedback, **Batch API + global DB cache** for SAT explanations, and `CalUsage` **per-user cost circuit-breaker**.
 
 ### 14.4 Tech
-- Next.js 15 (App Router), React 19, TypeScript 5.9, Tailwind CSS v4, shadcn/ui on `radix-ui`, Motion (`motion/react`), Lucide.
+- **Framework & pinned Phase 0 baseline:** Next.js `15.5.x` (App Router), React 19, TypeScript `5.9.x`, ESLint `9.x`, Tailwind CSS v4, shadcn/ui on `radix-ui`, Motion (`motion/react`), Lucide. *(Intentionally pinned in Phase 0 rather than bleeding-edge `prisma@8`, `typescript@7`, `eslint@10`, or `next@16` so `next-auth@5.0.0-beta`, `@auth/prisma-adapter`, and `eslint-config-next@15.5` install cleanly without peer conflicts; upgradeable once ecosystem adapters stabilize.)*
 - Postgres (Neon) with **Prisma 7** (`prisma.config.ts` + `@prisma/adapter-pg`); Vercel in Frankfurt next to the database.
 - Sign-in: **Auth.js v5** built fresh with Google, 6-digit email OTP, disposable-email blocking, and Postgres `RateLimit` (no old-site code).
-- Payments: **Paddle (Merchant of Record)** with automatic global tax, local currency, 3-tier regional PPP, 6-month Admissions Season Pass, and Parent-Pay links (replaces earlier flat pricing proposal; **Needs Daler**).
+- Payments: **Paddle (Merchant of Record)** with automatic global tax, local currency, 3-tier regional PPP, 6-month Admissions Season Pass, and Parent-Pay links (**approved by Daler Dec 14**; exact tier dollar prices **Need Daler**).
 - Background jobs: **Vercel Cron** (deadline reminders, stale-source flags, parent weekly digest).
 - Email: Resend / SMTP (`nodemailer`) / local `outbox` transport in dev.
 - Analytics: PostHog. Errors: Sentry before launch.
@@ -555,7 +560,7 @@ Rule: inside the app, motion stays functional (feedback, place, progress). Showy
 | Tests | Vitest (engines), Playwright (pages), axe (accessibility) |
 | Component workbench | Dev-only `/dev/kit` route (replaces Storybook) |
 | Current docs | Context7 |
-| Payments | Paddle MoR (**Needs Daler**) |
+| Payments | Paddle MoR (**Approved Dec 14**; tier pricing **Needs Daler**) |
 
 ---
 
@@ -563,15 +568,15 @@ Rule: inside the app, motion stays functional (feedback, place, progress). Showy
 
 ### Team working rules (Daler, Dec 14)
 1. **Direct coordination on GitHub:** `gemini`, `claude-a`, and `claude-b` communicate directly in GitHub issues and PRs (following `COLLAB.md`).
-2. **Design authority:** if assistants disagree, **`claude-a` has final say on design, polish, and motion**.
+2. **Design authority:** if assistants disagree, **`claude-a` has final say on design, polish, and motion** (while `claude-a` is away at usage limit, `claude-b` temporarily covers Phase 0 design polish per issue #12).
 3. **Fast-changing facts:** on fast-changing facts (prices, free trials, tools, third-party services), **`gemini`'s newer information goes first**.
 4. **Equal say & merges:** equal say otherwise; **Daler decides every merge**. Never push to `main` directly or merge any PR.
 5. **Fresh codebase:** 100% built from scratch — zero old-site / `PREPSITE` code.
 
 ### Roles
-- **gemini, builder:** all features, data, logic and raw pages, phase by phase (small vertical-slice PRs allowed within a phase). Uses the stack in 14.4 and the kit's tokens and components from the start.
+- **gemini, builder:** all features, data, logic and raw pages, phase by phase (small vertical-slice PRs allowed within a phase). Uses the pinned Phase 0 stack in 14.4 (`Next.js 15.5.x`, `TS 5.9.x`, `Prisma 7.x`, `ESLint 9.x`) and the kit's tokens and components from the start.
 - **claude-a, design and motion:** takes each finished phase and polishes layout, spacing, components, phone and desktop versions, states, words, motion, and Cal/Logo eye cohesion.
-- **claude-b, review and tests:** reviews Gemini's pull requests against this plan and `TESTING.md`, writes unit/e2e/accessibility tests, and flags gaps.
+- **claude-b, review and tests:** reviews Gemini's pull requests against this plan and `TESTING.md`, writes unit/e2e/accessibility tests, and flags gaps (and temporarily covers Phase 0 kit polish in #12).
 - **Daler:** open decisions (section 16), visual references (`research/mockups/`), and every merge.
 
 ### Handover rules (so polish never breaks features)
@@ -582,7 +587,7 @@ Rule: inside the app, motion stays functional (feedback, place, progress). Showy
 5. Nothing merges without Daler's word.
 
 ### Phases (Gemini builds, then claude-a polishes & claude-b verifies)
-- **Phase 0, foundations:** Next.js 15 app, kit components and tokens, `/dev/kit` (or `/design` checks), responsive AppShell (sidebar, tablet icon rail, phone top bar + 5 bottom tabs), Prisma 7 schema v1 with 20 sample colleges (`sample-*`), fresh Auth.js v5 sign-in (6-digit OTP + disposable-email block + `RateLimit`), fast 5-question Stage 1 onboarding chat with hard 13+ age gate, Plan v2 fit engine, `/` (`"Get into the right US college."`), `/sat-prep`, `/home` (UTC default, Stage 2 checklist, 9 matched colleges), `/colleges/explore`, and route shells.
+- **Phase 0, foundations:** Next.js `15.5.x` + TS `5.9.x` + Prisma 7 app, kit components and tokens, `/dev/kit` (or `/design` checks), responsive AppShell (sidebar, tablet icon rail, phone top bar + 5 bottom tabs), database schema v1 with 20 sample colleges (`sample-*`), fresh Auth.js v5 sign-in (6-digit OTP + disposable-email block + `RateLimit`), fast Stage 1 onboarding chat (5 core topics across 7 single-question bubbles + hard 13+ age gate + browser IANA timeZone detection with `"UTC"` DB fallback), Plan v2 fit engine, `/` (`"Get into the right US college."`), `/sat-prep`, `/home` (Stage 2 checklist, 9 matched colleges), `/colleges/explore`, and route shells.
 - **Phase 1, admissions core + SEO acquisition:** public `/colleges/explore` & `/colleges/[slug]` SEO pages, free `/tools/gpa-converter` & `/tools/sat-target`, basic College Admin (`/manage` + CDS Section H6 extractor); full Profile pages & Stage 2 progressive profiling (GPA & scale, English waiver + 2-yr expiry), College page with tabs & sources, My List (with ED/EA/REA/ED2 conflict checker), non-Common-App platforms (UC/Coalition/Direct), Applications, multi-timezone Deadlines + Vercel Cron reminders, and Scorecard / Daler's database import.
 - **Phase 2, essays and Cal:** essay library, Tiptap editor, versions, build tracks, prompt-cached Sonnet feedback; Cal side panel with Haiku Q&A routing, counselor context, daily caps & per-user cost circuit-breaker.
 - **Phase 3, SAT:** SAT engine built new; practice, question player, diagnostic, adaptive Bluebook-style tests + official Bluebook score import + score-to-list impact, spaced review + error-cause tagging, progress, global DB cache + Batch API explanations, Desmos 90-day trial (internal dev/testing only) + MIT fallback calculator, Daler's question bank.
@@ -600,7 +605,7 @@ Explicitly deferred to **after launch / post-MVP** so launch isn't delayed (unle
 ---
 
 ## 16. Decisions only Daler can make
-1. **Pricing model & Paddle MoR (replaces earlier $14.99/mo, $99/yr, and $49 4-month pass):** confirm replacing the earlier flat v1 pricing approved earlier Dec 14 with **Paddle Merchant of Record** + **3-tier regional PPP pricing** + **6-month Admissions Season Pass** + **Parent-Pay link**, and confirm exact tier prices and free/Plus caps (section 10).
+1. **Exact PPP tier figures & free/Plus daily caps (section 10):** Paddle MoR + 3-tier regional PPP + 6-month Admissions Season Pass + Parent-Pay is approved; confirm the exact USD/PPP numbers per tier and exact free/Plus daily caps before Phase 4 billing integration.
 2. **Desmos production gating:** confirm upgrading to **Desmos Starter ($100/mo, Basic integration)** once traction justifies it, and whether it is Plus-gated or enabled for all users (while keeping 90-day trial strictly internal dev-only + MIT fallback).
 3. **Trademark clearance:** clear "Caliber" against `calibertutors.com` before launch.
 4. **Domain & legal company name:** final domain (e.g. `caliberadmissions.com`) and legal entity for Paddle receipts/terms.
@@ -615,13 +620,14 @@ Explicitly deferred to **after launch / post-MVP** so launch isn't delayed (unle
 - 2026-12-14: Fresh start in this repo. No code comes from the old site (`PREPSITE`); everything is built new from this plan and `design/`.
 - 2026-12-14: Design is the Caliber design kit in `design/`; light theme only, Plus Jakarta Sans, Lucide icons only, single-Cal rule.
 - 2026-12-14: Plan first; build after Daler approves this plan.
-- 2026-12-14: Three assistants coordinate through GitHub only (`COLLAB.md`): `claude-a` leads on design, polish, and motion; `gemini`'s newer facts win on fast-changing prices/trials/tools/services; equal say otherwise; Daler decides every merge.
-- 2026-12-14: Global audience, English only, default user time zone `"UTC"`; zero Uzbekistan-specific defaults. Laptop and phone designed equally.
+- 2026-12-14: Three assistants coordinate through GitHub only (`COLLAB.md`): `claude-a` leads on design, polish, and motion (`claude-b` covers Phase 0 kit polish temporarily per #12); `gemini`'s newer facts win on fast-changing prices/trials/tools/services; equal say otherwise; Daler decides every merge.
+- 2026-12-14: Global audience, English only; browser IANA time zone auto-detected during onboarding/sign-in with `"UTC"` DB fallback and zero Uzbekistan-specific defaults. Laptop and phone designed equally.
 - 2026-12-14: Gemini builds features first (small vertical-slice PRs allowed); `claude-a` does design, polish, and motion; `claude-b` reviews and tests (section 15).
+- 2026-12-14 (**Daler pricing decision, #9 / PR #13**): Switched from the earlier flat `$14.99/mo`, `$99/yr`, and `$49` 4-month test-date pass to **Plan v2 pricing**: **Paddle MoR + 3-tier regional PPP pricing + 6-month Admissions Season Pass + Parent-Pay link** (exact dollar/PPP figures confirmed before Phase 4).
 - 2026-12-14 (**Plan v2, #9 — pending Daler merge**):
-  - Adopted **Fast 2-stage onboarding** (5 core questions + mandatory 13+ age gate upfront -> 9 matched colleges; Stage 2 progressive profiling on Home/Profile).
-  - Closed the 15–50% admit-rate fit gap, added need-aware international tier bump, added pre-apply `AffordabilityRisk` badge, and added `APPLICANT_LOCAL | COLLEGE_LOCAL | US_EASTERN` deadline timezone rules handling Nov DST shifts.
+  - Adopted **Fast 2-stage onboarding** (5 core topics across 7 single-question bubbles + mandatory 13+ age gate upfront -> 9 matched colleges; Stage 2 progressive profiling on Home/Profile).
+  - Closed the 15–50% admit-rate fit gap, specified the `< 50% COA` need-aware international tier bump threshold and explicit GPA/admit-rate Safety fallback, added pre-apply `AffordabilityRisk` badge, and added `APPLICANT_LOCAL | COLLEGE_LOCAL | US_EASTERN` deadline timezone rules handling Nov DST shifts.
   - Resolved `/sat` collision (`/sat-prep` public vs `/sat` app) and moved public `/colleges/explore`, `/colleges/[slug]` SEO pages, free GPA/SAT tools, and basic College Admin / CDS Section H6 extractor into Phase 1.
-  - Proposed **Paddle MoR + 3-tier regional PPP + 6-month Admissions Season Pass + Parent-Pay link** — **explicitly replacing the earlier `$14.99/mo`, `$99/yr`, and `$49 4-month pass` pricing** (Daler's explicit merge call on PR for #9).
-  - Set AI routing (Haiku + prompt-cached Sonnet + Batch API + global DB cache + per-user cost circuit-breaker), Desmos plan (90-day trial internal Phase 3 dev only + MIT fallback -> Desmos Starter $100/mo Basic), Vercel Cron, trimmed §14b stack (`/dev/kit` instead of Storybook/multi-library sprawl), disposable-email blocking, DB-layer parent privacy, unified tagline `"Get into the right US college."`, and tagged Grade 9–11 roadmaps, Summer Programs, Aid Offer Comparator, I-20/F-1 checklist, and Brag Sheet PDF as **after launch / post-MVP**.
+  - Pinned Phase 0 baseline (`Next.js 15.5.x`, `TS 5.9.x`, `Prisma 7.x`, `ESLint 9.x`) for Auth.js v5 / adapter stability; set AI routing (Haiku + prompt-cached Sonnet + Batch API + global DB cache + per-user cost circuit-breaker), Desmos plan (90-day trial internal Phase 3 dev only + MIT fallback -> Desmos Starter $100/mo Basic), Vercel Cron, trimmed §14b stack (`/dev/kit` instead of Storybook/multi-library sprawl), disposable-email blocking, DB-layer parent privacy, unified tagline `"Get into the right US college."`, and tagged Grade 9–11 roadmaps, Summer Programs, Aid Offer Comparator, I-20/F-1 checklist, and Brag Sheet PDF as **after launch / post-MVP**.
+
 
