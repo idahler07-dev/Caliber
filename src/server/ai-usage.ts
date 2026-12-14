@@ -128,8 +128,9 @@ export type ReservedQuota =
     };
 
 /**
- * Concurrency-safe reservation using a User row FOR UPDATE lock inside a
- * Postgres transaction so parallel requests cannot overshoot Free/Plus caps.
+ * Concurrency-safe reservation using a per-user Postgres transaction advisory
+ * lock so parallel requests serialize cleanly without deadlocking against child
+ * table foreign-key FOR KEY SHARE locks on User.
  */
 export async function reserveAiQuota(
   userId: string,
@@ -141,7 +142,7 @@ export async function reserveAiQuota(
   const monthKey = monthlyPeriodKey(now);
 
   return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`ai-quota:${userId}`}::text))`;
 
     const [subscription, monthRows, bucketRows] = await Promise.all([
       tx.subscription.findUnique({
@@ -238,6 +239,8 @@ export async function recordAiTokens(
   const costMicroUsd = Math.max(0, Math.round(usage.costMicroUsd));
 
   await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`ai-quota:${userId}`}::text))`;
+
     await tx.calUsage.upsert({
       where: {
         userId_periodKey_model: { userId, periodKey: bucketKey, model },
