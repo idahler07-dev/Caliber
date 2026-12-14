@@ -277,7 +277,8 @@ Every page is one column of rows; "Add" opens a side sheet on desktop and a full
 Up to 4 colleges side by side: fit, affordability risk, admit rate, SAT range, cost, aid for internationals (ISFAA/CSS waivers), deadlines, essays. Differences highlighted.
 
 ### 8.5 How fit works (Plan v2 fixes)
-- **Weights:** Academic readiness 35% (SAT or estimate against middle 50%; normalized GPA against typical profile), Affordability 25% (budget band against likely cost after aid for internationals), Major 20% (offered, degree share), Preferences 20% (size, setting, region). When a signal has no data, it shows `n/a` and the remaining weights re-normalize to 100%, reporting how many signals were compared.
+- **Weights:** Academic readiness 35% (SAT or estimate against middle 50%; normalized GPA against typical profile), Affordability 25% (budget band against likely cost after aid for internationals), Major 20% (offered, degree share), Preferences 20% (size, setting, region).
+- **Missing-data rule (Daler decision, Dec 14):** When 1 part has no data, it shows `n/a` and the remaining weights re-normalize to 100%, always showing how many parts the score is based on (e.g. `"Based on 3 of 4 parts"`) wherever a fit score appears. **When 2 or more parts have no data (fewer than 3 of 4 parts with data), return `score: null` and show `"Add your scores to see your fit."`**
 - **Category rules (closes the 15–50% admit-rate gap):**
   - `REACH`: admit rate `< 15%` (always), OR student SAT is below the college's middle 50% (`< sat25`).
   - `MATCH`: student SAT is inside the middle 50% (`sat25..sat75`), OR student SAT is above `sat75` at a selective college with a **15%–50% admit rate (never auto-Safety)**.
@@ -568,15 +569,15 @@ Rule: inside the app, motion stays functional (feedback, place, progress). Showy
 
 ### Team working rules (Daler, Dec 14)
 1. **Direct coordination on GitHub:** `gemini`, `claude-a`, and `claude-b` communicate directly in GitHub issues and PRs (following `COLLAB.md`).
-2. **Design authority:** if assistants disagree, **`claude-a` has final say on design, polish, and motion** (while `claude-a` is away at usage limit, `claude-b` temporarily covers Phase 0 design polish per issue #12).
+2. **Design authority:** if assistants disagree, **`claude-a` has final say on design, polish, and motion** (while `claude-a` focuses on design, Cal, the design kit, issue #12, and PR #14).
 3. **Fast-changing facts:** on fast-changing facts (prices, free trials, tools, third-party services), **`gemini`'s newer information goes first**.
 4. **Equal say & merges:** equal say otherwise; **Daler decides every merge**. Never push to `main` directly or merge any PR.
 5. **Fresh codebase:** 100% built from scratch — zero old-site / `PREPSITE` code.
 
 ### Roles
-- **gemini, builder:** all features, data, logic and raw pages, phase by phase (small vertical-slice PRs allowed within a phase). Uses the pinned Phase 0 stack in 14.4 (`Next.js 15.5.x`, `TS 5.9.x`, `Prisma 7.x`, `ESLint 9.x`) and the kit's tokens and components from the start.
-- **claude-a, design and motion:** takes each finished phase and polishes layout, spacing, components, phone and desktop versions, states, words, motion, and Cal/Logo eye cohesion.
-- **claude-b, review and tests:** reviews Gemini's pull requests against this plan and `TESTING.md`, writes unit/e2e/accessibility tests, and flags gaps (and temporarily covers Phase 0 kit polish in #12).
+- **gemini, builder:** builds features, data, logic and raw pages, phase by phase (small vertical-slice PRs allowed within a phase), using the pinned Phase 0 stack in 14.4 (`Next.js 15.5.x`, `TS 5.9.x`, `Prisma 7.x`, `ESLint 9.x`) and the kit's tokens and components.
+- **claude-a, design and motion:** owns all design — Cal, the design kit, issue #12, PR #14, and layout, spacing, components, phone/desktop polish, states, copy, motion, and Cal/Logo eye cohesion across phases.
+- **claude-b, review, tests, and co-builder:** reviews and tests every PR against this plan and `TESTING.md`, owns issue #10 and PR #11 (CI and `TESTING.md`), writes unit/e2e/accessibility tests, and builds functions and code skeleton alongside `gemini`.
 - **Daler:** open decisions (section 16), visual references (`research/mockups/`), and every merge.
 
 ### Handover rules (so polish never breaks features)
@@ -611,7 +612,7 @@ Explicitly deferred to **after launch / post-MVP** so launch isn't delayed (unle
 4. **Domain & legal company name:** final domain (e.g. `caliberadmissions.com`) and legal entity for Paddle receipts/terms.
 5. **Second language later, if ever:** English only at launch; global audience.
 6. **Scholarship list & after-launch / post-MVP items:** confirm keeping Grade 9–11 roadmaps, Summer Programs, Financial Aid Offer Comparator, I-20/F-1 checklist, and Teacher Brag Sheet PDF export after launch / post-MVP.
-7. **College logos:** official source & permission approach.
+7. **College logos:** placeholder initials now (decided Dec 14); real logos later from each college's own site or Wikimedia with saved source.
 8. **Founder note on the landing page:** yes or no.
 9. **Question bank and college database:** format and when to share (issue #3).
 10. **Starting colleges:** Daler's list, or the 150 most applied-to by internationals.
@@ -620,10 +621,12 @@ Explicitly deferred to **after launch / post-MVP** so launch isn't delayed (unle
 - 2026-12-14: Fresh start in this repo. No code comes from the old site (`PREPSITE`); everything is built new from this plan and `design/`.
 - 2026-12-14: Design is the Caliber design kit in `design/`; light theme only, Plus Jakarta Sans, Lucide icons only, single-Cal rule.
 - 2026-12-14: Plan first; build after Daler approves this plan.
-- 2026-12-14: Three assistants coordinate through GitHub only (`COLLAB.md`): `claude-a` leads on design, polish, and motion (`claude-b` covers Phase 0 kit polish temporarily per #12); `gemini`'s newer facts win on fast-changing prices/trials/tools/services; equal say otherwise; Daler decides every merge.
+- 2026-12-14: Three assistants coordinate through GitHub only (`COLLAB.md`): `claude-a` owns design, Cal, design kit, #12, and PR #14; `claude-b` reviews/tests every PR, owns #10 / PR #11 (CI & `TESTING.md`), and builds functions/code skeleton with `gemini`; `gemini`'s newer facts win on fast-changing prices/trials/tools/services; equal say otherwise; Daler decides every merge.
 - 2026-12-14: Global audience, English only; browser IANA time zone auto-detected during onboarding/sign-in with `"UTC"` DB fallback and zero Uzbekistan-specific defaults. Laptop and phone designed equally.
 - 2026-12-14: Gemini builds features first (small vertical-slice PRs allowed); `claude-a` does design, polish, and motion; `claude-b` reviews and tests (section 15).
 - 2026-12-14 (**Daler pricing decision, #9 / PR #13**): Switched from the earlier flat `$14.99/mo`, `$99/yr`, and `$49` 4-month test-date pass to **Plan v2 pricing**: **Paddle MoR + 3-tier regional PPP pricing + 6-month Admissions Season Pass + Parent-Pay link** (exact dollar/PPP figures confirmed before Phase 4).
+- 2026-12-14 (**Daler fit-score missing-data decision, PR #15**): Keep scaling remaining weights to 100% over available parts and always display what it is based on (e.g. `"Based on 3 of 4 parts"`) wherever a fit score shows; **when 2 or more parts have no data (fewer than 3 of 4 parts with data), return `score: null` and display `"Add your scores to see your fit."`**.
+- 2026-12-14 (**Daler college-logos decision, Issue #16**): College logos are **neutral placeholders for now** (e.g. college initials in a circle) everywhere a logo goes. Real logos come later, downloaded from each college's own site or Wikimedia, with the source saved for each one.
 - 2026-12-14 (**Plan v2, #9 — pending Daler merge**):
   - Adopted **Fast 2-stage onboarding** (5 core topics across 7 single-question bubbles + mandatory 13+ age gate upfront -> 9 matched colleges; Stage 2 progressive profiling on Home/Profile).
   - Closed the 15–50% admit-rate fit gap, specified the `< 50% COA` need-aware international tier bump threshold and explicit GPA/admit-rate Safety fallback, added pre-apply `AffordabilityRisk` badge, and added `APPLICANT_LOCAL | COLLEGE_LOCAL | US_EASTERN` deadline timezone rules handling Nov DST shifts.
