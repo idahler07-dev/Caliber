@@ -470,7 +470,7 @@ Work runs through GitHub issues (see COLLAB.md). Owners below are proposals; any
 **Phase 0, foundations**
 - App skeleton: Next.js app, tokens and kit components, AppFrame (sidebar and phone tabs), page templates, empty/loading/error states. (claude-a)
 - Database schema v1 and a seed of 20 colleges. (claude-b)
-- Sign-in and onboarding (auth copied from PREPSITE). (claude-b)
+- Sign-in and Cal-led onboarding conversation (auth copied from PREPSITE). (claude-b)
 - Landing and pricing pages from section 4. (gemini)
 - Content from section 12.3. (gemini)
 
