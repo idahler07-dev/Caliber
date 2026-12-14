@@ -196,7 +196,12 @@ export function ExploreView({
                 {filtered.map((c) => (
                   <tr key={c.id} className="transition-colors hover:bg-subtle">
                     <td className="px-4 py-3.5">
-                      <div className="font-bold text-ink">{c.name}</div>
+                      <Link
+                        href={`/colleges/${c.slug}`}
+                        className="font-bold text-ink underline-offset-4 hover:underline"
+                      >
+                        {c.name}
+                      </Link>
                       <div className="text-xs text-muted-foreground">
                         {c.city}, {c.state} · {c.control === "PRIVATE" ? "Private" : "Public"}
                       </div>
@@ -255,7 +260,12 @@ export function ExploreView({
             {filtered.map((c) => (
               <Card key={c.id} className="gap-3 p-4">
                 <div className="space-y-1">
-                  <div className="text-base font-bold text-ink">{c.name}</div>
+                  <Link
+                    href={`/colleges/${c.slug}`}
+                    className="inline-flex min-h-11 items-center text-base font-bold text-ink underline-offset-4 hover:underline"
+                  >
+                    {c.name}
+                  </Link>
                   <div className="text-xs text-muted-foreground">
                     {c.city}, {c.state} · {c.control === "PRIVATE" ? "Private" : "Public"}
                   </div>
