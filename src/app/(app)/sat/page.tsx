@@ -5,6 +5,7 @@ import { Badge, Card } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";
 import { studyPlan } from "@/lib/sat/engine";
 import { progress, latestEstimates, practiceQuota, reviewCounts } from "@/server/sat";
+import { ScoreImport } from "@/components/sat/score-import";
 import { requireCurrentUser } from "@/server/session";
 import { en } from "@/messages/en";
 
@@ -19,6 +20,7 @@ export default async function SatOverviewPage() {
   const p = user.profile;
   const current = est.RW != null && est.MATH != null ? est.RW + est.MATH : (p?.satTakenScore ?? null);
   const plan = studyPlan({ currentScore: current, targetScore: p?.satTargetScore ?? null, testDate: p?.satTestDate ?? null });
+  const official = user.testScores.filter((t) => t.testType === "SAT" && t.isOfficial).sort((a, b) => (b.takenAt?.getTime() ?? 0) - (a.takenAt?.getTime() ?? 0));
   return (
     <div className="space-y-8">
       <PageHeader
@@ -67,6 +69,7 @@ export default async function SatOverviewPage() {
           ))}
         </ul>
       </section>
+      <ScoreImport scores={official.map((t) => ({ id: t.id, score: t.score, ebrw: t.ebrw, math: t.math, takenAt: t.takenAt?.toISOString() ?? null }))} />
       <div className="flex flex-wrap gap-3">
         <Button asChild variant="secondary"><Link href="/sat/tests">Practice tests</Link></Button>
         <Button asChild variant="secondary"><Link href="/sat/progress">Progress</Link></Button>

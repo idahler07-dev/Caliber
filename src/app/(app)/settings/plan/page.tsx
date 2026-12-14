@@ -5,11 +5,14 @@ import { getTier, LIMITS } from "@/server/plans";
 import { requireCurrentUser } from "@/server/session";
 import { formatInTimeZone } from "date-fns-tz";
 import { prisma } from "@/lib/db";
+import { CheckoutButton } from "@/components/billing/checkout-button";
+import { checkoutConfig } from "@/lib/checkout";
+import { ParentPayLink } from "@/components/billing/parent-pay";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Plan & billing" };
 
-const checkoutReady = () => Boolean(process.env.PADDLE_WEBHOOK_SECRET && process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN);
+const checkoutReady = () => Boolean(checkoutConfig("PLUS") || checkoutConfig("SEASON_PASS"));
 
 export default async function PlanSettingsPage() {
   const user = await requireCurrentUser("/settings/plan");
@@ -43,6 +46,7 @@ export default async function PlanSettingsPage() {
             <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />More essay feedback and Cal messages</li>
             <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />All practice tests</li>
           </ul>
+          {tier === "FREE" ? <CheckoutButton tier="PLUS" userId={user.id} label="Get Plus" /> : null}
         </Card>
         <Card>
           <h2 className="font-semibold">Season Pass <Badge>6 months</Badge></h2>
@@ -51,8 +55,10 @@ export default async function PlanSettingsPage() {
             <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />One payment, no renewal</li>
             <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />A parent can pay with a link</li>
           </ul>
+          {tier === "FREE" ? <CheckoutButton tier="SEASON_PASS" userId={user.id} label="Get the Season Pass" /> : null}
         </Card>
       </div>
+      {tier === "FREE" ? <ParentPayLink /> : null}
       <p className="text-sm text-muted-foreground" data-testid="checkout-note">
         {checkoutReady()
           ? "Checkout is handled securely by Paddle."
