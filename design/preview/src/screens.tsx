@@ -277,7 +277,7 @@ export function SignInScreen() {
 /* What Cal does after each answer (see design/MASTER-PLAN.md, round 6 choreography map). */
 /*
  * One planned move per step, each a different kind, so the five questions feel like a little story:
- * name: a bow · grade: a peek over the answers, pointing at yours · country: a roll off with the page and back in
+ * name: a bow · grade: a peek over the answers, pointing at yours · country: a roll off with the page, back in, and dizzy
  * SAT: a big leap over to the answer you chose, a bounce on it, and back · major: a roll that turns into the loader.
  */
 type Beat = { kind: "bow" | "peek" | "roll" | "leap" | "load"; face?: CalReact };
@@ -387,7 +387,7 @@ function Steps({ at, total }: { at: number; total: number }) {
 
 function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode; hint?: React.ReactNode; refEl: React.Ref<HTMLHeadingElement>; step?: string }) {
   return (
-    <div className="flex flex-col items-start gap-2.5 text-left">
+    <div className="flex flex-col items-center gap-2.5 text-center lg:items-start lg:text-left">
       {step && (
         <motion.div variants={RISE} className="text-overline font-bold uppercase text-muted-foreground">
           {step}
@@ -498,14 +498,6 @@ export function OnboardingScreen() {
       const beat: Beat = skip ? { kind: "bow" } : q.beat(text);
       cal.lookAt(pickEl);
       const next1 = () => go(i + 1, 1);
-      // the page leaves with him and the next one comes in as he rolls back in
-      const rollWithPage = async () => {
-        cal.lookAt(null);
-        const ride = cal.play("rollThrough", { dir: -1, gap: 260 });
-        await pause(150);
-        next1();
-        await ride;
-      };
 
       if (skip) {
         cal.setMood("thinking");
@@ -521,7 +513,8 @@ export function OnboardingScreen() {
       } else if (beat.kind === "peek") {
         // in behind the top edge of the answers (a free spot, varied entry and pose), pointing at yours;
         // with no free room above them (most phones) he points from his own row instead
-        const peeked = await cal.peekOver(pickEl?.closest("[role=radiogroup]") ?? null, { point: pickEl });
+        // no room above the list (phones): peek over the chosen answer itself, at its empty right end
+        const peeked = (await cal.peekOver(pickEl?.closest("[role=radiogroup]") ?? null, { point: pickEl })) || (await cal.peekOver(pickEl, { point: pickEl }));
         if (!peeked) await cal.pointAt(pickEl);
         await pause(450);
         cal.lookAt(null);
@@ -529,8 +522,13 @@ export function OnboardingScreen() {
         if (peeked) await cal.leaveTo({ x: 0, y: 0 }, { onLift: next1 });
         else (await cal.unpoint(), await cal.play("nod"), next1());
       } else if (beat.kind === "roll") {
+        // a roll off with the page, back in with the next one, and dizzy as he rocks to a stop
         await Promise.all([cal.play(beat.face ?? "nod"), pause(320)]);
-        await rollWithPage();
+        cal.lookAt(null);
+        const ride = cal.play("rollAcross");
+        await pause(200);
+        next1();
+        await ride;
       } else if (beat.kind === "leap") {
         // a big leap over to the answer you chose, a bounce on its edge, and back home
         const leapt = await cal.bounceOn(pickEl);
@@ -601,8 +599,8 @@ export function OnboardingScreen() {
 
       <main className="mx-auto grid w-full max-w-[1040px] flex-1 grid-cols-1 content-start gap-x-20 px-5 pt-8 pb-14 sm:pt-12 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:content-center lg:pt-6">
         {/* left: Cal and the question */}
-        <div className="flex flex-col items-start">
-          <div data-cal-lane className="flex w-full justify-start">
+        <div className="flex flex-col items-center lg:items-start">
+          <div data-cal-lane className="flex w-full justify-center lg:justify-start">
             <CalStage stage={cal} follow={false} title={step === "finding" ? "Cal is finding colleges" : "Cal"} />
           </div>
           <div className="mt-6 w-full sm:mt-8" aria-live="polite">
