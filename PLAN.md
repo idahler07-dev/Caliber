@@ -167,18 +167,32 @@ Two calm cards (Free and Plus), the test-date pass as a third option, a comparis
 - States: sending; code sent ("Resend in 30 s"); wrong code ("That code didn't match. Try again or get a new one."); expired code; too many tries (wait 10 minutes).
 - Under the buttons: "By continuing you agree to the Terms and Privacy Policy." and "You must be 13 or older."
 
-### 5.2 Onboarding (one question per screen, under 90 seconds)
-Small progress dots, Back on every step, one tap per answer where possible.
-1. Where are you in school? Grade 9, 10, 11, 12, Gap year.
-2. Where do you live? Country search.
-3. When do you start university? Year chips.
-4. What do you want to study? Major search, "Not sure yet" allowed.
-5. Have you taken the SAT? "Not yet" / "Booked" (official date chips) / "Yes" (enter score).
-6. What score are you aiming for? Slider 1000 to 1600, or "Help me pick" (set later from the list).
-7. How much can your family pay per year? Bands in US dollars with local currency beside, plus "Prefer not to say". Note: "Only used to find colleges you can afford. Never shown to anyone."
-8. Recap: "Grade 11 · Uzbekistan · Business · SAT in March · target 1450 · under $20k a year." Button "Show my colleges".
+### 5.2 Onboarding: Cal gets to know you (about 2 minutes)
 
-Home then opens with suggested colleges and the setup checklist. Plus is offered only after the student has seen value, never during onboarding.
+Right after sign-up, Cal runs onboarding as a short conversation, not a form. Cal (the animated hero; small in the top corner on phone) asks one question at a time in a chat bubble. The student answers by tapping chips or typing, and each answer appears as their own bubble, so it feels like texting a counselor. A thin progress bar runs along the top; "Back" and "Skip for now" are always there; every answer can be changed later in Profile.
+
+**The conversation**
+1. Cal: "Hi, I'm Cal. I'll help you get into a US college. First, what should I call you?" (name, prefilled from Google)
+2. "Nice to meet you, Daler. What grade are you in?" Chips: Grade 9, 10, 11, 12, Gap year.
+3. "Where do you live?" Country search. Cal answers with one useful line, e.g. "Good to know. I'll show aid that's open to students from Uzbekistan."
+4. "Which year do you want to start university?" Year chips.
+5. "What do you want to study?" Major search, chips for popular majors, "Not sure yet".
+6. "Have you taken the SAT?" Chips: "Yes", "It's booked", "Not yet".
+   - Yes → "What did you get?" Total plus the two section scores (200-800 each). Cal replies with context from real data, never flattery.
+   - Booked → official date chips.
+   - Not yet → "Want a free 20-question check to see where you are? You can also do it later." (Start now / Later)
+7. "What's your GPA or average grade?" Cal first asks the grading system (chips: out of 4.0, out of 5, out of 100, IB, A-levels, Other), then the number. Note: "Use the number on your school report. I'll convert it for US colleges."
+8. "Any English test yet?" Chips: IELTS, TOEFL, Duolingo, Not yet (score field if yes).
+9. "What SAT score are you aiming for?" Slider 1000-1600, or "Help me pick" (set from the college list later).
+10. "What do you do outside class?" Optional quick-add of up to 3 activities by name ("Robotics club", "Volunteering"); details later in Profile.
+11. "How much can your family pay per year?" Bands in US dollars with the local currency beside, plus "Prefer not to say". Cal: "I only use this to find colleges you can afford. Nobody else sees it."
+12. "Last one: when do you usually study?" Morning, After school, Evening (sets reminder times).
+
+**Recap** (a summary card as Cal's last bubble): "Daler · Grade 11 · Uzbekistan · Business · SAT 1380, target 1450 · GPA 4.6 of 5 · IELTS 7.0 · under $20k a year." Buttons: "Looks right, show my colleges" and "Change something".
+
+**After onboarding:** Home opens with 9 suggested colleges (reach, match, safety), the setup checklist with anything skipped, and the profile strength score partly filled. Plus is offered only after the student sees value, never inside onboarding.
+
+**Rules:** one question per bubble; at most 12 questions; skipped answers move to the setup checklist; Cal's replies are short and useful; answers fill Profile so nothing is asked twice; works on a slow connection (all questions load with the page, answers save in the background).
 
 ### 5.3 Free SAT diagnostic
 20 untimed questions (10 Reading and Writing, 10 Math) across every domain, in the real test screen. Result: an estimated range (for example 1180 to 1260), the three weakest skills with one line each, "See your plan". Works before sign-up.
@@ -460,6 +474,75 @@ Colleges (edit facts with sources, stale list, Scorecard import), questions (imp
 - Essays private; never used to train models.
 - Delete account with 7-day undo; download my data.
 - Clear statement that Caliber is not affiliated with College Board or any college.
+
+---
+
+## 14b. Tools, motion components and resources
+
+Everything the three assistants build with, so we all use the same parts. Free unless marked. Check each library's current docs (Context7) before using it.
+
+### Building blocks
+| Need | Tool | Use in Caliber |
+|---|---|---|
+| Base components | shadcn/ui on Radix (`radix-ui` package) | Every control; the design kit is built on it |
+| Theme check | tweakcn | Visual editor to check the kit's tokens across all shadcn components |
+| Icons | Lucide | The only icon set, 2px stroke |
+| Animated icons | lucide-animated | Icons that move on hover or confirm (bookmark fill, trash lid, check draw) |
+| Animation | Motion (`motion/react`) | Page fades, sheets, list reorders, tab pill, Cal's moods, number count-ups |
+| Charts | shadcn charts (Recharts) | Score trend, mastery bars, weekly practice time |
+| Rich text | Tiptap | Essay editor with comments anchored to sentences |
+| Math | Desmos API, KaTeX | Calculator in SAT Math; formulas in questions |
+| Drag and drop | dnd-kit | Reorder the college list and activities |
+| Dates | date-fns + date-fns-tz | Deadlines in the student's and the college's time zones |
+| Forms | React Hook Form + Zod | Profile, onboarding, settings, with the same rules on the server |
+| Command palette | cmdk (shadcn Command) | Ctrl/⌘ K search |
+| Toasts | Sonner (shadcn) | "Added to your list" with Undo |
+| Email | React Email + Resend | Sign-in codes, reminders, weekly reports |
+| AI | Anthropic SDK | Cal as counselor and tutor |
+
+### Motion and effect components (landing page and special moments only)
+| Library | Parts worth using |
+|---|---|
+| Magic UI | Number ticker (score gains), marquee (college logo strip), animated beam (how SAT, list and deadlines connect), border beam on the hero product card, dot pattern backgrounds |
+| Motion Primitives | Text effect (headline reveal), in-view fade-ups, animated tabs, morphing dialog (college card opening into the college page) |
+| Animate UI | Animated tabs, counters and switches that match shadcn |
+| Aceternity UI | Sparingly: one card hover or spotlight on the landing page; skip heavy 3D and glow |
+| React Bits | Small text and count animations; only calm ones |
+| Origin UI | Extra shadcn-style inputs, steppers, timelines (roadmap), comboboxes |
+| shadcn blocks | Ready layouts for pricing, FAQ, footer, sign-in, sidebar |
+| Rive (later; paid plan removes the splash) | An interactive Cal with real state changes, if the SVG Cal isn't enough |
+
+Rule: inside the app, motion stays functional (feedback, place, progress). Showy effects live only on the landing page, and every effect respects reduced motion.
+
+### Design references (to study, never to copy)
+- **Mobbin** and **Refero**: real app screens by pattern (onboarding, dashboards, pricing, empty states).
+- **Godly**, **Land-book**, **Lapa Ninja**: landing page inspiration.
+- **Linear**, **Stripe**, **Notion**, **Vercel**: calm product UI, tables, settings.
+- **Duolingo**, **Headspace**: friendly onboarding and a mascot that helps.
+- **CollegeVine**, **1609plus**, **LumiSource**, **Collegize**, **OnePrep**: the admissions and SAT space (section 2).
+- **Bluebook** (College Board's test app): the screen students see on test day.
+
+### Data and content sources
+- **College Scorecard API** (US Department of Education): official college facts.
+- **Common Data Set** files on each college's site: test ranges, aid, what they weigh.
+- **IPEDS**: enrollment and international student numbers.
+- **Each college's admissions and aid pages**: deadlines, supplements, aid for internationals (dated, with sources).
+- **Common App requirements grid**: essays, letters and fees per member college.
+- **College Board**: official SAT dates and score information (links only, never copied questions).
+- **EducationUSA**: official US advising for international students (for help articles and links).
+
+### Workflow and quality tools
+| Need | Tool |
+|---|---|
+| Hosting and previews | Vercel (a preview link for every pull request, checked on a phone) |
+| Database | Neon Postgres + Prisma |
+| Analytics and A/B tests | PostHog (onboarding funnel, pricing tests) |
+| Errors | Sentry (before launch) |
+| Tests | Vitest (engines), Playwright (pages), axe (accessibility) |
+| Component workbench | Storybook: every kit component in every state |
+| Current docs | Context7 |
+| Design files | Figma, only if a designer joins |
+| Payments | Polar or Paddle (**Needs Daler**) |
 
 ---
 
