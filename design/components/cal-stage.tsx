@@ -59,8 +59,10 @@ export function useCalStage(size: number) {
   const amp = useMotionValue(0); // dizziness strength, 0..1
   const phase = useMotionValue(0);
   const dizzy = useMotionValue(0); // spiral eyes, 0..1
-  const turnYaw = useTransform(() => yawOff.get() + amp.get() * 0.26 * Math.cos(phase.get()));
-  const turnPitch = useTransform(() => pitchOff.get() + amp.get() * 0.17 * Math.sin(phase.get()));
+  const gazeYaw = useMotionValue(0); // where Cal is looking on the page (radians), set by lookAt
+  const gazePitch = useMotionValue(0);
+  const turnYaw = useTransform(() => gazeYaw.get() + yawOff.get() + amp.get() * 0.26 * Math.cos(phase.get()));
+  const turnPitch = useTransform(() => gazePitch.get() + pitchOff.get() + amp.get() * 0.17 * Math.sin(phase.get()));
   const tilt = useTransform(() => tiltBase.get() + amp.get() * 5 * Math.sin(phase.get() + 0.6));
   const [reaction, setReaction] = React.useState<CalReaction>(null);
   const [mood, setMood] = React.useState<CalMood>("calm");
@@ -149,10 +151,11 @@ export function useCalStage(size: number) {
       setMood("happy");
       await hop(r * 0.5);
     } else if (k === "nod") {
-      // a "got it" nod: calm eyes, the head dips with the body
+      setMood("content");
+      // a "got it" nod: content eyes, the head dips with the body
       await Promise.all([run(pitchOff, [0, -0.32, 0.05, -0.2, 0], { duration: 0.9, ease: "easeInOut" }), run(y, [0, 3, 0, 2, 0], { duration: 0.9, ease: "easeInOut" })]);
     } else if (k === "wiggle") {
-      setMood("love");
+      setMood("giggle");
       await Promise.all([
         run(sx, [1, 1.08, 0.94, 1.05, 0.98, 1], { duration: 0.6 }),
         run(sy, [1, 0.93, 1.06, 0.96, 1.02, 1], { duration: 0.6 }),
@@ -167,8 +170,8 @@ export function useCalStage(size: number) {
     } else if (k === "lean") {
       const s = Math.random() < 0.5 ? -1 : 1;
       await Promise.all([run(tiltBase, s * 9, { duration: 0.25, ease: "easeOut" }), run(yawOff, s * 0.3, { duration: 0.25 }), run(x, s * r * 0.15, { duration: 0.25 })]);
-      setMood("happy");
-      await wait(350);
+      setMood("wink");
+      await wait(450);
       await Promise.all([run(tiltBase, 0, SETTLE), run(yawOff, 0, { duration: 0.5 }), run(x, 0, SETTLE)]);
     } else if (k === "peek") {
       setMood("wow");
@@ -201,7 +204,7 @@ export function useCalStage(size: number) {
     } else if (k === "stretch") {
       // a slow stretch up, a little hang, and a soft settle
       await Promise.all([run(sx, 0.9, { duration: 0.45, ease: "easeInOut" }), run(sy, 1.12, { duration: 0.45, ease: "easeInOut" }), run(pitchOff, 0.22, { duration: 0.45 })]);
-      setMood("happy");
+      setMood("content");
       await wait(300);
       await Promise.all([run(sx, 1.06, { duration: 0.18 }), run(sy, 0.93, { duration: 0.18 }), run(pitchOff, 0, { duration: 0.4 })]);
       await settle();
@@ -256,6 +259,7 @@ export function useCalStage(size: number) {
           void squashTo(1, 1, 0.2);
           await run(x, away, { duration: 0.6, ease: [0.45, 0, 0.9, 0.7] });
           jump(-away);
+          y.jump(0); // comes back in on its home row
           await wait(140);
           // comes back in fast, overshoots home, and rocks to a stop
           await run(x, r * 0.55, { duration: 0.7, ease: [0.15, 0.6, 0.35, 1] });
@@ -274,7 +278,9 @@ export function useCalStage(size: number) {
     if (still || busy.current) return;
     busy.current = true;
     try {
-      const k = kind ?? pickOther(JOURNEYS, last.current.journey);
+      // the kind of jump follows from where it goes: far below drops, above or far sideways leaps, near skips
+      const ddx = to.x - x.get(), ddy = to.y - y.get();
+      const k = kind ?? (ddy > r * 2 ? "drop" : ddy < -r || Math.abs(ddx) > r * 5 ? "leap" : "skip");
       last.current.journey = k;
       const dist = Math.hypot(to.x - x.get(), to.y - y.get());
       const t = Math.min(0.95, 0.42 + dist / 1400);
@@ -311,6 +317,22 @@ export function useCalStage(size: number) {
     }
   };
 
+  /* Look at a spot on the page (an element), or back at the student with null. */
+  const lookAt = (el: Element | null) => {
+    const home = root.current?.getBoundingClientRect();
+    let yv = 0, pv = 0;
+    if (el && home) {
+      const b = el.getBoundingClientRect();
+      const cx = home.left + home.width / 2 + x.get(), cy = home.top + home.height * 0.45 + y.get();
+      const dx = b.left + b.width / 2 - cx, dy = b.top + b.height / 2 - cy;
+      const reach = Math.max(260, size * 3.2);
+      yv = Math.max(-1, Math.min(1, dx / reach)) * 0.34;
+      pv = Math.max(-1, Math.min(1, -dy / reach)) * 0.26;
+    }
+    animate(gazeYaw, yv, { type: "spring", stiffness: 120, damping: 18 });
+    animate(gazePitch, pv, { type: "spring", stiffness: 120, damping: 18 });
+  };
+
   /* Offset from home that puts Cal sitting on top of an element, near its right end. */
   const offsetOnto = (el: Element | null) => {
     const home = root.current?.getBoundingClientRect();
@@ -319,7 +341,7 @@ export function useCalStage(size: number) {
     return { x: b.right - size * 0.5 - 14 - (home.left + home.width / 2), y: b.top - home.bottom + size * 0.02 };
   };
 
-  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, reaction, mood, setMood, loading, setLoading, play, jumpTo, offsetOnto, size };
+  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, offsetOnto, size, busy };
 }
 
 /* A tiny driver for a 0..1 progress with a listener, without a React hook. */

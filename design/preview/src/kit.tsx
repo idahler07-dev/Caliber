@@ -141,7 +141,7 @@ export function Kit() {
             </div>
           </Demo>
           <Demo label="Moods (tap one)">
-            {(["calm", "happy", "thinking", "wow", "focused", "oops", "love"] as CalMood[]).map((m) => (
+            {(["calm", "happy", "content", "giggle", "wink", "love", "wow", "thinking", "focused", "oops"] as CalMood[]).map((m) => (
               <button
                 key={m}
                 type="button"
@@ -482,15 +482,15 @@ export function Kit() {
 /* Cal's moves: each plays once, on an event, then Cal settles. */
 const REACT_NOTES: Record<CalReact, string> = {
   hop: "A small hop with a smile.",
-  nod: "Two nods, the second smaller.",
-  wiggle: "A jelly wiggle with heart eyes.",
+  nod: "Two \"got it\" nods with content eyes, the body dipping with the head.",
+  wiggle: "A jelly wiggle with giggling > < eyes and warm cheeks.",
   spin: "The face turns once round the ball, with a little lift.",
-  lean: "Leans to one side and looks that way, then springs back.",
+  lean: "Leans to one side, winks, then springs back.",
   peek: "Sinks, pops up wide-eyed and looks up.",
   bounce: "Two bounces, each lower than the last.",
   lookAround: "Looks one way, the other, up, then back at you.",
   shimmy: "A quick side-to-side, the face a beat behind.",
-  stretch: "A slow stretch up, a hang, a soft settle.",
+  stretch: "A slow stretch up with content eyes, a hang, a soft settle.",
 };
 const JOURNEY_NOTES: Record<CalJourney, string> = {
   leap: "One high arc, a landing squash, one small bounce.",
@@ -510,7 +510,7 @@ function CalMoves() {
     const to = pool[Math.floor(Math.random() * pool.length)]!;
     const target = to === 0 ? { x: 0, y: 0 } : cal.offsetOnto(spots.current[to] ?? null);
     if (!target) return;
-    setNote(k ? JOURNEY_NOTES[k] : "A random kind of jump, never the same twice in a row.");
+    setNote(k ? JOURNEY_NOTES[k] : "Picks the jump from the distance: far below drops, above or far sideways leaps, near skips.");
     await cal.jumpTo(target, k);
     setAt(to);
   };
@@ -531,7 +531,7 @@ function CalMoves() {
       </div>
       <div className="flex flex-col gap-3">
         <MoveRow title="Jump to another spot">
-          <Button size="sm" onClick={() => trip()}>Any jump</Button>
+          <Button size="sm" onClick={() => trip()}>Planned jump</Button>
           {CAL_JOURNEYS.map((k) => (
             <Button key={k} variant="secondary" size="sm" onClick={() => trip(k)}>{k[0]!.toUpperCase() + k.slice(1)}</Button>
           ))}

@@ -181,3 +181,41 @@ Log
 - `cal-stage.tsx`: reactions, journeys, rolling tied to distance, dizzy spell, `offsetOnto(element)` to land on any element.
 - Onboarding: Cal reacts after answers 1 and 3 in place (random), and after answers 2 and 4 leaps down onto the picked answer and back up once the next page is in. Last answer: roll across into dizzy, loader, cheer.
 - Review: a real browser was not allowed here, so I sampled every move in jsdom at 10 to 20 frames a second and drew the frames (strips and onion skins). Fixes from that: leap and flip arcs were too flat, drop slid instead of falling, the dizzy eyes looked muddy when cross-faded, blinks interrupted the spirals, the far eye got too thin at the edge (turn limit lowered), the nod was too small.
+
+## Round 6 (Daler, 16:42): planned moves, eyes part of the body, clearer expressions, C loader
+
+### Choreography map (no random moves)
+Every move answers an event, goes somewhere for a reason, and the kind of jump follows from the distance and direction.
+
+| Event | Move | Where | Why |
+|---|---|---|---|
+| A page appears | looks at the question, then down at the answers | in place | reads along with the student |
+| Student points at or focuses an answer, or types | eyes follow it | in place | he is paying attention |
+| Name submitted | content nod, happy eyes | in place | "nice to meet you" |
+| Grade picked | small nod at the pick | in place | a plain fact, no fuss |
+| Country picked | jumps onto the picked country, looks at it, rides back up with the next page | onto the answer | the country changes which aid he can show, so he goes to it |
+| SAT "Yes" | wow peek | in place | impressed |
+| SAT "It's booked" | nod | in place | noted |
+| SAT "Not yet" | soft lean toward the student, content face | in place | reassuring, no pressure |
+| Major picked | jumps onto the pick, then rolls off toward where the results come from | onto the answer, then off screen | the last answer starts the search |
+| Results loading | the C loader | home | busy |
+| Recap | drops down next to "Show my colleges" and looks at it | beside the main button | points at the next step |
+| Back | rolls back (the way the page moves); three quick backs make him dizzy | in place | the page goes back, so does he |
+| Skip | thinking face | in place | thinking about the missing answer |
+| No input for 8 s | looks at the answers, then at you | in place | a gentle nudge |
+| No input for 20 s | one idle move (stretch or look around), once | in place | only after real quiet |
+
+Jump kind by geometry: far below → drop (hop to the edge, fall, bounce); near → skip; above or far sideways → leap; flip only for celebrations.
+
+### Eyes and expressions
+- Eyes take the ball's shading: one shading layer over the face, darker toward the rim and lit from the top-left like the ball, so an eye near the edge darkens with the body instead of floating on top. Slightly smaller turn limits and a softer squash near the edge.
+- Expressions beyond two pills: lids (content, sleepy), squints, happy arcs, giggle eyes, wink, soft blush that stays warm on cyan. The wiggle gets the giggle face.
+
+### C loader
+- Anticipation before the eyes slide, easing per stage, a short ring "breath", spins that speed up and settle, and a springy return to the eyes.
+
+Round 6 log
+- `cal.tsx`: each eye's ink colour comes from its place on the ball (lit top-left, darker toward the rim); turn limits 22° and 15°, softer squash near the edge; new faces content, giggle, wink; lids for focused and thinking; oops has small eyes and a sweat drop; warm coral blush (opaque core, soft edge) on happy, giggle, wink, love; arcs and closed eyes no longer blink. Loader: anticipation, staged easing, a swell at full spin speed, spring finish, and it no longer flashes the face for a frame when loading ends.
+- `cal-stage.tsx`: `lookAt(element)` gaze; jump kind chosen from the distance; per-move faces (wiggle giggles, lean winks, nod and stretch are content).
+- Onboarding follows the choreography map: each question has its own beat; Cal reads each new page, follows the answer you point at or the field you type in, goes onto the country and major you pick, rolls off to search, and drops onto "Show my colleges" on the recap. Idle only after 8 s and 20 s of quiet.
+- Review: sampled every move and the loader frame by frame; fixed a one-frame flash at the end of loading, blinks on closed eyes, a mask-based shading that rendered ghost eyes (replaced by per-eye ink colour).

@@ -22,7 +22,7 @@ import { Card, FieldError, Input, Label, ListRow, Overline, Progress, Segmented 
 import { Spinner } from "../../components/c-ring";
 import { CRing } from "../../components/c-ring";
 import { Cal, CalHero } from "../../components/cal";
-import { CalStage, useCalStage } from "../../components/cal-stage";
+import { CalStage, useCalStage, type CalReact } from "../../components/cal-stage";
 import { AskCalButton, QuickReplies } from "../../components/cal-chat";
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
@@ -223,13 +223,15 @@ export function SignInScreen() {
 }
 
 /* ---------------- Onboarding (PLAN 5.2): one question per page ---------------- */
-type Q = { key: string; ask: (a: Record<string, string>) => string; hint?: string; options?: string[]; typed?: { label: string; placeholder: string; prefill?: string } };
+/* What Cal does after each answer (see design/MASTER-PLAN.md, round 6 choreography map). */
+type Beat = { move: CalReact } | { trip: true; then?: "rollOff" };
+type Q = { key: string; ask: (a: Record<string, string>) => string; hint?: string; options?: string[]; typed?: { label: string; placeholder: string; prefill?: string }; beat: (answer: string) => Beat };
 const QUESTIONS: Q[] = [
-  { key: "name", ask: () => "Hi, I'm Cal. What should I call you?", hint: "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name", prefill: "Priya" } },
-  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"] },
-  { key: "country", ask: () => "Where do you live?", hint: "I'll only show aid that's open to students from your country.", options: ["India", "Uzbekistan", "Nigeria", "Vietnam", "Brazil", "Somewhere else"] },
-  { key: "sat", ask: () => "Have you taken the SAT?", options: ["Yes", "It's booked", "Not yet"] },
-  { key: "major", ask: () => "What do you want to study?", options: ["Computer science", "Business", "Biology", "Economics", "Not sure yet"] },
+  { key: "name", ask: () => "Hi, I'm Cal. What should I call you?", hint: "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name", prefill: "Priya" }, beat: () => ({ move: "nod" }) },
+  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"], beat: () => ({ move: "nod" }) },
+  { key: "country", ask: () => "Where do you live?", hint: "I'll only show aid that's open to students from your country.", options: ["India", "Uzbekistan", "Nigeria", "Vietnam", "Brazil", "Somewhere else"], beat: () => ({ trip: true }) },
+  { key: "sat", ask: () => "Have you taken the SAT?", options: ["Yes", "It's booked", "Not yet"], beat: (a) => ({ move: a === "Yes" ? "peek" : a === "Not yet" ? "lean" : "nod" }) },
+  { key: "major", ask: () => "What do you want to study?", options: ["Computer science", "Business", "Biology", "Economics", "Not sure yet"], beat: () => ({ trip: true, then: "rollOff" }) },
 ];
 
 type Step = number | "finding" | "recap";
@@ -246,7 +248,7 @@ const RISE: Variants = {
   exit: { opacity: 0, transition: { duration: 0.12 } },
 };
 
-function ChoiceList({ name, options, picked, onPick }: { name: string; options: string[]; picked?: string; onPick: (v: string) => void }) {
+function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; options: string[]; picked?: string; onPick: (v: string) => void; onLook?: (el: Element | null) => void }) {
   return (
     <div role="radiogroup" aria-label={name} className="flex flex-col gap-2">
       {options.map((o) => {
@@ -260,6 +262,10 @@ function ChoiceList({ name, options, picked, onPick }: { name: string; options: 
             aria-checked={on}
             data-choice={o}
             onClick={() => onPick(o)}
+            onPointerEnter={(e) => onLook?.(e.currentTarget)}
+            onPointerLeave={() => onLook?.(null)}
+            onFocus={(e) => onLook?.(e.currentTarget)}
+            onBlur={() => onLook?.(null)}
             whileTap={{ scale: 0.985 }}
             className={cn(
               "flex h-14 items-center justify-between rounded-2xl border bg-white px-4 text-left text-field font-medium text-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 max-sm:h-[52px]",
@@ -304,9 +310,6 @@ function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode;
   );
 }
 
-/* Which kind of reaction each answer gets: varied on purpose, and every other one is a trip down the page. */
-const AFTER: ("react" | "trip")[] = ["react", "trip", "react", "trip"];
-
 export function OnboardingScreen() {
   const [answers, setAnswers] = React.useState<Record<string, string>>({});
   const [step, setStep] = React.useState<Step>(0);
@@ -336,43 +339,113 @@ export function OnboardingScreen() {
     if (typeof to === "number") setDraft(answers[QUESTIONS[to]!.key] && !QUESTIONS[to]!.options ? answers[QUESTIONS[to]!.key]! : (QUESTIONS[to]!.typed?.prefill ?? ""));
   };
 
+  // Cal's gaze: follows what the student points at or types in, unless he is busy moving
+  const look = (el: Element | null) => {
+    poke();
+    if (!cal.busy.current) cal.lookAt(el);
+  };
+
+  // quiet time: after 8 s Cal glances at the answers and back; after 20 s one idle move, once per page
+  const quiet = React.useRef<number[]>([]);
+  const poke = React.useCallback(() => {
+    quiet.current.forEach(clearTimeout);
+    if (typeof step !== "number") return;
+    quiet.current = [
+      window.setTimeout(() => {
+        if (cal.busy.current) return;
+        cal.lookAt(document.querySelector("[data-choice], #ob-name"));
+        window.setTimeout(() => cal.lookAt(null), 1600);
+      }, 8000),
+      window.setTimeout(() => void cal.play(step % 2 ? "stretch" : "lookAround"), 20000),
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
+  // a new page: Cal reads the question, then looks down at the answers, then back at the student
+  React.useEffect(() => {
+    if (typeof step !== "number") return;
+    const t = [
+      window.setTimeout(() => !cal.busy.current && cal.lookAt(heading.current), 380),
+      window.setTimeout(() => !cal.busy.current && cal.lookAt(document.querySelector("[data-choice], #ob-name")), 1150),
+      window.setTimeout(() => !cal.busy.current && cal.lookAt(null), 2300),
+    ];
+    poke();
+    return () => (t.forEach(clearTimeout), quiet.current.forEach(clearTimeout));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
   const answer = async (text: string) => {
     if (!q || moving.current) return;
     moving.current = true;
+    quiet.current.forEach(clearTimeout);
     setPicked(text);
     const next = { ...answers, [q.key]: text };
     setAnswers(next);
+    const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
     try {
-      if (i < QUESTIONS.length - 1) {
-        const skip = text === "Skip for now";
-        const target = q.options && !skip ? cal.offsetOnto(document.querySelector(`[data-choice="${CSS.escape(text)}"]`)) : null;
-        if (!skip && AFTER[i] === "trip" && target) {
-          // Cal leaps down onto the answer, the page changes under him, and he jumps back up
-          await cal.jumpTo(target);
-          go(i + 1, 1);
-          await new Promise((r) => setTimeout(r, 380));
-          await cal.jumpTo({ x: 0, y: 0 });
-        } else {
-          void cal.play(skip ? "think" : "react");
-          await new Promise((r) => setTimeout(r, 240)); // the pick shows, Cal's move leads
-          if (skip) cal.setMood("calm");
-          go(i + 1, 1);
+      const skip = text === "Skip for now";
+      const pickEl = q.options && !skip ? document.querySelector(`[data-choice="${CSS.escape(text)}"]`) : null;
+      const beat: Beat = skip ? { move: "nod" } : q.beat(text);
+      cal.lookAt(pickEl);
+      const last = i === QUESTIONS.length - 1;
+
+      if (skip) {
+        cal.setMood("thinking");
+        await pause(450);
+        cal.setMood("calm");
+      } else if ("trip" in beat && pickEl) {
+        // jump onto the picked answer (the kind of jump comes from the distance)
+        await cal.jumpTo(cal.offsetOnto(pickEl)!);
+        cal.lookAt(null);
+        await pause(250);
+        if (beat.then === "rollOff") {
+          // the last answer starts the search: Cal rolls off toward the results and comes back as the loader
+          go("finding", 1);
+          await cal.play("rollAcross");
+          cal.setLoading(true);
+          await pause(2600);
+          cal.setLoading(false);
+          await pause(800);
+          go("recap", 1);
+          return;
         }
+        // ride back up with the next page
+        go(i + 1, 1);
+        await pause(380);
+        await cal.jumpTo({ x: 0, y: 0 });
         return;
+      } else if ("move" in beat) {
+        await Promise.all([cal.play(beat.move), pause(320)]);
       }
-      // last answer: Cal rolls off and back in, dizzy, then turns into the loader
-      go("finding", 1);
-      await cal.play("rollAcross");
-      cal.setLoading(true);
-      await new Promise((r) => setTimeout(r, 2600));
-      cal.setLoading(false);
-      await new Promise((r) => setTimeout(r, 700));
-      go("recap", 1);
-      void cal.play("cheer");
+      cal.lookAt(null);
+      if (last) {
+        go("finding", 1);
+        await cal.play("rollAcross");
+        cal.setLoading(true);
+        await pause(2600);
+        cal.setLoading(false);
+        await pause(800);
+        go("recap", 1);
+      } else go(i + 1, 1);
     } finally {
       moving.current = false;
     }
   };
+
+  // recap: Cal drops down onto the main button and looks at it
+  const cta = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (step !== "recap") return;
+    const t = window.setTimeout(async () => {
+      const to = cal.offsetOnto(cta.current);
+      if (!to) return;
+      await cal.jumpTo(to);
+      cal.lookAt(cta.current);
+      cal.setMood("happy");
+    }, 700);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   const back = () => {
     if (typeof step !== "number" || step === 0 || moving.current) return;
@@ -380,7 +453,10 @@ export function OnboardingScreen() {
     go(step - 1, -1);
   };
 
-  const restart = () => {
+  const restart = async () => {
+    await cal.jumpTo({ x: 0, y: 0 });
+    cal.setMood("calm");
+    cal.lookAt(null);
     setAnswers({});
     go(0, -1);
   };
@@ -406,7 +482,7 @@ export function OnboardingScreen() {
 
       <main className="mx-auto flex w-full max-w-[520px] flex-1 flex-col px-5 pt-8 pb-12 sm:pt-14">
         <div className="flex justify-center">
-          <CalStage stage={cal} title={step === "finding" ? "Cal is finding colleges" : "Cal"} />
+          <CalStage stage={cal} follow={false} title={step === "finding" ? "Cal is finding colleges" : "Cal"} />
         </div>
 
         <div className="relative mt-7 flex-1 sm:mt-8" aria-live="polite">
@@ -426,7 +502,7 @@ export function OnboardingScreen() {
                   <PageTitle refEl={heading} step={`${i + 1} of ${QUESTIONS.length}`} hint={q.hint}>
                     {q.ask(answers)}
                   </PageTitle>
-                  {q.options && <ChoiceList name={q.ask(answers)} options={q.options} picked={picked ?? answers[q.key]} onPick={answer} />}
+                  {q.options && <ChoiceList name={q.ask(answers)} options={q.options} picked={picked ?? answers[q.key]} onPick={answer} onLook={look} />}
                   {q.typed && (
                     <motion.form
                       variants={RISE}
@@ -438,7 +514,7 @@ export function OnboardingScreen() {
                     >
                       <div className="flex flex-col gap-1.5">
                         <Label htmlFor={"ob-" + q.key}>{q.typed.label}</Label>
-                        <Input id={"ob-" + q.key} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={q.typed.placeholder} autoComplete="given-name" className="h-12 text-field" />
+                        <Input id={"ob-" + q.key} value={draft} onChange={(e) => { setDraft(e.target.value); poke(); }} onFocus={(e) => look(e.currentTarget)} onBlur={() => look(null)} placeholder={q.typed.placeholder} autoComplete="given-name" className="h-12 text-field" />
                       </div>
                       <Button size="lg" type="submit" disabled={!draft.trim()}>
                         Continue
@@ -471,7 +547,7 @@ export function OnboardingScreen() {
                     ))}
                   </motion.dl>
                   <motion.div variants={RISE} className="flex flex-col gap-2">
-                    <Button size="lg" onClick={() => (location.hash = "#home")}>
+                    <Button ref={cta} size="lg" onClick={() => (location.hash = "#home")}>
                       Show my colleges
                       <ArrowRight />
                     </Button>
