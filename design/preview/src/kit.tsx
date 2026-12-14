@@ -222,9 +222,9 @@ export function Kit() {
           <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
             <Demo label="Text" className="flex-col items-stretch">
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="k-email">Email</Label>
-                <Input id="k-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setTouched(true)} aria-invalid={emailBad || undefined} aria-describedby="k-email-err" placeholder="you@example.com" />
-                <FieldError id="k-email-err" msg={emailBad ? "Enter an email like name@example.com." : undefined} />
+                <Label htmlFor="k-email">Email address</Label>
+                <Input id="k-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setTouched(true)} aria-invalid={emailBad || undefined} aria-describedby="k-email-err" placeholder="name@example.com" />
+                <FieldError id="k-email-err" msg={emailBad ? "Enter a valid email address." : undefined} />
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="k-act">Activity</Label>
@@ -238,9 +238,9 @@ export function Kit() {
             </Demo>
             <Demo label="Sign-in code" className="flex-col items-start">
               <CodeInput value={code} onChange={setCode} />
-              <span className="text-[13px] text-muted-foreground">Type, paste or let your phone fill it in.</span>
+              <span className="text-[13px] text-muted-foreground">Type or paste the code.</span>
               <CodeInput value="481920" onChange={() => {}} invalid aria-describedby="k-code-err" />
-              <span id="k-code-err" className="text-[13px] font-medium text-bad">That code didn't match. Try again or get a new one.</span>
+              <span id="k-code-err" className="text-[13px] font-medium text-bad">Incorrect code. Try again or request a new one.</span>
             </Demo>
           </div>
           <Demo label="Choices">
@@ -279,7 +279,7 @@ export function Kit() {
             <Badge variant="streak" dot>5-day streak</Badge>
             <Badge dot>Not started</Badge>
           </Demo>
-          <Demo label="College category: a neutral pill with a coloured dot, so it never reads as a warning">
+          <Demo label="College category: tint, darker border, deep text and an icon, so it never depends on colour">
             <CategoryTag category="reach" />
             <CategoryTag category="match" />
             <CategoryTag category="safety" />

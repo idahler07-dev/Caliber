@@ -60,6 +60,18 @@
   --color-streak: var(--streak);
   --color-streak-bg: var(--streak-bg);
   --color-streak-text: var(--streak-text);
+  --color-reach-bg: var(--reach-bg);
+  --color-reach-line: var(--reach-line);
+  --color-reach-text: var(--reach-text);
+  --color-reach-icon: var(--reach-icon);
+  --color-match-bg: var(--match-bg);
+  --color-match-line: var(--match-line);
+  --color-match-text: var(--match-text);
+  --color-match-icon: var(--match-icon);
+  --color-safety-bg: var(--safety-bg);
+  --color-safety-line: var(--safety-line);
+  --color-safety-text: var(--safety-text);
+  --color-safety-icon: var(--safety-icon);
   --color-cal: var(--cal);
   --color-cal-bg: var(--cal-bg);
   --color-cal-line: var(--cal-line);
@@ -140,6 +152,20 @@
   --streak: #ef5f00; /* orange 10, once per screen (3.3:1 on white) */
   --streak-bg: #fff1e7;
   --streak-text: #bc4800;
+
+  /* College category (Reach / Match / Safety): a step-4 tint, a darker border, near-black hue text and a step-11 icon. */
+  --reach-bg: #ffdcd3;
+  --reach-line: #fdbdaf;
+  --reach-text: #5c271f;
+  --reach-icon: #a82a10;
+  --match-bg: #ffe3cd;
+  --match-line: #ffcca7;
+  --match-text: #582d1d;
+  --match-icon: #cc4e00;
+  --safety-bg: #d6f1e3;
+  --safety-line: #acdec8;
+  --safety-text: #1d3b31;
+  --safety-icon: #208368;
 
   --cal: #0797b9; /* cyan 10: Cal, logo, progress rings only */
   --cal-bg: #e6f5f8; /* cal at 10% on white */

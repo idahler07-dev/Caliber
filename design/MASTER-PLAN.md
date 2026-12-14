@@ -123,3 +123,17 @@ Tools stay the same: shadcn/ui on Radix, Tailwind v4, Motion, Lucide, Sonner, in
 - **Review:** rendered Cal at 12 poses to an image (resvg) and looked at them. Found: eyes too small next to the logo and hero, gaze too far (eyes reached the rim), smile read as eyebrows, a glint sat on the right eye. Rendered the rings: they now read as a C being written.
 - **Polish:** eyes 20% larger and a little wider apart; gaze range cut to about 29° sideways and 19° up or down; smile rounder; glints moved off the eyes. Type-check, build, contrast (28 of 28) and axe (0 on every page) all clean.
 - **Still not checked in a real browser:** layout of the HTML parts (tags, stat group, sign-in) and the motion itself. Daler's next look on his phone is the check.
+
+---
+
+# Round 3: Cal quality, category colours, email wording (Dec 14, 13:24)
+
+Daler: round 2's Cal looked low quality, the eyes floated, the shine went flat white; Reach, Match and Safety still looked odd; the email wording should be concise, formal and professional.
+
+**Plan.** Use the original glossy Cal (`brand/cal-hero.svg`) as the quality bar and rebuild from its own artwork rather than redraw it. Diagnosis of round 2: the redraw dropped the original's blurred highlight, the two crescent rim lights and the soft specular, and drew a white dot on each eye above the glass, so the eyes sat on top. Fix: draw the original layers exactly, put the eyes under the glass, keep only the gaze geometry from round 2, and check stills against the original before pushing. Category tags: keep the red, orange and green that college tools use, but set them like Linear and GitHub labels (clear tint, darker border, near-black text in the same hue) and add an icon for each. Email copy: follow Stripe and Google ("Email address", "Enter a valid email address.").
+
+**Log.**
+- Cal now reuses the original's gradients, bottom shade, crescents, blur and speculars, layer for layer; eyes are the original's round-capped pills under the glass. Gaze uses the original's own look poses, slightly gentler (yaw 0.42 rad, pitch 0.28 rad, head tip 2.5°). Movement is written into SVG attributes, never CSS scaling, so it stays sharp. Breathing on small sizes dropped; CalHero floats 3px like the original.
+- Rendered the original and the rebuild side by side at 132px, plus 64, 48, 40, 30 and 24px, 8 poses and 5 moods (`cal-original-vs-new.png`). At 132px they match. First pass of poses tilted the eyes too much and the far eye slid under the rim light; tip and range reduced and re-rendered.
+- Category tags: before/after image (`category-tags-before-after.png`). New tokens `--reach-*`, `--match-*`, `--safety-*`; 34 of 34 colour pairs pass AA.
+- Email: "Email address", placeholder "name@example.com", errors "Enter your email address." / "Enter a valid email address.", code screen "Enter the 6-digit code sent to …", "Incorrect code. Try again or request a new one.", "Verifying…", "Didn't receive it?".

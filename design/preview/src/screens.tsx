@@ -126,7 +126,7 @@ export function SignInScreen() {
                 <>
                   <CaliberLogo className="h-7" />
                   <h1 className="mt-8 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Sign in to Caliber</h1>
-                  <p className="mt-1.5 text-[15px] leading-6 text-ink-2">New here? Your account is created when you sign in.</p>
+                  <p className="mt-1.5 text-[15px] leading-6 text-ink-2">New to Caliber? An account is created when you sign in.</p>
                   <Button variant="secondary" size="lg" className="mt-7 w-full" onClick={() => toast("Google's sign-in window opens here")}>
                     <GoogleG />
                     Continue with Google
@@ -134,7 +134,7 @@ export function SignInScreen() {
                   <Divider />
                   <form onSubmit={send} noValidate>
                     <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="si-email">Email</Label>
+                      <Label htmlFor="si-email">Email address</Label>
                       <Input
                         id="si-email"
                         type="email"
@@ -145,10 +145,10 @@ export function SignInScreen() {
                         onBlur={() => email && setTouched(true)}
                         aria-invalid={(touched && !valid) || undefined}
                         aria-describedby="si-email-err"
-                        placeholder="you@example.com"
+                        placeholder="name@example.com"
                         className="h-12"
                       />
-                      <FieldError id="si-email-err" msg={touched && !valid ? "Enter an email like name@example.com." : undefined} />
+                      <FieldError id="si-email-err" msg={touched && !valid ? (email ? "Enter a valid email address." : "Enter your email address.") : undefined} />
                     </div>
                     <Button size="lg" className="mt-3 w-full" type="submit" aria-busy={sending || undefined}>
                       {sending ? <Spinner /> : "Continue with email"}
@@ -166,7 +166,7 @@ export function SignInScreen() {
                   </div>
                   <h1 className="mt-5 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Check your inbox</h1>
                   <p className="mt-1.5 text-[15px] leading-6 text-ink-2">
-                    Enter the 6-digit code we sent to <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>. It expires in 10 minutes.
+                    Enter the 6-digit code sent to <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>. The code expires in 10 minutes.
                   </p>
                   <div className="mt-6">
                     <CodeInput
@@ -181,10 +181,10 @@ export function SignInScreen() {
                       onComplete={check}
                     />
                     <p id="si-code-msg" role="status" className={cn("mt-3 flex min-h-5 items-center gap-1.5 text-[13px] leading-5", state === "error" ? "font-medium text-bad" : state === "success" ? "font-medium text-ok-dark" : "text-muted-foreground")}>
-                      {state === "checking" && <><Spinner className="size-3.5" />Checking the code…</>}
-                      {state === "error" && "That code didn't match. Try again or get a new one."}
+                      {state === "checking" && <><Spinner className="size-3.5" />Verifying…</>}
+                      {state === "error" && "Incorrect code. Try again or request a new one."}
                       {state === "success" && <><Check className="size-3.5" strokeWidth={3} />You're signed in.</>}
-                      {state === "idle" && "You can paste the whole code."}
+                      {state === "idle" && "Type or paste the code."}
                     </p>
                   </div>
                   {mailbox && (
@@ -196,11 +196,11 @@ export function SignInScreen() {
                     </Button>
                   )}
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t pt-4 text-[13px]">
-                    <span className="text-muted-foreground">Didn't get it?</span>
+                    <span className="text-muted-foreground">Didn't receive it?</span>
                     {wait > 0 ? (
                       <span className="font-medium tabular-nums text-muted-foreground">Resend in 0:{String(wait).padStart(2, "0")}</span>
                     ) : (
-                      <Button variant="link" size="sm" onClick={() => { setWait(30); setCode(""); setState("idle"); toast("We sent a new code"); }}>
+                      <Button variant="link" size="sm" onClick={() => { setWait(30); setCode(""); setState("idle"); toast("A new code has been sent"); }}>
                         Resend code
                       </Button>
                     )}
