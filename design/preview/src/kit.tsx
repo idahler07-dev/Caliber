@@ -141,7 +141,7 @@ export function Kit() {
             </div>
           </Demo>
           <Demo label="Moods (tap one)">
-            {(["calm", "happy", "content", "giggle", "wink", "love", "wow", "thinking", "focused", "oops"] as CalMood[]).map((m) => (
+            {(["calm", "happy", "excited", "content", "giggle", "wink", "love", "wow", "thinking", "focused", "sad", "oops"] as CalMood[]).map((m) => (
               <button
                 key={m}
                 type="button"
@@ -491,6 +491,9 @@ const REACT_NOTES: Record<CalReact, string> = {
   lookAround: "Looks one way, the other, up, then back at you.",
   shimmy: "A quick side-to-side, the face a beat behind.",
   stretch: "A slow stretch up with content eyes, a hang, a soft settle.",
+  bow: "A small bow, then a happy pop: nice to meet you.",
+  ready: "Narrows the eyes, crouches and holds, then springs up: set to go.",
+  excited: "Bigger eager eyes and three quick little bounces.",
 };
 const JOURNEY_NOTES: Record<CalJourney, string> = {
   leap: "One high arc, a landing squash, one small bounce.",

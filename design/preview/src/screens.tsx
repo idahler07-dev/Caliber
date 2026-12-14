@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
-import { Card, FieldError, Input, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
+import { Card, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
 import { Spinner } from "../../components/c-ring";
 import { CRing } from "../../components/c-ring";
 import { Cal, CalHero } from "../../components/cal";
@@ -27,7 +27,7 @@ import { AskCalButton, QuickReplies } from "../../components/cal-chat";
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
-import { CollegeLogo, DeadlinePill } from "../../components/data";
+import { CollegeLogo, DeadlinePill, MeterBar, StatGroup } from "../../components/data";
 import { CodeInput, type CodeState } from "../../components/code-input";
 import { cn } from "@/lib/utils";
 
@@ -93,10 +93,48 @@ export function SignInScreen() {
   const valid = /^\S+@\S+\.\S+$/.test(email);
   const mailbox = MAILBOX.find(([re]) => re.test(email));
 
+  /* Cal perches on the card: he reads along as you type the email, looks away
+     while you type the code (it's yours), and reacts to the result. */
+  const cal = useCalStage(64);
+  const emailRef = React.useRef<HTMLInputElement>(null);
+  const followText = (el: HTMLInputElement | null) => {
+    if (!el) return;
+    const b = el.getBoundingClientRect();
+    const typed = Math.min(b.width - 24, 12 + el.value.length * 8.4); // where the caret is, roughly
+    cal.lookAt(null, { x: b.left + typed, y: b.top + b.height / 2 });
+  };
+  React.useEffect(() => {
+    if (step === "code" && state === "idle") {
+      cal.setMood("content"); // eyes closed, turned away: not peeking at your code
+      cal.gaze(0.42, 0.12);
+    }
+    if (state === "checking") {
+      cal.setMood("thinking");
+      cal.gaze(0, 0);
+    }
+    if (state === "error") {
+      cal.setMood("calm");
+      void cal.play("oops");
+    }
+    if (state === "success") {
+      cal.setMood("excited");
+      void cal.play("cheer");
+    }
+    if (step === "start") {
+      cal.setMood("calm");
+      cal.gaze(0, 0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, state]);
+
   const send = (e: React.FormEvent) => {
     e.preventDefault();
     setTouched(true);
-    if (!valid) return;
+    if (!valid) {
+      void cal.play("oops");
+      return;
+    }
+    cal.setMood("happy");
     setSending(true);
     setTimeout(() => {
       setSending(false);
@@ -120,7 +158,10 @@ export function SignInScreen() {
     <div className="dots grid min-h-dvh place-items-center px-4 py-10">
       <BackToKit />
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }} className="w-full max-w-[420px]">
-        <Card className="gap-0 rounded-[28px] p-8 shadow-[0_0_0_1px_var(--border),var(--sh-md)] max-sm:p-6">
+        <Card className="relative gap-0 rounded-[28px] p-8 shadow-[0_0_0_1px_var(--border),var(--sh-md)] max-sm:p-6">
+          <div className="pointer-events-none absolute -top-[54px] right-7 max-sm:right-5">
+            <CalStage stage={cal} follow={false} />
+          </div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EO } }} exit={{ opacity: 0, x: -16, transition: { duration: 0.15 } }}>
               {step === "start" ? (
@@ -142,8 +183,16 @@ export function SignInScreen() {
                         inputMode="email"
                         autoComplete="email"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        onBlur={() => email && setTouched(true)}
+                        ref={emailRef}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          followText(e.currentTarget);
+                        }}
+                        onFocus={(e) => followText(e.currentTarget)}
+                        onBlur={() => {
+                          if (email) setTouched(true);
+                          cal.lookAt(null);
+                        }}
                         aria-invalid={(touched && !valid) || undefined}
                         aria-describedby="si-email-err"
                         placeholder="name@example.com"
@@ -227,10 +276,10 @@ export function SignInScreen() {
 type Beat = { move: CalReact } | { trip: true; then?: "rollOff" };
 type Q = { key: string; ask: (a: Record<string, string>) => string; hint?: string; options?: string[]; typed?: { label: string; placeholder: string; prefill?: string }; beat: (answer: string) => Beat };
 const QUESTIONS: Q[] = [
-  { key: "name", ask: () => "Hi, I'm Cal. What should I call you?", hint: "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name", prefill: "Priya" }, beat: () => ({ move: "nod" }) },
-  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"], beat: () => ({ move: "nod" }) },
+  { key: "name", ask: () => "Hi, I'm Cal. What should I call you?", hint: "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name", prefill: "Priya" }, beat: () => ({ move: "bow" }) },
+  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"], beat: (a) => ({ move: a === "Grade 12" || a === "Gap year" ? "ready" : "bounce" }) },
   { key: "country", ask: () => "Where do you live?", hint: "I'll only show aid that's open to students from your country.", options: ["India", "Uzbekistan", "Nigeria", "Vietnam", "Brazil", "Somewhere else"], beat: () => ({ trip: true }) },
-  { key: "sat", ask: () => "Have you taken the SAT?", options: ["Yes", "It's booked", "Not yet"], beat: (a) => ({ move: a === "Yes" ? "peek" : a === "Not yet" ? "lean" : "nod" }) },
+  { key: "sat", ask: () => "Have you taken the SAT?", options: ["Yes", "It's booked", "Not yet"], beat: (a) => ({ move: a === "Yes" ? "excited" : a === "Not yet" ? "lean" : "nod" }) },
   { key: "major", ask: () => "What do you want to study?", options: ["Computer science", "Business", "Biology", "Economics", "Not sure yet"], beat: () => ({ trip: true, then: "rollOff" }) },
 ];
 
@@ -249,9 +298,19 @@ const RISE: Variants = {
 };
 
 function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; options: string[]; picked?: string; onPick: (v: string) => void; onLook?: (el: Element | null) => void }) {
+  // letter keys: press A, B, C… to answer (not while typing in a field)
+  React.useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest?.("input, textarea")) return;
+      const n = e.key.toLowerCase().charCodeAt(0) - 97;
+      if (e.key.length === 1 && n >= 0 && n < options.length) onPick(options[n]!);
+    };
+    addEventListener("keydown", on);
+    return () => removeEventListener("keydown", on);
+  }, [options, onPick]);
   return (
-    <div role="radiogroup" aria-label={name} className="flex flex-col gap-2">
-      {options.map((o) => {
+    <div role="radiogroup" aria-label={name} className="flex flex-col gap-2.5">
+      {options.map((o, n) => {
         const on = picked === o;
         return (
           <motion.button
@@ -268,12 +327,22 @@ function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; o
             onBlur={() => onLook?.(null)}
             whileTap={{ scale: 0.985 }}
             className={cn(
-              "flex h-14 items-center justify-between rounded-2xl border bg-white px-4 text-left text-field font-medium text-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 max-sm:h-[52px]",
-              "hover:border-ink/25 hover:bg-subtle focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              on ? "border-cal-strong bg-cal-bg shadow-[inset_0_0_0_1px_var(--cal-strong)] hover:border-cal-strong hover:bg-cal-bg" : "border-border",
+              "group/opt flex h-[58px] items-center gap-3.5 rounded-[18px] bg-white pr-4 pl-3 text-left text-field font-semibold text-ink outline-none max-sm:h-14",
+              "shadow-[0_0_0_1px_var(--border),0_1px_2px_rgba(11,27,43,.05)] transition-[background-color,box-shadow,transform] duration-150",
+              "hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(11,27,43,.2),0_6px_16px_-8px_rgba(11,27,43,.25)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
+              on && "bg-cal-bg shadow-[0_0_0_2px_var(--cal-strong),0_6px_16px_-8px_rgba(7,137,170,.45)] hover:shadow-[0_0_0_2px_var(--cal-strong),0_6px_16px_-8px_rgba(7,137,170,.45)]",
             )}
           >
-            {o}
+            <span
+              aria-hidden
+              className={cn(
+                "grid size-8 shrink-0 place-items-center rounded-[10px] text-label font-bold transition-colors duration-150",
+                on ? "bg-cal-strong text-white" : "bg-muted text-ink-2 group-hover/opt:bg-ink group-hover/opt:text-white",
+              )}
+            >
+              {String.fromCharCode(65 + n)}
+            </span>
+            <span className="flex-1">{o}</span>
             <motion.span
               aria-hidden
               initial={false}
@@ -290,19 +359,37 @@ function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; o
   );
 }
 
+/* Step header: one segment per question, the current one filling. */
+function Steps({ at, total }: { at: number; total: number }) {
+  return (
+    <div className="flex items-center gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.min(at, total)} aria-label={at < total ? `Question ${at + 1} of ${total}` : "All questions answered"}>
+      {Array.from({ length: total }, (_, n) => (
+        <span key={n} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-track">
+          <motion.span
+            className="absolute inset-y-0 left-0 rounded-full bg-cal-strong"
+            initial={false}
+            animate={{ width: n < at ? "100%" : n === at ? "35%" : "0%" }}
+            transition={{ type: "spring", stiffness: 160, damping: 24 }}
+          />
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode; hint?: React.ReactNode; refEl: React.Ref<HTMLHeadingElement>; step?: string }) {
   return (
-    <div className="flex flex-col items-center gap-2 text-center">
+    <div className="flex flex-col items-center gap-2.5 text-center lg:items-start lg:text-left">
       {step && (
-        <motion.div variants={RISE} className="text-overline font-semibold uppercase text-muted-foreground">
+        <motion.div variants={RISE} className="rounded-full bg-cal-bg px-2.5 py-1 text-overline font-bold uppercase text-cal-text shadow-[inset_0_0_0_1px_var(--cal-line)]">
           {step}
         </motion.div>
       )}
-      <motion.h1 variants={RISE} ref={refEl} tabIndex={-1} className="max-w-[24ch] text-h2 font-bold tracking-[-0.015em] text-balance text-ink outline-none sm:text-[28px] sm:leading-9">
+      <motion.h1 variants={RISE} ref={refEl} tabIndex={-1} className="max-w-[22ch] text-h2 font-extrabold tracking-[-0.02em] text-balance text-ink outline-none sm:text-[30px] sm:leading-[38px] lg:text-[34px] lg:leading-[42px]">
         {children}
       </motion.h1>
       {hint && (
-        <motion.p variants={RISE} className="max-w-[42ch] text-body text-pretty text-ink-2">
+        <motion.p variants={RISE} className="max-w-[40ch] text-body text-pretty text-ink-2 lg:text-lead">
           {hint}
         </motion.p>
       )}
@@ -467,78 +554,109 @@ export function OnboardingScreen() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-white">
       <BackToKit />
-      <header className="sticky top-0 z-40 bg-white/92 backdrop-blur-md">
-        <div className="mx-auto grid h-14 max-w-[720px] grid-cols-[auto_1fr_auto] items-center gap-3 px-3">
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md">
+        <div className="mx-auto grid h-16 max-w-[1040px] grid-cols-[auto_1fr_auto] items-center gap-4 px-4">
           <Button variant="ghost" size="sm" onClick={back} disabled={typeof step !== "number" || step === 0} aria-label="Previous question">
             <ArrowLeft />
             <span className="max-sm:hidden">Back</span>
           </Button>
-          <Progress value={(i / QUESTIONS.length) * 100} aria-label={typeof step === "number" ? `Question ${i + 1} of ${QUESTIONS.length}` : "All questions answered"} className="h-1.5" />
+          <div className="mx-auto w-full max-w-[420px]">
+            <Steps at={i} total={QUESTIONS.length} />
+          </div>
           <Button variant="ghost" size="sm" onClick={() => answer("Skip for now")} disabled={typeof step !== "number" || step === 0}>
             Skip
           </Button>
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-[520px] flex-1 flex-col px-5 pt-8 pb-12 sm:pt-14">
-        <div className="flex justify-center">
-          <CalStage stage={cal} follow={false} title={step === "finding" ? "Cal is finding colleges" : "Cal"} />
-        </div>
-
-        <div className="relative mt-7 flex-1 sm:mt-8" aria-live="polite">
-          <AnimatePresence mode="wait" custom={dir} initial={false}>
-            <motion.section
-              key={String(step)}
-              custom={dir}
-              variants={PAGE}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              onAnimationComplete={(d) => d === "center" && heading.current?.focus({ preventScroll: true })}
-              className="flex flex-col gap-7"
-            >
-              {q && (
-                <>
-                  <PageTitle refEl={heading} step={`${i + 1} of ${QUESTIONS.length}`} hint={q.hint}>
+      <main className="mx-auto grid w-full max-w-[1040px] flex-1 grid-cols-1 content-start gap-x-20 px-5 pt-8 pb-14 sm:pt-12 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:content-center lg:pt-6">
+        {/* left: Cal and the question */}
+        <div className="flex flex-col items-center lg:items-start">
+          <div className="relative grid place-items-center">
+            <span aria-hidden className="absolute size-[150%] rounded-full bg-[radial-gradient(closest-side,var(--cal-bg),transparent)]" />
+            <CalStage stage={cal} follow={false} title={step === "finding" ? "Cal is finding colleges" : "Cal"} />
+          </div>
+          <div className="mt-6 w-full sm:mt-8" aria-live="polite">
+            <AnimatePresence mode="wait" custom={dir} initial={false}>
+              <motion.section
+                key={"t" + String(step)}
+                custom={dir}
+                variants={PAGE}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                onAnimationComplete={(d) => d === "center" && heading.current?.focus({ preventScroll: true })}
+              >
+                {q && (
+                  <PageTitle refEl={heading} step={`Step ${i + 1} of ${QUESTIONS.length}`} hint={q.hint}>
                     {q.ask(answers)}
                   </PageTitle>
-                  {q.options && <ChoiceList name={q.ask(answers)} options={q.options} picked={picked ?? answers[q.key]} onPick={answer} onLook={look} />}
-                  {q.typed && (
-                    <motion.form
-                      variants={RISE}
-                      className="flex flex-col gap-3"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (draft.trim()) void answer(draft.trim());
-                      }}
-                    >
-                      <div className="flex flex-col gap-1.5">
-                        <Label htmlFor={"ob-" + q.key}>{q.typed.label}</Label>
-                        <Input id={"ob-" + q.key} value={draft} onChange={(e) => { setDraft(e.target.value); poke(); }} onFocus={(e) => look(e.currentTarget)} onBlur={() => look(null)} placeholder={q.typed.placeholder} autoComplete="given-name" className="h-12 text-field" />
-                      </div>
-                      <Button size="lg" type="submit" disabled={!draft.trim()}>
-                        Continue
-                        <ArrowRight />
-                      </Button>
-                    </motion.form>
-                  )}
-                </>
-              )}
-
-              {step === "finding" && (
-                <div role="status">
-                  <PageTitle refEl={heading} hint="Checking costs, aid and your chances. This takes a few seconds.">
-                    Finding colleges that fit you
-                  </PageTitle>
-                </div>
-              )}
-
-              {step === "recap" && (
-                <>
+                )}
+                {step === "finding" && (
+                  <div role="status">
+                    <PageTitle refEl={heading} hint="Checking costs, aid and your chances. This takes a few seconds.">
+                      Finding colleges that fit you
+                    </PageTitle>
+                  </div>
+                )}
+                {step === "recap" && (
                   <PageTitle refEl={heading} hint="Here's what I have. You can change it any time in your profile.">
                     {name ? `You're all set, ${name}` : "You're all set"}
                   </PageTitle>
-                  <motion.dl variants={RISE} className="divide-y rounded-[20px] bg-white px-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
+                )}
+              </motion.section>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* right: the answers */}
+        <div className="mt-7 w-full sm:mt-8 lg:mt-0 lg:self-center">
+          <AnimatePresence mode="wait" custom={dir} initial={false}>
+            <motion.section key={"a" + String(step)} custom={dir} variants={PAGE} initial="enter" animate="center" exit="exit" className="mx-auto flex max-w-[520px] flex-col gap-3 lg:mx-0">
+              {q?.options && (
+                <>
+                  <ChoiceList name={q.ask(answers)} options={q.options} picked={picked ?? answers[q.key]} onPick={answer} onLook={look} />
+                  <motion.p variants={RISE} className="mt-1 text-caption text-muted-foreground max-sm:hidden">
+                    Tip: press <Kbd>A</Kbd> to <Kbd>{String.fromCharCode(64 + q.options.length)}</Kbd> to answer.
+                  </motion.p>
+                </>
+              )}
+              {q?.typed && (
+                <motion.form
+                  variants={RISE}
+                  className="flex flex-col gap-3 rounded-[22px] bg-white p-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (draft.trim()) void answer(draft.trim());
+                  }}
+                >
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor={"ob-" + q.key}>{q.typed.label}</Label>
+                    <Input id={"ob-" + q.key} value={draft} onChange={(e) => { setDraft(e.target.value); poke(); }} onFocus={(e) => look(e.currentTarget)} onBlur={() => look(null)} placeholder={q.typed.placeholder} autoComplete="given-name" className="h-12 text-field" />
+                  </div>
+                  <Button size="lg" type="submit" disabled={!draft.trim()}>
+                    Continue
+                    <ArrowRight />
+                  </Button>
+                </motion.form>
+              )}
+              {step === "finding" && (
+                <div className="flex flex-col gap-2.5" aria-hidden>
+                  {[0, 1, 2].map((n) => (
+                    <motion.div key={n} variants={RISE} className="flex items-center gap-3.5 rounded-[18px] bg-white p-4 shadow-[0_0_0_1px_var(--border)]">
+                      <Skeleton className="size-11 rounded-[12px]" />
+                      <div className="flex flex-1 flex-col gap-2">
+                        <Skeleton className="h-3.5 w-[55%]" />
+                        <Skeleton className="h-3 w-[35%]" />
+                      </div>
+                      <Skeleton className="h-6 w-14 rounded-full" />
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+              {step === "recap" && (
+                <>
+                  <motion.dl variants={RISE} className="divide-y rounded-[22px] bg-white px-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
                     {QUESTIONS.slice(1).map((qq) => (
                       <div key={qq.key} className="flex items-center justify-between gap-4 py-3.5 text-body">
                         <dt className="text-ink-2">{{ grade: "Grade", country: "Lives in", sat: "SAT", major: "Wants to study" }[qq.key]}</dt>
@@ -546,7 +664,7 @@ export function OnboardingScreen() {
                       </div>
                     ))}
                   </motion.dl>
-                  <motion.div variants={RISE} className="flex flex-col gap-2">
+                  <motion.div variants={RISE} className="mt-2 flex flex-col gap-2">
                     <Button ref={cta} size="lg" onClick={() => (location.hash = "#home")}>
                       Show my colleges
                       <ArrowRight />
@@ -676,34 +794,80 @@ export function HomeScreen() {
         }
       />
 
-      <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 pt-8 max-lg:grid-cols-1 max-md:pt-6">
+      <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 pt-8 max-lg:grid-cols-1 max-md:gap-5 max-md:pt-6">
         <div className="flex flex-col gap-5">
-          {/* Next step: the one primary action of the page */}
-          <Card className="gap-4 bg-ink p-6 text-white shadow-[var(--sh-md)] max-md:p-5">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.06em] text-white/70">
-              <Target className="size-3.5" aria-hidden="true" />
-              Next step
+          {/* Next step: the one primary action of the page, with Cal pointing at it */}
+          <Card className="relative gap-5 overflow-hidden bg-ink p-7 text-white shadow-[var(--sh-md)] max-md:p-5">
+            <span aria-hidden className="pointer-events-none absolute -top-24 -right-20 size-[320px] rounded-full bg-[radial-gradient(closest-side,rgba(79,205,232,.32),transparent)]" />
+            <span aria-hidden className="pointer-events-none absolute -bottom-32 left-1/3 size-[260px] rounded-full bg-[radial-gradient(closest-side,rgba(79,205,232,.12),transparent)]" />
+            <div className="relative flex items-start justify-between gap-4">
+              <div className="flex min-w-0 flex-col gap-3">
+                <div className="flex items-center gap-2 text-overline font-bold uppercase text-cal-bg/80">
+                  <Target className="size-3.5" aria-hidden="true" />
+                  Next step
+                </div>
+                {mode === "loading" ? (
+                  <Loading label="Loading your next step">
+                    <div className="h-8 w-64 max-w-full rounded-lg bg-white/12" />
+                  </Loading>
+                ) : (
+                  <div className="text-h2 font-extrabold tracking-[-.02em] text-balance max-md:text-h3">{mode === "new" ? "Add your SAT score" : "Finish your Why Brown essay"}</div>
+                )}
+                <p className="text-body text-white/70">{mode === "new" ? "It sharpens your chances at every college. About 5 minutes." : "Brown's early decision deadline is November 1, 9:59 AM your time."}</p>
+              </div>
+              <div className="shrink-0 max-sm:hidden">
+                <Cal size={72} look={{ x: -0.6, y: -0.5 }} mood={mode === "new" ? "excited" : "focused"} />
+              </div>
             </div>
-            {mode === "loading" ? (
-              <Loading label="Loading your next step">
-                <div className="h-7 w-2/3 rounded-lg bg-white/12" />
-              </Loading>
-            ) : (
-              <div className="text-h3 font-bold leading-8 tracking-[-.015em]">{mode === "new" ? "Add your SAT score" : "Finish your Why Brown essay"}</div>
+            {mode === "filled" && (
+              <div className="relative flex flex-col gap-2">
+                <div className="flex justify-between text-label text-white/70">
+                  <span>120 of 250 words</span>
+                  <span className="font-semibold text-white">Due in 9 days</span>
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-white/12" role="meter" aria-label="Essay 48% written" aria-valuenow={48} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="h-full w-[48%] rounded-full bg-[linear-gradient(90deg,#4FCDE8,#9BE7F6)]" />
+                </div>
+              </div>
             )}
-            <div className="flex flex-wrap items-center gap-3">
-              <Button size="lg" className="bg-white text-ink shadow-none hover:bg-white/90">
+            <div className="relative flex flex-wrap items-center gap-3">
+              <Button size="lg" className="bg-white bg-none text-ink shadow-[0_1px_2px_rgba(0,0,0,.2),0_6px_16px_-6px_rgba(0,0,0,.45)] hover:bg-cal-bg hover:shadow-[0_1px_2px_rgba(0,0,0,.2),0_8px_20px_-6px_rgba(0,0,0,.5)]">
                 {mode === "new" ? "Add score" : "Open essay"}
                 <ArrowRight />
               </Button>
-              <span className="text-sm text-white/70">{mode === "new" ? "5 min" : "120 of 250 words · due in 9 days"}</span>
+              <Button variant="ghost" size="lg" className="text-white/80 hover:bg-white/10 hover:text-white">
+                {mode === "new" ? "Do it later" : "See all tasks"}
+              </Button>
             </div>
           </Card>
+
+          {/* At a glance */}
+          {mode === "loading" ? (
+            <Skeleton className="h-[104px] w-full rounded-[20px]" />
+          ) : (
+            <StatGroup
+              stats={
+                mode === "new"
+                  ? [
+                      { label: "Colleges on your list", value: "0", line: "Build your list next" },
+                      { label: "Deadlines this month", value: "0" },
+                      { label: "SAT estimate", value: "—", line: "Take a practice set" },
+                      { label: "Essays", value: "0 of 0", line: "Come with your list" },
+                    ]
+                  : [
+                      { label: "Colleges on your list", value: "8", line: "2 reach, 4 match, 2 safety" },
+                      { label: "Deadlines this month", value: "3", line: "Next in 2 days" },
+                      { label: "SAT estimate", value: "1345", line: "Range 1310 to 1380" },
+                      { label: "Essays", value: "2 of 6", extra: <MeterBar value={33} label="2 of 6 essays done" /> },
+                    ]
+              }
+            />
+          )}
 
           {mode !== "loading" && mode === "new" && (
             <Card>
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold tracking-[-.01em]">Finish setting up</h2>
+                <h2 className="text-title font-bold tracking-[-.015em]">Finish setting up</h2>
                 <span className="text-label font-medium tabular-nums text-muted-foreground">2 of 5</span>
               </div>
               <div className="-mx-2 -my-2 flex flex-col">
@@ -720,7 +884,7 @@ export function HomeScreen() {
 
           <Card>
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold tracking-[-.01em]">Upcoming deadlines</h2>
+              <h2 className="text-title font-bold tracking-[-.015em]">Upcoming deadlines</h2>
               <Button variant="link" size="sm">See all</Button>
             </div>
             {mode === "loading" && (
@@ -759,7 +923,7 @@ export function HomeScreen() {
 
           <Card className="gap-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold tracking-[-.01em]">SAT today</h2>
+              <h2 className="text-title font-bold tracking-[-.015em]">SAT today</h2>
               <span className="text-label font-medium text-muted-foreground">Estimate 1310–1380</span>
             </div>
             {mode === "loading" ? (
@@ -779,10 +943,13 @@ export function HomeScreen() {
 
         {/* Right rail */}
         <aside aria-label="Shortcuts" className="flex flex-col gap-5">
-          <Card className="items-start gap-3 max-md:hidden">
-            <div>
-              <h2 className="text-base font-bold">Not sure where to start?</h2>
-              <p className="mt-1 text-sm leading-[22px] text-ink-2">Cal knows your list and deadlines.</p>
+          <Card className="items-start gap-4 bg-cal-bg shadow-[0_0_0_1px_var(--cal-line)] max-md:hidden">
+            <div className="flex items-center gap-3">
+              <Cal size={44} mood="happy" />
+              <div>
+                <h2 className="text-body font-bold">Not sure where to start?</h2>
+                <p className="mt-0.5 text-label text-ink-2">Cal knows your list and deadlines.</p>
+              </div>
             </div>
             <AskCalButton size="default" />
           </Card>

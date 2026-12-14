@@ -18,11 +18,11 @@
  * vector-sharp at every size. Rule: never more than one Cal on a screen.
  */
 import * as React from "react";
-import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue, type Transition } from "motion/react";
 import { cn } from "@/lib/utils";
 
 const EYE = "#0A2742";
-export type CalMood = "calm" | "thinking" | "wow" | "focused" | "oops" | "love" | "happy" | "giggle" | "content" | "wink";
+export type CalMood = "calm" | "thinking" | "wow" | "focused" | "oops" | "love" | "happy" | "giggle" | "content" | "wink" | "excited" | "sad";
 export type CalReaction = "right" | "wrong" | "dizzy" | null;
 
 /* The original artwork's geometry (160 box): ball at 80,80 radius 52; eyes at x 65.17 and 94.83. */
@@ -117,8 +117,14 @@ function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
         </>
       );
     case "wow":
-      // wide open and raised a little
-      return <ellipse cy="-1.5" rx="8.6" ry="10.4" fill="currentColor" />;
+      // surprise: big round eyes, raised
+      return <ellipse cy="-2" rx="10" ry="11.6" fill="currentColor" />;
+    case "excited":
+      // eager: taller, bolder pills, lifted
+      return <path d="M0 6V-9" {...ink} strokeWidth={EYE_W * 1.22} />;
+    case "sad":
+      // a lid slants down toward the outer corner, eyes sit lower
+      return <path d="M-6.4 0.2L6.4-3.6V4.4A6.4 6.4 0 0 1-6.4 4.4Z" fill="currentColor" transform={side < 0 ? "translate(0 1.5) scale(1.15)" : "translate(0 1.5) scale(-1.15 1.15)"} />;
     case "focused":
       // a lid comes down over the top of the eye: determined
       return (
@@ -157,74 +163,119 @@ function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
   }
 }
 
-const OPEN: Look[] = ["calm", "wow", "focused", "worried", "oops", "thinking"];
-
-/* Warm cheeks for the happiest faces: an opaque coral core with a soft edge, so it stays warm on cyan instead of going grey. */
-const BLUSH: Look[] = ["smile", "happy", "giggle", "love", "wink"];
-function Blush({ side, id }: { side: -1 | 1; id: (k: string) => string }) {
-  return <ellipse cx={side * 4.5} cy="13.5" rx="7.4" ry="4" fill={`url(#${id("bl")})`} />;
-}
+const OPEN: Look[] = ["calm", "wow", "focused", "worried", "oops", "thinking", "excited", "sad"];
 
 /*
- * Cal's loader, from the original animation: the eyes slide together, melt
- * into one dot, open into a ring, then close into the C of the logo, which
- * spins (two easing turns per loop). The two eyes become the top and bottom
- * halves of the C, so it reads as the same Cal, busy.
+ * Cal's loader. The eyes slide together and melt into one dot (from the
+ * original logo animation), the dot rises to the top of the face and grows
+ * into an arc that stretches and shrinks as it travels round the inside of
+ * the ball (the motion of an indeterminate progress ring: the head runs ahead,
+ * the tail catches up). Same ink and thickness as the logo's C. When loading
+ * ends, the arc shrinks back to a dot at the top, drops to the middle and
+ * splits into the eyes.
  */
-const L_TOP = [
-  "M65.17 86C65.17 84 65.17 82 65.17 80C65.17 78 65.17 76 65.17 74",
+const M_TOP = [
+  "M65.17 86C65.17 84 65.17 82 65.17 80C[REDACTED-PAN]",
   "M63.6 85C63.6 83.33 63.6 81.67 63.6 80C63.6 78.33 63.6 76.67 63.6 75",
   "M72 85C72 83.33 72 81.67 72 80C72 78.33 72 76.67 72 75",
   "M77.8 80C77.8 78.78 78.78 77.8 80 77.8C81.22 77.8 82.2 78.78 82.2 80",
-  "M42 80C42 59.01 59.01 42 80 42C100.99 42 118 59.01 118 80",
-  "M46 80C46 61.22 61.22 46 80 46C98.78 46 114 61.22 114 80",
-  "M46 80C46 65.92 54.67 53.3 67.82 48.26C80.96 43.21 95.85 46.79 105.27 57.25",
 ];
-const L_BOT = [
+const M_BOT = [
   "M94.83 86C94.83 84 94.83 82 94.83 80C94.83 78 94.83 76 94.83 74",
   "M96.4 85C96.4 83.33 96.4 81.67 96.4 80C96.4 78.33 96.4 76.67 96.4 75",
   "M88 85C88 83.33 88 81.67 88 80C88 78.33 88 76.67 88 75",
   "M77.8 80C77.8 81.22 78.78 82.2 80 82.2C81.22 82.2 82.2 81.22 82.2 80",
-  "M42 80C42 100.99 59.01 118 80 118C100.99 118 118 100.99 118 80",
-  "M46 80C46 98.78 61.22 114 80 114C98.78 114 114 98.78 114 80",
-  "M46 80C46 94.08 54.67 106.7 67.82 111.74C80.96 116.79 95.85 113.21 105.27 102.75",
 ];
-const L_W = [12.36, 13.4, 14, 17, 10.5, 14, 14];
-const L_TIMES = [0, 0.1, 0.26, 0.42, 0.64, 0.82, 1];
-// per stage: settle into the anticipation, slide in fast, melt, burst open, draw in, close into the C
-const L_EASE = ["easeOut", [0.5, 0, 0.2, 1], "easeIn", [0.2, 0.9, 0.3, 1.15], "easeInOut", [0.4, 0, 0.2, 1]] as const;
+const M_W = [12.36, 13.4, 14, 17];
+const M_TIMES = [0, 0.25, 0.6, 1];
+const RING = 33; // ring radius in the 160 box, inside the 52 ball
+const ARC_W = 14;
+const DOT_TOP = 80 - RING;
+const CIRC = 2 * Math.PI * RING; // dash lengths in real units (pathLength is not drawn the same everywhere)
 
 function Loader({ still, closing }: { still: boolean; closing: boolean }) {
-  const spin = useMotionValue(0);
-  const pulse = useMotionValue(1);
+  const [stage, setStage] = React.useState<"melt" | "dot" | "arc">(still ? "arc" : "melt");
+  const dotY = useMotionValue(80);
+  const dotX = useMotionValue(80);
+  const dotR = useMotionValue(10.7); // the melted dot's size, shrinking to the arc's thickness
+  const len = useMotionValue(still ? 26 : 0.4); // dash length, percent of the ring
+  const off = useMotionValue(0); // dash offset, percent
+  const rot = useMotionValue(0); // degrees
+  const ring = useTransform(() => `rotate(${(rot.get() - 90).toFixed(2)} 80 80)`);
+  const dash = useTransform(() => `${(len.get() * CIRC / 100).toFixed(2)} ${((100 - len.get()) * CIRC / 100).toFixed(2)}`); // one dash per turn, never two
+  const dashOff = useTransform(() => ((off.get() * CIRC) / 100).toFixed(2));
+  const arcRef = React.useRef<SVGCircleElement>(null);
+  useMotionValueEvent(dash, "change", (v) => arcRef.current?.setAttribute("stroke-dasharray", v));
+  useMotionValueEvent(dashOff, "change", (v) => arcRef.current?.setAttribute("stroke-dashoffset", v));
+  const dotRef = React.useRef<SVGCircleElement>(null);
+  useMotionValueEvent(dotY, "change", (v) => dotRef.current?.setAttribute("cy", v.toFixed(2)));
+  useMotionValueEvent(dotX, "change", (v) => dotRef.current?.setAttribute("cx", v.toFixed(2)));
+  useMotionValueEvent(dotR, "change", (v) => dotRef.current?.setAttribute("r", v.toFixed(2)));
+
   React.useEffect(() => {
     if (still) return;
-    if (closing) {
-      // carry the spin on to the next upright turn and settle there with a little give, then melt back
-      const a = animate(spin, Math.ceil((spin.get() + 40) / 360) * 360, { type: "spring", stiffness: 170, damping: 15 });
-      const b = animate(pulse, 1, { duration: 0.2 });
-      return () => (a.stop(), b.stop());
-    }
-    let a: { stop: () => void } | undefined, b: { stop: () => void } | undefined;
-    const t = window.setTimeout(() => {
-      // two turns per loop: slow start, fast middle, soft stop; the C swells a touch at full speed
-      a = animate(spin, [0, 720], { duration: 1.6, ease: [0.5, 0, 0.25, 1], repeat: Infinity, repeatDelay: 0.12 });
-      b = animate(pulse, [1, 1.045, 1], { duration: 1.6, times: [0, 0.38, 1], ease: "easeInOut", repeat: Infinity, repeatDelay: 0.12 });
-    }, 1000);
-    return () => (clearTimeout(t), a?.stop(), b?.stop());
-  }, [still, closing, spin, pulse]);
-  const rot = useTransform(() => `rotate(${spin.get().toFixed(1)} 80 80) translate(80 80) scale(${pulse.get().toFixed(4)}) translate(-80 -80)`);
+    let live = true;
+    const stops: { stop: () => void }[] = [];
+    const go = (mv: MotionValue<number>, to: number | number[], o: object) =>
+      new Promise<void>((res) => stops.push(animate(mv, to as number, { ...o, onComplete: () => res() } as never)));
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      if (!closing) {
+        await wait(560); // the eyes melt (paths below)
+        if (!live) return;
+        setStage("dot");
+        // the dot rises to the top of the face, slimming to the arc's thickness, with a small overshoot
+        void go(dotR, ARC_W / 2, { duration: 0.26, ease: "easeOut" });
+        await go(dotY, DOT_TOP, { duration: 0.24, ease: [0.3, 1.35, 0.5, 1] });
+        if (!live) return;
+        setStage("arc");
+        stops.push(animate(rot, [0, 360], { duration: 2.1, ease: "linear", repeat: Infinity }));
+        stops.push(animate(len, [0.4, 62, 0.4], { duration: 1.35, times: [0, 0.5, 1], ease: [[0.4, 0, 0.2, 1], [0.4, 0, 0.2, 1]] as never, repeat: Infinity }));
+        stops.push(animate(off, [0, -12, -100], { duration: 1.35, times: [0, 0.5, 1], ease: [[0.4, 0, 0.2, 1], [0.4, 0, 0.2, 1]] as never, repeat: Infinity }));
+      } else {
+        rot.stop(); len.stop(); off.stop();
+        // shrink to a dot where the head is, then carry it round to the top
+        await go(len, 0.4, { duration: 0.24, ease: "easeOut" });
+        // then the dot glides straight back to the middle from wherever it is and grows
+        const head = ((rot.get() - off.get() * 3.6) * Math.PI) / 180;
+        dotX.set(80 + RING * Math.sin(head));
+        dotY.set(80 - RING * Math.cos(head));
+        dotR.set(ARC_W / 2);
+        setStage("dot");
+        void go(dotR, 10.7, { duration: 0.3 });
+        void go(dotX, 80, { duration: 0.3, ease: [0.4, 0, 0.2, 1] });
+        await go(dotY, 80, { duration: 0.3, ease: [0.4, 0, 0.2, 1] });
+        if (!live) return;
+        setStage("melt");
+      }
+    })();
+    return () => {
+      live = false;
+      stops.forEach((s) => s.stop());
+    };
+  }, [still, closing, dotY, len, off, rot]);
+
   const rev = <T,>(a: readonly T[]) => [...a].reverse();
-  const morph = still
+  const morph: Transition = still
     ? { duration: 0 }
     : closing
-      ? { duration: 0.75, times: L_TIMES, ease: rev(L_EASE).map(() => "easeInOut" as const), delay: 0.38 }
-      : { duration: 1.0, times: L_TIMES, ease: [...L_EASE] as never };
+      ? { duration: 0.5, times: M_TIMES, ease: ["easeOut", "easeInOut", [0.3, 0, 0.2, 1]] }
+      : { duration: 0.55, times: M_TIMES, ease: ["easeOut", [0.5, 0, 0.2, 1], "easeIn"] };
   return (
-    <TrackedG t={rot} fill="none" stroke={EYE} strokeLinecap="round" strokeLinejoin="round">
-      <motion.path initial={{ d: L_TOP[0], strokeWidth: L_W[0] }} animate={{ d: closing ? rev(L_TOP) : L_TOP, strokeWidth: closing ? rev(L_W) : L_W }} transition={morph} />
-      <motion.path initial={{ d: L_BOT[0], strokeWidth: L_W[0] }} animate={{ d: closing ? rev(L_BOT) : L_BOT, strokeWidth: closing ? rev(L_W) : L_W }} transition={morph} />
-    </TrackedG>
+    <g fill="none" stroke={EYE} strokeLinecap="round" strokeLinejoin="round">
+      {stage === "melt" && (
+        <>
+          <motion.path initial={{ d: closing ? M_TOP[3] : M_TOP[0], strokeWidth: closing ? M_W[3] : M_W[0] }} animate={{ d: closing ? rev(M_TOP) : M_TOP, strokeWidth: closing ? rev(M_W) : M_W }} transition={morph} />
+          <motion.path initial={{ d: closing ? M_BOT[3] : M_BOT[0], strokeWidth: closing ? M_W[3] : M_W[0] }} animate={{ d: closing ? rev(M_BOT) : M_BOT, strokeWidth: closing ? rev(M_W) : M_W }} transition={morph} />
+        </>
+      )}
+      {stage === "dot" && <circle ref={dotRef} cx={dotX.get()} cy={dotY.get()} r={dotR.get()} fill={EYE} stroke="none" />}
+      {stage === "arc" && (
+        <TrackedG t={ring}>
+          <circle ref={arcRef} cx="80" cy="80" r={RING} strokeWidth={ARC_W} strokeDasharray={dash.get()} strokeDashoffset={dashOff.get()} />
+        </TrackedG>
+      )}
+    </g>
   );
 }
 
@@ -240,6 +291,7 @@ export function Cal({
   roll,
   turn,
   dizzy,
+  eyeSize,
   className,
   title,
   /* older call sites */
@@ -257,6 +309,7 @@ export function Cal({
   roll?: MotionValue<number>; // degrees the face has turned while rolling
   turn?: { yaw: MotionValue<number>; pitch: MotionValue<number> }; // extra head turn from a move (radians)
   dizzy?: MotionValue<number>; // 0..1: blends the eyes into turning spirals
+  eyeSize?: { s: MotionValue<number>; y: MotionValue<number> }; // eye scale and extra squash from a move
   className?: string;
   title?: string;
   happy?: boolean;
@@ -279,7 +332,7 @@ export function Cal({
   }
   React.useEffect(() => {
     if (!closing) return;
-    const t = setTimeout(() => setClosing(false), still ? 0 : 1200);
+    const t = setTimeout(() => setClosing(false), still ? 0 : 1350);
     return () => clearTimeout(t);
   }, [closing, still]);
 
@@ -309,7 +362,10 @@ export function Cal({
   const eyeR = useTransform(() => eyeTransform(yawAll(), pitchAll(), 1));
   const inkL = useTransform(() => eyeInk(yawAll(), pitchAll(), -1));
   const inkR = useTransform(() => eyeInk(yawAll(), pitchAll(), 1));
-  const lids = useTransform(() => `scale(1 ${blink.get().toFixed(3)})`);
+  const lids = useTransform(() => {
+    const k = eyeSize?.s.get() ?? 1;
+    return `scale(${k.toFixed(3)} ${(k * (eyeSize?.y.get() ?? 1) * blink.get()).toFixed(3)})`;
+  });
   const body = useTransform(
     () => `translate(${sway.get().toFixed(2)} ${(-lift.get()).toFixed(2)}) translate(80 132) scale(${(2 - squash.get()).toFixed(3)} ${squash.get().toFixed(3)}) translate(-80 -132)`,
   );
@@ -406,11 +462,6 @@ export function Cal({
           <stop offset="0" stopColor="#056A87" stopOpacity=".55" />
           <stop offset="1" stopColor="#056A87" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id={id("bl")}>
-          <stop offset="0" stopColor="#FF8E8A" stopOpacity=".95" />
-          <stop offset=".55" stopColor="#FF8E8A" stopOpacity=".7" />
-          <stop offset="1" stopColor="#FF8E8A" stopOpacity="0" />
-        </radialGradient>
         <radialGradient id={id("g")}>
           <stop offset="0" stopColor="#0A2742" stopOpacity=".22" />
           <stop offset="1" stopColor="#0A2742" stopOpacity="0" />
@@ -475,7 +526,6 @@ export function Cal({
                     <Eye look={eyes} side={side} />
                   )}
                 </TrackedG>
-                {BLUSH.includes(eyes) && <Blush side={side} id={id} />}
               </TrackedG>
             ))}
           </TrackedG>

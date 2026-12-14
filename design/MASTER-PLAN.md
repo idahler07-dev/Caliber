@@ -219,3 +219,28 @@ Round 6 log
 - `cal-stage.tsx`: `lookAt(element)` gaze; jump kind chosen from the distance; per-move faces (wiggle giggles, lean winks, nod and stretch are content).
 - Onboarding follows the choreography map: each question has its own beat; Cal reads each new page, follows the answer you point at or the field you type in, goes onto the country and major you pick, rolls off to search, and drops onto "Show my colleges" on the recap. Idle only after 8 s and 20 s of quiet.
 - Review: sampled every move and the loader frame by frame; fixed a one-frame flash at the end of loading, blinks on closed eyes, a mask-based shading that rendered ghost eyes (replaced by per-eye ink colour).
+
+## Round 7 (Daler, 17:00 and 17:01; he is away, so these are my calls)
+
+1. **Blush:** a glass ball can't blush like skin, and a flat pink patch reads as a sticker. I try one version that is lit and shaded like the ball (soft, wide, fading toward the rim); if it still reads as a sprite in the stills, I drop it and let the eye shapes carry the warmth.
+2. **Loader:** the spinning C is a rigid shape turning, which looks like a generic spinner. New direction: the eyes melt into one dot that rises to the top of the face and grows into an arc that stretches and shrinks as it travels round the inside of the ball (the motion pattern of Material's indeterminate progress, the most tested loader on the web), then shrinks back to the dot and splits into the eyes. Same ink, same thickness as the logo's C, so the brand stays.
+3. **Expressions:** eye size is part of the expression now. Surprise and excitement get bigger eyes, sadness droops, focus narrows; new faces excited and sad. Eyes also squint in anticipation of a jump and squash on landing.
+4. **Jumps:** follow-through. Cal leans into the direction of travel in the air, the face looks where he is going, the eyes squash and the face dips on landing, then springs back; deeper crouch before take-off.
+5. **Onboarding beats with meaning instead of plain nods:** name gets a small bow and a happy pop ("nice to meet you"); grade 12 or gap year gets a determined face and a ready crouch (time matters), grades 9 to 11 a light happy bounce (plenty of time); SAT booked gets a focused nod; the rest stay as mapped in round 6.
+6. **Sign-in gets Cal:** he watches the email field and follows the text as you type; an invalid address gets a worried look; while you type the code he turns away and closes his eyes (privacy); a wrong code gets oops; success gets a cheer.
+7. **Buttons:** one radius per size (10, 12, 14), a lit top edge and soft depth on the primary, crisper secondary, clearer ghost hover, the same pressed feel everywhere, icon sizes per size.
+8. **Overall look:** spacing and sizing pass on the sign-in, onboarding and home screens with the type scale from round 5.
+9. **Onboarding look (17:04):** a two-part layout on laptop (Cal and the question on the left, answers on the right) so the page feels designed rather than a centred form; a slimmer step header with a numbered step; answer cards with a leading letter key and a clearer selected state; a soft tinted backdrop behind Cal.
+10. **Home look (17:04):** a clearer hierarchy: a greeting with Cal, one "next step" hero card, then setup progress, deadlines and colleges as even cards with one heading style; fewer borders, more spacing.
+
+Round 7 log
+- Blush tried once more, lit and blurred; on cyan glass any pink at partial strength turns grey, so it is gone. Warmth comes from eye shapes.
+- Loader rebuilt: melt to a dot, the dot rises with a small overshoot, grows into an arc that stretches and shrinks as it travels round (real dash lengths, so every browser draws one arc), then shrinks and glides straight back to the middle and splits into the eyes.
+- Expressions: eye size and squash are inputs now; new excited and sad; wow is bigger.
+- Jumps: crouch with a squint and a beat, lean and wide eyes in flight, landing squash with the face dipping and the eyes squashing, spring back.
+- New moves: bow, ready, excited (a quick three-bounce burst).
+- Sign-in: Cal perches on the card's top edge; reads along as you type the email, worried on a bad address, turns away with closed eyes while you type the code, thinks while it checks, oops on a wrong code, cheers on success.
+- Buttons: radius 10/12/14, lit primary with a soft drop that deepens on hover, crisper secondary, ghost labels medium weight, one press for all (down 1px, 98.5%).
+- Onboarding: two columns on laptop (Cal and question left, answers right), segmented step header, step pill, larger heading, lettered answer cards (press A to E), soft glow behind Cal, skeleton college cards while searching, name field in a card.
+- Home: next-step hero with a cyan glow, Cal looking at the button, essay progress and a second quiet action; an at-a-glance row (list, deadlines, SAT estimate, essays); one heading style; Ask Cal card tinted and with Cal.
+- Review: sampled loader, jumps and the new moves frame by frame; fixed two arcs showing at once, a dot size jump, slow closing, a too-long excited move.

@@ -26,11 +26,11 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform, type M
 import { Cal, type CalMood, type CalReaction } from "./cal";
 import { cn } from "@/lib/utils";
 
-export type CalReact = "hop" | "nod" | "wiggle" | "spin" | "lean" | "peek" | "bounce" | "lookAround" | "shimmy" | "stretch";
+export type CalReact = "hop" | "nod" | "wiggle" | "spin" | "lean" | "peek" | "bounce" | "lookAround" | "shimmy" | "stretch" | "bow" | "ready" | "excited";
 export type CalJourney = "leap" | "skip" | "drop" | "flip";
 export type CalMove = CalReact | "react" | "cheer" | "oops" | "think" | "rollBack" | "rollAcross" | "dizzy";
 
-export const CAL_REACTS: CalReact[] = ["hop", "nod", "wiggle", "spin", "lean", "peek", "bounce", "lookAround", "shimmy", "stretch"];
+export const CAL_REACTS: CalReact[] = ["hop", "nod", "wiggle", "spin", "lean", "peek", "bounce", "lookAround", "shimmy", "stretch", "bow", "ready", "excited"];
 const REACTS = CAL_REACTS;
 export const CAL_JOURNEYS: CalJourney[] = ["leap", "skip", "drop", "flip"];
 const JOURNEYS = CAL_JOURNEYS;
@@ -59,6 +59,8 @@ export function useCalStage(size: number) {
   const amp = useMotionValue(0); // dizziness strength, 0..1
   const phase = useMotionValue(0);
   const dizzy = useMotionValue(0); // spiral eyes, 0..1
+  const eyeS = useMotionValue(1); // eye size: bigger for excitement and surprise
+  const eyeY = useMotionValue(1); // eye squash: squint before a push-off, squash on landing
   const gazeYaw = useMotionValue(0); // where Cal is looking on the page (radians), set by lookAt
   const gazePitch = useMotionValue(0);
   const turnYaw = useTransform(() => gazeYaw.get() + yawOff.get() + amp.get() * 0.26 * Math.cos(phase.get()));
@@ -89,14 +91,27 @@ export function useCalStage(size: number) {
       if (flip) roll.set(r0 + flip * 360 * Math.min(1, Math.max(0, (v - 0.1) / 0.8)));
     });
     yawOff.set(0);
-    const look = run(yawOff, Math.sign(tx - x0) * 0.3, { duration: 0.2 });
+    const dir = Math.sign(tx - x0);
+    // in the air: looks where it is going (a little down when dropping), leans into the travel, eyes open wide
+    const look = Promise.all([
+      run(yawOff, dir * 0.3, { duration: 0.2 }),
+      run(pitchOff, ty > y0 + r ? -0.14 : 0.06, { duration: 0.25 }),
+      run(tiltBase, dir * 7, { duration: duration * 0.45, ease: "easeOut" }),
+      run(eyeY, 1, { duration: 0.12 }),
+      run(eyeS, 1.1, { duration: 0.2 }),
+    ]);
     await Promise.all([p.go(duration), squashTo(0.94, 1.07, duration * 0.3).then(() => squashTo(1, 1, duration * 0.4)), look]);
     stop();
     void run(yawOff, 0, { duration: 0.5, ease: "easeInOut" });
   };
 
   const land = async (bounces: number[]) => {
-    await squashTo(1.1, 0.88, 0.07);
+    // follow-through: the body squashes, the face carries on down a moment, the eyes squash, then all spring back
+    void run(tiltBase, 0, { type: "spring", stiffness: 300, damping: 14 });
+    void run(pitchOff, [-0.16, 0], { duration: 0.45, ease: [0.2, 0.8, 0.3, 1] });
+    void run(eyeY, [0.72, 1.08, 1], { duration: 0.42, times: [0, 0.45, 1], ease: "easeOut" });
+    void run(eyeS, 1, { duration: 0.35 });
+    await squashTo(1.12, 0.86, 0.07);
     for (const b of bounces) {
       await squashTo(1, 1, 0.06);
       await run(y, y.get() - b, { duration: 0.14, ease: [0.2, 0.7, 0.3, 1] });
@@ -107,6 +122,7 @@ export function useCalStage(size: number) {
   };
 
   const hop = async (height: number) => {
+    void run(eyeY, [1, 0.8, 1.06, 1], { duration: 0.55, times: [0, 0.2, 0.5, 1] });
     await squashTo(1.07, 0.9, 0.09); // anticipation
     await Promise.all([run(y, -height, { duration: 0.24, ease: [0.2, 0.7, 0.3, 1] }), squashTo(0.96, 1.05, 0.12).then(() => squashTo(1, 1, 0.12))]);
     await run(y, 0, { duration: 0.2, ease: [0.6, 0, 0.9, 0.5] });
@@ -175,15 +191,47 @@ export function useCalStage(size: number) {
       await Promise.all([run(tiltBase, 0, SETTLE), run(yawOff, 0, { duration: 0.5 }), run(x, 0, SETTLE)]);
     } else if (k === "peek") {
       setMood("wow");
+      void run(eyeS, [1, 0.85, 1.18, 1.08], { duration: 0.6, times: [0, 0.3, 0.55, 1] });
       await squashTo(1.12, 0.84, 0.18);
       await Promise.all([run(pitchOff, 0.28, { duration: 0.3 }), run(y, [0, -r * 0.3, 0], { duration: 0.4, ease: "easeOut" }), squashTo(1, 1, 0.15)]);
       await settle();
       await wait(200);
-      await run(pitchOff, 0, { duration: 0.5, ease: "easeInOut" });
+      await Promise.all([run(pitchOff, 0, { duration: 0.5, ease: "easeInOut" }), run(eyeS, 1, { duration: 0.5 })]);
     } else if (k === "bounce") {
       setMood("happy");
       await hop(r * 0.35);
       await hop(r * 0.2);
+    } else if (k === "bow") {
+      // "nice to meet you": a small bow (body tips forward, face down), then a happy pop
+      setMood("content");
+      await Promise.all([run(pitchOff, -0.34, { duration: 0.35, ease: "easeInOut" }), squashTo(1.05, 0.93, 0.35), run(y, 3, { duration: 0.35 })]);
+      await wait(180);
+      setMood("happy");
+      await Promise.all([run(pitchOff, 0.08, { duration: 0.3, ease: "easeOut" }), squashTo(0.96, 1.05, 0.18), run(y, -r * 0.18, { duration: 0.22, ease: "easeOut" })]);
+      await Promise.all([run(pitchOff, 0, { duration: 0.4 }), run(y, 0, { duration: 0.24, ease: [0.6, 0, 0.9, 0.5] })]);
+      await settle();
+    } else if (k === "ready") {
+      // determined: narrows the eyes, crouches and holds, then springs up a touch, set to go
+      setMood("focused");
+      await Promise.all([squashTo(1.08, 0.88, 0.28), run(pitchOff, -0.08, { duration: 0.28 })]);
+      await wait(260);
+      await Promise.all([squashTo(0.97, 1.04, 0.14), run(y, -r * 0.12, { duration: 0.16, ease: "easeOut" }), run(pitchOff, 0.04, { duration: 0.2 })]);
+      await Promise.all([run(y, 0, { duration: 0.16 }), run(pitchOff, 0, { duration: 0.3 })]);
+      await settle();
+      await wait(300);
+    } else if (k === "excited") {
+      // big eager eyes and three quick little bounces
+      setMood("excited");
+      const h = r * 0.28;
+      const T = [0, 0.16, 0.33, 0.47, 0.62, 0.74, 0.86, 1];
+      await Promise.all([
+        run(eyeS, [1, 1.22, 1.18, 1.2, 1.16, 1.18, 1.15, 1.15], { duration: 0.95, times: T }),
+        run(y, [0, -h, 0, -h * 0.7, 0, -h * 0.4, 0, 0], { duration: 0.95, times: T, ease: "easeInOut" }),
+        run(sy, [1, 1.05, 0.9, 1.04, 0.93, 1.03, 0.96, 1], { duration: 0.95, times: T }),
+        run(sx, [1, 0.96, 1.08, 0.97, 1.05, 0.98, 1.03, 1], { duration: 0.95, times: T }),
+      ]);
+      await wait(250);
+      await run(eyeS, 1, { duration: 0.3 });
     } else if (k === "lookAround") {
       // curious: a look one way, the other way, up, then back to you
       const s = Math.random() < 0.5 ? -1 : 1;
@@ -287,7 +335,9 @@ export function useCalStage(size: number) {
       const up = Math.max(0, y.get() - to.y); // how far it climbs
       const down = Math.max(0, to.y - y.get()); // how far it drops
       setMood(k === "flip" ? "wow" : "happy");
-      await squashTo(1.1, 0.86, 0.11); // anticipation
+      // anticipation: a crouch with a squint, a beat before the push-off
+      await Promise.all([squashTo(1.12, 0.84, 0.14), run(eyeY, 0.7, { duration: 0.12 })]);
+      await wait(40);
       if (k === "leap") {
         await arc(to.x, to.y, r * 1.2 + up * 0.6 + down * 0.45, t);
         await land([r * 0.18]);
@@ -318,19 +368,23 @@ export function useCalStage(size: number) {
   };
 
   /* Look at a spot on the page (an element), or back at the student with null. */
-  const lookAt = (el: Element | null) => {
+  const gaze = (yv: number, pv: number) => {
+    animate(gazeYaw, yv, { type: "spring", stiffness: 120, damping: 18 });
+    animate(gazePitch, pv, { type: "spring", stiffness: 120, damping: 18 });
+  };
+  const lookAt = (el: Element | null, point?: { x: number; y: number }) => {
     const home = root.current?.getBoundingClientRect();
     let yv = 0, pv = 0;
-    if (el && home) {
-      const b = el.getBoundingClientRect();
+    if ((el || point) && home) {
+      const b = el?.getBoundingClientRect();
+      const px = point?.x ?? b!.left + b!.width / 2, py = point?.y ?? b!.top + b!.height / 2;
       const cx = home.left + home.width / 2 + x.get(), cy = home.top + home.height * 0.45 + y.get();
-      const dx = b.left + b.width / 2 - cx, dy = b.top + b.height / 2 - cy;
+      const dx = px - cx, dy = py - cy;
       const reach = Math.max(260, size * 3.2);
       yv = Math.max(-1, Math.min(1, dx / reach)) * 0.34;
       pv = Math.max(-1, Math.min(1, -dy / reach)) * 0.26;
     }
-    animate(gazeYaw, yv, { type: "spring", stiffness: 120, damping: 18 });
-    animate(gazePitch, pv, { type: "spring", stiffness: 120, damping: 18 });
+    gaze(yv, pv);
   };
 
   /* Offset from home that puts Cal sitting on top of an element, near its right end. */
@@ -341,7 +395,7 @@ export function useCalStage(size: number) {
     return { x: b.right - size * 0.5 - 14 - (home.left + home.width / 2), y: b.top - home.bottom + size * 0.02 };
   };
 
-  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, offsetOnto, size, busy };
+  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, gaze, offsetOnto, size, busy };
 }
 
 /* A tiny driver for a 0..1 progress with a listener, without a React hook. */
@@ -363,7 +417,7 @@ function progress() {
 export type CalStageState = ReturnType<typeof useCalStage>;
 
 export function CalStage({ stage, follow = true, className, title }: { stage: CalStageState; follow?: boolean; className?: string; title?: string }) {
-  const { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, reaction, mood, loading, size } = stage;
+  const { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, loading, size } = stage;
   // contact shadow: stays on the ground while Cal is in the air nearby, fades on long trips
   const shadowScale = useTransform(y, [-size, 0, size], [0.55, 1, 0.55]);
   const shadowOpacity = useTransform(y, [-size, 0, size], [0.3, 1, 0]);
@@ -385,6 +439,7 @@ export function CalStage({ stage, follow = true, className, title }: { stage: Ca
           roll={roll}
           turn={{ yaw: turnYaw, pitch: turnPitch }}
           dizzy={dizzy}
+          eyeSize={{ s: eyeS, y: eyeY }}
           loading={loading}
           title={title}
         />
