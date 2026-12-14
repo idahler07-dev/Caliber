@@ -18,6 +18,7 @@ export const appPages = [
   { name: "applications", path: "/applications" },
   { name: "deadlines", path: "/deadlines" },
   { name: "essays", path: "/essays" },
+  { name: "build my essay", path: "/essays/build" },
   { name: "sat", path: "/sat" },
   { name: "settings", path: "/settings" },
   { name: "compare", path: "/colleges/compare" },
