@@ -8,20 +8,21 @@ GitHub Actions (`.github/workflows/ci.yml`) runs these checks. All must be green
 
 | Check | Command | What it catches |
 |---|---|---|
-| Types | `npx tsc --noEmit` | Type errors anywhere in the app |
-| Lint | `npm run lint` | ESLint rules, including Next.js and React hooks |
-| Unit tests | `npx vitest run` | Engines: fit, scoring, deadlines, SAT estimate |
-| Page tests | `npx playwright test` | Real pages on a laptop (1280×800) and a phone (Pixel 7) |
+| Types | `pnpm exec tsc --noEmit` | Type errors anywhere in the app |
+| Lint | `pnpm lint` | ESLint rules, including Next.js and React hooks |
+| Unit tests | `pnpm exec vitest run` | Engines: fit, scoring, deadlines, SAT estimate |
+| Page tests | `pnpm exec playwright test` | Real pages on a laptop (1280×800) and a phone (Pixel 7) |
 | Contrast | `node scripts/check-contrast.mjs` | Colour tokens below WCAG AA |
 
-Until the app exists (issue #5), only the contrast check runs; the others skip with a notice.
+Until the app exists (PR #15), only the contrast check runs; the others skip with a notice. Page tests also skip until `@playwright/test` and `@axe-core/playwright` are in the app's devDependencies.
 
 Run them yourself before opening a pull request:
 
 ```bash
-npm ci
-npx tsc --noEmit && npm run lint && npx vitest run
-npm run build && npx playwright test   # needs a Postgres DATABASE_URL
+pnpm install
+pnpm exec tsc --noEmit && pnpm lint && pnpm exec vitest run
+pnpm db:push && pnpm db:seed           # needs a Postgres DATABASE_URL
+pnpm build && pnpm exec playwright test   # needs DEMO_MODE=true for signed-in pages
 node scripts/check-contrast.mjs
 ```
 
@@ -80,6 +81,8 @@ Each phase merges only when its own gates pass, on top of "Every page" above.
 - Days left in the student's zone; amber under 14 days, red under 3 or passed.
 - Reminders 14, 3 and 1 day before, or the student's own choice; none sent after the deadline.
 - Home shows the next five.
+- Picking, changing or clearing a round updates the deadline and its reminders straight away, without the student opening the Deadlines page (`tests/e2e/college-flow.spec.ts`).
+- A reminder is sent once, even if two reminder runs overlap.
 
 **Also:** profile pages and strength score; explore, college page tabs with sources, my list (8 colleges on Free); add to list end to end.
 
@@ -110,7 +113,9 @@ Each phase merges only when its own gates pass, on top of "Every page" above.
 
 ## Signing in during tests
 
-Page tests for signed-in pages create a test student and session directly in the CI database and set the session cookie. The app needs no test-only sign-in route, so nothing like it can reach production.
+Signed-in page tests use the app's demo sign-in (`DEMO_MODE=true`), which the app turns off whenever `VERCEL_ENV` is `production`. `tests/e2e/auth.setup.ts` signs in a test student once, finishes onboarding through `/api/onboarding` (time zone Asia/Tashkent, so times are never checked only in UTC), and saves the session for every signed-in test.
+
+The email-code tests still need a test mailbox or the `outbox` mail transport read from disk; they stay `fixme` until then.
 
 ## Open questions
 

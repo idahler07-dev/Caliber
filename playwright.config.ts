@@ -16,11 +16,17 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "laptop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
-    { name: "phone", use: { ...devices["Pixel 7"] } },
+    // Signs in a test student once (demo provider, DEMO_MODE=true) for the signed-in pages.
+    { name: "signed in", testMatch: /auth\.setup\.ts/ },
+    {
+      name: "laptop",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+      dependencies: ["signed in"],
+    },
+    { name: "phone", use: { ...devices["Pixel 7"] }, dependencies: ["signed in"] },
   ],
   webServer: {
-    command: `npm run start -- --port ${PORT}`,
+    command: `pnpm start --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

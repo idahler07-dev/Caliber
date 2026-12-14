@@ -1,6 +1,7 @@
 # Checks on every pull request (PLAN.md 14.4, TESTING.md).
-# Until the Next.js app exists (Phase 0, issue #5), only the contrast check
+# Until the Next.js app exists (Phase 0, PR #15), only the contrast check
 # runs; the app checks see no package.json and skip with a notice.
+# The app uses pnpm and Prisma `db push` (no migrations folder yet).
 name: CI
 
 on:
@@ -42,24 +43,28 @@ jobs:
           if [ -f package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"
           else echo "::notice::No app yet (Phase 0, issue #5). Skipping types, lint and unit tests."; echo "present=false" >> "$GITHUB_OUTPUT"; fi
       - if: steps.app.outputs.present == 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - if: steps.app.outputs.present == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          cache: pnpm
       - if: steps.app.outputs.present == 'true'
-        run: npm ci
+        run: pnpm install --frozen-lockfile
       - name: Generate Prisma client
         if: steps.app.outputs.present == 'true' && hashFiles('prisma/schema.prisma') != ''
-        run: npx prisma generate
+        run: pnpm exec prisma generate
       - name: Type-check
         if: steps.app.outputs.present == 'true'
-        run: npx tsc --noEmit
+        run: pnpm exec tsc --noEmit
       - name: Lint
         if: steps.app.outputs.present == 'true'
-        run: npm run lint
+        run: pnpm lint
       - name: Unit tests
         if: steps.app.outputs.present == 'true'
-        run: npx vitest run
+        run: pnpm exec vitest run
 
   e2e:
     name: Page tests (laptop and phone)
@@ -80,33 +85,43 @@ jobs:
       DATABASE_URL: postgresql://caliber:caliber@localhost:5432/caliber_test
       AUTH_SECRET: ci-only-not-a-real-secret
       AUTH_URL: http://localhost:3100
+      NEXT_PUBLIC_APP_URL: http://localhost:3100
+      # Test-only sign-in: the app's demo provider, off in Vercel production.
+      DEMO_MODE: "true"
+      MAIL_TRANSPORT: outbox
+      CRON_SECRET: ci-only-cron
     steps:
       - uses: actions/checkout@v4
       - id: app
         run: |
-          if [ -f package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"
-          else echo "::notice::No app yet (Phase 0, issue #5). Skipping page tests."; echo "present=false" >> "$GITHUB_OUTPUT"; fi
+          if [ -f package.json ] && grep -q '"@playwright/test"' package.json; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::No app or no @playwright/test in package.json yet. Skipping page tests."; echo "present=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.app.outputs.present == 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
       - if: steps.app.outputs.present == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          cache: pnpm
       - if: steps.app.outputs.present == 'true'
-        run: npm ci
+        run: pnpm install --frozen-lockfile
       - name: Set up the test database
         if: steps.app.outputs.present == 'true' && hashFiles('prisma/schema.prisma') != ''
         run: |
-          npx prisma migrate deploy
-          npx prisma db seed || echo "::notice::No seed script yet."
+          pnpm exec prisma generate
+          if [ -d prisma/migrations ]; then pnpm exec prisma migrate deploy; else pnpm exec prisma db push; fi
+          pnpm db:seed
       - name: Install the browser
         if: steps.app.outputs.present == 'true'
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
       - name: Build
         if: steps.app.outputs.present == 'true'
-        run: npm run build
+        run: pnpm build
       - name: Page tests
         if: steps.app.outputs.present == 'true'
-        run: npx playwright test
+        run: pnpm exec playwright test
       - name: Keep the report
         if: failure() && steps.app.outputs.present == 'true'
         uses: actions/upload-artifact@v4

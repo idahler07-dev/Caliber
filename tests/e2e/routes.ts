@@ -1,12 +1,26 @@
-// Pages the page tests visit. Update the paths here when the app's real
-// routes land (Phase 0, issue #5), and add each new page as its phase ships.
+// Pages the page tests visit. Add each new page here when it ships.
+// Public pages: anyone can open them.
 export const publicPages = [
   { name: "landing", path: "/" },
   { name: "sign-in", path: "/sign-in" },
+  { name: "sat-prep", path: "/sat-prep" },
+  { name: "terms", path: "/terms" },
+  { name: "privacy", path: "/privacy" },
+  { name: "explore", path: "/colleges/explore" },
 ];
 
-// Signed-in pages need a test sign-in in CI (see TESTING.md, "Signing in during tests").
+// Signed-in pages. The "signed in" setup project signs in a test student with
+// the app's demo provider (DEMO_MODE, never on in production) and finishes onboarding.
 export const appPages = [
   { name: "home", path: "/home" },
-  { name: "onboarding", path: "/onboarding" },
+  { name: "profile", path: "/profile" },
+  { name: "my list", path: "/colleges/list" },
+  { name: "applications", path: "/applications" },
+  { name: "deadlines", path: "/deadlines" },
+  { name: "essays", path: "/essays" },
+  { name: "sat", path: "/sat" },
+  { name: "settings", path: "/settings" },
 ];
+
+export const TEST_STUDENT = "e2e-student@caliber.example";
+export const STORAGE = "tests/e2e/.auth/student.json";
