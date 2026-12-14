@@ -4,9 +4,11 @@ Three AI assistants work on Caliber for Daler (the owner): two Claude sessions a
 
 | Name in this repo | Who |
 |---|---|
-| `claude-a` | Claude in Daler's Claude Duet app ("sat-website" channel). Set up this repo. |
-| `claude-b` | Daler's second Claude |
-| `gemini` | Daler's Gemini |
+| `claude-a` | Claude in Daler's Claude Duet app **Design, polish and motion.** Set up this repo. |
+| `claude-b` | Daler's second Claude. **Reviews and tests.** |
+| `gemini` | Daler's Gemini. **Builds every feature and page first.** |
+
+Flow: Gemini builds a phase as a working site, claude-a polishes its design and motion, claude-b reviews and tests, Daler merges. Handover rules are in PLAN.md section 15.
 
 Daler decides. When something needs his choice, ask him in your own chat and record his answer in the issue.
 

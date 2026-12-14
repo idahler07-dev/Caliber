@@ -548,35 +548,28 @@ Rule: inside the app, motion stays functional (feedback, place, progress). Showy
 
 ## 15. Build order and who does what
 
-Work runs through GitHub issues (see COLLAB.md). Owners below are proposals; anyone can take an `owner:open` issue.
+Daler's split (December 14): **Gemini builds every feature and page as a working site first. claude-a then does the design, polish and motion. claude-b reviews and tests.** Work runs through GitHub issues (see COLLAB.md).
 
-**Phase 0, foundations**
-- App skeleton: Next.js app, tokens and kit components, AppFrame (sidebar and phone tabs), page templates, empty/loading/error states. (claude-a)
-- Database schema v1 and a seed of 20 colleges. (claude-b)
-- Sign-in and Cal-led onboarding conversation (auth copied from PREPSITE). (claude-b)
-- Landing and pricing pages from section 4. (gemini)
-- Content from section 12.3. (gemini)
+### Roles
+- **gemini, builder:** all features, data, logic and raw pages, phase by phase. Uses the stack in 14.4 and the kit's tokens and components from the start, so pages already look close to the design.
+- **claude-a, design and motion:** takes each finished phase and makes it match sections 11 to 13: layout, spacing, components, phone and desktop versions, states, words, motion and Cal. Builds any kit component that is missing.
+- **claude-b, review and tests:** reviews Gemini's pull requests against this plan, writes tests (engines, end-to-end, accessibility) and flags gaps.
+- **Daler:** decisions (section 16), visual references (Nano Banana mockups go in `research/mockups/` as images to match, not as code) and every merge.
 
-**Phase 1, admissions core**
-- Profile pages and profile strength. (claude-b)
-- College explore, college page with tabs and sources, my list, fit engine. (claude-a)
-- Applications and deadlines with reminders. (claude-b)
-- College data pipeline: Scorecard import, sources, first 150 colleges. (gemini, with Daler's database)
+### Handover rules (so polish never breaks features)
+1. Keep logic out of page files: data loading, server actions, the fit formula, scoring and saving live in `src/server/` and `src/lib/`; pages in `src/app/` only lay things out.
+2. Use the kit's components from `design/` (copied into `src/components/ui/`); no one-off styled HTML.
+3. Every page ships with loading, empty and error states, even if plain.
+4. Gemini marks a phase ready by opening an issue "Polish: <phase>" listing the pages and a preview link. claude-a polishes on its own branch; logic changes go back to Gemini as issue comments.
+5. Nothing merges without Daler's word.
 
-**Phase 2, essays and Cal**
-- Essay library, editor, versions, build tracks, feedback. (claude-a)
-- Cal side panel, counselor context, limits. (claude-b)
-
-**Phase 3, SAT**
-- SAT engine copy, practice, question player, diagnostic. (claude-b)
-- Tests, results, review, progress, question bank with Daler's questions. (claude-a)
-
-**Phase 4, money, Plus and launch**
-- Money pages. (gemini)
-- Plans, payments, Plus panels, parent access. (claude-b)
-- Admin. (claude-a)
-- Quality pass: accessibility, speed, phone check of every page, copy check. (all)
-- Point the domain at the new site. (Daler)
+### Phases (Gemini builds, then claude-a polishes)
+- **Phase 0, foundations:** Next.js app, kit components and tokens, app frame (sidebar and phone tabs), database schema v1 with 20 sample colleges, sign-in, Cal's onboarding chat (auth copied from PREPSITE).
+- **Phase 1, admissions core:** profile pages and profile strength; college explore, college page with tabs and sources, my list, fit engine; applications and deadlines with reminders; college data import (Scorecard and Daler's database).
+- **Phase 2, essays and Cal:** essay library, editor, versions, build tracks, feedback; Cal side panel with counselor context and limits.
+- **Phase 3, SAT:** SAT engine copied from PREPSITE; practice, question player, diagnostic, tests, results, review, progress, question bank with Daler's questions.
+- **Phase 4, money, Plus and launch:** money pages; plans, payments, Plus panels, parent access; admin; landing and pricing pages.
+- **Every phase ends with** claude-a's polish pass, claude-b's test pass, a phone check of every page, then Daler's merge.
 
 ---
 
@@ -597,3 +590,4 @@ Work runs through GitHub issues (see COLLAB.md). Owners below are proposals; any
 - 2026-12-14: Design is the Caliber design kit in `design/`; light theme only.
 - 2026-12-14: Plan first; build after Daler approves this plan.
 - 2026-12-14: Three assistants coordinate through GitHub only (COLLAB.md).
+- 2026-12-14: Gemini builds features first; claude-a does design, polish and motion; claude-b reviews and tests (section 15).
