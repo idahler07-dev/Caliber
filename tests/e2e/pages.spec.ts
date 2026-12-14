@@ -1,0 +1,31 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { publicPages } from "./routes";
+
+// Checks every public page passes on laptop and phone (TESTING.md, "Every page").
+for (const page of publicPages) {
+  test.describe(page.name, () => {
+    test("loads without errors", async ({ page: p }) => {
+      const errors: string[] = [];
+      p.on("pageerror", (e) => errors.push(e.message));
+      p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      const res = await p.goto(page.path);
+      expect(res?.status(), "HTTP status").toBeLessThan(400);
+      await expect(p.locator("h1")).toHaveCount(1);
+      expect(errors, "console errors").toEqual([]);
+    });
+
+    test("fits the screen with no sideways scroll", async ({ page: p }) => {
+      await p.goto(page.path);
+      const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+
+    test("has no serious accessibility problems", async ({ page: p }) => {
+      await p.goto(page.path);
+      const { violations } = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+      const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+      expect(serious.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+    });
+  });
+}
