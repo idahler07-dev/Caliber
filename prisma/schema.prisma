@@ -180,6 +180,9 @@ model User {
   reminders      Reminder[]
   conversations  CalConversation[]
   calUsages      CalUsage[]
+  satAttempts    SatAttempt[]
+  satReviews     SatReviewItem[]
+  satTests       SatTest[]
   subscription   Subscription?
   parentAccesses ParentAccess[]
 }
@@ -676,4 +679,88 @@ model ParentAccess {
   student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@index([studentId])
+}
+
+enum SatMode {
+  PRACTICE
+  TEST
+  REVIEW
+}
+
+/// Original practice questions. Never copied from College Board material.
+model SatQuestion {
+  id          String   @id @default(cuid())
+  ref         String   @unique
+  skill       String
+  difficulty  Int      @default(2)
+  passage     String?
+  stem        String
+  choicesJson Json
+  answer      String
+  hint        String
+  explanation String
+  active      Boolean  @default(true)
+  reported    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  attempts SatAttempt[]
+  reviews  SatReviewItem[]
+
+  @@index([skill, active])
+}
+
+model SatAttempt {
+  id         String   @id @default(cuid())
+  userId     String
+  questionId String
+  chosen     String?
+  correct    Boolean
+  timeMs     Int      @default(0)
+  mode       SatMode  @default(PRACTICE)
+  usedHint   Boolean  @default(false)
+  errorCause String?
+  testId     String?
+  createdAt  DateTime @default(now())
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question SatQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, questionId])
+}
+
+/// Spaced review of missed questions: stages 0..3 = days 1, 3, 7, 21.
+model SatReviewItem {
+  id         String    @id @default(cuid())
+  userId     String
+  questionId String
+  stage      Int       @default(0)
+  dueAt      DateTime
+  doneAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question SatQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, dueAt])
+}
+
+/// A two-module adaptive practice test per section.
+model SatTest {
+  id            String    @id @default(cuid())
+  userId        String
+  status        String    @default("IN_PROGRESS")
+  section       String
+  m1Json        Json
+  m2Json        Json?
+  answersJson   Json      @default("{}")
+  route         String?
+  scoreEstimate Int?
+  startedAt     DateTime  @default(now())
+  finishedAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
 }

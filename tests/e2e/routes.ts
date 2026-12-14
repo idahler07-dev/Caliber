@@ -21,6 +21,10 @@ export const appPages = [
   { name: "cal", path: "/cal" },
   { name: "build my essay", path: "/essays/build" },
   { name: "sat", path: "/sat" },
+  { name: "sat practice", path: "/sat/practice" },
+  { name: "sat review", path: "/sat/review" },
+  { name: "sat tests", path: "/sat/tests" },
+  { name: "sat progress", path: "/sat/progress" },
   { name: "settings", path: "/settings" },
   { name: "compare", path: "/colleges/compare" },
 ];
