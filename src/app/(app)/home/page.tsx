@@ -288,9 +288,12 @@ export default async function HomePage() {
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-base font-bold text-ink">
+                          <Link
+                            href={`/colleges/${college.slug}`}
+                            className="text-base font-bold text-ink underline-offset-4 hover:underline"
+                          >
                             {college.name}
-                          </span>
+                          </Link>
                           <CategoryTag category={fit.category} />
                           <AffordabilityBadge risk={fit.affordabilityRisk} />
                         </div>
@@ -321,7 +324,7 @@ export default async function HomePage() {
                         size="sm"
                         className="self-start sm:self-center"
                       >
-                        <Link href="/colleges/explore">Inspect</Link>
+                        <Link href={`/colleges/${college.slug}`}>Inspect</Link>
                       </Button>
                     </div>
                   );

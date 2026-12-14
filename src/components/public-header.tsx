@@ -31,16 +31,16 @@ export function PublicHeader() {
               SAT prep
             </Link>
             <Link
-              href="/terms"
+              href="/tools/gpa-converter"
               className="text-sm font-semibold text-ink-2 transition-colors hover:text-ink"
             >
-              Terms
+              GPA converter
             </Link>
             <Link
-              href="/privacy"
+              href="/tools/sat-target"
               className="text-sm font-semibold text-ink-2 transition-colors hover:text-ink"
             >
-              Privacy
+              SAT target
             </Link>
           </nav>
         </div>
@@ -82,6 +82,20 @@ export function PublicHeader() {
               className="flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-ink hover:bg-subtle"
             >
               SAT prep
+            </Link>
+            <Link
+              href="/tools/gpa-converter"
+              onClick={() => setOpen(false)}
+              className="flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-ink hover:bg-subtle"
+            >
+              GPA converter
+            </Link>
+            <Link
+              href="/tools/sat-target"
+              onClick={() => setOpen(false)}
+              className="flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-ink hover:bg-subtle"
+            >
+              SAT target
             </Link>
             <Link
               href="/terms"

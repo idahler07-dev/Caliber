@@ -138,6 +138,8 @@ const QUICK_JUMP_LINKS = [
   { label: "SAT review", section: "SAT", href: "/sat/review" },
   { label: "SAT progress", section: "SAT", href: "/sat/progress" },
   { label: "Profile", section: "Prepare", href: "/profile" },
+  { label: "GPA converter", section: "Tools", href: "/tools/gpa-converter" },
+  { label: "SAT target calculator", section: "Tools", href: "/tools/sat-target" },
   { label: "Ask Cal", section: "Assistant", href: "/cal" },
   { label: "Settings", section: "Account", href: "/settings" },
   { label: "Plan & billing", section: "Account", href: "/settings/plan" },

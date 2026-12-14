@@ -30,6 +30,16 @@ export function PublicFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/tools/gpa-converter" className="text-ink-2 hover:text-ink">
+                  GPA converter
+                </Link>
+              </li>
+              <li>
+                <Link href="/tools/sat-target" className="text-ink-2 hover:text-ink">
+                  SAT target calculator
+                </Link>
+              </li>
+              <li>
                 <Link href="/sign-in" className="text-ink-2 hover:text-ink">
                   Sign in
                 </Link>
