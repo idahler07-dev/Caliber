@@ -675,6 +675,7 @@ model ParentAccess {
   expiresAt    DateTime
   revokedAt    DateTime?
   lastViewedAt DateTime?
+  lastDigestAt DateTime?
   createdAt    DateTime  @default(now())
 
   student User @relation(fields: [studentId], references: [id], onDelete: Cascade)

@@ -19,6 +19,7 @@ const adminId = () => db(async (c) => (await c.query(`select id from "User" wher
 
 async function reset() {
   await db(async (c) => {
+    await c.query(`delete from "RateLimit" where key like 'account:%' or key like 'parent-view:%'`);
     await c.query(`delete from "ParentAccess" where "studentId" in (select id from "User" where email=$1)`, [TEST_STUDENT]);
     await c.query(`delete from "Subscription" where "userId" in (select id from "User" where email in ($1,$2))`, [TEST_STUDENT, TEST_ADMIN]);
     await c.query(`delete from "Essay" where "userId" in (select id from "User" where email=$1)`, [TEST_STUDENT]);
@@ -210,5 +211,52 @@ test.describe("admin overview and headers", () => {
     const map = await request.get("/sitemap.xml");
     expect(map.status()).toBe(200);
     expect(await map.text()).not.toContain("/parent/");
+  });
+});
+
+test.describe("parent weekly digest", () => {
+  test.beforeEach(reset);
+  test.afterAll(reset);
+
+  test("cron needs the secret, sends once per week, never includes essay text, stops on revoke", async ({ request, playwright, baseURL }) => {
+    const anon = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+    expect((await anon.get("/api/cron/digest")).status()).toBe(401);
+    const auth = { authorization: `Bearer ${process.env.CRON_SECRET}` };
+
+    await request.post("/api/essays", { data: { title: "Private", prompt: "p" } }).then(async (r) => {
+      const { id } = await r.json();
+      await request.patch(`/api/essays/${id}`, { data: { content: "DIGESTSECRET essay words" } });
+    });
+    expect((await request.post("/api/parent", { data: { parentEmail: "not-an-email" } })).status()).toBe(400);
+    const created = await request.post("/api/parent", { data: { label: "Dad", parentEmail: "e2e-parent@caliber.example" } });
+    const { id } = await created.json();
+
+    const fs = await import("node:fs/promises");
+    const outbox = `${process.cwd()}/.data/outbox`;
+    const mails = async () => {
+      const names = await fs.readdir(outbox).catch(() => [] as string[]);
+      const out: { to: string; text: string }[] = [];
+      for (const n of names) {
+        const j = JSON.parse(await fs.readFile(`${outbox}/${n}`, "utf8"));
+        if (j.to === "e2e-parent@caliber.example") out.push(j);
+      }
+      return out;
+    };
+    const before = (await mails()).length;
+    const r1 = await (await anon.get("/api/cron/digest", { headers: auth })).json();
+    expect(r1.sent).toBeGreaterThanOrEqual(1);
+    const after = await mails();
+    expect(after.length).toBe(before + 1);
+    expect(after[after.length - 1].text).not.toContain("DIGESTSECRET");
+    expect(after[after.length - 1].text).toContain("never includes essays or budget");
+    // a second run the same week sends nothing more to this parent
+    await anon.get("/api/cron/digest", { headers: auth });
+    expect((await mails()).length).toBe(before + 1);
+    // revoked links get no digest, even after a week
+    await request.delete("/api/parent", { data: { id } });
+    await db((c) => c.query(`update "ParentAccess" set "lastDigestAt"=now()-interval '8 days' where id=$1`, [id]));
+    await anon.get("/api/cron/digest", { headers: auth });
+    expect((await mails()).length).toBe(before + 1);
+    await anon.dispose();
   });
 });

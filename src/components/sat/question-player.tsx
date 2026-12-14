@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { AnswerChoice, AnswerGroup, Card } from "@/components/ui/controls";
-import { Calculator, ReferenceSheet } from "./calculator";
+import { CalculatorPanel, ReferenceSheet } from "./calculator";
 import { sectionOf } from "@/lib/sat/skills";
 
 export type PlayerQuestion = {
@@ -173,7 +173,7 @@ export function QuestionPlayer({
             <Button variant="secondary" onClick={() => setTool(tool === "ref" ? null : "ref")} aria-pressed={tool === "ref"}>Reference</Button>
           </div>
         ) : null}
-        {tool === "calc" ? <Card><Calculator /></Card> : null}
+        {tool === "calc" ? <Card><CalculatorPanel /></Card> : null}
         {tool === "ref" ? <Card><ReferenceSheet /></Card> : null}
       </aside>
     </div>

@@ -10,16 +10,18 @@ export type LinkRow = { id: string; label: string | null; expiresAt: string; rev
 export function ParentLinks({ links }: { links: LinkRow[] }) {
   const router = useRouter();
   const [label, setLabel] = React.useState("");
+  const [email, setEmail] = React.useState("");
   const [url, setUrl] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
   async function create() {
     setError(null);
-    const r = await fetch("/api/parent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ label }) });
+    const r = await fetch("/api/parent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ label, parentEmail: email.trim() || null }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return setError(r.status === 403 ? "You can have 3 active links. Revoke one first." : "Could not create the link.");
     setUrl(d.url);
     setLabel("");
+    setEmail("");
     router.refresh();
   }
   async function revoke(id: string) {
@@ -32,6 +34,8 @@ export function ParentLinks({ links }: { links: LinkRow[] }) {
       <Card className="gap-3">
         <Label htmlFor="pl-label">Who is this link for? (optional)</Label>
         <Input id="pl-label" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} placeholder="Mom" />
+        <Label htmlFor="pl-email">Parent email for a weekly summary (optional)</Label>
+        <Input id="pl-email" type="email" value={email} maxLength={120} onChange={(e) => setEmail(e.target.value)} placeholder="parent@example.com" />
         <Button onClick={create}>Create a read-only link</Button>
         {error ? <p role="alert" className="text-sm text-bad">{error}</p> : null}
         {url ? (

@@ -4,6 +4,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/controls";
 import { calc } from "@/lib/sat/engine";
+import { calculatorKind, desmosKey, desmosScriptUrl } from "@/lib/sat/desmos";
 
 /** Built-in fallback calculator (safe parser, no eval). Desmos can replace it when a key exists. */
 export function Calculator() {
@@ -39,4 +40,41 @@ export function ReferenceSheet() {
       <li>Special right triangles: 30-60-90 (x, x√3, 2x) and 45-45-90 (x, x, x√2)</li>
     </ul>
   );
+}
+
+type DesmosGlobal = { GraphingCalculator: (el: HTMLElement, opts?: object) => { destroy: () => void } };
+
+/** Desmos when a key is set and the script loads; otherwise the built-in calculator. */
+export function CalculatorPanel() {
+  const key = desmosKey();
+  const [failed, setFailed] = React.useState(false);
+  const host = React.useRef<HTMLDivElement>(null);
+  const kind = calculatorKind(key, failed);
+
+  React.useEffect(() => {
+    if (kind !== "desmos" || !key) return;
+    let calc: { destroy: () => void } | null = null;
+    let cancelled = false;
+    const mount = () => {
+      const D = (window as unknown as { Desmos?: DesmosGlobal }).Desmos;
+      if (cancelled || !D || !host.current) return setFailed(!D);
+      calc = D.GraphingCalculator(host.current, { keypad: true, expressions: true });
+    };
+    if ((window as unknown as { Desmos?: unknown }).Desmos) mount();
+    else {
+      const s = document.createElement("script");
+      s.src = desmosScriptUrl(key);
+      s.async = true;
+      s.onload = mount;
+      s.onerror = () => setFailed(true);
+      document.head.appendChild(s);
+    }
+    return () => {
+      cancelled = true;
+      calc?.destroy();
+    };
+  }, [kind, key]);
+
+  if (kind === "desmos") return <div ref={host} className="h-80 w-full" data-testid="desmos" aria-label="Desmos calculator" />;
+  return <Calculator />;
 }
