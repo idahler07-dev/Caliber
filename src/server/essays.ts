@@ -3,6 +3,10 @@ import { countWords, ESSAY_MAX_CHARS } from "@/lib/essays/text";
 import { findCatalogPrompt } from "@/lib/essays/prompts";
 import { localFeedback } from "@/lib/essays/feedback";
 import { getTier, limitsFor, monthKey } from "@/server/plans";
+import { calConfigured, complete } from "@/server/cal/provider";
+import { CAL_MODELS, costMicroUsd } from "@/lib/cal-rules";
+import { monthSpendMicro, monthlyBudgetMicro } from "@/server/cal/cal";
+import type { FeedbackComment, FeedbackResult } from "@/lib/essays/feedback";
 import type { EssayStatus } from "@/generated/prisma/client";
 
 export const MAX_ESSAYS_PER_USER = 60;
@@ -155,9 +159,56 @@ export async function requestFeedback(userId: string, id: string) {
   if (!e) return { ok: false as const, error: "not_found" as const };
   const q = await feedbackQuota(userId);
   if (q.left <= 0) return { ok: false as const, error: "quota" as const, quota: q };
-  const result = localFeedback(e.content, { wordLimit: e.wordLimit });
+  const ai = await aiFeedback(userId, e.prompt, e.content, e.wordLimit);
+  const result = ai ?? localFeedback(e.content, { wordLimit: e.wordLimit });
   const row = await prisma.essayFeedback.create({
-    data: { essayId: id, model: "local-checks", summary: result.summary, commentsJson: result.comments },
+    data: { essayId: id, model: ai ? CAL_MODELS.deep : "local-checks", summary: result.summary, commentsJson: result.comments },
   });
   return { ok: true as const, feedback: row, quota: { ...q, used: q.used + 1, left: q.left - 1 } };
+}
+
+const FEEDBACK_SYSTEM = `You give feedback on a student's college application essay. Return ONLY JSON: {"summary": string, "comments": [{"group": "Story"|"Structure"|"Voice"|"Polish", "note": string}]}.
+Rules: 4 to 8 comments. Each note is an observation or a question about the student's text (max 40 words). NEVER write, rewrite, or suggest replacement sentences or phrases. Never quote more than 6 words of the essay. Do not praise generically. Do not predict admission.`;
+
+async function aiFeedback(
+  userId: string,
+  prompt: string,
+  content: string,
+  wordLimit: number | null,
+): Promise<FeedbackResult | null> {
+  if (!calConfigured() || countWords(content) < 40) return null;
+  if ((await monthSpendMicro()) >= monthlyBudgetMicro()) return null;
+  const r = await complete({
+    model: CAL_MODELS.deep,
+    system: FEEDBACK_SYSTEM,
+    maxTokens: 900,
+    messages: [{ role: "user", content: `Prompt: ${prompt}\nWord limit: ${wordLimit ?? "none"}\n\nEssay:\n${content}` }],
+  });
+  if (!r) return null;
+  const cost = costMicroUsd(r.model, r.inputTokens, r.outputTokens);
+  await prisma.calUsage.upsert({
+    where: { userId_periodKey_model: { userId, periodKey: monthKey(), model: r.model } },
+    create: { userId, periodKey: monthKey(), model: r.model, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costMicroUsd: cost, requestCount: 1 },
+    update: { inputTokens: { increment: r.inputTokens }, outputTokens: { increment: r.outputTokens }, costMicroUsd: { increment: cost }, requestCount: { increment: 1 } },
+  });
+  return parseAiFeedback(r.text);
+}
+
+export function parseAiFeedback(raw: string): FeedbackResult | null {
+  try {
+    const start = raw.indexOf("{");
+    const end = raw.lastIndexOf("}");
+    if (start < 0 || end <= start) return null;
+    const obj = JSON.parse(raw.slice(start, end + 1)) as { summary?: unknown; comments?: unknown };
+    if (typeof obj.summary !== "string" || !Array.isArray(obj.comments)) return null;
+    const groups = new Set(["Story", "Structure", "Voice", "Polish"]);
+    const comments = (obj.comments as FeedbackComment[])
+      .filter((c) => c && groups.has(c.group) && typeof c.note === "string" && c.note.trim())
+      .slice(0, 8)
+      .map((c) => ({ group: c.group, note: c.note.trim().slice(0, 300) }));
+    if (comments.length === 0) return null;
+    return { summary: obj.summary.slice(0, 400), comments };
+  } catch {
+    return null;
+  }
 }
