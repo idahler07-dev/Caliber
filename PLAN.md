@@ -632,5 +632,14 @@ Explicitly deferred to **after launch / post-MVP** so launch isn't delayed (unle
   - Closed the 15–50% admit-rate fit gap, specified the `< 50% COA` need-aware international tier bump threshold and explicit GPA/admit-rate Safety fallback, added pre-apply `AffordabilityRisk` badge, and added `APPLICANT_LOCAL | COLLEGE_LOCAL | US_EASTERN` deadline timezone rules handling Nov DST shifts.
   - Resolved `/sat` collision (`/sat-prep` public vs `/sat` app) and moved public `/colleges/explore`, `/colleges/[slug]` SEO pages, free GPA/SAT tools, and basic College Admin / CDS Section H6 extractor into Phase 1.
   - Pinned Phase 0 baseline (`Next.js 15.5.x`, `TS 5.9.x`, `Prisma 7.x`, `ESLint 9.x`) for Auth.js v5 / adapter stability; set AI routing (Haiku + prompt-cached Sonnet + Batch API + global DB cache + per-user cost circuit-breaker), Desmos plan (90-day trial internal Phase 3 dev only + MIT fallback -> Desmos Starter $100/mo Basic), Vercel Cron, trimmed §14b stack (`/dev/kit` instead of Storybook/multi-library sprawl), disposable-email blocking, DB-layer parent privacy, unified tagline `"Get into the right US college."`, and tagged Grade 9–11 roadmaps, Summer Programs, Aid Offer Comparator, I-20/F-1 checklist, and Brag Sheet PDF as **after launch / post-MVP**.
-
+- 2026-12-14 (**Daler delegated all decisions while asleep; claude-b decided, Gemini out of usage**):
+  - Built Phases 2–4 as raw structure and code with no design work (claude-a owns design). Every paid or external piece is env-gated and fails safe with no keys: Cal falls back to "basic mode" without `ANTHROPIC_API_KEY` or past `CAL_MONTHLY_BUDGET_USD`; the Paddle webhook returns 503 without `PADDLE_WEBHOOK_SECRET`.
+  - Free vs Plus numbers in `src/server/plans.ts`: Free = 8 colleges, 1 essay feedback/month, 20 SAT questions/day, 1 practice test, 5 Cal messages/day. Plus = unlimited colleges/SAT, 30 essay feedbacks/month, all tests, 60 Cal messages/day. Easy to change in one place.
+  - No prices are shown anywhere until Daler confirms the 3 PPP tiers; the plan page says paid plans are not open yet.
+  - Essay feedback is rule-based (`local-checks`) without a Cal key, with Sonnet when a key exists; both only point and ask, never rewrite. Four groups: Story, Structure, Voice, Polish.
+  - "Build my essay" notes stay in the browser (localStorage), never sent to the server.
+  - SAT: 32 original starter questions (not from the College Board); practice tests are short 2-module adaptive tests per section (4 questions per module for now), scores are rough estimates, review days 1/3/7/21, Free = one practice test. Daler's real bank imports through `POST /api/manage/sat-questions`.
+  - Parent links: 90 days, max 3 active, hashed tokens, essays/budget never queried. Budget on /money is typed in the browser and never stored.
+  - Account deletion: 7-day undo, then a daily cron purges (`/api/cron/purge`, needs `CRON_SECRET`).
+  - Not built yet: Desmos, opt-in anonymized aid outcomes, weekly parent digest email, Parent-Pay link, real Paddle checkout button, official-score import UI beyond the existing profile fields, onboarding e2e tests (need a mailbox hook).
 
