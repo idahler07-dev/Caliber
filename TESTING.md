@@ -55,7 +55,7 @@ Each phase merges only when its own gates pass, on top of "Every page" above.
 **Sign-in (5.1)**
 - "Continue with Google" and "Continue with email" buttons, the terms line and "You must be 13 or older." show.
 - Email sends a 6-digit code; the code box moves to the next digit and accepts paste.
-- States work: sending; sent with "Resend in 30 s"; wrong code ("That code didn't match. Try again or get a new one."); expired code; too many tries (wait 10 minutes).
+- States work: sending; sent with "Resend in 30 s"; wrong code ("Incorrect code. Try again or request a new one.", wording from #12; PLAN 5.1 still has the older line); expired code; too many tries (wait 10 minutes).
 - Signing out and back in keeps the student's data; a signed-out visit to an app page goes to sign-in and back after.
 
 **Onboarding chat (5.2)**

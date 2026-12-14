@@ -51,22 +51,34 @@ const pairs = [
   ["primary-foreground", "primary", TEXT, "main button label"],
   ["ink", "soft", TEXT, "soft button label"],
   ["ink", "soft-press", TEXT, "soft button pressed"],
-  ["ok", "ok-bg", TEXT, "right answer text"],
+  ["ok-dark", "ok-bg", TEXT, "text on green tints (badges, right answer)"],
   ["ok-text", "ok-bg", TEXT, "right answer sheet copy"],
-  ["bad", "bad-bg", TEXT, "wrong answer text"],
+  ["bad-dark", "bad-bg", TEXT, "text on red tints (badges, wrong answer)"],
   ["bad-text", "bad-bg", TEXT, "wrong answer sheet copy"],
+  ["bad", "background", TEXT, "field errors"],
+  ["warn", "warn-bg", TEXT, "due-soon pill, Match tag"],
+  ["warn", "background", TEXT, "due-soon text"],
+  ["cal-text", "cal-bg", TEXT, "Cal badge"],
+  ["streak-text", "streak-bg", TEXT, "streak badge"],
+  ["ok-dark", "background", TEXT, "outlined status tag on white"],
+  ["bad-dark", "background", TEXT, "outlined status tag on white"],
+  ["cal-text", "background", TEXT, "outlined status tag on white"],
+  ["streak-text", "background", TEXT, "outlined status tag on white"],
+  ["background", "ok-hover", TEXT, "white label on the green button, hovered"],
+  ["background", "bad-hover", TEXT, "white label on the red button, hovered"],
   ["destructive", "background", TEXT, "delete link and error text"],
   ["background", "ok", TEXT, "white label on the green button"],
   ["background", "bad", TEXT, "white label on the red button"],
   ["cal", "background", UI, "Cal and progress rings"],
-  ["cal", "track", UI, "progress ring against its track"],
+  ["cal-strong", "track", UI, "progress ring and bar against the track"],
+  ["cal-strong", "background", UI, "progress ring on white"],
   ["streak", "background", UI, "streak flame icon"],
   ["ring", "background", UI, "focus ring"],
 ];
 
-// Pairs that miss today and are tracked in issue #10. They print as "known"
+// Pairs that miss today and are tracked in an issue. They print as "known"
 // and don't fail CI; remove a line once the token is fixed so it stays fixed.
-const KNOWN = new Set(["ok/ok-bg", "bad/bad-bg", "cal/track", "streak/background"]);
+const KNOWN = new Set([]);
 
 let failed = 0;
 let known = 0;
@@ -105,4 +117,4 @@ if (failed) {
   console.error(`\n${failed} colour pair(s) below WCAG AA.`);
   process.exit(1);
 }
-console.log(`\n${rows.length - known} of ${rows.length} colour pairs meet WCAG AA; ${known} known miss(es) tracked in #10.`);
+console.log(known ? `\n${rows.length - known} of ${rows.length} colour pairs meet WCAG AA; ${known} known miss(es) tracked in an issue.` : `\nAll ${rows.length} colour pairs meet WCAG AA.`);

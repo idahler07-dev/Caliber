@@ -25,15 +25,21 @@ components/confirm-button.tsx  Button that loads, then confirms ("Saved", "Delet
 components/controls.tsx    Input, Textarea, Label, FieldError, Checkbox, Switch, Progress, Segmented switch,
                            filter Chip, status Badge, Kbd, Card, Tile, Overline, ListRow, AnswerChoice
 components/c-ring.tsx      C-ring (progress, mastery, % label) and the C spinner
-components/cal.tsx         Cal (small, interactive) and CalHero (large animated)
-components/cal-chat.tsx    Ask Cal button and the chat panel
-components/layout.tsx      App frame (248px sidebar / phone top bar), PageHeader, Section
+components/cal.tsx         Cal at every size (3D gaze, blinks, breathing, reactions, moods) and CalHero (the same Cal, large and floating)
+components/cal-chat.tsx    Ask Cal button, the chat panel, and QuickReplies (onboarding answer chips)
+components/layout.tsx      App frame (248px sidebar, 64px tablet rail, phone top bar + 5 bottom tabs), PageHeader, Section
+components/overlays.tsx    Dialog, Sheet (right on desktop, bottom on phone), Tooltip
+components/feedback.tsx    Skeleton, Loading, EmptyState, ErrorState, OfflineBanner, Toaster + toast (Sonner)
+components/data.tsx        StatGroup, MeterBar, FactRow ("Not verified"), CategoryTag, DeadlinePill, CollegeLogo, CollegeHeader, SourceNote, Tabs
+components/code-input.tsx  6-digit sign-in code box (input-otp)
 components/logo.tsx        Logo and mark components (artwork in brand/caliber-brand.ts)
+preview/                   Live sheet of every component and the Phase 0 screens (npm install, npm run dev)
+MASTER-PLAN.md             Design plan and review log for the Phase 0 polish (#12)
 brand/                     logo.svg, logo-dark.svg, mark.svg, mark-dark.svg, app-icon.svg, cal-hero.svg,
                            favicons, PWA icons, apple-touch-icon, og.png, logo-email.png, caliber-brand.ts
 ```
 
-Stack the code expects: Next.js + React 19, Tailwind CSS v4, shadcn/ui on Radix (`@radix-ui/react-*`), `class-variance-authority`, `motion`, `lucide-react`, and `cn()` from `@/lib/utils` (clsx + tailwind-merge). Font: Plus Jakarta Sans, weights 400 to 800. In `components/logo.tsx`, point the import at wherever `caliber-brand.ts` lands.
+Stack the code expects: Next.js + React 19, Tailwind CSS v4, shadcn/ui on Radix (the `radix-ui` package), `class-variance-authority`, `motion`, `lucide-react`, `sonner`, `input-otp`, and `cn()` from `@/lib/utils` (clsx + tailwind-merge). Wrap the app in Motion's `<MotionConfig reducedMotion="user">` and mount `<Toaster />` once. Font: Plus Jakarta Sans, weights 400 to 800. In `components/logo.tsx`, point the import at wherever `caliber-brand.ts` lands.
 
 ## Foundations
 
@@ -46,9 +52,10 @@ Stack the code expects: Next.js + React 19, Tailwind CSS v4, shadcn/ui on Radix 
 | tile (slate 3) | `#F0F0F3` | Tiles, inputs, table heads |
 | border (slate 5) | `#E0E1E6` | Hairlines and dividers |
 | subtle (slate 2) | `#F9F9FB` | Sidebar, hovered rows |
-| correct (jade 11) | `#208368` on `#E6F7ED` | Right answers |
-| wrong (tomato 11) | `#D13415` on `#FEEBE7` | Wrong answers, delete |
-| streak (orange 9) | `#F76B15` | Once per screen at most |
+| correct (jade 11) | `#208368` fill; text on its tint `#17604C` on `#E6F7ED` | Right answers |
+| wrong (tomato 11) | `#D13415` fill; text on its tint `#A82A10` on `#FEEBE7` | Wrong answers, delete |
+| due soon (amber) | `#A25F00` on `#FFF7C2` | Due soon, Match tag |
+| streak (orange 10) | `#EF5F00` | Once per screen at most |
 | cal (cyan 10) | `#0797B9` | Cal, the logo and progress rings only |
 
 **Type** (Plus Jakarta Sans):
@@ -90,3 +97,15 @@ Numbers use tabular figures everywhere.
 - **Desktop:** 248px sidebar on the left (slate 2 background, hairline on its right): logo block on top, grouped links with an uppercase overline per group, a white pill that slides to the current page, small text pinned at the bottom. Content column up to 1080px wide with 56px side padding.
 - **Phone (under 768px):** a sticky top bar (white 92% with blur) holding the logo and a Menu button that drops the same navigation as a floating panel. Content padding 18px. Grids fall to one column.
 - **Pages:** a header with overline, 48px extra-bold title and one-line lede; sections separated by hairlines with 56px of air (40px on phone).
+
+## Type scale
+
+Use the named sizes, never a pixel value: `text-overline` 11, `text-caption` 12, `text-label` 13, `text-body-sm` 14, `text-body` 15, `text-field` 16 (inputs; phones zoom into anything smaller), `text-lead` 17, `text-title` 20, `text-h3` 22, `text-h2` 24, `text-h1` 32, `text-display` 44. Each carries its line height. On phones, h1 and display step down one size.
+
+## Cal on the move (`components/cal-stage.tsx`)
+
+`const cal = useCalStage(size)` and `<CalStage stage={cal} />`. Then `cal.play("react")` for a random in-place reaction, `cal.jumpTo(cal.offsetOnto(element))` to leap onto any element and `cal.jumpTo({ x: 0, y: 0 })` to come home, `cal.play("rollAcross")`, `cal.play("rollBack")`, `cal.play("cheer")`, `cal.setLoading(true)` for the loader. Play moves on events only; Cal is calm at rest. Reduced motion turns every move into an expression change.
+
+## Class merging (important for the app)
+
+The kit's components merge classes with `cn()` from `@/lib/utils`. That helper must use `extendTailwindMerge` with the kit's named text sizes (see `preview/src/lib/utils.ts`). With plain `twMerge`, `text-body` or `text-label` is read as a colour and the real colour beside it is dropped, so button labels go dark on dark buttons.
