@@ -557,7 +557,8 @@ export function OnboardingScreen() {
     } else if (beat.kind === "leap") {
       // a quick big leap onto the answer you chose; the page changes as he lands, and he leaps home
       // (it takes over from any move still running, so it always plays)
-      const leapt = await cal.bounceOn(pickEl, { onLanded: () => void pause(120).then(next1) });
+      // the page waits for him: it changes only as he takes off for home, so he's never left on the new page's answers
+      const leapt = await cal.bounceOn(pickEl, { onTakeoff: next1 });
       if (!leapt) next1();
     }
   };

@@ -614,14 +614,14 @@ export function useCalStage(size: number) {
   /*
    * A big leap down to the chosen card, quick and varied: he lands on its top
    * edge at the empty right end (or, when that would cover text above it,
-   * partly over the card's own right end), squashes, `onLanded` fires (a page
-   * can change right then), and he leaps home. Each time the jump differs: a
+   * partly over the card's own right end), squashes, holds a beat, and leaps
+   * home; `onTakeoff` fires as he pushes off, the moment to change the page. Each time the jump differs: a
    * high arc, a spinning flip, or a tall dive; and the landing either
    * sticks or bounces once. Always a tall arc. It takes over from any move
  * still running (a roll, dizziness), so it is never skipped.
    */
   const lastLeap = React.useRef<string>("");
-  const bounceOn = async (el: Element | null, opts: { onLanded?: () => void } = {}) => {
+  const bounceOn = async (el: Element | null, opts: { onLanded?: () => void; onTakeoff?: () => void } = {}) => {
     const home = root.current?.getBoundingClientRect();
     if (!el || !home) return false;
     // this leap always happens, even if another move (a roll, dizziness) is still running: it takes over from it
@@ -639,6 +639,7 @@ export function useCalStage(size: number) {
     const to = { x: cx - (home.left + home.width / 2), y: bottom - home.top - size * (107 / 110) };
     if (still) {
       opts.onLanded?.();
+      opts.onTakeoff?.();
       return true;
     }
     busy.current = true;
@@ -656,10 +657,11 @@ export function useCalStage(size: number) {
       await land(bounce ? [r * 0.22] : []);
       setMood("happy");
       lookAt(el);
-      await wait(140);
+      await wait(380); // a beat on the answer, so you see where he landed
       lookAt(null);
       await Promise.all([squashTo(1.08, 0.9, 0.07), run(eyeY, 0.75, { duration: 0.07 })]);
-      await arc(0, 0, r * 1.2 + Math.max(0, y.get()) * 0.35, 0.48);
+      opts.onTakeoff?.(); // the page can change now: he is already on his way home
+      await arc(0, 0, r * 1.2 + Math.max(0, y.get()) * 0.35, 0.5);
       await land([r * 0.12]);
       setMood("calm");
     } finally {
