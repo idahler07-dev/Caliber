@@ -26,6 +26,9 @@ export const appPages = [
   { name: "sat tests", path: "/sat/tests" },
   { name: "sat progress", path: "/sat/progress" },
   { name: "settings", path: "/settings" },
+  { name: "plan", path: "/settings/plan" },
+  { name: "parent access", path: "/settings/parent" },
+  { name: "money", path: "/money" },
   { name: "compare", path: "/colleges/compare" },
 ];
 

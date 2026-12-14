@@ -1,0 +1,11 @@
+import type { MetadataRoute } from "next";
+import { prisma } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const fixed = ["", "/colleges", "/sat-prep", "/tools/gpa-converter", "/tools/sat-target", "/privacy", "/terms"].map((p) => ({ url: `${base}${p}` }));
+  const colleges = await prisma.college.findMany({ select: { slug: true, updatedAt: true } }).catch(() => []);
+  return [...fixed, ...colleges.map((c) => ({ url: `${base}/colleges/${c.slug}`, lastModified: c.updatedAt }))];
+}

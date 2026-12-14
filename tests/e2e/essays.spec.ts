@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { ADMIN_STORAGE, STORAGE } from "./routes";
 
 test.use({ storageState: STORAGE });
+test.describe.configure({ mode: "serial" }); // tests share one database user
 // These tests share one database user, so run them on one project only.
 // Phone layout of /essays and /essays/build is covered by app-pages.spec.
 test.beforeEach(({}, info) => {

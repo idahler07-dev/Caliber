@@ -152,18 +152,19 @@ enum SubscriptionStatus {
 }
 
 model User {
-  id             String    @id @default(cuid())
-  name           String?
-  email          String    @unique
-  emailVerified  DateTime?
-  image          String?
-  role           UserRole  @default(STUDENT)
-  timeZone       String    @default("UTC")
-  ageConfirmedAt DateTime?
-  onboardedAt    DateTime?
-  deletedAt      DateTime?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  id                  String    @id @default(cuid())
+  name                String?
+  email               String    @unique
+  emailVerified       DateTime?
+  image               String?
+  role                UserRole  @default(STUDENT)
+  timeZone            String    @default("UTC")
+  ageConfirmedAt      DateTime?
+  onboardedAt         DateTime?
+  deletedAt           DateTime?
+  deletionRequestedAt DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
   accounts       Account[]
   sessions       Session[]

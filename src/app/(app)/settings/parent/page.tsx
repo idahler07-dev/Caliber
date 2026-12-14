@@ -1,27 +1,22 @@
-import Link from "next/link";
-import { Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
-import { EmptyState } from "@/components/ui/states";
+import { ParentLinks } from "@/components/account/parent-links";
+import { listParentLinks } from "@/server/parent";
+import { requireCurrentUser } from "@/server/session";
 
-export default function ParentAccessPage() {
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Parent access" };
+
+export default async function ParentAccessPage() {
+  const user = await requireCurrentUser("/settings/parent");
+  const links = await listParentLinks(user.id);
   return (
     <div className="space-y-8">
       <PageHeader
         kicker="Account"
         title="Parent access"
-        lede="Share revokable, expiring read-only progress links. Essays and budget are excluded at the database query layer."
+        lede="Share a read-only progress link. It expires, you can revoke it any time, and it never shows your essays or budget."
       />
-      <EmptyState
-        icon={<Users className="size-5" aria-hidden="true" />}
-        title="No parent links created yet"
-        description="Revokable parent progress links, weekly reports, and Parent-Pay links arrive in Phase 4."
-        action={
-          <Button asChild variant="secondary">
-            <Link href="/settings">Back to Settings</Link>
-          </Button>
-        }
-      />
+      <ParentLinks links={links.map((l) => ({ id: l.id, label: l.label, expiresAt: l.expiresAt.toISOString(), revokedAt: l.revokedAt?.toISOString() ?? null, lastViewedAt: l.lastViewedAt?.toISOString() ?? null }))} />
     </div>
   );
 }

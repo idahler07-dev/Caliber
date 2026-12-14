@@ -1,0 +1,77 @@
+import { prisma } from "@/lib/db";
+import { hashToken, looksLikeToken, newToken } from "@/lib/tokens";
+
+export const MAX_ACTIVE_PARENT_LINKS = 3;
+export const PARENT_LINK_DAYS = 90;
+
+export async function listParentLinks(studentId: string) {
+  return prisma.parentAccess.findMany({
+    where: { studentId },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, label: true, parentEmail: true, expiresAt: true, revokedAt: true, lastViewedAt: true, createdAt: true },
+  });
+}
+
+/** The raw token is returned once and never stored; only its hash is. */
+export async function createParentLink(studentId: string, label: string | null, days = PARENT_LINK_DAYS) {
+  const active = await prisma.parentAccess.count({
+    where: { studentId, revokedAt: null, expiresAt: { gt: new Date() } },
+  });
+  if (active >= MAX_ACTIVE_PARENT_LINKS) return { ok: false as const, error: "limit_reached" as const };
+  const token = newToken();
+  const row = await prisma.parentAccess.create({
+    data: {
+      studentId, label, tokenHash: hashToken(token),
+      expiresAt: new Date(Date.now() + Math.min(Math.max(days, 1), 180) * 86_400_000),
+    },
+    select: { id: true, expiresAt: true },
+  });
+  return { ok: true as const, id: row.id, token, expiresAt: row.expiresAt };
+}
+
+export async function revokeParentLink(studentId: string, id: string) {
+  const r = await prisma.parentAccess.updateMany({
+    where: { id, studentId, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+  return r.count > 0;
+}
+
+/**
+ * Read-only progress for a parent. The selects below are the privacy boundary:
+ * essays, budget, test scores, and anything free-text are never queried.
+ */
+export async function getParentView(token: string) {
+  if (!looksLikeToken(token)) return null;
+  const access = await prisma.parentAccess.findUnique({ where: { tokenHash: hashToken(token) } });
+  if (!access || access.revokedAt || access.expiresAt <= new Date()) return null;
+  const [student, list, apps, deadlines] = await Promise.all([
+    prisma.user.findFirst({ where: { id: access.studentId, deletedAt: null, deletionRequestedAt: null }, select: { name: true, timeZone: true } }),
+    prisma.listEntry.findMany({
+      where: { userId: access.studentId }, orderBy: { position: "asc" },
+      select: { category: true, college: { select: { name: true } } },
+    }),
+    prisma.application.findMany({
+      where: { userId: access.studentId },
+      select: { status: true, college: { select: { name: true } }, items: { select: { done: true } } },
+    }),
+    prisma.deadline.findMany({
+      where: { userId: access.studentId, completed: false, dueAt: { gte: new Date() } },
+      orderBy: { dueAt: "asc" }, take: 8,
+      select: { title: true, dueAt: true, college: { select: { name: true } } },
+    }),
+  ]);
+  if (!student) return null;
+  await prisma.parentAccess.update({ where: { id: access.id }, data: { lastViewedAt: new Date() } });
+  return {
+    studentName: student.name?.split(" ")[0] ?? "Your student",
+    timeZone: student.timeZone,
+    expiresAt: access.expiresAt,
+    colleges: list.map((l) => ({ name: l.college.name, category: l.category })),
+    applications: apps.map((a) => ({
+      college: a.college.name, status: a.status,
+      done: a.items.filter((i) => i.done).length, total: a.items.length,
+    })),
+    deadlines: deadlines.map((d) => ({ title: d.title, dueAt: d.dueAt, college: d.college?.name ?? null })),
+  };
+}
