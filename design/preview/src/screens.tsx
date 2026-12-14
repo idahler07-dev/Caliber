@@ -481,7 +481,7 @@ export function OnboardingScreen() {
   const toSummary = async () => {
     cal.lookAt(null);
     const ride = cal.play("rollAcross", { calm: true });
-    await pause(180);
+    await pause(420);
     go("finding", 1);
     await ride;
     cal.setLoading(true);
@@ -526,7 +526,7 @@ export function OnboardingScreen() {
         return void toSummary();
       }
       void cal.leaveTo({ x: 0, y: 0 });
-      await pause(150);
+      await pause(420);
       return next1();
     }
     if (beat.kind === "load" || (skip && last)) {
@@ -535,34 +535,30 @@ export function OnboardingScreen() {
     }
     if (skip) {
       cal.setMood("thinking");
-      await pause(200);
+      await pause(450);
       cal.setMood("calm");
       next1();
     } else if (beat.kind === "bow") {
       void cal.play("bow");
-      await pause(220);
+      await pause(480);
       next1();
     } else if (beat.kind === "peek") {
       // a nod at your answer as the page changes, then a peek over the new answers
       void cal.play("nod");
-      await pause(200);
+      await pause(450);
       next1();
       void peekNewAnswers();
     } else if (beat.kind === "roll") {
       // a roll off with the page, back in with the next one, and dizzy as he rocks to a stop
       cal.lookAt(null);
       void cal.play("rollAcross");
-      await pause(180);
+      await pause(420);
       next1();
     } else if (beat.kind === "leap") {
       // a quick big leap onto the answer you chose; the page changes as he lands, and he leaps home
-      const leapt = cal.bounceOn(pickEl, { onLanded: next1 });
-      if (!(await Promise.race([leapt, pause(60).then(() => "running" as const)]))) {
-        void cal.play(beat.face ?? "nod");
-        await pause(200);
-        next1();
-      }
-      await leapt;
+      // (it takes over from any move still running, so it always plays)
+      const leapt = await cal.bounceOn(pickEl, { onLanded: () => void pause(120).then(next1) });
+      if (!leapt) next1();
     }
   };
 

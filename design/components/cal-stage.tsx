@@ -149,9 +149,11 @@ export function useCalStage(size: number) {
   };
 
   /* Rolling: the face turns by the distance travelled, so it never slides. */
+  const rollOff = React.useRef<(() => void) | null>(null); // lets a leap take over from a roll in progress
   const rollWith = async (go: (jump: (to: number) => void) => Promise<unknown>) => {
     let x0 = x.get(), r0 = roll.get();
     const off = x.on("change", (v) => roll.set(r0 + degFor(v - x0)));
+    rollOff.current = off;
     const jump = (to: number) => {
       // when Cal leaves one edge and comes in at the other, keep the face
       // turn so it lands level (a whole number of turns) back at home
@@ -614,13 +616,22 @@ export function useCalStage(size: number) {
    * edge at the empty right end (or, when that would cover text above it,
    * partly over the card's own right end), squashes, `onLanded` fires (a page
    * can change right then), and he leaps home. Each time the jump differs: a
-   * high arc, a spinning flip, or a long flat dive; and the landing either
-   * sticks or bounces once. About 1.2 s in all; the page changes at about 0.5 s.
+   * high arc, a spinning flip, or a tall dive; and the landing either
+   * sticks or bounces once. Always a tall arc. It takes over from any move
+ * still running (a roll, dizziness), so it is never skipped.
    */
   const lastLeap = React.useRef<string>("");
   const bounceOn = async (el: Element | null, opts: { onLanded?: () => void } = {}) => {
     const home = root.current?.getBoundingClientRect();
-    if (!el || !home || busy.current) return false;
+    if (!el || !home) return false;
+    // this leap always happens, even if another move (a roll, dizziness) is still running: it takes over from it
+    rollOff.current?.();
+    for (const v of [x, y, roll, sx, sy, tiltBase, phase]) v.stop();
+    if (Math.abs(x.get()) > window.innerWidth / 2) x.jump(Math.sign(x.get()) * (window.innerWidth / 2)); // off the screen mid-roll: start from its edge
+    roll.set(Math.round(roll.get() / 360) * 360);
+    void run(amp, 0, { duration: 0.2 });
+    void run(dizzy, 0, { duration: 0.2 });
+    setReaction(null);
     const b = el.getBoundingClientRect();
     const cx = b.right - size * 0.56 - 8;
     const onEdge = { left: cx - size * 0.5, right: cx + size * 0.5, top: b.top - size * 0.98, bottom: b.top - 1 };
@@ -632,14 +643,15 @@ export function useCalStage(size: number) {
     }
     busy.current = true;
     try {
-      const kind = pickOther(["high", "flip", "flat"], lastLeap.current);
+      const kind = pickOther(["high", "flip", "dive"], lastLeap.current);
       lastLeap.current = kind;
       const bounce = Math.random() < 0.5;
       setMood(kind === "flip" ? "wow" : "happy");
       await Promise.all([squashTo(1.08, 0.9, 0.08), run(eyeY, 0.75, { duration: 0.08 })]);
       const drop = Math.max(0, to.y - y.get());
-      const h = kind === "high" ? r * 2.2 + drop * 0.25 : kind === "flip" ? r * 1.6 + drop * 0.2 : r * 0.5;
-      await arc(to.x, to.y, h, kind === "flat" ? 0.38 : 0.46, kind === "flip" ? Math.sign(to.x - x.get() || 1) : 0);
+      // always a tall arc, so it reads as a big leap: high and floaty, a spinning flip, or a tall dive that drops fast
+      const h = kind === "high" ? r * 2.6 + drop * 0.3 : kind === "flip" ? r * 2.2 + drop * 0.25 : r * 1.9 + drop * 0.2;
+      await arc(to.x, to.y, h, kind === "high" ? 0.56 : kind === "flip" ? 0.52 : 0.44, kind === "flip" ? Math.sign(to.x - x.get() || 1) : 0);
       opts.onLanded?.();
       await land(bounce ? [r * 0.22] : []);
       setMood("happy");

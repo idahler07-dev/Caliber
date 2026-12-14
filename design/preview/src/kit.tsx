@@ -557,7 +557,8 @@ function CalMoves() {
           ))}
         </MoveRow>
         <MoveRow title="Poses">
-          <Button size="sm" onClick={async () => { setNote("A different spot, way in and pose each time: leap in, dive and rise, or roll along the edge; two hands, one hand and a tilt, or chin on the edge."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.peekOver(spots.current[2] ?? null); }}>Peek (varied)</Button>
+          <Button size="sm" onClick={async () => { setNote("Big leap: a tall arc down onto the card (a high arc, a spinning flip or a tall dive, never the same twice), a landing, and a leap home. Onboarding plays it after the SAT question."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.bounceOn(spots.current[2] ?? null); }}>Big leap</Button>
+          <Button variant="secondary" size="sm" onClick={async () => { setNote("A different spot, way in and pose each time: leap in, dive and rise, or roll along the edge; two hands, one hand and a tilt, or chin on the edge."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.peekOver(spots.current[2] ?? null); }}>Peek (varied)</Button>
           <Button variant="secondary" size="sm" onClick={async () => { setNote("Peeks, then the nearer hand lets go and points at the card with one finger."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.peekOver(spots.current[2] ?? null, { point: spots.current[1] }); }}>Peek and point</Button>
           {(["leap", "dive", "roll"] as const).map((k) => (
             <Button key={k} variant="secondary" size="sm" onClick={async () => { setNote({ leap: "Over the top and down in behind the edge.", dive: "A dive in behind the bar, then a slow rise, eyes first.", roll: "Lands on the edge further along, rolls along it and sinks in." }[k]); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.peekOver(spots.current[2] ?? null, { entry: k }); }}>{{ leap: "Leap in", dive: "Dive in", roll: "Roll in" }[k]}</Button>
