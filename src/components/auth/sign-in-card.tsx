@@ -15,7 +15,6 @@ type SignInCardProps = {
   googleEnabled: boolean;
   demoEnabled: boolean;
   initialEmail?: string;
-  initialCode?: string;
 };
 
 export function SignInCard({
@@ -23,27 +22,20 @@ export function SignInCard({
   googleEnabled,
   demoEnabled,
   initialEmail = "",
-  initialCode = "",
 }: SignInCardProps) {
   const router = useRouter();
   const postLoginUrl = `/api/post-login?next=${encodeURIComponent(nextPath)}`;
 
   const [step, setStep] = React.useState<"method" | "code">(
-    initialEmail && /^\d{6}$/.test(initialCode) ? "code" : "method",
+    initialEmail && initialEmail.includes("@") ? "code" : "method",
   );
   const [email, setEmail] = React.useState(initialEmail);
-  const [digits, setDigits] = React.useState<string[]>(() => {
-    if (/^\d{6}$/.test(initialCode)) {
-      return initialCode.split("");
-    }
-    return ["", "", "", "", "", ""];
-  });
+  const [digits, setDigits] = React.useState<string[]>(["", "", "", "", "", ""]);
   const [busy, setBusy] = React.useState<null | "email" | "verify" | "google" | "demo">(null);
   const [errorMsg, setErrorMsg] = React.useState<string>("");
   const [cooldown, setCooldown] = React.useState<number>(0);
 
   const digitRefs = React.useRef<Array<HTMLInputElement | null>>([]);
-  const autoSubmittedRef = React.useRef(false);
 
   React.useEffect(() => {
     if (cooldown <= 0) return;
@@ -136,18 +128,6 @@ export function SignInCard({
     },
     [email, postLoginUrl, router],
   );
-
-  // Auto-verify if user arrived directly from the sign-in email link
-  React.useEffect(() => {
-    if (
-      !autoSubmittedRef.current &&
-      initialEmail &&
-      /^\d{6}$/.test(initialCode)
-    ) {
-      autoSubmittedRef.current = true;
-      void verifyCode(initialCode);
-    }
-  }, [initialCode, initialEmail, verifyCode]);
 
   const handleDigitChange = (index: number, raw: string) => {
     setErrorMsg("");

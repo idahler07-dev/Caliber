@@ -312,10 +312,9 @@ export default async function HomePage() {
                             Cost: {formatMoney(college.costOfAttendance ?? null)}
                           </span>
                           <span>
-                            Fit:{" "}
                             {fullEval.fitScore !== null
-                              ? `${fullEval.fitScore}% (${fullEval.signalsCompared} signals)`
-                              : en.brand.notVerified}
+                              ? `Fit: ${fullEval.fitScore}% · Based on ${fullEval.signalsCompared} of 4 parts`
+                              : "Add your scores to see your fit."}
                           </span>
                         </div>
                       </div>

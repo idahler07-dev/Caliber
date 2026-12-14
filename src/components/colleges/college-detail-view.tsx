@@ -29,6 +29,7 @@ import type {
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Overline, Progress } from "@/components/ui/controls";
 import { AffordabilityBadge, CategoryTag } from "@/components/ui/states";
+import { CollegeLogoPlaceholder } from "@/components/colleges/college-logo-placeholder";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
 
@@ -135,18 +136,6 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "academics", label: "Academics" },
   { id: "students", label: "Students" },
 ];
-
-function getInitials(name: string, shortName?: string | null): string {
-  const source = (shortName || name).trim();
-  const words = source.split(/\s+/).filter(Boolean);
-  if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
-  return words
-    .filter((w) => !["of", "the", "and", "at", "in"].includes(w.toLowerCase()))
-    .slice(0, 3)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-}
 
 function formatUsd(n: number | null | undefined): string {
   if (n === null || n === undefined) return en.brand.notVerified;
@@ -257,7 +246,6 @@ export function CollegeDetailView({
   const [onList, setOnList] = React.useState(initiallyOnList);
   const [listBusy, setListBusy] = React.useState(false);
 
-  const initials = getInitials(college.name, college.shortName);
   const signInReturnUrl = `/sign-in?next=${encodeURIComponent(`/colleges/${college.slug}`)}`;
 
   const handleToggleList = async () => {
@@ -396,12 +384,11 @@ export function CollegeDetailView({
       {/* Header */}
       <header className="flex flex-col justify-between gap-5 border-b pb-7 md:flex-row md:items-center">
         <div className="flex items-start gap-4">
-          <div
-            aria-hidden="true"
-            className="grid size-14 shrink-0 place-items-center rounded-2xl bg-subtle text-base font-extrabold tracking-tight text-ink shadow-[inset_0_0_0_1px_var(--border)]"
-          >
-            {initials}
-          </div>
+          <CollegeLogoPlaceholder
+            name={college.name}
+            shortName={college.shortName}
+            size="lg"
+          />
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-[28px] leading-[34px] font-extrabold tracking-[-0.03em] text-ink sm:text-[32px] sm:leading-[40px]">
@@ -441,6 +428,11 @@ export function CollegeDetailView({
                   </span>
                 ) : null}
               </div>
+              <p className="text-xs font-medium text-muted-foreground">
+                {fit.fitScore !== null
+                  ? `Based on ${fit.signalsCompared} of 4 parts`
+                  : "Add your scores to see your fit."}
+              </p>
               <AffordabilityBadge risk={fit.affordabilityRisk} />
             </div>
           ) : (
@@ -543,7 +535,9 @@ export function CollegeDetailView({
                         </h2>
                       </div>
                       <span className="text-xs font-semibold text-muted-foreground">
-                        {fit.signalsCompared} of 4 signals compared
+                        {fit.fitScore !== null
+                          ? `Based on ${fit.signalsCompared} of 4 parts`
+                          : `Add your scores to see your fit. (${fit.signalsCompared} of 4 parts)`}
                       </span>
                     </div>
 
