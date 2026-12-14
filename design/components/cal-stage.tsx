@@ -24,6 +24,7 @@
 import * as React from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { Cal, type CalMood, type CalReaction } from "./cal";
+import { CalHand } from "./cal-peek";
 import { cn } from "@/lib/utils";
 
 export type CalReact = "hop" | "nod" | "wiggle" | "spin" | "lean" | "peek" | "bounce" | "lookAround" | "shimmy" | "stretch" | "bow" | "ready" | "excited";
@@ -59,7 +60,9 @@ export function useCalStage(size: number) {
   const amp = useMotionValue(0); // dizziness strength, 0..1
   const phase = useMotionValue(0);
   const dizzy = useMotionValue(0); // spiral eyes, 0..1
-  const eyeS = useMotionValue(1); // eye size: bigger for excitement and surprise
+  const eyeS = useMotionValue(1);
+  const line = useMotionValue(Number.NaN); // peek pose: the edge Cal hides behind (px from the stage's top)
+  const handsOn = useMotionValue(0); // eye size: bigger for excitement and surprise
   const eyeY = useMotionValue(1); // eye squash: squint before a push-off, squash on landing
   const gazeYaw = useMotionValue(0); // where Cal is looking on the page (radians), set by lookAt
   const gazePitch = useMotionValue(0);
@@ -220,17 +223,15 @@ export function useCalStage(size: number) {
       await settle();
       await wait(300);
     } else if (k === "excited") {
-      // big eager eyes and three quick little bounces
+      // big eager eyes and a tall stretch with a happy shimmy: no little hops
       setMood("excited");
-      const h = r * 0.28;
-      const T = [0, 0.16, 0.33, 0.47, 0.62, 0.74, 0.86, 1];
+      await Promise.all([run(eyeS, [1, 1.24, 1.16], { duration: 0.35 }), run(sx, 0.9, { duration: 0.22 }), run(sy, 1.12, { duration: 0.22 }), run(pitchOff, 0.16, { duration: 0.25 })]);
       await Promise.all([
-        run(eyeS, [1, 1.22, 1.18, 1.2, 1.16, 1.18, 1.15, 1.15], { duration: 0.95, times: T }),
-        run(y, [0, -h, 0, -h * 0.7, 0, -h * 0.4, 0, 0], { duration: 0.95, times: T, ease: "easeInOut" }),
-        run(sy, [1, 1.05, 0.9, 1.04, 0.93, 1.03, 0.96, 1], { duration: 0.95, times: T }),
-        run(sx, [1, 0.96, 1.08, 0.97, 1.05, 0.98, 1.03, 1], { duration: 0.95, times: T }),
+        run(tiltBase, [0, -6, 6, -4, 0], { duration: 0.6, ease: "easeInOut" }),
+        run(x, [0, -3, 3, -2, 0], { duration: 0.6, ease: "easeInOut" }),
       ]);
-      await wait(250);
+      await Promise.all([settle(), run(pitchOff, 0, { duration: 0.35 })]);
+      await wait(200);
       await run(eyeS, 1, { duration: 0.3 });
     } else if (k === "lookAround") {
       // curious: a look one way, the other way, up, then back to you
@@ -277,10 +278,16 @@ export function useCalStage(size: number) {
       if (move === "react") await reactInPlace(pickOther(REACTS, last.current.react));
       else if ((REACTS as string[]).includes(move)) await reactInPlace(move as CalReact);
       else if (move === "cheer") {
+        // one big leap straight up with the face spinning round, a landing squash, then a beaming face
         setReaction("right");
-        await hop(r * 0.7);
-        await reactInPlace(pickOther(["spin", "bounce", "wiggle"] as CalReact[], last.current.react));
+        setMood("excited");
+        await Promise.all([squashTo(1.12, 0.84, 0.14), run(eyeY, 0.7, { duration: 0.12 })]);
+        await arc(x.get(), y.get(), r * 1.6, 0.62, 1);
+        await land([]);
         setReaction(null);
+        setMood("happy");
+        await wait(500);
+        setMood("calm");
       } else if (move === "oops") {
         setReaction("wrong");
         await run(x, [0, -5, 4, -2, 0], { duration: 0.4 });
@@ -343,7 +350,8 @@ export function useCalStage(size: number) {
     try {
       // the kind of jump follows from where it goes: far below drops, above or far sideways leaps, near skips
       const ddx = to.x - x.get(), ddy = to.y - y.get();
-      const k = kind ?? (ddy > r * 2 ? "drop" : ddy < -r || Math.abs(ddx) > r * 5 ? "leap" : "skip");
+      void ddx;
+      const k = kind ?? (ddy > r * 3 ? "drop" : "leap"); // purposeful, big: no little skips
       last.current.journey = k;
       const dist = Math.hypot(to.x - x.get(), to.y - y.get());
       const t = Math.min(0.95, 0.42 + dist / 1400);
@@ -416,6 +424,61 @@ export function useCalStage(size: number) {
   };
 
   /*
+   * Peek pose: a big leap over whatever is between, then Cal drops in behind
+   * the top edge of a card (his lower part hidden by it), puts his hands on the
+   * edge and looks down at what is on it. Only his top shows above the edge.
+   */
+  const peekOver = async (el: Element | null, side: "right" | "left" = "right") => {
+    const home = root.current?.getBoundingClientRect();
+    if (!el || !home || busy.current) return false;
+    const b = el.getBoundingClientRect();
+    const edge = b.top - home.top;
+    const cx = side === "right" ? b.right - size * 0.62 - 10 : b.left + size * 0.62 + 10;
+    const tx = cx - (home.left + home.width / 2);
+    const ty = edge - size * 0.84; // most of him shows above the edge, eyes well clear of it
+    if (still) {
+      x.set(tx);
+      y.set(ty);
+      line.set(edge);
+      handsOn.set(1);
+      return true;
+    }
+    busy.current = true;
+    try {
+      setMood("happy");
+      await Promise.all([squashTo(1.12, 0.84, 0.14), run(eyeY, 0.7, { duration: 0.12 })]);
+      const above = ty - size * 0.34;
+      const climb = Math.max(0, y.get() - above);
+      await arc(tx, above, r * 1.4 + climb * 0.5 + Math.max(0, above - y.get()) * 0.35, Math.min(0.9, 0.5 + Math.hypot(tx - x.get(), above - y.get()) / 1500));
+      // drop in behind the edge, hands come down on it
+      line.set(edge);
+      setMood("calm");
+      void run(eyeY, [0.75, 1.05, 1], { duration: 0.4 });
+      await Promise.all([run(y, ty, { duration: 0.2, ease: [0.5, 0, 0.9, 0.6] }), run(tiltBase, 0, { duration: 0.2 })]);
+      await Promise.all([run(handsOn, 1, { duration: 0.16 }), squashTo(1.06, 0.95, 0.08).then(settle)]);
+      animate(gazePitch, -0.12, { type: "spring", stiffness: 120, damping: 18 }); // eyes down at the card
+      return true;
+    } finally {
+      busy.current = false;
+    }
+  };
+
+  /* Out of the peek pose: hands off, a pop up out from behind the edge. Then Cal is free to leap or roll. */
+  const unpeek = async () => {
+    if (Number.isNaN(line.get())) return;
+    if (still) {
+      handsOn.set(0);
+      line.set(Number.NaN);
+      return;
+    }
+    await run(handsOn, 0, { duration: 0.1 });
+    await squashTo(1.08, 0.9, 0.08);
+    await run(y, y.get() - size * 0.38, { duration: 0.18, ease: [0.2, 0.7, 0.3, 1] });
+    line.set(Number.NaN);
+    await squashTo(1, 1, 0.06);
+  };
+
+  /*
    * Where Cal can stand next to an element without covering anything: in the
    * free space to its right (or left), resting on the same baseline. Returns
    * null when there is no free gutter (most phones): then Cal stays where he
@@ -444,7 +507,7 @@ export function useCalStage(size: number) {
     return Math.abs(to - cx) < size ? null : { x: to - cx, y: 0 };
   };
 
-  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, gaze, offsetOnto, offsetBeside, laneEnd, size, busy };
+  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, setMood, loading, setLoading, play, jumpTo, lookAt, gaze, offsetOnto, offsetBeside, laneEnd, peekOver, unpeek, line, handsOn, size, busy };
 }
 
 /* A tiny driver for a 0..1 progress with a listener, without a React hook. */
@@ -466,10 +529,20 @@ function progress() {
 export type CalStageState = ReturnType<typeof useCalStage>;
 
 export function CalStage({ stage, follow = true, className, title }: { stage: CalStageState; follow?: boolean; className?: string; title?: string }) {
-  const { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, reaction, mood, loading, size } = stage;
+  const { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, line, handsOn, reaction, mood, loading, size } = stage;
   // contact shadow: stays on the ground while Cal is in the air nearby, fades on long trips
   const shadowScale = useTransform(y, [-size, 0, size], [0.55, 1, 0.55]);
   const shadowOpacity = useTransform(y, [-size, 0, size], [0.3, 1, 0]);
+  // the peek pose: everything below the card's edge is hidden behind the card
+  const clip = useTransform(() => {
+    const l = line.get();
+    if (Number.isNaN(l)) return "none";
+    const cut = Math.max(0, size * 1.04 - (l - y.get()));
+    return `inset(-${size}px -${size}px ${cut.toFixed(1)}px -${size}px)`;
+  });
+  const handsTop = useTransform(() => (Number.isNaN(line.get()) ? 0 : line.get() - size * 0.12));
+  const handsScale = useTransform(handsOn, [0, 1], [0.6, 1]);
+  const uid = "st" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <div ref={root} className={cn("relative z-30 inline-grid place-items-center", className)} style={{ width: size, height: size * 1.04 }}>
       <motion.span
@@ -477,7 +550,7 @@ export function CalStage({ stage, follow = true, className, title }: { stage: Ca
         className="absolute bottom-0 left-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(7,40,60,0.22),transparent)]"
         style={{ width: size * 0.66, height: size * 0.12, x, translateX: "-50%", scale: shadowScale, opacity: shadowOpacity }}
       />
-      <motion.div className="absolute top-0 left-0" style={{ x, y, scaleX: sx, scaleY: sy, rotate: tilt, transformOrigin: "50% 95%" }}>
+      <motion.div className="absolute top-0 left-0" style={{ x, y, scaleX: sx, scaleY: sy, rotate: tilt, transformOrigin: "50% 95%", clipPath: clip }}>
         <Cal
           size={size}
           shadow={false}
@@ -492,6 +565,10 @@ export function CalStage({ stage, follow = true, className, title }: { stage: Ca
           loading={loading}
           title={title}
         />
+      </motion.div>
+      <motion.div aria-hidden className="pointer-events-none absolute left-0 flex justify-between" style={{ top: handsTop, x, width: size, opacity: handsOn, scale: handsScale }}>
+        <CalHand id={uid + "l"} w={Math.round(size * 0.32)} />
+        <CalHand id={uid + "r"} w={Math.round(size * 0.32)} />
       </motion.div>
     </div>
   );

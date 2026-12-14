@@ -287,7 +287,7 @@ type Beat = ({ move: CalReact } | { trip: true; then?: "rollOff" }) & { exit?: "
 type Q = { key: string; ask: (a: Record<string, string>) => string; hint?: string; options?: string[]; typed?: { label: string; placeholder: string; prefill?: string }; beat: (answer: string) => Beat };
 const QUESTIONS: Q[] = [
   { key: "name", ask: () => "Hi, I'm Cal. What should I call you?", hint: "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name", prefill: "Priya" }, beat: () => ({ move: "bow" }) },
-  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"], beat: (a) => ({ move: a === "Grade 12" || a === "Gap year" ? "ready" : "bounce", exit: "rollThrough" }) },
+  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"], beat: (a) => ({ move: a === "Grade 12" || a === "Gap year" ? "ready" : "nod", exit: "rollThrough" }) },
   { key: "country", ask: () => "Where do you live?", hint: "I'll only show aid that's open to students from your country.", options: ["India", "Uzbekistan", "Nigeria", "Vietnam", "Brazil", "Somewhere else"], beat: () => ({ trip: true }) },
   { key: "sat", ask: () => "Have you taken the SAT?", options: ["Yes", "It's booked", "Not yet"], beat: (a) => ({ move: a === "Yes" ? "excited" : a === "Not yet" ? "lean" : "nod", exit: "rollThrough" }) },
   { key: "major", ask: () => "What do you want to study?", options: ["Computer science", "Business", "Biology", "Economics", "Not sure yet"], beat: () => ({ trip: true, then: "rollOff" }) },
@@ -491,18 +491,15 @@ export function OnboardingScreen() {
         await pause(450);
         cal.setMood("calm");
       } else if ("trip" in beat && pickEl) {
-        // go to the picked answer without covering anything: stand beside it if there is
-        // free room (laptop); otherwise hop along his own empty row to its far end and look down at it
-        const beside = cal.offsetBeside(pickEl) ?? cal.laneEnd(1);
-        if (beside) {
-          await cal.jumpTo(beside);
-          cal.lookAt(pickEl);
-        } else await Promise.all([cal.play("lean"), pause(300)]);
-        await pause(350);
-        cal.lookAt(null);
+        // a big leap over the answers, landing in a peek over the top edge of the list, eyes on your pick
+        const list = pickEl.closest("[role=radiogroup]");
+        const peeked = await cal.peekOver(list);
+        cal.lookAt(pickEl);
+        await pause(650);
         if (beat.then === "rollOff") {
-          // the last answer starts the search: Cal rolls off toward the results and comes back as the loader
+          // the last answer starts the search: out of the peek, he rolls off toward the results and back, then the loader
           go("finding", 1);
+          await cal.unpeek();
           await cal.play("rollAcross");
           cal.setLoading(true);
           await pause(2600);
@@ -511,11 +508,13 @@ export function OnboardingScreen() {
           go("recap", 1);
           return;
         }
-        // ride back up with the next page
+        // the page changes under him; he pops out and leaps back up to his place
         go(i + 1, 1);
-        if (beside) {
-          await pause(380);
-          await cal.jumpTo({ x: 0, y: 0 });
+        if (peeked) {
+          await pause(420);
+          await cal.unpeek();
+          cal.lookAt(null);
+          await cal.jumpTo({ x: 0, y: 0 }, "leap");
         }
         return;
       } else if ("move" in beat) {
@@ -551,9 +550,9 @@ export function OnboardingScreen() {
   React.useEffect(() => {
     if (step !== "recap") return;
     const t = window.setTimeout(async () => {
-      const to = cal.offsetBeside(cta.current);
-      if (to) await cal.jumpTo(to);
-      else await cal.play("bounce");
+      // a big leap down to peek over the summary, eyes on the next step
+      const ok = await cal.peekOver(document.querySelector("[data-recap]"));
+      if (!ok) await cal.play("nod");
       cal.setMood("excited");
       cal.lookAt(cta.current);
     }, 700);
@@ -563,12 +562,14 @@ export function OnboardingScreen() {
 
   const back = () => {
     if (typeof step !== "number" || step === 0 || moving.current) return;
-    void cal.play("rollBack");
+    if (!Number.isNaN(cal.line.get())) void cal.unpeek().then(() => cal.jumpTo({ x: 0, y: 0 }, "leap"));
+    else void cal.play("rollBack");
     go(step - 1, -1);
   };
 
   const restart = async () => {
-    await cal.jumpTo({ x: 0, y: 0 });
+    await cal.unpeek();
+    await cal.jumpTo({ x: 0, y: 0 }, "leap");
     cal.setMood("calm");
     cal.lookAt(null);
     setAnswers({});
@@ -682,7 +683,7 @@ export function OnboardingScreen() {
               )}
               {step === "recap" && (
                 <>
-                  <motion.dl variants={RISE} className="divide-y rounded-[22px] bg-white px-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
+                  <motion.dl data-recap variants={RISE} className="divide-y rounded-[22px] bg-white px-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
                     {QUESTIONS.slice(1).map((qq) => (
                       <div key={qq.key} className="flex items-center justify-between gap-4 py-3.5 text-body">
                         <dt className="text-ink-2">{{ grade: "Grade", country: "Lives in", sat: "SAT", major: "Wants to study" }[qq.key]}</dt>

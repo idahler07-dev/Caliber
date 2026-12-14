@@ -503,7 +503,7 @@ const REACT_NOTES: Record<CalReact, string> = {
   stretch: "A slow stretch up with content eyes, a hang, a soft settle.",
   bow: "A small bow, then a happy pop: nice to meet you.",
   ready: "Narrows the eyes, crouches and holds, then springs up: set to go.",
-  excited: "Bigger eager eyes and three quick little bounces.",
+  excited: "Bigger eager eyes, a tall stretch and a happy shimmy.",
 };
 const JOURNEY_NOTES: Record<CalJourney, string> = {
   leap: "One high arc, a landing squash, one small bounce.",
@@ -519,6 +519,7 @@ function CalMoves() {
   const [at, setAt] = React.useState(0);
   const [note, setNote] = React.useState("Calm at rest. Pick a move.");
   const trip = async (k?: CalJourney) => {
+    await cal.unpeek();
     const pool = [0, 1, 2].filter((n) => n !== at);
     const to = pool[Math.floor(Math.random() * pool.length)]!;
     const target = to === 0 ? { x: 0, y: 0 } : cal.offsetBeside(spots.current[to] ?? null);
@@ -555,10 +556,14 @@ function CalMoves() {
             <Button key={k} variant="secondary" size="sm" onClick={() => react(k)}>{({ lookAround: "Look around" } as Record<string, string>)[k] ?? k[0]!.toUpperCase() + k.slice(1)}</Button>
           ))}
         </MoveRow>
+        <MoveRow title="Poses">
+          <Button size="sm" onClick={async () => { setNote("A big leap over the card, then he drops in behind the bar's top edge and holds on."); await cal.unpeek(); await cal.peekOver(spots.current[2] ?? null, "right"); }}>Leap into a peek</Button>
+          <Button variant="secondary" size="sm" onClick={async () => { setNote("Hands off, a pop out from behind the edge, a big leap home."); await cal.unpeek(); await cal.jumpTo({ x: 0, y: 0 }, "leap"); setAt(0); }}>Leap home</Button>
+        </MoveRow>
         <MoveRow title="Rolls, dizzy and loading">
           <Button variant="secondary" size="sm" onClick={() => { setNote("Back a page. Three quick ones in a row and Cal gets dizzy without stopping."); void cal.play("rollBack"); }}>Roll back</Button>
           <Button variant="secondary" size="sm" onClick={() => { setNote("Off the right edge, in from the left, rocks to a stop and turns dizzy on the way."); void cal.play("rollAcross", { away: (box.current?.offsetWidth ?? 600) + 80 }); }}>Roll across</Button>
-          <Button variant="secondary" size="sm" onClick={() => { setNote("Cheer: a hop, then one of spin, bounce or wiggle."); void cal.play("cheer"); }}>Cheer</Button>
+          <Button variant="secondary" size="sm" onClick={() => { setNote("Cheer: one big leap straight up with the face spinning round."); void cal.play("cheer"); }}>Cheer</Button>
           <Button variant="secondary" size="sm" onClick={() => { setNote("Oops: worried brows and one small shake."); void cal.play("oops"); }}>Oops</Button>
           <Button variant="secondary" size="sm" onClick={async () => { setNote("The eyes melt into the C and spin, then melt back."); cal.setLoading(true); await new Promise((r) => setTimeout(r, 3200)); cal.setLoading(false); }}>Loader</Button>
         </MoveRow>

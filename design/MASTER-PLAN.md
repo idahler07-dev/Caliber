@@ -264,3 +264,10 @@ Round 7 log
 - **Green:** a clear green (#15803d) instead of the teal-leaning jade; white text 5.0:1.
 - **Button motion:** the tick only appears when an answer is actually right (Check answer now shows "Not quite" with a red shake when it isn't). Navigation buttons shoot their arrow ahead before the spinner; Save fills the bookmark; Reset spins; Delete drops the lid.
 - **Sign-in:** a plain line icon (no tinted tile), fewer words ("Enter the code we sent to …", "Resend in 0:26", shorter legal line), Cal peeking over the card instead of sitting under the preview's Kit button, which now sits at the bottom left; Cal turns away while you type the code.
+
+## Round 10 (Daler, 17:53): purposeful leaps, a peek pose, better hands, bold faces
+
+- Rolls stay as they were. Small jumps are gone: the default jump is a big leap (or a drop when the target is far below); the "excited" move is now a tall stretch with a shimmy instead of three little hops; "cheer" is one big leap straight up with the face spinning round.
+- **Peek pose:** Cal leaps over what is in between and drops in behind the top edge of a card, so only his top shows; his hands land on the edge and he looks down at the card. Popping out takes the hands off and lifts him clear before the next move. In onboarding he leaps into a peek over the answer list when you pick a country (then pops out and leaps home as the next page arrives), and when you pick a major (then pops out and rolls off to search); on the summary he leaps down to peek over it, eyes on "Show my colleges". This covers a little of the space above the card for a moment, which is the one cover we allow.
+- **Hands:** a single soft rounded nub each, in Cal's own glass, lit from the top-left, with a faint contact shadow; no fingers, no outlines.
+- **Faces:** bold and minimal, no brows, no sweat, no tiny eyes. Worried is a tall eye with a lid slanting down to the outer corner; focused is a flat lid; oops is a wince of two bold bars; sad sits low with heavy lids.
