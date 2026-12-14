@@ -339,6 +339,7 @@ export function SignInCard({
               <Button
                 type="button"
                 variant="soft"
+                size="lg"
                 className="w-full"
                 disabled={busy !== null}
                 onClick={handleDemo}
@@ -406,7 +407,7 @@ export function SignInCard({
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              className="min-h-11 px-3"
               onClick={() => {
                 setStep("method");
                 setErrorMsg("");
@@ -419,7 +420,7 @@ export function SignInCard({
             <Button
               type="button"
               variant="secondary"
-              size="sm"
+              className="min-h-11 px-4"
               disabled={cooldown > 0 || busy !== null}
               onClick={() => void requestCode()}
             >

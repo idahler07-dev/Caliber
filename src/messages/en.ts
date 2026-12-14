@@ -29,7 +29,7 @@ export const en = {
   },
   onboarding: {
     title: "Let's set up your starting college plan",
-    subtitle: "Five quick questions (~45 seconds) so you can see 9 matched US colleges immediately.",
+    subtitle: "Seven quick taps (~45 seconds) so you can see 9 matched US colleges immediately.",
     ageGateLabel: "I confirm that I am 13 years of age or older.",
     ageGateRequired: "You must be 13 or older to create a Caliber account.",
     budgetPrivacy:

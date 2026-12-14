@@ -8,6 +8,12 @@ import type {
   TestPolicy,
 } from "@/generated/prisma/client";
 import { BUDGET_BAND_META } from "@/lib/admissions/countries";
+import {
+  fitCategory,
+  fitScore as computeFitScore,
+  type FitCategoryLower,
+  type FitParts,
+} from "@/lib/fit";
 
 export type StudentFitInput = {
   satScore?: number | null;
@@ -55,6 +61,17 @@ export type CollegeFitResult = {
   signalsCompared: number;
   needAwareBumped: boolean;
   reason: string;
+};
+
+export type DetailedCollegeFitResult = CollegeFitResult & {
+  parts: Record<keyof FitParts, number | "n/a">;
+  whatWouldChange: string[];
+};
+
+const LOWER_TO_PRISMA_CATEGORY: Record<FitCategoryLower, FitCategory> = {
+  reach: "REACH",
+  match: "MATCH",
+  safety: "SAFETY",
 };
 
 function clamp(n: number, min: number, max: number): number {
@@ -229,90 +246,54 @@ function scorePreferences(
   return Math.round(checks.reduce((a, b) => a + b, 0) / checks.length);
 }
 
-function bumpCategoryHarder(category: FitCategory): FitCategory {
-  if (category === "SAFETY") return "MATCH";
-  if (category === "MATCH") return "REACH";
-  return "REACH";
-}
-
-export function evaluateCollegeFit(
+export function evaluateCollegeFitDetailed(
   student: StudentFitInput,
   college: CollegeFitInput,
-): CollegeFitResult {
+): DetailedCollegeFitResult {
   const academic = scoreAcademic(student, college);
   const afford = evaluateAffordability(student, college);
   const major = scoreMajor(student, college);
   const prefs = scorePreferences(student, college);
 
-  const weightedParts: { weight: number; score: number }[] = [];
-  if (academic.score !== null) weightedParts.push({ weight: 35, score: academic.score });
-  if (afford.score !== null) weightedParts.push({ weight: 25, score: afford.score });
-  if (major.score !== null) weightedParts.push({ weight: 20, score: major.score });
-  if (prefs !== null) weightedParts.push({ weight: 20, score: prefs });
-
-  const activeWeight = weightedParts.reduce((s, p) => s + p.weight, 0);
-  const fitScore =
-    activeWeight > 0
-      ? Math.round(
-          weightedParts.reduce((s, p) => s + p.score * p.weight, 0) /
-            activeWeight,
-        )
-      : null;
+  const scoreResult = computeFitScore({
+    academic: academic.score,
+    affordability: afford.score,
+    major: major.score,
+    preferences: prefs,
+  });
 
   const admitRate = college.admitRate ?? null;
-  let category: FitCategory;
-
-  if (admitRate !== null && admitRate < 0.15) {
-    category = "REACH";
-  } else if (academic.satPosition === "below") {
-    category = "REACH";
-  } else if (academic.satPosition === "inside") {
-    category = "MATCH";
-  } else if (academic.satPosition === "above") {
-    // Plan v2 fix: close the 15-50% admit-rate gap (never auto-Safety <= 50% admit rate).
-    if (admitRate !== null && admitRate > 0.5) {
-      category = "SAFETY";
-    } else {
-      category = "MATCH";
-    }
-  } else if (
-    typeof student.gpaNormalized4 === "number" &&
-    typeof college.gpaAvg === "number"
-  ) {
-    if (student.gpaNormalized4 < college.gpaAvg - 0.15) {
-      category = "REACH";
-    } else if (
-      student.gpaNormalized4 >= college.gpaAvg + 0.1 &&
-      admitRate !== null &&
-      admitRate > 0.5
-    ) {
-      category = "SAFETY";
-    } else {
-      category = "MATCH";
-    }
-  } else if (admitRate !== null) {
-    if (admitRate < 0.3) category = "REACH";
-    else if (admitRate > 0.7) category = "SAFETY";
-    else category = "MATCH";
-  } else {
-    category = "MATCH";
-  }
-
-  // Plan v2 fix: need-aware international tier bump when international student needs substantial aid.
   const intl = isInternationalApplicant(student.country);
   const aidPolicy = college.aid?.intlAidPolicy ?? "UNKNOWN";
-  const shouldBumpForAid =
-    intl &&
-    afford.needsSubstantialAid &&
-    (aidPolicy === "NEED_AWARE" ||
-      aidPolicy === "LIMITED" ||
-      aidPolicy === "NONE");
+  const effectiveSat =
+    college.testPolicy === "TEST_BLIND" ? null : (student.satScore ?? null);
 
-  let needAwareBumped = false;
-  if (shouldBumpForAid && category !== "REACH") {
-    category = bumpCategoryHarder(category);
-    needAwareBumped = true;
-  }
+  const baseLower = fitCategory({
+    admitRate,
+    sat: effectiveSat,
+    sat25: college.sat25 ?? null,
+    sat75: college.sat75 ?? null,
+    gpaNormalized4: student.gpaNormalized4 ?? null,
+    gpaAvg: college.gpaAvg ?? null,
+  });
+
+  const finalLower = fitCategory({
+    admitRate,
+    sat: effectiveSat,
+    sat25: college.sat25 ?? null,
+    sat75: college.sat75 ?? null,
+    gpaNormalized4: student.gpaNormalized4 ?? null,
+    gpaAvg: college.gpaAvg ?? null,
+    isInternational: intl,
+    needsSubstantialAid: afford.needsSubstantialAid,
+    intlAidPolicy: aidPolicy,
+  });
+
+  const category: FitCategory = finalLower
+    ? LOWER_TO_PRISMA_CATEGORY[finalLower]
+    : "MATCH";
+  const needAwareBumped =
+    baseLower !== null && finalLower !== null && baseLower !== finalLower;
 
   // Build concise, honest 1-line reason.
   const parts: string[] = [];
@@ -342,14 +323,93 @@ export function evaluateCollegeFit(
     parts.push(`offers ${student.intendedMajor}`);
   }
 
+  // Build "What would change it" hints for the College Detail Fit tab.
+  const whatWouldChange: string[] = [];
+  if (
+    college.testPolicy !== "TEST_BLIND" &&
+    college.sat25 != null &&
+    college.sat75 != null
+  ) {
+    if (student.satScore == null) {
+      whatWouldChange.push(
+        `Adding an SAT score around ${college.sat25}–${college.sat75} replaces the admit-rate fallback.`,
+      );
+    } else if (admitRate !== null && admitRate < 0.15) {
+      whatWouldChange.push(
+        `Even a 1600 SAT remains Reach because the overall admit rate is under 15% (${Math.round(admitRate * 100)}%).`,
+      );
+    } else if (category === "REACH" && student.satScore < college.sat25) {
+      const targetCategory = fitCategory({
+        admitRate,
+        sat: college.sat25,
+        sat25: college.sat25,
+        sat75: college.sat75,
+        isInternational: intl,
+        needsSubstantialAid: afford.needsSubstantialAid,
+        intlAidPolicy: aidPolicy,
+      });
+      if (targetCategory === "match") {
+        whatWouldChange.push(
+          `Reaching ${college.sat25} on the SAT (+${college.sat25 - student.satScore} pts) moves your fit from Reach to Match.`,
+        );
+      } else {
+        whatWouldChange.push(
+          `Reaching ${college.sat25} puts you in the middle 50%, though need-aware aid still holds this at Reach.`,
+        );
+      }
+    } else if (category === "MATCH" && admitRate !== null && admitRate > 0.5 && !needAwareBumped) {
+      const safetyTarget = Math.min(1600, college.sat75 + 10);
+      if (student.satScore <= college.sat75) {
+        whatWouldChange.push(
+          `Reaching ${safetyTarget} on the SAT (+${safetyTarget - student.satScore} pts) moves your fit from Match to Safety.`,
+        );
+      }
+    }
+  }
+
+  if (student.gpaNormalized4 == null) {
+    whatWouldChange.push(
+      "Adding your GPA and grading scale in Profile sharpens the academic readiness score.",
+    );
+  }
+  if (!student.budgetBand || student.budgetBand === "PREFER_NOT_TO_SAY") {
+    whatWouldChange.push(
+      "Setting your private family budget band unlocks the 25% affordability weight.",
+    );
+  }
+  if (!student.intendedMajor || student.intendedMajor === "Not sure yet") {
+    whatWouldChange.push(
+      "Choosing an intended major activates the 20% major-match signal.",
+    );
+  }
+
   return {
     collegeId: college.id,
     category,
-    fitScore,
+    fitScore:
+      scoreResult.score !== null ? Math.round(scoreResult.score) : null,
     affordabilityRisk: afford.risk,
-    signalsCompared: weightedParts.length,
+    signalsCompared: scoreResult.signalsCompared,
     needAwareBumped,
     reason: `${parts.join("; ")}.`,
+    parts: scoreResult.parts,
+    whatWouldChange,
+  };
+}
+
+export function evaluateCollegeFit(
+  student: StudentFitInput,
+  college: CollegeFitInput,
+): CollegeFitResult {
+  const detailed = evaluateCollegeFitDetailed(student, college);
+  return {
+    collegeId: detailed.collegeId,
+    category: detailed.category,
+    fitScore: detailed.fitScore,
+    affordabilityRisk: detailed.affordabilityRisk,
+    signalsCompared: detailed.signalsCompared,
+    needAwareBumped: detailed.needAwareBumped,
+    reason: detailed.reason,
   };
 }
 

@@ -52,6 +52,15 @@ const BUDGET_ORDER: BudgetBand[] = [
   "PREFER_NOT_TO_SAY",
 ];
 
+const SAT_OPTIONS: { id: SatStatus; label: string }[] = [
+  { id: "NOT_YET", label: "Not planning to take" },
+  { id: "BOOKED", label: "Planning to take" },
+  { id: "TAKEN", label: "Already took it" },
+];
+
+const LAST_QUESTION_STEP = 6;
+const RECAP_STEP = 7;
+
 export function OnboardingChat({
   initial,
 }: {
@@ -59,7 +68,7 @@ export function OnboardingChat({
 }) {
   const router = useRouter();
   const [step, setStep] = React.useState<number>(
-    Math.min(5, Math.max(0, initial.onboardingStep)),
+    Math.min(RECAP_STEP, Math.max(0, initial.onboardingStep)),
   );
   const [preferredName, setPreferredName] = React.useState(initial.preferredName);
   const [ageConfirmed, setAgeConfirmed] = React.useState(initial.ageConfirmed);
@@ -166,7 +175,7 @@ export function OnboardingChat({
       }
     }
 
-    if (step === 4 && satStatus === "TAKEN" && satTakenScore.trim()) {
+    if (step === 6 && satStatus === "TAKEN" && satTakenScore.trim()) {
       const scoreNum = Number(satTakenScore);
       if (!Number.isInteger(scoreNum) || scoreNum < 400 || scoreNum > 1600) {
         setErrorMsg("Enter a total SAT score between 400 and 1600.");
@@ -174,16 +183,18 @@ export function OnboardingChat({
       }
     }
 
-    const next = Math.min(5, step + 1);
+    const next = Math.min(RECAP_STEP, step + 1);
     goToStep(next);
   };
 
   const handleSkip = () => {
-    if (step === 0 && !ageConfirmed) {
-      setErrorMsg(en.onboarding.ageGateRequired);
+    if (step === 0) {
+      if (!ageConfirmed) {
+        setErrorMsg(en.onboarding.ageGateRequired);
+      }
       return;
     }
-    goToStep(Math.min(5, step + 1));
+    goToStep(Math.min(RECAP_STEP, step + 1));
   };
 
   const handleComplete = async () => {
@@ -200,7 +211,7 @@ export function OnboardingChat({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...buildPatchPayload(5),
+          ...buildPatchPayload(RECAP_STEP),
           ageConfirmed: true,
         }),
       });
@@ -215,18 +226,50 @@ export function OnboardingChat({
     }
   };
 
-  const progressPct = Math.round(((step + 1) / 6) * 100);
+  const formatSatSummary = (): string | null => {
+    if (satStatus === "TAKEN" && satTakenScore) return `SAT ${satTakenScore}`;
+    const found = SAT_OPTIONS.find((opt) => opt.id === satStatus);
+    return found ? found.label : null;
+  };
+
+  const historyPills: { targetStep: number; text: string }[] = [];
+  if (preferredName && step > 0) {
+    historyPills.push({ targetStep: 0, text: `${preferredName} · 13+ confirmed` });
+  }
+  if (gradeLevel && step > 1) {
+    historyPills.push({ targetStep: 1, text: gradeLevel });
+  }
+  if (graduationYear && step > 2) {
+    historyPills.push({ targetStep: 2, text: `Fall ${graduationYear}` });
+  }
+  if (country && step > 3) {
+    historyPills.push({ targetStep: 3, text: country });
+  }
+  if (budgetBand && step > 4) {
+    historyPills.push({ targetStep: 4, text: BUDGET_BAND_META[budgetBand].shortLabel });
+  }
+  if (intendedMajor && step > 5) {
+    historyPills.push({ targetStep: 5, text: intendedMajor });
+  }
+  const satSummary = formatSatSummary();
+  if (satSummary && step > 6) {
+    historyPills.push({ targetStep: 6, text: satSummary });
+  }
+
+  const progressPct = Math.round(((step + 1) / (RECAP_STEP + 1)) * 100);
 
   return (
     <div className="min-h-screen bg-subtle">
       {/* Top progress bar & brand header */}
       <header className="sticky top-0 z-20 border-b bg-white/92 backdrop-blur-md">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link href="/" className="inline-flex items-center">
+          <Link href="/" className="inline-flex min-h-11 items-center">
             <CaliberLogo className="h-7" />
           </Link>
           <span className="text-xs font-semibold text-muted-foreground">
-            {step < 5 ? `Question ${step + 1} of 5` : "Ready to match"}
+            {step <= LAST_QUESTION_STEP
+              ? `Question ${step + 1} of ${LAST_QUESTION_STEP + 1}`
+              : "Ready to match"}
           </span>
         </div>
         <Progress
@@ -254,55 +297,20 @@ export function OnboardingChat({
             className="space-y-5"
           >
             {/* Completed conversation history */}
-            <div className="space-y-2 text-sm">
-              {preferredName && step > 0 ? (
-                <div className="flex justify-end">
-                  <span className="rounded-[18px] rounded-br-md bg-ink px-3.5 py-2 font-medium text-white">
-                    {preferredName} · 13+ confirmed
-                  </span>
-                </div>
-              ) : null}
-              {gradeLevel && step > 1 ? (
-                <div className="flex justify-end">
-                  <span className="rounded-[18px] rounded-br-md bg-ink px-3.5 py-2 font-medium text-white">
-                    {gradeLevel}
-                    {graduationYear ? ` · Start ${graduationYear}` : ""}
-                  </span>
-                </div>
-              ) : null}
-              {country && step > 2 ? (
-                <div className="flex justify-end">
-                  <span className="rounded-[18px] rounded-br-md bg-ink px-3.5 py-2 font-medium text-white">
-                    {country}
-                  </span>
-                </div>
-              ) : null}
-              {budgetBand && step > 3 ? (
-                <div className="flex justify-end">
-                  <span className="rounded-[18px] rounded-br-md bg-ink px-3.5 py-2 font-medium text-white">
-                    {BUDGET_BAND_META[budgetBand].shortLabel}
-                  </span>
-                </div>
-              ) : null}
-              {step > 4 && (intendedMajor || satStatus) ? (
-                <div className="flex justify-end">
-                  <span className="rounded-[18px] rounded-br-md bg-ink px-3.5 py-2 font-medium text-white">
-                    {[
-                      intendedMajor || null,
-                      satStatus === "TAKEN" && satTakenScore
-                        ? `SAT ${satTakenScore}`
-                        : satStatus === "BOOKED"
-                          ? "SAT booked"
-                          : satStatus === "NOT_YET"
-                            ? "SAT not taken yet"
-                            : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </div>
-              ) : null}
-            </div>
+            {historyPills.length > 0 && step < RECAP_STEP ? (
+              <div className="flex flex-wrap justify-end gap-2 text-sm">
+                {historyPills.map((pill) => (
+                  <button
+                    key={pill.targetStep}
+                    type="button"
+                    onClick={() => goToStep(pill.targetStep)}
+                    className="min-h-11 cursor-pointer rounded-[18px] rounded-br-md bg-ink px-3.5 py-2 font-medium text-white transition-opacity hover:opacity-90"
+                  >
+                    {pill.text}
+                  </button>
+                ))}
+              </div>
+            ) : null}
 
             <Card className="gap-5 p-6">
               {step === 0 ? (
@@ -350,56 +358,58 @@ export function OnboardingChat({
               ) : null}
 
               {step === 1 ? (
-                <div className="space-y-5">
+                <div className="space-y-4">
                   <div className="rounded-[18px] rounded-bl-md bg-muted px-4 py-3 text-sm leading-relaxed text-ink">
-                    Nice to meet you{preferredName ? `, ${preferredName}` : ""}. What grade are you in, and when do you want to start university?
+                    Nice to meet you{preferredName ? `, ${preferredName}` : ""}. What grade or year are you in right now?
                   </div>
 
-                  <div className="space-y-2">
-                    <Label>Current grade</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {GRADE_OPTIONS.map((option) => (
-                        <button
-                          key={option}
-                          type="button"
-                          onClick={() => setGradeLevel(option)}
-                          className={cn(
-                            "min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors",
-                            gradeLevel === option
-                              ? "bg-ink text-white"
-                              : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle",
-                          )}
-                        >
-                          {option}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>University start year</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {START_YEAR_OPTIONS.map((year) => (
-                        <button
-                          key={year}
-                          type="button"
-                          onClick={() => setGraduationYear(year)}
-                          className={cn(
-                            "min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors",
-                            graduationYear === year
-                              ? "bg-ink text-white"
-                              : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle",
-                          )}
-                        >
-                          Fall {year}
-                        </button>
-                      ))}
-                    </div>
+                  <div className="flex flex-wrap gap-2">
+                    {GRADE_OPTIONS.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => setGradeLevel(option)}
+                        className={cn(
+                          "min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors",
+                          gradeLevel === option
+                            ? "bg-ink text-white"
+                            : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle",
+                        )}
+                      >
+                        {option}
+                      </button>
+                    ))}
                   </div>
                 </div>
               ) : null}
 
               {step === 2 ? (
+                <div className="space-y-4">
+                  <div className="rounded-[18px] rounded-bl-md bg-muted px-4 py-3 text-sm leading-relaxed text-ink">
+                    When do you plan to start your US university classes?
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {START_YEAR_OPTIONS.map((year) => (
+                      <button
+                        key={year}
+                        type="button"
+                        onClick={() => setGraduationYear(year)}
+                        className={cn(
+                          "min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors",
+                          graduationYear === year
+                            ? "bg-ink text-white"
+                            : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle",
+                        )}
+                      >
+                        Fall {year}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {step === 3 ? (
                 <div className="space-y-4">
                   <div className="rounded-[18px] rounded-bl-md bg-muted px-4 py-3 text-sm leading-relaxed text-ink">
                     Where do you live? I&apos;ll show international aid policies, fee waivers, and deadlines in your time zone.
@@ -452,7 +462,7 @@ export function OnboardingChat({
                 </div>
               ) : null}
 
-              {step === 3 ? (
+              {step === 4 ? (
                 <div className="space-y-4">
                   <div className="rounded-[18px] rounded-bl-md bg-muted px-4 py-3 text-sm leading-relaxed text-ink">
                     How much can your family pay per year toward tuition and living?
@@ -498,10 +508,10 @@ export function OnboardingChat({
                 </div>
               ) : null}
 
-              {step === 4 ? (
-                <div className="space-y-5">
+              {step === 5 ? (
+                <div className="space-y-4">
                   <div className="rounded-[18px] rounded-bl-md bg-muted px-4 py-3 text-sm leading-relaxed text-ink">
-                    Last question: what do you want to study, and where are you with the SAT?
+                    What subject or major are you leaning toward?
                   </div>
 
                   <div className="space-y-2">
@@ -530,54 +540,55 @@ export function OnboardingChat({
                       ))}
                     </div>
                   </div>
-
-                  <div className="space-y-2 border-t pt-4">
-                    <Label>SAT status</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {(
-                        [
-                          { id: "TAKEN", label: "Already taken" },
-                          { id: "BOOKED", label: "Booked" },
-                          { id: "NOT_YET", label: "Not yet" },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setSatStatus(opt.id)}
-                          className={cn(
-                            "min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors",
-                            satStatus === opt.id
-                              ? "bg-ink text-white"
-                              : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle",
-                          )}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    {satStatus === "TAKEN" ? (
-                      <div className="pt-2">
-                        <Label htmlFor="sat-taken-score">Total SAT score (400–1600)</Label>
-                        <Input
-                          id="sat-taken-score"
-                          inputMode="numeric"
-                          value={satTakenScore}
-                          onChange={(e) => {
-                            setSatTakenScore(e.target.value);
-                            if (errorMsg) setErrorMsg("");
-                          }}
-                          placeholder="e.g. 1380"
-                          className="mt-1.5 max-w-[200px]"
-                        />
-                      </div>
-                    ) : null}
-                  </div>
                 </div>
               ) : null}
 
-              {step === 5 ? (
+              {step === 6 ? (
+                <div className="space-y-4">
+                  <div className="rounded-[18px] rounded-bl-md bg-muted px-4 py-3 text-sm leading-relaxed text-ink">
+                    Last question: where are you with the SAT?
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {SAT_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSatStatus(opt.id)}
+                        className={cn(
+                          "min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors",
+                          satStatus === opt.id
+                            ? "bg-ink text-white"
+                            : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle",
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {satStatus === "TAKEN" ? (
+                    <div className="pt-1">
+                      <Label htmlFor="sat-taken-score">
+                        Total SAT score (400–1600, optional)
+                      </Label>
+                      <Input
+                        id="sat-taken-score"
+                        inputMode="numeric"
+                        value={satTakenScore}
+                        onChange={(e) => {
+                          setSatTakenScore(e.target.value);
+                          if (errorMsg) setErrorMsg("");
+                        }}
+                        placeholder="e.g. 1380"
+                        className="mt-1.5 max-w-[200px]"
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {step === RECAP_STEP ? (
                 <div className="space-y-5">
                   <div className="rounded-[18px] rounded-bl-md bg-muted px-4 py-3 text-sm leading-relaxed text-ink">
                     Here is your starting profile. You can refine GPA, English tests, and activities from Home anytime.
@@ -591,41 +602,38 @@ export function OnboardingChat({
                         targetStep: 0,
                       },
                       {
-                        label: "Grade & start year",
-                        value:
-                          [gradeLevel, graduationYear ? `Fall ${graduationYear}` : null]
-                            .filter(Boolean)
-                            .join(" · ") || "Skipped — add later in Profile",
+                        label: "Current grade",
+                        value: gradeLevel || "Skipped — add later in Profile",
                         targetStep: 1,
+                      },
+                      {
+                        label: "US start year",
+                        value: graduationYear
+                          ? `Fall ${graduationYear}`
+                          : "Skipped — add later in Profile",
+                        targetStep: 2,
                       },
                       {
                         label: "Country",
                         value: country || "Skipped — add later in Profile",
-                        targetStep: 2,
+                        targetStep: 3,
                       },
                       {
                         label: "Family budget band",
                         value: budgetBand
                           ? BUDGET_BAND_META[budgetBand].label
                           : "Skipped — add later in Profile",
-                        targetStep: 3,
+                        targetStep: 4,
                       },
                       {
-                        label: "Major & SAT",
-                        value:
-                          [
-                            intendedMajor || null,
-                            satStatus === "TAKEN" && satTakenScore
-                              ? `SAT ${satTakenScore}`
-                              : satStatus === "BOOKED"
-                                ? "SAT booked"
-                                : satStatus === "NOT_YET"
-                                  ? "SAT not taken yet"
-                                  : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ") || "Skipped — add later in Profile",
-                        targetStep: 4,
+                        label: "Intended major",
+                        value: intendedMajor || "Skipped — add later in Profile",
+                        targetStep: 5,
+                      },
+                      {
+                        label: "SAT status",
+                        value: satSummary || "Skipped — add later in Profile",
+                        targetStep: 6,
                       },
                     ].map((row) => (
                       <div
@@ -643,8 +651,8 @@ export function OnboardingChat({
                         <Button
                           type="button"
                           variant="ghost"
-                          size="sm"
                           onClick={() => goToStep(row.targetStep)}
+                          className="min-h-11 px-3"
                         >
                           Change
                         </Button>
@@ -664,24 +672,26 @@ export function OnboardingChat({
                       variant="ghost"
                       onClick={() => goToStep(step - 1)}
                       disabled={saving}
+                      className="min-h-11 px-3"
                     >
                       <ArrowLeft className="size-4" aria-hidden="true" />
                       Back
                     </Button>
                   ) : null}
-                  {step > 0 && step < 5 ? (
+                  {step > 0 && step < RECAP_STEP ? (
                     <Button
                       type="button"
                       variant="soft"
                       onClick={handleSkip}
                       disabled={saving}
+                      className="min-h-11 px-4"
                     >
                       Skip for now
                     </Button>
                   ) : null}
                 </div>
 
-                {step < 5 ? (
+                {step < RECAP_STEP ? (
                   <Button type="button" size="lg" onClick={handleNext}>
                     Continue
                     <ArrowRight className="size-4" aria-hidden="true" />
@@ -700,7 +710,7 @@ export function OnboardingChat({
                       </>
                     ) : (
                       <>
-                        Looks right, show my colleges
+                        See my 9 matched colleges
                         <ArrowRight className="size-4" aria-hidden="true" />
                       </>
                     )}

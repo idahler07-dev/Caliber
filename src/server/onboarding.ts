@@ -31,7 +31,7 @@ export const onboardingPatchSchema = z.object({
     .max(80)
     .refine(isValidIanaTimeZone, "Invalid time zone")
     .optional(),
-  onboardingStep: z.number().int().min(0).max(5).optional(),
+  onboardingStep: z.number().int().min(0).max(7).optional(),
 });
 
 export const onboardingCompleteSchema = onboardingPatchSchema.extend({
@@ -146,7 +146,7 @@ export async function completeOnboarding(
         intendedMajor: input.intendedMajor,
         satStatus: input.satStatus,
         satTakenScore: input.satTakenScore ?? null,
-        onboardingStep: 5,
+        onboardingStep: 7,
       },
       create: {
         userId,
@@ -158,7 +158,7 @@ export async function completeOnboarding(
         intendedMajor: input.intendedMajor,
         satStatus: input.satStatus,
         satTakenScore: input.satTakenScore ?? null,
-        onboardingStep: 5,
+        onboardingStep: 7,
       },
     });
 
