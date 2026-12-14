@@ -13,7 +13,7 @@ How to read this: sections 1 and 2 say what Caliber is and what we learned from 
 **Promise on the landing page:** "From first SAT to acceptance letter."
 
 **Who it is for**
-- Main user: a student aged 14 to 18 outside the US who wants a US university. Often the first in the family to apply there, often without a school counselor who knows the US system. Uses a phone first, sometimes on a slow connection.
+- Main user: a student aged 14 to 18 anywhere outside the US (global, not one country) who wants a US university. Often the first in the family to apply there, often without a school counselor who knows the US system. Uses both a laptop and a phone: the laptop for essays, research and full tests, the phone for quick checks and practice.
 - Second user: the parent who pays and wants to see progress, without reading the student's essays.
 - Later: schools and tutors with groups of students (not at launch).
 - Not allowed: anyone under 13.
@@ -85,7 +85,7 @@ Caliber avoids: the notebook-paper background and handwritten font (they fight t
 3. Applications and essays are organized per college, with each college's real requirements pulled in.
 4. Locked features still show a realistic preview of what you get.
 5. All use a 0-100 profile score. Caliber has one too, but explains every point and never ranks students against each other.
-6. Phone layouts in all three are afterthoughts. Caliber designs for the phone first, then the desktop.
+6. Phone layouts in all three are afterthoughts. Caliber designs every page for both laptop and phone, each with its own proper layout.
 
 ---
 
@@ -174,7 +174,7 @@ Right after sign-up, Cal runs onboarding as a short conversation, not a form. Ca
 **The conversation**
 1. Cal: "Hi, I'm Cal. I'll help you get into a US college. First, what should I call you?" (name, prefilled from Google)
 2. "Nice to meet you, Daler. What grade are you in?" Chips: Grade 9, 10, 11, 12, Gap year.
-3. "Where do you live?" Country search. Cal answers with one useful line, e.g. "Good to know. I'll show aid that's open to students from Uzbekistan."
+3. "Where do you live?" Country search. Cal answers with one useful line, e.g. "Good to know. I'll show aid that's open to students from India."
 4. "Which year do you want to start university?" Year chips.
 5. "What do you want to study?" Major search, chips for popular majors, "Not sure yet".
 6. "Have you taken the SAT?" Chips: "Yes", "It's booked", "Not yet".
@@ -188,7 +188,7 @@ Right after sign-up, Cal runs onboarding as a short conversation, not a form. Ca
 11. "How much can your family pay per year?" Bands in US dollars with the local currency beside, plus "Prefer not to say". Cal: "I only use this to find colleges you can afford. Nobody else sees it."
 12. "Last one: when do you usually study?" Morning, After school, Evening (sets reminder times).
 
-**Recap** (a summary card as Cal's last bubble): "Daler · Grade 11 · Uzbekistan · Business · SAT 1380, target 1450 · GPA 4.6 of 5 · IELTS 7.0 · under $20k a year." Buttons: "Looks right, show my colleges" and "Change something".
+**Recap** (a summary card as Cal's last bubble): "Priya · Grade 11 · India · Business · SAT 1380, target 1450 · GPA 4.6 of 5 · IELTS 7.0 · under $20k a year." Buttons: "Looks right, show my colleges" and "Change something".
 
 **After onboarding:** Home opens with 9 suggested colleges (reach, match, safety), the setup checklist with anything skipped, and the profile strength score partly filled. Plus is offered only after the student sees value, never inside onboarding.
 
@@ -392,7 +392,7 @@ Loading (skeletons shaped like the content, never a full-page spinner); empty (i
 From the kit: 100, 150, 200 and 300ms; ease-out to enter, ease-in to leave; spring only for learning moments and Cal. Page changes fade in 150ms. Nothing loops except Cal's float and blink. Reduced motion turns it off.
 
 ### 11.8 Phone and desktop
-Phone first. Tables become cards; filters become a full-screen sheet; tabs scroll sideways; stat grids go 2x2; primary actions on detail pages sit in a sticky bottom bar; tap targets at least 44x44; nothing that works only on hover.
+Laptop and phone get equal care: every page is designed at both sizes, laptop layouts for long work (essays, research, tests) and phone layouts for quick tasks. On phone, tables become cards; filters become a full-screen sheet; tabs scroll sideways; stat grids go 2x2; primary actions on detail pages sit in a sticky bottom bar; tap targets at least 44x44; nothing that works only on hover.
 
 ### 11.9 Accessibility
 AA contrast checked in CI, full keyboard use, visible focus ring, a label on every field, status never by colour alone, screen-reader announcements for saves and results.
@@ -418,7 +418,7 @@ Calm, clear, honest and on the student's side, like a smart older friend who wen
 Landing copy, onboarding questions, empty states (about 30), tooltips (about 20 terms), Cal's suggested prompts per page, emails (welcome, sign-in code, deadline reminder, weekly summary, parent report, receipt), FAQ, terms and privacy summaries, college fact labels, Plus panels, error messages.
 
 ### 12.4 Languages
-English at launch, all text in message files so other languages can follow. **Needs Daler**: which language next.
+English only; the audience is global. Text still lives in message files, so adding a language later is easy.
 
 ---
 
@@ -578,7 +578,7 @@ Daler's split (December 14): **Gemini builds every feature and page as a working
 2. Payment provider: Polar or Paddle.
 3. Domain: caliberadmissions.com or another.
 4. Legal company name for receipts and terms.
-5. Second language: Uzbek, Russian or later.
+5. Second language later, if ever (English only at launch; the audience is global).
 6. Scholarship list at launch or later.
 7. College logos: source and permission approach.
 8. Founder note on the landing page: yes or no.
@@ -590,4 +590,5 @@ Daler's split (December 14): **Gemini builds every feature and page as a working
 - 2026-12-14: Design is the Caliber design kit in `design/`; light theme only.
 - 2026-12-14: Plan first; build after Daler approves this plan.
 - 2026-12-14: Three assistants coordinate through GitHub only (COLLAB.md).
+- 2026-12-14: Global audience, English only; no Uzbek-specific focus. Laptop and phone designed equally.
 - 2026-12-14: Gemini builds features first; claude-a does design, polish and motion; claude-b reviews and tests (section 15).

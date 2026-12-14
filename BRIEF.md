@@ -4,7 +4,7 @@ Read this first. Read PLAN.md only for the sections your task needs (each issue 
 
 **What:** a web app that helps international high-school students get into US colleges. Admissions is the main product; SAT prep is its own section; Cal, a small glass tutor, helps everywhere.
 
-**Who:** students 14-18 outside the US, phone first, often without a counselor who knows the US system. Parents can pay and see progress, never essays or budget.
+**Who:** students 14-18 anywhere outside the US (global, English), on laptop and phone, often without a counselor who knows the US system. Parents can pay and see progress, never essays or budget.
 
 **What makes it different:** aid data for internationals on every college; SAT estimate sets reach/match/safety and deadlines set the study plan; every fact has a source or says "Not verified"; calm design; Cal helps but never writes essays.
 
@@ -12,7 +12,7 @@ Read this first. Read PLAN.md only for the sections your task needs (each issue 
 
 **Stack:** Next.js App Router, React 19, TypeScript, Tailwind v4, shadcn/ui on Radix, Motion, Lucide, Postgres (Neon) + Prisma, Vercel (Frankfurt). Auth copied from PREPSITE. Light theme only.
 
-**Design:** `design/` is the source of truth (README there). Ink `#0B1B2B` text and buttons; cyan `#0797B9` only for Cal, logo and progress; Plus Jakarta Sans; 248px sidebar on desktop, top bar + 5 bottom tabs on phone; phone first.
+**Design:** `design/` is the source of truth (README there). Ink `#0B1B2B` text and buttons; cyan `#0797B9` only for Cal, logo and progress; Plus Jakarta Sans; 248px sidebar on desktop, top bar + 5 bottom tabs on phone; laptop and phone designed equally.
 
 **Pages and where they are in PLAN.md**
 | Area | Pages | Section |
