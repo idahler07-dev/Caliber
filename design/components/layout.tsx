@@ -66,12 +66,25 @@ export function SideNav({ groups, current, rail = false }: { groups: NavGroup[];
   );
 }
 
+/* True at or above a width; false on the server and the first render, so the rail is the default. */
+function useMinWidth(px: number) {
+  const [on, setOn] = React.useState(false);
+  React.useEffect(() => {
+    const mq = window.matchMedia(`(min-width: ${px}px)`);
+    const set = () => setOn(mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, [px]);
+  return on;
+}
+
 /* Phone bottom tabs (PLAN 3.2): Home, Colleges, Apply, SAT, Cal. */
 export function BottomTabs({ tabs, current }: { tabs: NavLink[]; current?: string }) {
   const id = React.useId();
   return (
     <nav
-      aria-label="Main"
+      aria-label="Main tabs"
       className="fixed inset-x-0 bottom-0 z-30 border-t bg-white/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
     >
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
@@ -146,6 +159,7 @@ export function AppFrame({
   footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const wide = useMinWidth(1024);
   return (
     <div className="min-h-dvh">
       <TopBar logo={logo} title={title} back={back} actions={actions} />
@@ -161,12 +175,7 @@ export function AppFrame({
               </div>
             )}
           </div>
-          <div className="lg:hidden">
-            <SideNav groups={groups} current={current} rail />
-          </div>
-          <div className="hidden lg:block">
-            <SideNav groups={groups} current={current} />
-          </div>
+          <SideNav groups={groups} current={current} rail={!wide} />
           {footer && <div className="mt-auto hidden px-2.5 text-xs leading-normal text-muted-foreground lg:block">{footer}</div>}
         </aside>
         <main id="main" className="mx-auto w-full max-w-[1080px] px-14 pb-24 max-lg:px-10 max-md:px-4.5 max-md:pb-28">

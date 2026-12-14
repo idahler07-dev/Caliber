@@ -66,7 +66,9 @@ All from PLAN 14b, all widely used by product teams: **shadcn/ui on Radix** (`ra
 
 - **Round 1, design (Dec 14):** tokens fixed (27 of 27 colour pairs pass AA, was 16 of 20); hex moved to tokens; tap areas; reduced motion stops movement; phone tabs, tablet rail, H1 32/40; new Dialog, Sheet, Tooltip, Toast, Skeleton, Empty, Error, Offline, StatTile, FactRow, CategoryTag, DeadlinePill, CollegeLogo, Tabs, CodeInput, QuickReplies; preview with Sign-in, Onboarding and Home.
 - **Round 1, review:** type-check clean; build clean; axe on every page finds nothing but three "Main" navs, which is only because the test can't hide the two that CSS hides at each size. Placeholders moved from 3.3:1 to muted text (5.9:1). Landmarks named. Onboarding's skip shows "Skip for now", not "Skipped".
-- **Not yet checked:** how it looks in a real browser at 1280 and 390 wide. This session has no browser; the next round starts there.
+- **Round 2, polish:** measured the phone layouts against a 390px screen. The sign-in code box was 346px wide in a 310px card, so it shrinks on phones (now 298px). Tooltips reopened after a mouse click and never opened on a tap; now a tap shows them and a click doesn't.
+- **Round 3, polish:** checked the single-Cal rule screen by screen. Onboarding showed a small Cal beside every Cal bubble on phone, and Home's side card showed two; now one each. The sidebar renders once (rail or full by width) instead of twice; the bottom tabs are labelled "Main tabs". Axe now finds nothing on any page.
+- **Not yet checked:** how it looks in a real browser. This session has no browser, so screenshots wait for a session that has one; every round so far is by code, measurement and automated checks.
 
 ## 7. Decisions for Daler
 

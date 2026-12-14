@@ -138,7 +138,7 @@ function useIsPhone() {
   return phone;
 }
 
-/* Tooltip: ink, 13px, opens after 300ms on hover, at once on focus, and on tap. */
+/* Tooltip: ink, 13px, opens after 300ms on hover, at once on focus, and on tap (touch only, so a mouse click doesn't reopen it). */
 export function Tooltip({
   content,
   children,
@@ -149,10 +149,20 @@ export function Tooltip({
   side?: "top" | "right" | "bottom" | "left";
 }) {
   const [open, setOpen] = React.useState(false);
+  const touch = React.useRef(false);
   return (
     <T.Provider delayDuration={300} skipDelayDuration={200}>
       <T.Root open={open} onOpenChange={setOpen}>
-        <T.Trigger asChild onClick={() => setOpen(true)}>
+        <T.Trigger
+          asChild
+          onPointerDown={(e) => {
+            touch.current = e.pointerType === "touch";
+          }}
+          onClick={() => {
+            // Radix closes on click; on touch, open again right after so a tap shows the tip.
+            if (touch.current) requestAnimationFrame(() => setOpen(true));
+          }}
+        >
           {children}
         </T.Trigger>
         <T.Portal>

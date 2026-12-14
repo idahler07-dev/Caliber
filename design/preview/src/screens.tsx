@@ -237,7 +237,7 @@ export function OnboardingScreen() {
         </div>
         <div role="log" aria-live="polite" aria-label="Chat with Cal" className="flex flex-col gap-2.5">
           <AnimatePresence initial={false}>
-            {bubbles.map((b) => (
+            {bubbles.map((b, bi) => (
               <motion.div
                 key={b.id}
                 layout
@@ -247,7 +247,7 @@ export function OnboardingScreen() {
                 transition={{ type: "spring", stiffness: 480, damping: 34 }}
                 className={cn("flex max-w-[85%] items-end gap-2", b.from === "me" ? "self-end" : "self-start")}
               >
-                {b.from === "cal" && <Cal size={26} className="mb-0.5 md:hidden" />}
+                {b.from === "cal" && (bi === bubbles.map((x) => x.from).lastIndexOf("cal") ? <Cal size={26} className="mb-0.5 md:hidden" /> : <span className="w-[26px] shrink-0 md:hidden" />)}
                 <div className={cn("rounded-[20px] px-4 py-2.5 text-[15px] leading-[22px]", b.from === "me" ? "rounded-br-md bg-ink text-white" : "rounded-bl-md bg-muted text-ink")}>{b.text}</div>
               </motion.div>
             ))}
@@ -525,8 +525,7 @@ export function HomeScreen() {
 
         {/* Right rail */}
         <aside aria-label="Shortcuts" className="flex flex-col gap-5">
-          <Card className="items-start gap-3">
-            <Cal size={36} mood="thinking" />
+          <Card className="items-start gap-3 max-md:hidden">
             <div>
               <h2 className="text-base font-bold">Not sure where to start?</h2>
               <p className="mt-1 text-sm leading-[22px] text-ink-2">Cal knows your list and deadlines.</p>

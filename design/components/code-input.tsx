@@ -12,7 +12,7 @@ function Slot({ char, hasFakeCaret, isActive, invalid }: SlotProps & { invalid?:
   return (
     <div
       className={cn(
-        "relative grid h-14 w-12 place-items-center rounded-xl bg-white text-2xl font-bold text-ink tabular-nums transition-[box-shadow] duration-150 max-[380px]:h-12 max-[380px]:w-10 max-[380px]:text-xl",
+        "relative grid h-14 w-12 place-items-center rounded-xl bg-white text-2xl font-bold text-ink tabular-nums transition-[box-shadow] duration-150 max-sm:h-12 max-sm:w-10 max-sm:text-xl",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)]",
         isActive && "shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
         invalid && "shadow-[0_0_0_1.5px_var(--bad)]",
@@ -53,16 +53,16 @@ export function CodeInput({
       aria-label="6-digit code"
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
-      containerClassName={cn("flex items-center gap-2 has-disabled:opacity-50", invalid && "animate-shake")}
+      containerClassName={cn("flex items-center gap-2 has-disabled:opacity-50 max-sm:gap-1.5", invalid && "animate-shake")}
       render={({ slots }) => (
         <>
-          <div className="flex gap-2">
+          <div className="flex gap-2 max-sm:gap-1.5">
             {slots.slice(0, 3).map((s, i) => (
               <Slot key={i} {...s} invalid={invalid} />
             ))}
           </div>
           <div className="h-0.5 w-2.5 rounded-full bg-input" aria-hidden="true" />
-          <div className="flex gap-2">
+          <div className="flex gap-2 max-sm:gap-1.5">
             {slots.slice(3).map((s, i) => (
               <Slot key={i} {...s} invalid={invalid} />
             ))}
