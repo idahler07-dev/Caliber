@@ -1,0 +1,31 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+
+# Build outputs
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# Prisma generated client
+/src/generated/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local dev outbox & runtime data
+/.data/
+
+# Test & debug logs
+/coverage
+/playwright-report
+/test-results
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
