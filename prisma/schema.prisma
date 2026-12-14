@@ -1,0 +1,679 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  STUDENT
+  PARENT
+  REVIEWER
+  ADMIN
+}
+
+enum GradeScale {
+  GPA_4
+  GPA_5
+  PERCENT_100
+  IB_45
+  A_LEVELS
+  OTHER
+}
+
+enum EnglishTestType {
+  IELTS
+  TOEFL
+  DUOLINGO
+  WAIVER
+  NONE
+}
+
+enum SatStatus {
+  TAKEN
+  BOOKED
+  NOT_YET
+}
+
+enum StudyWindow {
+  MORNING
+  AFTER_SCHOOL
+  EVENING
+}
+
+enum BudgetBand {
+  UNDER_10K
+  BAND_10K_20K
+  BAND_20K_35K
+  BAND_35K_55K
+  FULL_PAY
+  PREFER_NOT_TO_SAY
+}
+
+enum IntlAidPolicy {
+  NEED_BLIND
+  NEED_AWARE
+  LIMITED
+  NONE
+  UNKNOWN
+}
+
+enum TestPolicy {
+  REQUIRED
+  TEST_OPTIONAL
+  TEST_BLIND
+  UNKNOWN
+}
+
+enum CollegeControl {
+  PRIVATE
+  PUBLIC
+}
+
+enum CampusSetting {
+  URBAN
+  SUBURBAN
+  RURAL
+}
+
+enum CollegeSize {
+  SMALL
+  MEDIUM
+  LARGE
+}
+
+enum DeadlineTimeRule {
+  APPLICANT_LOCAL
+  COLLEGE_LOCAL
+  US_EASTERN
+}
+
+enum ApplicationRoundType {
+  ED
+  ED2
+  EA
+  REA
+  SCEA
+  RD
+  ROLLING
+  PRIORITY
+}
+
+enum ApplicationPlatform {
+  COMMON_APP
+  UC
+  COALITION
+  DIRECT
+  OTHER
+}
+
+enum FitCategory {
+  REACH
+  MATCH
+  SAFETY
+}
+
+enum AffordabilityRisk {
+  LIKELY_AFFORDABLE
+  DEPENDS_ON_FULL_AID
+  BUDGET_STRETCH
+}
+
+enum ApplicationStatus {
+  PLANNING
+  IN_PROGRESS
+  SUBMITTED
+  ACCEPTED
+  WAITLISTED
+  DEFERRED
+  REJECTED
+}
+
+enum EssayStatus {
+  NOT_STARTED
+  DRAFTING
+  REVIEWING
+  FINAL
+}
+
+enum SubscriptionTier {
+  FREE
+  PLUS
+  SEASON_PASS
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+}
+
+model User {
+  id             String    @id @default(cuid())
+  name           String?
+  email          String    @unique
+  emailVerified  DateTime?
+  image          String?
+  role           UserRole  @default(STUDENT)
+  timeZone       String    @default("UTC")
+  ageConfirmedAt DateTime?
+  onboardedAt    DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  accounts       Account[]
+  sessions       Session[]
+  profile        StudentProfile?
+  grades         Grade[]
+  testScores     TestScore[]
+  activities     Activity[]
+  honors         Honor[]
+  preference     Preference?
+  listEntries    ListEntry[]
+  applications   Application[]
+  essays         Essay[]
+  deadlines      Deadline[]
+  reminders      Reminder[]
+  conversations  CalConversation[]
+  calUsages      CalUsage[]
+  subscription   Subscription?
+  parentAccesses ParentAccess[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model RateLimit {
+  key       String   @id
+  count     Int      @default(0)
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+}
+
+model StudentProfile {
+  id                String          @id @default(cuid())
+  userId            String          @unique
+  preferredName     String?
+  gradeLevel        String?
+  graduationYear    Int?
+  country           String?
+  intendedMajor     String?
+  budgetBand        BudgetBand?
+  satStatus         SatStatus?
+  satTakenScore     Int?
+  satTargetScore    Int?
+  satTestDate       DateTime?
+  studyWindow       StudyWindow?
+  onboardingStep    Int             @default(0)
+  schoolName        String?
+  curriculum        String?
+  gpaScale          GradeScale?
+  gpaRaw            String?
+  gpaNormalized4    Float?
+  englishTestType   EnglishTestType @default(NONE)
+  englishTestScore  String?
+  englishTestDate   DateTime?
+  englishWaiverNote String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Grade {
+  id        String     @id @default(cuid())
+  userId    String
+  subject   String
+  term      String?
+  year      String?
+  score     String
+  maxScore  String?
+  scale     GradeScale @default(GPA_4)
+  createdAt DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model TestScore {
+  id         String    @id @default(cuid())
+  userId     String
+  testType   String
+  score      Int
+  ebrw       Int?
+  math       Int?
+  takenAt    DateTime?
+  expiresAt  DateTime?
+  source     String?
+  isOfficial Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Activity {
+  id           String   @id @default(cuid())
+  userId       String
+  title        String
+  type         String?
+  role         String?
+  organization String?
+  description  String?
+  gradeLevels  String[]
+  hoursPerWeek Int?
+  weeksPerYear Int?
+  position     Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Honor {
+  id         String   @id @default(cuid())
+  userId     String
+  title      String
+  level      String?
+  gradeLevel String?
+  position   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Preference {
+  id               String         @id @default(cuid())
+  userId           String         @unique
+  majors           String[]
+  preferredSize    CollegeSize?
+  preferredSetting CampusSetting?
+  preferredRegions String[]
+  needAid          Boolean        @default(true)
+  testOptionalOnly Boolean        @default(false)
+  earlyInterest    Boolean        @default(false)
+  updatedAt        DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model College {
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  name             String
+  shortName        String?
+  city             String
+  state            String
+  region           String
+  control          CollegeControl
+  setting          CampusSetting
+  size             CollegeSize
+  undergradCount   Int?
+  admitRate        Float?
+  sat25            Int?
+  sat75            Int?
+  gpaAvg           Float?
+  costOfAttendance Int?
+  tuition          Int?
+  intlPercent      Float?
+  retentionRate    Float?
+  graduationRate   Float?
+  testPolicy       TestPolicy     @default(TEST_OPTIONAL)
+  popularMajors    String[]
+  websiteUrl       String?
+  isSample         Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  rounds       CollegeRound[]
+  requirements CollegeRequirement?
+  aid          CollegeAid?
+  dataSources  DataSource[]
+  listEntries  ListEntry[]
+  applications Application[]
+  essays       Essay[]
+  deadlines    Deadline[]
+}
+
+model CollegeRound {
+  id              String               @id @default(cuid())
+  collegeId       String
+  name            String
+  roundType       ApplicationRoundType
+  deadlineAt      DateTime
+  timeRule        DeadlineTimeRule     @default(COLLEGE_LOCAL)
+  collegeTimeZone String               @default("America/New_York")
+  isBinding       Boolean              @default(false)
+  isRestrictive   Boolean              @default(false)
+  notes           String?
+
+  college     College     @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  listEntries ListEntry[]
+
+  @@index([collegeId])
+}
+
+model CollegeRequirement {
+  id                     String              @id @default(cuid())
+  collegeId              String              @unique
+  platform               ApplicationPlatform @default(COMMON_APP)
+  commonAppRequired      Boolean             @default(true)
+  supplementCount        Int                 @default(0)
+  recCount               Int                 @default(2)
+  interviewPolicy        String?
+  englishMinIelts        Float?
+  englishMinToefl        Int?
+  englishMinDet          Int?
+  englishWaiverAvailable Boolean             @default(false)
+  appFeeUsd              Int?
+  feeWaiverAvailable     Boolean             @default(true)
+  notes                  String?
+
+  college College @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+}
+
+model CollegeAid {
+  id                    String        @id @default(cuid())
+  collegeId             String        @unique
+  intlAidPolicy         IntlAidPolicy @default(UNKNOWN)
+  meetsFullNeedIntl     Boolean       @default(false)
+  meritAidIntl          Boolean       @default(false)
+  isfaaAccepted         Boolean       @default(false)
+  cssProfileRequired    Boolean       @default(false)
+  cssFeeWaiverAvailable Boolean       @default(false)
+  intlRecipientsCount   Int?
+  avgIntlAwardUsd       Int?
+  aidDeadlineNote       String?
+  netPriceCalcUrl       String?
+  updatedAt             DateTime      @updatedAt
+
+  college College @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+}
+
+model DataSource {
+  id         String   @id @default(cuid())
+  collegeId  String
+  category   String
+  sourceName String
+  sourceUrl  String?
+  checkedAt  DateTime
+  notes      String?
+
+  college College @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+
+  @@index([collegeId])
+}
+
+model ListEntry {
+  id                String            @id @default(cuid())
+  userId            String
+  collegeId         String
+  category          FitCategory
+  fitScore          Int?
+  affordabilityRisk AffordabilityRisk @default(DEPENDS_ON_FULL_AID)
+  signalsCompared   Int               @default(0)
+  reason            String?
+  roundId           String?
+  position          Int               @default(0)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  college College       @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  round   CollegeRound? @relation(fields: [roundId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, collegeId])
+  @@index([userId])
+}
+
+model Application {
+  id         String               @id @default(cuid())
+  userId     String
+  collegeId  String
+  roundType  ApplicationRoundType @default(RD)
+  deadlineAt DateTime?
+  status     ApplicationStatus    @default(PLANNING)
+  platform   ApplicationPlatform  @default(COMMON_APP)
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  college      College           @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  items        ApplicationItem[]
+  recommenders Recommender[]
+  decision     Decision?
+
+  @@unique([userId, collegeId])
+  @@index([userId])
+}
+
+model ApplicationItem {
+  id            String    @id @default(cuid())
+  applicationId String
+  groupName     String
+  title         String
+  done          Boolean   @default(false)
+  dueAt         DateTime?
+  notes         String?
+  position      Int       @default(0)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+model Recommender {
+  id            String    @id @default(cuid())
+  applicationId String
+  name          String
+  role          String?
+  email         String?
+  status        String    @default("NOT_ASKED")
+  requestedAt   DateTime?
+  submittedAt   DateTime?
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+model Decision {
+  id                 String    @id @default(cuid())
+  applicationId      String    @unique
+  outcome            String
+  aidOfferedUsd      Int?
+  netCostUsd         Int?
+  shareAnonymizedAid Boolean   @default(false)
+  decidedAt          DateTime?
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+model Essay {
+  id        String              @id @default(cuid())
+  userId    String
+  collegeId String?
+  platform  ApplicationPlatform @default(COMMON_APP)
+  title     String
+  prompt    String
+  wordLimit Int?
+  status    EssayStatus         @default(NOT_STARTED)
+  content   String              @default("")
+  wordCount Int                 @default(0)
+  dueAt     DateTime?
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  college   College?        @relation(fields: [collegeId], references: [id], onDelete: SetNull)
+  versions  EssayVersion[]
+  feedbacks EssayFeedback[]
+
+  @@index([userId])
+}
+
+model EssayVersion {
+  id        String   @id @default(cuid())
+  essayId   String
+  label     String
+  content   String
+  wordCount Int      @default(0)
+  createdAt DateTime @default(now())
+
+  essay Essay @relation(fields: [essayId], references: [id], onDelete: Cascade)
+
+  @@index([essayId])
+}
+
+model EssayFeedback {
+  id           String   @id @default(cuid())
+  essayId      String
+  model        String
+  summary      String
+  commentsJson Json
+  createdAt    DateTime @default(now())
+
+  essay Essay @relation(fields: [essayId], references: [id], onDelete: Cascade)
+
+  @@index([essayId])
+}
+
+model Deadline {
+  id             String           @id @default(cuid())
+  userId         String
+  collegeId      String?
+  title          String
+  category       String
+  dueAt          DateTime
+  timeRule       DeadlineTimeRule @default(APPLICANT_LOCAL)
+  sourceTimeZone String           @default("UTC")
+  completed      Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  college   College?   @relation(fields: [collegeId], references: [id], onDelete: SetNull)
+  reminders Reminder[]
+
+  @@index([userId, dueAt])
+}
+
+model Reminder {
+  id           String    @id @default(cuid())
+  deadlineId   String
+  userId       String
+  offsetDays   Int
+  scheduledFor DateTime
+  sentAt       DateTime?
+
+  deadline Deadline @relation(fields: [deadlineId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([scheduledFor, sentAt])
+}
+
+model CalConversation {
+  id           String   @id @default(cuid())
+  userId       String
+  contextPath  String?
+  title        String?
+  messagesJson Json
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model CalUsage {
+  id           String   @id @default(cuid())
+  userId       String
+  periodKey    String
+  model        String
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  costMicroUsd Int      @default(0)
+  requestCount Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodKey, model])
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  userId               String             @unique
+  tier                 SubscriptionTier   @default(FREE)
+  status               SubscriptionStatus @default(ACTIVE)
+  paddleCustomerId     String?
+  paddleSubscriptionId String?
+  regionTier           String?
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ParentAccess {
+  id           String    @id @default(cuid())
+  studentId    String
+  parentEmail  String?
+  tokenHash    String    @unique
+  label        String?
+  weeklyDigest Boolean   @default(true)
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  lastViewedAt DateTime?
+  createdAt    DateTime  @default(now())
+
+  student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+}

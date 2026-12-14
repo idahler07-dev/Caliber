@@ -1,0 +1,348 @@
+"use client";
+/*
+ * Caliber form controls and small parts, from the UI kit. shadcn/ui on Radix.
+ * Rules: the label always sits above the field. Errors show when you leave a
+ * field and disappear the moment it is fixed. Disabled fields say why.
+ */
+import * as React from "react";
+import { Checkbox as CheckboxPrimitive, Label as LabelPrimitive, Progress as ProgressPrimitive, RadioGroup as RadioGroupPrimitive, Switch as SwitchPrimitive, Toggle as TogglePrimitive, ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
+import { AnimatePresence, motion } from "motion/react";
+import { CircleAlert } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+/* ---------- Text input ---------- */
+export function Input({ className, ...props }: React.ComponentProps<"input">) {
+  return (
+    <input
+      data-slot="input"
+      className={cn(
+        "h-10 w-full min-w-0 rounded-[10px] bg-white px-3 text-[15px] text-ink outline-none placeholder:text-dis",
+        "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow,background-color] duration-150 ease-out",
+        "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
+        "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] aria-invalid:focus-visible:shadow-[0_0_0_2px_var(--bad),0_0_0_5px_rgba(209,52,21,.12)]",
+        "disabled:cursor-not-allowed disabled:bg-muted disabled:text-dis disabled:shadow-[0_0_0_1px_var(--border)]",
+        "[font-feature-settings:'tnum'_1] file:border-0 file:bg-transparent",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/* Chat composer textarea grows with its text. */
+export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+  return (
+    <textarea
+      data-slot="textarea"
+      className={cn(
+        "flex field-sizing-content min-h-16 w-full rounded-[10px] bg-white px-3 py-2 text-[15px] text-ink outline-none placeholder:text-dis",
+        "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
+  return (
+    <LabelPrimitive.Root
+      data-slot="label"
+      className={cn("flex select-none items-center gap-2 text-sm font-semibold text-ink peer-disabled:cursor-not-allowed peer-disabled:text-dis", className)}
+      {...props}
+    />
+  );
+}
+
+/* Field error that slides open under a field. */
+export function FieldError({ id, msg }: { id?: string; msg?: string }) {
+  return (
+    <AnimatePresence initial={false}>
+      {msg && (
+        <motion.p
+          id={id}
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.2, ease: EASE }}
+          className="overflow-hidden"
+        >
+          <span className="flex items-center gap-1.5 pt-1.5 text-[13px] font-medium text-bad">
+            <CircleAlert className="size-3.5 shrink-0" />
+            {msg}
+          </span>
+        </motion.p>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* ---------- Checkbox: the tick draws itself ---------- */
+export function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
+  return (
+    <CheckboxPrimitive.Root
+      data-slot="checkbox"
+      className={cn(
+        "peer grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-[5px] bg-white text-white shadow-[inset_0_0_0_1.5px_var(--input)] outline-2 outline-offset-2 outline-transparent",
+        "transition-[background-color,box-shadow,transform] duration-150 ease-out hover:shadow-[inset_0_0_0_1.5px_var(--dis)] focus-visible:outline-ring active:scale-90",
+        "data-[state=checked]:bg-ink data-[state=checked]:shadow-none",
+        "disabled:cursor-not-allowed disabled:bg-muted disabled:shadow-[inset_0_0_0_1.5px_var(--border)]",
+        className,
+      )}
+      {...props}
+    >
+      <CheckboxPrimitive.Indicator forceMount className="group grid place-content-center">
+        <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden="true">
+          <path
+            d="M5 12.5l4.5 4.5L19 7.5"
+            pathLength={1}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={3}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="[stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-200 group-data-[state=checked]:[stroke-dashoffset:0]"
+          />
+        </svg>
+      </CheckboxPrimitive.Indicator>
+    </CheckboxPrimitive.Root>
+  );
+}
+
+/* ---------- Switch: the thumb stretches while pressed ---------- */
+export function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {
+  return (
+    <SwitchPrimitive.Root
+      data-slot="switch"
+      className={cn(
+        "peer group/sw relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full p-0.5 outline-2 outline-offset-2 outline-transparent",
+        "bg-soft-press shadow-[inset_0_1px_2px_rgba(11,27,43,.12)] transition-colors duration-200 ease-out focus-visible:outline-ring data-[state=checked]:bg-ink",
+        "disabled:cursor-not-allowed disabled:opacity-50",
+        className,
+      )}
+      {...props}
+    >
+      <SwitchPrimitive.Thumb
+        data-slot="switch-thumb"
+        className="pointer-events-none block h-5 w-5 rounded-full bg-white shadow-[0_1px_2px_rgba(11,27,43,.25),0_2px_6px_-2px_rgba(11,27,43,.2)] transition-[transform,width] duration-200 ease-out data-[state=checked]:translate-x-4 group-active/sw:w-6 group-active/sw:data-[state=checked]:translate-x-3"
+      />
+    </SwitchPrimitive.Root>
+  );
+}
+
+/* ---------- Progress bar: cyan fills mastery ---------- */
+export function Progress({ className, value, ...props }: React.ComponentProps<typeof ProgressPrimitive.Root>) {
+  return (
+    <ProgressPrimitive.Root data-slot="progress" className={cn("relative h-2 w-full overflow-hidden rounded-full bg-track", className)} value={value} {...props}>
+      <ProgressPrimitive.Indicator
+        className="h-full w-full flex-1 rounded-full bg-cal transition-transform duration-700 ease-out"
+        style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
+      />
+    </ProgressPrimitive.Root>
+  );
+}
+
+/* ---------- Segmented switch (e.g. Math / Reading and Writing) ---------- */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  className,
+}: {
+  options: { value: T; label: React.ReactNode }[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+  className?: string;
+}) {
+  const id = React.useId();
+  return (
+    <ToggleGroupPrimitive.Root
+      type="single"
+      value={value}
+      onValueChange={(v: string) => v && onChange(v as T)}
+      aria-label={label}
+      className={cn("inline-flex rounded-xl bg-muted p-1 shadow-[inset_0_0_0_1px_rgba(11,27,43,.04)]", className)}
+    >
+      {options.map((o) => (
+        <ToggleGroupPrimitive.Item
+          key={o.value}
+          value={o.value}
+          className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-[13.5px] font-semibold text-ink-2 outline-2 outline-offset-1 outline-transparent transition-colors duration-150 hover:text-ink focus-visible:outline-ring data-[state=on]:text-ink [&_svg]:size-4"
+        >
+          {value === o.value && (
+            <motion.span
+              layoutId={id}
+              className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_rgba(11,27,43,.06),var(--sh-sm)]"
+              transition={{ type: "spring", stiffness: 500, damping: 38 }}
+            />
+          )}
+          <span className="relative inline-flex items-center gap-1.5">{o.label}</span>
+        </ToggleGroupPrimitive.Item>
+      ))}
+    </ToggleGroupPrimitive.Root>
+  );
+}
+
+/* ---------- Filter chip: shows a tick when on ---------- */
+export function Chip({
+  pressed,
+  onPressedChange,
+  children,
+  count,
+}: {
+  pressed: boolean;
+  onPressedChange: (p: boolean) => void;
+  children: React.ReactNode;
+  count?: number;
+}) {
+  return (
+    <TogglePrimitive.Root
+      pressed={pressed}
+      onPressedChange={onPressedChange}
+      className={cn(
+        "inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-3 text-[13px] font-semibold outline-2 outline-offset-2 outline-transparent transition-[background-color,color,box-shadow] duration-150 ease-out focus-visible:outline-ring active:scale-[.97]",
+        pressed ? "bg-ink text-white" : "bg-white text-ink-2 shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle hover:text-ink",
+      )}
+    >
+      <AnimatePresence initial={false}>
+        {pressed && (
+          <motion.svg
+            key="t"
+            viewBox="0 0 24 24"
+            className="size-3.5"
+            aria-hidden="true"
+            initial={{ width: 0, opacity: 0 }}
+            animate={{ width: 14, opacity: 1 }}
+            exit={{ width: 0, opacity: 0 }}
+            transition={{ duration: 0.18, ease: EASE }}
+          >
+            <motion.path
+              d="M5 12.5l4.5 4.5L19 7.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={3}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.22, delay: 0.05 }}
+            />
+          </motion.svg>
+        )}
+      </AnimatePresence>
+      {children}
+      {count != null && (
+        <span className={cn("ml-0.5 rounded-full px-1.5 text-[11px] leading-[18px]", pressed ? "bg-white/15" : "bg-muted text-ink-2")}>{count}</span>
+      )}
+    </TogglePrimitive.Root>
+  );
+}
+
+/* ---------- Status tag (shows a status only, never filters) ---------- */
+const TAG = {
+  ok: "bg-ok-bg text-ok shadow-[inset_0_0_0_1px_rgba(32,131,104,.18)]",
+  bad: "bg-bad-bg text-bad shadow-[inset_0_0_0_1px_rgba(209,52,21,.18)]",
+  cal: "bg-cal/10 text-[#0a7d9a] shadow-[inset_0_0_0_1px_rgba(7,151,185,.2)]",
+  muted: "bg-muted text-ink-2",
+  streak: "bg-[#fff1e7] text-[#cc4e00]",
+} as const;
+
+export function Badge({ variant = "muted", className, ...props }: React.ComponentProps<"span"> & { variant?: keyof typeof TAG }) {
+  return (
+    <span
+      data-slot="badge"
+      className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-semibold [&>svg]:size-3", TAG[variant], className)}
+      {...props}
+    />
+  );
+}
+
+/* ---------- Key cap ---------- */
+export function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
+  return (
+    <kbd
+      data-slot="kbd"
+      className={cn(
+        "inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-muted px-1 font-sans text-[11px] font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--input),inset_0_-1.5px_0_var(--input)] [&>svg]:size-3",
+        "[[data-variant=default]_&]:bg-white/13 [[data-variant=default]_&]:text-white/90 [[data-variant=default]_&]:shadow-[inset_0_1px_0_rgba(255,255,255,.12),inset_0_-1.5px_0_rgba(0,0,0,.35)]",
+        "[[data-variant=tactile]_&]:bg-white/13 [[data-variant=tactile]_&]:text-white/90 [[data-variant=tactile]_&]:shadow-[inset_0_1px_0_rgba(255,255,255,.12),inset_0_-1.5px_0_rgba(0,0,0,.35)]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/* ---------- Cards and tiles ---------- */
+/* Card at rest: 20px corners, hairline + small shadow. */
+export function Card({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="card" className={cn("flex flex-col gap-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]", className)} {...props} />;
+}
+
+/* Grey tile that lifts to white on hover. */
+export function Tile({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      className={cn(
+        "rounded-[20px] bg-tile transition-[background-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_0_0_1px_rgba(11,27,43,.05),var(--sh-md)]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/* Small uppercase heading over a group. */
+export function Overline({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn("mb-3 text-[11px] font-semibold uppercase tracking-[.06em] text-muted-foreground", className)} {...props} />;
+}
+
+/* Row inside a card list: icon/ring, title + meta, optional trailing control. */
+export function ListRow({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-100 hover:bg-subtle", className)} {...props} />;
+}
+
+/* ---------- Answer choices (Radix radio group: arrow keys move) ---------- */
+export function AnswerGroup({ className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
+  return <RadioGroupPrimitive.Root data-slot="radio-group" className={cn("grid gap-2", className)} {...props} />;
+}
+
+export function AnswerChoice({
+  letter,
+  result,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof RadioGroupPrimitive.Item> & { letter: string; result?: "right" | "wrong" }) {
+  return (
+    <RadioGroupPrimitive.Item
+      data-slot="answer-choice"
+      data-result={result}
+      className={cn(
+        "group/ac flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white p-3 text-left text-[15px] font-medium text-ink",
+        "shadow-[inset_0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring",
+        "transition-[box-shadow,background-color,transform] duration-150 ease-out hover:bg-subtle active:scale-[.985] disabled:cursor-default",
+        "data-[state=checked]:bg-subtle data-[state=checked]:shadow-[inset_0_0_0_2px_var(--ink)]",
+        "data-[result=right]:bg-ok-bg data-[result=right]:shadow-[inset_0_0_0_2px_var(--ok)]",
+        "data-[result=wrong]:animate-shake data-[result=wrong]:bg-bad-bg data-[result=wrong]:shadow-[inset_0_0_0_2px_var(--bad)]",
+        className,
+      )}
+      {...props}
+    >
+      <span
+        className={cn(
+          "grid size-[26px] shrink-0 place-items-center rounded-lg bg-muted text-[12.5px] font-bold text-ink-2 transition-colors duration-150",
+          "group-data-[state=checked]/ac:bg-ink group-data-[state=checked]/ac:text-white",
+          "group-data-[result=right]/ac:bg-ok group-data-[result=right]/ac:text-white group-data-[result=wrong]/ac:bg-bad group-data-[result=wrong]/ac:text-white",
+        )}
+      >
+        {letter}
+      </span>
+      {children}
+    </RadioGroupPrimitive.Item>
+  );
+}
