@@ -71,7 +71,8 @@ Each phase merges only when its own gates pass, on top of "Every page" above.
 
 ### Phase 1: admissions core
 **College fit score (8.5)**. Unit tests in `tests/unit/fit.test.ts` pass:
-- Weights 35 / 25 / 20 / 20; parts without data show "n/a" and the fit says how many signals were compared.
+- Weights 35 / 25 / 20 / 20; parts without data show "n/a" and the fit says how many were used ("Based on 3 of 4 parts").
+- One part missing: the others scale up to 100. Two or more missing: no score, and the page says "Add your scores to see your fit." (Daler, Dec 14)
 - Reach under a 15% admit rate (always) or below the middle 50%; Match inside it; Safety above it with an admit rate over 50%.
 - Every fit shows "Fit is how well a college matches you, not your chance of getting in."
 - The college page's Fit tab explains each part in one sentence and shows "What would change it".
@@ -120,6 +121,5 @@ The email-code tests still need a test mailbox or the `outbox` mail transport re
 ## Open questions
 
 These are marked `todo` in the tests until settled:
-- Fit: when a part is "n/a", are the other weights scaled up to 100%?
 - Fit: above the middle 50% with an admit rate from 15% to 50% (Plan v2, #9, proposes a fix).
 - Fit: no SAT or estimate; colleges with no SAT range or no admit rate.

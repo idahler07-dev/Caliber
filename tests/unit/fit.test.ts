@@ -66,7 +66,19 @@ describe.skipIf(!fit)("fit weights (8.5)", () => {
     expect(fit!.FIT_DISCLAIMER).toBe("Fit is how well a college matches you, not your chance of getting in.");
   });
 
-  it.todo("when a part is n/a, are the other weights scaled up to 100%? (not in the plan yet)");
+  // Daler's decision (Dec 14, PR #15): scale to 100 over the parts with data;
+  // no score when fewer than 3 of the 4 parts have data.
+  it("scales the other weights up to 100% when one part is n/a", () => {
+    const r = fit!.fitScore({ academic: 80, affordability: null, major: 100, preferences: 50 });
+    // (80*.35 + 100*.2 + 50*.2) / .75 = 58 / .75
+    expect(r.score).toBeCloseTo(58 / 0.75, 5);
+  });
+
+  it("gives no score when two or more parts have no data", () => {
+    const r = fit!.fitScore({ academic: 80, affordability: null, major: null, preferences: 50 });
+    expect(r.score).toBeNull();
+    expect(r.signalsCompared).toBe(2);
+  });
 });
 
 describe.skipIf(!fit)("fit category (8.5)", () => {
