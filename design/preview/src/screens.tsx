@@ -571,8 +571,8 @@ export function OnboardingScreen() {
     const t = window.setTimeout(async () => {
       // a big leap down to peek over the summary, eyes on the next step
       const ok = await cal.peekOver(document.querySelector("[data-recap]"), { point: cta.current });
-      if (!ok) await cal.pointAt(cta.current); // no free room over the summary: he points from his own row
       cal.setMood("happy");
+      if (!ok) cal.lookAt(cta.current); // no free room over the summary: he looks at the button from his own row
     }, 700);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps

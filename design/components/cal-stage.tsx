@@ -101,6 +101,9 @@ export function useCalStage(size: number) {
   /* A parabola from where Cal is to (tx, ty), peaking `h` px above the higher end. */
   const arc = async (tx: number, ty: number, h: number, duration: number, flip = 0, fall = false) => {
     const x0 = x.get(), y0 = y.get(), r0 = roll.get();
+    // keep the top of the arc on screen: he never flies off the top edge
+    const top = root.current?.getBoundingClientRect().top;
+    if (top !== undefined) h = Math.max(0, Math.min(h, top + Math.min(y0, ty) - 8));
     const p = progress();
     const stop = p.on((v) => {
       x.set(x0 + (tx - x0) * v);
@@ -825,7 +828,8 @@ export function CalStage({ stage, follow = true, behind, className, title }: { s
   const bounce = useTransform(() => (behind ? 0 : Number.isNaN(line.get()) ? 1 : Math.min(1, Math.max(0, (line.get() - y.get() - size * 1.04) / (size * 0.2)))));
   const uid = "st" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
-    <div ref={root} className={cn("relative z-30 inline-grid place-items-center", className)} style={{ width: size, height: size * 1.04 }}>
+    // z-[60]: Cal is above every page layer (sticky header, cards, sheets' backdrops stay above at z-[70]+), so a leap is never hidden
+    <div ref={root} className={cn("relative z-[60] inline-grid place-items-center", className)} style={{ width: size, height: size * 1.04 }}>
       <motion.span
         aria-hidden
         className="absolute bottom-0 left-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(7,40,60,0.22),transparent)]"

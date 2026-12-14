@@ -21,7 +21,7 @@ function Overlay() {
   return (
     <D.Overlay forceMount asChild>
       <motion.div
-        className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px]"
+        className="fixed inset-0 z-[70] bg-ink/40 backdrop-blur-[2px]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, transition: { duration: 0.2, ease: EO } }}
         exit={{ opacity: 0, transition: { duration: 0.15, ease: EI } }}
@@ -60,7 +60,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
             <Overlay />
             <D.Content forceMount asChild>
               <motion.div
-                className="fixed top-1/2 left-1/2 z-50 w-[min(440px,calc(100vw-32px))] rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(11,27,43,.06),var(--sh-lg)] outline-none"
+                className="fixed top-1/2 left-1/2 z-[70] w-[min(440px,calc(100vw-32px))] rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(11,27,43,.06),var(--sh-lg)] outline-none"
                 style={{ x: "-50%", y: "-50%" }}
                 initial={{ opacity: 0, scale: still ? 1 : 0.96 }}
                 animate={{ opacity: 1, scale: 1, transition: { duration: 0.2, ease: EO } }}
@@ -98,7 +98,7 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
             <D.Content forceMount asChild>
               <motion.div
                 className={cn(
-                  "fixed z-50 flex flex-col bg-white shadow-[var(--sh-lg)] outline-none",
+                  "fixed z-[70] flex flex-col bg-white shadow-[var(--sh-lg)] outline-none",
                   phone ? "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[28px] pb-[env(safe-area-inset-bottom)]" : "inset-y-0 right-0 w-[420px] rounded-l-[20px]",
                 )}
                 initial={still ? { opacity: 0 } : from}
@@ -170,7 +170,7 @@ export function Tooltip({
             side={side}
             sideOffset={6}
             collisionPadding={8}
-            className="z-50 max-w-[260px] origin-(--radix-tooltip-content-transform-origin) rounded-lg bg-ink px-2.5 py-1.5 text-label font-medium leading-[18px] text-white shadow-[var(--sh-md)] data-[state=closed]:animate-[tip-out_.1s_var(--ein)_both] data-[state=delayed-open]:animate-[tip-in_.15s_var(--eo)_both] data-[state=instant-open]:animate-[tip-in_.15s_var(--eo)_both]"
+            className="z-[80] max-w-[260px] origin-(--radix-tooltip-content-transform-origin) rounded-lg bg-ink px-2.5 py-1.5 text-label font-medium leading-[18px] text-white shadow-[var(--sh-md)] data-[state=closed]:animate-[tip-out_.1s_var(--ein)_both] data-[state=delayed-open]:animate-[tip-in_.15s_var(--eo)_both] data-[state=instant-open]:animate-[tip-in_.15s_var(--eo)_both]"
           >
             {content}
             <T.Arrow className="fill-ink" width={10} height={5} />
