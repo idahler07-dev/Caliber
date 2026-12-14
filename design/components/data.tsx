@@ -11,7 +11,7 @@
 import * as React from "react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { motion } from "motion/react";
-import { CircleAlert, CircleCheck, CircleHelp, Clock, Info, ShieldCheck, Target, TrendingUp } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleHelp, Clock, Info } from "lucide-react";
 import { Badge } from "./controls";
 import { Tooltip } from "./overlays";
 import { cn } from "@/lib/utils";
@@ -85,25 +85,18 @@ export function FactRow({ label, value, hint, source }: { label: string; value?:
   );
 }
 
-/*
- * Reach / Match / Safety. The hues college tools use (red, orange, green), set
- * the way Linear and GitHub set labels: a clear tint, a slightly darker
- * border, near-black text in the same hue, and an icon so the word never
- * depends on colour. Reach climbs (arrow up-right), Match is on target,
- * Safety is a shield with a tick.
- */
+/* Reach / Match / Safety: a neutral pill with a coloured dot, so a category never reads as a warning. */
 const CATEGORY = {
-  reach: { word: "Reach", icon: TrendingUp, cls: "bg-reach-bg text-reach-text shadow-[inset_0_0_0_1px_var(--reach-line)] [&>svg]:text-reach-icon" },
-  match: { word: "Match", icon: Target, cls: "bg-match-bg text-match-text shadow-[inset_0_0_0_1px_var(--match-line)] [&>svg]:text-match-icon" },
-  safety: { word: "Safety", icon: ShieldCheck, cls: "bg-safety-bg text-safety-text shadow-[inset_0_0_0_1px_var(--safety-line)] [&>svg]:text-safety-icon" },
+  reach: { word: "Reach", dot: "bg-bad-dot" },
+  match: { word: "Match", dot: "bg-warn-dot" },
+  safety: { word: "Safety", dot: "bg-ok-dot" },
 } as const;
 
 export function CategoryTag({ category, className }: { category: keyof typeof CATEGORY; className?: string }) {
   const c = CATEGORY[category];
-  const Icon = c.icon;
   return (
-    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full pr-2.5 pl-2 text-xs font-semibold leading-none", c.cls, className)}>
-      <Icon className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
+    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2.5 text-xs font-semibold text-ink shadow-[inset_0_0_0_1px_var(--input)]", className)}>
+      <span aria-hidden="true" className={cn("size-2 rounded-full", c.dot)} />
       {c.word}
     </span>
   );

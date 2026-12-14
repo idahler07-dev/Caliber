@@ -279,7 +279,7 @@ export function Kit() {
             <Badge variant="streak" dot>5-day streak</Badge>
             <Badge dot>Not started</Badge>
           </Demo>
-          <Demo label="College category: tint, darker border, deep text and an icon, so it never depends on colour">
+          <Demo label="College category: a neutral pill with a coloured dot, so it never reads as a warning">
             <CategoryTag category="reach" />
             <CategoryTag category="match" />
             <CategoryTag category="safety" />

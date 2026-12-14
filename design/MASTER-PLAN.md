@@ -137,3 +137,5 @@ Daler: round 2's Cal looked low quality, the eyes floated, the shine went flat w
 - Rendered the original and the rebuild side by side at 132px, plus 64, 48, 40, 30 and 24px, 8 poses and 5 moods (`cal-original-vs-new.png`). At 132px they match. First pass of poses tilted the eyes too much and the far eye slid under the rim light; tip and range reduced and re-rendered.
 - Category tags: before/after image (`category-tags-before-after.png`). New tokens `--reach-*`, `--match-*`, `--safety-*`; 34 of 34 colour pairs pass AA.
 - Email: "Email address", placeholder "name@example.com", errors "Enter your email address." / "Enter a valid email address.", code screen "Enter the 6-digit code sent to …", "Incorrect code. Try again or request a new one.", "Verifying…", "Didn't receive it?".
+
+- **Daler, 13:58:** round 2 colours were better. Category tags back to round 2 (white pill with a coloured dot); round 3 tag tokens removed. Round 3 Cal and wording stay.
