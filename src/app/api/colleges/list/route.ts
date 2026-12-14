@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
-import { addCollegeToList, removeCollegeFromList } from "@/server/college-list";
+import {
+  addCollegeToList,
+  removeCollegeFromList,
+  reorderList,
+  setEntryRound,
+} from "@/server/college-list";
 
 const collegeIdSchema = z.object({
   collegeId: z.string().trim().min(1).max(64),
@@ -66,4 +71,37 @@ export async function DELETE(request: Request) {
     parsed.data.collegeId,
   );
   return NextResponse.json(result);
+}
+
+const patchSchema = z.union([
+  z.object({ order: z.array(z.string().trim().min(1).max(64)).max(200) }),
+  z.object({
+    collegeId: z.string().trim().min(1).max(64),
+    roundId: z.string().trim().min(1).max(64).nullable(),
+  }),
+]);
+
+export async function PATCH(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+  const json = await request.json().catch(() => null);
+  const parsed = patchSchema.safeParse(json);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "validation_error" }, { status: 400 });
+  }
+  if ("order" in parsed.data) {
+    const res = await reorderList(session.user.id, parsed.data.order);
+    return NextResponse.json(res);
+  }
+  const res = await setEntryRound(
+    session.user.id,
+    parsed.data.collegeId,
+    parsed.data.roundId,
+  );
+  if (!res.ok) {
+    return NextResponse.json({ error: res.error }, { status: 404 });
+  }
+  return NextResponse.json(res);
 }

@@ -1,3 +1,4 @@
+import { normalizeListOrder } from "@/lib/admissions/list-order";
 import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { prisma } from "@/lib/db";
 
@@ -108,4 +109,72 @@ export async function removeCollegeFromList(userId: string, collegeId: string) {
     where: { userId, collegeId },
   });
   return { ok: true as const, removedCount: deleted.count };
+}
+
+export async function getListForUser(userId: string) {
+  return prisma.listEntry.findMany({
+    where: { userId },
+    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+    include: {
+      college: { select: { id: true, slug: true, name: true, shortName: true, city: true, state: true, admitRate: true } },
+      round: true,
+    },
+  });
+}
+
+export async function getRoundOptions(collegeIds: string[]) {
+  const rounds = await prisma.collegeRound.findMany({
+    where: { collegeId: { in: collegeIds } },
+    orderBy: { deadlineAt: "asc" },
+  });
+  const byCollege: Record<string, typeof rounds> = {};
+  for (const round of rounds) {
+    (byCollege[round.collegeId] ??= []).push(round);
+  }
+  return byCollege;
+}
+
+export async function reorderList(userId: string, orderedCollegeIds: string[]) {
+  const owned = await prisma.listEntry.findMany({
+    where: { userId },
+    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+    select: { collegeId: true },
+  });
+  const finalOrder = normalizeListOrder(
+    owned.map((o) => o.collegeId),
+    orderedCollegeIds,
+  );
+  await prisma.$transaction(
+    finalOrder.map((collegeId, position) =>
+      prisma.listEntry.update({
+        where: { userId_collegeId: { userId, collegeId } },
+        data: { position },
+      }),
+    ),
+  );
+  return { ok: true as const, count: finalOrder.length };
+}
+
+export async function setEntryRound(
+  userId: string,
+  collegeId: string,
+  roundId: string | null,
+) {
+  if (roundId) {
+    const round = await prisma.collegeRound.findFirst({
+      where: { id: roundId, collegeId },
+      select: { id: true },
+    });
+    if (!round) {
+      return { ok: false as const, error: "round_not_found" as const };
+    }
+  }
+  const res = await prisma.listEntry.updateMany({
+    where: { userId, collegeId },
+    data: { roundId },
+  });
+  if (res.count === 0) {
+    return { ok: false as const, error: "not_found" as const };
+  }
+  return { ok: true as const };
 }
