@@ -347,6 +347,7 @@ model Preference {
 }
 
 model College {
+  aidOutcomes      AidOutcome[]
   id               String         @id @default(cuid())
   slug             String         @unique
   name             String
@@ -765,4 +766,17 @@ model SatTest {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, startedAt])
+}
+
+/// Opt-in, anonymous aid outcomes. Deliberately has NO user id: reports cannot be traced back to a student.
+model AidOutcome {
+  id         String   @id @default(cuid())
+  collegeId  String
+  cohortYear Int
+  awardUsd   Int
+  createdAt  DateTime @default(now())
+
+  college College @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+
+  @@index([collegeId])
 }

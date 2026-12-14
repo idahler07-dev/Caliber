@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Card, Input, Label } from "@/components/ui/controls";
+import { AidOutcomes } from "./aid-outcomes";
 import { estimateYearlyGap, formatUsd, fourYear } from "@/lib/money";
 
 export type MoneyRow = {
@@ -77,6 +78,7 @@ export function CostCalculator({ rows }: { rows: MoneyRow[] }) {
                     .
                   </p>
                 ) : null}
+                <AidOutcomes collegeId={r.id} />
                 {r.netPriceCalcUrl ? (
                   <a className="text-sm underline" href={r.netPriceCalcUrl} target="_blank" rel="noopener noreferrer">
                     Official net price calculator

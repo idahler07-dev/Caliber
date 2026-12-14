@@ -642,5 +642,6 @@ Explicitly deferred to **after launch / post-MVP** so launch isn't delayed (unle
   - Parent links: 90 days, max 3 active, hashed tokens, essays/budget never queried. Budget on /money is typed in the browser and never stored.
   - Account deletion: 7-day undo, then a daily cron purges (`/api/cron/purge`, needs `CRON_SECRET`).
   - Later same day: Desmos (loads only when `NEXT_PUBLIC_DESMOS_API_KEY` is set, falls back to the built-in calculator if the key is missing or the script fails), weekly parent summary email (`/api/cron/digest`, Mondays; summary text only, no link because link tokens are never stored; one per link per 6 days), onboarding e2e tests.
-  - Not built yet: opt-in anonymized aid outcomes, Parent-Pay link, real Paddle checkout button, official-score import UI beyond the existing profile fields.
+  - Final pass: official SAT score entry on `/sat` (saved to the profile, best total used), opt-in anonymous aid outcomes (table has no user id; shown only with 5+ reports, trimmed range), Parent-Pay link (`/pay/[token]`, signed with `AUTH_SECRET`, 14 days, shows first name only), Paddle checkout buttons (live only when `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` and `NEXT_PUBLIC_PADDLE_PRICE_PLUS` / `_SEASON` are set; sandbox unless `NEXT_PUBLIC_PADDLE_ENV=production`).
+  - Nothing planned is left unbuilt. What remains is Daler's: prices, keys, the real question bank, domain and legal name, logos, and a human look at the design.
 

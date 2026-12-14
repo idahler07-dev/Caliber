@@ -1,0 +1,34 @@
+import { notFound } from "next/navigation";
+import { Card } from "@/components/ui/controls";
+import { CheckoutButton } from "@/components/billing/checkout-button";
+import { prisma } from "@/lib/db";
+import { readPayToken } from "@/lib/pay-link";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Pay for Caliber", robots: { index: false, follow: false } };
+
+export default async function PayPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  const secret = process.env.AUTH_SECRET;
+  const t = secret ? readPayToken(token, secret) : null;
+  if (!t) notFound();
+  const student = await prisma.user.findFirst({
+    where: { id: t.userId, deletedAt: null, deletionRequestedAt: null },
+    select: { name: true },
+  });
+  if (!student) notFound();
+  const first = student.name?.split(" ")[0] ?? "your student";
+  return (
+    <main className="mx-auto max-w-xl space-y-6 px-6 py-12">
+      <h1 className="text-3xl font-extrabold">Pay for {first}&apos;s Season Pass</h1>
+      <Card>
+        <p className="text-sm">
+          The Season Pass gives {first} everything in Plus for one application season (6 months). One payment, no renewal.
+          You will not see {first}&apos;s essays or any other private details.
+        </p>
+        <CheckoutButton tier="SEASON_PASS" userId={t.userId} label="Pay for the Season Pass" />
+        <p className="text-xs text-muted-foreground">Payment is handled securely by Paddle. This link expires and only lets you pay.</p>
+      </Card>
+    </main>
+  );
+}
