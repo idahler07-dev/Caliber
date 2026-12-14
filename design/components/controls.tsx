@@ -18,7 +18,7 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
     <input
       data-slot="input"
       className={cn(
-        "h-10 w-full min-w-0 rounded-[10px] bg-white px-3 text-[15px] text-ink outline-none placeholder:text-muted-foreground",
+        "h-10 w-full min-w-0 rounded-[10px] bg-white px-3 text-body max-sm:h-11 max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow,background-color] duration-150 ease-out",
         "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
         "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] aria-invalid:focus-visible:shadow-[0_0_0_2px_var(--bad),0_0_0_5px_rgba(209,52,21,.12)]",
@@ -37,7 +37,7 @@ export function Textarea({ className, ...props }: React.ComponentProps<"textarea
     <textarea
       data-slot="textarea"
       className={cn(
-        "flex field-sizing-content min-h-16 w-full rounded-[10px] bg-white px-3 py-2 text-[15px] text-ink outline-none placeholder:text-muted-foreground",
+        "flex field-sizing-content min-h-16 w-full rounded-[10px] bg-white px-3 py-2 text-body max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
         className,
       )}
@@ -70,7 +70,7 @@ export function FieldError({ id, msg }: { id?: string; msg?: string }) {
           className="overflow-hidden"
           role="alert"
         >
-          <span className="flex items-center gap-1.5 pt-1.5 text-[13px] font-medium text-bad">
+          <span className="flex items-center gap-1.5 pt-1.5 text-label font-medium text-bad">
             <CircleAlert className="size-3.5 shrink-0" />
             {msg}
           </span>
@@ -213,7 +213,7 @@ export function Chip({
       pressed={pressed}
       onPressedChange={onPressedChange}
       className={cn(
-        "relative inline-flex h-8 cursor-pointer items-center gap-0 rounded-full px-3 text-[13px] font-semibold after:absolute after:-inset-y-1.5 after:inset-x-0 outline-2 outline-offset-2 outline-transparent transition-[background-color,color,box-shadow] duration-150 ease-out focus-visible:outline-ring active:scale-[.97]",
+        "relative inline-flex h-8 cursor-pointer items-center gap-0 rounded-full px-3 text-label font-semibold after:absolute after:-inset-y-1.5 after:inset-x-0 outline-2 outline-offset-2 outline-transparent transition-[background-color,color,box-shadow] duration-150 ease-out focus-visible:outline-ring active:scale-[.97]",
         pressed ? "bg-ink text-white" : "bg-white text-ink-2 shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle hover:text-ink",
       )}
     >
@@ -246,7 +246,7 @@ export function Chip({
       </AnimatePresence>
       {children}
       {count != null && (
-        <span className={cn("ml-1.5 rounded-full px-1.5 text-[11px] leading-[18px]", pressed ? "bg-white/15" : "bg-muted text-ink-2")}>{count}</span>
+        <span className={cn("ml-1.5 rounded-full px-1.5 text-overline leading-[18px]", pressed ? "bg-white/15" : "bg-muted text-ink-2")}>{count}</span>
       )}
     </TogglePrimitive.Root>
   );
@@ -293,7 +293,7 @@ export function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
     <kbd
       data-slot="kbd"
       className={cn(
-        "inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-muted px-1 font-sans text-[11px] font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--input),inset_0_-1.5px_0_var(--input)] [&>svg]:size-3",
+        "inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-muted px-1 font-sans text-overline font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--input),inset_0_-1.5px_0_var(--input)] [&>svg]:size-3",
         "[[data-variant=default]_&]:bg-white/13 [[data-variant=default]_&]:text-white/90 [[data-variant=default]_&]:shadow-[inset_0_1px_0_rgba(255,255,255,.12),inset_0_-1.5px_0_rgba(0,0,0,.35)]",
         "[[data-variant=tactile]_&]:bg-white/13 [[data-variant=tactile]_&]:text-white/90 [[data-variant=tactile]_&]:shadow-[inset_0_1px_0_rgba(255,255,255,.12),inset_0_-1.5px_0_rgba(0,0,0,.35)]",
         className,
@@ -324,7 +324,7 @@ export function Tile({ className, ...props }: React.ComponentProps<"div">) {
 
 /* Small uppercase heading over a group. */
 export function Overline({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("mb-3 text-[11px] font-semibold uppercase tracking-[.06em] text-muted-foreground", className)} {...props} />;
+  return <div className={cn("mb-3 text-overline font-semibold uppercase tracking-[.06em] text-muted-foreground", className)} {...props} />;
 }
 
 /* Row inside a card list: icon/ring, title + meta, optional trailing control. */
@@ -349,7 +349,7 @@ export function AnswerChoice({
       data-slot="answer-choice"
       data-result={result}
       className={cn(
-        "group/ac flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white p-3 text-left text-[15px] font-medium text-ink",
+        "group/ac flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white p-3 text-left text-body font-medium text-ink",
         "shadow-[inset_0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring",
         "transition-[box-shadow,background-color,transform] duration-150 ease-out hover:bg-subtle active:scale-[.985] disabled:cursor-default",
         "data-[state=checked]:bg-subtle data-[state=checked]:shadow-[inset_0_0_0_2px_var(--ink)]",

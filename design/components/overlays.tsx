@@ -68,7 +68,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
               >
                 <D.Title className="pr-8 text-lg font-bold leading-[26px] tracking-[-.01em] text-ink">{title}</D.Title>
                 {description ? (
-                  <D.Description className="mt-1.5 text-[15px] leading-6 text-ink-2">{description}</D.Description>
+                  <D.Description className="mt-1.5 text-body leading-6 text-ink-2">{description}</D.Description>
                 ) : (
                   <D.Description className="sr-only">{title}</D.Description>
                 )}
@@ -170,7 +170,7 @@ export function Tooltip({
             side={side}
             sideOffset={6}
             collisionPadding={8}
-            className="z-50 max-w-[260px] origin-(--radix-tooltip-content-transform-origin) rounded-lg bg-ink px-2.5 py-1.5 text-[13px] font-medium leading-[18px] text-white shadow-[var(--sh-md)] data-[state=closed]:animate-[tip-out_.1s_var(--ein)_both] data-[state=delayed-open]:animate-[tip-in_.15s_var(--eo)_both] data-[state=instant-open]:animate-[tip-in_.15s_var(--eo)_both]"
+            className="z-50 max-w-[260px] origin-(--radix-tooltip-content-transform-origin) rounded-lg bg-ink px-2.5 py-1.5 text-label font-medium leading-[18px] text-white shadow-[var(--sh-md)] data-[state=closed]:animate-[tip-out_.1s_var(--ein)_both] data-[state=delayed-open]:animate-[tip-in_.15s_var(--eo)_both] data-[state=instant-open]:animate-[tip-in_.15s_var(--eo)_both]"
           >
             {content}
             <T.Arrow className="fill-ink" width={10} height={5} />

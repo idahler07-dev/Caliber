@@ -5,7 +5,7 @@ import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { AnswerChoice, AnswerGroup, Badge, Card, Checkbox, Chip, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented, Switch, Textarea, Tile } from "../../components/controls";
 import { CRing, Spinner } from "../../components/c-ring";
 import { Cal, CalHero, type CalMood, type CalReaction } from "../../components/cal";
-import { CalStage, useCalStage, type CalMove } from "../../components/cal-stage";
+import { CAL_JOURNEYS, CAL_REACTS, CalStage, useCalStage, type CalJourney, type CalReact } from "../../components/cal-stage";
 import { AskCalButton, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
 import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
@@ -30,7 +30,7 @@ function Block({ id, title, lede, children }: { id: string; title: string; lede?
   return (
     <section id={id} className="scroll-mt-20 border-b py-12 last:border-b-0 max-md:py-8">
       <h2 className="text-2xl font-bold leading-8 tracking-[-.02em]">{title}</h2>
-      {lede && <p className="mt-2 max-w-[62ch] text-[15px] leading-6 text-ink-2">{lede}</p>}
+      {lede && <p className="mt-2 max-w-[62ch] text-body leading-6 text-ink-2">{lede}</p>}
       <div className="mt-6 flex flex-col gap-6">{children}</div>
     </section>
   );
@@ -66,7 +66,7 @@ const TYPE = [
   ["Heading 3", "text-lg leading-[26px] font-bold tracking-[-.01em]", "How your fit is built"],
   ["Body", "text-base leading-[26px] text-ink-2", "Fit is how well a college matches you, not your chance of getting in."],
   ["Label", "text-sm leading-5 font-semibold", "Add to list"],
-  ["Small", "text-[13px] leading-5 font-medium text-muted-foreground", "Admission rate 17% (2024)"],
+  ["Small", "text-label leading-5 font-medium text-muted-foreground", "Admission rate 17% (2024)"],
   ["Overline", "text-xs leading-4 font-semibold uppercase tracking-[.06em] text-muted-foreground", "Apply"],
 ] as const;
 
@@ -162,7 +162,7 @@ export function Kit() {
                 <Button variant="secondary" size="sm" onClick={() => { setReaction(null); requestAnimationFrame(() => setReaction("wrong")); }}>Wrong answer</Button>
                 <Button variant="ghost" size="sm" onClick={() => setReaction(null)}>Reset</Button>
               </div>
-              <span className="text-[13px] text-muted-foreground">{reaction === "right" ? "Hops once and smiles." : reaction === "wrong" ? "Worried brows, eyes down, one small wobble." : "Calm, waiting for an answer."}</span>
+              <span className="text-label text-muted-foreground">{reaction === "right" ? "Hops once and smiles." : reaction === "wrong" ? "Worried brows, eyes down, one small wobble." : "Calm, waiting for an answer."}</span>
             </div>
           </Demo>
           <CalMoves />
@@ -174,7 +174,7 @@ export function Kit() {
               <div key={name} className="overflow-hidden rounded-[14px] bg-white shadow-[0_0_0_1px_var(--border)]">
                 <div className="h-14" style={{ background: `var(--${name})` }} />
                 <div className="px-3 py-2.5">
-                  <div className="text-[13px] font-semibold">--{name}</div>
+                  <div className="text-label font-semibold">--{name}</div>
                   <div className="text-xs text-muted-foreground">{use}</div>
                 </div>
               </div>
@@ -235,14 +235,14 @@ export function Kit() {
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="k-dis">Country</Label>
                 <Input id="k-dis" disabled value="Uzbekistan" readOnly />
-                <span className="text-[13px] text-muted-foreground">Change your country in Settings.</span>
+                <span className="text-label text-muted-foreground">Change your country in Settings.</span>
               </div>
             </Demo>
             <Demo label="Sign-in code" className="flex-col items-start">
               <CodeInput value={code} onChange={setCode} />
-              <span className="text-[13px] text-muted-foreground">Type or paste the code.</span>
+              <span className="text-label text-muted-foreground">Type or paste the code.</span>
               <CodeInput value="481920" onChange={() => {}} invalid aria-describedby="k-code-err" />
-              <span id="k-code-err" className="text-[13px] font-medium text-bad">Incorrect code. Try again or request a new one.</span>
+              <span id="k-code-err" className="text-label font-medium text-bad">Incorrect code. Try again or request a new one.</span>
             </Demo>
           </div>
           <Demo label="Choices">
@@ -301,7 +301,7 @@ export function Kit() {
             <CRing done size={40} title="Mastered" />
             <span className="text-cal"><Spinner className="size-6" /></span>
             <div className="w-56">
-              <div className="mb-1.5 flex justify-between text-[13px] font-medium"><span>Profile</span><span className="tabular-nums text-muted-foreground">60%</span></div>
+              <div className="mb-1.5 flex justify-between text-label font-medium"><span>Profile</span><span className="tabular-nums text-muted-foreground">60%</span></div>
               <Progress value={60} aria-label="Profile 60% complete" />
             </div>
           </Demo>
@@ -342,7 +342,7 @@ export function Kit() {
             <CollegeLogo name="Tufts University" size={48} />
             <CollegeLogo name="Massachusetts Institute of Technology" size={40} />
             <CollegeLogo name="New York University" size={32} />
-            <span className="text-[13px] text-muted-foreground">Official logos show here once their source is chosen.</span>
+            <span className="text-label text-muted-foreground">Official logos show here once their source is chosen.</span>
           </Demo>
           <Card className="gap-1 p-2">
             {[
@@ -355,7 +355,7 @@ export function Kit() {
                 <div className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-tile text-ink-2"><CalendarClock className="size-[18px]" /></div>
                 <div className="min-w-0 flex-1 pt-px">
                   <div className="line-clamp-2 text-sm font-semibold leading-5">{t}</div>
-                  <div className="truncate text-[13px] leading-5 text-muted-foreground">{m}</div>
+                  <div className="truncate text-label leading-5 text-muted-foreground">{m}</div>
                 </div>
                 <DeadlinePill daysLeft={d as number} />
               </ListRow>
@@ -423,7 +423,7 @@ export function Kit() {
                 <CRing value={[0.62, 0.3, 0.85][i]} size={40} label title={`${s} ${[62, 30, 85][i]}% mastered`} />
                 <div className="flex-1">
                   <div className="text-sm font-semibold">{s}</div>
-                  <div className="text-[13px] text-muted-foreground">12 questions · 15 min</div>
+                  <div className="text-label text-muted-foreground">12 questions · 15 min</div>
                 </div>
                 <PlayButton small label={`Practise ${s}`} />
               </Tile>
@@ -479,42 +479,87 @@ export function Kit() {
   );
 }
 
-/* Cal's moves: each one plays only when something happens, then Cal settles. */
-const MOVES: { move: CalMove | "loader"; label: string; note: string }[] = [
-  { move: "hop", label: "Hop", note: "An answer lands: a small hop with squash and a smile." },
-  { move: "cheer", label: "Cheer", note: "A goal is done: two hops, the second smaller." },
-  { move: "oops", label: "Oops", note: "Something went wrong: worried brows and one small shake." },
-  { move: "rollBack", label: "Roll back", note: "Going back a page. Three quick ones in a row make Cal dizzy." },
-  { move: "rollAcross", label: "Roll across", note: "Rolls off the right edge, back in from the left, then a dizzy moment." },
-  { move: "loader", label: "Loader", note: "The eyes melt into the C and spin, as in the original logo animation." },
-];
+/* Cal's moves: each plays once, on an event, then Cal settles. */
+const REACT_NOTES: Record<CalReact, string> = {
+  hop: "A small hop with a smile.",
+  nod: "Two nods, the second smaller.",
+  wiggle: "A jelly wiggle with heart eyes.",
+  spin: "The face turns once round the ball, with a little lift.",
+  lean: "Leans to one side and looks that way, then springs back.",
+  peek: "Sinks, pops up wide-eyed and looks up.",
+  bounce: "Two bounces, each lower than the last.",
+  lookAround: "Looks one way, the other, up, then back at you.",
+  shimmy: "A quick side-to-side, the face a beat behind.",
+  stretch: "A slow stretch up, a hang, a soft settle.",
+};
+const JOURNEY_NOTES: Record<CalJourney, string> = {
+  leap: "One high arc, a landing squash, one small bounce.",
+  skip: "Two low hops to get there.",
+  drop: "A small hop off, then falls and bounces twice.",
+  flip: "A high arc with a somersault of the face.",
+};
 
 function CalMoves() {
-  const cal = useCalStage(88);
+  const cal = useCalStage(72);
+  const box = React.useRef<HTMLDivElement>(null);
+  const spots = React.useRef<(HTMLDivElement | null)[]>([]);
+  const [at, setAt] = React.useState(0);
   const [note, setNote] = React.useState("Calm at rest. Pick a move.");
-  const run = async (m: (typeof MOVES)[number]) => {
-    setNote(m.note);
-    if (m.move === "loader") {
-      cal.setLoading(true);
-      await new Promise((r) => setTimeout(r, 3200));
-      cal.setLoading(false);
-      return;
-    }
-    await cal.play(m.move, m.move === "rollAcross" ? { away: 520 } : undefined);
+  const trip = async (k?: CalJourney) => {
+    const pool = [0, 1, 2].filter((n) => n !== at);
+    const to = pool[Math.floor(Math.random() * pool.length)]!;
+    const target = to === 0 ? { x: 0, y: 0 } : cal.offsetOnto(spots.current[to] ?? null);
+    if (!target) return;
+    setNote(k ? JOURNEY_NOTES[k] : "A random kind of jump, never the same twice in a row.");
+    await cal.jumpTo(target, k);
+    setAt(to);
+  };
+  const react = async (k?: CalReact) => {
+    setNote(k ? REACT_NOTES[k] : "A random reaction, never the same twice in a row.");
+    await cal.play(k ?? "react");
   };
   return (
-    <Demo label="Cal's moves (each plays once, on an event)" className="flex-col items-stretch gap-5 overflow-hidden">
-      <div className="flex h-[120px] items-end justify-center">
-        <CalStage stage={cal} />
+    <Demo label="Cal's moves: reactions, jumps around the page, rolls, dizzy, loader" className="flex-col items-stretch gap-5 overflow-x-clip">
+      <div ref={box} className="relative grid h-[260px] grid-cols-[1fr_auto] grid-rows-[auto_1fr_auto] max-sm:h-[300px]">
+        <div className="col-start-1 row-start-1 flex items-end">
+          <CalStage stage={cal} follow={false} />
+        </div>
+        <div ref={(e) => void (spots.current[1] = e)} className="col-start-2 row-start-2 self-center rounded-2xl bg-white px-5 py-3 text-label font-semibold text-ink-2 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
+          A card
+        </div>
+        <div ref={(e) => void (spots.current[2] = e)} className="col-span-2 row-start-3 h-11 w-[60%] rounded-2xl bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)] max-sm:w-[85%]" />
       </div>
-      <div className="flex flex-wrap justify-center gap-2">
-        {MOVES.map((m) => (
-          <Button key={m.move} variant="secondary" size="sm" onClick={() => run(m)}>
-            {m.label}
-          </Button>
-        ))}
+      <div className="flex flex-col gap-3">
+        <MoveRow title="Jump to another spot">
+          <Button size="sm" onClick={() => trip()}>Any jump</Button>
+          {CAL_JOURNEYS.map((k) => (
+            <Button key={k} variant="secondary" size="sm" onClick={() => trip(k)}>{k[0]!.toUpperCase() + k.slice(1)}</Button>
+          ))}
+        </MoveRow>
+        <MoveRow title="React in place">
+          <Button size="sm" onClick={() => react()}>Any reaction</Button>
+          {CAL_REACTS.map((k) => (
+            <Button key={k} variant="secondary" size="sm" onClick={() => react(k)}>{({ lookAround: "Look around" } as Record<string, string>)[k] ?? k[0]!.toUpperCase() + k.slice(1)}</Button>
+          ))}
+        </MoveRow>
+        <MoveRow title="Rolls, dizzy and loading">
+          <Button variant="secondary" size="sm" onClick={() => { setNote("Back a page. Three quick ones in a row and Cal gets dizzy without stopping."); void cal.play("rollBack"); }}>Roll back</Button>
+          <Button variant="secondary" size="sm" onClick={() => { setNote("Off the right edge, in from the left, rocks to a stop and turns dizzy on the way."); void cal.play("rollAcross", { away: (box.current?.offsetWidth ?? 600) + 80 }); }}>Roll across</Button>
+          <Button variant="secondary" size="sm" onClick={() => { setNote("Cheer: a hop, then one of spin, bounce or wiggle."); void cal.play("cheer"); }}>Cheer</Button>
+          <Button variant="secondary" size="sm" onClick={() => { setNote("Oops: worried brows and one small shake."); void cal.play("oops"); }}>Oops</Button>
+          <Button variant="secondary" size="sm" onClick={async () => { setNote("The eyes melt into the C and spin, then melt back."); cal.setLoading(true); await new Promise((r) => setTimeout(r, 3200)); cal.setLoading(false); }}>Loader</Button>
+        </MoveRow>
       </div>
-      <p className="text-center text-[13px] text-muted-foreground" aria-live="polite">{note}</p>
+      <p className="text-center text-label text-muted-foreground" aria-live="polite">{note}</p>
     </Demo>
+  );
+}
+
+function MoveRow({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="w-full text-overline font-semibold uppercase text-muted-foreground">{title}</span>
+      {children}
+    </div>
   );
 }

@@ -30,7 +30,7 @@ export function SideNav({ groups, current, rail = false }: { groups: NavGroup[];
             (rail ? (
               <div className="mx-auto my-1.5 h-px w-6 bg-border" aria-hidden="true" />
             ) : (
-              <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[.06em] text-muted-foreground">{g.title}</div>
+              <div className="px-2.5 py-1.5 text-overline font-semibold uppercase tracking-[.06em] text-muted-foreground">{g.title}</div>
             ))}
           {g.links.map((l) => {
             const on = current === l.href;
@@ -97,7 +97,7 @@ export function BottomTabs({ tabs, current }: { tabs: NavLink[]; current?: strin
                 href={t.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold no-underline outline-2 -outline-offset-4 outline-transparent transition-colors duration-150 focus-visible:outline-ring",
+                  "flex h-14 flex-col items-center justify-center gap-0.5 text-overline font-semibold no-underline outline-2 -outline-offset-4 outline-transparent transition-colors duration-150 focus-visible:outline-ring",
                   on ? "text-ink" : "text-muted-foreground",
                 )}
               >
@@ -126,7 +126,7 @@ export function TopBar({ logo, title, back, actions }: { logo: React.ReactNode; 
       ) : (
         <div className="flex h-11 items-center pl-2">{logo}</div>
       )}
-      {title && <b className="min-w-0 flex-1 truncate text-[15px] font-bold tracking-[-.01em]">{title}</b>}
+      {title && <b className="min-w-0 flex-1 truncate text-body font-bold tracking-[-.01em]">{title}</b>}
       <div className="ml-auto flex items-center gap-1.5">{actions}</div>
     </header>
   );
@@ -209,7 +209,7 @@ export function Section({ id, kicker, title, lede, children }: { id?: string; ki
       <h2 id={id ? `${id}-title` : undefined} className="text-2xl font-bold leading-8 tracking-[-.02em] text-ink">
         {title}
       </h2>
-      {lede && <p className="mt-2 max-w-[60ch] text-[15px] leading-6 text-ink-2">{lede}</p>}
+      {lede && <p className="mt-2 max-w-[60ch] text-body leading-6 text-ink-2">{lede}</p>}
       <motion.div
         className="mt-6"
         initial={{ opacity: 0, y: 12 }}

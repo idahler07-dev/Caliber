@@ -19,9 +19,9 @@ import { cn } from "@/lib/utils";
 export function StatTile({ label, value, line, className }: { label: string; value: React.ReactNode; line?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)] max-md:p-4", className)}>
-      <div className="text-[13px] font-medium leading-5 text-muted-foreground">{label}</div>
+      <div className="text-label font-medium leading-5 text-muted-foreground">{label}</div>
       <div className="mt-1 text-[32px] font-extrabold leading-10 tracking-[-.025em] text-ink tabular-nums max-md:text-[26px] max-md:leading-8">{value}</div>
-      {line && <div className="mt-1 text-[13px] leading-5 text-ink-2">{line}</div>}
+      {line && <div className="mt-1 text-label leading-5 text-ink-2">{line}</div>}
     </div>
   );
 }
@@ -44,10 +44,10 @@ export function StatGroup({ stats, className }: { stats: Stat[]; className?: str
     >
       {stats.map((s) => (
         <div key={s.label} className="flex min-w-0 flex-col gap-1 p-5 max-md:p-4">
-          <dt className="text-[13px] font-medium leading-5 text-muted-foreground">{s.label}</dt>
-          <dd className="whitespace-nowrap text-[28px] font-extrabold leading-9 tracking-[-.025em] text-ink tabular-nums max-md:text-[22px] max-md:leading-7">{s.value}</dd>
+          <dt className="text-label font-medium leading-5 text-muted-foreground">{s.label}</dt>
+          <dd className="whitespace-nowrap text-[28px] font-extrabold leading-9 tracking-[-.025em] text-ink tabular-nums max-md:text-h3 max-md:leading-7">{s.value}</dd>
           {s.extra && <dd className="mt-0.5">{s.extra}</dd>}
-          {s.line && <dd className="text-[13px] leading-[18px] text-muted-foreground">{s.line}</dd>}
+          {s.line && <dd className="text-label leading-[18px] text-muted-foreground">{s.line}</dd>}
         </div>
       ))}
     </dl>
@@ -182,7 +182,7 @@ export function CollegeHeader({ name, meta, logo, source, aside }: { name: strin
       <CollegeLogo name={name} src={logo} source={source} size={52} />
       <div className="min-w-0 flex-1">
         <div className="text-lg font-bold leading-6 tracking-[-.01em] text-ink">{name}</div>
-        <div className="text-[13px] leading-5 text-muted-foreground">{meta}</div>
+        <div className="text-label leading-5 text-muted-foreground">{meta}</div>
       </div>
       {aside}
     </div>
@@ -192,7 +192,7 @@ export function CollegeHeader({ name, meta, logo, source, aside }: { name: strin
 /* Short note under a section: where the numbers come from. */
 export function SourceNote({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-3 flex items-start gap-1.5 text-[13px] leading-5 text-muted-foreground">
+    <p className="mt-3 flex items-start gap-1.5 text-label leading-5 text-muted-foreground">
       <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </p>

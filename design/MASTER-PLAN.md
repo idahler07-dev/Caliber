@@ -164,3 +164,20 @@ Log
 - `cal-stage.tsx`: `useCalStage(size)` + `CalStage` with a contact shadow that shrinks as Cal leaves the ground.
 - Onboarding rewritten; kit has a "Cal's moves" demo with each move and the loader.
 - Checked: stills of loader keyframes, roll and dizzy (resvg); types, build, axe (0 failing on all four pages), contrast (28 pairs pass). Motion timing still needs a look on a real phone.
+
+## Round 5 (Daler, 15:27 and 15:30): varied moves, page jumps, smooth dizzy, real eye turns, sizing
+
+Plan
+- Eyes as points on a real sphere: each eye has its own angle, so the eye nearer the edge narrows and the one nearer the middle widens a touch; looking up or down flattens both and moves them along the curve; a combined turn leans them like meridians. Face stays one piece.
+- Head turn moderate: 24° side, 17° up and down (round 4 was 17° and 13°).
+- No more "hop for everything": ten in-place reactions (hop, nod, wiggle, spin, lean, peek, bounce, look around, shimmy, stretch) picked at random, never the same twice in a row.
+- Jumps are trips across the page: leap, skip, drop (hop to the edge, gravity fall, two bounces) and flip, all on true parabolas, with anticipation, stretch in flight, landing squash.
+- Roll into dizzy as one motion: the face turns by exactly the distance rolled, Cal overshoots home and rocks to a stop, and the dizziness starts during the rocking. The calm eyes close like a blink and spirals grow out of them; the head circles and slows; no blinks while dizzy.
+- Sizing: one named type scale in tokens (overline 11, caption 12, label 13, body-sm 14, body 15, field 16, lead 17, title 20, h3 22, h2 24, h1 32, display 44), inputs 16px and 44px tall on phones.
+- Transitions: screens cross-fade with a small rise (out 140 ms, in 300 ms); onboarding pages slide the way you go and their parts rise in one after another.
+
+Log
+- `cal.tsx`: per-eye sphere projection, `turn` and `dizzy` inputs, wider turn, blink-then-grow eye swap.
+- `cal-stage.tsx`: reactions, journeys, rolling tied to distance, dizzy spell, `offsetOnto(element)` to land on any element.
+- Onboarding: Cal reacts after answers 1 and 3 in place (random), and after answers 2 and 4 leaps down onto the picked answer and back up once the next page is in. Last answer: roll across into dizzy, loader, cheer.
+- Review: a real browser was not allowed here, so I sampled every move in jsdom at 10 to 20 frames a second and drew the frames (strips and onion skins). Fixes from that: leap and flip arcs were too flat, drop slid instead of falling, the dizzy eyes looked muddy when cross-faded, blinks interrupted the spirals, the far eye got too thin at the edge (turn limit lowered), the nod was too small.

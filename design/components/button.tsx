@@ -60,9 +60,9 @@ const buttonVariants = cva(
         ],
       },
       size: {
-        sm: "h-8 rounded-[8px] px-3 text-[13px] after:absolute after:-inset-y-1.5 after:inset-x-0 [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-8 rounded-[8px] px-3 text-label after:absolute after:-inset-y-1.5 after:inset-x-0 [&_svg:not([class*='size-'])]:size-3.5",
         default: "h-10 rounded-[10px] px-4 text-sm",
-        lg: "h-12 rounded-[12px] px-5 text-[15px] [--lip:5px] [&_svg:not([class*='size-'])]:size-[18px]",
+        lg: "h-12 rounded-[12px] px-5 text-body [--lip:5px] [&_svg:not([class*='size-'])]:size-[18px]",
         icon: "size-10 rounded-[10px]",
         "icon-sm": "size-8 rounded-[8px] after:absolute after:-inset-1.5",
       },

@@ -11,6 +11,34 @@
   --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
+  /* Type scale: one name per job, each with its line height. Phone sizes
+     step down one level for h1 and display (see README). */
+  --text-overline: 11px;
+  --text-overline--line-height: 16px;
+  --text-overline--letter-spacing: 0.06em;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-label: 13px;
+  --text-label--line-height: 18px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-field: 16px; /* never smaller: phones zoom into smaller inputs */
+  --text-field--line-height: 24px;
+  --text-lead: 17px;
+  --text-lead--line-height: 26px;
+  --text-title: 20px;
+  --text-title--line-height: 28px;
+  --text-h3: 22px;
+  --text-h3--line-height: 30px;
+  --text-h2: 24px;
+  --text-h2--line-height: 32px;
+  --text-h1: 32px;
+  --text-h1--line-height: 40px;
+  --text-display: 44px;
+  --text-display--line-height: 48px;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

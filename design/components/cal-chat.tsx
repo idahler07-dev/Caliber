@@ -127,7 +127,7 @@ export function CalChat({
             <ArrowUp className="size-4" />
           </Button>
         </div>
-        <p className="mt-1.5 px-2 text-[11px] text-muted-foreground">Enter to send · Shift + Enter for a new line</p>
+        <p className="mt-1.5 px-2 text-overline text-muted-foreground">Enter to send · Shift + Enter for a new line</p>
       </div>
     </div>
   );

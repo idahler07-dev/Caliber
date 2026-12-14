@@ -1,76 +1,212 @@
 "use client";
 
 /*
- * Cal on the move. A stage holds one Cal and plays short, event-driven
- * moves on it: a hop when an answer lands, a roll off one side of the screen
- * and back in from the other, a dizzy shake after too much rolling, and the
- * loader. At rest Cal stays calm: nothing plays unless something happened.
+ * Cal on the move. A stage holds one Cal and plays short moves on it, only
+ * when something happens; at rest Cal stays calm.
  *
- * Every move follows the same rules (classic animation principles, sized
- * for UI): a short anticipation, squash on push-off and landing, stretch
- * only on the way up, and a springy settle. Rolling turns only the face; the
- * glass light stays put, so the ball reads as a lit sphere that turns. With
- * reduced motion, moves become expression changes only.
+ * - Reactions in place come from a varied set (hop, nod, wiggle, spin, lean,
+ *   peek, bounce), never the same one twice in a row.
+ * - Journeys: Cal leaps from where he is to another spot on the page (onto an
+ *   answer, down to a card) and back, as if he lives in the page. Four kinds:
+ *   leap, skip, drop and flip, also never the same twice in a row.
+ * - Rolls turn the face by exactly the distance travelled (a real rolling
+ *   ball), keep their momentum into a rocking settle, and that same motion
+ *   carries into dizziness: the spirals fade in while Cal is still rocking,
+ *   the head circles and slows, and the eyes fade back. No hard cuts.
  *
- * Built on Motion (motion/react) `animate` sequences.
+ * Principles: anticipation before a push-off, squash on push-off and
+ * landing, stretch only in flight, a springy settle, arcs (parabolas) for
+ * every jump. The glass light never turns: only the face does. With reduced
+ * motion, every move becomes a short expression change in place.
+ *
+ * Built on Motion (motion/react) `animate`.
  */
 import * as React from "react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { Cal, type CalMood, type CalReaction } from "./cal";
 import { cn } from "@/lib/utils";
 
-export type CalMove = "hop" | "cheer" | "oops" | "rollBack" | "rollAcross" | "dizzy" | "think";
+export type CalReact = "hop" | "nod" | "wiggle" | "spin" | "lean" | "peek" | "bounce" | "lookAround" | "shimmy" | "stretch";
+export type CalJourney = "leap" | "skip" | "drop" | "flip";
+export type CalMove = CalReact | "react" | "cheer" | "oops" | "think" | "rollBack" | "rollAcross" | "dizzy";
 
+export const CAL_REACTS: CalReact[] = ["hop", "nod", "wiggle", "spin", "lean", "peek", "bounce", "lookAround", "shimmy", "stretch"];
+const REACTS = CAL_REACTS;
+export const CAL_JOURNEYS: CalJourney[] = ["leap", "skip", "drop", "flip"];
+const JOURNEYS = CAL_JOURNEYS;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const SETTLE = { type: "spring", stiffness: 520, damping: 16, mass: 0.6 } as const;
+const pickOther = <T,>(list: T[], last: T | undefined) => {
+  const pool = list.filter((x) => x !== last);
+  return pool[Math.floor(Math.random() * pool.length)]!;
+};
+const run = (mv: MotionValue<number>, to: number | number[], o: Parameters<typeof animate>[2]) =>
+  new Promise<void>((res) => {
+    animate(mv, to as number, { ...(o as object), onComplete: () => res() } as never);
+  });
 
 export function useCalStage(size: number) {
   const still = useReducedMotion();
+  const root = React.useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useMotionValue(1);
   const sy = useMotionValue(1);
-  const roll = useMotionValue(0);
+  const tiltBase = useMotionValue(0); // degrees, leans the whole body
+  const roll = useMotionValue(0); // degrees the face has turned
+  const yawOff = useMotionValue(0);
+  const pitchOff = useMotionValue(0);
+  const amp = useMotionValue(0); // dizziness strength, 0..1
+  const phase = useMotionValue(0);
+  const dizzy = useMotionValue(0); // spiral eyes, 0..1
+  const turnYaw = useTransform(() => yawOff.get() + amp.get() * 0.26 * Math.cos(phase.get()));
+  const turnPitch = useTransform(() => pitchOff.get() + amp.get() * 0.17 * Math.sin(phase.get()));
+  const tilt = useTransform(() => tiltBase.get() + amp.get() * 5 * Math.sin(phase.get() + 0.6));
   const [reaction, setReaction] = React.useState<CalReaction>(null);
   const [mood, setMood] = React.useState<CalMood>("calm");
   const [loading, setLoading] = React.useState(false);
   const busy = React.useRef(false);
-  const rolls = React.useRef<number[]>([]); // times of recent rolls, for dizziness
+  const last = React.useRef<{ react?: CalReact; journey?: CalJourney }>({});
+  const rolls = React.useRef<number[]>([]);
 
   // the ball's radius on screen: Cal's 52-unit ball inside a 110-unit view box
   const r = (size * 52) / 110;
   const degFor = (dx: number) => (dx / r) * (180 / Math.PI);
 
-  const squashTo = (a: number, b: number, d: number) =>
-    Promise.all([animate(sx, a, { duration: d, ease: "easeOut" }), animate(sy, b, { duration: d, ease: "easeOut" })]);
+  const squashTo = (a: number, b: number, d: number) => Promise.all([run(sx, a, { duration: d, ease: "easeOut" }), run(sy, b, { duration: d, ease: "easeOut" })]);
+  const settle = () => Promise.all([run(sx, 1, SETTLE), run(sy, 1, SETTLE)]);
+
+  /* A parabola from where Cal is to (tx, ty), peaking `h` px above the higher end. */
+  const arc = async (tx: number, ty: number, h: number, duration: number, flip = 0, fall = false) => {
+    const x0 = x.get(), y0 = y.get(), r0 = roll.get();
+    const p = progress();
+    const stop = p.on((v) => {
+      x.set(x0 + (tx - x0) * v);
+      // a fall starts with no upward speed and accelerates (gravity); a jump is a parabola
+      y.set(fall ? y0 + (ty - y0) * v * v : y0 + (ty - y0) * v - h * 4 * v * (1 - v));
+      if (flip) roll.set(r0 + flip * 360 * Math.min(1, Math.max(0, (v - 0.1) / 0.8)));
+    });
+    yawOff.set(0);
+    const look = run(yawOff, Math.sign(tx - x0) * 0.3, { duration: 0.2 });
+    await Promise.all([p.go(duration), squashTo(0.94, 1.07, duration * 0.3).then(() => squashTo(1, 1, duration * 0.4)), look]);
+    stop();
+    void run(yawOff, 0, { duration: 0.5, ease: "easeInOut" });
+  };
+
+  const land = async (bounces: number[]) => {
+    await squashTo(1.1, 0.88, 0.07);
+    for (const b of bounces) {
+      await squashTo(1, 1, 0.06);
+      await run(y, y.get() - b, { duration: 0.14, ease: [0.2, 0.7, 0.3, 1] });
+      await run(y, y.get() + b, { duration: 0.13, ease: [0.6, 0, 0.9, 0.5] });
+      await squashTo(1.05, 0.94, 0.05);
+    }
+    await settle();
+  };
 
   const hop = async (height: number) => {
     await squashTo(1.07, 0.9, 0.09); // anticipation
-    await Promise.all([
-      animate(y, -height, { duration: 0.24, ease: [0.2, 0.7, 0.3, 1] }),
-      squashTo(0.96, 1.05, 0.12).then(() => squashTo(1, 1, 0.12)),
-    ]);
-    await animate(y, 0, { duration: 0.2, ease: [0.6, 0, 0.9, 0.5] });
-    await squashTo(1.08, 0.9, 0.07); // landing
-    await Promise.all([animate(sx, 1, SETTLE), animate(sy, 1, SETTLE)]);
+    await Promise.all([run(y, -height, { duration: 0.24, ease: [0.2, 0.7, 0.3, 1] }), squashTo(0.96, 1.05, 0.12).then(() => squashTo(1, 1, 0.12))]);
+    await run(y, 0, { duration: 0.2, ease: [0.6, 0, 0.9, 0.5] });
+    await squashTo(1.08, 0.9, 0.07);
+    await settle();
   };
 
-  const rollTo = (to: number, duration: number) =>
-    Promise.all([
-      animate(x, to, { duration, ease: [0.45, 0, 0.25, 1] }),
-      animate(roll, roll.get() + degFor(to - x.get()), { duration, ease: [0.45, 0, 0.25, 1] }),
-    ]);
-
-  const settleFace = () => {
-    // finish the roll on the nearest upright turn so the face ends level
-    const n = Math.round(roll.get() / 360) * 360;
-    return animate(roll, n, { type: "spring", stiffness: 160, damping: 18 });
+  /* Rolling: the face turns by the distance travelled, so it never slides. */
+  const rollWith = async (go: (jump: (to: number) => void) => Promise<unknown>) => {
+    let x0 = x.get(), r0 = roll.get();
+    const off = x.on("change", (v) => roll.set(r0 + degFor(v - x0)));
+    const jump = (to: number) => {
+      // when Cal leaves one edge and comes in at the other, keep the face
+      // turn so it lands level (a whole number of turns) back at home
+      const turns = Math.round((roll.get() + degFor(0 - to)) / 360);
+      x0 = to;
+      r0 = turns * 360 - degFor(0 - to);
+      x.jump(to);
+      roll.set(r0);
+    };
+    try {
+      await go(jump);
+    } finally {
+      off();
+    }
   };
 
-  const dizzy = async () => {
-    setReaction("dizzy");
-    await wait(1700);
+  /* Dizziness that starts from whatever motion Cal is in: no cut. */
+  const dizzySpell = async () => {
     setReaction(null);
+    void run(phase, phase.get() + Math.PI * 2 * 3.2, { duration: 2.6, ease: [0.3, 0, 0.6, 1] });
+    void run(dizzy, 1, { duration: 0.35, ease: "easeOut" });
+    await run(amp, 1, { duration: 0.45, ease: "easeOut" });
+    await wait(900);
+    void run(dizzy, 0, { duration: 0.45, delay: 0.35, ease: "easeInOut" });
+    await run(amp, 0, { duration: 1.1, ease: [0.3, 0, 0.3, 1] });
+  };
+
+  const reactInPlace = async (k: CalReact) => {
+    last.current.react = k;
+    if (k === "hop") {
+      setMood("happy");
+      await hop(r * 0.5);
+    } else if (k === "nod") {
+      // a "got it" nod: calm eyes, the head dips with the body
+      await Promise.all([run(pitchOff, [0, -0.32, 0.05, -0.2, 0], { duration: 0.9, ease: "easeInOut" }), run(y, [0, 3, 0, 2, 0], { duration: 0.9, ease: "easeInOut" })]);
+    } else if (k === "wiggle") {
+      setMood("love");
+      await Promise.all([
+        run(sx, [1, 1.08, 0.94, 1.05, 0.98, 1], { duration: 0.6 }),
+        run(sy, [1, 0.93, 1.06, 0.96, 1.02, 1], { duration: 0.6 }),
+        run(yawOff, [0, -0.2, 0.2, -0.1, 0], { duration: 0.6 }),
+      ]);
+      await wait(250);
+    } else if (k === "spin") {
+      setMood("happy");
+      const r0 = roll.get();
+      await Promise.all([run(roll, r0 + 360, { duration: 0.75, ease: [0.5, 0, 0.2, 1] }), run(y, [0, -r * 0.25, 0], { duration: 0.75, ease: "easeInOut" })]);
+      roll.set(r0);
+    } else if (k === "lean") {
+      const s = Math.random() < 0.5 ? -1 : 1;
+      await Promise.all([run(tiltBase, s * 9, { duration: 0.25, ease: "easeOut" }), run(yawOff, s * 0.3, { duration: 0.25 }), run(x, s * r * 0.15, { duration: 0.25 })]);
+      setMood("happy");
+      await wait(350);
+      await Promise.all([run(tiltBase, 0, SETTLE), run(yawOff, 0, { duration: 0.5 }), run(x, 0, SETTLE)]);
+    } else if (k === "peek") {
+      setMood("wow");
+      await squashTo(1.12, 0.84, 0.18);
+      await Promise.all([run(pitchOff, 0.28, { duration: 0.3 }), run(y, [0, -r * 0.3, 0], { duration: 0.4, ease: "easeOut" }), squashTo(1, 1, 0.15)]);
+      await settle();
+      await wait(200);
+      await run(pitchOff, 0, { duration: 0.5, ease: "easeInOut" });
+    } else if (k === "bounce") {
+      setMood("happy");
+      await hop(r * 0.35);
+      await hop(r * 0.2);
+    } else if (k === "lookAround") {
+      // curious: a look one way, the other way, up, then back to you
+      const s = Math.random() < 0.5 ? -1 : 1;
+      setMood("wow");
+      await run(yawOff, s * 0.4, { duration: 0.35, ease: "easeInOut" });
+      await wait(250);
+      await run(yawOff, -s * 0.4, { duration: 0.5, ease: "easeInOut" });
+      await wait(200);
+      await Promise.all([run(yawOff, 0, { duration: 0.4, ease: "easeInOut" }), run(pitchOff, [0, 0.25, 0], { duration: 0.7, ease: "easeInOut" })]);
+    } else if (k === "shimmy") {
+      // a quick happy side-to-side, the face a beat behind the body
+      setMood("happy");
+      await Promise.all([
+        run(x, [0, -6, 6, -5, 4, 0], { duration: 0.7, ease: "easeInOut" }),
+        run(tiltBase, [0, -5, 5, -4, 3, 0], { duration: 0.7, ease: "easeInOut" }),
+        run(yawOff, [0, 0, -0.18, 0.18, -0.12, 0], { duration: 0.75, ease: "easeInOut" }),
+      ]);
+    } else if (k === "stretch") {
+      // a slow stretch up, a little hang, and a soft settle
+      await Promise.all([run(sx, 0.9, { duration: 0.45, ease: "easeInOut" }), run(sy, 1.12, { duration: 0.45, ease: "easeInOut" }), run(pitchOff, 0.22, { duration: 0.45 })]);
+      setMood("happy");
+      await wait(300);
+      await Promise.all([run(sx, 1.06, { duration: 0.18 }), run(sy, 0.93, { duration: 0.18 }), run(pitchOff, 0, { duration: 0.4 })]);
+      await settle();
+    }
+    setMood("calm");
   };
 
   const play = async (move: CalMove, opts: { away?: number } = {}) => {
@@ -78,78 +214,158 @@ export function useCalStage(size: number) {
     busy.current = true;
     try {
       if (still) {
-        const face: Record<CalMove, CalReaction> = { hop: "right", cheer: "right", oops: "wrong", rollBack: null, rollAcross: null, dizzy: "dizzy", think: null };
-        if (move === "think") setMood("thinking");
-        setReaction(face[move]);
+        const face: Partial<Record<CalMove, CalReaction>> = { oops: "wrong", dizzy: "dizzy", rollAcross: "dizzy" };
+        const m: CalMood = move === "think" ? "thinking" : move === "oops" || move === "dizzy" || move === "rollAcross" || move === "rollBack" ? "calm" : "happy";
+        setMood(m);
+        setReaction(face[move] ?? null);
         await wait(900);
         setReaction(null);
+        if (move !== "think") setMood("calm");
         return;
       }
-      if (move === "hop") {
-        setMood("happy");
-        await hop(r * 0.55);
-        setMood("calm");
-      } else if (move === "cheer") {
+      if (move === "react") await reactInPlace(pickOther(REACTS, last.current.react));
+      else if ((REACTS as string[]).includes(move)) await reactInPlace(move as CalReact);
+      else if (move === "cheer") {
         setReaction("right");
         await hop(r * 0.7);
-        await hop(r * 0.4);
+        await reactInPlace(pickOther(["spin", "bounce", "wiggle"] as CalReact[], last.current.react));
         setReaction(null);
       } else if (move === "oops") {
         setReaction("wrong");
-        await animate(x, [0, -5, 4, -2, 0], { duration: 0.4 });
+        await run(x, [0, -5, 4, -2, 0], { duration: 0.4 });
         await wait(500);
         setReaction(null);
-      } else if (move === "think") {
-        setMood("thinking");
-      } else if (move === "dizzy") {
-        await dizzy();
-      } else if (move === "rollBack") {
-        // a short roll back and forth, like stepping back a page
-        await rollTo(-r * 0.9, 0.32);
-        await Promise.all([rollTo(0, 0.4), wait(250)]);
-        await settleFace();
+      } else if (move === "think") setMood("thinking");
+      else if (move === "dizzy") await dizzySpell();
+      else if (move === "rollBack") {
         rolls.current = [...rolls.current.filter((t) => Date.now() - t < 3000), Date.now()];
-        if (rolls.current.length >= 3) {
-          rolls.current = [];
-          await dizzy();
-        }
+        const dizzyNow = rolls.current.length >= 3;
+        if (dizzyNow) rolls.current = [];
+        await rollWith(async () => {
+          await run(x, -r * 0.9, { duration: 0.32, ease: [0.45, 0, 0.55, 1] });
+          if (dizzyNow) {
+            void dizzySpell();
+            await run(x, 0, { type: "spring", stiffness: 140, damping: 7 });
+          } else await run(x, 0, { type: "spring", stiffness: 260, damping: 20 });
+        });
+        if (dizzyNow) await wait(1500);
       } else if (move === "rollAcross") {
-        // off the right edge, back in from the left
         const away = opts.away ?? (typeof window === "undefined" ? 600 : window.innerWidth / 2 + size);
-        await squashTo(1.05, 0.94, 0.08);
-        await Promise.all([rollTo(away, 0.55), squashTo(1, 1, 0.2)]);
-        x.set(-away);
-        await wait(120);
-        await rollTo(0, 0.8);
-        await settleFace();
-        await dizzy();
+        await rollWith(async (jump) => {
+          await squashTo(1.05, 0.94, 0.08);
+          void squashTo(1, 1, 0.2);
+          await run(x, away, { duration: 0.6, ease: [0.45, 0, 0.9, 0.7] });
+          jump(-away);
+          await wait(140);
+          // comes back in fast, overshoots home, and rocks to a stop
+          await run(x, r * 0.55, { duration: 0.7, ease: [0.15, 0.6, 0.35, 1] });
+          void dizzySpell();
+          await run(x, 0, { type: "spring", stiffness: 110, damping: 6 });
+        });
+        await wait(1300);
       }
     } finally {
       busy.current = false;
     }
   };
 
-  return { x, y, sx, sy, roll, reaction, mood, setMood, loading, setLoading, play, size };
+  /* A trip to another spot, given as an offset from home (px). */
+  const jumpTo = async (to: { x: number; y: number }, kind?: CalJourney) => {
+    if (still || busy.current) return;
+    busy.current = true;
+    try {
+      const k = kind ?? pickOther(JOURNEYS, last.current.journey);
+      last.current.journey = k;
+      const dist = Math.hypot(to.x - x.get(), to.y - y.get());
+      const t = Math.min(0.95, 0.42 + dist / 1400);
+      const up = Math.max(0, y.get() - to.y); // how far it climbs
+      const down = Math.max(0, to.y - y.get()); // how far it drops
+      setMood(k === "flip" ? "wow" : "happy");
+      await squashTo(1.1, 0.86, 0.11); // anticipation
+      if (k === "leap") {
+        await arc(to.x, to.y, r * 1.2 + up * 0.6 + down * 0.45, t);
+        await land([r * 0.18]);
+      } else if (k === "flip") {
+        await arc(to.x, to.y, r * 1.5 + up * 0.6 + down * 0.55, t + 0.1, Math.sign(to.x - x.get() || 1));
+        await land([]);
+      } else if (k === "skip") {
+        const mx = (x.get() + to.x) / 2, my = (y.get() + to.y) / 2;
+        await arc(mx, my, r * 0.7 + up * 0.3, t * 0.6);
+        await squashTo(1.08, 0.9, 0.06);
+        await arc(to.x, to.y, r * 0.6 + up * 0.3, t * 0.55);
+        await land([r * 0.12]);
+      } else {
+        // drop: a small hop to the edge, then a straight gravity fall, two bounces
+        if (down < r) {
+          await arc(to.x, to.y, r * 0.6 + up * 0.7, t);
+        } else {
+          const x0 = x.get(), y0 = y.get();
+          await arc(x0 + (to.x - x0) * 0.4, y0, r * 0.55, 0.28);
+          await arc(to.x, to.y, 0, Math.min(0.6, 0.22 + Math.sqrt(down) / 45), 0, true);
+        }
+        await land([r * 0.3, r * 0.12]);
+      }
+      setMood("calm");
+    } finally {
+      busy.current = false;
+    }
+  };
+
+  /* Offset from home that puts Cal sitting on top of an element, near its right end. */
+  const offsetOnto = (el: Element | null) => {
+    const home = root.current?.getBoundingClientRect();
+    if (!el || !home) return null;
+    const b = el.getBoundingClientRect();
+    return { x: b.right - size * 0.5 - 14 - (home.left + home.width / 2), y: b.top - home.bottom + size * 0.02 };
+  };
+
+  return { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, reaction, mood, setMood, loading, setLoading, play, jumpTo, offsetOnto, size };
+}
+
+/* A tiny driver for a 0..1 progress with a listener, without a React hook. */
+function progress() {
+  let fn: ((v: number) => void) | undefined;
+  return {
+    on(f: (v: number) => void) {
+      fn = f;
+      return () => (fn = undefined);
+    },
+    go(duration: number) {
+      return new Promise<void>((res) => {
+        animate(0, 1, { duration, ease: "linear", onUpdate: (v) => fn?.(v), onComplete: () => res() });
+      });
+    },
+  };
 }
 
 export type CalStageState = ReturnType<typeof useCalStage>;
 
 export function CalStage({ stage, follow = true, className, title }: { stage: CalStageState; follow?: boolean; className?: string; title?: string }) {
-  const { x, y, sx, sy, roll, reaction, mood, loading, size } = stage;
-  // contact shadow: shrinks and fades as Cal leaves the ground
-  const shadowScale = useTransform(y, [-size, 0], [0.55, 1]);
-  const shadowOpacity = useTransform(y, [-size, 0], [0.35, 1]);
+  const { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, reaction, mood, loading, size } = stage;
+  // contact shadow: stays on the ground while Cal is in the air nearby, fades on long trips
+  const shadowScale = useTransform(y, [-size, 0, size], [0.55, 1, 0.55]);
+  const shadowOpacity = useTransform(y, [-size, 0, size], [0.3, 1, 0]);
   return (
-    <div className={cn("relative inline-grid place-items-center", className)} style={{ width: size, height: size * 1.04 }}>
-      <motion.div style={{ x }} className="absolute inset-0">
-        <motion.span
-          aria-hidden
-          className="absolute left-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(7,40,60,0.22),transparent)]"
-          style={{ width: size * 0.66, height: size * 0.12, bottom: 0, translateX: "-50%", scale: shadowScale, opacity: shadowOpacity }}
+    <div ref={root} className={cn("relative z-30 inline-grid place-items-center", className)} style={{ width: size, height: size * 1.04 }}>
+      <motion.span
+        aria-hidden
+        className="absolute bottom-0 left-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(7,40,60,0.22),transparent)]"
+        style={{ width: size * 0.66, height: size * 0.12, x, translateX: "-50%", scale: shadowScale, opacity: shadowOpacity }}
+      />
+      <motion.div className="absolute top-0 left-0" style={{ x, y, scaleX: sx, scaleY: sy, rotate: tilt, transformOrigin: "50% 95%" }}>
+        <Cal
+          size={size}
+          shadow={false}
+          follow={follow && !loading}
+          alive
+          mood={mood}
+          react={reaction}
+          roll={roll}
+          turn={{ yaw: turnYaw, pitch: turnPitch }}
+          dizzy={dizzy}
+          loading={loading}
+          title={title}
         />
-        <motion.div className="absolute top-0 left-0" style={{ y, scaleX: sx, scaleY: sy, transformOrigin: "50% 95%" }}>
-          <Cal size={size} shadow={false} follow={follow && !loading} alive mood={mood} react={reaction} roll={roll} loading={loading} title={title} />
-        </motion.div>
       </motion.div>
     </div>
   );

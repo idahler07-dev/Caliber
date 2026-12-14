@@ -23,7 +23,7 @@ export function PreviewBar({ current }: { current: string }) {
               href={`#${href}`}
               aria-current={current === href ? "page" : undefined}
               className={cn(
-                "flex h-9 shrink-0 items-center rounded-full px-3.5 text-[13px] font-semibold no-underline outline-2 outline-offset-2 outline-transparent transition-colors duration-150 focus-visible:outline-ring",
+                "flex h-9 shrink-0 items-center rounded-full px-3.5 text-label font-semibold no-underline outline-2 outline-offset-2 outline-transparent transition-colors duration-150 focus-visible:outline-ring",
                 current === href ? "bg-ink text-white" : "text-ink-2 hover:bg-soft hover:text-ink",
               )}
             >

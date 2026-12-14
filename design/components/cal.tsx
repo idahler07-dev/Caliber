@@ -28,19 +28,28 @@ export type CalReaction = "right" | "wrong" | "dizzy" | null;
 /* The original artwork's geometry (160 box): ball at 80,80 radius 52; eyes at x 65.17 and 94.83. */
 const R = 52;
 const SPREAD = Math.asin(14.83 / R); // 0.289 rad
-const MAX_YAW = 0.3; // about 17 degrees: the face stays well inside the ball
-const MAX_PITCH = 0.22; // about 13 degrees
+const MAX_YAW = 0.42; // about 24 degrees: a clear turn, the far eye still well inside the ball
+const MAX_PITCH = 0.3; // about 17 degrees
 const EYE_W = 12.36;
 const EYE_HALF = 6; // half the straight part; the round caps add EYE_W / 2 each end
-const GAZE = { stiffness: 110, damping: 20, mass: 1 }; // unhurried head turns
+const GAZE = { stiffness: 130, damping: 19, mass: 1 }; // unhurried head turns
 
-/* One transform for the whole face (both eyes): moved round the sphere, foreshortened, tipped. */
-function faceTransform(yaw: number, pitch: number) {
-  const dx = R * Math.sin(yaw) * Math.cos(pitch);
-  const dy = -R * Math.sin(pitch);
-  const tilt = yaw * (180 / Math.PI) * 0.18; // a few degrees at most
-  return `rotate(${tilt.toFixed(2)} 80 80) translate(${dx.toFixed(2)} ${dy.toFixed(2)}) translate(80 80) scale(${Math.cos(yaw).toFixed(4)} ${Math.cos(pitch).toFixed(4)}) translate(-80 -80)`;
+/*
+ * The face is painted on the ball, so each eye sits at a real point on the
+ * sphere. Turning moves both eyes round the ball together (one piece), and
+ * each eye is foreshortened by its own angle: the eye nearer the edge narrows,
+ * the one nearer the middle widens a touch; looking up or down flattens both
+ * and lifts or drops them along the curve, and leans them on a combined turn.
+ */
+const COS_S = Math.cos(SPREAD);
+function eyeTransform(yaw: number, pitch: number, side: -1 | 1) {
+  const th = yaw + side * SPREAD;
+  const x = 80 + R * Math.sin(th) * Math.cos(pitch);
+  const y = 80 - R * Math.sin(pitch);
+  const lean = -Math.atan(Math.sin(th) * Math.tan(pitch)) * (180 / Math.PI);
+  return `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${lean.toFixed(2)}) scale(${(Math.cos(th) / COS_S).toFixed(4)} ${Math.cos(pitch).toFixed(4)})`;
 }
+const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
 
 /* A group whose transform attribute follows a motion value: no re-render, no CSS transform, stays sharp. */
 function TrackedG({ t, children, ...rest }: { t: MotionValue<string>; children: React.ReactNode } & React.SVGProps<SVGGElement>) {
@@ -160,6 +169,8 @@ export function Cal({
   shadow,
   loading = false,
   roll,
+  turn,
+  dizzy,
   className,
   title,
   /* older call sites */
@@ -175,6 +186,8 @@ export function Cal({
   shadow?: boolean; // ground shadow; default from 56px
   loading?: boolean; // Cal's loader: the eyes melt into the C and spin
   roll?: MotionValue<number>; // degrees the face has turned while rolling
+  turn?: { yaw: MotionValue<number>; pitch: MotionValue<number> }; // extra head turn from a move (radians)
+  dizzy?: MotionValue<number>; // 0..1: blends the eyes into turning spirals
   className?: string;
   title?: string;
   happy?: boolean;
@@ -212,7 +225,17 @@ export function Cal({
   const sway = useMotionValue(0); // wobble
   const squash = useMotionValue(1);
 
-  const face = useTransform(() => `rotate(${(roll?.get() ?? 0).toFixed(1)} 80 80) ` + faceTransform(yaw.get(), pitch.get()));
+  const dzLocal = useMotionValue(0);
+  const dz = dizzy ?? dzLocal;
+  // the eyes don't cross-fade (two shapes at half strength look muddy): the
+  // calm eye closes like a blink, then the spiral grows out of its middle
+  const calmScale = useTransform(dz, (v) => `scale(1 ${Math.max(0, 1 - v * 2).toFixed(3)})`);
+  const spiralScale = useTransform(dz, (v) => `scale(${Math.max(0, v * 2 - 1).toFixed(3)}) rotate(${((1 - v) * -140).toFixed(1)})`);
+  const yawAll = () => clamp(yaw.get() + (turn?.yaw.get() ?? 0), 0.5);
+  const pitchAll = () => clamp(pitch.get() + (turn?.pitch.get() ?? 0), 0.4);
+  const face = useTransform(() => `rotate(${((roll?.get() ?? 0) + yawAll() * (180 / Math.PI) * 0.15).toFixed(2)} 80 80)`);
+  const eyeL = useTransform(() => eyeTransform(yawAll(), pitchAll(), -1));
+  const eyeR = useTransform(() => eyeTransform(yawAll(), pitchAll(), 1));
   const lids = useTransform(() => `scale(1 ${blink.get().toFixed(3)})`);
   const body = useTransform(
     () => `translate(${sway.get().toFixed(2)} ${(-lift.get()).toFixed(2)}) translate(80 132) scale(${(2 - squash.get()).toFixed(3)} ${squash.get().toFixed(3)}) translate(-80 -132)`,
@@ -242,8 +265,8 @@ export function Cal({
     const glance = () => {
       // Mostly looks at you; sometimes a small glance to one side, then back.
       away = !away && Math.random() < 0.55;
-      yawT.set(away ? (Math.random() < 0.5 ? -1 : 1) * MAX_YAW * (0.35 + Math.random() * 0.25) : 0);
-      pitchT.set(away ? (Math.random() * 2 - 1) * MAX_PITCH * 0.3 : 0);
+      yawT.set(away ? (Math.random() < 0.5 ? -1 : 1) * MAX_YAW * (0.5 + Math.random() * 0.35) : 0);
+      pitchT.set(away ? (Math.random() * 2 - 1) * MAX_PITCH * 0.45 : 0);
       t = window.setTimeout(glance, away ? 1400 + Math.random() * 1200 : 5000 + Math.random() * 4000);
     };
     t = window.setTimeout(glance, 4000);
@@ -258,7 +281,7 @@ export function Cal({
     let a: { stop: () => void } | undefined;
     const next = () => {
       t = window.setTimeout(() => {
-        a = animate(blink, [1, 0.06, 0.06, 1], { duration: 0.22, times: [0, 0.32, 0.45, 1], ease: "easeInOut" });
+        if (dz.get() < 0.01) a = animate(blink, [1, 0.06, 0.06, 1], { duration: 0.22, times: [0, 0.32, 0.45, 1], ease: "easeInOut" });
         next();
       }, 3000 + Math.random() * 4000);
     };
@@ -286,7 +309,6 @@ export function Cal({
   const view = ground ? "14 14 132 140" : "25 25 110 110";
   const h = ground ? Math.round((size * 140) / 132) : size;
   const id = (k: string) => uid + k;
-  const EX = R * Math.sin(SPREAD); // 14.83: half the distance between the eyes
 
   return (
     <svg
@@ -359,11 +381,22 @@ export function Cal({
           {(loading || closing) && <Loader still={!!still} closing={closing} />}
           <TrackedG t={face} opacity={loading || closing ? 0 : 1}>
             {([-1, 1] as const).map((side) => (
-              <g key={side} transform={`translate(${(80 + side * EX).toFixed(2)} 80)`}>
+              <TrackedG key={side} t={side < 0 ? eyeL : eyeR}>
                 <TrackedG t={lids}>
-                  <Eye look={eyes} side={side} />
+                  {dizzy ? (
+                    <>
+                      <TrackedG t={calmScale}>
+                        <Eye look={eyes} side={side} />
+                      </TrackedG>
+                      <TrackedG t={spiralScale}>
+                        <Eye look="dizzy" side={side} />
+                      </TrackedG>
+                    </>
+                  ) : (
+                    <Eye look={eyes} side={side} />
+                  )}
                 </TrackedG>
-              </g>
+              </TrackedG>
             ))}
           </TrackedG>
         </g>

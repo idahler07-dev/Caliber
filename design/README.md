@@ -97,3 +97,11 @@ Numbers use tabular figures everywhere.
 - **Desktop:** 248px sidebar on the left (slate 2 background, hairline on its right): logo block on top, grouped links with an uppercase overline per group, a white pill that slides to the current page, small text pinned at the bottom. Content column up to 1080px wide with 56px side padding.
 - **Phone (under 768px):** a sticky top bar (white 92% with blur) holding the logo and a Menu button that drops the same navigation as a floating panel. Content padding 18px. Grids fall to one column.
 - **Pages:** a header with overline, 48px extra-bold title and one-line lede; sections separated by hairlines with 56px of air (40px on phone).
+
+## Type scale
+
+Use the named sizes, never a pixel value: `text-overline` 11, `text-caption` 12, `text-label` 13, `text-body-sm` 14, `text-body` 15, `text-field` 16 (inputs; phones zoom into anything smaller), `text-lead` 17, `text-title` 20, `text-h3` 22, `text-h2` 24, `text-h1` 32, `text-display` 44. Each carries its line height. On phones, h1 and display step down one size.
+
+## Cal on the move (`components/cal-stage.tsx`)
+
+`const cal = useCalStage(size)` and `<CalStage stage={cal} />`. Then `cal.play("react")` for a random in-place reaction, `cal.jumpTo(cal.offsetOnto(element))` to leap onto any element and `cal.jumpTo({ x: 0, y: 0 })` to come home, `cal.play("rollAcross")`, `cal.play("rollBack")`, `cal.play("cheer")`, `cal.setLoading(true)` for the loader. Play moves on events only; Cal is calm at rest. Reduced motion turns every move into an expression change.

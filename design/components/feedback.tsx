@@ -102,7 +102,7 @@ export function Toaster() {
           title: "flex-1",
           description: "text-white/70",
           actionButton:
-            "ml-auto h-8 shrink-0 cursor-pointer rounded-lg bg-white/12 px-3 text-[13px] font-semibold text-white outline-2 outline-offset-2 outline-transparent hover:bg-white/20 focus-visible:outline-white",
+            "ml-auto h-8 shrink-0 cursor-pointer rounded-lg bg-white/12 px-3 text-label font-semibold text-white outline-2 outline-offset-2 outline-transparent hover:bg-white/20 focus-visible:outline-white",
           icon: "text-white",
         },
       }}
