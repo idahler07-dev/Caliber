@@ -1,11 +1,12 @@
 import { normalizeListOrder } from "@/lib/admissions/list-order";
 import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { prisma } from "@/lib/db";
+import { syncApplicationDeadlinesForUser } from "@/server/deadlines";
 
 export const FREE_LIST_LIMIT = 8;
 
 export async function addCollegeToList(userId: string, collegeId: string) {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
 
     const [college, user, existing] = await Promise.all([
@@ -102,12 +103,20 @@ export async function addCollegeToList(userId: string, collegeId: string) {
 
     return { ok: true as const, alreadyOnList: false, entry };
   });
+
+  if (result.ok && !result.alreadyOnList) {
+    await syncApplicationDeadlinesForUser(userId);
+  }
+  return result;
 }
 
 export async function removeCollegeFromList(userId: string, collegeId: string) {
   const deleted = await prisma.listEntry.deleteMany({
     where: { userId, collegeId },
   });
+  if (deleted.count > 0) {
+    await syncApplicationDeadlinesForUser(userId);
+  }
   return { ok: true as const, removedCount: deleted.count };
 }
 
@@ -176,5 +185,6 @@ export async function setEntryRound(
   if (res.count === 0) {
     return { ok: false as const, error: "not_found" as const };
   }
+  await syncApplicationDeadlinesForUser(userId);
   return { ok: true as const };
 }

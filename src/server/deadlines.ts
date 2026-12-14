@@ -1,0 +1,214 @@
+import { prisma } from "@/lib/db";
+import { reminderTimes, resolveRoundDeadline } from "@/lib/deadlines";
+
+const REMINDER_OFFSETS = [14, 3, 1];
+
+async function replaceReminders(
+  deadlineId: string,
+  userId: string,
+  dueAt: Date,
+) {
+  await prisma.reminder.deleteMany({ where: { deadlineId, sentAt: null } });
+  const times = reminderTimes(dueAt, new Date(), REMINDER_OFFSETS);
+  if (times.length === 0) return;
+  await prisma.reminder.createMany({
+    data: times.map((scheduledFor) => ({
+      deadlineId,
+      userId,
+      scheduledFor,
+      offsetDays: Math.round(
+        (dueAt.getTime() - scheduledFor.getTime()) / 86_400_000,
+      ),
+    })),
+  });
+}
+
+/**
+ * Keeps one "application" Deadline per list entry that has a chosen round.
+ * Idempotent: safe to call after any list/round change or on page load.
+ */
+export async function syncApplicationDeadlines(
+  userId: string,
+  studentTimeZone: string,
+) {
+  const entries = await prisma.listEntry.findMany({
+    where: { userId },
+    include: {
+      college: { select: { id: true, name: true } },
+      round: true,
+    },
+  });
+
+  const existing = await prisma.deadline.findMany({
+    where: { userId, category: "application" },
+  });
+  const byCollege = new Map(existing.map((d) => [d.collegeId, d]));
+  const wanted = new Set<string>();
+
+  for (const entry of entries) {
+    if (!entry.round) continue;
+    wanted.add(entry.collegeId);
+    const resolved = resolveRoundDeadline(
+      entry.round.deadlineAt,
+      entry.round.timeRule,
+      entry.round.collegeTimeZone,
+      studentTimeZone,
+    );
+    const title = `${entry.college.name} — ${entry.round.name}`;
+    const current = byCollege.get(entry.collegeId);
+
+    if (!current) {
+      const created = await prisma.deadline.create({
+        data: {
+          userId,
+          collegeId: entry.collegeId,
+          title,
+          category: "application",
+          dueAt: resolved.at,
+          timeRule: entry.round.timeRule,
+          sourceTimeZone: resolved.effectiveTimeZone,
+        },
+      });
+      await replaceReminders(created.id, userId, resolved.at);
+    } else if (
+      current.dueAt.getTime() !== resolved.at.getTime() ||
+      current.title !== title ||
+      current.timeRule !== entry.round.timeRule ||
+      current.sourceTimeZone !== resolved.effectiveTimeZone
+    ) {
+      await prisma.deadline.update({
+        where: { id: current.id },
+        data: {
+          title,
+          dueAt: resolved.at,
+          timeRule: entry.round.timeRule,
+          sourceTimeZone: resolved.effectiveTimeZone,
+        },
+      });
+      await replaceReminders(current.id, userId, resolved.at);
+    }
+  }
+
+  const stale = existing.filter((d) => d.collegeId && !wanted.has(d.collegeId));
+  if (stale.length > 0) {
+    await prisma.deadline.deleteMany({
+      where: { id: { in: stale.map((d) => d.id) }, userId },
+    });
+  }
+}
+
+export async function syncApplicationDeadlinesForUser(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { timeZone: true, deletedAt: true },
+  });
+  if (!user || user.deletedAt) return;
+  await syncApplicationDeadlines(userId, user.timeZone || "UTC");
+}
+
+export async function listDeadlines(userId: string) {
+  return prisma.deadline.findMany({
+    where: { userId },
+    orderBy: { dueAt: "asc" },
+    include: { college: { select: { slug: true } } },
+  });
+}
+
+export async function createCustomDeadline(
+  userId: string,
+  input: { title: string; dueAt: Date; sourceTimeZone: string },
+) {
+  const deadline = await prisma.deadline.create({
+    data: {
+      userId,
+      title: input.title,
+      category: "custom",
+      dueAt: input.dueAt,
+      timeRule: "APPLICANT_LOCAL",
+      sourceTimeZone: input.sourceTimeZone,
+    },
+  });
+  await replaceReminders(deadline.id, userId, input.dueAt);
+  return deadline;
+}
+
+export async function setDeadlineCompleted(
+  userId: string,
+  id: string,
+  completed: boolean,
+) {
+  const res = await prisma.deadline.updateMany({
+    where: { id, userId },
+    data: { completed },
+  });
+  return res.count > 0;
+}
+
+export async function deleteCustomDeadline(userId: string, id: string) {
+  const res = await prisma.deadline.deleteMany({
+    where: { id, userId, category: "custom" },
+  });
+  return res.count > 0;
+}
+
+/** Sends due reminders. Called by Vercel Cron; returns counts for logging. */
+export async function sendDueReminders(
+  send: (to: string, subject: string, text: string) => Promise<void>,
+  now = new Date(),
+  batch = 200,
+) {
+  const due = await prisma.reminder.findMany({
+    where: { sentAt: null, scheduledFor: { lte: now } },
+    orderBy: { scheduledFor: "asc" },
+    take: batch,
+    include: {
+      deadline: true,
+      user: { select: { email: true, timeZone: true, deletedAt: true } },
+    },
+  });
+
+  let sent = 0;
+  let skipped = 0;
+  for (const r of due) {
+    const claimed = await prisma.reminder.updateMany({
+      where: { id: r.id, sentAt: null },
+      data: { sentAt: now },
+    });
+    if (claimed.count !== 1) continue;
+
+    const email = r.user.email;
+    // Skip finished, past, or unreachable items (already claimed as handled).
+    if (
+      !email ||
+      r.user.deletedAt ||
+      r.deadline.completed ||
+      r.deadline.dueAt.getTime() <= now.getTime()
+    ) {
+      skipped += 1;
+      continue;
+    }
+    const tz = r.user.timeZone || "UTC";
+    const when = new Intl.DateTimeFormat("en-US", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: tz,
+    }).format(r.deadline.dueAt);
+    try {
+      await send(
+        email,
+        `Due in ${r.offsetDays} day${r.offsetDays === 1 ? "" : "s"}: ${r.deadline.title}`,
+        `${r.deadline.title} is due ${when} (${tz}).\n\nConfirm the exact time on the college's own site.\n\n— Caliber`,
+      );
+      sent += 1;
+    } catch {
+      // Release claim so the next cron run can retry.
+      await prisma.reminder
+        .updateMany({
+          where: { id: r.id, sentAt: now },
+          data: { sentAt: null },
+        })
+        .catch(() => {});
+    }
+  }
+  return { checked: due.length, sent, skipped };
+}
