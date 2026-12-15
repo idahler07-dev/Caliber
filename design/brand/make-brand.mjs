@@ -94,10 +94,10 @@ out("logo-email.png", png(svg(`<rect width="${lw}" height="${lh}" fill="#fff"/>$
 
 // social image: flat, the logo, one line, a short list and the trademark note (text as paths, so no fonts needed)
 const t = (w, text, x, y, size, fill) => `<path d="${opentype.loadSync(fontFile(w)).getPath(text, x, y, size).toPathData(2)}" fill="${fill}"/>`;
-const og = `<rect width="1200" height="630" fill="#F6F8FA"/>
+const og = `<rect width="1200" height="630" fill="#F5F5F4"/>
 <g transform="translate(88 84) scale(${64 / 80})">${B.logoInner("light", "o")}</g>
 ${t(800, "Plan your US college", 86, 318, 76, B.BRAND.ink)}${t(800, "applications in one place.", 86, 410, 76, B.BRAND.ink)}
-${t(500, "College list, deadlines, essays and SAT prep.", 88, 472, 30, "#46566A")}
-<rect x="88" y="532" width="1024" height="1" fill="#DCE1E8"/>
-${t(400, "SAT® is a trademark of the College Board, which does not endorse this site.", 88, 578, 21, "#46566A")}`;
+${t(500, "College list, deadlines, essays and SAT prep.", 88, 472, 30, "#636361")}
+<rect x="88" y="532" width="1024" height="1" fill="#E4E4E2"/>
+${t(400, "SAT® is a trademark of the College Board, which does not endorse this site.", 88, 578, 21, "#636361")}`;
 out("og.png", png(svg(og, "0 0 1200 630", 1200, 630), 1200));

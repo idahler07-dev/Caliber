@@ -494,3 +494,4 @@ Daler set aside blue and purple as overused and picked from drawn options: Graph
 - Tangerine: --cal #ee6a0e (3.1:1, for dots and small marks), Cal's body and the logo in #ff7a1a tones, --cal-text #a84300 on --cal-bg #fff1e6. Tangerine is only for Cal, the logo and Ask Cal.
 - The streak flame moves to ink so tangerine stays Cal's. Green stays for gains, red for urgent.
 - This replaces the iris and mauve notes above.
+- Logo (Dec 15, Daler: "change whole logos too"): every logo file is tangerine now. The C, the app icon and the i-dot are tangerine, the wordmark and eyes are ink #171717. design/brand/ rebuilt with make-brand.mjs; public/brand/ (the app's files) rebuilt from src/lib/caliber-brand.ts; the app's own Cal in src/components/ui/cal.tsx is tangerine too. The social image moved to graphite greys.
