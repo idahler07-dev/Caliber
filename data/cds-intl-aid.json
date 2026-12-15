@@ -1,0 +1,2746 @@
+[
+  {
+    "scorecardName": "Adelphi University",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 29435,
+    "intlRecipientsCount": 106
+  },
+  {
+    "scorecardName": "Agnes Scott College",
+    "state": "GA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 35518,
+    "intlRecipientsCount": 22
+  },
+  {
+    "scorecardName": "Albion College",
+    "state": "MI",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 47757,
+    "intlRecipientsCount": 40
+  },
+  {
+    "scorecardName": "Alfred University",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 22767,
+    "intlRecipientsCount": 69
+  },
+  {
+    "scorecardName": "Allegheny College",
+    "state": "PA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 42909,
+    "intlRecipientsCount": 50
+  },
+  {
+    "scorecardName": "Alma College",
+    "state": "MI",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 35566,
+    "intlRecipientsCount": 31
+  },
+  {
+    "scorecardName": "American University",
+    "state": "DC",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 36974,
+    "intlRecipientsCount": 55
+  },
+  {
+    "scorecardName": "Amherst College",
+    "state": "MA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 76739,
+    "intlRecipientsCount": 174
+  },
+  {
+    "scorecardName": "Auburn University",
+    "state": "AL",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": 0,
+    "intlRecipientsCount": 0
+  },
+  {
+    "scorecardName": "Augustana College",
+    "state": "IL",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 32556,
+    "intlRecipientsCount": 308
+  },
+  {
+    "scorecardName": "Austin College",
+    "state": "TX",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 28688,
+    "intlRecipientsCount": 14
+  },
+  {
+    "scorecardName": "Babson College",
+    "state": "MA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Bard College",
+    "state": "NY",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 58322,
+    "intlRecipientsCount": 210
+  },
+  {
+    "scorecardName": "Barnard College",
+    "state": "NY",
+    "policy": "",
+    "avgIntlAwardUsd": 36454,
+    "intlRecipientsCount": 175
+  },
+  {
+    "scorecardName": "Barry University",
+    "state": "FL",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Bates College",
+    "state": "ME",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 66338,
+    "intlRecipientsCount": 85
+  },
+  {
+    "scorecardName": "Baylor University",
+    "state": "TX",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 22954,
+    "intlRecipientsCount": 309
+  },
+  {
+    "scorecardName": "Belmont University",
+    "state": "TN",
+    "policy": "Merit",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Beloit College",
+    "state": "WI",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 44061,
+    "intlRecipientsCount": 138
+  },
+  {
+    "scorecardName": "Bennington College",
+    "state": "VT",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 54787,
+    "intlRecipientsCount": 114
+  },
+  {
+    "scorecardName": "Bentley University",
+    "state": "MA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 21541,
+    "intlRecipientsCount": 238
+  },
+  {
+    "scorecardName": "Bethel University",
+    "state": "TN",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 15175,
+    "intlRecipientsCount": 4
+  },
+  {
+    "scorecardName": "Biola University",
+    "state": "CA",
+    "policy": "",
+    "avgIntlAwardUsd": 20747,
+    "intlRecipientsCount": 181
+  },
+  {
+    "scorecardName": "Boise State University",
+    "state": "ID",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Boston College",
+    "state": "MA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Boston University",
+    "state": "MA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 41958,
+    "intlRecipientsCount": 199
+  },
+  {
+    "scorecardName": "Bowdoin College",
+    "state": "ME",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 72348,
+    "intlRecipientsCount": 64
+  },
+  {
+    "scorecardName": "Bradley University",
+    "state": "IL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 31205,
+    "intlRecipientsCount": 88
+  },
+  {
+    "scorecardName": "Brandeis University",
+    "state": "MA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 47514,
+    "intlRecipientsCount": 124
+  },
+  {
+    "scorecardName": "Bridgewater State University",
+    "state": "MA",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Brigham Young University",
+    "state": "UT",
+    "policy": "",
+    "avgIntlAwardUsd": 6354,
+    "intlRecipientsCount": 581
+  },
+  {
+    "scorecardName": "Brown University",
+    "state": "RI",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 67798,
+    "intlRecipientsCount": 208
+  },
+  {
+    "scorecardName": "Bryn Mawr College",
+    "state": "PA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 67924,
+    "intlRecipientsCount": 75
+  },
+  {
+    "scorecardName": "Bucknell University",
+    "state": "PA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 59140,
+    "intlRecipientsCount": 100
+  },
+  {
+    "scorecardName": "Butler University",
+    "state": "IN",
+    "policy": "Merit",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "California Institute of Technology",
+    "state": "CA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 65437,
+    "intlRecipientsCount": 42
+  },
+  {
+    "scorecardName": "Pomona College",
+    "state": "CA",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "California State University-Long Beach",
+    "state": "CA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 1702,
+    "intlRecipientsCount": 115
+  },
+  {
+    "scorecardName": "California State University-Los Angeles",
+    "state": "CA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 11204,
+    "intlRecipientsCount": 38
+  },
+  {
+    "scorecardName": "California State University-Northridge",
+    "state": "CA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Calvin University",
+    "state": "MI",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 26925,
+    "intlRecipientsCount": 356
+  },
+  {
+    "scorecardName": "Carleton College",
+    "state": "MN",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 58987,
+    "intlRecipientsCount": 94
+  },
+  {
+    "scorecardName": "Carnegie Mellon University",
+    "state": "PA",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Case Western Reserve University",
+    "state": "OH",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 34598,
+    "intlRecipientsCount": 263
+  },
+  {
+    "scorecardName": "Catawba College",
+    "state": "NC",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 30325,
+    "intlRecipientsCount": 58
+  },
+  {
+    "scorecardName": "The Catholic University of America",
+    "state": "DC",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Chapman University",
+    "state": "CA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 16864,
+    "intlRecipientsCount": 144
+  },
+  {
+    "scorecardName": "Christopher Newport University",
+    "state": "VA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 4315,
+    "intlRecipientsCount": 5
+  },
+  {
+    "scorecardName": "Claremont McKenna College",
+    "state": "CA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 63162,
+    "intlRecipientsCount": 40
+  },
+  {
+    "scorecardName": "Clark University",
+    "state": "MA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 27097,
+    "intlRecipientsCount": 123
+  },
+  {
+    "scorecardName": "Clarkson University",
+    "state": "NY",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Clemson University",
+    "state": "SC",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Coe College",
+    "state": "IA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 31942,
+    "intlRecipientsCount": 23
+  },
+  {
+    "scorecardName": "Colby College",
+    "state": "ME",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 67800,
+    "intlRecipientsCount": 159
+  },
+  {
+    "scorecardName": "Colgate University",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 70084,
+    "intlRecipientsCount": 148
+  },
+  {
+    "scorecardName": "College of Charleston",
+    "state": "SC",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 9091,
+    "intlRecipientsCount": 42
+  },
+  {
+    "scorecardName": "College of the Holy Cross",
+    "state": "MA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 48056,
+    "intlRecipientsCount": 3
+  },
+  {
+    "scorecardName": "William & Mary",
+    "state": "VA",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": 0,
+    "intlRecipientsCount": 0
+  },
+  {
+    "scorecardName": "The College of Wooster",
+    "state": "OH",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 40467,
+    "intlRecipientsCount": 295
+  },
+  {
+    "scorecardName": "Colorado College",
+    "state": "CO",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 58202,
+    "intlRecipientsCount": 81
+  },
+  {
+    "scorecardName": "Colorado School of Mines",
+    "state": "CO",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 23037,
+    "intlRecipientsCount": 29
+  },
+  {
+    "scorecardName": "Colorado State University-Fort Collins",
+    "state": "CO",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 15468,
+    "intlRecipientsCount": 297
+  },
+  {
+    "scorecardName": "Columbia College",
+    "state": "MO",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 21973,
+    "intlRecipientsCount": 48
+  },
+  {
+    "scorecardName": "Columbia University in the City of New York",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 79375,
+    "intlRecipientsCount": 245
+  },
+  {
+    "scorecardName": "Connecticut College",
+    "state": "CT",
+    "policy": "",
+    "avgIntlAwardUsd": 58094,
+    "intlRecipientsCount": 144
+  },
+  {
+    "scorecardName": "Cornell College",
+    "state": "IA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 36873,
+    "intlRecipientsCount": 25
+  },
+  {
+    "scorecardName": "Cornell University",
+    "state": "NY",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 76179,
+    "intlRecipientsCount": 288
+  },
+  {
+    "scorecardName": "Creighton University",
+    "state": "NE",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 37253,
+    "intlRecipientsCount": 67
+  },
+  {
+    "scorecardName": "CUNY City College",
+    "state": "NY",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Daemen University",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 12244,
+    "intlRecipientsCount": 19
+  },
+  {
+    "scorecardName": "Dartmouth College",
+    "state": "NH",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 79007,
+    "intlRecipientsCount": 381
+  },
+  {
+    "scorecardName": "Davidson College",
+    "state": "NC",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 57000,
+    "intlRecipientsCount": 102
+  },
+  {
+    "scorecardName": "Denison University",
+    "state": "OH",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 40003,
+    "intlRecipientsCount": 387
+  },
+  {
+    "scorecardName": "DePaul University",
+    "state": "IL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 17892,
+    "intlRecipientsCount": 273
+  },
+  {
+    "scorecardName": "DePauw University",
+    "state": "IN",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 38722,
+    "intlRecipientsCount": 360
+  },
+  {
+    "scorecardName": "Dickinson College",
+    "state": "PA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 49336,
+    "intlRecipientsCount": 223
+  },
+  {
+    "scorecardName": "Drake University",
+    "state": "IA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 24703,
+    "intlRecipientsCount": 105
+  },
+  {
+    "scorecardName": "Drexel University",
+    "state": "PA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Duke University",
+    "state": "NC",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 79740,
+    "intlRecipientsCount": 177
+  },
+  {
+    "scorecardName": "Duquesne University",
+    "state": "PA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 28854,
+    "intlRecipientsCount": 97
+  },
+  {
+    "scorecardName": "Earlham College",
+    "state": "IN",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 51400,
+    "intlRecipientsCount": 113
+  },
+  {
+    "scorecardName": "East Carolina University",
+    "state": "NC",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 14842,
+    "intlRecipientsCount": 44
+  },
+  {
+    "scorecardName": "Eastern Michigan University",
+    "state": "MI",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 19455,
+    "intlRecipientsCount": 85
+  },
+  {
+    "scorecardName": "Eckerd College",
+    "state": "FL",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Elon University",
+    "state": "NC",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 31746,
+    "intlRecipientsCount": 86
+  },
+  {
+    "scorecardName": "Emerson College",
+    "state": "MA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Emory University",
+    "state": "GA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 51447,
+    "intlRecipientsCount": 72
+  },
+  {
+    "scorecardName": "The New School",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 11937,
+    "intlRecipientsCount": 94
+  },
+  {
+    "scorecardName": "The Evergreen State College",
+    "state": "WA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 16444,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Fairfield University",
+    "state": "CT",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 53047,
+    "intlRecipientsCount": 92
+  },
+  {
+    "scorecardName": "Flagler College",
+    "state": "FL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 18648,
+    "intlRecipientsCount": 70
+  },
+  {
+    "scorecardName": "Florida Institute of Technology",
+    "state": "FL",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Florida State University",
+    "state": "FL",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 8486,
+    "intlRecipientsCount": 451
+  },
+  {
+    "scorecardName": "Fordham University",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 35706,
+    "intlRecipientsCount": 336
+  },
+  {
+    "scorecardName": "Franklin and Marshall College",
+    "state": "PA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 56879,
+    "intlRecipientsCount": 132
+  },
+  {
+    "scorecardName": "Furman University",
+    "state": "SC",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 58495,
+    "intlRecipientsCount": 74
+  },
+  {
+    "scorecardName": "Gallaudet University",
+    "state": "DC",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 12379,
+    "intlRecipientsCount": 19
+  },
+  {
+    "scorecardName": "Gannon University",
+    "state": "PA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "George Mason University",
+    "state": "VA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 10450,
+    "intlRecipientsCount": 556
+  },
+  {
+    "scorecardName": "George Washington University",
+    "state": "DC",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 33092,
+    "intlRecipientsCount": 131
+  },
+  {
+    "scorecardName": "Georgetown University",
+    "state": "DC",
+    "policy": "",
+    "avgIntlAwardUsd": 76211,
+    "intlRecipientsCount": 30
+  },
+  {
+    "scorecardName": "Georgia Institute of Technology-Main Campus",
+    "state": "GA",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Georgia State University",
+    "state": "GA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 2905,
+    "intlRecipientsCount": 262
+  },
+  {
+    "scorecardName": "Gettysburg College",
+    "state": "PA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 51688,
+    "intlRecipientsCount": 126
+  },
+  {
+    "scorecardName": "Gonzaga University",
+    "state": "WA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 32052,
+    "intlRecipientsCount": 98
+  },
+  {
+    "scorecardName": "Gordon College",
+    "state": "MA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Goshen College",
+    "state": "IN",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 27984,
+    "intlRecipientsCount": 67
+  },
+  {
+    "scorecardName": "Goucher College",
+    "state": "MD",
+    "policy": "",
+    "avgIntlAwardUsd": 40019,
+    "intlRecipientsCount": 26
+  },
+  {
+    "scorecardName": "Grand Valley State University",
+    "state": "MI",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 8454,
+    "intlRecipientsCount": 189
+  },
+  {
+    "scorecardName": "Grinnell College",
+    "state": "IA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 51496,
+    "intlRecipientsCount": 214
+  },
+  {
+    "scorecardName": "Gustavus Adolphus College",
+    "state": "MN",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 37139,
+    "intlRecipientsCount": 85
+  },
+  {
+    "scorecardName": "Hamilton College",
+    "state": "NY",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 67393,
+    "intlRecipientsCount": 62
+  },
+  {
+    "scorecardName": "Hampshire College",
+    "state": "MA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 49206,
+    "intlRecipientsCount": 31
+  },
+  {
+    "scorecardName": "Harvard University",
+    "state": "MA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 72516,
+    "intlRecipientsCount": 663
+  },
+  {
+    "scorecardName": "Harvey Mudd College",
+    "state": "CA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 41548,
+    "intlRecipientsCount": 24
+  },
+  {
+    "scorecardName": "Haverford College",
+    "state": "PA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 79770,
+    "intlRecipientsCount": 46
+  },
+  {
+    "scorecardName": "Hillsdale College",
+    "state": "MI",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Hofstra University",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 28706,
+    "intlRecipientsCount": 163
+  },
+  {
+    "scorecardName": "Hollins University",
+    "state": "VA",
+    "policy": "",
+    "avgIntlAwardUsd": 39196,
+    "intlRecipientsCount": 55
+  },
+  {
+    "scorecardName": "Hood College",
+    "state": "MD",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 41229,
+    "intlRecipientsCount": 20
+  },
+  {
+    "scorecardName": "Hope College",
+    "state": "MI",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Howard University",
+    "state": "DC",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Illinois Institute of Technology",
+    "state": "IL",
+    "policy": "",
+    "avgIntlAwardUsd": 26477,
+    "intlRecipientsCount": 417
+  },
+  {
+    "scorecardName": "Illinois Wesleyan University",
+    "state": "IL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 39305,
+    "intlRecipientsCount": 63
+  },
+  {
+    "scorecardName": "Indiana University-Bloomington",
+    "state": "IN",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 11675,
+    "intlRecipientsCount": 578
+  },
+  {
+    "scorecardName": "Iowa State University",
+    "state": "IA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 11572,
+    "intlRecipientsCount": 346
+  },
+  {
+    "scorecardName": "Ithaca College",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 38307,
+    "intlRecipientsCount": 121
+  },
+  {
+    "scorecardName": "James Madison University",
+    "state": "VA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 21741,
+    "intlRecipientsCount": 89
+  },
+  {
+    "scorecardName": "John Brown University",
+    "state": "AR",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Johns Hopkins University",
+    "state": "MD",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 36276,
+    "intlRecipientsCount": 175
+  },
+  {
+    "scorecardName": "Juniata College",
+    "state": "PA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 34776,
+    "intlRecipientsCount": 94
+  },
+  {
+    "scorecardName": "Kansas State University",
+    "state": "KS",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Kenyon College",
+    "state": "OH",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 64925,
+    "intlRecipientsCount": 145
+  },
+  {
+    "scorecardName": "Keuka College",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 16965,
+    "intlRecipientsCount": 2
+  },
+  {
+    "scorecardName": "Knox College",
+    "state": "IL",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 42279,
+    "intlRecipientsCount": 144
+  },
+  {
+    "scorecardName": "Lafayette College",
+    "state": "PA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 64068,
+    "intlRecipientsCount": 111
+  },
+  {
+    "scorecardName": "Lake Forest College",
+    "state": "IL",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 56107,
+    "intlRecipientsCount": 265
+  },
+  {
+    "scorecardName": "Lawrence Technological University",
+    "state": "MI",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 10883,
+    "intlRecipientsCount": 96
+  },
+  {
+    "scorecardName": "Lawrence University",
+    "state": "WI",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 37853,
+    "intlRecipientsCount": 169
+  },
+  {
+    "scorecardName": "Lehigh University",
+    "state": "PA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 56985,
+    "intlRecipientsCount": 138
+  },
+  {
+    "scorecardName": "Lewis & Clark College",
+    "state": "OR",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 48377,
+    "intlRecipientsCount": 94
+  },
+  {
+    "scorecardName": "Lindenwood University",
+    "state": "MO",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Linfield University",
+    "state": "OR",
+    "policy": "",
+    "avgIntlAwardUsd": 27574,
+    "intlRecipientsCount": 10
+  },
+  {
+    "scorecardName": "Loyola Marymount University",
+    "state": "CA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 5216,
+    "intlRecipientsCount": 343
+  },
+  {
+    "scorecardName": "Loyola University Chicago",
+    "state": "IL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 22233,
+    "intlRecipientsCount": 32
+  },
+  {
+    "scorecardName": "Loyola University Maryland",
+    "state": "MD",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 36727,
+    "intlRecipientsCount": 37
+  },
+  {
+    "scorecardName": "Loyola University New Orleans",
+    "state": "LA",
+    "policy": "",
+    "avgIntlAwardUsd": 25957,
+    "intlRecipientsCount": 110
+  },
+  {
+    "scorecardName": "Lycoming College",
+    "state": "PA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 34348,
+    "intlRecipientsCount": 29
+  },
+  {
+    "scorecardName": "Lynn University",
+    "state": "FL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 21328,
+    "intlRecipientsCount": 367
+  },
+  {
+    "scorecardName": "Macalester College",
+    "state": "MN",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 57369,
+    "intlRecipientsCount": 199
+  },
+  {
+    "scorecardName": "Malone University",
+    "state": "OH",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 21503,
+    "intlRecipientsCount": 16
+  },
+  {
+    "scorecardName": "Marist University",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 24009,
+    "intlRecipientsCount": 95
+  },
+  {
+    "scorecardName": "Marquette University",
+    "state": "WI",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 26497,
+    "intlRecipientsCount": 102
+  },
+  {
+    "scorecardName": "Massachusetts Institute of Technology",
+    "state": "MA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 68635,
+    "intlRecipientsCount": 404
+  },
+  {
+    "scorecardName": "McDaniel College",
+    "state": "MD",
+    "policy": "",
+    "avgIntlAwardUsd": 27750,
+    "intlRecipientsCount": 2
+  },
+  {
+    "scorecardName": "Mercer University",
+    "state": "GA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 33258,
+    "intlRecipientsCount": 41
+  },
+  {
+    "scorecardName": "Meredith College",
+    "state": "NC",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 3713,
+    "intlRecipientsCount": 19
+  },
+  {
+    "scorecardName": "Michigan State University",
+    "state": "MI",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 28720,
+    "intlRecipientsCount": 1138
+  },
+  {
+    "scorecardName": "Michigan Technological University",
+    "state": "MI",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 23860,
+    "intlRecipientsCount": 40
+  },
+  {
+    "scorecardName": "Middlebury College",
+    "state": "VT",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 70062,
+    "intlRecipientsCount": 178
+  },
+  {
+    "scorecardName": "Milwaukee School of Engineering",
+    "state": "WI",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 16981,
+    "intlRecipientsCount": 61
+  },
+  {
+    "scorecardName": "Mississippi State University",
+    "state": "MS",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 2571,
+    "intlRecipientsCount": 206
+  },
+  {
+    "scorecardName": "Montana State University",
+    "state": "MT",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 6159,
+    "intlRecipientsCount": 80
+  },
+  {
+    "scorecardName": "Moravian University",
+    "state": "PA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 39462,
+    "intlRecipientsCount": 5
+  },
+  {
+    "scorecardName": "Mount Holyoke College",
+    "state": "MA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 45753,
+    "intlRecipientsCount": 242
+  },
+  {
+    "scorecardName": "Muhlenberg College",
+    "state": "PA",
+    "policy": "",
+    "avgIntlAwardUsd": 28904,
+    "intlRecipientsCount": 27
+  },
+  {
+    "scorecardName": "Muskingum University",
+    "state": "OH",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Nazareth University",
+    "state": "NY",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 18768,
+    "intlRecipientsCount": 25
+  },
+  {
+    "scorecardName": "New College of Florida",
+    "state": "FL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 28514,
+    "intlRecipientsCount": 22
+  },
+  {
+    "scorecardName": "New Jersey Institute of Technology",
+    "state": "NJ",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of New Mexico-Main Campus",
+    "state": "NM",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 1088,
+    "intlRecipientsCount": 4
+  },
+  {
+    "scorecardName": "New York University",
+    "state": "NY",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 29387,
+    "intlRecipientsCount": 530
+  },
+  {
+    "scorecardName": "North Carolina State University at Raleigh",
+    "state": "NC",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 19029,
+    "intlRecipientsCount": 161
+  },
+  {
+    "scorecardName": "Northeastern University",
+    "state": "MA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 19484,
+    "intlRecipientsCount": 457
+  },
+  {
+    "scorecardName": "Northern Arizona University",
+    "state": "AZ",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 7908,
+    "intlRecipientsCount": 80
+  },
+  {
+    "scorecardName": "Northern Illinois University",
+    "state": "IL",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 14784,
+    "intlRecipientsCount": 87
+  },
+  {
+    "scorecardName": "Northern Michigan University",
+    "state": "MI",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 3779,
+    "intlRecipientsCount": 39
+  },
+  {
+    "scorecardName": "Northwestern University",
+    "state": "IL",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 64542,
+    "intlRecipientsCount": 272
+  },
+  {
+    "scorecardName": "Nova Southeastern University",
+    "state": "FL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 16014,
+    "intlRecipientsCount": 296
+  },
+  {
+    "scorecardName": "Oberlin College",
+    "state": "OH",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Occidental College",
+    "state": "CA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Oglethorpe University",
+    "state": "GA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Ohio Northern University",
+    "state": "OH",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Ohio University-Main Campus",
+    "state": "OH",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 5936,
+    "intlRecipientsCount": 129
+  },
+  {
+    "scorecardName": "Ohio Wesleyan University",
+    "state": "OH",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 39209,
+    "intlRecipientsCount": 85
+  },
+  {
+    "scorecardName": "Oklahoma State University-Main Campus",
+    "state": "OK",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 8333,
+    "intlRecipientsCount": 196
+  },
+  {
+    "scorecardName": "Old Dominion University",
+    "state": "VA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 15000,
+    "intlRecipientsCount": 20
+  },
+  {
+    "scorecardName": "Pace University",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 19915,
+    "intlRecipientsCount": 364
+  },
+  {
+    "scorecardName": "The New School",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 9461,
+    "intlRecipientsCount": 1395
+  },
+  {
+    "scorecardName": "Pepperdine University",
+    "state": "CA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 28508,
+    "intlRecipientsCount": 151
+  },
+  {
+    "scorecardName": "Pitzer College",
+    "state": "CA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 75157,
+    "intlRecipientsCount": 34
+  },
+  {
+    "scorecardName": "Pomona College",
+    "state": "CA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 67160,
+    "intlRecipientsCount": 84
+  },
+  {
+    "scorecardName": "Pratt Institute-Main",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 18758,
+    "intlRecipientsCount": 589
+  },
+  {
+    "scorecardName": "Embry-Riddle Aeronautical University-Prescott",
+    "state": "AZ",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 29150,
+    "intlRecipientsCount": 2
+  },
+  {
+    "scorecardName": "Princeton University",
+    "state": "NJ",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 66712,
+    "intlRecipientsCount": 477
+  },
+  {
+    "scorecardName": "Providence College",
+    "state": "RI",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 64361,
+    "intlRecipientsCount": 72
+  },
+  {
+    "scorecardName": "Purdue University-Main Campus",
+    "state": "IN",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Queens University of Charlotte",
+    "state": "NC",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 37123,
+    "intlRecipientsCount": 165
+  },
+  {
+    "scorecardName": "Quinnipiac University",
+    "state": "CT",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Ramapo College of New Jersey",
+    "state": "NJ",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 24398,
+    "intlRecipientsCount": 48
+  },
+  {
+    "scorecardName": "Randolph College",
+    "state": "VA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 18134,
+    "intlRecipientsCount": 16
+  },
+  {
+    "scorecardName": "Randolph-Macon College",
+    "state": "VA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 41329,
+    "intlRecipientsCount": 26
+  },
+  {
+    "scorecardName": "Reed College",
+    "state": "OR",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 54263,
+    "intlRecipientsCount": 36
+  },
+  {
+    "scorecardName": "Regis University",
+    "state": "CO",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 18145,
+    "intlRecipientsCount": 25
+  },
+  {
+    "scorecardName": "Rensselaer Polytechnic Institute",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 37816,
+    "intlRecipientsCount": 83
+  },
+  {
+    "scorecardName": "Rhode Island School of Design",
+    "state": "RI",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Rhodes College",
+    "state": "TN",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 47797,
+    "intlRecipientsCount": 116
+  },
+  {
+    "scorecardName": "Rice University",
+    "state": "TX",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 68402,
+    "intlRecipientsCount": 134
+  },
+  {
+    "scorecardName": "Roanoke College",
+    "state": "VA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Robert Morris University",
+    "state": "PA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 32035,
+    "intlRecipientsCount": 63
+  },
+  {
+    "scorecardName": "Rochester Institute of Technology",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 20404,
+    "intlRecipientsCount": 445
+  },
+  {
+    "scorecardName": "Rollins College",
+    "state": "FL",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 36487,
+    "intlRecipientsCount": 186
+  },
+  {
+    "scorecardName": "Rowan University",
+    "state": "NJ",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 9247,
+    "intlRecipientsCount": 107
+  },
+  {
+    "scorecardName": "Sacred Heart University",
+    "state": "CT",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Saint Anselm College",
+    "state": "NH",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 46175,
+    "intlRecipientsCount": 14
+  },
+  {
+    "scorecardName": "Saint Joseph's University - Philadelphia",
+    "state": "PA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 21965,
+    "intlRecipientsCount": 112
+  },
+  {
+    "scorecardName": "Saint Louis University",
+    "state": "MO",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Saint Mary's College of California",
+    "state": "CA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 44050,
+    "intlRecipientsCount": 44
+  },
+  {
+    "scorecardName": "Saint Michael's College",
+    "state": "VT",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 34959,
+    "intlRecipientsCount": 49
+  },
+  {
+    "scorecardName": "Salisbury University",
+    "state": "MD",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 4422,
+    "intlRecipientsCount": 51
+  },
+  {
+    "scorecardName": "Salve Regina University",
+    "state": "RI",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 27159,
+    "intlRecipientsCount": 47
+  },
+  {
+    "scorecardName": "San Diego State University",
+    "state": "CA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 27438,
+    "intlRecipientsCount": 52
+  },
+  {
+    "scorecardName": "San Jose State University",
+    "state": "CA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 10041,
+    "intlRecipientsCount": 428
+  },
+  {
+    "scorecardName": "Santa Clara University",
+    "state": "CA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 46325,
+    "intlRecipientsCount": 52
+  },
+  {
+    "scorecardName": "Sarah Lawrence College",
+    "state": "NY",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Scripps College",
+    "state": "CA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 39652,
+    "intlRecipientsCount": 14
+  },
+  {
+    "scorecardName": "Seattle University",
+    "state": "WA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Seton Hill University",
+    "state": "PA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "The University of the South",
+    "state": "TN",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 52743,
+    "intlRecipientsCount": 73
+  },
+  {
+    "scorecardName": "Siena University",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Skidmore College",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 71428,
+    "intlRecipientsCount": 105
+  },
+  {
+    "scorecardName": "Slippery Rock University of Pennsylvania",
+    "state": "PA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 8221,
+    "intlRecipientsCount": 34
+  },
+  {
+    "scorecardName": "Smith College",
+    "state": "MA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 74943,
+    "intlRecipientsCount": 149
+  },
+  {
+    "scorecardName": "Southeastern Louisiana University",
+    "state": "LA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 18698,
+    "intlRecipientsCount": 90
+  },
+  {
+    "scorecardName": "Southern Methodist University",
+    "state": "TX",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 41926,
+    "intlRecipientsCount": 196
+  },
+  {
+    "scorecardName": "Southwestern University",
+    "state": "TX",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 28381,
+    "intlRecipientsCount": 25
+  },
+  {
+    "scorecardName": "Spelman College",
+    "state": "GA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 32624,
+    "intlRecipientsCount": 11
+  },
+  {
+    "scorecardName": "Springfield College",
+    "state": "MA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 34536,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "St. John Fisher University",
+    "state": "NY",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "St. John's University-New York",
+    "state": "NY",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "St Lawrence University",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 48286,
+    "intlRecipientsCount": 207
+  },
+  {
+    "scorecardName": "St. Mary's College of Maryland",
+    "state": "MD",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 15099,
+    "intlRecipientsCount": 4
+  },
+  {
+    "scorecardName": "St. Mary's University",
+    "state": "TX",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 32569,
+    "intlRecipientsCount": 44
+  },
+  {
+    "scorecardName": "St Olaf College",
+    "state": "MN",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 56918,
+    "intlRecipientsCount": 321
+  },
+  {
+    "scorecardName": "Stanford University",
+    "state": "CA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 72156,
+    "intlRecipientsCount": 249
+  },
+  {
+    "scorecardName": "Stetson University",
+    "state": "FL",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 52935,
+    "intlRecipientsCount": 142
+  },
+  {
+    "scorecardName": "Stevens Institute of Technology",
+    "state": "NJ",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 16327,
+    "intlRecipientsCount": 78
+  },
+  {
+    "scorecardName": "Suffolk University",
+    "state": "MA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Binghamton University",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 4726,
+    "intlRecipientsCount": 155
+  },
+  {
+    "scorecardName": "SUNY College at Geneseo",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 4518,
+    "intlRecipientsCount": 28
+  },
+  {
+    "scorecardName": "SUNY at Purchase College",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 188,
+    "intlRecipientsCount": 16
+  },
+  {
+    "scorecardName": "Stony Brook University",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 5200,
+    "intlRecipientsCount": 249
+  },
+  {
+    "scorecardName": "Susquehanna University",
+    "state": "PA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Swarthmore College",
+    "state": "PA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 70906,
+    "intlRecipientsCount": 73
+  },
+  {
+    "scorecardName": "Syracuse University",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 3802,
+    "intlRecipientsCount": 1340
+  },
+  {
+    "scorecardName": "Temple University",
+    "state": "PA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 13935,
+    "intlRecipientsCount": 407
+  },
+  {
+    "scorecardName": "Texas Christian University",
+    "state": "TX",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 45934,
+    "intlRecipientsCount": 361
+  },
+  {
+    "scorecardName": "Texas Tech University",
+    "state": "TX",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 6728,
+    "intlRecipientsCount": 399
+  },
+  {
+    "scorecardName": "Citadel Military College of South Carolina",
+    "state": "SC",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 38406,
+    "intlRecipientsCount": 9
+  },
+  {
+    "scorecardName": "The College of New Jersey",
+    "state": "NJ",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 5476,
+    "intlRecipientsCount": 21
+  },
+  {
+    "scorecardName": "The New School",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 17739,
+    "intlRecipientsCount": 142
+  },
+  {
+    "scorecardName": "Towson University",
+    "state": "MD",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 10851,
+    "intlRecipientsCount": 63
+  },
+  {
+    "scorecardName": "Trinity College",
+    "state": "CT",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 63821,
+    "intlRecipientsCount": 212
+  },
+  {
+    "scorecardName": "Trinity University",
+    "state": "TX",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 29631,
+    "intlRecipientsCount": 115
+  },
+  {
+    "scorecardName": "Tufts University",
+    "state": "MA",
+    "policy": "",
+    "avgIntlAwardUsd": 70111,
+    "intlRecipientsCount": 219
+  },
+  {
+    "scorecardName": "Tulane University of Louisiana",
+    "state": "LA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 41454,
+    "intlRecipientsCount": 118
+  },
+  {
+    "scorecardName": "Tuskegee University",
+    "state": "AL",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Union College",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 49197,
+    "intlRecipientsCount": 172
+  },
+  {
+    "scorecardName": "The University of Alabama",
+    "state": "AL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 34465,
+    "intlRecipientsCount": 138
+  },
+  {
+    "scorecardName": "University of Arizona",
+    "state": "AZ",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 17797,
+    "intlRecipientsCount": 800
+  },
+  {
+    "scorecardName": "University of Arkansas",
+    "state": "AR",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 15490,
+    "intlRecipientsCount": 120
+  },
+  {
+    "scorecardName": "University of California-Berkeley",
+    "state": "CA",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of California-Irvine",
+    "state": "CA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 20432,
+    "intlRecipientsCount": 75
+  },
+  {
+    "scorecardName": "University of California-Los Angeles",
+    "state": "CA",
+    "policy": "",
+    "avgIntlAwardUsd": 27591,
+    "intlRecipientsCount": 148
+  },
+  {
+    "scorecardName": "University of California-Merced",
+    "state": "CA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 5250,
+    "intlRecipientsCount": 4
+  },
+  {
+    "scorecardName": "University of California-Riverside",
+    "state": "CA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 8641,
+    "intlRecipientsCount": 289
+  },
+  {
+    "scorecardName": "University of California-San Diego",
+    "state": "CA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 17843,
+    "intlRecipientsCount": 46
+  },
+  {
+    "scorecardName": "University of California-Santa Barbara",
+    "state": "CA",
+    "policy": "",
+    "avgIntlAwardUsd": 12885,
+    "intlRecipientsCount": 135
+  },
+  {
+    "scorecardName": "University of California-Santa Cruz",
+    "state": "CA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 6256,
+    "intlRecipientsCount": 230
+  },
+  {
+    "scorecardName": "University of Central Florida",
+    "state": "FL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 1205,
+    "intlRecipientsCount": 287
+  },
+  {
+    "scorecardName": "University of Chicago",
+    "state": "IL",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of Cincinnati-Main Campus",
+    "state": "OH",
+    "policy": "",
+    "avgIntlAwardUsd": 13211,
+    "intlRecipientsCount": 758
+  },
+  {
+    "scorecardName": "University of Colorado Boulder",
+    "state": "CO",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 17356,
+    "intlRecipientsCount": 137
+  },
+  {
+    "scorecardName": "University of Colorado Colorado Springs",
+    "state": "CO",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of Connecticut",
+    "state": "CT",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 18560,
+    "intlRecipientsCount": 349
+  },
+  {
+    "scorecardName": "University of Dallas",
+    "state": "TX",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of Dayton",
+    "state": "OH",
+    "policy": "",
+    "avgIntlAwardUsd": 35660,
+    "intlRecipientsCount": 82
+  },
+  {
+    "scorecardName": "University of Delaware",
+    "state": "DE",
+    "policy": "Merit",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of Denver",
+    "state": "CO",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 40779,
+    "intlRecipientsCount": 177
+  },
+  {
+    "scorecardName": "University of Detroit Mercy",
+    "state": "MI",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 14201,
+    "intlRecipientsCount": 116
+  },
+  {
+    "scorecardName": "University of Georgia",
+    "state": "GA",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of Hawaii at Manoa",
+    "state": "HI",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 20516,
+    "intlRecipientsCount": 358
+  },
+  {
+    "scorecardName": "University of Houston",
+    "state": "TX",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 3352,
+    "intlRecipientsCount": 475
+  },
+  {
+    "scorecardName": "University of Illinois Chicago",
+    "state": "IL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 4094,
+    "intlRecipientsCount": 135
+  },
+  {
+    "scorecardName": "University of Illinois Urbana-Champaign",
+    "state": "IL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 5730,
+    "intlRecipientsCount": 47
+  },
+  {
+    "scorecardName": "University of Iowa",
+    "state": "IA",
+    "policy": "",
+    "avgIntlAwardUsd": 13196,
+    "intlRecipientsCount": 231
+  },
+  {
+    "scorecardName": "University of Kansas",
+    "state": "KS",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 1126,
+    "intlRecipientsCount": 310
+  },
+  {
+    "scorecardName": "University of Kentucky",
+    "state": "KY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 17936,
+    "intlRecipientsCount": 279
+  },
+  {
+    "scorecardName": "University of Louisville",
+    "state": "KY",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": 0,
+    "intlRecipientsCount": 0
+  },
+  {
+    "scorecardName": "University of Lynchburg",
+    "state": "VA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 24278,
+    "intlRecipientsCount": 26
+  },
+  {
+    "scorecardName": "University of Maine",
+    "state": "ME",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 24056,
+    "intlRecipientsCount": 156
+  },
+  {
+    "scorecardName": "University of Mary Washington",
+    "state": "VA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 6319,
+    "intlRecipientsCount": 30
+  },
+  {
+    "scorecardName": "University of Maryland-Baltimore County",
+    "state": "MD",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 12467,
+    "intlRecipientsCount": 202
+  },
+  {
+    "scorecardName": "University of Maryland-College Park",
+    "state": "MD",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of Massachusetts-Amherst",
+    "state": "MA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 12076,
+    "intlRecipientsCount": 1336
+  },
+  {
+    "scorecardName": "University of Massachusetts-Boston",
+    "state": "MA",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of Massachusetts-Dartmouth",
+    "state": "MA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 8852,
+    "intlRecipientsCount": 38
+  },
+  {
+    "scorecardName": "University of Massachusetts-Lowell",
+    "state": "MA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 8538,
+    "intlRecipientsCount": 143
+  },
+  {
+    "scorecardName": "University of Memphis",
+    "state": "TN",
+    "policy": "",
+    "avgIntlAwardUsd": 14512,
+    "intlRecipientsCount": 186
+  },
+  {
+    "scorecardName": "University of Miami",
+    "state": "FL",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 41972,
+    "intlRecipientsCount": 341
+  },
+  {
+    "scorecardName": "University of Michigan-Ann Arbor",
+    "state": "MI",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of Michigan-Dearborn",
+    "state": "MI",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 12186,
+    "intlRecipientsCount": 128
+  },
+  {
+    "scorecardName": "University of Minnesota-Duluth",
+    "state": "MN",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 12024,
+    "intlRecipientsCount": 33
+  },
+  {
+    "scorecardName": "University of Minnesota-Twin Cities",
+    "state": "MN",
+    "policy": "",
+    "avgIntlAwardUsd": 4372,
+    "intlRecipientsCount": 198
+  },
+  {
+    "scorecardName": "University of Mississippi",
+    "state": "MS",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 24294,
+    "intlRecipientsCount": 135
+  },
+  {
+    "scorecardName": "University of Missouri-Columbia",
+    "state": "MO",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of Nebraska-Lincoln",
+    "state": "NE",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 7151,
+    "intlRecipientsCount": 92
+  },
+  {
+    "scorecardName": "University of Nevada-Las Vegas",
+    "state": "NV",
+    "policy": "",
+    "avgIntlAwardUsd": 11217,
+    "intlRecipientsCount": 180
+  },
+  {
+    "scorecardName": "University of Nevada-Reno",
+    "state": "NV",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of New Hampshire-Main Campus",
+    "state": "NH",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 33912,
+    "intlRecipientsCount": 76
+  },
+  {
+    "scorecardName": "University of New Haven",
+    "state": "CT",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 22033,
+    "intlRecipientsCount": 112
+  },
+  {
+    "scorecardName": "University of New Mexico-Main Campus",
+    "state": "NM",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of North Carolina Asheville",
+    "state": "NC",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 18219,
+    "intlRecipientsCount": 20
+  },
+  {
+    "scorecardName": "University of North Carolina at Chapel Hill",
+    "state": "NC",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of North Carolina at Charlotte",
+    "state": "NC",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of North Carolina Wilmington",
+    "state": "NC",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 1868,
+    "intlRecipientsCount": 52
+  },
+  {
+    "scorecardName": "University of North Dakota",
+    "state": "ND",
+    "policy": "",
+    "avgIntlAwardUsd": 11532,
+    "intlRecipientsCount": 104
+  },
+  {
+    "scorecardName": "University of North Florida",
+    "state": "FL",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 2651,
+    "intlRecipientsCount": 109
+  },
+  {
+    "scorecardName": "University of North Texas",
+    "state": "TX",
+    "policy": "",
+    "avgIntlAwardUsd": 4664,
+    "intlRecipientsCount": 375
+  },
+  {
+    "scorecardName": "University of Northern Iowa",
+    "state": "IA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 4533,
+    "intlRecipientsCount": 57
+  },
+  {
+    "scorecardName": "University of Notre Dame",
+    "state": "IN",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 62340,
+    "intlRecipientsCount": 261
+  },
+  {
+    "scorecardName": "Oklahoma City University",
+    "state": "OK",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 4842,
+    "intlRecipientsCount": 12
+  },
+  {
+    "scorecardName": "University of Oregon",
+    "state": "OR",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 17066,
+    "intlRecipientsCount": 46
+  },
+  {
+    "scorecardName": "University of the Pacific",
+    "state": "CA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of Pennsylvania",
+    "state": "PA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 65815,
+    "intlRecipientsCount": 379
+  },
+  {
+    "scorecardName": "University of Portland",
+    "state": "OR",
+    "policy": "",
+    "avgIntlAwardUsd": 50213,
+    "intlRecipientsCount": 98
+  },
+  {
+    "scorecardName": "University of Puget Sound",
+    "state": "WA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 24936,
+    "intlRecipientsCount": 11
+  },
+  {
+    "scorecardName": "University of Rhode Island",
+    "state": "RI",
+    "policy": "",
+    "avgIntlAwardUsd": 18919,
+    "intlRecipientsCount": 146
+  },
+  {
+    "scorecardName": "University of Richmond",
+    "state": "VA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 59771,
+    "intlRecipientsCount": 154
+  },
+  {
+    "scorecardName": "University of Rochester",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 42902,
+    "intlRecipientsCount": 540
+  },
+  {
+    "scorecardName": "University of San Diego",
+    "state": "CA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 20548,
+    "intlRecipientsCount": 24
+  },
+  {
+    "scorecardName": "University of San Francisco",
+    "state": "CA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 22954,
+    "intlRecipientsCount": 356
+  },
+  {
+    "scorecardName": "University of Southern California",
+    "state": "CA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 26309,
+    "intlRecipientsCount": 748
+  },
+  {
+    "scorecardName": "The University of Tampa",
+    "state": "FL",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "The University of Texas at Austin",
+    "state": "TX",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 8092,
+    "intlRecipientsCount": 129
+  },
+  {
+    "scorecardName": "The University of Texas at Dallas",
+    "state": "TX",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 8890,
+    "intlRecipientsCount": 408
+  },
+  {
+    "scorecardName": "The University of Texas at San Antonio",
+    "state": "TX",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 5446,
+    "intlRecipientsCount": 336
+  },
+  {
+    "scorecardName": "University of Toledo",
+    "state": "OH",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 5441,
+    "intlRecipientsCount": 486
+  },
+  {
+    "scorecardName": "University of Utah",
+    "state": "UT",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 12100,
+    "intlRecipientsCount": 260
+  },
+  {
+    "scorecardName": "University of Vermont",
+    "state": "VT",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 34305,
+    "intlRecipientsCount": 117
+  },
+  {
+    "scorecardName": "University of Virginia-Main Campus",
+    "state": "VA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "University of Washington-Seattle Campus",
+    "state": "WA",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": 0,
+    "intlRecipientsCount": 0
+  },
+  {
+    "scorecardName": "University of Wisconsin-Madison",
+    "state": "WI",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": 0,
+    "intlRecipientsCount": 0
+  },
+  {
+    "scorecardName": "University of Wisconsin-Milwaukee",
+    "state": "WI",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 3739,
+    "intlRecipientsCount": 38
+  },
+  {
+    "scorecardName": "Ursinus College",
+    "state": "PA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Utica University",
+    "state": "NY",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 8586,
+    "intlRecipientsCount": 12
+  },
+  {
+    "scorecardName": "Valparaiso University",
+    "state": "IN",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 26174,
+    "intlRecipientsCount": 43
+  },
+  {
+    "scorecardName": "Vanderbilt University",
+    "state": "TN",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 71703,
+    "intlRecipientsCount": 181
+  },
+  {
+    "scorecardName": "Vassar College",
+    "state": "NY",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 68953,
+    "intlRecipientsCount": 55
+  },
+  {
+    "scorecardName": "Villanova University",
+    "state": "PA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 58332,
+    "intlRecipientsCount": 98
+  },
+  {
+    "scorecardName": "Virginia Commonwealth University",
+    "state": "VA",
+    "policy": "",
+    "avgIntlAwardUsd": 16757,
+    "intlRecipientsCount": 162
+  },
+  {
+    "scorecardName": "Virginia Military Institute",
+    "state": "VA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 1500,
+    "intlRecipientsCount": 1
+  },
+  {
+    "scorecardName": "University of Virginia-Main Campus",
+    "state": "VA",
+    "policy": "No Aid",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Wabash College",
+    "state": "IN",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 39401,
+    "intlRecipientsCount": 43
+  },
+  {
+    "scorecardName": "Wake Forest University",
+    "state": "NC",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 15728,
+    "intlRecipientsCount": 51
+  },
+  {
+    "scorecardName": "Warren Wilson College",
+    "state": "NC",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Wartburg College",
+    "state": "IA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 31292,
+    "intlRecipientsCount": 87
+  },
+  {
+    "scorecardName": "Washington & Jefferson College",
+    "state": "PA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 40036,
+    "intlRecipientsCount": 12
+  },
+  {
+    "scorecardName": "Washington and Lee University",
+    "state": "VA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 78588,
+    "intlRecipientsCount": 102
+  },
+  {
+    "scorecardName": "Washington College",
+    "state": "MD",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 31737,
+    "intlRecipientsCount": 25
+  },
+  {
+    "scorecardName": "Washington State University",
+    "state": "WA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 14735,
+    "intlRecipientsCount": 290
+  },
+  {
+    "scorecardName": "Washington University in St Louis",
+    "state": "MO",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 69382,
+    "intlRecipientsCount": 30
+  },
+  {
+    "scorecardName": "Wellesley College",
+    "state": "MA",
+    "policy": "",
+    "avgIntlAwardUsd": 82892,
+    "intlRecipientsCount": 82
+  },
+  {
+    "scorecardName": "Wentworth Institute of Technology",
+    "state": "MA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 9280,
+    "intlRecipientsCount": 163
+  },
+  {
+    "scorecardName": "Wesleyan University",
+    "state": "CT",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 83185,
+    "intlRecipientsCount": 84
+  },
+  {
+    "scorecardName": "Western Washington University",
+    "state": "WA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 8775,
+    "intlRecipientsCount": 86
+  },
+  {
+    "scorecardName": "Westminster University",
+    "state": "UT",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 9101,
+    "intlRecipientsCount": 46
+  },
+  {
+    "scorecardName": "Westmont College",
+    "state": "CA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 50103,
+    "intlRecipientsCount": 21
+  },
+  {
+    "scorecardName": "Wheaton College",
+    "state": "IL",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 21320,
+    "intlRecipientsCount": 64
+  },
+  {
+    "scorecardName": "Wheaton College (Massachusetts)",
+    "state": "MA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Whitman College",
+    "state": "WA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 51808,
+    "intlRecipientsCount": 136
+  },
+  {
+    "scorecardName": "Whitworth University",
+    "state": "WA",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Widener University",
+    "state": "PA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 32658,
+    "intlRecipientsCount": 27
+  },
+  {
+    "scorecardName": "Willamette University",
+    "state": "OR",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 29616,
+    "intlRecipientsCount": 14
+  },
+  {
+    "scorecardName": "Williams College",
+    "state": "MA",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 78624,
+    "intlRecipientsCount": 127
+  },
+  {
+    "scorecardName": "Winona State University",
+    "state": "MN",
+    "policy": "",
+    "avgIntlAwardUsd": null,
+    "intlRecipientsCount": null
+  },
+  {
+    "scorecardName": "Wittenberg University",
+    "state": "OH",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 25853,
+    "intlRecipientsCount": 3
+  },
+  {
+    "scorecardName": "Worcester Polytechnic Institute",
+    "state": "MA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 20874,
+    "intlRecipientsCount": 300
+  },
+  {
+    "scorecardName": "Xavier University of Louisiana",
+    "state": "LA",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 12495,
+    "intlRecipientsCount": 41
+  },
+  {
+    "scorecardName": "Yale University",
+    "state": "CT",
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 72599,
+    "intlRecipientsCount": 117
+  },
+  {
+    "scorecardName": "Yeshiva University",
+    "state": "NY",
+    "policy": "Need & Merit",
+    "avgIntlAwardUsd": 54732,
+    "intlRecipientsCount": 167
+  },
+  {
+    "scorecardName": "York College of Pennsylvania",
+    "state": "PA",
+    "policy": "Merit",
+    "avgIntlAwardUsd": 9152,
+    "intlRecipientsCount": 24
+  }
+]
