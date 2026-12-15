@@ -196,3 +196,23 @@ export function calc(expr: string): number | null {
   if (out === null || i !== s.length || !Number.isFinite(out)) return null;
   return Math.round(out * 1e9) / 1e9;
 }
+
+/** Matches student-produced response (grid-in) answers against comma/or-separated accepted values and fractions. */
+export function isGridInCorrect(givenRaw: string, expectedRaw: string): boolean {
+  const norm = (v: string) => v.trim().replace(/\s+/g, "").toLowerCase();
+  const given = norm(givenRaw);
+  if (!given || given.length > 40) return false;
+  const gVal = calc(given);
+  const alts = expectedRaw
+    .split(/[,;]|\bor\b/i)
+    .map(norm)
+    .filter(Boolean);
+  for (const alt of alts) {
+    if (given === alt) return true;
+    if (gVal !== null) {
+      const aVal = calc(alt);
+      if (aVal !== null && Math.abs(gVal - aVal) <= 1e-3) return true;
+    }
+  }
+  return false;
+}

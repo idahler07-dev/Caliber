@@ -1,14 +1,27 @@
 import { prisma } from "@/lib/db";
 import { resolveActiveTier } from "@/lib/tier";
 import {
-  ERROR_CAUSES, REVIEW_DAYS, DAY_MS, estimateSectionScore, mastery, nextReview, routeModule2, shuffle,
+  ERROR_CAUSES, REVIEW_DAYS, DAY_MS, estimateSectionScore, isGridInCorrect, mastery, nextReview, routeModule2, shuffle,
   type ErrorCause,
 } from "@/lib/sat/engine";
+import { cbBankEnabled } from "@/lib/sat/official";
+import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
 import { SKILLS, SKILL_SLUGS, sectionOf, type Section } from "@/lib/sat/skills";
 import { SEED_QUESTIONS } from "@/lib/sat/bank-seed";
 import { dayKey, getTier, limitsFor } from "@/server/plans";
 
 type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+function cbFilter(source: BankSource = "all") {
+  const cbOn = cbBankEnabled();
+  if (source === "cb") {
+    return cbOn ? { ref: { startsWith: "cb-" } } : { id: "__none__" };
+  }
+  if (source === "caliber" || !cbOn) {
+    return { NOT: { ref: { startsWith: "cb-" } } };
+  }
+  return {};
+}
 
 /** What a student may see before answering: never the answer or explanation. */
 const PUBLIC_Q = {
@@ -79,10 +92,59 @@ export async function practiceQuota(userId: string) {
   return { tier, limit, used, left: Math.max(0, limit - used) };
 }
 
-/** Next practice questions: unseen first, then those missed most recently, never test-only ones. */
-export async function nextQuestions(userId: string, skill: string | null, count: number) {
+/** Question Bank summary split by Official CB vs Caliber Original, skill, and difficulty. */
+export async function bankSummary() {
   await ensureBank();
-  const where = { active: true, ...(skill ? { skill } : {}) };
+  const cbOn = cbBankEnabled();
+  const rows = await prisma.satQuestion.findMany({
+    where: { active: true, ...(cbOn ? {} : { NOT: { ref: { startsWith: "cb-" } } }) },
+    select: { ref: true, skill: true, difficulty: true, choicesJson: true },
+  });
+  const bySkill = new Map<string, { cb: number; caliber: number; easy: number; medium: number; hard: number; gridIn: number }>();
+  for (const s of SKILLS) {
+    bySkill.set(s.slug, { cb: 0, caliber: 0, easy: 0, medium: 0, hard: 0, gridIn: 0 });
+  }
+  let cbTotal = 0;
+  let caliberTotal = 0;
+  for (const r of rows) {
+    const isCb = r.ref.startsWith("cb-");
+    if (isCb) cbTotal++;
+    else caliberTotal++;
+    const bucket = bySkill.get(r.skill);
+    if (!bucket) continue;
+    if (isCb) bucket.cb++;
+    else bucket.caliber++;
+    if (r.difficulty === 1) bucket.easy++;
+    else if (r.difficulty === 3) bucket.hard++;
+    else bucket.medium++;
+    if (Array.isArray(r.choicesJson) && r.choicesJson.length === 0) bucket.gridIn++;
+  }
+  return {
+    cbEnabled: cbOn,
+    cbTotal,
+    caliberTotal,
+    total: cbTotal + caliberTotal,
+    skills: SKILLS.map((s) => ({ ...s, ...bySkill.get(s.slug)! })),
+  };
+}
+
+/** Next practice questions: unseen first, then those missed most recently, never test-only ones. */
+export async function nextQuestions(
+  userId: string,
+  skill: string | null,
+  count: number,
+  opts: { source?: BankSource; difficulty?: number | null; status?: BankStatus } = {},
+) {
+  await ensureBank();
+  const source = opts.source ?? "all";
+  const status = opts.status ?? "all";
+  const difficulty = opts.difficulty ?? null;
+  const where = {
+    active: true,
+    ...cbFilter(source),
+    ...(skill ? { skill } : {}),
+    ...(difficulty ? { difficulty } : {}),
+  };
   const all = await prisma.satQuestion.findMany({ where, select: { ...PUBLIC_Q } });
   const seen = await prisma.satAttempt.findMany({
     where: { userId, questionId: { in: all.map((q) => q.id) } },
@@ -94,11 +156,12 @@ export async function nextQuestions(userId: string, skill: string | null, count:
   const unseen = shuffle(all.filter((q) => !lastResult.has(q.id)));
   const missed = shuffle(all.filter((q) => lastResult.get(q.id) === false));
   const right = shuffle(all.filter((q) => lastResult.get(q.id) === true));
-  return [...unseen, ...missed, ...right].slice(0, count).map(toPublic);
+  const ordered = status === "unseen" ? unseen : status === "missed" ? missed : [...unseen, ...missed, ...right];
+  return ordered.slice(0, count).map(toPublic);
 }
 
 export async function getHint(userId: string, questionId: string) {
-  const q = await prisma.satQuestion.findFirst({ where: { id: questionId, active: true }, select: { hint: true } });
+  const q = await prisma.satQuestion.findFirst({ where: { id: questionId, active: true, ...cbFilter() }, select: { hint: true } });
   return q?.hint ?? null;
 }
 
@@ -111,12 +174,17 @@ export async function submitAnswer(
   input: { questionId: string; chosen: string; timeMs?: number; usedHint?: boolean; mode?: "PRACTICE" | "REVIEW" },
 ): Promise<AnswerResult> {
   const requestedMode = input.mode ?? "PRACTICE";
-  if (!["A", "B", "C", "D"].includes(input.chosen)) return { ok: false, error: "bad_choice" };
+  const chosenTrimmed = input.chosen.trim();
+  if (!chosenTrimmed || chosenTrimmed.length > 40) return { ok: false, error: "bad_choice" };
 
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sat-answer:${userId}`}::text))`;
-    const q = await tx.satQuestion.findFirst({ where: { id: input.questionId, active: true } });
+    const q = await tx.satQuestion.findFirst({ where: { id: input.questionId, active: true, ...cbFilter() } });
     if (!q) return { ok: false, error: "not_found" };
+
+    const choices = Array.isArray(q.choicesJson) ? (q.choicesJson as string[]) : [];
+    const isGridIn = choices.length === 0;
+    if (!isGridIn && !["A", "B", "C", "D"].includes(chosenTrimmed)) return { ok: false, error: "bad_choice" };
 
     const now = new Date();
     let effectiveMode: "PRACTICE" | "REVIEW" = "PRACTICE";
@@ -143,10 +211,10 @@ export async function submitAnswer(
       left = limit - (used + 1);
     }
 
-    const correct = input.chosen === q.answer;
+    const correct = isGridIn ? isGridInCorrect(chosenTrimmed, q.answer) : chosenTrimmed === q.answer;
     const attempt = await tx.satAttempt.create({
       data: {
-        userId, questionId: q.id, chosen: input.chosen, correct, mode: effectiveMode,
+        userId, questionId: q.id, chosen: chosenTrimmed, correct, mode: effectiveMode,
         timeMs: Math.max(0, Math.min(Math.round(input.timeMs ?? 0), 30 * 60_000)),
         usedHint: Boolean(input.usedHint),
       },
@@ -187,7 +255,7 @@ export async function tagError(userId: string, attemptId: string, cause: string)
 
 export async function reviewQueue(userId: string, limit = 20) {
   const items = await prisma.satReviewItem.findMany({
-    where: { userId, doneAt: null, dueAt: { lte: new Date() }, question: { active: true } },
+    where: { userId, doneAt: null, dueAt: { lte: new Date() }, question: { active: true, ...cbFilter() } },
     orderBy: { dueAt: "asc" },
     take: limit,
     include: { question: { select: { ...PUBLIC_Q } } },
@@ -196,9 +264,10 @@ export async function reviewQueue(userId: string, limit = 20) {
 }
 
 export async function reviewCounts(userId: string) {
+  const qWhere = { active: true, ...cbFilter() };
   const [due, total] = await Promise.all([
-    prisma.satReviewItem.count({ where: { userId, doneAt: null, dueAt: { lte: new Date() } } }),
-    prisma.satReviewItem.count({ where: { userId, doneAt: null } }),
+    prisma.satReviewItem.count({ where: { userId, doneAt: null, dueAt: { lte: new Date() }, question: qWhere } }),
+    prisma.satReviewItem.count({ where: { userId, doneAt: null, question: qWhere } }),
   ]);
   return { due, total };
 }
@@ -237,10 +306,11 @@ export const MODULE_SIZE = 4;
 async function pickQuestionsTx(tx: TxClient, section: Section, difficulties: number[], exclude: string[], n: number) {
   const skills = SKILL_SLUGS.filter((s) => sectionOf(s) === section);
   const pool = await tx.satQuestion.findMany({
-    where: { active: true, skill: { in: skills }, difficulty: { in: difficulties }, id: { notIn: exclude } },
-    select: { id: true },
+    where: { active: true, ...cbFilter(), skill: { in: skills }, difficulty: { in: difficulties }, id: { notIn: exclude } },
+    select: { id: true, choicesJson: true },
   });
-  return shuffle(pool).slice(0, n).map((q) => q.id);
+  const mcq = pool.filter((q) => Array.isArray(q.choicesJson) && q.choicesJson.length === 4);
+  return shuffle(mcq).slice(0, n).map((q) => q.id);
 }
 
 export async function startTest(userId: string, section: Section) {

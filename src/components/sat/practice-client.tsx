@@ -3,20 +3,50 @@
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
 import { SKILLS } from "@/lib/sat/skills";
 import { QuestionPlayer, type PlayerQuestion } from "./question-player";
 
-export function PracticeClient({ initialSkill }: { initialSkill: string | null }) {
+export function PracticeClient({
+  initialSkill,
+  initialSource = "all",
+  initialDifficulty = null,
+  initialStatus = "all",
+}: {
+  initialSkill: string | null;
+  initialSource?: BankSource;
+  initialDifficulty?: number | null;
+  initialStatus?: BankStatus;
+}) {
   const [skill, setSkill] = React.useState<string | null>(initialSkill);
+  const [bankSource, setBankSource] = React.useState<BankSource>(initialSource);
+  const [difficulty, setDifficulty] = React.useState<number | null>(initialDifficulty);
   const source = React.useCallback(async () => {
-    const r = await fetch(`/api/sat/questions?count=5${skill ? `&skill=${skill}` : ""}`);
+    const qs = new URLSearchParams({ count: "5" });
+    if (skill) qs.set("skill", skill);
+    if (bankSource !== "all") qs.set("source", bankSource);
+    if (difficulty) qs.set("difficulty", String(difficulty));
+    if (initialStatus !== "all") qs.set("status", initialStatus);
+    const r = await fetch(`/api/sat/questions?${qs.toString()}`);
     const d = await r.json().catch(() => ({}));
     if (r.status === 402) return { questions: [] as PlayerQuestion[], limited: true };
     if (!r.ok) throw new Error("load");
     return { questions: d.questions as PlayerQuestion[] };
-  }, [skill]);
+  }, [skill, bankSource, difficulty, initialStatus]);
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Source and difficulty">
+        {(["all", "cb", "caliber"] as const).map((s) => (
+          <Button key={s} variant={bankSource === s ? "default" : "secondary"} onClick={() => setBankSource(s)} aria-pressed={bankSource === s}>
+            {s === "all" ? "All sources" : s === "cb" ? "Official CB" : "Caliber Original"}
+          </Button>
+        ))}
+        {([null, 1, 2, 3] as const).map((d) => (
+          <Button key={String(d)} variant={difficulty === d ? "default" : "secondary"} onClick={() => setDifficulty(d)} aria-pressed={difficulty === d}>
+            {d === null ? "Any level" : d === 1 ? "Easy" : d === 2 ? "Medium" : "Hard"}
+          </Button>
+        ))}
+      </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a skill">
         <Button variant={skill === null ? "default" : "secondary"} onClick={() => setSkill(null)}>All skills</Button>
         {SKILLS.map((s) => (
@@ -26,10 +56,10 @@ export function PracticeClient({ initialSkill }: { initialSkill: string | null }
         ))}
       </div>
       <QuestionPlayer
-        key={skill ?? "all"}
+        key={`${skill ?? "all"}-${bankSource}-${difficulty ?? "any"}-${initialStatus}`}
         mode="PRACTICE"
         source={source}
-        onEmpty={<p className="text-sm text-muted-foreground">No questions here yet. <Link href="/sat" className="underline">Back to SAT</Link></p>}
+        onEmpty={<p className="text-sm text-muted-foreground">No questions here yet. <Link href="/sat/bank" className="underline">Back to Question Bank</Link></p>}
       />
     </div>
   );

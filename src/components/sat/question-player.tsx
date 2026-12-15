@@ -115,19 +115,34 @@ export function QuestionPlayer({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)]" data-testid="player">
       <div className="space-y-4">
         <p className="text-sm text-muted-foreground">Question {i + 1} of {queue.length}</p>
-        {q.passage ? <Card className="text-base leading-relaxed">{q.passage}</Card> : null}
-        <p className="text-base font-medium" data-testid="stem">{q.stem}</p>
-        <AnswerGroup value={chosen} onValueChange={(v) => !result && setChosen(v)} aria-label="Answer choices">
-          {q.choices.map((c, k) => {
-            const letter = LETTERS[k];
-            const r = result ? (letter === result.answer ? "right" : letter === chosen ? "wrong" : undefined) : undefined;
-            return (
-              <AnswerChoice key={letter} value={letter} letter={letter} result={r} disabled={Boolean(result)}>
-                <span className="mr-2 font-semibold">{letter}</span>{c}
-              </AnswerChoice>
-            );
-          })}
-        </AnswerGroup>
+        {q.passage ? <Card className="whitespace-pre-line text-base leading-relaxed">{q.passage}</Card> : null}
+        <p className="whitespace-pre-line text-base font-medium" data-testid="stem">{q.stem}</p>
+        {q.choices.length > 0 ? (
+          <AnswerGroup value={chosen} onValueChange={(v) => !result && setChosen(v)} aria-label="Answer choices">
+            {q.choices.map((c, k) => {
+              const letter = LETTERS[k];
+              const r = result ? (letter === result.answer ? "right" : letter === chosen ? "wrong" : undefined) : undefined;
+              return (
+                <AnswerChoice key={letter} value={letter} letter={letter} result={r} disabled={Boolean(result)}>
+                  <span className="mr-2 font-semibold">{letter}</span>{c}
+                </AnswerChoice>
+              );
+            })}
+          </AnswerGroup>
+        ) : (
+          <div className="space-y-2">
+            <label htmlFor="grid-in-answer" className="block text-sm font-medium">Your answer (number or fraction)</label>
+            <input
+              id="grid-in-answer"
+              type="text"
+              value={chosen}
+              onChange={(e) => !result && setChosen(e.target.value)}
+              disabled={Boolean(result)}
+              placeholder="e.g. 403 or 3/4"
+              className="h-11 w-full max-w-xs rounded-xl border border-border bg-white px-3 text-base"
+            />
+          </div>
+        )}
         {error ? <p role="alert" className="text-sm text-bad">{error}</p> : null}
         {hint ? <p className="rounded-xl bg-subtle p-3 text-sm" data-testid="hint">Hint: {hint}</p> : null}
         {!result ? (

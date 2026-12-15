@@ -104,6 +104,7 @@ const PREPARE_ITEMS: NavItem[] = [
     matchPrefix: ["/sat"],
     children: [
       { href: "/sat", label: "Overview" },
+      { href: "/sat/bank", label: "Question bank" },
       { href: "/sat/practice", label: en.nav.satPractice },
       { href: "/sat/tests", label: en.nav.satTests },
       { href: "/sat/review", label: en.nav.satReview },
@@ -135,6 +136,7 @@ const QUICK_JUMP_LINKS = [
   { label: "Essays", section: "Apply", href: "/essays" },
   { label: "Money & financial aid", section: "Apply", href: "/money" },
   { label: "SAT overview", section: "SAT", href: "/sat" },
+  { label: "SAT question bank", section: "SAT", href: "/sat/bank" },
   { label: "SAT practice", section: "SAT", href: "/sat/practice" },
   { label: "SAT practice tests", section: "SAT", href: "/sat/tests" },
   { label: "SAT review", section: "SAT", href: "/sat/review" },
