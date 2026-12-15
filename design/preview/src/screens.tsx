@@ -1,6 +1,6 @@
 import * as React from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import { ArrowLeft, ArrowRight, Book, Calendar, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, Home, Lightning, Mail, MailOpen, Minus, Pencil, Plus, Target, User, Wallet } from "../../components/icons";
+import { ArrowLeft, ArrowRight, Book, Calendar, Chalkboard, Clipboard, Funnel, TrendUp, type Icon, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, Home, Lightning, Mail, MailOpen, Minus, Pencil, Plus, Target, User, Wallet } from "../../components/icons";
 import { Flag, allCountries, countryName, searchCountries } from "../../components/countries";
 import { SearchPick, type PickItem } from "../../components/search-pick";
 import { Button } from "../../components/button";
@@ -1125,10 +1125,70 @@ function Avatar() {
 /* ---------- Home, Quiet bento (Dec 15) ----------
  * Same rules as the college page: one idea per tile, a number or a simple
  * true-scale chart first, few words, no stock icons. */
+const WEEK_MIN = [
+  { label: "T", value: 20 },
+  { label: "W", value: 15 },
+  { label: "T", value: 0 },
+  { label: "F", value: 25 },
+  { label: "S", value: 0 },
+  { label: "S", value: 30 },
+  { label: "M", value: 0 },
+];
+
+const SCORE_HISTORY = [
+  { label: "Dec 1", value: 1305 },
+  { label: "Dec 4", value: 1300 },
+  { label: "Dec 7", value: 1320 },
+  { label: "Dec 10", value: 1315 },
+  { label: "Dec 13", value: 1335 },
+  { label: "Today", value: 1345 },
+];
+
+function HomeScore() {
+  const sections = [
+    { label: "Reading and Writing", low: 650, high: 690, change: 10 },
+    { label: "Math", low: 660, high: 690, change: 30 },
+  ];
+  return (
+    <div className="flex flex-1 flex-col gap-5">
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <Big>1310–1380</Big>
+          <div className="mt-1 text-[13px] text-muted-foreground">For your March test</div>
+        </div>
+        <span className="mb-1 shrink-0 text-sm font-medium text-ok-dark tabular-nums">
+          ↑ 40<span className="font-normal text-muted-foreground"> since Dec 1</span>
+        </span>
+      </div>
+      <Columns
+        label="Practice test scores from 1305 on Dec 1 to 1345 today, goal 1450"
+        data={SCORE_HISTORY}
+        min={1200}
+        max={1500}
+        height={132}
+        values="highlight"
+        axis="ends"
+        highlight={(i) => i === SCORE_HISTORY.length - 1}
+        refLine={{ value: 1450, label: "Goal 1450" }}
+      />
+      <dl className="mt-auto flex flex-col divide-y border-t">
+        {sections.map((x) => (
+          <div key={x.label} className="flex items-center gap-3 py-3 last:pb-0">
+            <dt className="min-w-0 flex-1 truncate text-sm text-ink-2">{x.label}</dt>
+            <dd className="flex shrink-0 items-baseline gap-2 tabular-nums">
+              <span className="text-sm font-medium text-ink">{x.low}–{x.high}</span>
+              <span className="w-9 text-right text-[13px] font-medium text-ok-dark">↑ {x.change}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 function HomeBento() {
   const words = 120, target = 250;
   const deadlines = [...DEADLINES].sort((a, b) => a[4] - b[4]);
-  const week = [true, true, false, true, false, true, false];
   return (
     <div className="grid grid-cols-1 gap-3 pt-8 max-md:pt-5 sm:grid-flow-row-dense sm:grid-cols-2 lg:grid-cols-3">
       {/* Next step: the one dark tile, the one main action */}
@@ -1156,31 +1216,13 @@ function HomeBento() {
         </div>
       </section>
 
-      {/* Score estimate */}
-      <Tile title="Score estimate" className="lg:row-span-2">
-        <ScoreEstimate
-          low={1310}
-          high={1380}
-          goal={1450}
-          by="For your March test"
-          change={40}
-          history={[
-            { label: "Dec 1", value: 1305 },
-            { label: "Dec 4", value: 1300 },
-            { label: "Dec 7", value: 1320 },
-            { label: "Dec 10", value: 1315 },
-            { label: "Dec 13", value: 1335 },
-            { label: "Today", value: 1345 },
-          ]}
-          sections={[
-            { label: "Reading and Writing", low: 650, high: 690, change: 10 },
-            { label: "Math", low: 660, high: 690, change: 30 },
-          ]}
-        />
+      {/* Score estimate: practice tests as columns, goal as a dashed line */}
+      <Tile icon={TrendUp} title="Score estimate" className="lg:row-span-2">
+        <HomeScore />
       </Tile>
 
       {/* Deadlines as rows: date, what, when */}
-      <Tile title="Deadlines" className="sm:col-span-2">
+      <Tile icon={Calendar} title="Deadlines" className="sm:col-span-2">
         <ul className="-mt-1 flex flex-col divide-y">
           {deadlines.map(([college, what, round, date, days]) => {
             const soon = days <= 3;
@@ -1201,31 +1243,28 @@ function HomeBento() {
         </ul>
       </Tile>
 
-      {/* SAT practice today, with the week as dots */}
-      <Tile title="SAT today">
+      {/* SAT practice today, with the week as minute columns */}
+      <Tile icon={Lightning} title="SAT today">
         <Big unit="questions · 15 min">12</Big>
         <div className="text-[13px] text-muted-foreground">Algebra and transitions</div>
-        <div className="mt-auto flex flex-col gap-2">
-          <div aria-label="Practised 4 of the last 7 days" role="img" className="flex gap-1.5">
-            {week.map((d, n) => (
-              <motion.span
-                key={n}
-                className={cn("h-6 flex-1 rounded-full", d ? "bg-ink" : n === 6 ? "bg-white shadow-[inset_0_0_0_1.5px_var(--ink)]" : "bg-track")}
-                initial={{ scaleY: 0.4, opacity: 0 }}
-                style={{ originY: 1 }}
-                whileInView={{ scaleY: 1, opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: n * 0.05, duration: 0.45, ease: EASE }}
-              />
-            ))}
-          </div>
-          <div className="flex justify-between text-[13px] text-muted-foreground"><span>4 of 7 days</span><span>Today</span></div>
+        <div className="mt-auto flex flex-col gap-1">
+          <Columns
+            label="Minutes practised each day this week: 90 minutes on 4 of 7 days"
+            data={WEEK_MIN}
+            max={30}
+            height={72}
+            values="none"
+            axis="all"
+            tone={(i) => (i === WEEK_MIN.length - 1 ? "bg-track shadow-[inset_0_0_0_1.5px_var(--ink)]" : WEEK_MIN[i].value ? "bg-ink" : "bg-track")}
+            highlight={(i) => i === WEEK_MIN.length - 1}
+          />
+          <div className="text-[13px] text-muted-foreground"><span className="font-medium text-ink tabular-nums">90 min</span> this week · 4 of 7 days</div>
         </div>
         <Button variant="secondary" className="w-full">Start today's set</Button>
       </Tile>
 
       {/* Profile strength */}
-      <Tile title="Profile strength">
+      <Tile icon={User} title="Profile strength">
         <div className="flex items-center gap-4">
           <CRing value={0.6} size={64} label title="Profile strength 60%" />
           <div className="flex flex-col gap-0.5">
@@ -1445,10 +1484,13 @@ export function HomeScreen() {
  */
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-function Tile({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
+function Tile({ title, icon: I, className, children }: { title: string; icon?: Icon; className?: string; children: React.ReactNode }) {
   return (
     <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[20px] bg-white p-5 max-sm:p-4 shadow-[0_0_0_1px_var(--border)]", className)}>
-      <h2 className="text-sm font-medium text-ink-2">{title}</h2>
+      <h2 className="flex items-center gap-2 text-sm font-medium text-ink-2">
+        {I && <I className="size-[18px] text-muted-foreground" aria-hidden="true" />}
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -1476,44 +1518,125 @@ function Grow({ to, className, delay = 0 }: { to: number; className?: string; de
   );
 }
 
-function FitTile() {
-  const you = 1480, low = 1420, high = 1540, min = 1200, max = 1600;
-  const at = (v: number) => ((v - min) / (max - min)) * 100;
+/* A proper column chart: true-scale bars from a zero (or given) baseline,
+ * one highlighted, an optional dashed reference line, labels under the axis.
+ * Bars grow up once on scroll; static with reduced motion. */
+function Columns({
+  data,
+  min = 0,
+  max,
+  height = 112,
+  highlight,
+  values = "highlight",
+  refLine,
+  fmt = (v: number) => String(v),
+  label,
+  axis = "all",
+  tone,
+}: {
+  data: { label: string; value: number }[];
+  min?: number;
+  max: number;
+  height?: number;
+  highlight?: (i: number) => boolean;
+  values?: "all" | "highlight" | "none";
+  refLine?: { value: number; label: string };
+  fmt?: (v: number) => string;
+  label: string;
+  axis?: "all" | "ends" | "none";
+  tone?: (i: number) => string;
+}) {
+  const pct = (v: number) => Math.max(0, Math.min(1, (v - min) / (max - min))) * 100;
+  const gap = data.length > 10 ? "gap-[3px]" : "gap-2";
+  // room at the top for value labels, so bars keep their true scale below it
+  const top = values === "none" ? 0 : 20;
   return (
-    <Tile title="Your fit">
-      <div className="flex items-center gap-4">
-        <CRing value={0.71} size={64} label title="Fit 71%" />
-        <div className="flex flex-col gap-1">
-          <CategoryTag category="match" className="text-ink" />
-          <span className="text-label text-muted-foreground">Your SAT sits inside their range</span>
+    <figure aria-label={label} className="flex flex-col gap-2">
+      <div className="relative" style={{ height }}>
+        <div className="absolute inset-x-0 bottom-0" style={{ top }}>
+          {refLine && (
+            <div className="absolute inset-x-0 z-10 flex items-center" style={{ bottom: `${pct(refLine.value)}%` }} aria-hidden="true">
+              <span className="h-px flex-1 border-t border-dashed border-ink/40" />
+              <span className="w-14 pl-2 text-[11px] font-medium text-muted-foreground tabular-nums">{refLine.label}</span>
+            </div>
+          )}
+          <div className="absolute inset-x-0 bottom-0 h-px bg-border" aria-hidden="true" />
+          <ol className={cn("relative flex h-full items-end", gap, refLine && "pr-14")}>
+            {data.map((d, i) => {
+              const on = highlight?.(i) ?? false;
+              const show = values === "all" || (values === "highlight" && on);
+              const h = pct(d.value);
+              return (
+                <li key={i} className="relative flex h-full min-w-0 flex-1 flex-col justify-end" aria-label={`${d.label}: ${fmt(d.value)}`}>
+                  <motion.span
+                    className={cn("relative block w-full rounded-t-[5px] rounded-b-[2px]", tone ? tone(i) : on ? "bg-ink" : "bg-input")}
+                    style={{ height: h > 0 ? `${h}%` : 3, originY: 1 }}
+                    initial={{ scaleY: 0 }}
+                    whileInView={{ scaleY: 1 }}
+                    viewport={{ once: true, margin: "-30px" }}
+                    transition={{ delay: i * 0.04, duration: 0.7, ease: EASE }}
+                  >
+                    {show && (
+                      <span className={cn("absolute inset-x-[-8px] bottom-full mb-1 text-center text-[12px] whitespace-nowrap tabular-nums", on ? "font-medium text-ink" : "text-muted-foreground")}>
+                        {fmt(d.value)}
+                      </span>
+                    )}
+                  </motion.span>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </div>
-      <div role="img" aria-label={`Your SAT ${you}, inside the middle 50% of ${low} to ${high}`} className="mt-auto flex flex-col gap-2">
-        <div className="relative h-8">
-          <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-track" />
-          <motion.div
-            className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-input"
-            style={{ left: `${at(low)}%`, width: `${at(high) - at(low)}%` }}
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          />
-          <motion.div
-            className="absolute top-0 flex -translate-x-1/2 flex-col items-center"
-            initial={{ left: `${at(min + 40)}%` }}
-            whileInView={{ left: `${at(you)}%` }}
-            viewport={{ once: true }}
-            transition={{ duration: 1, ease: EASE }}
-          >
-            <span className="mt-[10px] size-3 rounded-full bg-ink ring-[3px] ring-white" />
-          </motion.div>
+      {axis !== "none" && (
+        <div className={cn("flex text-[12px] text-muted-foreground tabular-nums", gap, refLine && "pr-14")} aria-hidden="true">
+          {axis === "all" ? (
+            data.map((d, i) => (
+              <span key={i} className={cn("min-w-0 flex-1 truncate text-center", highlight?.(i) && "font-medium text-ink")}>
+                {d.label}
+              </span>
+            ))
+          ) : (
+            <>
+              <span className="flex-1">{data[0].label}</span>
+              <span>{data[data.length - 1].label}</span>
+            </>
+          )}
         </div>
-        <div className="flex justify-between text-[13px] tabular-nums text-muted-foreground">
-          <span>{low}</span>
-          <span className="font-medium text-ink">You {you}</span>
-          <span>{high}</span>
+      )}
+    </figure>
+  );
+}
+
+function FitTile() {
+  // Admitted students' SAT as a histogram (25-point bins): the middle 50% is
+  // darker and your bin is ink.
+  const you = 1480, low = 1420, high = 1540;
+  const bins = Array.from({ length: 16 }, (_, i) => 1200 + i * 25);
+  const share = (b: number) => Math.round(100 * Math.exp(-((b + 12.5 - 1480) ** 2) / (2 * 62 ** 2)));
+  const data = bins.map((b) => ({ label: String(b), value: share(b) }));
+  const mine = bins.findIndex((b) => you >= b && you < b + 25);
+  return (
+    <Tile title="Your fit" icon={Target}>
+      <div className="flex items-center gap-4">
+        <CRing value={0.71} size={56} label title="Fit 71%" />
+        <div className="flex flex-col gap-0.5">
+          <CategoryTag category="match" className="text-ink" />
+          <span className="text-[13px] text-muted-foreground">Your 1480 is inside their middle 50%</span>
         </div>
+      </div>
+      <div className="mt-auto flex flex-col gap-1">
+        <Columns
+          label={`SAT scores of admitted students, middle 50% ${low} to ${high}; you ${you}`}
+          data={data}
+          max={100}
+          height={84}
+          values="none"
+          axis="ends"
+          highlight={(i) => i === mine}
+          tone={(i) => (i === mine ? "bg-ink" : bins[i] >= low && bins[i] < high ? "bg-input" : "bg-track")}
+        />
+        <div className="text-center text-[12px] text-muted-foreground">Admitted students' SAT, <span className="font-medium text-ink">you 1480</span></div>
       </div>
     </Tile>
   );
@@ -1522,52 +1645,52 @@ function FitTile() {
 function CostTile() {
   const sticker = 84200, aid = 68400, net = sticker - aid;
   const aidShare = (aid / sticker) * 100;
+  // average net price a year by family income (sample)
+  const byIncome = [
+    { label: "<$30k", value: 3200 },
+    { label: "$30–48k", value: 5100 },
+    { label: "$48–75k", value: 9800 },
+    { label: "$75–110k", value: 19400 },
+    { label: "$110k+", value: 41600 },
+  ];
+  const k = (v: number) => `$${v >= 10000 ? Math.round(v / 1000) : (v / 1000).toFixed(1)}k`;
   return (
-    <Tile title="What families pay" className="sm:col-span-2">
+    <Tile title="What families pay" icon={Wallet} className="sm:col-span-2">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <div>
-          <Big unit="a year, on average">${net.toLocaleString("en-US")}</Big>
-          <div className="mt-1 text-label text-muted-foreground">
-            after <span className="text-ink-2">${aid.toLocaleString("en-US")}</span> in aid, from <span className="line-through decoration-ink-2 decoration-[1.5px]">${sticker.toLocaleString("en-US")}</span>
-          </div>
-        </div>
+        <Big unit="a year, on average">${net.toLocaleString("en-US")}</Big>
         <Badge variant="ok" className="text-ink-2">Full need met, internationals too</Badge>
       </div>
-      <div className="flex flex-col gap-2">
-        <div role="img" aria-label={`Aid covers ${Math.round(aidShare)}% of the cost`} className="relative h-3 overflow-hidden rounded-full bg-ink">
-          <Grow to={aidShare} className="rounded-r-none bg-track" />
+      <div className="flex flex-col gap-1.5">
+        <div role="img" aria-label={`Full cost $${sticker.toLocaleString("en-US")}: aid covers $${aid.toLocaleString("en-US")}, families pay $${net.toLocaleString("en-US")}`} className="flex h-8 gap-[3px] overflow-hidden rounded-[8px] text-[12px] font-medium">
+          <motion.span className="flex items-center overflow-hidden whitespace-nowrap bg-input px-2.5 text-ink" initial={{ width: 0 }} whileInView={{ width: `${aidShare}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }}>
+            Aid ${aid.toLocaleString("en-US")}
+          </motion.span>
+          <span className="flex flex-1 items-center justify-center whitespace-nowrap bg-ink px-1 text-white">You</span>
         </div>
-        <div className="flex justify-between text-[13px] text-muted-foreground">
-          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-track shadow-[inset_0_0_0_1px_var(--input)]" />Aid {Math.round(aidShare)}%</span>
-          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-ink" />You pay</span>
-        </div>
+        <div className="flex justify-between text-[12px] text-muted-foreground"><span>Full cost ${sticker.toLocaleString("en-US")}</span><span>You pay {Math.round(100 - aidShare)}%</span></div>
       </div>
-      <div className="grid grid-cols-2 gap-3 border-t pt-4">
-        <div><div className="text-[20px] font-medium tracking-[-.02em] text-ink tabular-nums">61%</div><div className="text-[13px] text-muted-foreground">of internationals get aid</div></div>
-        <div><div className="text-[20px] font-medium tracking-[-.02em] text-ink tabular-nums">Nov 1</div><div className="text-[13px] text-muted-foreground">CSS Profile due</div></div>
+      <div className="flex flex-col gap-3 border-t pt-4">
+        <div className="text-sm text-ink-2">Net price by family income</div>
+        <Columns label="Average net price a year by family income" data={byIncome} max={45000} height={112} values="all" fmt={k} highlight={(i) => i === 1} />
       </div>
     </Tile>
   );
 }
 
 function AdmitTile() {
-  // 17% is about 1 in 6: six marks, one filled.
+  const years = [
+    { label: "2020", value: 22 },
+    { label: "2021", value: 20 },
+    { label: "2022", value: 19 },
+    { label: "2023", value: 18 },
+    { label: "2024", value: 17 },
+  ];
   return (
-    <Tile title="Admit rate">
+    <Tile title="Admit rate" icon={Funnel}>
       <Big unit="get in">1 in 6</Big>
-      <div role="img" aria-label="About 1 in 6 applicants get in" className="mt-auto flex items-center gap-2">
-        {Array.from({ length: 6 }, (_, n) => (
-          <motion.span
-            key={n}
-            className={cn("size-4 rounded-full", n === 0 ? "bg-ink" : "bg-track shadow-[inset_0_0_0_1px_var(--border)]")}
-            initial={{ scale: 0.4, opacity: 0 }}
-            whileInView={{ scale: 1, opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: n * 0.06, duration: 0.45, ease: EASE }}
-          />
-        ))}
+      <div className="mt-auto">
+        <Columns label="Admit rate by year, 2020 to 2024: 22, 20, 19, 18 and 17 percent" data={years} max={25} height={104} values="all" fmt={(v) => `${v}%`} highlight={(i) => i === years.length - 1} />
       </div>
-      <div className="text-[13px] text-muted-foreground">17% admitted in 2024</div>
     </Tile>
   );
 }
@@ -1582,7 +1705,7 @@ function DeadlineTile() {
     { date: "Jan 2", at: pos(4, 2), what: "Regular Decision", note: "In 18 days", past: false },
   ];
   return (
-    <Tile title="Deadlines" className="sm:col-span-2">
+    <Tile icon={Calendar} title="Deadlines" className="sm:col-span-2">
       <div role="img" aria-label="Early Decision and CSS Profile were due Nov 1; Regular Decision is due Jan 2, 18 days from today" className="relative pt-6 pb-1">
         <div className="relative h-1 rounded-full bg-track">
           <Grow to={today} className="bg-input" />
@@ -1628,7 +1751,7 @@ function ApplyTile() {
     { label: "Fee", value: "$75", sub: "Waiver available", required: true },
   ];
   return (
-    <Tile title="What they ask for" className="sm:col-span-2 lg:col-span-3">
+    <Tile icon={Clipboard} title="What they ask for" className="sm:col-span-2 lg:col-span-3">
       <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] bg-border shadow-[0_0_0_1px_var(--border)] lg:grid-cols-4">
         {needs.map((n, i) => (
           <motion.li
@@ -1658,7 +1781,7 @@ function ApplyTile() {
 
 function ClassTile() {
   return (
-    <Tile title="Class size">
+    <Tile icon={Chalkboard} title="Class size">
       <Big unit="students per teacher">6:1</Big>
       <div aria-hidden="true" className="mt-auto flex items-end gap-1.5">
         <span className="h-10 w-3 rounded-full bg-ink" />
@@ -1685,7 +1808,7 @@ function MajorsTile() {
   const majors: [string, number, string][] = [["Economics", 18, "bg-ink"], ["Computer Science", 14, "bg-muted-foreground"], ["Biology", 11, "bg-input"]];
   const other = 100 - majors.reduce((s, [, p]) => s + p, 0);
   return (
-    <Tile title="Popular majors">
+    <Tile icon={Book} title="Popular majors">
       <div role="img" aria-label={majors.map(([m, p]) => `${m} ${p}%`).join(", ") + `, other majors ${other}%`} className="flex h-3 gap-[2px] overflow-hidden rounded-full">
         {majors.map(([m, p, c], n) => (
           <motion.span
@@ -1719,7 +1842,7 @@ function MajorsTile() {
 
 function StudentsTile() {
   return (
-    <Tile title="Students">
+    <Tile icon={Globe} title="Students">
       <Big unit="undergraduates">6,800</Big>
       <div className="mt-auto flex flex-col gap-2">
         <div role="img" aria-label="12% international" className="relative h-3 overflow-hidden rounded-full bg-track"><Grow to={12} className="bg-ink" /></div>
