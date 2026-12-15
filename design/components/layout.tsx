@@ -85,7 +85,7 @@ export function BottomTabs({ tabs, current }: { tabs: NavLink[]; current?: strin
   return (
     <nav
       aria-label="Main tabs"
-      className="fixed inset-x-0 bottom-0 z-30 border-t bg-white/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
     >
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         {tabs.map((t) => {
@@ -119,7 +119,7 @@ export function BottomTabs({ tabs, current }: { tabs: NavLink[]; current?: strin
 /* Phone top bar: logo (or back arrow on inner pages), title, actions. */
 export function TopBar({ logo, title, back, actions }: { logo: React.ReactNode; title?: string; back?: string; actions?: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-white/92 px-2 backdrop-blur-md md:hidden">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/92 px-2 backdrop-blur-md md:hidden">
       {back ? (
         <a href={back} aria-label="Back" className="grid size-11 place-items-center rounded-full text-ink outline-2 -outline-offset-4 outline-transparent hover:bg-soft focus-visible:outline-ring">
           <ArrowLeft className="size-5" />
@@ -165,7 +165,7 @@ export function AppFrame({
     <div className="min-h-dvh">
       <TopBar logo={logo} title={title} back={back} actions={actions} />
       <div className="md:grid md:grid-cols-[64px_minmax(0,1fr)] lg:grid-cols-[248px_minmax(0,1fr)]">
-        <aside aria-label="Sidebar" className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r bg-subtle py-5 md:flex md:px-2 lg:px-3.5">
+        <aside aria-label="Sidebar" className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r bg-subtle/70 py-5 md:flex md:px-2 lg:px-3.5">
           <div className="flex h-9 items-center justify-center lg:hidden">{mark}</div>
           <div className="hidden items-center gap-2.5 px-2.5 lg:flex">
             {logo}
@@ -194,7 +194,7 @@ export function PageHeader({ kicker, title, lede, aside }: { kicker?: string; ti
     <div className="flex items-end justify-between gap-6 border-b pt-12 pb-8 max-md:flex-col max-md:items-start max-md:gap-4 max-md:pt-6 max-md:pb-6">
       <div className="min-w-0">
         {kicker && <div className="mb-2 text-label text-muted-foreground">{kicker}</div>}
-        <h1 className="text-[32px] font-semibold leading-10 tracking-[-.025em] text-ink max-md:text-[28px] max-md:leading-9">{title}</h1>
+        <h1 className="font-display text-[40px] font-normal leading-[44px] tracking-[-.01em] text-ink max-md:text-[34px] max-md:leading-10">{title}</h1>
         {lede && <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-2">{lede}</p>}
       </div>
       {aside && <div className="flex shrink-0 items-center gap-2">{aside}</div>}

@@ -1132,12 +1132,12 @@ function HomeBento() {
   return (
     <div className="grid grid-cols-1 gap-3 pt-8 max-md:pt-5 sm:grid-flow-row-dense sm:grid-cols-2 lg:grid-cols-3">
       {/* Next step: the one dark tile, the one main action */}
-      <section aria-label="Next step" className="flex min-w-0 flex-col gap-5 rounded-[20px] bg-ink p-6 text-white max-sm:p-5 sm:col-span-2">
+      <section aria-label="Next step" className="flex min-w-0 flex-col gap-5 rounded-[24px] bg-ink p-6 text-white max-sm:p-5 sm:col-span-2">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-sm font-medium text-white/70">Next step</h2>
           <span className="text-[13px] text-white/60">Brown · Regular Decision</span>
         </div>
-        <div className="text-[26px] font-medium leading-8 tracking-[-.025em] max-sm:text-[22px] max-sm:leading-7">Finish your Why Brown essay</div>
+        <div className="font-display text-[34px] font-normal leading-10 max-sm:text-[30px] max-sm:leading-9">Finish your <em>Why Brown</em> essay</div>
         <div className="grid grid-cols-2 gap-6 border-t border-white/15 pt-4 max-sm:gap-4">
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex items-baseline gap-1.5"><span className="text-[22px] font-medium tracking-[-.02em] tabular-nums">{words}</span><span className="text-[13px] text-white/60">of {target} words</span></div>
@@ -1447,7 +1447,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 function Tile({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[20px] bg-white p-5 max-sm:p-4 shadow-[0_0_0_1px_var(--border)]", className)}>
+    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[24px] bg-white p-6 max-sm:p-5 shadow-[0_1px_2px_rgba(60,45,20,.05),0_8px_24px_-12px_rgba(60,45,20,.12)]", className)}>
       <h2 className="text-sm font-medium text-ink-2">{title}</h2>
       {children}
     </section>
@@ -1457,7 +1457,7 @@ function Tile({ title, className, children }: { title: string; className?: strin
 function Big({ children, unit }: { children: React.ReactNode; unit?: string }) {
   return (
     <div className="flex items-baseline gap-1.5">
-      <span className="text-[32px] font-medium leading-9 tracking-[-.035em] text-ink tabular-nums">{children}</span>
+      <span className="font-display text-[44px] font-normal leading-none tracking-[-.01em] text-ink tabular-nums">{children}</span>
       {unit && <span className="text-label text-muted-foreground">{unit}</span>}
     </div>
   );
