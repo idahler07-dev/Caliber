@@ -27,9 +27,15 @@ export function SatTargetTool({
   initialSatScore: number | null;
 }) {
   const [selectedIds, setSelectedIds] = React.useState<string[]>(() => {
-    const preferredSlugs = ["sample-amherst", "sample-rochester", "sample-depauw"];
-    const found = preferredSlugs
-      .map((slug) => colleges.find((c) => c.slug === slug)?.id)
+    const preferredGroups = [
+      ["amherst-college", "sample-amherst"],
+      ["university-of-rochester", "sample-rochester"],
+      ["depauw-university", "sample-depauw"],
+    ];
+    const found = preferredGroups
+      .map((group) =>
+        group.map((slug) => colleges.find((c) => c.slug === slug)?.id).find(Boolean),
+      )
       .filter((id): id is string => Boolean(id));
     if (found.length > 0) return found;
     return colleges.slice(0, 3).map((c) => c.id);

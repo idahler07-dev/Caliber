@@ -1,0 +1,1305 @@
+import "dotenv/config";
+import fs from "node:fs";
+import readline from "node:readline";
+import { PrismaPg } from "@prisma/adapter-pg";
+import {
+  ApplicationPlatform,
+  ApplicationRoundType,
+  DeadlineTimeRule,
+  IntlAidPolicy,
+  PrismaClient,
+  TestPolicy,
+} from "../src/generated/prisma/client";
+import {
+  SCORECARD_FIELDS,
+  mapScorecardSchool,
+  type ScorecardMappedCollege,
+} from "../src/lib/admissions/scorecard";
+
+type ScorecardApiSchool = Parameters<typeof mapScorecardSchool>[0];
+
+const SCORECARD_BASE =
+  "https://api.data.gov/ed/collegescorecard/v1/schools.json";
+const PER_PAGE = 100;
+const BATCH_SIZE = 25;
+
+export function deduplicateSlug(
+  rawSlug: string,
+  state: string,
+  scorecardId: number,
+  usedSlugs: Set<string>,
+): string {
+  const safeBase = rawSlug.startsWith("sample-") ? `us-${rawSlug}` : rawSlug;
+  let candidate = safeBase;
+  if (usedSlugs.has(candidate)) {
+    const statePart = state.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    candidate = statePart ? `${safeBase}-${statePart}` : `${safeBase}-${scorecardId}`;
+  }
+  if (usedSlugs.has(candidate)) {
+    candidate = `${safeBase}-${scorecardId}`;
+  }
+  usedSlugs.add(candidate);
+  return candidate;
+}
+
+type CuratedRound = {
+  name: string;
+  roundType: ApplicationRoundType;
+  deadlineAt: string;
+  timeRule?: DeadlineTimeRule;
+  collegeTimeZone: string;
+  isBinding?: boolean;
+  isRestrictive?: boolean;
+};
+
+type CuratedCollegeOverlay = {
+  matchNames: string[];
+  shortName?: string;
+  testPolicy?: TestPolicy;
+  popularMajors?: string[];
+  aid: {
+    intlAidPolicy: IntlAidPolicy;
+    meetsFullNeedIntl: boolean;
+    meritAidIntl: boolean;
+    isfaaAccepted: boolean;
+    cssProfileRequired: boolean;
+    cssFeeWaiverAvailable: boolean;
+    avgIntlAwardUsd?: number;
+    aidDeadlineNote?: string;
+  };
+  requirements?: {
+    platform?: ApplicationPlatform;
+    commonAppRequired?: boolean;
+    supplementCount?: number;
+    recCount?: number;
+    englishMinIelts?: number;
+    englishMinToefl?: number;
+    englishMinDet?: number;
+    englishWaiverAvailable?: boolean;
+    appFeeUsd?: number;
+    feeWaiverAvailable?: boolean;
+  };
+  rounds?: CuratedRound[];
+};
+
+// Curated verified international aid, requirements, and rounds for top US universities.
+// Note: These supplement Scorecard's federal admissions/cost/size stats.
+const CURATED_OVERLAYS: CuratedCollegeOverlay[] = [
+  {
+    matchNames: ["Massachusetts Institute of Technology"],
+    shortName: "MIT",
+    testPolicy: "REQUIRED",
+    popularMajors: ["Computer Science", "Mechanical Engineering", "Mathematics", "Physics"],
+    aid: {
+      intlAidPolicy: "NEED_BLIND",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 68500,
+      aidDeadlineNote: "CSS Profile + tax/income docs via IDOC.",
+    },
+    requirements: {
+      platform: "DIRECT",
+      commonAppRequired: false,
+      supplementCount: 5,
+      recCount: 2,
+      englishMinIelts: 7.0,
+      englishMinToefl: 90,
+      englishMinDet: 120,
+      englishWaiverAvailable: true,
+      appFeeUsd: 75,
+      feeWaiverAvailable: true,
+    },
+    rounds: [
+      {
+        name: "Early Action",
+        roundType: "EA",
+        deadlineAt: "2026-11-01T23:59:00-05:00",
+        collegeTimeZone: "America/New_York",
+      },
+      {
+        name: "Regular Action",
+        roundType: "RD",
+        deadlineAt: "2027-01-05T23:59:00-05:00",
+        collegeTimeZone: "America/New_York",
+      },
+    ],
+  },
+  {
+    matchNames: ["Harvard University"],
+    shortName: "Harvard",
+    testPolicy: "REQUIRED",
+    popularMajors: ["Economics", "Computer Science", "Government", "Applied Mathematics"],
+    aid: {
+      intlAidPolicy: "NEED_BLIND",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 71000,
+    },
+    requirements: {
+      platform: "COMMON_APP",
+      commonAppRequired: true,
+      supplementCount: 5,
+      recCount: 2,
+      englishWaiverAvailable: true,
+      appFeeUsd: 85,
+      feeWaiverAvailable: true,
+    },
+    rounds: [
+      {
+        name: "Restrictive Early Action",
+        roundType: "REA",
+        deadlineAt: "2026-11-01T23:59:00-05:00",
+        collegeTimeZone: "America/New_York",
+        isRestrictive: true,
+      },
+      {
+        name: "Regular Decision",
+        roundType: "RD",
+        deadlineAt: "2027-01-01T23:59:00-05:00",
+        collegeTimeZone: "America/New_York",
+      },
+    ],
+  },
+  {
+    matchNames: ["Princeton University"],
+    shortName: "Princeton",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Public Policy", "Economics", "Operations Research"],
+    aid: {
+      intlAidPolicy: "NEED_BLIND",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 72000,
+      aidDeadlineNote: "Uses Princeton Financial Aid Application (PFAA) instead of CSS Profile.",
+    },
+    requirements: {
+      platform: "COMMON_APP",
+      commonAppRequired: true,
+      supplementCount: 4,
+      recCount: 2,
+      englishWaiverAvailable: true,
+      appFeeUsd: 70,
+      feeWaiverAvailable: true,
+    },
+    rounds: [
+      {
+        name: "Single-Choice Early Action",
+        roundType: "REA",
+        deadlineAt: "2026-11-01T23:59:00-05:00",
+        collegeTimeZone: "America/New_York",
+        isRestrictive: true,
+      },
+      {
+        name: "Regular Decision",
+        roundType: "RD",
+        deadlineAt: "2027-01-01T23:59:00-05:00",
+        collegeTimeZone: "America/New_York",
+      },
+    ],
+  },
+  {
+    matchNames: ["Yale University"],
+    shortName: "Yale",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Computer Science", "Political Science", "History"],
+    aid: {
+      intlAidPolicy: "NEED_BLIND",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 71500,
+    },
+    requirements: {
+      platform: "COMMON_APP",
+      commonAppRequired: true,
+      supplementCount: 5,
+      recCount: 2,
+      englishMinIelts: 7.0,
+      englishMinToefl: 100,
+      englishMinDet: 120,
+      englishWaiverAvailable: true,
+      appFeeUsd: 80,
+      feeWaiverAvailable: true,
+    },
+    rounds: [
+      {
+        name: "Single-Choice Early Action",
+        roundType: "REA",
+        deadlineAt: "2026-11-01T23:59:00-05:00",
+        collegeTimeZone: "America/New_York",
+        isRestrictive: true,
+      },
+      {
+        name: "Regular Decision",
+        roundType: "RD",
+        deadlineAt: "2027-01-02T23:59:00-05:00",
+        collegeTimeZone: "America/New_York",
+      },
+    ],
+  },
+  {
+    matchNames: ["Amherst College"],
+    shortName: "Amherst",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Mathematics", "Computer Science", "Political Science"],
+    aid: {
+      intlAidPolicy: "NEED_BLIND",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: true,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 73000,
+    },
+    requirements: {
+      platform: "COMMON_APP",
+      commonAppRequired: true,
+      supplementCount: 1,
+      recCount: 2,
+      englishMinIelts: 7.5,
+      englishMinToefl: 100,
+      englishMinDet: 130,
+      englishWaiverAvailable: true,
+      appFeeUsd: 65,
+      feeWaiverAvailable: true,
+    },
+    rounds: [
+      {
+        name: "Early Decision",
+        roundType: "ED",
+        deadlineAt: "2026-11-01T23:59:00-05:00",
+        collegeTimeZone: "America/New_York",
+        isBinding: true,
+      },
+      {
+        name: "Regular Decision",
+        roundType: "RD",
+        deadlineAt: "2027-01-03T23:59:00-05:00",
+        collegeTimeZone: "America/New_York",
+      },
+    ],
+  },
+  {
+    matchNames: ["Bowdoin College"],
+    shortName: "Bowdoin",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Government", "Economics", "Mathematics", "Environmental Studies"],
+    aid: {
+      intlAidPolicy: "NEED_BLIND",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 69000,
+    },
+    requirements: {
+      platform: "COMMON_APP",
+      commonAppRequired: true,
+      supplementCount: 1,
+      recCount: 2,
+      englishMinIelts: 7.0,
+      englishMinToefl: 100,
+      englishMinDet: 120,
+      englishWaiverAvailable: true,
+      appFeeUsd: 65,
+      feeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Dartmouth College"],
+    shortName: "Dartmouth",
+    testPolicy: "REQUIRED",
+    popularMajors: ["Economics", "Computer Science", "Government", "Engineering Sciences"],
+    aid: {
+      intlAidPolicy: "NEED_BLIND",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 70000,
+    },
+    requirements: {
+      platform: "COMMON_APP",
+      commonAppRequired: true,
+      supplementCount: 3,
+      recCount: 2,
+      englishWaiverAvailable: true,
+      appFeeUsd: 80,
+      feeWaiverAvailable: true,
+    },
+    rounds: [
+      {
+        name: "Early Decision",
+        roundType: "ED",
+        deadlineAt: "2026-11-01T23:59:00-05:00",
+        collegeTimeZone: "America/New_York",
+        isBinding: true,
+      },
+      {
+        name: "Regular Decision",
+        roundType: "RD",
+        deadlineAt: "2027-01-02T23:59:00-05:00",
+        collegeTimeZone: "America/New_York",
+      },
+    ],
+  },
+  {
+    matchNames: ["Brown University"],
+    shortName: "Brown",
+    testPolicy: "REQUIRED",
+    popularMajors: ["Computer Science", "Economics", "Applied Mathematics", "Biology"],
+    aid: {
+      intlAidPolicy: "NEED_BLIND",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 66000,
+    },
+    requirements: {
+      platform: "COMMON_APP",
+      commonAppRequired: true,
+      supplementCount: 3,
+      recCount: 2,
+      englishMinIelts: 8.0,
+      englishMinToefl: 105,
+      englishMinDet: 130,
+      englishWaiverAvailable: true,
+      appFeeUsd: 75,
+      feeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["University of Notre Dame"],
+    shortName: "Notre Dame",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Finance", "Computer Science", "Economics", "Political Science"],
+    aid: {
+      intlAidPolicy: "NEED_BLIND",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 58000,
+    },
+  },
+  {
+    matchNames: ["Georgetown University"],
+    shortName: "Georgetown",
+    testPolicy: "REQUIRED",
+    popularMajors: ["International Politics", "Finance", "Economics", "Government"],
+    aid: {
+      intlAidPolicy: "NEED_BLIND",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 62000,
+    },
+    requirements: {
+      platform: "DIRECT",
+      commonAppRequired: false,
+      supplementCount: 3,
+      recCount: 1,
+      englishWaiverAvailable: true,
+      appFeeUsd: 75,
+      feeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Stanford University"],
+    shortName: "Stanford",
+    testPolicy: "REQUIRED",
+    popularMajors: ["Computer Science", "Engineering", "Human Biology", "Economics"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 67500,
+    },
+    requirements: {
+      platform: "COMMON_APP",
+      commonAppRequired: true,
+      supplementCount: 5,
+      recCount: 2,
+      englishWaiverAvailable: true,
+      appFeeUsd: 90,
+      feeWaiverAvailable: true,
+    },
+    rounds: [
+      {
+        name: "Restrictive Early Action",
+        roundType: "REA",
+        deadlineAt: "2026-11-01T23:59:00-08:00",
+        collegeTimeZone: "America/Los_Angeles",
+        isRestrictive: true,
+      },
+      {
+        name: "Regular Decision",
+        roundType: "RD",
+        deadlineAt: "2027-01-05T23:59:00-08:00",
+        collegeTimeZone: "America/Los_Angeles",
+      },
+    ],
+  },
+  {
+    matchNames: ["Columbia University in the City of New York"],
+    shortName: "Columbia",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Economics", "Political Science", "Operations Research"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: true,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 71000,
+    },
+  },
+  {
+    matchNames: ["University of Pennsylvania"],
+    shortName: "Penn",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Finance", "Computer Science", "Economics", "Nursing"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 67000,
+    },
+  },
+  {
+    matchNames: ["Cornell University"],
+    shortName: "Cornell",
+    testPolicy: "REQUIRED",
+    popularMajors: ["Computer Science", "Engineering", "Hotel Administration", "Biology"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 63000,
+    },
+  },
+  {
+    matchNames: ["California Institute of Technology"],
+    shortName: "Caltech",
+    testPolicy: "REQUIRED",
+    popularMajors: ["Computer Science", "Physics", "Mathematics", "Mechanical Engineering"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 69000,
+    },
+  },
+  {
+    matchNames: ["University of Chicago"],
+    shortName: "UChicago",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Mathematics", "Computer Science", "Public Policy"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: true,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 64000,
+    },
+  },
+  {
+    matchNames: ["Duke University"],
+    shortName: "Duke",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Economics", "Public Policy", "Biology"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 65000,
+    },
+  },
+  {
+    matchNames: ["Northwestern University"],
+    shortName: "Northwestern",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Journalism", "Computer Science", "Industrial Engineering"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 63000,
+    },
+  },
+  {
+    matchNames: ["Johns Hopkins University"],
+    shortName: "Johns Hopkins",
+    testPolicy: "REQUIRED",
+    popularMajors: ["Biomedical Engineering", "Neuroscience", "Public Health", "Computer Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 60000,
+    },
+  },
+  {
+    matchNames: ["Rice University"],
+    shortName: "Rice",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Mechanical Engineering", "Biosciences", "Economics"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 59000,
+    },
+  },
+  {
+    matchNames: ["Vanderbilt University"],
+    shortName: "Vanderbilt",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Computer Science", "Human & Organizational Dev", "Neuroscience"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 64000,
+    },
+  },
+  {
+    matchNames: ["Washington University in St Louis"],
+    shortName: "WashU",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Finance", "Biology", "Economics"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 62000,
+    },
+  },
+  {
+    matchNames: ["Emory University"],
+    shortName: "Emory",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Business Administration", "Biology", "Economics", "Neuroscience"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 56000,
+    },
+  },
+  {
+    matchNames: ["Tufts University"],
+    shortName: "Tufts",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["International Relations", "Computer Science", "Economics", "Biology"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 61000,
+    },
+  },
+  {
+    matchNames: ["Williams College"],
+    shortName: "Williams",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Computer Science", "Mathematics", "Political Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 72000,
+    },
+  },
+  {
+    matchNames: ["Swarthmore College"],
+    shortName: "Swarthmore",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Economics", "Engineering", "Political Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: true,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 70000,
+    },
+  },
+  {
+    matchNames: ["Pomona College"],
+    shortName: "Pomona",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Computer Science", "Mathematics", "Neuroscience"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 68000,
+    },
+  },
+  {
+    matchNames: ["Grinnell College"],
+    shortName: "Grinnell",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Economics", "Biology", "Political Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: true,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 56000,
+    },
+  },
+  {
+    matchNames: ["Berea College"],
+    shortName: "Berea",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Business", "Biology", "Engineering"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: true,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 52000,
+      aidDeadlineNote: "Covers 100% of tuition & living costs for admitted international students via institutional aid + work-study.",
+    },
+    requirements: {
+      platform: "DIRECT",
+      commonAppRequired: false,
+      supplementCount: 2,
+      recCount: 2,
+      englishMinIelts: 6.0,
+      englishMinToefl: 71,
+      englishMinDet: 100,
+      englishWaiverAvailable: true,
+      appFeeUsd: 0,
+      feeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["University of Rochester"],
+    shortName: "Rochester",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Biomedical Engineering", "Economics", "Data Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 46000,
+    },
+  },
+  {
+    matchNames: ["DePauw University"],
+    shortName: "DePauw",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Economics", "Communication", "Biology"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: true,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 38000,
+    },
+  },
+  {
+    matchNames: ["New York University"],
+    shortName: "NYU",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Finance", "Computer Science", "Economics", "Film & Television"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+      avgIntlAwardUsd: 49000,
+    },
+  },
+  {
+    matchNames: ["Carnegie Mellon University"],
+    shortName: "CMU",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Electrical & Computer Engineering", "Business", "Design"],
+    aid: {
+      intlAidPolicy: "NONE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+      aidDeadlineNote: "Does not offer need-based aid to international undergraduates.",
+    },
+  },
+  {
+    matchNames: ["University of Southern California"],
+    shortName: "USC",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Business Administration", "Computer Science", "Film", "Communication"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+      aidDeadlineNote: "Merit scholarships only for international students (apply by Merit deadline).",
+    },
+  },
+  {
+    matchNames: ["University of California-Berkeley"],
+    shortName: "UC Berkeley",
+    testPolicy: "TEST_BLIND",
+    popularMajors: ["Computer Science", "Data Science", "Economics", "Electrical Engineering"],
+    aid: {
+      intlAidPolicy: "NONE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+      aidDeadlineNote: "Public UC campus — no need-based aid for non-residents/international students.",
+    },
+    requirements: {
+      platform: "UC",
+      commonAppRequired: false,
+      supplementCount: 4,
+      recCount: 0,
+      englishMinIelts: 6.5,
+      englishMinToefl: 80,
+      englishMinDet: 115,
+      englishWaiverAvailable: true,
+      appFeeUsd: 95,
+      feeWaiverAvailable: false,
+    },
+    rounds: [
+      {
+        name: "Regular Application",
+        roundType: "RD",
+        deadlineAt: "2026-11-30T23:59:00-08:00",
+        collegeTimeZone: "America/Los_Angeles",
+      },
+    ],
+  },
+  {
+    matchNames: ["University of California-Los Angeles"],
+    shortName: "UCLA",
+    testPolicy: "TEST_BLIND",
+    popularMajors: ["Economics", "Computer Science", "Psychology", "Biology"],
+    aid: {
+      intlAidPolicy: "NONE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+      aidDeadlineNote: "Public UC campus — no need-based aid for non-residents/international students.",
+    },
+    requirements: {
+      platform: "UC",
+      commonAppRequired: false,
+      supplementCount: 4,
+      recCount: 0,
+      englishMinIelts: 7.0,
+      englishMinToefl: 100,
+      englishMinDet: 120,
+      englishWaiverAvailable: true,
+      appFeeUsd: 95,
+      feeWaiverAvailable: false,
+    },
+    rounds: [
+      {
+        name: "Regular Application",
+        roundType: "RD",
+        deadlineAt: "2026-11-30T23:59:00-08:00",
+        collegeTimeZone: "America/Los_Angeles",
+      },
+    ],
+  },
+  {
+    matchNames: ["University of Michigan-Ann Arbor"],
+    shortName: "UMich",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Business", "Economics", "Mechanical Engineering"],
+    aid: {
+      intlAidPolicy: "NONE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Georgia Institute of Technology-Main Campus"],
+    shortName: "Georgia Tech",
+    testPolicy: "REQUIRED",
+    popularMajors: ["Computer Science", "Mechanical Engineering", "Industrial Engineering", "Aerospace"],
+    aid: {
+      intlAidPolicy: "NONE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["University of Illinois Urbana-Champaign"],
+    shortName: "UIUC",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Electrical Engineering", "Finance", "Mechanical Engineering"],
+    aid: {
+      intlAidPolicy: "NONE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["The University of Texas at Austin"],
+    shortName: "UT Austin",
+    testPolicy: "REQUIRED",
+    popularMajors: ["Computer Science", "Business", "Mechanical Engineering", "Biology"],
+    aid: {
+      intlAidPolicy: "NONE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+];
+
+const OVERLAY_BY_NAME = new Map<string, CuratedCollegeOverlay>();
+for (const overlay of CURATED_OVERLAYS) {
+  for (const name of overlay.matchNames) {
+    OVERLAY_BY_NAME.set(name.toLowerCase(), overlay);
+  }
+}
+
+async function fetchScorecardPage(
+  page: number,
+  apiKey: string,
+): Promise<{
+  metadata: { total: number; page: number; per_page: number };
+  results: ScorecardApiSchool[];
+}> {
+  const params = new URLSearchParams({
+    api_key: apiKey,
+    "school.degrees_awarded.predominant": "3",
+    "latest.student.size__range": "500..",
+    sort: "latest.student.size:desc",
+    per_page: String(PER_PAGE),
+    page: String(page),
+    fields: SCORECARD_FIELDS.join(","),
+  });
+
+  const url = `${SCORECARD_BASE}?${params.toString()}`;
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (res.status === 429) {
+        const retryAfterSec = Number(res.headers.get("retry-after") || "0");
+        const waitMs = Math.max(retryAfterSec * 1000, attempt * 12000);
+        console.warn(`Rate limited on page ${page}, waiting ${waitMs}ms...`);
+        lastError = new Error(`HTTP 429 rate limited on page ${page}`);
+        await new Promise((r) => setTimeout(r, waitMs));
+        continue;
+      }
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} on page ${page}`);
+      }
+      return (await res.json()) as {
+        metadata: { total: number; page: number; per_page: number };
+        results: ScorecardApiSchool[];
+      };
+    } catch (err) {
+      lastError = err;
+      await new Promise((r) => setTimeout(r, attempt * 2000));
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
+function parseCsvLine(line: string): string[] {
+  const fields: string[] = [];
+  let current = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        current += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      fields.push(current);
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  fields.push(current);
+  return fields;
+}
+
+function toOptNumber(raw: string | undefined): number | null {
+  if (!raw || raw === "NA" || raw === "NULL" || raw === "PS") return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+async function loadScorecardCsv(csvPath: string): Promise<ScorecardApiSchool[]> {
+  const stream = fs.createReadStream(csvPath, { encoding: "utf8" });
+  const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
+  let headerIndex: Record<string, number> | null = null;
+  const results: ScorecardApiSchool[] = [];
+
+  for await (const line of rl) {
+    if (!line) continue;
+    if (!headerIndex) {
+      const headers = parseCsvLine(line.replace(/^\uFEFF/, ""));
+      headerIndex = {};
+      headers.forEach((h, idx) => {
+        headerIndex![h] = idx;
+      });
+      continue;
+    }
+
+    const cols = parseCsvLine(line);
+    const get = (name: string) => {
+      const idx = headerIndex![name];
+      return idx === undefined ? undefined : cols[idx];
+    };
+
+    if (get("PREDDEG") !== "3") continue;
+    const ugds = toOptNumber(get("UGDS"));
+    if (ugds === null || ugds < 500) continue;
+
+    results.push({
+      id: toOptNumber(get("UNITID")),
+      "school.name": get("INSTNM") || null,
+      "school.city": get("CITY") || null,
+      "school.state": get("STABBR") || null,
+      "school.school_url": get("INSTURL") || null,
+      "school.ownership": toOptNumber(get("CONTROL")),
+      "school.locale": toOptNumber(get("LOCALE")),
+      "latest.student.size": ugds,
+      "latest.admissions.admission_rate.overall": toOptNumber(get("ADM_RATE")),
+      "latest.admissions.sat_scores.25th_percentile.critical_reading":
+        toOptNumber(get("SATVR25")),
+      "latest.admissions.sat_scores.75th_percentile.critical_reading":
+        toOptNumber(get("SATVR75")),
+      "latest.admissions.sat_scores.25th_percentile.math": toOptNumber(
+        get("SATMT25"),
+      ),
+      "latest.admissions.sat_scores.75th_percentile.math": toOptNumber(
+        get("SATMT75"),
+      ),
+      "latest.cost.attendance.academic_year": toOptNumber(get("COSTT4_A")),
+      "latest.cost.tuition.out_of_state": toOptNumber(get("TUITIONFEE_OUT")),
+      "latest.student.demographics.race_ethnicity.non_resident_alien":
+        toOptNumber(get("UGDS_NRA")),
+      "latest.student.retention_rate.four_year.full_time": toOptNumber(
+        get("RET_FT4"),
+      ),
+      "latest.completion.completion_rate_4yr_150nt": toOptNumber(
+        get("C150_4"),
+      ),
+    });
+  }
+
+  return results;
+}
+
+async function main() {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error("DATABASE_URL is not set.");
+  }
+
+  const csvFlagIdx = process.argv.indexOf("--csv");
+  const csvPath =
+    (csvFlagIdx !== -1 ? process.argv[csvFlagIdx + 1] : undefined) ||
+    process.env.SCORECARD_CSV_PATH;
+
+  const apiKey = process.env.COLLEGE_SCORECARD_API_KEY || "DEMO_KEY";
+  const adapter = new PrismaPg({ connectionString });
+  const prisma = new PrismaClient({ adapter });
+
+  try {
+    let allSchools: ScorecardApiSchool[];
+    if (csvPath) {
+      console.log(`Loading 4-year colleges from Scorecard CSV: ${csvPath}...`);
+      allSchools = await loadScorecardCsv(csvPath);
+      console.log(`Loaded ${allSchools.length} 4-year colleges from CSV.`);
+    } else {
+      console.log("Fetching page 0 from US College Scorecard API...");
+      const firstPage = await fetchScorecardPage(0, apiKey);
+      const total = firstPage.metadata.total;
+      const totalPages = Math.ceil(total / PER_PAGE);
+      console.log(`Found ${total} 4-year colleges across ${totalPages} pages.`);
+
+      allSchools = [...firstPage.results];
+      for (let page = 1; page < totalPages; page++) {
+        if (apiKey === "DEMO_KEY") {
+          await new Promise((r) => setTimeout(r, 4500));
+        }
+        const data = await fetchScorecardPage(page, apiKey);
+        allSchools.push(...data.results);
+        if ((page + 1) % 4 === 0 || page === totalPages - 1) {
+          console.log(`Fetched ${allSchools.length}/${total} colleges...`);
+        }
+      }
+    }
+
+    const usedSlugs = new Set<string>();
+    const mapped: Array<ScorecardMappedCollege & { finalSlug: string }> = [];
+    for (const raw of allSchools) {
+      const item = mapScorecardSchool(raw);
+      if (!item) continue;
+      const finalSlug = deduplicateSlug(
+        item.slug,
+        item.state,
+        item.scorecardId ?? 0,
+        usedSlugs,
+      );
+      mapped.push({ ...item, finalSlug });
+    }
+
+    console.log(`Upserting ${mapped.length} colleges into database...`);
+    let upserted = 0;
+    let curatedCount = 0;
+    const now = new Date();
+
+    for (let i = 0; i < mapped.length; i += BATCH_SIZE) {
+      const batch = mapped.slice(i, i + BATCH_SIZE);
+      await Promise.all(
+        batch.map(async (c) => {
+          const overlay = OVERLAY_BY_NAME.get(c.name.toLowerCase());
+          const college = await prisma.college.upsert({
+            where: { slug: c.finalSlug },
+            update: {
+              name: c.name,
+              shortName: overlay?.shortName ?? undefined,
+              city: c.city,
+              state: c.state,
+              region: c.region,
+              control: c.control,
+              setting: c.setting,
+              size: c.size,
+              undergradCount: c.undergradCount,
+              admitRate: c.admitRate,
+              sat25: c.sat25,
+              sat75: c.sat75,
+              costOfAttendance: c.costOfAttendance,
+              tuition: c.tuition,
+              intlPercent: c.intlPercent,
+              retentionRate: c.retentionRate,
+              graduationRate: c.graduationRate,
+              websiteUrl: c.websiteUrl,
+              testPolicy: overlay?.testPolicy ?? undefined,
+              popularMajors: overlay?.popularMajors ?? undefined,
+              isSample: false,
+            },
+            create: {
+              slug: c.finalSlug,
+              name: c.name,
+              shortName: overlay?.shortName ?? null,
+              city: c.city,
+              state: c.state,
+              region: c.region,
+              control: c.control,
+              setting: c.setting,
+              size: c.size,
+              undergradCount: c.undergradCount,
+              admitRate: c.admitRate,
+              sat25: c.sat25,
+              sat75: c.sat75,
+              costOfAttendance: c.costOfAttendance,
+              tuition: c.tuition,
+              intlPercent: c.intlPercent,
+              retentionRate: c.retentionRate,
+              graduationRate: c.graduationRate,
+              websiteUrl: c.websiteUrl,
+              testPolicy: overlay?.testPolicy ?? "TEST_OPTIONAL",
+              popularMajors: overlay?.popularMajors ?? [],
+              isSample: false,
+            },
+          });
+
+          const existingSource = await prisma.dataSource.findFirst({
+            where: {
+              collegeId: college.id,
+              sourceName: "US College Scorecard",
+            },
+          });
+          if (existingSource) {
+            await prisma.dataSource.update({
+              where: { id: existingSource.id },
+              data: { checkedAt: now },
+            });
+          } else {
+            await prisma.dataSource.create({
+              data: {
+                collegeId: college.id,
+                category: "admissions",
+                sourceName: "US College Scorecard",
+                sourceUrl: "https://collegescorecard.ed.gov/",
+                checkedAt: now,
+              },
+            });
+          }
+
+          if (overlay) {
+            curatedCount++;
+            await prisma.collegeAid.upsert({
+              where: { collegeId: college.id },
+              update: overlay.aid,
+              create: {
+                collegeId: college.id,
+                ...overlay.aid,
+              },
+            });
+
+            if (overlay.requirements) {
+              await prisma.collegeRequirement.upsert({
+                where: { collegeId: college.id },
+                update: overlay.requirements,
+                create: {
+                  collegeId: college.id,
+                  ...overlay.requirements,
+                },
+              });
+            }
+
+            if (overlay.rounds && overlay.rounds.length > 0) {
+              await prisma.collegeRound.deleteMany({
+                where: { collegeId: college.id },
+              });
+              await prisma.collegeRound.createMany({
+                data: overlay.rounds.map((r) => ({
+                  collegeId: college.id,
+                  name: r.name,
+                  roundType: r.roundType,
+                  deadlineAt: new Date(r.deadlineAt),
+                  timeRule: r.timeRule ?? "COLLEGE_LOCAL",
+                  collegeTimeZone: r.collegeTimeZone,
+                  isBinding: r.isBinding ?? false,
+                  isRestrictive: r.isRestrictive ?? false,
+                })),
+              });
+            }
+          }
+        }),
+      );
+      upserted += batch.length;
+      if (upserted % 250 === 0 || upserted === mapped.length) {
+        console.log(`Upserted ${upserted}/${mapped.length} colleges...`);
+      }
+    }
+
+    console.log(
+      `Done! Upserted ${upserted} real colleges (${curatedCount} with curated international aid overlays).`,
+    );
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+const isEntrypoint =
+  typeof process !== "undefined" &&
+  Array.isArray(process.argv) &&
+  process.argv[1]?.includes("import-scorecard");
+
+if (isEntrypoint) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

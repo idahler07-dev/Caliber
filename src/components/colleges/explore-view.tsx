@@ -66,6 +66,7 @@ export function ExploreView({
   const [acceptsIsfaa, setAcceptsIsfaa] = React.useState(false);
   const [meritAid, setMeritAid] = React.useState(false);
   const [testOptional, setTestOptional] = React.useState(false);
+  const [visibleCount, setVisibleCount] = React.useState(50);
 
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -98,6 +99,15 @@ export function ExploreView({
     meritAid,
     testOptional,
   ]);
+
+  React.useEffect(() => {
+    setVisibleCount(50);
+  }, [search, needBlind, meetsFullNeed, acceptsIsfaa, meritAid, testOptional]);
+
+  const visibleColleges = React.useMemo(
+    () => filtered.slice(0, visibleCount),
+    [filtered, visibleCount],
+  );
 
   const resetFilters = () => {
     setSearch("");
@@ -194,7 +204,7 @@ export function ExploreView({
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {filtered.map((c) => (
+                {visibleColleges.map((c) => (
                   <tr key={c.id} className="transition-colors hover:bg-subtle">
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
@@ -263,7 +273,7 @@ export function ExploreView({
 
           {/* Phone cards (<768px) */}
           <div className="grid gap-3 md:hidden">
-            {filtered.map((c) => (
+            {visibleColleges.map((c) => (
               <Card key={c.id} className="gap-3 p-4">
                 <div className="flex items-start gap-3">
                   <CollegeLogoPlaceholder name={c.name} size="md" className="mt-1" />
@@ -322,11 +332,25 @@ export function ExploreView({
               </Card>
             ))}
           </div>
+
+          {visibleColleges.length < filtered.length ? (
+            <div className="flex flex-col items-center gap-2 pt-2">
+              <p className="text-xs text-muted-foreground">
+                Showing {visibleColleges.length} of {filtered.length} colleges
+              </p>
+              <Button
+                variant="secondary"
+                onClick={() => setVisibleCount((prev) => prev + 50)}
+              >
+                Show 50 more
+              </Button>
+            </div>
+          ) : null}
         </>
       )}
 
       <p className="text-xs text-muted-foreground">
-        Sources: College Scorecard, Common Data Sets, and each college&apos;s published admissions/financial aid pages (Phase 0 sample dataset).{" "}
+        Sources: US College Scorecard, Common Data Sets, and each college&apos;s published admissions/financial aid pages.{" "}
         {en.brand.nonAdmissionDisclaimer}
       </p>
     </div>
