@@ -495,3 +495,9 @@ Daler set aside blue and purple as overused and picked from drawn options: Graph
 - The streak flame moves to ink so tangerine stays Cal's. Green stays for gains, red for urgent.
 - This replaces the iris and mauve notes above.
 - Logo (Dec 15, Daler: "change whole logos too"): every logo file is tangerine now. The C, the app icon and the i-dot are tangerine, the wordmark and eyes are ink #171717. design/brand/ rebuilt with make-brand.mjs; public/brand/ (the app's files) rebuilt from src/lib/caliber-brand.ts; the app's own Cal in src/components/ui/cal.tsx is tangerine too. The social image moved to graphite greys.
+
+### Dec 15 pm, macOS window dots (Daler: "apple macbook three dot colors… exact colors")
+
+- Status dots use Apple's exact window colours: --bad-dot #FF5F57 (urgent, 3 days or less, late), --warn-dot #FEBC2E (due in 4 to 14 days), --ok-dot #28C840 (done). Dots only, never text: text keeps the darker ok, bad and warn tones for contrast.
+- DueIn now shows a yellow dot for 4 to 14 days and a red one for 3 or less. Practice days in WeekDots are green.
+- WindowDots: the three dots with their exact rims (#E0443E, #DEA123, #1AAB29), only on surfaces that are real windows. First use: the Ask Cal panel header on laptop (hidden on phone). Decorative; the panel keeps its close button.

@@ -12,6 +12,7 @@ import { ArrowUp, Close } from "./icons";
 import { Button } from "./button";
 import { Cal } from "./cal";
 import { Textarea } from "./controls";
+import { WindowDots } from "./data";
 import { cn } from "@/lib/utils";
 
 /*
@@ -273,6 +274,7 @@ export function CalChat({
   return (
     <div className={cn("flex h-[420px] w-[min(380px,100%)] flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-lg)]", className)}>
       <div className="flex h-[60px] shrink-0 items-center gap-2.5 border-b px-4">
+        <WindowDots className="mr-1.5 max-md:hidden" />
         <span className={cn("grid size-7 place-items-center", seat && "invisible")}>
           <Cal size={28} />
         </span>

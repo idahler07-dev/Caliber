@@ -149,7 +149,7 @@
   --ok-hover: #12733a;
   --ok-bg: #eaf7ee;
   --ok-line: #a6dcb6;
-  --ok-dot: #22a352;
+  --ok-dot: #28c840; /* macOS window green, exact: status dots only, never text */
   --ok-text: #14532d;
 
   --bad: #d13415; /* tomato 11: fills, borders, text on white */
@@ -157,13 +157,13 @@
   --bad-hover: #bc2e12;
   --bad-bg: #feebe7; /* tomato 3 */
   --bad-line: #fdbdaf; /* tomato 6 */
-  --bad-dot: #e54d2e; /* tomato 9 */
+  --bad-dot: #ff5f57; /* macOS window red, exact */
   --bad-text: #5c271f;
 
   --warn: #a25f00; /* amber, "due soon": text on --warn-bg (4.6:1) */
   --warn-bg: #fff7c2;
   --warn-line: #f3d673; /* amber 6 */
-  --warn-dot: #ffb224; /* amber 9, a touch deeper */
+  --warn-dot: #febc2e; /* macOS window yellow, exact */
 
   --streak: #171717; /* streak flame in ink, so tangerine stays Cal's */
   --streak-bg: #f3f3f2;

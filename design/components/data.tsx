@@ -263,8 +263,24 @@ export function DueIn({ days, date, className }: { days: number; date: string; c
       className={cn("inline-flex shrink-0 items-center justify-end gap-1.5 text-right text-sm font-medium tabular-nums", soon ? "text-bad-dark" : "text-muted-foreground", className)}
       aria-label={days < 0 ? `${label}, was due ${date}` : `Due ${label.toLowerCase()}, ${date}`}
     >
-      {soon && <span aria-hidden="true" className="size-1.5 rounded-full bg-bad-dot" />}
+      <span aria-hidden="true" className={cn("size-2 rounded-full", soon ? "bg-bad-dot" : "bg-warn-dot")} />
       {label}
+    </span>
+  );
+}
+
+/*
+ * The three macOS window dots, in Apple's exact colours (red #FF5F57, yellow
+ * #FEBC2E, green #28C840, each with its own darker rim). Only on surfaces that
+ * really are windows, like the Ask Cal panel on a laptop. Decorative: the
+ * panel keeps its own close button.
+ */
+export function WindowDots({ className }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={cn("flex items-center gap-2", className)}>
+      <span className="size-3 rounded-full bg-[#ff5f57] shadow-[inset_0_0_0_.5px_#e0443e]" />
+      <span className="size-3 rounded-full bg-[#febc2e] shadow-[inset_0_0_0_.5px_#dea123]" />
+      <span className="size-3 rounded-full bg-[#28c840] shadow-[inset_0_0_0_.5px_#1aab29]" />
     </span>
   );
 }
@@ -456,7 +472,7 @@ export function WeekDots({ days, className }: { days: { label: string; done: boo
             <span
               className={cn(
                 "grid size-6 place-items-center rounded-full",
-                d.done ? "bg-cal-strong text-white" : "bg-tile",
+                d.done ? "bg-ok-dot text-white" : "bg-tile",
                 d.today && !d.done && "bg-white shadow-[inset_0_0_0_1.5px_var(--ink)]",
               )}
             >
