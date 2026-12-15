@@ -426,3 +426,19 @@ Wordmark polish log
 - Motion: on first load the eyes appear out of nothing, each scaling from zero to 114% in 0.17 s and settling in 0.13 s, the second 70 ms after the first; then a 0.2 s blink every 5 to 9 s while the tab is visible. Once per visit (sessionStorage). Reduced motion: eyes simply there. The dot and ruler never move.
 - Mark, app icon and favicon: the c with eyes on its own (ink c on light; white c with ink eyes on the cyan tile). Eyes grown 1.3× on the app icon and 1.45× on the favicon, spread about the counter's middle, so they read at 16 px. Social image logo enlarged to 88 px since the word alone is narrower.
 - Round 9 (Daler, 03:16: "use the logo C with the eyes instead of the c in the word"): Cal's own blue C, eyes and all, is now the word's first letter in place of the plain c. Scaled to 1.08× the c's height (stands on the baseline, rises a little above the x-height, stroke close to the letters' weight); right end 1.5 units left of where the c ended, so the second colour has room before the a. Tried 1.0× too: it matched but Cal's face got lost. Eyes from 28 px (15% bigger on the medium cut), popping in once per visit as before. Small cut: the blue C without eyes. Mark, app icon and favicon are back to Cal's C on its own.
+
+## Grown-up logo plan (Daler, Dec 15, 08:21 his time, with a 1609SAT screenshot: "ours looks bold, more childish… logo is weird too")
+
+What the reference does: 1609SAT's logo is the name alone in a regular-weight sans with a small "SAT" beside it, ink on white, about the size of the nav links' cap height times 1.5. No mascot, no colour, no decoration; the calm comes from light weight, generous space and one accent (their blue button). Linear, Stripe, Notion and Brilliant work the same way: a medium or semibold wordmark, normal spacing, at most one small mark, and the mascot or illustration lives inside the product, not in the logo.
+
+Plan:
+1. The logo becomes the word "caliber" in Plus Jakarta Sans SemiBold (600; was ExtraBold 800), lowercase, letter spacing -2%, ink. No eyes, no ruler, no motion in the logo.
+2. One accent: the i-dot in brand cyan (round), the only colour in the logo. Coral leaves the logo.
+3. Cal stays as the mascot in the product and as the app icon and favicon (his C on the cyan tile), so the brand still has its character where it helps.
+4. Size: the logo's box is the word itself (ascender to baseline), and headers use it at 20 px tall (x-height about 14 px), close to the reference.
+5. Compare three versions in a real header like the reference (word only with cyan dot; Cal's small C beside the word; medium weight all ink), pick one, polish over rounds, regenerate all files, show before and after.
+
+Grown-up logo log
+- Round 1: compared in a real header (nav links, dark button): A word only in SemiBold with a cyan dot; B Cal's small C beside the word; C Medium weight, all ink; and the current logo. B brings back two C's, which Daler ruled out at 02:52; C reads thin next to the button; the current one reads busy and loud. Picked A.
+- Round 2: built A from one source: the logo box is now the word itself (ascender to the round letters' overshoot), so the header size is 20 px (h-5). Callers in the kit and screens moved to h-5/h-6. Coral, eyes, ruler, cuts and the logo motion removed from the brand code. logo-small files dropped (same as logo now). Email logo 160 px wide. Social image headline moved from ExtraBold to SemiBold to match.
+- Kept: Cal's C on the cyan tile for the app icon, favicon and mark (CaliberMark), and Cal the tutor in the product.

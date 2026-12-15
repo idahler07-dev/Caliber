@@ -159,7 +159,7 @@ export function SignInScreen() {
             <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EO } }} exit={{ opacity: 0, x: -16, transition: { duration: 0.15 } }}>
               {step === "start" ? (
                 <>
-                  <CaliberLogo className="h-7" />
+                  <CaliberLogo className="h-6" />
                   <h1 className="mt-8 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Sign in to Caliber</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">New here? Signing in creates your account.</p>
                   <Button
@@ -815,7 +815,7 @@ export function HomeScreen() {
       />
     </PreviewBar>
     <AppFrame
-      logo={<CaliberLogo className="h-6" />}
+      logo={<CaliberLogo className="h-5" />}
       mark={<CaliberMark className="h-7" />}
       brand="Caliber"
       groups={GROUPS}
