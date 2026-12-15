@@ -3,9 +3,16 @@
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { NativeSelect, Switch } from "@/components/ui/controls";
+import { EmptyState } from "@/components/ui/feedback";
+import { CheckCircle, Funnel } from "@/components/ui/icons";
 import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
 import { SKILLS } from "@/lib/sat/skills";
+import { FilterField } from "./parts";
 import { QuestionPlayer, type PlayerQuestion } from "./question-player";
+
+const RW = SKILLS.filter((s) => s.section === "RW");
+const MATH = SKILLS.filter((s) => s.section === "MATH");
 
 export function PracticeClient({
   initialSkill,
@@ -26,6 +33,15 @@ export function PracticeClient({
   const [status, setStatus] = React.useState<BankStatus>(initialStatus);
   const [excludeBluebook, setExcludeBluebook] = React.useState<boolean>(initialExcludeBluebook);
 
+  const filtered = skill !== null || bankSource !== "all" || difficulty !== null || status !== "all" || excludeBluebook;
+  function clear() {
+    setSkill(null);
+    setBankSource("all");
+    setDifficulty(null);
+    setStatus("all");
+    setExcludeBluebook(false);
+  }
+
   const source = React.useCallback(async () => {
     const qs = new URLSearchParams({ count: "5" });
     if (skill) qs.set("skill", skill);
@@ -42,50 +58,94 @@ export function PracticeClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Source and difficulty">
-        {(["all", "cb", "caliber"] as const).map((s) => (
-          <Button key={s} variant={bankSource === s ? "default" : "secondary"} onClick={() => setBankSource(s)} aria-pressed={bankSource === s}>
-            {s === "all" ? "All sources" : s === "cb" ? "Official CB" : "Caliber Original"}
-          </Button>
-        ))}
-        {([null, 1, 2, 3] as const).map((d) => (
-          <Button key={String(d)} variant={difficulty === d ? "default" : "secondary"} onClick={() => setDifficulty(d)} aria-pressed={difficulty === d}>
-            {d === null ? "Any level" : d === 1 ? "Easy" : d === 2 ? "Medium" : "Hard"}
-          </Button>
-        ))}
-      </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Status and Bluebook filter">
-        {(["all", "unseen", "missed"] as const).map((st) => (
-          <Button
-            key={st}
-            variant={status === st ? "default" : "secondary"}
-            onClick={() => setStatus(st)}
-            aria-pressed={status === st}
-          >
-            {st === "all" ? "All status" : st === "unseen" ? "Unseen" : "Missed"}
-          </Button>
-        ))}
-        <Button
-          variant={excludeBluebook ? "default" : "secondary"}
-          onClick={() => setExcludeBluebook((v) => !v)}
-          aria-pressed={excludeBluebook}
-        >
-          Exclude active Bluebook
-        </Button>
-      </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a skill">
-        <Button variant={skill === null ? "default" : "secondary"} onClick={() => setSkill(null)} aria-pressed={skill === null}>All skills</Button>
-        {SKILLS.map((s) => (
-          <Button key={s.slug} variant={skill === s.slug ? "default" : "secondary"} onClick={() => setSkill(s.slug)} aria-pressed={skill === s.slug}>
-            {s.name}
-          </Button>
-        ))}
-      </div>
+      {/* One quiet filter row: selects for the lists, a switch for on and off */}
+      <section
+        aria-label="Choose questions"
+        className="grid grid-cols-2 gap-3 rounded-[20px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] sm:grid-cols-4 lg:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))]"
+      >
+        <FilterField id="f-skill" label="Skill" className="col-span-2 sm:col-span-4 lg:col-span-1">
+          <NativeSelect id="f-skill" value={skill ?? ""} onChange={(e) => setSkill(e.target.value || null)}>
+            <option value="">All skills</option>
+            <optgroup label="Reading and Writing">
+              {RW.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.name}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Math">
+              {MATH.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.name}
+                </option>
+              ))}
+            </optgroup>
+          </NativeSelect>
+        </FilterField>
+        <FilterField id="f-level" label="Level">
+          <NativeSelect id="f-level" value={difficulty ?? ""} onChange={(e) => setDifficulty(e.target.value ? Number(e.target.value) : null)}>
+            <option value="">Any level</option>
+            <option value="1">Easy</option>
+            <option value="2">Medium</option>
+            <option value="3">Hard</option>
+          </NativeSelect>
+        </FilterField>
+        <FilterField id="f-status" label="Questions">
+          <NativeSelect id="f-status" value={status} onChange={(e) => setStatus(e.target.value as BankStatus)}>
+            <option value="all">All</option>
+            <option value="unseen">Not seen yet</option>
+            <option value="missed">Missed before</option>
+          </NativeSelect>
+        </FilterField>
+        <FilterField id="f-source" label="Source" className="col-span-2 sm:col-span-2 lg:col-span-1">
+          <NativeSelect id="f-source" value={bankSource} onChange={(e) => setBankSource(e.target.value as BankSource)}>
+            <option value="all">All sources</option>
+            <option value="cb">Official bank</option>
+            <option value="caliber">Caliber Original</option>
+          </NativeSelect>
+        </FilterField>
+        <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 border-t pt-3 sm:col-span-4 lg:col-span-4">
+          <label className="flex cursor-pointer items-center gap-3 text-sm text-ink">
+            <Switch checked={excludeBluebook} onCheckedChange={setExcludeBluebook} aria-describedby="bb-line" />
+            <span>
+              <span className="block font-medium">Skip Bluebook test questions</span>
+              <span id="bb-line" className="block text-label text-muted-foreground">
+                Keeps the official practice tests fresh for later.
+              </span>
+            </span>
+          </label>
+          {filtered ? (
+            <Button variant="ghost" size="sm" onClick={clear}>
+              Clear filters
+            </Button>
+          ) : null}
+        </div>
+      </section>
+
       <QuestionPlayer
         key={`${skill ?? "all"}-${bankSource}-${difficulty ?? "any"}-${status}-${excludeBluebook ? "nobb" : "allbb"}`}
         mode="PRACTICE"
         source={source}
-        onEmpty={<p className="text-sm text-muted-foreground">No questions here yet. <Link href="/sat/bank" className="underline">Back to Question Bank</Link></p>}
+        onEmpty={
+          <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
+            <EmptyState
+              icon={Funnel}
+              title="No questions match"
+              line={status === "missed" ? "You haven't missed any of these yet." : "Try another skill or level, or clear the filters."}
+              action={
+                filtered ? (
+                  <Button variant="secondary" onClick={clear}>
+                    Clear filters
+                  </Button>
+                ) : (
+                  <Button asChild variant="secondary">
+                    <Link href="/sat/bank">Open the question bank</Link>
+                  </Button>
+                )
+              }
+            />
+          </div>
+        }
       />
     </div>
   );
@@ -103,9 +163,18 @@ export function ReviewClient() {
       mode="REVIEW"
       source={source}
       onEmpty={
-        <p className="rounded-xl bg-subtle p-4 text-sm" data-testid="review-empty">
-          Nothing to review right now. Missed questions come back after 1, 3, 7 and 21 days.
-        </p>
+        <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]" data-testid="review-empty">
+          <EmptyState
+            icon={CheckCircle}
+            title="Nothing to review right now"
+            line="Missed questions come back after 1, 3, 7 and 21 days, so they stick."
+            action={
+              <Button asChild variant="secondary">
+                <Link href="/sat/practice">Practise a few</Link>
+              </Button>
+            }
+          />
+        </div>
       }
     />
   );

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { officialBankEnabled } from "@/lib/sat/official";
-import { Clock, Play, Target, TrendUp } from "@/components/ui/icons";
+import { Cards, Clock, Exam, FileSearch, Layers, Play, Target, TrendUp } from "@/components/ui/icons";
+import { MoreWays } from "@/components/sat/more-ways";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/controls";
 import { CardTitle, FocusStat, MeterBar } from "@/components/ui/data";
@@ -101,12 +102,15 @@ export default async function SatOverviewPage() {
         </ul>
       </section>
       <ScoreImport scores={official.map((t) => ({ id: t.id, score: t.score, ebrw: t.ebrw, math: t.math, takenAt: t.takenAt?.toISOString() ?? null }))} />
-      <div className="flex flex-wrap gap-3">
-        <Button asChild variant="secondary"><Link href="/sat/tests">Practice tests</Link></Button>
-        <Button asChild variant="secondary"><Link href="/sat/vocab">Vocab flashcards</Link></Button>
-        <Button asChild variant="secondary"><Link href="/sat/progress">Progress</Link></Button>
-        {officialBankEnabled() ? <Button asChild variant="secondary"><Link href="/sat/official">Official questions</Link></Button> : null}
-      </div>
+      <MoreWays
+        ways={[
+          { href: "/sat/tests", title: "Practice tests", line: "Timed and adaptive, like test day", icon: Exam },
+          { href: "/sat/vocab", title: "Vocab flashcards", line: "60 Words in Context terms", icon: Cards },
+          { href: "/sat/bank", title: "Question bank", line: "Every skill, by level", icon: Layers },
+          { href: "/sat/progress", title: "Progress", line: "Skills and why you miss questions", icon: TrendUp },
+          ...(officialBankEnabled() ? [{ href: "/sat/official", title: "Official question codes", line: "Find them on the College Board bank", icon: FileSearch }] : []),
+        ]}
+      />
       <Card className="bg-subtle/60 p-4 text-xs text-muted-foreground shadow-none">{en.brand.collegeBoardDisclaimer}</Card>
     </div>
   );

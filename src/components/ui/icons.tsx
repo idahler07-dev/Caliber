@@ -108,3 +108,15 @@ export const Bank = make(P.Bank, "Bank");
 export const Scales = make(P.Scales, "Scales");
 export const ListChecks = make(P.ListChecks, "ListChecks");
 export const MessageCircle = make(P.ChatCircleDots, "MessageCircle");
+// SAT suite (Dec 15): timer, review marks, cross-out mode, flashcards
+export const Pause = make(P.Pause, "Pause");
+export const Eye = make(P.Eye, "Eye");
+export const EyeSlash = make(P.EyeSlash, "EyeSlash");
+export const Strikethrough = make(P.TextStrikethrough, "Strikethrough");
+export const Formula = make(P.MathOperations, "Formula");
+export const Shuffle = make(P.Shuffle, "Shuffle");
+export const Cards = make(P.Cards, "Cards");
+export const Exam = make(P.Exam, "Exam");
+export const Timer = make(P.Timer, "Timer");
+export const Lightbulb = make(P.Lightbulb, "Lightbulb");
+export const Navigator = make(P.SquaresFour, "Navigator");

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Big, Grow, Tile } from "@/components/ui/bento";
-import { Book, Calculator, Info, Layers, ListChecks, Sliders } from "@/components/ui/icons";
+import { Book, Calculator, Cards, Exam, FileSearch, Info, Layers, ListChecks, Sliders, Funnel } from "@/components/ui/icons";
+import { MoreWays } from "@/components/sat/more-ways";
+import { officialBankEnabled } from "@/lib/sat/official";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/layout";
 import { CALIBER_QB_PLACEHOLDERS, type BankSource } from "@/lib/sat/qb-structure";
@@ -84,20 +86,9 @@ export default async function SatBankPage({
         title="Question bank"
         lede="Pick a skill and practise it, by level or only what you haven't seen."
         aside={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/sat/practice?excludeBluebook=1">Exclude Bluebook</Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/sat/vocab">Vocab flashcards</Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/sat/official">Official codes</Link>
-            </Button>
-            <Button asChild variant="secondary" size="sm">
-              <Link href="/sat/tests">Practice tests</Link>
-            </Button>
-          </div>
+          <Button asChild variant="secondary" size="sm">
+            <Link href="/sat/tests">Practice tests</Link>
+          </Button>
         }
       />
 
@@ -177,6 +168,16 @@ export default async function SatBankPage({
             })}
           </ul>
         </Tile>
+
+        <MoreWays
+          className="sm:col-span-2 lg:col-span-3"
+          ways={[
+            { href: "/sat/vocab", title: "Vocab flashcards", line: "60 Words in Context terms", icon: Cards },
+            { href: "/sat/tests", title: "Practice tests", line: "Timed and adaptive, like test day", icon: Exam },
+            { href: "/sat/practice?excludeBluebook=1", title: "Skip Bluebook test questions", line: "Keeps the official practice tests fresh", icon: Funnel },
+            ...(officialBankEnabled() ? [{ href: "/sat/official", title: "Official question codes", line: "Find them on the College Board bank", icon: FileSearch }] : []),
+          ]}
+        />
       </div>
     </div>
   );
