@@ -1,4 +1,5 @@
 import * as React from "react";
+import { CompareShowcase } from "./compare-showcase";
 import { ArrowRight, Bookmark, Calendar, GraduationCap, ListPlus, Plus, Search, Sliders, Trash } from "../../components/icons";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
@@ -114,7 +115,11 @@ export function Kit() {
           </p>
         </header>
 
-        <Block id="brand" title="Brand" lede="The cyan C with ink eyes, the wordmark with the coral dot, and Cal the tutor.">
+        <Block id="compare" title="Before and after: colour, Cal and numbers" lede="This morning's screens next to the new ones. Same layout and font; one accent colour, Cal drawn flat, and every number shown once in one style.">
+          <CompareShowcase />
+        </Block>
+
+        <Block id="brand" title="Brand" lede="Cal's C, the wordmark with its round dot, and Cal the tutor, all in the iris accent.">
           <Demo label="Logo">
             <CaliberLogo className="h-8" />
             <CaliberMark className="h-9" />
@@ -299,7 +304,7 @@ export function Kit() {
           </Demo>
         </Block>
 
-        <Block id="status" title="Status and progress" lede="Status never by colour alone. Cyan fills progress.">
+        <Block id="status" title="Status and progress" lede="Status never by colour alone. The iris accent fills progress; red only for what needs you now.">
           <Demo label="Badges and tags">
             <Badge variant="ok" dot>Meets full need</Badge>
             <Badge variant="warn" dot>Need-aware</Badge>

@@ -3,8 +3,8 @@
  * Data parts for Home and the college pages (PLAN 6, 8, 11.5).
  * - StatTile: label, big number (32px extra-bold, tabular), one line of context.
  * - FactRow: label left, value right; "Not verified" in grey when there is no value.
- * - CategoryTag: Reach (tomato), Match (amber), Safety (jade), always with the word.
- * - DeadlinePill: days left, amber under 14 days, red under 3 or passed (PLAN 6.5).
+ * - CategoryTag: Reach (red dot), Match (grey dot), Safety (green dot), always with the word.
+ * - DeadlinePill: days left, neutral until the last 3 days, then red (numbers plan, Dec 15).
  * - CollegeLogo: the official logo, or initials in a circle when missing (PLAN 13).
  * - Tabs: underline tabs for pages; a pill slides under the current tab.
  */
@@ -49,7 +49,7 @@ export function StatGroup({ stats, className }: { stats: Stat[]; className?: str
   );
 }
 
-/* Small bar for a share, e.g. fit. Cyan fills it. */
+/* Small bar for a share, e.g. fit. The accent fills it. */
 export function MeterBar({ value, label }: { value: number; label: string }) {
   return (
     <div role="meter" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} className="h-1.5 w-full overflow-hidden rounded-full bg-track">

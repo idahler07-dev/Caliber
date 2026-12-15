@@ -141,7 +141,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
   );
 }
 
-/* ---------- Progress bar: cyan fills mastery ---------- */
+/* ---------- Progress bar: the accent fills mastery ---------- */
 export function Progress({ className, value, ...props }: React.ComponentProps<typeof ProgressPrimitive.Root>) {
   return (
     <ProgressPrimitive.Root data-slot="progress" className={cn("relative h-2 w-full overflow-hidden rounded-full bg-track", className)} value={value} {...props}>

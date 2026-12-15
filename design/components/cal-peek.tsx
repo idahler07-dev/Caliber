@@ -20,7 +20,7 @@ import { Cal, type CalMood } from "./cal";
 import { cn } from "@/lib/utils";
 
 /*
- * A hand: one flat, soft mitt in Cal's own cyan, shaded a touch darker
+ * A hand: one flat, soft mitt in Cal's own iris, shaded a touch darker
  * toward the bottom like the lower half of his ball. No outline, no
  * highlight, no rim, so it reads as part of him. With `finger` (0..1) one
  * rounded finger slides out of the mitt to the right (mirror the hand to point

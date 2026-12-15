@@ -1,10 +1,10 @@
 "use client";
 /*
- * Cal, the Caliber tutor. One drawing at every size: the original glossy Cal
- * from brand/cal-hero.svg, unchanged (body gradient, bottom shade, top-left
- * crescent of light, bottom rim glow, soft blurred highlight, sharp specular,
- * small glint), with the eyes set inside the glass: the highlights are drawn
- * over the eyes, so the eyes read as part of the ball, not stuck on top.
+ * Cal, the Caliber tutor. One drawing at every size. Since Dec 15 he is drawn
+ * flat in the iris accent (the "cel" finish: one hard-edged shade crescent and
+ * a short light stroke, no shine); the original glossy glass Cal from
+ * brand/cal-hero.svg stays available as finish="glass" for comparison. In the
+ * glass finish the highlights are drawn over the eyes, so they read as part of the ball.
  *
  * Turning: the two eyes are one rigid face fixed to the ball. A single
  * transform moves the whole face round the sphere, foreshortens both eyes by
@@ -29,8 +29,8 @@ export type CalReaction = "right" | "wrong" | "dizzy" | null;
  * Cal's finish (Dec 15, Daler: "his motion is good, the design is weird glossy cheap").
  * Same shape, eyes, size and moves in every finish; only the surface changes.
  * - glass: the original: gradient ball, sharp glint, rim glow.
- * - cel: flat cyan with one hard-edged shade crescent and a short light arc, like a drawn character.
- * - flat: one cyan, no shade or light at all; the most iconic.
+ * - cel (default): flat iris with one hard-edged shade crescent and a short light arc, like a drawn character.
+ * - flat: one iris, no shade or light at all; the most iconic.
  * - soft: a gentle two-tone gradient, no glint or rim; a matte rubber ball.
  * A provider sets it for a whole page, so the kit can show them side by side.
  */
