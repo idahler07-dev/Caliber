@@ -20,7 +20,7 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
       className={cn(
         "h-10 w-full min-w-0 rounded-[10px] bg-white px-3 text-body max-sm:h-11 max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow,background-color] duration-150 ease-out",
-        "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
+        "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(28,27,24,.08)]",
         "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] aria-invalid:focus-visible:shadow-[0_0_0_2px_var(--bad),0_0_0_5px_rgba(209,52,21,.12)]",
         "disabled:cursor-not-allowed disabled:bg-muted disabled:text-dis disabled:shadow-[0_0_0_1px_var(--border)]",
         "[font-feature-settings:'tnum'_1] file:border-0 file:bg-transparent",
@@ -38,7 +38,7 @@ export function Textarea({ className, ...props }: React.ComponentProps<"textarea
       data-slot="textarea"
       className={cn(
         "flex field-sizing-content min-h-16 w-full rounded-[10px] bg-white px-3 py-2 text-body max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
-        "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
+        "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(28,27,24,.08)]",
         className,
       )}
       {...props}
@@ -122,7 +122,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
       data-slot="switch"
       className={cn(
         "peer group/sw relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center justify-start rounded-full p-0.5 outline-2 outline-offset-2 outline-transparent after:absolute after:-inset-x-0.5 after:-inset-y-2.5",
-        "bg-soft-press shadow-[inset_0_1px_2px_rgba(11,27,43,.12)] transition-colors duration-200 ease-out focus-visible:outline-ring data-[state=checked]:justify-end data-[state=checked]:bg-ink",
+        "bg-soft-press shadow-[inset_0_1px_2px_rgba(28,27,24,.12)] transition-colors duration-200 ease-out focus-visible:outline-ring data-[state=checked]:justify-end data-[state=checked]:bg-ink",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
@@ -134,7 +134,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
           transition={TOGGLE_SPRING}
           whileTap={{ scaleX: 1.12, scaleY: 0.94 }}
           data-slot="switch-thumb"
-          className="pointer-events-none block size-5 rounded-full bg-white shadow-[0_1px_2px_rgba(11,27,43,.25),0_2px_6px_-2px_rgba(11,27,43,.2)]"
+          className="pointer-events-none block size-5 rounded-full bg-white shadow-[0_1px_2px_rgba(28,27,24,.25),0_2px_6px_-2px_rgba(28,27,24,.2)]"
         />
       </SwitchPrimitive.Thumb>
     </SwitchPrimitive.Root>
@@ -174,7 +174,7 @@ export function Segmented<T extends string>({
       value={value}
       onValueChange={(v: string) => v && onChange(v as T)}
       aria-label={label}
-      className={cn("inline-flex rounded-xl bg-muted p-1 shadow-[inset_0_0_0_1px_rgba(11,27,43,.04)]", className)}
+      className={cn("inline-flex rounded-xl bg-muted p-1 shadow-[inset_0_0_0_1px_rgba(28,27,24,.04)]", className)}
     >
       {options.map((o) => (
         <ToggleGroupPrimitive.Item
@@ -185,7 +185,7 @@ export function Segmented<T extends string>({
           {value === o.value && (
             <motion.span
               layoutId={id}
-              className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_rgba(11,27,43,.06),var(--sh-sm)]"
+              className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_rgba(28,27,24,.06),var(--sh-sm)]"
               transition={TOGGLE_SPRING}
             />
           )}
@@ -317,7 +317,7 @@ export function Tile({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "rounded-[20px] bg-tile transition-[background-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_0_0_1px_rgba(11,27,43,.05),var(--sh-md)]",
+        "rounded-[20px] bg-tile transition-[background-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_0_0_1px_rgba(28,27,24,.05),var(--sh-md)]",
         className,
       )}
       {...props}

@@ -13,7 +13,7 @@
 import * as React from "react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { motion } from "motion/react";
-import { Check, HelpCircle, Info, TrendUp, type Icon } from "./icons";
+import { Check, HelpCircle, Info, type Icon } from "./icons";
 import { Badge } from "./controls";
 import { Tooltip } from "./overlays";
 import { cn } from "@/lib/utils";
@@ -305,172 +305,91 @@ export function CardTitle({ icon: I, title, aside, className }: { icon: Icon; ti
   );
 }
 
-/* Change since a date: green and an arrow up when it rose, grey when flat or down. Never red: a dip is not an alarm. */
-export function Change({ value, since, className }: { value: number; since: string; className?: string }) {
+/* Change since a date, as a quiet figure: green with an arrow up when it rose, grey otherwise. Never red: a dip is not an alarm. */
+export function Change({ value, since, className }: { value: number; since?: string; className?: string }) {
   const up = value > 0;
   return (
-    <span
-      className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold tabular-nums",
-        up ? "bg-ok-bg text-ok-dark" : "bg-tile text-ink-2",
-        className,
-      )}
-    >
-      {up && <TrendUp className="size-3.5" bold aria-hidden="true" />}
-      {up ? "+" : value < 0 ? "−" : ""}
+    <span className={cn("inline-flex items-center gap-0.5 whitespace-nowrap text-label font-semibold tabular-nums", up ? "text-ok-dark" : "text-muted-foreground", className)}>
+      <span aria-hidden="true">{up ? "↑" : value < 0 ? "↓" : ""}</span>
+      <span className="sr-only">{up ? "up " : value < 0 ? "down " : ""}</span>
       {Math.abs(value)}
-      <span className="font-medium opacity-80">since {since}</span>
+      {since && <span className="ml-1 font-medium text-muted-foreground">since {since}</span>}
     </span>
   );
 }
 
 /*
- * Score gauge (SAT): one half-ring on the 400-1600 scale. The filled arc runs up
- * to the middle of the estimate in a cyan gradient with a soft glow; a white
- * knob sits on the middle (the range is the line under the score); the goal is
- * a small ink dot on the ring. The score sits inside the ring. No ticks, no
- * grid: the ring alone is the scale, with its two ends named under it.
- */
-export function ScoreGauge({
-  low,
-  high,
-  goal,
-  min = 400,
-  max = 1600,
-  size = 248,
-  still,
-}: {
-  low: number;
-  high: number;
-  goal?: number;
-  min?: number;
-  max?: number;
-  size?: number;
-  still?: boolean; // no draw-in (tests, reduced motion)
-}) {
-  const uid = React.useId().replace(/:/g, "");
-  const W = 248;
-  const sw = 14; // ring width
-  const r = (W - sw - 16) / 2; // room for the glow
-  const cx = W / 2;
-  const cy = r + sw / 2 + 8;
-  const H = cy + 30;
-  const t = (v: number) => Math.max(0, Math.min(1, (v - min) / (max - min)));
-  const pt = (v: number, rr = r) => {
-    const a = Math.PI * (1 - t(v));
-    return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)] as const;
-  };
-  const arc = (from: number, to: number, rr = r) => {
-    const [x0, y0] = pt(from, rr);
-    const [x1, y1] = pt(to, rr);
-    return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${rr} ${rr} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-  };
-  const mid = Math.round((low + high) / 2 / 5) * 5;
-  const [kx, ky] = pt(mid);
-  const g = goal != null ? pt(goal) : null;
-  const draw = still
-    ? {}
-    : { initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] as const, delay: 0.1 } };
-  const fade = still ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.3, delay: 0.75 } };
-  return (
-    <div className="relative mx-auto w-full" style={{ maxWidth: size }}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full overflow-visible" role="img" aria-label={`Score estimate ${low} to ${high}, out of ${max}${goal ? `. Goal ${goal}` : ""}`}>
-        <defs>
-          <linearGradient id={`sg${uid}`} gradientUnits="userSpaceOnUse" x1={cx - r} y1={cy} x2={cx + r} y2={cy}>
-            <stop offset="0" stopColor="#7FDDF0" />
-            <stop offset=".55" stopColor="#14A9CC" />
-            <stop offset="1" stopColor="#0789AA" />
-          </linearGradient>
-          <filter id={`gl${uid}`} x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="6" />
-          </filter>
-        </defs>
-        {/* track */}
-        <path d={arc(min, max)} fill="none" stroke="var(--track)" strokeWidth={sw} strokeLinecap="round" />
-        {/* glow under the fill */}
-        <motion.path d={arc(min, mid)} fill="none" stroke={`url(#sg${uid})`} strokeOpacity=".45" strokeWidth={sw} strokeLinecap="round" filter={`url(#gl${uid})`} {...draw} />
-        {/* fill up to the middle of the estimate */}
-        <motion.path d={arc(min, mid)} fill="none" stroke={`url(#sg${uid})`} strokeWidth={sw} strokeLinecap="round" {...draw} />
-        {/* knob on the middle */}
-        <motion.g {...fade}>
-          <circle cx={kx} cy={ky} r={sw / 2 + 3} fill="#fff" style={{ filter: "drop-shadow(0 1px 2px rgba(11,27,43,.25))" }} />
-          <circle cx={kx} cy={ky} r={3.5} fill="#0789AA" />
-        </motion.g>
-        {/* goal: a small ink dot on the ring */}
-        {g && (
-          <motion.g {...fade}>
-            <circle cx={g[0]} cy={g[1]} r={4.5} fill="var(--ink, #0B1B2B)" stroke="#fff" strokeWidth={2} />
-          </motion.g>
-        )}
-        {/* ends of the scale */}
-        <text x={cx - r} y={cy + 26} textAnchor="middle" fontSize="11" fontWeight="500" fill="var(--muted-foreground, #60646C)" style={{ fontVariantNumeric: "tabular-nums" }}>
-          {min}
-        </text>
-        <text x={cx + r} y={cy + 26} textAnchor="middle" fontSize="11" fontWeight="500" fill="var(--muted-foreground, #60646C)" style={{ fontVariantNumeric: "tabular-nums" }}>
-          {max}
-        </text>
-      </svg>
-      {/* the score, inside the ring */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-[14%] flex flex-col items-center" aria-hidden="true">
-        <span className="text-[40px] font-semibold leading-none tracking-[-.03em] text-ink tabular-nums">{mid}</span>
-        <span className="mt-1.5 text-label font-medium text-muted-foreground tabular-nums">
-          {low}–{high}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/*
- * Score estimate card body: the gauge, one line with the change and the goal,
- * then the two sections side by side. Nothing else.
+ * Score estimate (SAT), Dec 15 on Daler's notes ("think of a better score card",
+ * "premium", learn from 1609): a typographic card, not a chart. The likely
+ * range is the headline with an honest verdict on the goal beside it, the two
+ * sections as label and value, then two short plain-language reads: where the
+ * student stands and what the goal takes. No gauge, no glow, no scale lines.
  */
 export function ScoreEstimate({
   low,
   high,
-  goal,
+  by,
+  verdict,
   change,
   since,
   sections,
-  min = 400,
-  max = 1600,
+  stand,
+  takes,
 }: {
   low: number;
   high: number;
-  goal?: number;
+  by?: string; // "Likely by your March test"
+  verdict?: string; // "Ambitious for 1450"
   change?: number;
   since?: string;
-  sections?: { label: string; low: number; high: number }[];
-  min?: number;
-  max?: number;
+  sections?: { label: string; low: number; high: number; change?: number }[];
+  stand?: React.ReactNode;
+  takes?: React.ReactNode;
 }) {
-  const toGo = goal != null ? goal - Math.round((low + high) / 2 / 5) * 5 : 0;
   return (
-    <div className="flex flex-col gap-4">
-      <ScoreGauge low={low} high={high} goal={goal} min={min} max={max} />
-      {(change != null || goal != null) && (
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {change != null && since && <Change value={change} since={since} />}
-          {goal != null && (
-            <span className="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full bg-tile px-2.5 text-xs font-semibold text-ink-2 tabular-nums">
-              <span aria-hidden="true" className="size-2 rounded-full bg-ink" />
-              Goal {goal}
-              {toGo > 0 && <span className="font-medium text-muted-foreground">· {toGo} to go</span>}
-            </span>
-          )}
-        </div>
-      )}
+    <div className="flex flex-col">
+      {by && <div className="text-label text-muted-foreground">{by}</div>}
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span className="text-[32px] font-semibold leading-10 tracking-[-.025em] text-ink tabular-nums">
+          {low}–{high}
+        </span>
+        {verdict && (
+          <span className="inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--input)]">{verdict}</span>
+        )}
+      </div>
+      {change != null && <Change value={change} since={since} className="mt-1" />}
+
       {sections && sections.length > 0 && (
-        <dl className="grid grid-cols-2 border-t pt-4">
+        <dl className="mt-5 grid grid-cols-2 border-y py-3.5">
           {sections.map((s, i) => (
             <div key={s.label} className={cn("flex min-w-0 flex-col gap-0.5", i > 0 && "border-l pl-4")}>
               <dt className="truncate text-label text-muted-foreground">{s.label}</dt>
-              <dd className="text-body font-semibold text-ink tabular-nums">
-                {s.low}–{s.high}
+              <dd className="flex items-baseline gap-2">
+                <span className="text-body font-semibold text-ink tabular-nums">
+                  {s.low}–{s.high}
+                </span>
+                {s.change != null && <Change value={s.change} className="text-caption" />}
               </dd>
             </div>
           ))}
         </dl>
+      )}
+
+      {(stand || takes) && (
+        <div className="mt-4 flex flex-col gap-3.5">
+          {stand && (
+            <div>
+              <div className="text-caption font-medium text-muted-foreground">Where you stand</div>
+              <p className="mt-0.5 text-sm leading-[21px] text-ink">{stand}</p>
+            </div>
+          )}
+          {takes && (
+            <div>
+              <div className="text-caption font-medium text-muted-foreground">What it takes</div>
+              <p className="mt-0.5 text-sm leading-[21px] text-ink">{takes}</p>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

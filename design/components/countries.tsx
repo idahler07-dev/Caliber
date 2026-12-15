@@ -69,6 +69,6 @@ export function Flag({ code, className }: { code: string; className?: string }) 
     if (!flags) void load().then(redraw);
   }, []);
   const F = flags?.[code.replace("-", "_")];
-  const box = cn("h-[18px] w-[27px] shrink-0 rounded-[3px] shadow-[0_0_0_1px_rgba(11,27,43,.12)]", className);
+  const box = cn("h-[18px] w-[27px] shrink-0 rounded-[3px] shadow-[0_0_0_1px_rgba(28,27,24,.12)]", className);
   return F ? <F aria-hidden className={box} /> : <span aria-hidden className={cn(box, "block bg-muted")} />;
 }

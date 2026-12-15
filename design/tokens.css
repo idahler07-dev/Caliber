@@ -116,33 +116,33 @@
   --radius: 0.75rem; /* 12px: buttons and choices */
 
   --background: #fff;
-  --foreground: #0b1b2b;
+  --foreground: #1c1b18;
   --card: #fff;
-  --card-foreground: #0b1b2b;
+  --card-foreground: #1c1b18;
   --popover: #fff;
-  --popover-foreground: #0b1b2b;
-  --primary: #0b1b2b;
+  --popover-foreground: #1c1b18;
+  --primary: #1c1b18;
   --primary-foreground: #fff;
   --secondary: #fff;
-  --secondary-foreground: #0b1b2b;
-  --muted: #f0f0f3; /* slate 3 */
-  --muted-foreground: #60646c; /* slate 11 */
-  --accent: #e8e8ec;
-  --accent-foreground: #0b1b2b;
+  --secondary-foreground: #1c1b18;
+  --muted: #f1f0ee; /* sand 3 */
+  --muted-foreground: #64635e; /* sand 11 */
+  --accent: #e9e8e5;
+  --accent-foreground: #1c1b18;
   --destructive: #d13415;
-  --border: #e0e1e6; /* slate 5 */
-  --input: #cdced6; /* slate 7 */
-  --ring: #0b1b2b;
+  --border: #e5e3df; /* sand 5, a touch lighter */
+  --input: #d2d0cb; /* sand 7 */
+  --ring: #1c1b18;
 
-  --ink: #0b1b2b; /* text, main button */
-  --ink-2: #3f4650; /* body copy */
-  --ink-hover: #1b2c3f;
-  --subtle: #f9f9fb; /* slate 2: sidebar, hover rows */
-  --tile: #f0f0f3; /* slate 3: tiles, inputs, table heads */
-  --soft: #e8e8ec; /* slate 4: soft button */
-  --soft-hover: #e0e1e6;
-  --soft-press: #d9d9e0;
-  --dis: #8b8d98; /* slate 9: placeholders, disabled text */
+  --ink: #1c1b18; /* warm near-black: text, main button, the dark card */
+  --ink-2: #4a4843; /* body copy */
+  --ink-hover: #33312d;
+  --subtle: #faf9f7; /* sand 2: sidebar, hover rows */
+  --tile: #f2f1ee; /* sand 3: tiles, inputs, table heads */
+  --soft: #eae8e4; /* sand 4: soft button */
+  --soft-hover: #e2e0db;
+  --soft-press: #d9d7d1;
+  --dis: #8e8c85; /* sand 9: placeholders, disabled text */
 
   --ok: #15803d; /* clear green: fills, borders, white text on top (5.0:1) */
   --ok-dark: #166534; /* text on --ok-bg and white; the tactile lip */
@@ -169,17 +169,17 @@
   --streak-bg: #fff1e7;
   --streak-text: #bc4800;
 
-  --cal: #0797b9; /* cyan 10: Cal, logo, progress rings only */
-  --cal-bg: #e6f5f8; /* cal at 10% on white */
-  --cal-line: #b6e3ee;
-  --cal-strong: #0789aa; /* rings and bars: 3.3:1 on the track, 4.1:1 on white */
-  --cal-text: #0a7792; /* text on --cal-bg (4.6:1) */
-  --track: #e8e8ec; /* slate 4: ring and bar track */
+  --cal: #2b4a7a; /* Caliber blue, deep and quiet: Cal, logo, progress only (Dec 15: no neon) */
+  --cal-bg: #eef1f6; /* cal at 8% on white */
+  --cal-line: #c9d3e3;
+  --cal-strong: #2b4a7a; /* rings and bars */
+  --cal-text: #2b4a7a; /* text on --cal-bg */
+  --track: #eae8e4; /* sand 4: ring and bar track */
 
-  --sh-xs: 0 1px 2px #0b1b2b0f;
-  --sh-sm: 0 1px 3px #0b1b2b14, 0 1px 2px -1px #0b1b2b0f;
-  --sh-md: 0 6px 16px -4px #0b1b2b1a, 0 2px 4px -2px #0b1b2b0f;
-  --sh-lg: 0 20px 40px -12px #0b1b2b2e, 0 6px 12px -6px #0b1b2b14;
+  --sh-xs: 0 1px 2px #1c1b180f;
+  --sh-sm: 0 1px 3px #1c1b1814, 0 1px 2px -1px #1c1b180f;
+  --sh-md: 0 6px 16px -4px #1c1b181a, 0 2px 4px -2px #1c1b180f;
+  --sh-lg: 0 20px 40px -12px #1c1b182e, 0 6px 12px -6px #1c1b1814;
 
   --eo: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
   --ein: cubic-bezier(0.7, 0, 0.84, 0); /* leave */
@@ -219,7 +219,7 @@
 /* Dotted canvas used behind demos and empty states. */
 .dots {
   background-color: var(--subtle);
-  background-image: radial-gradient(#0b1b2b17 1px, transparent 1px);
+  background-image: radial-gradient(#1c1b1817 1px, transparent 1px);
   background-position: -8px -8px;
   background-size: 16px 16px;
 }

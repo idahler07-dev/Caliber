@@ -60,7 +60,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
             <Overlay />
             <D.Content forceMount asChild>
               <motion.div
-                className="fixed top-1/2 left-1/2 z-[70] w-[min(440px,calc(100vw-32px))] rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(11,27,43,.06),var(--sh-lg)] outline-none"
+                className="fixed top-1/2 left-1/2 z-[70] w-[min(440px,calc(100vw-32px))] rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(28,27,24,.06),var(--sh-lg)] outline-none"
                 style={{ x: "-50%", y: "-50%" }}
                 initial={{ opacity: 0, scale: still ? 1 : 0.96 }}
                 animate={{ opacity: 1, scale: 1, transition: { duration: 0.2, ease: EO } }}

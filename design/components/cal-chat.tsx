@@ -104,7 +104,7 @@ export function AskCal({
     const abs = wr.left + left;
     if (abs + w > window.innerWidth - 12) left -= abs + w - (window.innerWidth - 12);
     if (wr.left + left < 12) left += 12 - (wr.left + left);
-    const from = btn.current ? getComputedStyle(btn.current).backgroundColor : "#0b1b2b";
+    const from = btn.current ? getComputedStyle(btn.current).backgroundColor : "#1C1B18";
     setPanel({ left, w, h: 420, from });
     setState("opening");
   };
@@ -136,7 +136,7 @@ export function AskCal({
         void animate(rollDeg, Math.round(rollDeg.get() / 360) * 360, { duration: 0.46, ease });
         void animate(
           sf,
-          { left: [0, panel.left], width: [bw, panel.w], height: [h, panel.h], borderRadius: [h / 2, 28], backgroundColor: [panel.from, "#ffffff"], boxShadow: ["0 0 0 1px rgba(11,27,43,0), 0 0 0 0 rgba(11,27,43,0)", "0 0 0 1px rgba(11,27,43,.1), 0 18px 44px -14px rgba(11,27,43,.35)"] },
+          { left: [0, panel.left], width: [bw, panel.w], height: [h, panel.h], borderRadius: [h / 2, 28], backgroundColor: [panel.from, "#ffffff"], boxShadow: ["0 0 0 1px rgba(28,27,24,0), 0 0 0 0 rgba(28,27,24,0)", "0 0 0 1px rgba(28,27,24,.1), 0 18px 44px -14px rgba(28,27,24,.35)"] },
           { duration: 0.46, ease, backgroundColor: { duration: 0.16, ease: "easeOut" } }, // ink to white early, so it never passes through a muddy grey
         );
         await hop;
@@ -167,7 +167,7 @@ export function AskCal({
         },
       });
       void animate(sc, 1, { duration: 0.4, ease });
-      void animate(surface.current, { left: 0, width: bw, height: h, borderRadius: h / 2, backgroundColor: panel.from, boxShadow: "0 0 0 1px rgba(11,27,43,0), 0 0 0 0 rgba(11,27,43,0)" }, { duration: 0.4, ease, backgroundColor: { duration: 0.16, delay: 0.24, ease: "easeIn" } });
+      void animate(surface.current, { left: 0, width: bw, height: h, borderRadius: h / 2, backgroundColor: panel.from, boxShadow: "0 0 0 1px rgba(28,27,24,0), 0 0 0 0 rgba(28,27,24,0)" }, { duration: 0.4, ease, backgroundColor: { duration: 0.16, delay: 0.24, ease: "easeIn" } });
       await hop;
       await bump();
     }
@@ -204,7 +204,7 @@ export function AskCal({
         onPointerEnter={() => setLook(true)}
         onPointerLeave={() => setLook(false)}
         onClick={open}
-        className="relative pr-5 shadow-[inset_0_1px_0_rgba(255,255,255,.14),inset_0_0_0_1px_rgba(255,255,255,.06),0_0_0_1px_var(--ink),0_1px_2px_rgba(11,27,43,.3),0_6px_16px_-6px_rgba(11,27,43,.4)]"
+        className="relative pr-5 shadow-[inset_0_1px_0_rgba(255,255,255,.14),inset_0_0_0_1px_rgba(255,255,255,.06),0_0_0_1px_var(--ink),0_1px_2px_rgba(28,27,24,.3),0_6px_16px_-6px_rgba(28,27,24,.4)]"
         style={{ paddingLeft: h + 2 }}
       >
         <motion.span ref={label} style={{ clipPath: rolling ? wipe : "none" }}>

@@ -507,7 +507,7 @@ function ChoiceList({ name, options, picked, onPick, onLook, meta, layout }: { n
   const ring = (on: boolean) =>
     cn(
       "outline-none shadow-[0_0_0_1px_var(--border)] transition-[background-color,box-shadow,transform] duration-150",
-      "hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(11,27,43,.22),0_6px_16px_-10px_rgba(11,27,43,.3)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
+      "hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(28,27,24,.22),0_6px_16px_-10px_rgba(28,27,24,.3)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(28,27,24,.08)]",
       on && "shadow-[0_0_0_2px_var(--cal-strong)] hover:translate-y-0 hover:shadow-[0_0_0_2px_var(--cal-strong)]",
     );
 
@@ -1334,15 +1334,18 @@ export function HomeScreen() {
             <Card className="gap-4">
               <CardTitle icon={Target} title="Score estimate" aside={<span className="text-label text-muted-foreground">Updated today</span>} />
               <ScoreEstimate
+                by="Likely by your March test"
                 low={1310}
                 high={1380}
-                goal={1450}
+                verdict="Ambitious for 1450"
                 change={40}
                 since="Dec 1"
                 sections={[
-                  { label: "Reading and Writing", low: 650, high: 690 },
-                  { label: "Math", low: 660, high: 690 },
+                  { label: "Reading and Writing", low: 650, high: 690, change: 10 },
+                  { label: "Math", low: 660, high: 690, change: 30 },
                 ]}
+                stand="Your last practice test came in at 1320. Math is ahead of Reading and Writing, and Transitions costs you the most points."
+                takes="1450 by March needs four short sessions a week and one full practice test each month."
               />
             </Card>
           )}

@@ -470,3 +470,11 @@ Daler: Home on phone should be more organised and appealing, with "proper visual
 - Profile strength: ring, "3 of 5 parts done", and the top fix as a row with its minutes.
 - Phone tabs: the current tab sits on a soft pill that slides between tabs.
 - Green only for a rise (`Change`); a dip stays grey, never red.
+
+## Dec 15, premium palette and score card (claude-a, on Daler's notes)
+Daler: "Don't make glowing neons ... change colour palette, ours doesn't look premium, too AI neon blue", "Think of a better SAT score card", "More premium colours". Reference: 1609's What's new page.
+- Neutrals move from cool slate to warm sand (Radix sand): sidebar #FAF9F7, tiles #F2F1EE, borders #E5E3DF.
+- Ink moves from navy #0B1B2B to a warm near-black #1C1B18 (text, main button, the dark card, shadows).
+- The one accent is Caliber blue #2B4A7A, deep and quiet, for progress (rings, bars, practice ticks) and Cal-only bits. No cyan in the UI, no glow anywhere.
+- Cal and the logo keep their cyan for now (brand artwork); toning them is Daler's call.
+- Score estimate is a typographic card like a coach's read, not a chart: "Likely by your March test", the range 1310–1380 as the headline with a quiet verdict pill ("Ambitious for 1450"), "↑ 40 since Dec 1", the two sections side by side with their own change, then "Where you stand" and "What it takes" in one sentence each. The gauge is gone.
