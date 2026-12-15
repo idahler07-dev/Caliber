@@ -7,8 +7,10 @@ import { AnswerChoice, AnswerGroup, Card, Segmented } from "@/components/ui/cont
 import { Clock, Flag, X } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { CalculatorPanel, ReferenceSheet } from "./calculator";
+import { DomainTable, SectionRanges } from "./score-report";
+import { domainReport, formatRange, scoreRange } from "@/lib/sat/engine";
 
-type Q = { id: string; passage: string | null; stem: string; choices: string[]; chosen: string | null; answer?: string; explanation?: string };
+type Q = { id: string; skill?: string; passage: string | null; stem: string; choices: string[]; chosen: string | null; answer?: string; explanation?: string };
 type T = {
   id: string;
   status: string;
@@ -99,18 +101,28 @@ export function TestRunner({ initial }: { initial: T }) {
     }
   }
 
-  if (t.status === "DONE") {
+  if (t.status === "DONE" || t.status === "DIAGNOSTIC") {
     const right = t.questions.filter((q) => q.chosen === q.answer).length;
+    const range = t.scoreEstimate != null ? scoreRange(t.scoreEstimate, t.questions.length) : null;
+    const domains = domainReport(t.questions.filter((q) => q.skill).map((q) => ({ skill: q.skill!, correct: q.chosen === q.answer })));
+    const sectionName = t.section === "MATH" ? "Math" : "Reading and Writing";
     return (
       <div className="space-y-4" data-testid="test-done">
         <Card>
           <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
-            Estimated {t.section === "MATH" ? "Math" : "Reading and Writing"} score: {t.scoreEstimate}
+            {range ? `${sectionName} estimate: ${formatRange(range)}` : `${sectionName} test finished`}
           </h2>
+          {range ? <SectionRanges sections={[{ section: t.section, low: range.low, high: range.high }]} /> : null}
           <p className="text-sm text-muted-foreground tabular-nums">
-            {right} of {t.questions.length} correct. This is an estimate from your practice test, not an official score.
+            {right} of {t.questions.length} correct. A range, because {t.questions.length} questions can only narrow your score so far. This is an estimate from practice, not an official score.
           </p>
         </Card>
+        {domains.length > 0 ? (
+          <Card className="gap-3">
+            <h2 className="text-body font-semibold tracking-[-.01em] text-ink">By domain</h2>
+            <DomainTable rows={domains} practiceLinks />
+          </Card>
+        ) : null}
         <ul className="space-y-3">
           {t.questions.map((q, n) => (
             <li key={q.id}>

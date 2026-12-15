@@ -71,7 +71,7 @@ export default function LandingPage() {
                   <Link href="/colleges/explore">Explore colleges</Link>
                 </Button>
                 <Button asChild variant="ghost" size="lg">
-                  <Link href="/sat-prep">SAT prep</Link>
+                  <Link href="/free-sat-test">Free SAT check</Link>
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">

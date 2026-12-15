@@ -34,7 +34,7 @@ export default function SatPrepPublicPage() {
               </Link>
             </Button>
             <Button asChild variant="secondary" size="lg">
-              <Link href="/colleges/explore">See colleges &amp; SAT ranges</Link>
+              <Link href="/free-sat-test">Take the free SAT check</Link>
             </Button>
           </div>
         </div>

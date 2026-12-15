@@ -2,7 +2,8 @@ import { prisma } from "@/lib/db";
 import { resolveActiveTier } from "@/lib/tier";
 import {
   ERROR_CAUSES, REVIEW_DAYS, DAY_MS, estimateSectionScore, isGridInCorrect, mastery, nextReview, routeModule2, shuffle,
-  type ErrorCause,
+  scoreRange, sessionDone, studyPlan, totalRange, weekStartUtc, weeklySessions,
+  type ErrorCause, type ScoreRange, type WeekSession,
 } from "@/lib/sat/engine";
 import { cbBankEnabled } from "@/lib/sat/official";
 import { isActiveBluebookRef, type BankSource, type BankStatus } from "@/lib/sat/qb-structure";
@@ -12,7 +13,7 @@ import { dayKey, getTier, limitsFor } from "@/server/plans";
 
 type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
-function cbFilter(source: BankSource = "all") {
+export function cbFilter(source: BankSource = "all") {
   const cbOn = cbBankEnabled();
   if (source === "cb") {
     return cbOn ? { ref: { startsWith: "cb-" } } : { id: "__none__" };
@@ -24,7 +25,7 @@ function cbFilter(source: BankSource = "all") {
 }
 
 /** What a student may see before answering: never the answer or explanation. */
-const PUBLIC_Q = {
+export const PUBLIC_Q = {
   id: true, skill: true, difficulty: true, passage: true, stem: true, choicesJson: true,
 } as const;
 
@@ -32,7 +33,7 @@ export type PublicQuestion = {
   id: string; skill: string; difficulty: number; passage: string | null; stem: string; choices: string[];
 };
 
-function toPublic(q: { id: string; skill: string; difficulty: number; passage: string | null; stem: string; choicesJson: unknown }): PublicQuestion {
+export function toPublic(q: { id: string; skill: string; difficulty: number; passage: string | null; stem: string; choicesJson: unknown }): PublicQuestion {
   return { id: q.id, skill: q.skill, difficulty: q.difficulty, passage: q.passage, stem: q.stem, choices: q.choicesJson as string[] };
 }
 
@@ -227,7 +228,7 @@ export async function submitAnswer(
 }
 
 /** Wrong answers enter (or restart) the review queue. Right answers advance an existing item. */
-async function updateReviewTx(tx: TxClient, userId: string, questionId: string, correct: boolean, now: Date) {
+export async function updateReviewTx(tx: TxClient, userId: string, questionId: string, correct: boolean, now: Date) {
   const item = await tx.satReviewItem.findUnique({ where: { userId_questionId: { userId, questionId } } });
   if (!item) {
     if (!correct) {
@@ -325,7 +326,7 @@ export async function startTest(userId: string, section: Section, length: TestLe
     if (open) return { ok: true as const, id: open.id, resumed: true };
     const [sub, count] = await Promise.all([
       tx.subscription.findUnique({ where: { userId } }),
-      tx.satTest.count({ where: { userId } }),
+      tx.satTest.count({ where: { userId, status: { not: "DIAGNOSTIC" } } }),
     ]);
     const limit = limitsFor(resolveActiveTier(sub)).practiceTests;
     if (count >= limit) return { ok: false as const, error: "plan_limit" as const };
@@ -445,11 +446,82 @@ export async function submitModule(userId: string, id: string) {
   });
 }
 
+/** How many questions a finished test or check had, for its score range. */
+function testQuestionCount(t: { m1Json: unknown; m2Json: unknown }): number {
+  const a = Array.isArray(t.m1Json) ? t.m1Json.length : 0;
+  const b = Array.isArray(t.m2Json) ? t.m2Json.length : 0;
+  return a + b;
+}
+
+export function rangeOf(t: { scoreEstimate: number | null; m1Json: unknown; m2Json: unknown }): ScoreRange | null {
+  return t.scoreEstimate == null ? null : scoreRange(t.scoreEstimate, testQuestionCount(t));
+}
+
 export async function listTests(userId: string) {
-  return prisma.satTest.findMany({
+  const rows = await prisma.satTest.findMany({
     where: { userId }, orderBy: { startedAt: "desc" }, take: 20,
-    select: { id: true, status: true, section: true, scoreEstimate: true, startedAt: true, finishedAt: true },
+    select: { id: true, status: true, section: true, scoreEstimate: true, startedAt: true, finishedAt: true, m1Json: true, m2Json: true },
   });
+  return rows.map(({ m1Json, m2Json, ...t }) => ({ ...t, range: rangeOf({ scoreEstimate: t.scoreEstimate, m1Json, m2Json }) }));
+}
+
+/**
+ * Latest range per section (issue 63). A finished practice test wins; the free check counts
+ * only until the first test of that section. The total appears once both sections have one.
+ */
+export async function latestRanges(userId: string): Promise<{ RW?: ScoreRange; MATH?: ScoreRange; total?: ScoreRange; fromCheck: boolean }> {
+  const rows = await prisma.satTest.findMany({
+    where: { userId, status: { in: ["DONE", "DIAGNOSTIC"] }, scoreEstimate: { not: null } },
+    orderBy: { finishedAt: "desc" },
+    select: { section: true, status: true, scoreEstimate: true, m1Json: true, m2Json: true },
+  });
+  const out: { RW?: ScoreRange; MATH?: ScoreRange; total?: ScoreRange; fromCheck: boolean } = { fromCheck: false };
+  for (const section of ["RW", "MATH"] as const) {
+    const mine = rows.filter((r) => r.section === section);
+    const pick = mine.find((r) => r.status === "DONE") ?? mine[0];
+    const r = pick ? rangeOf(pick) : null;
+    if (r) {
+      out[section] = r;
+      if (pick!.status === "DIAGNOSTIC") out.fromCheck = true;
+    }
+  }
+  if (out.RW && out.MATH) out.total = totalRange(out.RW, out.MATH);
+  return out;
+}
+
+/**
+ * This week's SAT sessions (issue 64). Skills are ranked from answers before this week, so the
+ * plan holds still while the student works through it; progress is this week's answers.
+ */
+export async function weekPlan(userId: string, opts: { targetScore: number | null; testDate: Date | null; currentScore: number | null; reviewDue: number }) {
+  const start = weekStartUtc();
+  const [before, week, tests, lastTest] = await Promise.all([
+    prisma.satAttempt.findMany({
+      where: { userId, createdAt: { lt: start } }, orderBy: { createdAt: "desc" }, take: 600,
+      select: { correct: true, question: { select: { skill: true } } },
+    }),
+    prisma.satAttempt.findMany({
+      where: { userId, createdAt: { gte: start } },
+      select: { mode: true, question: { select: { skill: true } } },
+    }),
+    prisma.satTest.count({ where: { userId, status: "DONE", finishedAt: { gte: start } } }),
+    prisma.satTest.findFirst({ where: { userId, status: "DONE" }, orderBy: { finishedAt: "desc" }, select: { finishedAt: true } }),
+  ]);
+  const skills = SKILLS.map((s) => {
+    const rows = before.filter((a) => a.question.skill === s.slug);
+    return { slug: s.slug, name: s.name, attempts: rows.length, pct: mastery(rows.map((r) => r.correct)).pct };
+  });
+  const plan = studyPlan({ currentScore: opts.currentScore, targetScore: opts.targetScore, testDate: opts.testDate });
+  const recent = lastTest?.finishedAt ? Date.now() - lastTest.finishedAt.getTime() < 28 * DAY_MS : false;
+  const sessions: WeekSession[] = weeklySessions({ perDay: plan.perDay, skills, reviewDue: opts.reviewDue, hasRecentTest: recent || tests > 0 });
+  const bySkill: Record<string, number> = {};
+  let reviewed = 0;
+  for (const a of week) {
+    if (a.mode === "REVIEW") reviewed++;
+    else if (a.mode === "PRACTICE") bySkill[a.question.skill] = (bySkill[a.question.skill] ?? 0) + 1;
+  }
+  const withDone = sessions.map((s) => ({ ...s, done: sessionDone(s, { bySkill, reviewed, testsFinished: tests }), progress: s.kind === "practice" ? Math.min(s.questions, bySkill[s.skill ?? ""] ?? 0) : null }));
+  return { weekStart: start, sessions: withDone, doneCount: withDone.filter((s) => s.done).length, plan };
 }
 
 /** Latest estimate per section from finished tests, for the overview. */
