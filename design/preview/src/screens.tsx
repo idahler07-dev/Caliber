@@ -1,6 +1,6 @@
 import * as React from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import { ArrowLeft, ArrowRight, Book, Calendar, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, Home, Lightning, Mail, MailOpen, Minus, Pencil, Plus, Target, User, Wallet } from "../../components/icons";
+import { ArrowLeft, ArrowRight, Book, Calendar, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, HelpCircle, Home, Lightning, Mail, MailOpen, Minus, Pencil, Plus, Target, User, Wallet } from "../../components/icons";
 import { Flag, allCountries, countryName, searchCountries } from "../../components/countries";
 import { SearchPick, type PickItem } from "../../components/search-pick";
 import { Button } from "../../components/button";
@@ -15,7 +15,8 @@ import { AskCal, QuickReplies, type ChatMessage } from "../../components/cal-cha
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
-import { CardTitle, CategoryTag, CollegeHeader, DateTile, DueIn, FactRow, FocusStat, ScoreEstimate, StatGroup, StepsBar, TabPanel, Tabs, WeekDots } from "../../components/data";
+import { Tooltip } from "../../components/overlays";
+import { CardTitle, CategoryTag, CollegeHeader, DateTile, DueIn, FocusStat, ScoreEstimate, StatGroup, StepsBar, WeekDots } from "../../components/data";
 import { CodeInput, type CodeState } from "../../components/code-input";
 import { cn } from "@/lib/utils";
 
@@ -1388,56 +1389,138 @@ export function HomeScreen() {
 
 
 /* ---------- College page (Quiet style, Dec 15) ----------
- * One college, few words: name and one meta line, four numbers, three tabs
- * of at most four short rows. Laptop adds a quiet deadlines column; phone
- * stacks it under the card. Sample college and figures.
+ * Everything on one page, grouped like a spec sheet: header, four headline
+ * numbers, then short sections (Admissions, Cost and aid, Academics,
+ * Students), each a compact grid of label-over-value cells. Laptop keeps
+ * "Your fit" and the deadlines in a side column; phone puts your fit under
+ * the numbers and the deadlines at the end. Sample college and figures.
  */
-const COLLEGE_TABS = [
-  { value: "fit", label: "Fit" },
-  { value: "applying", label: "Applying" },
-  { value: "money", label: "Money" },
+type Fact = { label: string; value?: string; hint?: string };
+
+const COLLEGE_SECTIONS: { title: string; facts: Fact[] }[] = [
+  {
+    title: "Admissions",
+    facts: [
+      { label: "Test policy", value: "Test-optional" },
+      { label: "Early Decision", value: "Nov 1", hint: "A binding round: if you get in, you go." },
+      { label: "Regular Decision", value: "Jan 2" },
+      { label: "Essays", value: "2 supplements" },
+      { label: "Interview", value: "Optional" },
+      { label: "Fee", value: "$75, waiver" },
+    ],
+  },
+  {
+    title: "Cost and aid",
+    facts: [
+      { label: "Meets full need", value: "Yes, internationals too" },
+      { label: "Internationals on aid", value: "61%" },
+      { label: "Average aid", value: "$68,400" },
+      { label: "CSS Profile", value: "Nov 1", hint: "A form many private colleges use to work out aid." },
+      { label: "English minimum" },
+    ],
+  },
+  {
+    title: "Academics",
+    facts: [
+      { label: "Students per teacher", value: "6" },
+      { label: "Open curriculum", value: "Yes" },
+      { label: "Popular majors", value: "Economics, CS, Biology" },
+    ],
+  },
+  {
+    title: "Students",
+    facts: [
+      { label: "Undergraduates", value: "6,800" },
+      { label: "International", value: "12%" },
+      { label: "Setting", value: "City, northeast US" },
+    ],
+  },
 ];
 
-const COLLEGE_FACTS: Record<string, [string, string | undefined, string?][]> = {
-  fit: [
-    ["Your GPA", "3.9"],
-    ["Your major", "Economics"],
-    ["International admit rate", undefined],
-  ],
-  applying: [
-    ["Early Decision", "Nov 1", "A binding round: if you get in, you go."],
-    ["Regular Decision", "Jan 2"],
-    ["Essays", "2"],
-    ["Fee", "$75"],
-  ],
-  money: [
-    ["Internationals on aid", "61%"],
-    ["Average aid", "$68,400"],
-    ["CSS Profile", "Nov 1", "A form many private colleges use to work out aid."],
-  ],
-};
+/* A section: small heading, hairline, then label-over-value cells, 2 across on phone, 3 on laptop. */
+function FactGrid({ title, facts }: { title: string; facts: Fact[] }) {
+  return (
+    <section aria-label={title}>
+      <h2 className="border-b pb-2.5 text-sm font-semibold text-ink">{title}</h2>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 pt-4 md:grid-cols-3">
+        {facts.map((f) => (
+          <div key={f.label} className="min-w-0">
+            <dt className="flex items-center gap-1 text-label leading-5 text-muted-foreground">
+              {f.label}
+              {f.hint && (
+                <Tooltip content={f.hint}>
+                  <button type="button" aria-label={`What is ${f.label}?`} className="relative grid size-4 cursor-help place-items-center rounded-full text-muted-foreground outline-2 outline-offset-2 outline-transparent after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-ring">
+                    <HelpCircle className="size-3.5" />
+                  </button>
+                </Tooltip>
+              )}
+            </dt>
+            <dd className={cn("mt-0.5 text-sm leading-5", f.value ? "font-medium text-ink" : "text-muted-foreground")}>{f.value ?? "Not verified"}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
 
-/* Your SAT on the middle-50% band (1200 to 1600): grey band, ink dot, one caption. */
-function SatFit({ you, low, high }: { you: number; low: number; high: number }) {
-  const min = 1200, max = 1600;
+/* Your fit: your SAT as a dot on the college's middle-50% band, then GPA and major. */
+function YourFit() {
+  const you = 1480, low = 1420, high = 1540, min = 1200, max = 1600;
   const at = (v: number) => `${((v - min) / (max - min)) * 100}%`;
   return (
-    <div className="flex flex-col gap-3 py-5" role="img" aria-label={`Your SAT ${you}, inside the middle 50% of ${low} to ${high}`}>
-      <div className="flex items-baseline justify-between">
-        <span className="text-sm text-ink-2">Your SAT</span>
-        <span className="text-sm font-medium tabular-nums text-ink">{you}</span>
+    <section aria-label="Your fit" className="flex flex-col gap-3">
+      <h2 className="text-sm font-semibold text-ink">Your fit</h2>
+      <div role="img" aria-label={`Your SAT ${you}, inside the middle 50% of ${low} to ${high}`} className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between text-label">
+          <span className="text-muted-foreground">Your SAT</span>
+          <span className="font-medium tabular-nums text-ink">{you}</span>
+        </div>
+        <div className="relative h-1.5 rounded-full bg-track">
+          <span className="absolute inset-y-0 rounded-full bg-input" style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }} />
+          <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink ring-[3px] ring-white" style={{ left: at(you) }} />
+        </div>
+        <div className="flex justify-between text-xs tabular-nums text-muted-foreground">
+          <span>{low}</span>
+          <span>middle 50%</span>
+          <span>{high}</span>
+        </div>
       </div>
-      <div className="relative h-1.5 rounded-full bg-track">
-        <span className="absolute inset-y-0 rounded-full bg-input" style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }} />
-        <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink ring-[3px] ring-white" style={{ left: at(you) }} />
-      </div>
-      <div className="text-xs text-muted-foreground">Inside the middle 50%</div>
-    </div>
+      <dl className="border-t">
+        {[
+          ["Your GPA", "3.9"],
+          ["Your major", "Economics"],
+        ].map(([l, v]) => (
+          <div key={l} className="flex items-baseline justify-between border-b py-2.5 text-label">
+            <dt className="text-muted-foreground">{l}</dt>
+            <dd className="font-medium text-ink">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function Deadlines() {
+  return (
+    <section aria-label="Deadlines" className="flex flex-col gap-3">
+      <h2 className="text-sm font-semibold text-ink">Deadlines</h2>
+      <ul className="flex flex-col gap-3">
+        {[
+          ["Nov 1", "Early Decision"],
+          ["Nov 1", "CSS Profile"],
+          ["Jan 2", "Regular Decision"],
+        ].map(([d, l]) => (
+          <li key={l} className="flex items-center gap-3">
+            <DateTile date={d} />
+            <span className="text-sm text-ink">{l}<span className="sr-only">, {d}</span></span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 export function CollegeScreen() {
-  const [tab, setTab] = React.useState("fit");
   const [saved, setSaved] = React.useState(false);
   const notYet = (e: React.MouseEvent) => {
     const a = (e.target as HTMLElement).closest("a");
@@ -1459,60 +1542,44 @@ export function CollegeScreen() {
         current="#colleges"
         actions={<Avatar />}
       >
-        <div className="pt-8 max-md:pt-5">
+        <div className="pt-6 max-md:pt-4">
           <a href="#colleges" className="inline-flex items-center gap-1 text-label text-muted-foreground no-underline hover:text-ink">
             <ArrowLeft className="size-4" />
             Colleges
           </a>
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_240px] gap-12 pt-6 pb-16 max-lg:grid-cols-1 max-lg:gap-10">
-          <div className="flex min-w-0 flex-col gap-8 max-md:gap-7">
-            <CollegeHeader
-              name="Halden University"
-              meta="Private · 6,800 students"
-              aside={
-                <Button variant={saved ? "ghost" : "secondary"} size="sm" onClick={() => { setSaved((v) => !v); toast(saved ? "Removed from your list" : "Added to your list"); }}>
-                  {saved ? <Check /> : <Plus />}
-                  <span className="max-sm:hidden">{saved ? "On your list" : "Add to list"}</span>
-                </Button>
-              }
-            />
-            <StatGroup
-              stats={[
-                { label: "Your fit", value: "71%", extra: <CategoryTag category="match" className="text-ink-2" /> },
-                { label: "Admit rate", value: "17%" },
-                { label: "SAT range", value: "1420–1540" },
-                { label: "Cost a year", value: "$84,200", extra: <Badge variant="ok" className="text-ink-2">Full need met</Badge> },
-              ]}
-            />
-            <Tabs label="College details" value={tab} onValueChange={setTab} tabs={COLLEGE_TABS}>
-              {COLLEGE_TABS.map((t) => (
-                <TabPanel key={t.value} value={t.value} className="pt-1 outline-none">
-                  {t.value === "fit" && <SatFit you={1480} low={1420} high={1540} />}
-                  <dl className={t.value === "fit" ? "border-t" : undefined}>
-                    {COLLEGE_FACTS[t.value].map(([label, value, hint]) => (
-                      <FactRow key={label} label={label} value={value} hint={hint} />
-                    ))}
-                  </dl>
-                </TabPanel>
-              ))}
-            </Tabs>
-            <p className="-mt-4 text-xs text-muted-foreground">Sample figures.</p>
+        <div className="flex flex-col gap-6 pt-4">
+          <CollegeHeader
+            name="Halden University"
+            meta="Private · Northeast US · 6,800 students"
+            aside={
+              <Button variant={saved ? "ghost" : "secondary"} size="sm" onClick={() => { setSaved((v) => !v); toast(saved ? "Removed from your list" : "Added to your list"); }}>
+                {saved ? <Check /> : <Plus />}
+                <span className="max-sm:hidden">{saved ? "On your list" : "Add to list"}</span>
+              </Button>
+            }
+          />
+          <StatGroup
+            stats={[
+              { label: "Your fit", value: "71%", extra: <CategoryTag category="match" className="text-ink-2" /> },
+              { label: "Admit rate", value: "17%", line: "2024" },
+              { label: "SAT range", value: "1420–1540", line: "Middle 50%" },
+              { label: "Cost a year", value: "$84,200", extra: <Badge variant="ok" className="text-ink-2">Full need met</Badge> },
+            ]}
+          />
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_260px] gap-10 pt-8 pb-14 max-lg:grid-cols-1 max-lg:gap-8 max-md:pt-7">
+          <div className="flex min-w-0 flex-col gap-8">
+            <div className="lg:hidden"><YourFit /></div>
+            {COLLEGE_SECTIONS.map((sec) => (
+              <FactGrid key={sec.title} {...sec} />
+            ))}
+            <div className="lg:hidden"><Deadlines /></div>
+            <p className="text-xs text-muted-foreground">Sample figures. Real pages name each source and the date it was checked.</p>
           </div>
-          <aside className="flex flex-col gap-3 lg:pt-1" aria-label="Deadlines">
-            <div className="text-label text-muted-foreground">Deadlines</div>
-            <ul className="flex flex-col gap-4">
-              {[
-                ["Nov 1", "Early Decision"],
-                ["Nov 1", "CSS Profile"],
-                ["Jan 2", "Regular Decision"],
-              ].map(([d, l]) => (
-                <li key={l} className="flex items-center gap-3">
-                  <DateTile date={d} />
-                  <span className="text-sm text-ink">{l}<span className="sr-only">, {d}</span></span>
-                </li>
-              ))}
-            </ul>
+          <aside className="flex flex-col gap-8 max-lg:hidden">
+            <YourFit />
+            <Deadlines />
           </aside>
         </div>
       </AppFrame>
