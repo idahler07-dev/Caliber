@@ -31,8 +31,10 @@ import {
 import { cn } from "@/lib/utils";
 import { CalculatorPanel, ReferenceSheet } from "./calculator";
 import { BarDivider, CrossOutKey, TimerReadout, ToolButton, ToolPanel } from "./parts";
+import { DomainTable } from "./score-report";
+import { domainReport, scoreRange } from "@/lib/sat/engine";
 
-type Q = { id: string; passage: string | null; stem: string; choices: string[]; chosen: string | null; answer?: string; explanation?: string };
+type Q = { id: string; skill?: string; passage: string | null; stem: string; choices: string[]; chosen: string | null; answer?: string; explanation?: string };
 type T = {
   id: string;
   status: string;
@@ -174,7 +176,7 @@ export function TestRunner({ initial }: { initial: T }) {
     }
   }
 
-  if (t.status === "DONE") return <TestResult t={t} />;
+  if (t.status === "DONE" || t.status === "DIAGNOSTIC") return <TestResult t={t} />;
 
   const n = t.questions.length;
   const q = t.questions[activeIdx];
@@ -411,17 +413,20 @@ function TestResult({ t }: { t: T }) {
   const right = t.questions.filter((q) => q.chosen === q.answer).length;
   const total = t.questions.length;
   const missed = total - right;
+  // A range, not one number (issue 63): fewer questions, wider range.
+  const range = t.scoreEstimate != null ? scoreRange(t.scoreEstimate, total) : null;
+  const domains = domainReport(t.questions.filter((q) => q.skill).map((q) => ({ skill: q.skill!, correct: q.chosen === q.answer })));
   return (
     <div className="space-y-4" data-testid="test-done">
       <div className="grid gap-3 md:grid-cols-3">
         <Tile title={`${SECTION_NAME[t.section]} estimate`} icon={Exam} className="md:col-span-2">
-          <Big unit="of 800">{t.scoreEstimate ?? "—"}</Big>
+          <Big unit="of 800">{range ? `${range.low}\u2013${range.high}` : "—"}</Big>
           <div className="space-y-2">
             <div role="img" aria-label={`${right} of ${total} correct`} className="relative h-1.5 overflow-hidden rounded-full bg-track">
               <Grow to={total ? (right / total) * 100 : 0} className="bg-ink" />
             </div>
             <p className="text-label text-muted-foreground tabular-nums">
-              {right} of {total} correct. An estimate from a practice test, not an official score.
+              {right} of {total} correct. A range, because {total} questions can only narrow your score so far. An estimate from practice, not an official score.
             </p>
           </div>
         </Tile>
@@ -441,6 +446,11 @@ function TestResult({ t }: { t: T }) {
           </div>
         </Tile>
       </div>
+      {domains.length > 0 ? (
+        <Tile title="By domain" icon={ListChecks}>
+          <DomainTable rows={domains} practiceLinks />
+        </Tile>
+      ) : null}
       <Tile title="Questions" icon={ListChecks}>
         <ol className="-mt-1 flex flex-col divide-y">
           {t.questions.map((q, n) => {

@@ -3,6 +3,7 @@ import { CaliberLogo } from "@/components/ui/logo";
 import { en } from "@/messages/en";
 
 const FREE_TOOLS = [
+  { href: "/free-sat-test", label: "Free SAT check" },
   { href: "/tools/gpa-converter", label: "GPA converter" },
   { href: "/tools/sat-target", label: "SAT target calculator" },
   { href: "/tools/english-converter", label: "English score converter" },

@@ -1,5 +1,7 @@
 /** Pure SAT practice logic. No database, no network. */
 
+import { SKILLS, type Section } from "./skills";
+
 export const REVIEW_DAYS = [1, 3, 7, 21] as const;
 export const DAY_MS = 86_400_000;
 
@@ -215,4 +217,127 @@ export function isGridInCorrect(givenRaw: string, expectedRaw: string): boolean 
     }
   }
   return false;
+}
+
+/* ---------- Honest score ranges (issue 63) ---------- */
+
+export type ScoreRange = { low: number; high: number; mid: number };
+
+const roundTo10 = (n: number) => Math.round(n / 10) * 10;
+const clampScore = (n: number) => Math.max(200, Math.min(800, n));
+
+/**
+ * The range a section estimate could reasonably sit in. Fewer questions means a wider range:
+ * the half-width follows the spread of a pass rate over `answered` questions on the 200 to 800
+ * scale, and never goes below 30 points because the estimate itself is only a model.
+ */
+export function scoreRange(mid: number, answered: number): ScoreRange {
+  const n = Math.max(1, answered);
+  const half = Math.max(30, roundTo10((600 * 0.5) / Math.sqrt(n)));
+  const m = clampScore(roundTo10(mid));
+  return { low: clampScore(m - half), high: clampScore(m + half), mid: m };
+}
+
+/** Total (400 to 1600) range from two section ranges. Section errors partly cancel, so the half-width is the root of the sum of squares. */
+export function totalRange(rw: ScoreRange, math: ScoreRange): ScoreRange {
+  const mid = rw.mid + math.mid;
+  const half = roundTo10(Math.sqrt(((rw.high - rw.low) / 2) ** 2 + ((math.high - math.low) / 2) ** 2));
+  return { low: Math.max(400, mid - half), high: Math.min(1600, mid + half), mid };
+}
+
+export function formatRange(r: ScoreRange): string {
+  return r.low === r.high ? String(r.mid) : `${r.low} to ${r.high}`;
+}
+
+export type DomainRow = { slug: string; name: string; section: Section; correct: number; total: number; pct: number | null };
+
+/** Correct out of total per content domain, in the College Board's order. Domains with no questions are left out. */
+export function domainReport(items: { skill: string; correct: boolean }[]): DomainRow[] {
+  return SKILLS.map((s) => {
+    const mine = items.filter((i) => i.skill === s.slug);
+    const correct = mine.filter((i) => i.correct).length;
+    return { slug: s.slug, name: s.name, section: s.section, correct, total: mine.length, pct: mine.length ? Math.round((correct / mine.length) * 100) : null };
+  }).filter((r) => r.total > 0);
+}
+
+/* ---------- Free diagnostic (issue 62) ---------- */
+
+/**
+ * Section estimate from a short, non-adaptive check. Harder questions count more
+ * (1, 2 or 3 points by difficulty), so getting only the easy ones right lands lower.
+ */
+export function diagnosticEstimate(items: { difficulty: number; correct: boolean }[]): ScoreRange | null {
+  if (items.length === 0) return null;
+  let got = 0;
+  let max = 0;
+  for (const i of items) {
+    const w = Math.min(3, Math.max(1, i.difficulty));
+    max += w;
+    if (i.correct) got += w;
+  }
+  return scoreRange(200 + 600 * (got / max), items.length);
+}
+
+/* ---------- Weekly study plan (issue 64) ---------- */
+
+export type WeekSession = {
+  key: string;
+  kind: "review" | "practice" | "test";
+  title: string;
+  detail: string;
+  questions: number;
+  skill: string | null;
+  href: string;
+};
+
+export const SESSIONS_PER_WEEK = 5;
+export const REST_DAYS = 2;
+
+/** Monday 00:00 UTC of the week that contains `now`. */
+export function weekStartUtc(now = new Date()): Date {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const dow = (d.getUTCDay() + 6) % 7; // Monday = 0
+  return new Date(d.getTime() - dow * DAY_MS);
+}
+
+/**
+ * This week's sessions: five sized blocks with two rest days, so missing a day costs nothing.
+ * Weakest skills first (not started counts as weakest), review when items are due, and a
+ * practice test when there's no recent estimate.
+ */
+export function weeklySessions(opts: {
+  perDay: number;
+  skills: { slug: string; name: string; pct: number | null; attempts: number }[];
+  reviewDue: number;
+  hasRecentTest: boolean;
+}): WeekSession[] {
+  const size = Math.max(10, Math.min(40, Math.round(opts.perDay / 5) * 5));
+  const weakest = [...opts.skills].sort((a, b) => {
+    const pa = a.pct ?? -1;
+    const pb = b.pct ?? -1;
+    return pa - pb || a.attempts - b.attempts || a.name.localeCompare(b.name);
+  });
+  const out: WeekSession[] = [];
+  if (opts.reviewDue > 0) {
+    const n = Math.min(opts.reviewDue, size);
+    out.push({ key: "review", kind: "review", title: "Review what you missed", detail: `${n} review question${n === 1 ? "" : "s"}`, questions: n, skill: null, href: "/sat/review" });
+  }
+  if (!opts.hasRecentTest) {
+    out.push({ key: "test", kind: "test", title: "Take a practice test", detail: "One section, to update your score range", questions: 0, skill: null, href: "/sat/tests" });
+  }
+  for (const s of weakest) {
+    if (out.length >= SESSIONS_PER_WEEK) break;
+    out.push({ key: `practice-${s.slug}`, kind: "practice", title: s.name, detail: `${size} questions`, questions: size, skill: s.slug, href: `/sat/practice?skill=${s.slug}` });
+  }
+  return out.slice(0, SESSIONS_PER_WEEK);
+}
+
+/** A session counts as done this week once the student has answered its size in that skill (or any review / test for those kinds). */
+export function sessionDone(
+  s: WeekSession,
+  week: { bySkill: Record<string, number>; reviewed: number; testsFinished: number },
+): boolean {
+  if (s.kind === "review") return week.reviewed >= s.questions;
+  if (s.kind === "test") return week.testsFinished > 0;
+  return (week.bySkill[s.skill ?? ""] ?? 0) >= s.questions;
 }

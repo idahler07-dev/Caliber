@@ -116,6 +116,63 @@ test.describe("SAT", () => {
     expect((await request.post("/api/sat/tests", { data: { section: "RW" } })).status()).toBe(402);
   });
 
+  test("free SAT check: signed out, one question at a time, ranges, saved after sign-in", async ({ playwright, baseURL, request, page }) => {
+    const anon = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+    const start = await anon.post("/api/sat/diagnostic");
+    expect(start.status()).toBe(200);
+    const { token, count } = await start.json();
+    expect(count).toBeGreaterThan(8);
+    expect((await anon.get(`/api/sat/diagnostic?t=bad.token&i=0`)).status()).toBe(400);
+    expect((await anon.get(`/api/sat/diagnostic?t=${encodeURIComponent(token)}&i=${count}`)).status()).toBe(400);
+    const answers: Record<string, string> = {};
+    for (let i = 0; i < count; i++) {
+      const r = await anon.get(`/api/sat/diagnostic?t=${encodeURIComponent(token)}&i=${i}`);
+      expect(r.status(), `question ${i}`).toBe(200);
+      const { question } = await r.json();
+      expect(question).not.toHaveProperty("answer");
+      expect(question).not.toHaveProperty("explanation");
+      expect(question).not.toHaveProperty("hint");
+      answers[question.id] = "A";
+    }
+    const g = await anon.post("/api/sat/diagnostic/grade", { data: { token, answers } });
+    expect(g.status()).toBe(200);
+    const { result, resultToken } = await g.json();
+    expect(JSON.stringify(result)).not.toContain('"answer"');
+    for (const s of result.sections) {
+      expect(s.range.low).toBeLessThan(s.range.high);
+      expect(s.label).toMatch(/^\d{3} to \d{3}$/);
+    }
+    expect(result.total.label).toMatch(/^\d{3,4} to \d{3,4}$/);
+    expect(result.domains.length).toBeGreaterThan(0);
+    // saving needs an account
+    expect((await anon.post("/api/sat/diagnostic/claim", { data: { resultToken } })).status()).toBe(401);
+    await anon.dispose();
+
+    expect((await request.post("/api/sat/diagnostic/claim", { data: { resultToken: "x".repeat(20) } })).status()).toBe(400);
+    const c1 = await (await request.post("/api/sat/diagnostic/claim", { data: { resultToken } })).json();
+    expect(c1.claimed).toBe(true);
+    const c2 = await (await request.post("/api/sat/diagnostic/claim", { data: { resultToken } })).json();
+    expect(c2.claimed).toBe(false);
+
+    await page.goto("/sat");
+    await expect(page.getByText("Current estimate, from your free check")).toBeVisible();
+    await expect(page.getByTestId("week-plan")).toBeVisible();
+    // the free check never uses up the Free plan's practice test
+    expect((await request.post("/api/sat/tests", { data: { section: "MATH" } })).status()).toBe(201);
+  });
+
+  test("free SAT check page: starts without signing in", async ({ browser }) => {
+    const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+    const p = await ctx.newPage();
+    await p.goto("/free-sat-test");
+    await p.getByRole("button", { name: "Start the free check" }).click();
+    await expect(p.getByText(/Question 1 of \d+/)).toBeVisible();
+    await p.getByRole("radio").first().click();
+    await p.getByRole("button", { name: "Next" }).click();
+    await expect(p.getByText(/Question 2 of \d+/)).toBeVisible();
+    await ctx.close();
+  });
+
   test("another user cannot read or change my test", async ({ request, browser }) => {
     const { id } = await (await request.post("/api/sat/tests", { data: { section: "RW" } })).json();
     const other = await browser.newContext({ storageState: ADMIN_STORAGE });

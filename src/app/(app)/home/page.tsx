@@ -17,7 +17,7 @@ import { prisma } from "@/lib/db";
 import { cn } from "@/lib/utils";
 import { loadAdmissionsSignals, toEvaluationInput } from "@/server/admissions";
 import { listDeadlines } from "@/server/deadlines";
-import { latestEstimates, practiceQuota, reviewCounts } from "@/server/sat";
+import { latestRanges, practiceQuota, reviewCounts } from "@/server/sat";
 import { requireCurrentUser } from "@/server/session";
 import { en } from "@/messages/en";
 
@@ -68,7 +68,7 @@ export default async function HomePage() {
     listDeadlines(user.id),
     practiceQuota(user.id),
     reviewCounts(user.id),
-    latestEstimates(user.id),
+    latestRanges(user.id),
     prisma.satTest.findMany({
       where: { userId: user.id, status: "DONE", scoreEstimate: { not: null } },
       orderBy: { finishedAt: "desc" },
@@ -156,10 +156,12 @@ export default async function HomePage() {
   const doneShare = (profileSummary.stage2CompleteCount / Math.max(1, profileSummary.stage2TotalCount)) * 100;
 
   // score estimate: both sections from finished practice tests
-  const total = satEst.RW != null && satEst.MATH != null ? satEst.RW + satEst.MATH : null;
+  // Shown as ranges, never one number (issue 63); the chart keeps each test's middle value as a trend.
+  const span = (r?: { low: number; high: number }) => (r ? `${r.low}\u2013${r.high}` : null);
+  const total = span(satEst.total);
   const sections = [
-    { label: "Reading and Writing", value: satEst.RW },
-    { label: "Math", value: satEst.MATH },
+    { label: "Reading and Writing", value: span(satEst.RW) },
+    { label: "Math", value: span(satEst.MATH) },
   ];
   const history = [...tests].reverse().map((t) => ({
     label: `${t.section === "MATH" ? "M" : "RW"} ${formatInTimeZone(t.finishedAt ?? t.startedAt, tz, "MMM d")}`,
@@ -250,7 +252,7 @@ export default async function HomePage() {
             <div className="flex flex-1 flex-col gap-5">
               <div className="min-w-0">
                 <Big unit={total != null ? "of 1600" : undefined}>{total ?? "—"}</Big>
-                <div className="mt-1 text-[13px] text-muted-foreground">{total != null ? "From your latest practice tests" : "Finish both sections for a total"}</div>
+                <div className="mt-1 text-[13px] text-muted-foreground">{total != null ? (satEst.fromCheck ? "A range, from your free SAT check" : "A range, from your latest practice tests") : "Finish both sections for a total"}</div>
               </div>
               {history.length >= 2 && (
                 <Columns

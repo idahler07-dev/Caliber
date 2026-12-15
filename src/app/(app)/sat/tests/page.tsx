@@ -22,7 +22,7 @@ export default async function TestsPage() {
   const [tests, tier] = await Promise.all([listTests(user.id), getTier(user.id)]);
   const limit = limitsFor(tier).practiceTests;
   const open = tests.find((t) => t.status === "IN_PROGRESS");
-  const reason = !open && tests.length >= limit ? "The free plan includes one practice test, and you have used it." : null;
+  const reason = !open && tests.filter((t) => t.status !== "DIAGNOSTIC").length >= limit ? "The free plan includes one practice test, and you have used it." : null;
   const tz = user.timeZone || "UTC";
   return (
     <div className="space-y-6 pb-14">
@@ -57,7 +57,7 @@ export default async function TestsPage() {
         ) : (
           <ul className="-mt-1 flex flex-col divide-y" data-testid="test-list">
             {tests.map((t) => {
-              const done = t.status === "DONE";
+              const done = t.status === "DONE" || t.status === "DIAGNOSTIC";
               return (
                 <li key={t.id}>
                   <Link
@@ -65,12 +65,12 @@ export default async function TestsPage() {
                     className="group -mx-2 flex items-center gap-4 rounded-xl px-2 py-3 no-underline outline-2 outline-offset-2 outline-transparent transition-colors duration-100 hover:bg-subtle focus-visible:outline-ring"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-ink">{SECTION[t.section as keyof typeof SECTION] ?? t.section}</span>
+                      <span className="block truncate text-sm font-medium text-ink">{SECTION[t.section as keyof typeof SECTION] ?? t.section}{t.status === "DIAGNOSTIC" ? " · free check" : ""}</span>
                       <span className="block text-[13px] text-muted-foreground tabular-nums">{formatInTimeZone(t.startedAt, tz, "MMM d, yyyy")}</span>
                     </span>
                     {done ? (
                       <span className="flex items-baseline gap-1 tabular-nums">
-                        <span className="text-[17px] font-medium tracking-[-.01em] text-ink">{t.scoreEstimate}</span>
+                        <span className="text-[17px] font-medium tracking-[-.01em] text-ink">{t.range ? `${t.range.low}\u2013${t.range.high}` : t.scoreEstimate}</span>
                         <span className="text-[13px] text-muted-foreground">of 800</span>
                       </span>
                     ) : (
