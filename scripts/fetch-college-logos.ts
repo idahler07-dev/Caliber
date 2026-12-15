@@ -10,7 +10,7 @@
  *    logo (P154), icon (P2910), coat of arms (P94) and seal (P158) files.
  * 3. Wikimedia Commons: each file's size and licence; we keep the one that
  *    fits a small square best (src/lib/college-logo-pick.ts).
- * 4. Writes public/college-logos/<slug>.png (fits 128x128),
+ * 4. Writes public/college-logos/<slug>.png (fits 96x96, 2x the largest tile),
  *    public/college-logos/sources.json (file page, licence, author per logo)
  *    and src/lib/college-logo-index.ts (which slugs have a logo).
  *
@@ -36,13 +36,15 @@ const ROOT = path.resolve(__dirname, "..");
 const OUT_DIR = path.join(ROOT, "public/college-logos");
 const INDEX_FILE = path.join(ROOT, "src/lib/college-logo-index.ts");
 const SOURCES_FILE = path.join(OUT_DIR, "sources.json");
-const BOX = 128;
+const BOX = 96;
 
 type College = { ipeds: string; name: string; state: string; slug: string };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function fetchWithRetry(url: string, init: RequestInit = {}, tries = 6): Promise<Response> {
+const MAX_WAIT_MS = 60_000;
+
+async function fetchWithRetry(url: string, init: RequestInit = {}, tries = 5): Promise<Response> {
   let last: unknown;
   for (let attempt = 1; attempt <= tries; attempt++) {
     try {
@@ -50,7 +52,8 @@ async function fetchWithRetry(url: string, init: RequestInit = {}, tries = 6): P
       if (res.status === 429 || res.status >= 500) {
         const retryAfter = Number(res.headers.get("retry-after") || "0");
         last = new Error(`HTTP ${res.status} for ${url.slice(0, 120)}`);
-        await sleep(Math.max(retryAfter * 1000, attempt * 5000));
+        console.warn(`  ${res.status} from ${new URL(url).host}, retry ${attempt}/${tries}`);
+        await sleep(Math.min(MAX_WAIT_MS, Math.max(retryAfter * 1000, attempt * 5000)));
         continue;
       }
       return res;
@@ -62,7 +65,7 @@ async function fetchWithRetry(url: string, init: RequestInit = {}, tries = 6): P
   throw last instanceof Error ? last : new Error(String(last));
 }
 
-async function loadScorecard(): Promise<College[]> {
+async function loadScorecardApi(): Promise<College[]> {
   const key = process.env.COLLEGE_SCORECARD_API_KEY || "DEMO_KEY";
   const out: College[] = [];
   for (let page = 0; ; page++) {
@@ -86,9 +89,53 @@ async function loadScorecard(): Promise<College[]> {
       if (!r.id || !name) continue;
       out.push({ ipeds: String(r.id), name, state: (r["school.state"] ?? "").trim(), slug: slugifyCollegeName(name) });
     }
+    console.log(`  Scorecard page ${page + 1}: ${out.length} colleges so far`);
     if ((page + 1) * body.metadata.per_page >= body.metadata.total || body.results.length === 0) break;
   }
   return out;
+}
+
+/*
+ * Fallback when the Scorecard API is rate limited (DEMO_KEY is shared): the
+ * Urban Institute's copy of the IPEDS directory, which carries the same
+ * institution names Scorecard uses. It has every institution, so the logo set
+ * is wider than Caliber's 1,520; extra files are simply never shown.
+ */
+async function loadIpedsDirectory(): Promise<College[]> {
+  for (const year of [2023, 2022, 2021]) {
+    const out: College[] = [];
+    let url: string | null = `https://educationdata.urban.org/api/v1/college-university/ipeds/directory/${year}/`;
+    try {
+      while (url) {
+        const res = await fetchWithRetry(url);
+        if (!res.ok) throw new Error(`Urban HTTP ${res.status}`);
+        const body = (await res.json()) as {
+          next: string | null;
+          results: { unitid: number; inst_name: string | null; state_abbr: string | number | null; degree_granting?: number | null }[];
+        };
+        for (const r of body.results) {
+          const name = (r.inst_name ?? "").trim();
+          if (!r.unitid || !name || r.degree_granting === 0) continue;
+          out.push({ ipeds: String(r.unitid), name, state: String(r.state_abbr ?? ""), slug: slugifyCollegeName(name) });
+        }
+        console.log(`  IPEDS ${year}: ${out.length} institutions so far`);
+        url = body.next;
+      }
+      if (out.length > 0) return out;
+    } catch (err) {
+      console.warn(`  IPEDS directory ${year} failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  throw new Error("No college list: Scorecard and the IPEDS directory both failed");
+}
+
+async function loadScorecard(): Promise<College[]> {
+  try {
+    return await loadScorecardApi();
+  } catch (err) {
+    console.warn(`Scorecard API failed (${err instanceof Error ? err.message : String(err)}); using the IPEDS directory.`);
+    return loadIpedsDirectory();
+  }
 }
 
 type Files = Record<LogoKind, Set<string>>;
@@ -122,6 +169,7 @@ async function loadWikidata(ipedsIds: string[]): Promise<Map<string, { item: str
       entry.files[b.kind.value as LogoKind].add(file);
       out.set(ipeds, entry);
     }
+    console.log(`  Wikidata: ${Math.min(i + 150, ipedsIds.length)}/${ipedsIds.length} checked, ${out.size} with files`);
     await sleep(1000);
   }
   return out;
@@ -226,7 +274,10 @@ async function main() {
     return [{ college: c, item: w.item, pick, fi: info.get(pick.file)! }];
   });
 
+  console.log(`Downloading ${jobs.length} logos...`);
+  let done = 0;
   await pool(jobs, 4, async ({ college, item, pick, fi }) => {
+    if (++done % 100 === 0) console.log(`  ${done}/${jobs.length}`);
     try {
       const res = await fetchWithRetry(fi.thumb);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
