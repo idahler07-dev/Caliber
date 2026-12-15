@@ -94,6 +94,7 @@ test.describe("Cal's onboarding", () => {
     await expect(page.getByLabel("Your first name")).toHaveValue("Dana");
     await page.getByLabel("Your first name").fill("Dana K");
     await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("heading", { name: /What grade are you in/ })).toBeVisible();
     await skipAll(page);
     await expect(page.getByRole("heading", { name: "You're all set, Dana K" })).toBeVisible();
   });
