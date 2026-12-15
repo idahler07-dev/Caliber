@@ -1,14 +1,15 @@
 import { setCalFinish } from "../../components/cal";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "./index.css";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Toaster } from "../../components/feedback";
 import { Kit } from "./kit";
-import { HomeScreen, OnboardingScreen, SignInScreen } from "./screens";
+import { CollegeScreen, HomeScreen, OnboardingScreen, SignInScreen } from "./screens";
 
-const PAGES = { kit: Kit, home: HomeScreen, "sign-in": SignInScreen, onboarding: OnboardingScreen } as const;
+const PAGES = { kit: Kit, home: HomeScreen, "sign-in": SignInScreen, onboarding: OnboardingScreen, college: CollegeScreen } as const;
 type Page = keyof typeof PAGES;
 
 function usePage(): Page {

@@ -7,10 +7,13 @@
  * - Width never changes between states (all labels are stacked in one grid cell).
  * - Loading sets aria-busy; the result is announced to screen readers.
  * The icons are the kit's Phosphor set (components/icons.tsx), animated with Motion.
+ * "Check answer" keeps its own colour: right and wrong show only a small
+ * macOS-colour mark and a word, never a green or red button.
  */
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bookmark, Close, Trash, Undo } from "./icons";
+import { Bookmark, Trash, Undo } from "./icons";
+import { ResultMark } from "./controls";
 import { Button, type ButtonProps } from "./button";
 import { Spinner } from "./c-ring";
 import { cn } from "@/lib/utils";
@@ -125,8 +128,6 @@ export function ConfirmButton({
       {doneLabel}
     </>
   );
-  const isCheck = kind === "check";
-
   return (
     <Button
       {...props}
@@ -134,11 +135,6 @@ export function ConfirmButton({
       data-state={state}
       onClick={handle}
       className={cn(
-        isCheck && props.variant !== "soft" && "data-[state=done]:bg-ok! data-[state=done]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_0_0_1px_var(--ok-dark),0_1px_2px_rgba(23,23,23,.25)]!",
-        isCheck && props.variant === "tactile" && "data-[state=done]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_var(--lip)_0_var(--ok-dark)]!",
-        isCheck && props.variant === "soft" && "data-[state=done]:bg-ok-bg! data-[state=done]:text-ok!",
-        isCheck && "data-[state=wrong]:bg-bad! data-[state=wrong]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_0_0_1px_var(--bad-dark),0_1px_2px_rgba(23,23,23,.25)]!",
-        isCheck && props.variant === "tactile" && "data-[state=wrong]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_var(--lip)_0_var(--bad-dark)]!",
         loads && "[&_.trail]:transition-transform [&_.trail]:duration-200 hover:[&_.trail]:translate-x-0.5",
         className,
       )}
@@ -180,15 +176,13 @@ export function ConfirmButton({
           )}
           {state === "wrong" && (
             <motion.span key="wrong" aria-hidden="true" variants={swap} initial="hidden" animate="shown" exit="gone" className="inline-flex items-center gap-1.5">
-              <motion.span className="flex" animate={{ x: [0, -4, 4, -3, 2, 0] }} transition={{ duration: 0.4 }}>
-                <Close className="size-[17px]" bold />
-              </motion.span>
+              <ResultMark result="wrong" />
               Not quite
             </motion.span>
           )}
           {state === "done" && kind && (
             <motion.span key="done" aria-hidden="true" variants={swap} initial="hidden" animate="shown" exit="gone" className="inline-flex items-center gap-1.5">
-              <DoneIcon kind={kind} />
+              {kind === "check" ? <ResultMark result="right" /> : <DoneIcon kind={kind} />}
               {doneLabel}
             </motion.span>
           )}

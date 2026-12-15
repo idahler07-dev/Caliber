@@ -66,7 +66,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
                 animate={{ opacity: 1, scale: 1, transition: { duration: 0.2, ease: EO } }}
                 exit={{ opacity: 0, scale: still ? 1 : 0.98, transition: { duration: 0.15, ease: EI } }}
               >
-                <D.Title className="pr-8 text-lg font-bold leading-[26px] tracking-[-.01em] text-ink">{title}</D.Title>
+                <D.Title className="pr-8 text-lg font-semibold leading-[26px] tracking-[-.01em] text-ink">{title}</D.Title>
                 {description ? (
                   <D.Description className="mt-1.5 text-body leading-6 text-ink-2">{description}</D.Description>
                 ) : (
@@ -107,7 +107,7 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
               >
                 {phone && <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-soft-press" aria-hidden="true" />}
                 <div className="relative border-b px-6 pt-5 pb-4">
-                  <D.Title className="pr-8 text-lg font-bold leading-[26px] tracking-[-.01em] text-ink">{title}</D.Title>
+                  <D.Title className="pr-8 text-lg font-semibold leading-[26px] tracking-[-.01em] text-ink">{title}</D.Title>
                   {description ? (
                     <D.Description className="mt-1 text-sm leading-[22px] text-muted-foreground">{description}</D.Description>
                   ) : (

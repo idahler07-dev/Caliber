@@ -127,7 +127,7 @@ export function TopBar({ logo, title, back, actions }: { logo: React.ReactNode; 
       ) : (
         <div className="flex h-11 items-center pl-2">{logo}</div>
       )}
-      {title && <b className="min-w-0 flex-1 truncate text-body font-bold tracking-[-.01em]">{title}</b>}
+      {title && <b className="min-w-0 flex-1 truncate text-body font-semibold tracking-[-.01em]">{title}</b>}
       <div className="ml-auto flex items-center gap-1.5">{actions}</div>
     </header>
   );
@@ -193,8 +193,8 @@ export function PageHeader({ kicker, title, lede, aside }: { kicker?: string; ti
   return (
     <div className="flex items-end justify-between gap-6 border-b pt-12 pb-8 max-md:flex-col max-md:items-start max-md:gap-4 max-md:pt-6 max-md:pb-6">
       <div className="min-w-0">
-        {kicker && <div className="mb-2 text-xs font-semibold uppercase tracking-[.06em] text-muted-foreground">{kicker}</div>}
-        <h1 className="text-[32px] font-bold leading-10 tracking-[-.025em] text-ink max-md:text-[28px] max-md:leading-9">{title}</h1>
+        {kicker && <div className="mb-2 text-label text-muted-foreground">{kicker}</div>}
+        <h1 className="text-[32px] font-semibold leading-10 tracking-[-.025em] text-ink max-md:text-[28px] max-md:leading-9">{title}</h1>
         {lede && <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-2">{lede}</p>}
       </div>
       {aside && <div className="flex shrink-0 items-center gap-2">{aside}</div>}
@@ -207,7 +207,7 @@ export function Section({ id, kicker, title, lede, children }: { id?: string; ki
   return (
     <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className="border-b py-12 last:border-b-0 max-md:py-8">
       {kicker && <div className="mb-2 text-label font-medium text-muted-foreground">{kicker}</div>}
-      <h2 id={id ? `${id}-title` : undefined} className="text-2xl font-bold leading-8 tracking-[-.02em] text-ink">
+      <h2 id={id ? `${id}-title` : undefined} className="text-2xl font-semibold leading-8 tracking-[-.02em] text-ink">
         {title}
       </h2>
       {lede && <p className="mt-2 max-w-[60ch] text-body leading-6 text-ink-2">{lede}</p>}

@@ -1,11 +1,11 @@
 import * as React from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import { ArrowLeft, ArrowRight, Book, Calendar, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, Home, Lightning, Mail, MailOpen, Minus, Pencil, Plus, Target, User, Wallet } from "../../components/icons";
+import { ArrowLeft, ArrowRight, Book, Calendar, Chalkboard, Clipboard, Funnel, TrendUp, type Icon, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, Home, Lightning, Mail, MailOpen, Minus, Pencil, Plus, Target, User, Wallet } from "../../components/icons";
 import { Flag, allCountries, countryName, searchCountries } from "../../components/countries";
 import { SearchPick, type PickItem } from "../../components/search-pick";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
-import { Card, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
+import { Badge, Card, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
 import { Spinner } from "../../components/c-ring";
 import { CRing } from "../../components/c-ring";
 import { Cal, CalHero } from "../../components/cal";
@@ -15,7 +15,7 @@ import { AskCal, QuickReplies, type ChatMessage } from "../../components/cal-cha
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
-import { CardTitle, DateTile, DueIn, FocusStat, ScoreEstimate, StepsBar, WeekDots } from "../../components/data";
+import { CardTitle, CategoryTag, CollegeHeader, ScoreEstimate, StepsBar } from "../../components/data";
 import { CodeInput, type CodeState } from "../../components/code-input";
 import { cn } from "@/lib/utils";
 
@@ -156,13 +156,13 @@ export function SignInScreen() {
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }} className="w-full max-w-[420px]">
         {/* Cal peeks over the card's top edge, holding on: never on the form itself */}
         <CalPeek size={60} cal={<CalStage stage={cal} follow={false} behind />}>
-        <Card className="relative gap-0 rounded-[28px] p-8 shadow-[0_0_0_1px_var(--border),var(--sh-md)] max-sm:p-6">
+        <Card className="relative gap-0 rounded-[24px] p-8 max-sm:p-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EO } }} exit={{ opacity: 0, x: -16, transition: { duration: 0.15 } }}>
               {step === "start" ? (
                 <>
                   <CaliberLogo className="h-7" />
-                  <h1 className="mt-8 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Sign in to Caliber</h1>
+                  <h1 className="mt-8 text-[28px] font-semibold leading-9 tracking-[-.025em]">Sign in to Caliber</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">New here? Signing in creates your account.</p>
                   <Button
                     variant="secondary"
@@ -217,7 +217,7 @@ export function SignInScreen() {
                     Back
                   </Button>
                   <MailOpen className="mt-6 size-8 text-ink" aria-hidden="true" />
-                  <h1 className="mt-4 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Check your inbox</h1>
+                  <h1 className="mt-4 text-[28px] font-semibold leading-9 tracking-[-.025em]">Check your inbox</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">
                     Enter the code we sent to <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>.
                   </p>
@@ -507,8 +507,8 @@ function ChoiceList({ name, options, picked, onPick, onLook, meta, layout }: { n
   const ring = (on: boolean) =>
     cn(
       "outline-none shadow-[0_0_0_1px_var(--border)] transition-[background-color,box-shadow,transform] duration-150",
-      "hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(23,23,23,.22),0_6px_16px_-10px_rgba(23,23,23,.3)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
-      on && "shadow-[0_0_0_2px_var(--cal-strong)] hover:translate-y-0 hover:shadow-[0_0_0_2px_var(--cal-strong)]",
+      "hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
+      on && "shadow-[0_0_0_1.5px_var(--cal-strong)] hover:shadow-[0_0_0_1.5px_var(--cal-strong)]",
     );
 
   if (layout === "tiles")
@@ -695,7 +695,7 @@ function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode;
           {step}
         </motion.div>
       )}
-      <motion.h1 variants={RISE} ref={refEl} tabIndex={-1} className="max-w-[22ch] text-h2 font-extrabold tracking-[-0.02em] text-balance text-ink outline-none sm:text-[30px] sm:leading-[38px] lg:text-[34px] lg:leading-[42px]">
+      <motion.h1 variants={RISE} ref={refEl} tabIndex={-1} className="max-w-[22ch] text-h2 font-semibold tracking-[-0.02em] text-balance text-ink outline-none sm:text-[30px] sm:leading-[38px] lg:text-[34px] lg:leading-[42px]">
         {children}
       </motion.h1>
       {hint && (
@@ -1030,9 +1030,9 @@ export function OnboardingScreen() {
               )}
               {step === "recap" && (
                 <>
-                  <motion.ul variants={RISE} aria-label="Your answers" className="flex flex-wrap gap-2 max-lg:justify-center">
+                  <motion.ul variants={RISE} aria-label="Your answers" className="flex flex-wrap gap-x-5 gap-y-2 max-lg:justify-center">
                     {recapChips(answers).map(([k, icon, text]) => (
-                      <li key={k} className="inline-flex h-8 items-center gap-2 rounded-full bg-white px-3 text-label font-medium text-ink shadow-[inset_0_0_0_1px_var(--input)] [&_svg]:h-3 [&_svg]:w-[18px]">
+                      <li key={k} className="inline-flex h-6 items-center gap-2 text-label text-ink-2 [&_svg]:h-3 [&_svg]:w-[18px]">
                         {icon}
                         {text}
                       </li>
@@ -1119,7 +1119,166 @@ const DEADLINES = [
 ] as const;
 
 function Avatar() {
-  return <span className="grid size-9 place-items-center rounded-full bg-tile text-label font-bold text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]" aria-label="Priya, account">P</span>;
+  return <span className="grid size-9 place-items-center rounded-full bg-tile text-label font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]" aria-label="Priya, account">P</span>;
+}
+
+/* ---------- Home, Quiet bento (Dec 15) ----------
+ * Same rules as the college page: one idea per tile, a number or a simple
+ * true-scale chart first, few words, no stock icons. */
+const WEEK_MIN = [
+  { label: "T", value: 20 },
+  { label: "W", value: 15 },
+  { label: "T", value: 0 },
+  { label: "F", value: 25 },
+  { label: "S", value: 0 },
+  { label: "S", value: 30 },
+  { label: "M", value: 0 },
+];
+
+const SCORE_HISTORY = [
+  { label: "Dec 1", value: 1305 },
+  { label: "Dec 4", value: 1300 },
+  { label: "Dec 7", value: 1320 },
+  { label: "Dec 10", value: 1315 },
+  { label: "Dec 13", value: 1335 },
+  { label: "Today", value: 1345 },
+];
+
+function HomeScore() {
+  const sections = [
+    { label: "Reading and Writing", low: 650, high: 690, change: 10 },
+    { label: "Math", low: 660, high: 690, change: 30 },
+  ];
+  return (
+    <div className="flex flex-1 flex-col gap-5">
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <Big>1310–1380</Big>
+          <div className="mt-1 text-[13px] text-muted-foreground">For your March test</div>
+        </div>
+        <span className="mb-1 shrink-0 text-sm font-medium text-ok-dark tabular-nums">
+          ↑ 40<span className="font-normal text-muted-foreground"> since Dec 1</span>
+        </span>
+      </div>
+      <Columns
+        label="Practice test scores from 1305 on Dec 1 to 1345 today, goal 1450"
+        data={SCORE_HISTORY}
+        min={1200}
+        max={1500}
+        height={132}
+        values="highlight"
+        axis="ends"
+        highlight={(i) => i === SCORE_HISTORY.length - 1}
+        refLine={{ value: 1450, label: "Goal 1450" }}
+      />
+      <dl className="mt-auto flex flex-col divide-y border-t">
+        {sections.map((x) => (
+          <div key={x.label} className="flex items-center gap-3 py-3 last:pb-0">
+            <dt className="min-w-0 flex-1 truncate text-sm text-ink-2">{x.label}</dt>
+            <dd className="flex shrink-0 items-baseline gap-2 tabular-nums">
+              <span className="text-sm font-medium text-ink">{x.low}–{x.high}</span>
+              <span className="w-9 text-right text-[13px] font-medium text-ok-dark">↑ {x.change}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function HomeBento() {
+  const words = 120, target = 250;
+  const deadlines = [...DEADLINES].sort((a, b) => a[4] - b[4]);
+  return (
+    <div className="grid grid-cols-1 gap-3 pt-8 max-md:pt-5 sm:grid-flow-row-dense sm:grid-cols-2 lg:grid-cols-3">
+      {/* Next step: the one dark tile, the one main action */}
+      <section aria-label="Next step" className="flex min-w-0 flex-col gap-5 rounded-[20px] bg-ink p-6 text-white max-sm:p-5 sm:col-span-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-sm font-medium text-white/70">Next step</h2>
+          <span className="text-[13px] text-white/60">Brown · Regular Decision</span>
+        </div>
+        <div className="text-[26px] font-medium leading-8 tracking-[-.025em] max-sm:text-[22px] max-sm:leading-7">Finish your Why Brown essay</div>
+        <div className="grid grid-cols-2 gap-6 border-t border-white/15 pt-4 max-sm:gap-4">
+          <div className="flex min-w-0 flex-col gap-2">
+            <div className="flex items-baseline gap-1.5"><span className="text-[22px] font-medium tracking-[-.02em] tabular-nums">{words}</span><span className="text-[13px] text-white/60">of {target} words</span></div>
+            <div role="img" aria-label={`${Math.round((words / target) * 100)}% written`} className="relative h-1.5 overflow-hidden rounded-full bg-white/15"><Grow to={(words / target) * 100} className="bg-white" /></div>
+          </div>
+          <div className="flex min-w-0 flex-col gap-0.5 border-l border-white/15 pl-6 max-sm:pl-4">
+            <div className="flex items-baseline gap-1.5"><span className="text-[22px] font-medium tracking-[-.02em] tabular-nums">9</span><span className="text-[13px] text-white/60">days left</span></div>
+            <span className="text-[13px] text-white/60">Due Wed, Dec 23</span>
+          </div>
+        </div>
+        <div>
+          <Button size="lg" className="bg-white text-ink shadow-none hover:bg-white/90 max-sm:w-full">
+            Open essay
+            <ArrowRight />
+          </Button>
+        </div>
+      </section>
+
+      {/* Score estimate: practice tests as columns, goal as a dashed line */}
+      <Tile icon={TrendUp} title="Score estimate" className="lg:row-span-2">
+        <HomeScore />
+      </Tile>
+
+      {/* Deadlines as rows: date, what, when */}
+      <Tile icon={Calendar} title="Deadlines" className="sm:col-span-2">
+        <ul className="-mt-1 flex flex-col divide-y">
+          {deadlines.map(([college, what, round, date, days]) => {
+            const soon = days <= 3;
+            return (
+              <li key={what} className="flex items-center gap-4 py-3 last:pb-0">
+                <span className="w-16 shrink-0 text-[17px] font-medium tracking-[-.01em] tabular-nums text-ink">{date}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm text-ink">{what}</span>
+                  <span className="block truncate text-[13px] text-muted-foreground">{college.replace(/^University of /, "").replace(/ University$/, "")} · {round}</span>
+                </span>
+                <span className={cn("flex shrink-0 items-center gap-1.5 text-[13px] tabular-nums", soon ? "font-medium text-bad-dark" : "text-muted-foreground")}>
+                  {soon && <span aria-hidden="true" className="size-2 rounded-full bg-bad-dot" />}
+                  In {days} days
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </Tile>
+
+      {/* SAT practice today, with the week as minute columns */}
+      <Tile icon={Lightning} title="SAT today">
+        <Big unit="questions · 15 min">12</Big>
+        <div className="text-[13px] text-muted-foreground">Algebra and transitions</div>
+        <div className="mt-auto flex flex-col gap-1">
+          <Columns
+            label="Minutes practised each day this week: 90 minutes on 4 of 7 days"
+            data={WEEK_MIN}
+            max={30}
+            height={72}
+            values="none"
+            axis="all"
+            tone={(i) => (i === WEEK_MIN.length - 1 ? "bg-track shadow-[inset_0_0_0_1.5px_var(--ink)]" : WEEK_MIN[i].value ? "bg-ink" : "bg-track")}
+            highlight={(i) => i === WEEK_MIN.length - 1}
+          />
+          <div className="text-[13px] text-muted-foreground"><span className="font-medium text-ink tabular-nums">90 min</span> this week · 4 of 7 days</div>
+        </div>
+        <Button variant="secondary" className="w-full">Start today's set</Button>
+      </Tile>
+
+      {/* Profile strength */}
+      <Tile icon={User} title="Profile strength">
+        <div className="flex items-center gap-4">
+          <CRing value={0.6} size={64} label title="Profile strength 60%" />
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[17px] font-medium text-ink">3 of 5 parts</span>
+            <span className="text-[13px] text-muted-foreground">Activities and awards left</span>
+          </div>
+        </div>
+        <a href="#profile" className="mt-auto flex items-center justify-between gap-3 border-t pt-4 text-sm text-ink no-underline hover:text-ink-2">
+          <span>Add 2 activities</span>
+          <span className="flex items-center gap-1 text-[13px] text-muted-foreground">10 min <ChevronRight className="size-4" aria-hidden="true" /></span>
+        </a>
+      </Tile>
+    </div>
+  );
 }
 
 export function HomeScreen() {
@@ -1139,6 +1298,11 @@ export function HomeScreen() {
   const notYet = (e: React.MouseEvent) => {
     const a = (e.target as HTMLElement).closest("a");
     const h = a?.getAttribute("href");
+    if (h === "#colleges") {
+      e.preventDefault();
+      location.hash = "#college";
+      return;
+    }
     if (h && h !== "#home" && h !== "#kit" && h.startsWith("#")) {
       e.preventDefault();
       toast(`${a!.textContent?.trim() || "This page"} comes in Phase 1`);
@@ -1183,8 +1347,9 @@ export function HomeScreen() {
         </div>
       }
     >
-      <PageHeader kicker="Monday, December 14" title="Good afternoon, Priya" lede={mode === "new" ? "Let's finish setting you up." : "One thing matters most today."} />
+      <PageHeader kicker="Monday, December 14" title="Good afternoon, Priya" lede={mode === "new" ? "Let's finish setting you up." : undefined} />
 
+      {mode === "filled" ? <HomeBento /> : (
       <div className="grid grid-cols-[minmax(0,1fr)_320px] gap-5 pt-8 max-lg:grid-cols-1 max-md:gap-4 max-md:pt-5">
         <div className="flex flex-col gap-5 max-md:gap-4">
           {/* Next step: the one primary action of the page */}
@@ -1194,7 +1359,6 @@ export function HomeScreen() {
                 {mode === "new" ? <Plus className="size-4" /> : <Pencil className="size-4" />}
               </span>
               <span className="flex-1 text-sm font-medium text-white/70">Next step</span>
-              {mode === "filled" && <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-white/85">Brown · RD</span>}
             </div>
             {mode === "loading" ? (
               <Loading label="Loading your next step">
@@ -1202,24 +1366,6 @@ export function HomeScreen() {
               </Loading>
             ) : (
               <div className="text-h3 font-semibold leading-8 tracking-[-.015em] max-md:text-title max-md:leading-7">{mode === "new" ? "Add your activities" : "Finish your Why Brown essay"}</div>
-            )}
-            {mode === "filled" && (
-              <div className="grid grid-cols-2 gap-6 border-t border-white/12 pt-4 max-sm:gap-4">
-                <FocusStat dark label="Words" value="120" unit="/ 250" progress={120 / 250} />
-                <FocusStat
-                  dark
-                  label="Due"
-                  value="9"
-                  unit="days left"
-                  line={
-                    <span className="flex items-center gap-1.5 whitespace-nowrap">
-                      <Calendar className="size-3.5" aria-hidden="true" />
-                      Wed, Dec 23
-                    </span>
-                  }
-                  className="border-l border-white/12 pl-6 max-sm:pl-4"
-                />
-              </div>
             )}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Button size="lg" className="bg-white text-ink shadow-none hover:bg-white/90 max-sm:w-full">
@@ -1270,23 +1416,6 @@ export function HomeScreen() {
             {mode === "new" && (
               <EmptyState className="py-6" icon={GraduationCap} title="No deadlines yet" line="Add colleges to your list and their deadlines show up here." action={<Button variant="secondary">Build your list</Button>} />
             )}
-            {mode === "filled" && (
-              <div className="-mx-3 -mb-2 flex flex-col">
-                {[...DEADLINES].sort((a, b) => a[4] - b[4]).map(([college, what, round, date, days]) => (
-                  <ListRow key={what} className="cursor-pointer gap-3 [&+&]:mt-0.5">
-                    <DateTile date={date} soon={days <= 3} />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold leading-5 text-ink">{what}</div>
-                      <div className="truncate text-label text-muted-foreground">
-                        {college.replace(/^University of /, "").replace(/ University$/, "")} · {round}
-                      </div>
-                    </div>
-                    <DueIn days={days} date={date} />
-                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  </ListRow>
-                ))}
-              </div>
-            )}
           </Card>
 
           <Card className="gap-4">
@@ -1311,49 +1440,11 @@ export function HomeScreen() {
                 <ConfirmButton variant="secondary" size="sm" label="Save for later" leadKind="bookmark" kind="bookmark" doneLabel="Saved" className="max-sm:hidden" />
               </div>
             )}
-            {mode === "filled" && (
-              <WeekDots
-                className="border-t pt-4"
-                days={[
-                  { label: "T", done: true },
-                  { label: "W", done: true },
-                  { label: "T", done: false },
-                  { label: "F", done: true },
-                  { label: "S", done: false },
-                  { label: "S", done: true },
-                  { label: "M", done: false, today: true },
-                ]}
-              />
-            )}
           </Card>
         </div>
 
         {/* Right rail (under the main column on phone) */}
         <aside aria-label="Your progress" className="flex flex-col gap-5 max-md:gap-4">
-          {mode === "filled" && (
-            <Card className="gap-4">
-              <CardTitle icon={Target} title="Score estimate" aside={<span className="text-label text-muted-foreground">Updated today</span>} />
-              <ScoreEstimate
-                low={1310}
-                high={1380}
-                goal={1450}
-                by="For your March test"
-                change={40}
-                history={[
-                  { label: "Dec 1", value: 1305 },
-                  { label: "Dec 4", value: 1300 },
-                  { label: "Dec 7", value: 1320 },
-                  { label: "Dec 10", value: 1315 },
-                  { label: "Dec 13", value: 1335 },
-                  { label: "Today", value: 1345 },
-                ]}
-                sections={[
-                  { label: "Reading and Writing", low: 650, high: 690, change: 10 },
-                  { label: "Math", low: 660, high: 690, change: 30 },
-                ]}
-              />
-            </Card>
-          )}
           <Card className="gap-3">
             <div className="flex items-center gap-3.5 border-b pb-4">
               <CRing value={mode === "new" ? 0.2 : 0.6} size={52} label title={`Profile strength ${mode === "new" ? 20 : 60}%`} />
@@ -1376,7 +1467,443 @@ export function HomeScreen() {
           </Card>
         </aside>
       </div>
+      )}
     </AppFrame>
+    </div>
+  );
+}
+
+
+/* ---------- College page (Quiet style, Dec 15) ----------
+ * Bento of small visual tiles instead of rows of text (Daler: "visuals, not
+ * lines of text"). Each tile shows one idea as a drawing first and a number
+ * second: your fit as a ring and a band, net cost as a split bar, admit rate
+ * as 100 dots, deadlines on a month track, class size as dots, majors as
+ * bars, students as a share bar. Bars and dots ease in once when they scroll
+ * into view (reduced motion: static). No stock icons. Sample figures.
+ */
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+function Tile({ title, icon: I, className, children }: { title: string; icon?: Icon; className?: string; children: React.ReactNode }) {
+  return (
+    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[20px] bg-white p-5 max-sm:p-4 shadow-[0_0_0_1px_var(--border)]", className)}>
+      <h2 className="flex items-center gap-2 text-sm font-medium text-ink-2">
+        {I && <I className="size-[18px] text-muted-foreground" aria-hidden="true" />}
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function Big({ children, unit }: { children: React.ReactNode; unit?: string }) {
+  return (
+    <div className="flex items-baseline gap-1.5">
+      <span className="text-[32px] font-medium leading-9 tracking-[-.035em] text-ink tabular-nums">{children}</span>
+      {unit && <span className="text-label text-muted-foreground">{unit}</span>}
+    </div>
+  );
+}
+
+/* A bar that grows from the left once it is on screen. */
+function Grow({ to, className, delay = 0 }: { to: number; className?: string; delay?: number }) {
+  return (
+    <motion.span
+      className={cn("absolute inset-y-0 left-0 rounded-full", className)}
+      initial={{ width: 0 }}
+      whileInView={{ width: `${to}%` }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.9, delay, ease: EASE }}
+    />
+  );
+}
+
+/* A proper column chart: true-scale bars from a zero (or given) baseline,
+ * one highlighted, an optional dashed reference line, labels under the axis.
+ * Bars grow up once on scroll; static with reduced motion. */
+function Columns({
+  data,
+  min = 0,
+  max,
+  height = 112,
+  highlight,
+  values = "highlight",
+  refLine,
+  fmt = (v: number) => String(v),
+  label,
+  axis = "all",
+  tone,
+}: {
+  data: { label: string; value: number }[];
+  min?: number;
+  max: number;
+  height?: number;
+  highlight?: (i: number) => boolean;
+  values?: "all" | "highlight" | "none";
+  refLine?: { value: number; label: string };
+  fmt?: (v: number) => string;
+  label: string;
+  axis?: "all" | "ends" | "none";
+  tone?: (i: number) => string;
+}) {
+  const pct = (v: number) => Math.max(0, Math.min(1, (v - min) / (max - min))) * 100;
+  const gap = data.length > 10 ? "gap-[3px]" : "gap-2";
+  // room at the top for value labels, so bars keep their true scale below it
+  const top = values === "none" ? 0 : 20;
+  return (
+    <figure aria-label={label} className="flex flex-col gap-2">
+      <div className="relative" style={{ height }}>
+        <div className="absolute inset-x-0 bottom-0" style={{ top }}>
+          {refLine && (
+            <div className="absolute inset-x-0 z-10 flex items-center" style={{ bottom: `${pct(refLine.value)}%` }} aria-hidden="true">
+              <span className="h-px flex-1 border-t border-dashed border-ink/40" />
+              <span className="w-14 pl-2 text-[11px] font-medium text-muted-foreground tabular-nums">{refLine.label}</span>
+            </div>
+          )}
+          <div className="absolute inset-x-0 bottom-0 h-px bg-border" aria-hidden="true" />
+          <ol className={cn("relative flex h-full items-end", gap, refLine && "pr-14")}>
+            {data.map((d, i) => {
+              const on = highlight?.(i) ?? false;
+              const show = values === "all" || (values === "highlight" && on);
+              const h = pct(d.value);
+              return (
+                <li key={i} className="relative flex h-full min-w-0 flex-1 flex-col justify-end" aria-label={`${d.label}: ${fmt(d.value)}`}>
+                  <motion.span
+                    className={cn("relative block w-full rounded-t-[5px] rounded-b-[2px]", tone ? tone(i) : on ? "bg-ink" : "bg-input")}
+                    style={{ height: h > 0 ? `${h}%` : 3, originY: 1 }}
+                    initial={{ scaleY: 0 }}
+                    whileInView={{ scaleY: 1 }}
+                    viewport={{ once: true, margin: "-30px" }}
+                    transition={{ delay: i * 0.04, duration: 0.7, ease: EASE }}
+                  >
+                    {show && (
+                      <span className={cn("absolute inset-x-[-8px] bottom-full mb-1 text-center text-[12px] whitespace-nowrap tabular-nums", on ? "font-medium text-ink" : "text-muted-foreground")}>
+                        {fmt(d.value)}
+                      </span>
+                    )}
+                  </motion.span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </div>
+      {axis !== "none" && (
+        <div className={cn("flex text-[12px] text-muted-foreground tabular-nums", gap, refLine && "pr-14")} aria-hidden="true">
+          {axis === "all" ? (
+            data.map((d, i) => (
+              <span key={i} className={cn("min-w-0 flex-1 truncate text-center", highlight?.(i) && "font-medium text-ink")}>
+                {d.label}
+              </span>
+            ))
+          ) : (
+            <>
+              <span className="flex-1">{data[0].label}</span>
+              <span>{data[data.length - 1].label}</span>
+            </>
+          )}
+        </div>
+      )}
+    </figure>
+  );
+}
+
+function FitTile() {
+  // Admitted students' SAT as a histogram (25-point bins): the middle 50% is
+  // darker and your bin is ink.
+  const you = 1480, low = 1420, high = 1540;
+  const bins = Array.from({ length: 16 }, (_, i) => 1200 + i * 25);
+  const share = (b: number) => Math.round(100 * Math.exp(-((b + 12.5 - 1480) ** 2) / (2 * 62 ** 2)));
+  const data = bins.map((b) => ({ label: String(b), value: share(b) }));
+  const mine = bins.findIndex((b) => you >= b && you < b + 25);
+  return (
+    <Tile title="Your fit" icon={Target}>
+      <div className="flex items-center gap-4">
+        <CRing value={0.71} size={56} label title="Fit 71%" />
+        <div className="flex flex-col gap-0.5">
+          <CategoryTag category="match" className="text-ink" />
+          <span className="text-[13px] text-muted-foreground">Your 1480 is inside their middle 50%</span>
+        </div>
+      </div>
+      <div className="mt-auto flex flex-col gap-1">
+        <Columns
+          label={`SAT scores of admitted students, middle 50% ${low} to ${high}; you ${you}`}
+          data={data}
+          max={100}
+          height={84}
+          values="none"
+          axis="ends"
+          highlight={(i) => i === mine}
+          tone={(i) => (i === mine ? "bg-ink" : bins[i] >= low && bins[i] < high ? "bg-input" : "bg-track")}
+        />
+        <div className="text-center text-[12px] text-muted-foreground">Admitted students' SAT, <span className="font-medium text-ink">you 1480</span></div>
+      </div>
+    </Tile>
+  );
+}
+
+function CostTile() {
+  const sticker = 84200, aid = 68400, net = sticker - aid;
+  const aidShare = (aid / sticker) * 100;
+  // average net price a year by family income (sample)
+  const byIncome = [
+    { label: "<$30k", value: 3200 },
+    { label: "$30–48k", value: 5100 },
+    { label: "$48–75k", value: 9800 },
+    { label: "$75–110k", value: 19400 },
+    { label: "$110k+", value: 41600 },
+  ];
+  const k = (v: number) => `$${v >= 10000 ? Math.round(v / 1000) : (v / 1000).toFixed(1)}k`;
+  return (
+    <Tile title="What families pay" icon={Wallet} className="sm:col-span-2">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <Big unit="a year, on average">${net.toLocaleString("en-US")}</Big>
+        <Badge variant="ok" className="text-ink-2">Full need met, internationals too</Badge>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <div role="img" aria-label={`Full cost $${sticker.toLocaleString("en-US")}: aid covers $${aid.toLocaleString("en-US")}, families pay $${net.toLocaleString("en-US")}`} className="flex h-8 gap-[3px] overflow-hidden rounded-[8px] text-[12px] font-medium">
+          <motion.span className="flex items-center overflow-hidden whitespace-nowrap bg-input px-2.5 text-ink" initial={{ width: 0 }} whileInView={{ width: `${aidShare}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }}>
+            Aid ${aid.toLocaleString("en-US")}
+          </motion.span>
+          <span className="flex flex-1 items-center justify-center whitespace-nowrap bg-ink px-1 text-white">You</span>
+        </div>
+        <div className="flex justify-between text-[12px] text-muted-foreground"><span>Full cost ${sticker.toLocaleString("en-US")}</span><span>You pay {Math.round(100 - aidShare)}%</span></div>
+      </div>
+      <div className="flex flex-col gap-3 border-t pt-4">
+        <div className="text-sm text-ink-2">Net price by family income</div>
+        <Columns label="Average net price a year by family income" data={byIncome} max={45000} height={112} values="all" fmt={k} highlight={(i) => i === 1} />
+      </div>
+    </Tile>
+  );
+}
+
+function AdmitTile() {
+  const years = [
+    { label: "2020", value: 22 },
+    { label: "2021", value: 20 },
+    { label: "2022", value: 19 },
+    { label: "2023", value: 18 },
+    { label: "2024", value: 17 },
+  ];
+  return (
+    <Tile title="Admit rate" icon={Funnel}>
+      <Big unit="get in">1 in 6</Big>
+      <div className="mt-auto">
+        <Columns label="Admit rate by year, 2020 to 2024: 22, 20, 19, 18 and 17 percent" data={years} max={25} height={104} values="all" fmt={(v) => `${v}%`} highlight={(i) => i === years.length - 1} />
+      </div>
+    </Tile>
+  );
+}
+
+function DeadlineTile() {
+  // a month track from Sep 1 to Feb 28, with today marked
+  const months = ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb"];
+  const pos = (m: number, d: number) => ((m + (d - 1) / 31) / months.length) * 100;
+  const today = pos(3, 15);
+  const groups = [
+    { date: "Nov 1", at: pos(2, 1), what: "Early Decision, CSS Profile", note: "Passed", past: true },
+    { date: "Jan 2", at: pos(4, 2), what: "Regular Decision", note: "In 18 days", past: false },
+  ];
+  return (
+    <Tile icon={Calendar} title="Deadlines" className="sm:col-span-2">
+      <div role="img" aria-label="Early Decision and CSS Profile were due Nov 1; Regular Decision is due Jan 2, 18 days from today" className="relative pt-6 pb-1">
+        <div className="relative h-1 rounded-full bg-track">
+          <Grow to={today} className="bg-input" />
+          {groups.map((g) => (
+            <span key={g.date} className={cn("absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-[3px] ring-white", g.past ? "bg-input" : "bg-ink")} style={{ left: `${g.at}%` }} />
+          ))}
+          <motion.span
+            className="absolute -top-5 flex -translate-x-1/2 flex-col items-center"
+            style={{ left: `${today}%` }}
+            initial={{ opacity: 0, y: -4 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.7, duration: 0.4, ease: EASE }}
+          >
+            <span className="text-[11px] font-medium leading-3 text-ink">Today</span>
+            <span className="mt-1 h-3.5 w-px bg-ink" />
+          </motion.span>
+        </div>
+        <div className="mt-2.5 grid grid-cols-6 text-[13px] text-muted-foreground">
+          {months.map((m) => <span key={m}>{m}</span>)}
+        </div>
+      </div>
+      <ul className="flex flex-col divide-y border-t">
+        {groups.map((g) => (
+          <li key={g.date} className="flex items-center gap-4 py-3 last:pb-0">
+            <span className={cn("w-16 shrink-0 text-[17px] font-medium tracking-[-.01em] tabular-nums", g.past ? "text-muted-foreground" : "text-ink")}>{g.date}</span>
+            <span className={cn("min-w-0 flex-1 text-sm", g.past ? "text-muted-foreground line-through decoration-ink-2 decoration-[1.5px]" : "text-ink")}>{g.what}</span>
+            <span className={cn("shrink-0 text-[13px] tabular-nums", g.past ? "text-muted-foreground" : "font-medium text-ink")}>{g.note}</span>
+          </li>
+        ))}
+      </ul>
+    </Tile>
+  );
+}
+
+/* What an application needs. A filled dot means required, a ring means optional:
+   one shape to read, no icons. */
+function ApplyTile() {
+  const needs: { label: string; value: string; sub: string; required: boolean }[] = [
+    { label: "SAT or ACT", value: "Optional", sub: "Send if it helps", required: false },
+    { label: "Essays", value: "2", sub: "250 words each", required: true },
+    { label: "Interview", value: "Optional", sub: "Online, 30 min", required: false },
+    { label: "Fee", value: "$75", sub: "Waiver available", required: true },
+  ];
+  return (
+    <Tile icon={Clipboard} title="What they ask for" className="sm:col-span-2 lg:col-span-3">
+      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] bg-border shadow-[0_0_0_1px_var(--border)] lg:grid-cols-4">
+        {needs.map((n, i) => (
+          <motion.li
+            key={n.label}
+            className="flex flex-col gap-1 bg-white p-4"
+            initial={{ opacity: 0, y: 6 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.07, duration: 0.5, ease: EASE }}
+          >
+            <span className="flex items-center gap-2 text-sm text-ink-2">
+              <span aria-hidden="true" className={cn("size-2 rounded-full", n.required ? "bg-ink" : "shadow-[inset_0_0_0_1.5px_var(--muted-foreground)]")} />
+              {n.label}
+            </span>
+            <span className={cn("text-[22px] font-medium tracking-[-.02em]", n.required ? "text-ink" : "text-ink-2")}>{n.value}</span>
+            <span className="text-[13px] text-muted-foreground">{n.sub}</span>
+          </motion.li>
+        ))}
+      </ul>
+      <div className="flex gap-4 text-[13px] text-muted-foreground">
+        <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-ink" />Required</span>
+        <span className="flex items-center gap-1.5"><span className="size-2 rounded-full shadow-[inset_0_0_0_1.5px_var(--muted-foreground)]" />Optional</span>
+      </div>
+    </Tile>
+  );
+}
+
+function ClassTile() {
+  return (
+    <Tile icon={Chalkboard} title="Class size">
+      <Big unit="students per teacher">6:1</Big>
+      <div aria-hidden="true" className="mt-auto flex items-end gap-1.5">
+        <span className="h-10 w-3 rounded-full bg-ink" />
+        <span className="mx-1.5 h-10 w-px bg-border" />
+        {Array.from({ length: 6 }, (_, n) => (
+          <motion.span
+            key={n}
+            className="h-6 w-3 rounded-full bg-input"
+            style={{ originY: 1 }}
+            initial={{ scaleY: 0.3, opacity: 0 }}
+            whileInView={{ scaleY: 1, opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 + n * 0.06, duration: 0.5, ease: EASE }}
+          />
+        ))}
+      </div>
+      <div className="text-[13px] text-muted-foreground">Open curriculum: you pick your own classes</div>
+    </Tile>
+  );
+}
+
+function MajorsTile() {
+  // one bar for all students, each major sized to its true share
+  const majors: [string, number, string][] = [["Economics", 18, "bg-ink"], ["Computer Science", 14, "bg-muted-foreground"], ["Biology", 11, "bg-input"]];
+  const other = 100 - majors.reduce((s, [, p]) => s + p, 0);
+  return (
+    <Tile icon={Book} title="Popular majors">
+      <div role="img" aria-label={majors.map(([m, p]) => `${m} ${p}%`).join(", ") + `, other majors ${other}%`} className="flex h-3 gap-[2px] overflow-hidden rounded-full">
+        {majors.map(([m, p, c], n) => (
+          <motion.span
+            key={m}
+            className={cn("h-full", c)}
+            initial={{ width: 0 }}
+            whileInView={{ width: `${p}%` }}
+            viewport={{ once: true }}
+            transition={{ delay: n * 0.12, duration: 0.7, ease: EASE }}
+          />
+        ))}
+        <span className="h-full flex-1 bg-track" />
+      </div>
+      <ul className="flex flex-col gap-2.5">
+        {majors.map(([m, p, c]) => (
+          <li key={m} className="flex items-center gap-2 text-sm">
+            <span className={cn("size-2 rounded-full", c)} />
+            <span className="flex-1 text-ink">{m}</span>
+            <span className="tabular-nums text-muted-foreground">{p}%</span>
+          </li>
+        ))}
+        <li className="flex items-center gap-2 text-sm">
+          <span className="size-2 rounded-full bg-track shadow-[inset_0_0_0_1px_var(--input)]" />
+          <span className="flex-1 text-muted-foreground">Other majors</span>
+          <span className="tabular-nums text-muted-foreground">{other}%</span>
+        </li>
+      </ul>
+    </Tile>
+  );
+}
+
+function StudentsTile() {
+  return (
+    <Tile icon={Globe} title="Students">
+      <Big unit="undergraduates">6,800</Big>
+      <div className="mt-auto flex flex-col gap-2">
+        <div role="img" aria-label="12% international" className="relative h-3 overflow-hidden rounded-full bg-track"><Grow to={12} className="bg-ink" /></div>
+        <div className="flex justify-between text-[13px] text-muted-foreground"><span><span className="font-medium text-ink">12%</span> international</span><span>City campus</span></div>
+      </div>
+    </Tile>
+  );
+}
+
+export function CollegeScreen() {
+  const [saved, setSaved] = React.useState(false);
+  const notYet = (e: React.MouseEvent) => {
+    const a = (e.target as HTMLElement).closest("a");
+    const h = a?.getAttribute("href");
+    if (h && h !== "#home" && h !== "#kit" && h !== "#college" && h.startsWith("#")) {
+      e.preventDefault();
+      toast(`${a!.textContent?.trim() || "This page"} comes in Phase 1`);
+    }
+  };
+  return (
+    <div onClickCapture={notYet}>
+      <PreviewBar />
+      <AppFrame
+        logo={<CaliberLogo className="h-6" />}
+        mark={<CaliberMark className="h-7" />}
+        brand="Caliber"
+        groups={GROUPS}
+        tabs={TABS}
+        current="#colleges"
+        actions={<Avatar />}
+      >
+        <div className="pt-6 max-md:pt-4">
+          <a href="#colleges" className="inline-flex items-center gap-1 text-label text-muted-foreground no-underline hover:text-ink">
+            <ArrowLeft className="size-4" />
+            Colleges
+          </a>
+        </div>
+        <div className="pt-4 pb-6">
+          <CollegeHeader
+            name="Halden University"
+            meta="Private · Northeast US · 6,800 students"
+            aside={
+              <Button variant={saved ? "ghost" : "secondary"} size="sm" onClick={() => { setSaved((v) => !v); toast(saved ? "Removed from your list" : "Added to your list"); }}>
+                {saved ? <Check /> : <Plus />}
+                <span className="max-sm:hidden">{saved ? "On your list" : "Add to list"}</span>
+              </Button>
+            }
+          />
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-flow-row-dense sm:grid-cols-2 lg:grid-cols-3">
+          <FitTile />
+          <CostTile />
+          <AdmitTile />
+          <DeadlineTile />
+          <ApplyTile />
+          <ClassTile />
+          <MajorsTile />
+          <StudentsTile />
+        </div>
+        <p className="pt-4 pb-14 text-xs text-muted-foreground">Sample figures. Real pages name each source and the date it was checked.</p>
+      </AppFrame>
     </div>
   );
 }
