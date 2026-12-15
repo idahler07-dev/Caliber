@@ -295,7 +295,7 @@ export default async function CollegeDetailPage({
   }
 
   return (
-    <div className="min-h-screen bg-background text-ink">
+    <div className="min-h-screen bg-background pb-20 text-ink md:pb-0">
       <PublicHeader />
       <main className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">{content}</main>
       <PublicFooter />

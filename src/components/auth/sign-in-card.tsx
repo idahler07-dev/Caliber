@@ -259,7 +259,7 @@ export function SignInCard({
             </Button>
             {!googleEnabled ? (
               <p className="text-xs text-muted-foreground">
-                Google OAuth is off in this local environment—use email code below.
+                Google sign-in is not enabled yet — use your email code below.
               </p>
             ) : null}
           </div>
