@@ -5,10 +5,19 @@
  * Colours are Radix Colors steps: slate (neutrals), cyan (Cal, progress),
  * jade (correct), tomato (wrong, delete), orange (streak, once per screen).
  * Light theme only.
+ * Calm restyle (Dec 15): Inter, weights capped at 600, one step smaller
+ * headings, 8px corners, hairlines instead of card shadows, grey app canvas.
  */
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Weights: nothing heavier than 600. "bold" and "extrabold" are kept as
+     names so old markup can't shout, but both land on 600. */
+  --font-weight-medium: 500;
+  --font-weight-semibold: 580;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* Type scale: one name per job, each with its line height. Phone sizes
@@ -26,18 +35,21 @@
   --text-body--line-height: 22px;
   --text-field: 16px; /* never smaller: phones zoom into smaller inputs */
   --text-field--line-height: 24px;
-  --text-lead: 17px;
-  --text-lead--line-height: 26px;
-  --text-title: 20px;
-  --text-title--line-height: 28px;
-  --text-h3: 22px;
-  --text-h3--line-height: 30px;
-  --text-h2: 24px;
-  --text-h2--line-height: 32px;
-  --text-h1: 32px;
-  --text-h1--line-height: 40px;
-  --text-display: 44px;
+  --text-lead: 16px;
+  --text-lead--line-height: 24px;
+  --text-title: 17px;
+  --text-title--line-height: 24px;
+  --text-h3: 18px;
+  --text-h3--line-height: 26px;
+  --text-h2: 20px;
+  --text-h2--line-height: 28px;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h1: 28px;
+  --text-h1--line-height: 36px;
+  --text-h1--letter-spacing: -0.02em;
+  --text-display: 40px;
   --text-display--line-height: 48px;
+  --text-display--letter-spacing: -0.025em;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -62,6 +74,7 @@
   --color-ink-2: var(--ink-2);
   --color-ink-hover: var(--ink-hover);
   --color-subtle: var(--subtle);
+  --color-canvas: var(--canvas);
   --color-tile: var(--tile);
   --color-soft: var(--soft);
   --color-soft-hover: var(--soft-hover);
@@ -113,7 +126,7 @@
 }
 
 :root {
-  --radius: 0.75rem; /* 12px: buttons and choices */
+  --radius: 0.5rem; /* 8px: buttons, inputs, choices; cards use xl (12px) */
 
   --background: #fff;
   --foreground: #0b1b2b;
@@ -138,6 +151,7 @@
   --ink-2: #3f4650; /* body copy */
   --ink-hover: #1b2c3f;
   --subtle: #f9f9fb; /* slate 2: sidebar, hover rows */
+  --canvas: #f6f7f9; /* app page behind white cards, like 1609 */
   --tile: #f0f0f3; /* slate 3: tiles, inputs, table heads */
   --soft: #e8e8ec; /* slate 4: soft button */
   --soft-hover: #e0e1e6;
@@ -177,9 +191,9 @@
   --track: #e8e8ec; /* slate 4: ring and bar track */
 
   --sh-xs: 0 1px 2px #0b1b2b0f;
-  --sh-sm: 0 1px 3px #0b1b2b14, 0 1px 2px -1px #0b1b2b0f;
-  --sh-md: 0 6px 16px -4px #0b1b2b1a, 0 2px 4px -2px #0b1b2b0f;
-  --sh-lg: 0 20px 40px -12px #0b1b2b2e, 0 6px 12px -6px #0b1b2b14;
+  --sh-sm: 0 1px 2px #0b1b2b0d;
+  --sh-md: 0 4px 12px -4px #0b1b2b14, 0 1px 2px #0b1b2b0a;
+  --sh-lg: 0 16px 32px -12px #0b1b2b26, 0 4px 8px -4px #0b1b2b0f;
 
   --eo: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
   --ein: cubic-bezier(0.7, 0, 0.84, 0); /* leave */

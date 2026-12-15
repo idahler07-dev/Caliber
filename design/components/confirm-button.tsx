@@ -199,7 +199,7 @@ export function ConfirmButton({
   );
 }
 
-/* Spotify-style play button: grows a little on hover, squeezes on press. 56 default, 40 in rows. */
+/* Play button: a plain ink circle that darkens on hover and dips on press. 44 default, 36 in rows (calm restyle). */
 export function PlayButton({ small, label, className }: { small?: boolean; label: string; className?: string }) {
   return (
     <button
@@ -207,12 +207,12 @@ export function PlayButton({ small, label, className }: { small?: boolean; label
       aria-label={label}
       className={cn(
         "grid shrink-0 cursor-pointer place-items-center rounded-full bg-ink text-white outline-2 outline-offset-3 outline-transparent focus-visible:outline-ring",
-        "shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_1px_2px_rgba(11,27,43,.2),0_4px_10px_-4px_rgba(11,27,43,.28)] transition-[transform,background-color] duration-300 ease-spring hover:scale-[1.04] hover:bg-ink-hover active:scale-[.92] active:duration-100",
-        small ? "size-10" : "size-14",
+        "transition-[transform,background-color] duration-150 ease-out hover:bg-ink-hover active:scale-[.96] active:duration-75",
+        small ? "size-9" : "size-11",
         className,
       )}
     >
-      <svg viewBox="0 0 24 24" className={cn("translate-x-px", small ? "size-4" : "size-[22px]")} fill="currentColor" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className={cn("translate-x-px", small ? "size-3.5" : "size-[18px]")} fill="currentColor" aria-hidden="true">
         <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
       </svg>
     </button>

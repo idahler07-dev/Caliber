@@ -60,13 +60,13 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
             <Overlay />
             <D.Content forceMount asChild>
               <motion.div
-                className="fixed top-1/2 left-1/2 z-[70] w-[min(440px,calc(100vw-32px))] rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(11,27,43,.06),var(--sh-lg)] outline-none"
+                className="fixed top-1/2 left-1/2 z-[70] w-[min(440px,calc(100vw-32px))] rounded-[16px] bg-white p-6 shadow-[0_0_0_1px_rgba(11,27,43,.06),var(--sh-lg)] outline-none"
                 style={{ x: "-50%", y: "-50%" }}
                 initial={{ opacity: 0, scale: still ? 1 : 0.96 }}
                 animate={{ opacity: 1, scale: 1, transition: { duration: 0.2, ease: EO } }}
                 exit={{ opacity: 0, scale: still ? 1 : 0.98, transition: { duration: 0.15, ease: EI } }}
               >
-                <D.Title className="pr-8 text-lg font-bold leading-[26px] tracking-[-.01em] text-ink">{title}</D.Title>
+                <D.Title className="pr-8 text-lg font-semibold leading-[26px] tracking-[-.01em] text-ink">{title}</D.Title>
                 {description ? (
                   <D.Description className="mt-1.5 text-body leading-6 text-ink-2">{description}</D.Description>
                 ) : (
@@ -99,7 +99,7 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
               <motion.div
                 className={cn(
                   "fixed z-[70] flex flex-col bg-white shadow-[var(--sh-lg)] outline-none",
-                  phone ? "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[28px] pb-[env(safe-area-inset-bottom)]" : "inset-y-0 right-0 w-[420px] rounded-l-[20px]",
+                  phone ? "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[16px] pb-[env(safe-area-inset-bottom)]" : "inset-y-0 right-0 w-[420px] rounded-l-[12px]",
                 )}
                 initial={still ? { opacity: 0 } : from}
                 animate={{ x: 0, y: 0, opacity: 1, transition: { duration: 0.3, ease: EO } }}
@@ -107,7 +107,7 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
               >
                 {phone && <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-soft-press" aria-hidden="true" />}
                 <div className="relative border-b px-6 pt-5 pb-4">
-                  <D.Title className="pr-8 text-lg font-bold leading-[26px] tracking-[-.01em] text-ink">{title}</D.Title>
+                  <D.Title className="pr-8 text-lg font-semibold leading-[26px] tracking-[-.01em] text-ink">{title}</D.Title>
                   {description ? (
                     <D.Description className="mt-1 text-sm leading-[22px] text-muted-foreground">{description}</D.Description>
                   ) : (

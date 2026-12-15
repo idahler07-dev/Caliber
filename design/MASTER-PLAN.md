@@ -426,3 +426,52 @@ Wordmark polish log
 - Motion: on first load the eyes appear out of nothing, each scaling from zero to 114% in 0.17 s and settling in 0.13 s, the second 70 ms after the first; then a 0.2 s blink every 5 to 9 s while the tab is visible. Once per visit (sessionStorage). Reduced motion: eyes simply there. The dot and ruler never move.
 - Mark, app icon and favicon: the c with eyes on its own (ink c on light; white c with ink eyes on the cyan tile). Eyes grown 1.3× on the app icon and 1.45× on the favicon, spread about the counter's middle, so they read at 16 px. Social image logo enlarged to 88 px since the word alone is narrower.
 - Round 9 (Daler, 03:16: "use the logo C with the eyes instead of the c in the word"): Cal's own blue C, eyes and all, is now the word's first letter in place of the plain c. Scaled to 1.08× the c's height (stands on the baseline, rises a little above the x-height, stroke close to the letters' weight); right end 1.5 units left of where the c ended, so the second colour has room before the a. Tried 1.0× too: it matched but Cal's face got lost. Eyes from 28 px (15% bigger on the medium cut), popping in once per visit as before. Small cut: the blue C without eyes. Mark, app icon and favicon are back to Cal's C on its own.
+
+---
+
+# Calm restyle plan (Dec 15): from bold and playful to calm and grown-up
+
+Daler, Dec 15, with a screenshot of 1609SAT: ours looks too bold and childish. The logo is redone in its own thread; this plan covers everything else in the kit and the preview screens.
+
+## 1. What we studied
+
+Live sites can't be opened from this session, so the study uses Daler's 1609SAT screenshot, the 1609plus app screenshots in `research/references/2026-12-14` (17-32), and the published design systems of Linear, Stripe, Vercel (Geist) and Notion.
+
+| Source | What makes it read as grown-up |
+|---|---|
+| **1609SAT** (marketing) | Inter-like sans at 400-500, never heavy; near-black text; light grey page (#f5f6fa) with white cards and 1px borders; small buttons (28-36px) with 6-8px corners; one blue for the main action; product shown as calm mini-UIs |
+| **1609plus** (app) | Medium-weight 22-24px page titles, 13-14px everything else, overline labels in small caps, empty states as a small icon tile + one line + outline button, no shadows |
+| **Linear** | Inter at 13-14px, weights 400-510, hairlines not boxes, colour only for status |
+| **Stripe dashboard** | 600 max weight, tabular numbers, 6px radius, quiet shadows only on floating things |
+| **Vercel Geist / Notion** | Neutral greys, one accent, radius 6-8, plain dots for status instead of coloured pills |
+
+## 2. What makes ours look childish (measured in the preview)
+
+1. Plus Jakarta Sans at 700-800 with round geometric letters: headings shout.
+2. Large rounded corners (12-24px) and chunky 40-48px buttons with a tactile lip and drop shadows.
+3. A big near-black "Next step" card on Home: the loudest thing on the screen is a box.
+4. Saturated coloured tiles (college initials) and pills with coloured borders on every row.
+5. Pure white page: cards have nothing to sit on, so borders and shadows work harder.
+6. Cal large and glossy in many places.
+
+## 3. The new rules
+
+- **Type:** Inter Variable (`@fontsource-variable/inter`, the font Linear, Vercel and many product teams use). Body 15px/400. Headings 500-600, never 700+, tracking -0.01 to -0.02em. Scale down one step: H1 28/36, H2 20/28, display 40/48.
+- **Shape:** radius 8px on buttons and inputs, 12px on cards, 16px only on dialogs. Buttons 32 / 36 / 44px tall.
+- **Depth:** hairline borders, no shadows on cards. Shadows only on things that float (menus, dialogs, toasts).
+- **Colour:** keep the Ink palette Daler chose (near-black actions, white surfaces). App pages sit on a light grey (slate 2) with white cards, like 1609. Status as a small dot + text, not coloured outlined pills. College tiles in quiet tints.
+- **Motion:** the tactile lesson key keeps a 2px lip, not 4-5px; hover lifts and springs only on learning moments, as before.
+- **Cal:** artwork unchanged (Daler's choice); shown smaller and in fewer places so he reads as a guide, not decoration.
+
+## 4. Tools
+
+Inter Variable via Fontsource, Tailwind CSS v4 theme tokens, shadcn/ui on Radix, Phosphor/Lucide icons, Radix Colors slate, Motion. Screens checked in headless Chromium (Playwright) at 1280 and 390 wide.
+
+## 5. Rounds
+
+1. Tokens (font, weights, radii, scale, shadows, page grey).
+2. Components (button, inputs, cards, pills, tiles, chat bubbles, page header).
+3. Screens (Home, Onboarding, Sign-in) and kit page copy.
+4. Review at real sizes, desktop and phone, against the 1609 screenshot; fix; repeat until a round finds nothing new.
+
+## 6. Log
