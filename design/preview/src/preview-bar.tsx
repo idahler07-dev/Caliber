@@ -6,6 +6,7 @@ const LINKS = [
   ["sign-in", "Sign-in"],
   ["onboarding", "Onboarding"],
   ["home", "Home"],
+  ["college", "College"],
 ] as const;
 
 /* Preview-only switcher between the component sheet and the Phase 0 screens. */

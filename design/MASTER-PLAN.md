@@ -516,3 +516,4 @@ Daler set aside blue and purple as overused and picked from drawn options: Graph
 - College card: 44px monogram, name at 20px, 2 by 2 stats on hairlines, one green-dot line for full need, underline tabs, hairline fact rows.
 - Underline tabs with a thin ink line; the focus ring shows for keyboard only, never on a tap.
 - Sign-in card and choice tiles keep only a hairline: no drop shadow, no lift on hover. Onboarding recap is plain text, not chips.
+- College page in the preview (#college, and the Colleges link on Home): back link, college header, four numbers, full-need line, tabs with hairline facts, your SAT on the middle-50% band in Fit, a plain deadlines column on laptop that stacks under the card on phone. Page kickers are sentence case, not spaced capitals.

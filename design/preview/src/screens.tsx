@@ -5,7 +5,7 @@ import { Flag, allCountries, countryName, searchCountries } from "../../componen
 import { SearchPick, type PickItem } from "../../components/search-pick";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
-import { Card, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
+import { Badge, Card, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
 import { Spinner } from "../../components/c-ring";
 import { CRing } from "../../components/c-ring";
 import { Cal, CalHero } from "../../components/cal";
@@ -15,7 +15,7 @@ import { AskCal, QuickReplies, type ChatMessage } from "../../components/cal-cha
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
-import { CardTitle, DateTile, DueIn, FocusStat, ScoreEstimate, StepsBar, WeekDots } from "../../components/data";
+import { CardTitle, CategoryTag, CollegeHeader, DateTile, DueIn, FactRow, FocusStat, ScoreEstimate, SourceNote, StatGroup, StepsBar, TabPanel, Tabs, WeekDots } from "../../components/data";
 import { CodeInput, type CodeState } from "../../components/code-input";
 import { cn } from "@/lib/utils";
 
@@ -1139,6 +1139,11 @@ export function HomeScreen() {
   const notYet = (e: React.MouseEvent) => {
     const a = (e.target as HTMLElement).closest("a");
     const h = a?.getAttribute("href");
+    if (h === "#colleges") {
+      e.preventDefault();
+      location.hash = "#college";
+      return;
+    }
     if (h && h !== "#home" && h !== "#kit" && h.startsWith("#")) {
       e.preventDefault();
       toast(`${a!.textContent?.trim() || "This page"} comes in Phase 1`);
@@ -1377,6 +1382,158 @@ export function HomeScreen() {
         </aside>
       </div>
     </AppFrame>
+    </div>
+  );
+}
+
+
+/* ---------- College page (Quiet style, Dec 15) ----------
+ * One college: header, four headline numbers on hairlines, one aid line,
+ * underline tabs with hairline fact rows. Laptop adds a quiet deadlines
+ * column; phone stacks it under the card. Sample college and figures.
+ */
+const COLLEGE_TABS = [
+  { value: "fit", label: "Fit" },
+  { value: "applying", label: "Applying" },
+  { value: "aid", label: "Costs & aid" },
+  { value: "academics", label: "Academics" },
+  { value: "students", label: "Students" },
+];
+
+const COLLEGE_FACTS: Record<string, [string, string | undefined, string?][]> = {
+  fit: [
+    ["Your SAT", "1480"],
+    ["Your GPA", "3.9 of 4.0"],
+    ["Admission rate for internationals", undefined],
+    ["Your intended major offered", "Economics"],
+  ],
+  applying: [
+    ["Early Decision", "Nov 1, 2027", "A binding round: if you get in, you go."],
+    ["Regular Decision", "Jan 2, 2028"],
+    ["Application fee", "$75, waiver available"],
+    ["Supplemental essays", "2"],
+    ["Interview", "Optional"],
+  ],
+  aid: [
+    ["Meets full need for internationals", "Yes", "The college covers the full gap between cost and what your family can pay."],
+    ["Internationals on aid", "61%"],
+    ["Average aid package", "$68,400"],
+    ["CSS Profile due", "Nov 1, 2027", "A form many private colleges use to work out aid."],
+    ["English minimum (IELTS)", undefined],
+  ],
+  academics: [
+    ["Students per teacher", "6"],
+    ["Most popular majors", "Economics, Computer Science, Biology"],
+    ["Open curriculum", "Yes"],
+  ],
+  students: [
+    ["Undergraduates", "6,800"],
+    ["International students", "12%"],
+    ["Setting", "City, northeast US"],
+  ],
+};
+
+/* Your SAT against the middle 50%, on a 1200 to 1600 scale: grey band, ink dot. */
+function SatFit({ you, low, high }: { you: number; low: number; high: number }) {
+  const min = 1200, max = 1600;
+  const at = (v: number) => `${((v - min) / (max - min)) * 100}%`;
+  return (
+    <div className="py-4" role="img" aria-label={`Your SAT ${you} against the middle 50% of ${low} to ${high}`}>
+      <div className="relative h-1.5 rounded-full bg-track">
+        <span className="absolute inset-y-0 rounded-full bg-input" style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }} />
+        <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink ring-[3px] ring-white" style={{ left: at(you) }} />
+      </div>
+      <div className="mt-2 flex justify-between text-xs tabular-nums text-muted-foreground">
+        <span>1200</span>
+        <span className="text-ink-2">Middle 50%: {low}–{high}</span>
+        <span>1600</span>
+      </div>
+    </div>
+  );
+}
+
+export function CollegeScreen() {
+  const [tab, setTab] = React.useState("fit");
+  const [saved, setSaved] = React.useState(false);
+  const notYet = (e: React.MouseEvent) => {
+    const a = (e.target as HTMLElement).closest("a");
+    const h = a?.getAttribute("href");
+    if (h && h !== "#home" && h !== "#kit" && h !== "#college" && h.startsWith("#")) {
+      e.preventDefault();
+      toast(`${a!.textContent?.trim() || "This page"} comes in Phase 1`);
+    }
+  };
+  return (
+    <div onClickCapture={notYet}>
+      <PreviewBar />
+      <AppFrame
+        logo={<CaliberLogo className="h-6" />}
+        mark={<CaliberMark className="h-7" />}
+        brand="Caliber"
+        groups={GROUPS}
+        tabs={TABS}
+        current="#colleges"
+        actions={<Avatar />}
+      >
+        <div className="pt-8 max-md:pt-5">
+          <a href="#colleges" className="inline-flex items-center gap-1 text-label text-muted-foreground no-underline hover:text-ink">
+            <ArrowLeft className="size-4" />
+            Colleges
+          </a>
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_280px] gap-10 pt-5 pb-16 max-lg:grid-cols-1 max-lg:gap-8">
+          <div className="flex min-w-0 flex-col gap-6">
+            <CollegeHeader
+              name="Halden University"
+              meta="Sample college · Private · 6,800 undergraduates"
+              aside={
+                <Button variant={saved ? "ghost" : "secondary"} size="sm" onClick={() => { setSaved((v) => !v); toast(saved ? "Removed from your list" : "Added to your list"); }}>
+                  {saved ? <Check /> : <Plus />}
+                  <span className="max-sm:hidden">{saved ? "On your list" : "Add to list"}</span>
+                </Button>
+              }
+            />
+            <StatGroup
+              stats={[
+                { label: "Your fit", value: "71%", extra: <CategoryTag category="match" className="text-ink-2" /> },
+                { label: "Admission rate", value: "17%", line: "2024 · sample" },
+                { label: "SAT middle 50%", value: "1420–1540", line: "Test-optional" },
+                { label: "Cost per year", value: "$84,200", line: "Before aid" },
+              ]}
+            />
+            <Badge variant="ok" className="-mt-2 text-ink-2">Meets full need for internationals</Badge>
+            <Tabs label="College details" value={tab} onValueChange={setTab} tabs={COLLEGE_TABS}>
+              {COLLEGE_TABS.map((t) => (
+                <TabPanel key={t.value} value={t.value} className="pt-1 outline-none">
+                  {t.value === "fit" && <SatFit you={1480} low={1420} high={1540} />}
+                  <dl>
+                    {COLLEGE_FACTS[t.value].map(([label, value, hint]) => (
+                      <FactRow key={label} label={label} value={value} hint={hint} />
+                    ))}
+                  </dl>
+                  <SourceNote>Sample figures for this preview. Real pages name each source and the date it was checked.</SourceNote>
+                </TabPanel>
+              ))}
+            </Tabs>
+          </div>
+          <aside className="flex flex-col gap-3 lg:pt-1" aria-label="Deadlines">
+            <div className="text-label text-muted-foreground">Deadlines</div>
+            <dl className="border-t">
+              {[
+                ["Early Decision", "Nov 1"],
+                ["CSS Profile", "Nov 1"],
+                ["Regular Decision", "Jan 2"],
+              ].map(([l, d]) => (
+                <div key={l} className="flex items-baseline justify-between gap-4 border-b py-3">
+                  <dt className="text-sm text-ink-2">{l}</dt>
+                  <dd className="text-sm font-medium tabular-nums text-ink">{d}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-label leading-5 text-muted-foreground">Add Halden to your list and these go on your plan.</p>
+          </aside>
+        </div>
+      </AppFrame>
     </div>
   );
 }
