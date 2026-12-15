@@ -1,6 +1,6 @@
 /**
- * Caliber brand geometry (from the Caliber brand kit): the Cal mark (a bold C
- * with two ink eyes), the lowercase "caliber" wordmark and the favicon cut.
+ * Caliber brand geometry: the logo (the lowercase "caliber" wordmark), and
+ * Cal's mark (a bold C with two ink eyes) used for the app icon and favicon.
  * Static artwork, no user input. Shared by the React components
  * (components/brand) and the asset generator (scripts/make-brand.ts).
  */
@@ -15,31 +15,17 @@ export const CAL_EYES = [
   { cx: 81.5, cy: 57.16, rx: 5.405, ry: 8.487, sx: 79.338, sy: 53.256, sr: 2.054 },
 ] as const;
 
-/** "caliber" in Plus Jakarta Sans ExtraBold (the UI font), letter spacing -2.5%, as paths in the mark's own 120-box coordinates: baseline y 97.6, ascender = mark height / 1.1, starting 0.3 × the mark's height after the C. Made by design/brand/make-brand.mjs. */
-export const WORDMARK =
-  "M140.68 82.29L140.68 82.29Q134.27 82.29 129.14 79.36Q124.02 76.42 121.01 71.34Q118 66.26 118 59.92L118 59.92Q118 53.59 120.97 48.54Q123.94 43.50 129.10 40.61Q134.27 37.71 140.68 37.71L140.68 37.71Q145.45 37.71 149.52 39.35Q153.58 41.00 156.48 43.93Q159.37 46.86 160.62 50.85L160.62 50.85L150.45 55.23Q149.36 52.02 146.74 50.15Q144.12 48.27 140.68 48.27L140.68 48.27Q137.63 48.27 135.24 49.76Q132.86 51.24 131.49 53.90Q130.12 56.56 130.12 60.00L130.12 60.00Q130.12 63.44 131.49 66.10Q132.86 68.76 135.24 70.24Q137.63 71.73 140.68 71.73L140.68 71.73Q144.20 71.73 146.78 69.85Q149.36 67.98 150.45 64.77L150.45 64.77L160.62 69.23Q159.45 72.98 156.55 75.95Q153.66 78.93 149.59 80.61Q145.53 82.29 140.68 82.29ZM178.76 82.29L178.76 82.29Q174.15 82.29 170.79 80.80Q167.42 79.32 165.63 76.54Q163.83 73.76 163.83 69.93L163.83 69.93Q163.83 66.33 165.47 63.56Q167.11 60.78 170.51 58.91Q173.92 57.03 179.00 56.25L179.00 56.25L190.81 54.37L190.81 53.20Q190.81 50.77 188.89 49.13Q186.98 47.49 183.69 47.49L183.69 47.49Q180.56 47.49 178.18 49.21Q175.79 50.93 174.70 53.74L174.70 53.74L165.31 49.29Q166.56 45.69 169.30 43.11Q172.04 40.53 175.87 39.12Q179.70 37.71 184.24 37.71L184.24 37.71Q189.63 37.71 193.78 39.67Q197.92 41.62 200.23 45.10Q202.54 48.58 202.54 53.20L202.54 53.20L202.54 81.35L191.59 81.35L191.59 77.28Q190.89 78.06 190.10 78.61L190.10 78.61Q187.84 80.49 185.02 81.39Q182.21 82.29 178.76 82.29ZM190.81 64.30L190.81 62.97L181.11 64.69Q178.61 65.16 177.28 66.30Q175.95 67.43 175.95 69.54L175.95 69.54Q175.95 71.50 177.43 72.59Q178.92 73.69 181.11 73.69L181.11 73.69Q184.00 73.69 186.19 72.43Q188.38 71.18 189.60 69.03Q190.81 66.88 190.81 64.30L190.81 64.30ZM220.92 81.35L209.19 81.35L209.19 22.15L220.92 22.15L220.92 81.35ZM239.29 81.35L227.56 81.35L227.56 38.65L239.29 38.65L239.29 81.35ZM269.87 82.29L269.87 82.29Q265.49 82.29 261.82 80.65L261.82 80.65Q258.92 79.47 256.89 77.28L256.89 77.28L256.89 81.35L245.94 81.35L245.94 22.15L257.67 22.15L257.67 42.25Q259.31 40.61 261.66 39.43L261.66 39.43Q265.26 37.71 269.95 37.71L269.95 37.71Q276.05 37.71 280.98 40.68Q285.90 43.66 288.80 48.70Q291.69 53.74 291.69 60.00L291.69 60.00Q291.69 66.18 288.84 71.26Q285.98 76.34 281.05 79.32Q276.13 82.29 269.87 82.29ZM268.46 71.73L268.46 71.73Q271.75 71.73 274.25 70.24Q276.75 68.76 278.16 66.10Q279.57 63.44 279.57 60.00Q279.57 56.56 278.16 53.94Q276.75 51.32 274.25 49.79Q271.75 48.27 268.46 48.27L268.46 48.27Q265.34 48.27 262.87 49.76Q260.41 51.24 259.04 53.90Q257.67 56.56 257.67 60.00Q257.67 63.44 259.04 66.10Q260.41 68.76 262.87 70.24Q265.34 71.73 268.46 71.73ZM317.18 82.29L317.18 82.29Q310.38 82.29 305.38 79.28Q300.37 76.27 297.63 71.18Q294.90 66.10 294.90 59.92L294.90 59.92Q294.90 53.51 297.75 48.50Q300.61 43.50 305.45 40.61Q310.30 37.71 316.40 37.71L316.40 37.71Q321.49 37.71 325.40 39.32Q329.31 40.92 332.00 43.81Q334.70 46.71 336.11 50.50Q337.52 54.29 337.52 58.75L337.52 58.75Q337.52 60.00 337.40 61.21Q337.28 62.42 336.97 63.28L336.97 63.28L307.10 63.28Q307.25 64.93 307.88 66.33L307.88 66.33Q309.05 69.07 311.48 70.60Q313.90 72.12 317.34 72.12L317.34 72.12Q320.47 72.12 322.70 70.87Q324.93 69.62 326.18 67.43L326.18 67.43L335.56 71.89Q334.31 75.02 331.61 77.36Q328.91 79.71 325.24 81.00Q321.56 82.29 317.18 82.29ZM307.33 54.68L307.33 54.68L325.08 54.68Q325.00 53.67 324.69 52.73L324.69 52.73Q323.83 50.15 321.68 48.62Q319.53 47.10 316.40 47.10L316.40 47.10Q313.35 47.10 311.16 48.58Q308.97 50.07 307.88 52.96L307.88 52.96Q307.57 53.74 307.33 54.68ZM354.17 81.35L342.44 81.35L342.44 38.65L353.39 38.65L353.39 44.98Q354.80 41.54 357.30 40.06L357.30 40.06Q360.51 38.18 364.97 38.18L364.97 38.18L367.47 38.18L367.47 48.35L363.79 48.35Q359.49 48.35 356.83 50.97Q354.17 53.59 354.17 58.36L354.17 58.36L354.17 81.35Z";
-
-/** The dot on the i (coral in the full-colour logo). */
-export const WORDMARK_DOT =
-  "M227.09 28.95a6.33 6.33 0 1 0 12.67 0a6.33 6.33 0 1 0 -12.67 0Z";
-
-/** The wordmark without its c: the blue Cal C takes the c's place (see LOGO_C). */
-export const WORD_REST = WORDMARK.slice(WORDMARK.indexOf("Z") + 1);
-
 /**
- * Where Cal's C sits in the word, in place of the c: 8% taller than the c it
- * replaces (it stands on the baseline and rises a little above the x-height,
- * so Cal leads the word), with a stroke close to the letters' weight. Its
- * right end sits 1.5 units left of the c's, so the gap to the a is a touch
- * wider and the C, in a second colour, has room to breathe.
+ * The logo: "caliber" in Plus Jakarta Sans SemiBold (600, the UI font), letter
+ * spacing -2%, as paths with the ascender at y 0 and the baseline at y 100.
+ * Made by design/brand/make-brand.mjs --wordmark. The i-dot is drawn apart
+ * (LOGO_DOT) as a round dot in brand cyan, the logo's one accent.
  */
-const K = (44.58 * 1.08) / 80;
-export const LOGO_C = { k: K, tx: 158.7 - 94.05 * K, ty: 82.29 - 100 * K } as const;
-const place = (x: number, y: number) => ({ x: LOGO_C.tx + x * LOGO_C.k, y: LOGO_C.ty + y * LOGO_C.k });
+export const WORDMARK =
+  "M36.86 101.59L36.86 101.59Q26.16 101.59 17.90 96.63Q9.64 91.68 4.82 83.22Q0 74.77 0 64.07L0 64.07Q0 53.50 4.76 45.05Q9.51 36.59 17.83 31.77Q26.16 26.95 36.86 26.95L36.86 26.95Q44.12 26.95 50.46 29.52Q56.80 32.10 61.49 36.59Q66.18 41.08 68.43 47.03L68.43 47.03L55.35 53.10Q53.10 47.56 48.15 44.19Q43.20 40.82 36.86 40.82L36.86 40.82Q30.78 40.82 25.96 43.79Q21.14 46.76 18.36 52.11Q15.59 57.46 15.59 64.20L15.59 64.20Q15.59 70.94 18.36 76.29Q21.14 81.64 25.96 84.68Q30.78 87.71 36.86 87.71L36.86 87.71Q43.33 87.71 48.15 84.35Q52.97 80.98 55.35 75.30L55.35 75.30L68.43 81.51Q66.31 87.19 61.62 91.74Q56.94 96.30 50.59 98.94Q44.25 101.59 36.86 101.59ZM101.06 101.59L101.06 101.59Q93.79 101.59 88.31 99.01Q82.83 96.43 79.79 91.88Q76.75 87.32 76.75 81.11L76.75 81.11Q76.75 75.30 79.33 70.67Q81.90 66.05 87.32 62.88Q92.73 59.71 100.92 58.39L100.92 58.39L123.65 54.69L123.65 51.92Q123.65 46.63 119.75 43.26Q115.85 39.89 109.38 39.89L109.38 39.89Q103.43 39.89 99.01 43.00Q94.58 46.10 92.47 50.99L92.47 50.99L80.05 44.78Q82.03 39.50 86.53 35.47Q91.02 31.44 97.03 29.19Q103.04 26.95 109.78 26.95L109.78 26.95Q118.23 26.95 124.77 30.12Q131.31 33.29 134.94 38.90Q138.57 44.52 138.57 51.92L138.57 51.92L138.57 100L124.31 100L124.31 91.68Q122.72 93.53 121.00 94.98L121.00 94.98Q117.04 98.15 112.09 99.87Q107.13 101.59 101.06 101.59ZM123.65 70.28L123.65 66.45L103.83 69.88Q97.89 70.94 95.11 73.65Q92.34 76.35 92.34 80.58L92.34 80.58Q92.34 84.68 95.44 87.25Q98.55 89.83 103.43 89.83L103.43 89.83Q109.51 89.83 114.07 87.19Q118.63 84.54 121.14 80.12Q123.65 75.69 123.65 70.28L123.65 70.28ZM168.30 100L153.37 100L153.37-0.00L168.30-0.00L168.30 100ZM198.02 100L183.09 100L183.09 28.53L198.02 28.53L198.02 100ZM250.99 101.59L250.99 101.59Q242.67 101.59 235.93 98.15L235.93 98.15Q230.52 95.51 227.08 90.89L227.08 90.89L227.08 100L212.81 100L212.81-0.00L227.74-0.00L227.74 36.72Q231.18 32.89 235.93 30.38L235.93 30.38Q242.54 26.95 250.99 26.95L250.99 26.95Q261.16 26.95 269.29 31.84Q277.41 36.72 282.10 45.18Q286.79 53.63 286.79 64.20Q286.79 74.77 282.10 83.22Q277.41 91.68 269.35 96.63Q261.29 101.59 250.99 101.59ZM249.54 87.71L249.54 87.71Q255.88 87.71 260.77 84.68Q265.65 81.64 268.49 76.29Q271.33 70.94 271.33 64.20Q271.33 57.46 268.49 52.18Q265.65 46.90 260.77 43.86Q255.88 40.82 249.54 40.82L249.54 40.82Q243.33 40.82 238.38 43.86Q233.42 46.90 230.58 52.18Q227.74 57.46 227.74 64.20Q227.74 70.94 230.58 76.29Q233.42 81.64 238.38 84.68Q243.33 87.71 249.54 87.71ZM332.23 101.59L332.23 101.59Q321.53 101.59 313.28 96.63Q305.02 91.68 300.40 83.16Q295.77 74.64 295.77 64.07L295.77 64.07Q295.77 53.24 300.46 44.91Q305.15 36.59 313.08 31.77Q321.00 26.95 331.04 26.95L331.04 26.95Q339.10 26.95 345.44 29.72Q351.78 32.50 356.14 37.32Q360.50 42.14 362.81 48.35Q365.13 54.56 365.13 61.56L365.13 61.56Q365.13 63.28 364.99 65.13Q364.86 66.97 364.46 68.56L364.46 68.56L311.23 68.56Q311.49 73.18 313.47 76.88L313.47 76.88Q316.12 82.30 321.07 85.34Q326.02 88.38 332.36 88.38L332.36 88.38Q338.84 88.38 343.39 85.47Q347.95 82.56 350.59 77.94L350.59 77.94L362.75 83.88Q360.63 88.90 356.21 92.93Q351.78 96.96 345.64 99.27Q339.50 101.59 332.23 101.59ZM311.62 56.67L311.62 56.67L349.41 56.67Q349.27 53.37 348.08 50.46L348.08 50.46Q345.84 45.44 341.41 42.47Q336.99 39.50 331.04 39.50Q325.10 39.50 320.48 42.47Q315.85 45.44 313.34 50.86L313.34 50.86Q312.15 53.50 311.62 56.67ZM391.94 100L377.01 100L377.01 28.53L391.28 28.53L391.28 37.65Q393.66 33.03 397.62 30.65L397.62 30.65Q402.91 27.61 410.30 27.61L410.30 27.61L414.66 27.61L414.66 41.22L408.45 41.22Q401.06 41.22 396.50 45.77Q391.94 50.33 391.94 58.78L391.94 58.78L391.94 100Z";
 
-/** Cal's eyes as they sit in the word's C (WORDMARK coordinates). */
-export const C_EYES = CAL_EYES.map((e) => ({ cx: place(e.cx, e.cy).x, cy: place(e.cx, e.cy).y, rx: e.rx * K, ry: e.ry * K }));
-export const C_COUNTER = { cx: place(71, 60).x, cy: place(71, 60).y } as const; // middle of the C's counter
+/** The i-dot, round, in the WORDMARK coordinates. */
+export const LOGO_DOT = { cx: 190.55, cy: 10.17, r: 7.84 } as const;
 
 export const BRAND = {
   ink: "#0A2742",
@@ -70,111 +56,15 @@ export function markInner(tone: LogoTone, id: string, opts: { shine?: boolean } 
   return `<path d="${CAL_C}" fill="${c}" fill-rule="evenodd"/>${eyes(eyeFill, shine && tone === "light")}`;
 }
 
-/** Cal's C as the first letter of the word: cyan, with his eyes unless `eyes` is false (the React logo draws them so they can move). */
-export function logoCInner(tone: LogoTone, opts: { eyes?: boolean; grow?: number } = {}): string {
-  const c = tone === "dark" ? BRAND.cyanTop : tone === "mono" ? "currentColor" : BRAND.cyan;
-  const C = `<path d="${CAL_C}" fill="${c}" fill-rule="evenodd" transform="translate(${LOGO_C.tx.toFixed(3)} ${LOGO_C.ty.toFixed(3)}) scale(${LOGO_C.k.toFixed(5)})"/>`;
-  return C + (opts.eyes === false ? "" : eyesInner(tone, opts.grow));
-}
-
-/** Eyes a little bigger on the medium cut, so they read at 28 to 43 px. */
-export function eyeGrow(cut: LogoCut): number {
-  return cut === "medium" ? 1.15 : 1;
-}
-
-/** Cal's eyes in the word's C: ink on light, white on dark. */
-export function eyesInner(tone: LogoTone, grow = 1): string {
-  const fill = tone === "dark" ? BRAND.white : tone === "mono" ? "currentColor" : BRAND.ink;
-  return C_EYES.map((e) => {
-    const g = eyeGeom(e, grow);
-    return `<ellipse cx="${g.cx.toFixed(2)}" cy="${g.cy.toFixed(2)}" rx="${g.rx.toFixed(2)}" ry="${g.ry.toFixed(2)}" fill="${fill}"/>`;
-  }).join("");
-}
-
-/** One eye, grown about the counter's centre (so bigger eyes also sit a little further apart). */
-export function eyeGeom(e: (typeof C_EYES)[number], grow = 1) {
-  return { cx: C_COUNTER.cx + (e.cx - C_COUNTER.cx) * grow, cy: e.cy, rx: e.rx * grow, ry: e.ry * grow };
-}
-
-/*
- * The logo comes in three cuts by its rendered height, like a font's optical
- * sizes: small (under 28 px) is the C and the plain word; medium (28 to 43 px)
- * adds the ruler with 11 wide-spaced ticks; large (44 px and up) has the finer
- * ruler with 21 ticks. The i-dot is the plain coral dot at every size.
- * See design/MASTER-PLAN.md, "Wordmark polish".
- */
-export type LogoCut = "small" | "medium" | "large";
-export const LOGO_CUTS = { medium: 28, large: 44 } as const;
-export function logoCut(px: number): LogoCut {
-  return px >= LOGO_CUTS.large ? "large" : px >= LOGO_CUTS.medium ? "medium" : "small";
-}
-
-/** Where the word sits, in the 120-box coordinates of WORDMARK. */
-export const WM = {
-  left: 118, // the c's left edge
-  right: 367.47, // the r's right edge
-  baseline: 81.35,
-  xHeight: 42.7,
-  iCx: 233.425, // the i's stem centre
-  iTop: 38.65, // the top of the i's stem
-  dot: { cx: 233.425, cy: 28.95, r: 6.335 },
-  boxTop: 20, // the logo box runs 20..100 here (80 high)
-  boxBottom: 100,
-} as const;
-
-/** The i-dot: the plain coral dot at every size (Cal's eyes live only in the C). */
-export function logoDot(_cut?: LogoCut) {
-  return { ...WM.dot };
-}
-
-/**
- * Ruler ticks under the word for a cut and height in px (empty for "small").
- * The ticks are spaced from the i outward, so a long tick sits right under the
- * i and its dot (the "reading" of the scale); on the large cut the spacing is
- * about the width of the i's stem, so the ruler keeps the letters' own rhythm.
- * Every 5th tick is long and reaches the bottom of the C.
- */
-export function rulerInner(cut: LogoCut, px: number, color: string, strength: number): string {
-  if (cut === "small") return "";
-  const half = cut === "large" ? 10 : 5; // ticks each side of the i: large 21 in all, medium 11
-  const unit = 80 / px; // one screen pixel in logo units
-  const w = Math.max(unit * (cut === "large" ? 1 : 1.15), px >= 96 ? 1.3 : 1.1); // about 1 px on screen; a touch heavier on hero sizes
-  const top = WM.baseline + WM.xHeight * 0.15;
-  const room = WM.boxBottom - top;
-  const long = room, short = room * (cut === "large" ? 0.4 : 0.5); // long ticks end level with the bottom of the C
-  const step = (WM.iCx - WM.left - w / 2) / half; // starts under the c, ends under the r's stem
-  const f = (n: number) => n.toFixed(2);
-  let d = "";
-  for (let k = -half; k <= half; k++) {
-    const x = WM.iCx + k * step;
-    d += `M${f(x)} ${f(top)}V${f(top + (k % 5 === 0 ? long : short))}`;
-  }
-  return `<path d="${d}" stroke="${color}" stroke-width="${f(w)}" stroke-linecap="butt" shape-rendering="${px < 64 ? "crispEdges" : "auto"}" fill="none" opacity="${strength}"/>`;
-}
-
-/** The i-dot as SVG (coral). */
-export function dotInner(tone: LogoTone): string {
-  const d = logoDot();
-  return `<circle cx="${d.cx.toFixed(2)}" cy="${d.cy.toFixed(2)}" r="${d.r.toFixed(2)}" fill="${tone === "mono" ? "currentColor" : BRAND.coral}"/>`;
-}
-
-/**
- * Inner SVG for the full logo in its LOGO_VIEWBOX (80 high), drawn for a
- * rendered height in px (0 = the small, plain cut). `eyes: false` leaves Cal's
- * eyes out of the C, for the React logo, which draws them itself so they can open and blink.
- */
-export function logoInner(tone: LogoTone, id: string, px = 0, opts: { dot?: boolean; eyes?: boolean } = {}): string {
-  const cut = logoCut(px);
+/** Inner SVG for the logo in LOGO_VIEWBOX: ink word (white on dark), cyan i-dot. No mascot, no motion. */
+export function logoInner(tone: LogoTone, _id?: string): string {
   const text = tone === "dark" ? BRAND.white : tone === "mono" ? "currentColor" : BRAND.ink;
-  const ruler = tone === "dark" ? BRAND.cyanTop : tone === "mono" ? "currentColor" : BRAND.cyan;
-  const strength = tone === "dark" ? 0.75 : tone === "mono" ? 0.45 : 0.6;
-  const eyes = opts.eyes !== false && cut !== "small"; // eyes only where they read (28 px up)
-  void id;
-  return `${logoCInner(tone, { eyes, grow: eyeGrow(cut) })}<path d="${WORD_REST}" fill="${text}"/>${rulerInner(cut, px, ruler, strength)}${opts.dot === false ? "" : dotInner(tone)}`;
+  const dot = tone === "dark" ? BRAND.cyanTop : tone === "mono" ? "currentColor" : BRAND.cyan;
+  return `<path d="${WORDMARK}" fill="${text}"/><circle cx="${LOGO_DOT.cx}" cy="${LOGO_DOT.cy}" r="${LOGO_DOT.r}" fill="${dot}"/>`;
 }
 
-
-export const LOGO_VIEWBOX = "116 20 253.47 80"; // every cut: the x-height sits in the middle, ascenders above and the ruler below balance
+/** The word with 1 unit of room: ascender to the round letters' overshoot below the baseline. */
+export const LOGO_VIEWBOX = "-1 -1 416.66 103.59";
 export const MARK_VIEWBOX = "23 18 73.05 84"; // Cal's C on its own
 
 /** App icon (120 box): flat white C with ink eyes on a solid cyan tile. No gradients, glints or shadows. */

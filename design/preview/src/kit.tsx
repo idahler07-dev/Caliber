@@ -114,19 +114,19 @@ export function Kit() {
           </p>
         </header>
 
-        <Block id="brand" title="Brand" lede="The caliber wordmark with Cal's blue C as its first letter, the coral dot and the ruler; the C on its own as the mark and app icon; and Cal the tutor.">
+        <Block id="brand" title="Brand" lede="The caliber wordmark with its cyan dot, Cal the mascot as the app icon, and Cal the tutor.">
           <Demo label="Logo">
-            <CaliberLogo className="h-8" />
+            <CaliberLogo className="h-6" />
             <CaliberMark className="h-9" />
             <CaliberAppIcon className="size-12" />
             <div className="rounded-xl bg-ink px-4 py-3">
-              <CaliberLogo tone="dark" className="h-7" />
+              <CaliberLogo tone="dark" className="h-5" />
             </div>
           </Demo>
-          <Demo label="Logo at real sizes: top bar (24, small cut), page header (32, medium cut), large (56, large cut), app icon (60, 40), favicon (32, 16)" className="flex-col items-start gap-5">
+          <Demo label="Logo at real sizes: top bar (20), page header (24), large (40), app icon (60, 40), favicon (32, 16)" className="flex-col items-start gap-5">
+            <CaliberLogo className="h-5" />
             <CaliberLogo className="h-6" />
-            <CaliberLogo className="h-8" />
-            <CaliberLogo className="h-14" />
+            <CaliberLogo className="h-10" />
             <div className="flex items-end gap-4">
               <CaliberAppIcon className="size-[60px]" />
               <CaliberAppIcon className="size-10" />
@@ -134,7 +134,7 @@ export function Kit() {
               <img src="./brand-favicon-16.png" alt="Favicon, 16 px" width={16} height={16} />
             </div>
           </Demo>
-          <Demo label="Wordmark: ruler ticks under the word and Cal as the i-dot, in three cuts by size" className="block">
+          <Demo label="Logo: a calmer wordmark, in a header before and after, and at every size" className="block">
             <WordmarkShowcase />
           </Demo>
           <Demo label="Cal: blinks, glances now and then, turns gently toward your pointer" className="justify-center gap-10 py-10 max-md:gap-6">

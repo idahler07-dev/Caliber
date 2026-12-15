@@ -14,7 +14,7 @@ export function PreviewBar({ current }: { current: string }) {
     <div className="sticky top-0 z-40 border-b bg-white/92 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-[1080px] items-center gap-4 px-14 max-lg:px-10 max-md:px-3">
         <a href="#kit" className="shrink-0 max-sm:hidden" aria-label="Caliber kit">
-          <CaliberLogo className="h-6" />
+          <CaliberLogo className="h-5" />
         </a>
         <nav aria-label="Preview pages" className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] sm:ml-auto">
           {LINKS.map(([href, label]) => (
