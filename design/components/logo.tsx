@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
  * The markup comes from caliber-brand.ts (static artwork, no user input),
  * shared with the icon generator (brand/make-brand.mjs) so the app and the
  * files match. The full logo has three cuts by rendered height (see
- * logoCut): small is plain, medium adds the ruler, large adds Cal as the i-dot.
+ * logoCut): small is plain, medium adds a ruler with 11 ticks, large a finer one
+ * with 21. The i-dot is the plain coral dot (Cal's eyes live only in the C).
  */
 
 type Props = { className?: string; title?: string; tone?: LogoTone };
@@ -90,16 +91,15 @@ export function CaliberLogo({ className, title = "Caliber", tone = "light", heig
   );
 }
 
-/* The i-dot: coral; Cal's eyes on the large cut. Falls onto the i, squashes, one small bounce, settles (about 0.7 s). */
+/* The coral i-dot. On the medium and large cuts it falls onto the i once per visit: squashes, one small bounce, settles (about 0.7 s). */
 function LogoDot({ cut, tone, moves, replay }: { cut: LogoCut; tone: LogoTone; moves: boolean; replay: number }) {
   const still = useReducedMotion();
-  const d = logoDot(cut);
+  const d = logoDot();
   const y = useMotionValue(0);
   const o = useMotionValue(1);
   const sx = useMotionValue(1);
   const sy = useMotionValue(1);
-  const blink = useMotionValue(1);
-  const fall = d.r * 4.5; // from about two dots above its place
+  const fall = d.r * 5; // from about two dots above its place
   const canDrop = moves && !still && cut !== "small";
   const [go, setGo] = React.useState(false);
   useIsoLayoutEffect(() => {
@@ -128,33 +128,11 @@ function LogoDot({ cut, tone, moves, replay }: { cut: LogoCut; tone: LogoTone; m
       y.set(0), o.set(1), sx.set(1), sy.set(1);
     };
   }, [go]);
-  const eyes = d.eyes.length > 0;
-  React.useEffect(() => {
-    if (!eyes || !moves || still) return;
-    let t = 0;
-    const loop = () => {
-      t = window.setTimeout(async () => {
-        if (!document.hidden) await animate(blink, [1, 0.12, 1], { duration: 0.18 });
-        loop();
-      }, 4000 + Math.random() * 4000);
-    };
-    loop();
-    return () => clearTimeout(t);
-  }, [eyes, moves, still]);
-  const fill = tone === "mono" ? "currentColor" : BRAND.coral;
-  const eyeFill = tone === "mono" ? BRAND.white : BRAND.ink;
   return (
     <g transform={`translate(${(d.cx - 25).toFixed(2)} ${(d.cy - 20).toFixed(2)})`}>
       {/* squash from the bottom, where it lands */}
       <motion.g style={{ y, opacity: o, scaleX: sx, scaleY: sy, originY: 1, transformBox: "fill-box" }}>
-        <circle r={d.r} fill={fill} />
-        {eyes && (
-          <motion.g style={{ scaleY: blink, transformBox: "fill-box", originY: 0.5 }}>
-            {d.eyes.map((e, k) => (
-              <ellipse key={k} cx={e.cx - d.cx} cy={e.cy - d.cy} rx={e.rx} ry={e.ry} fill={eyeFill} />
-            ))}
-          </motion.g>
-        )}
+        <circle r={d.r} fill={tone === "mono" ? "currentColor" : BRAND.coral} />
       </motion.g>
     </g>
   );

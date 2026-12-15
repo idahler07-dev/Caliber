@@ -394,7 +394,7 @@ What good logos do that we borrow:
 The cuts (by rendered logo height):
 1. **Small, under 28 px** (footer, favicons, app icon, small files): the C and the plain word with the round coral dot. No ticks, no eyes, no motion.
 2. **Medium, 28 to 43 px** (app header, sign-in): ruler with fewer, wider ticks; plain coral dot that drops in once.
-3. **Large, 44 px and up** (landing hero, emails, social image, big files): finer ruler, and the dot becomes Cal: a bigger coral dot with two ink eyes that drops in once and blinks now and then.
+3. **Large, 44 px and up** (landing hero, emails, social image, big files): finer ruler. (Cal on the dot was tried and dropped in round 5: two faces in one logo.)
 
 Ruler rules:
 - Starts under the c's left edge and ends under the r's right edge; ticks evenly spaced, every 5th one longer, so the long ones fall at both ends.
@@ -418,3 +418,5 @@ Wordmark polish log
 - Round 4: ticks a touch heavier on very big logos; Cal's eyes in the dot a little bigger (0.21 × 0.37 of the dot) so they read at 44 px. The Cal dot is 1.29× the plain dot, its top level with the top of the C, 2.35 units above the stem.
 - Built: `caliber-brand.ts` (logoCut, logoDot, rulerInner, logoInner with a height), `components/logo.tsx` (CaliberLogo measures itself or takes `height`; the dot is a Motion element: drop once per visit via sessionStorage, blink every 4 to 8 s while the tab is visible, nothing with reduced motion), `make-brand.mjs` (logo.svg and logo-dark.svg are the large cut; logo-small.svg and logo-small-dark.svg the plain cut; email logo and social image use the large cut; favicons and app icons unchanged).
 - Checked: the React logo rendered on the server matches the files; jsdom: only the first large-enough logo drops, it settles in place, eyes only on the large cut, nothing moves with reduced motion. Not watched in a real browser here.
+- Round 5 (Daler, 02:48: two sets of eyes, in the C and on the dot, is too much): the dot is the plain coral dot at every size again, no eyes, no blink; it still drops in once per visit on the medium and large cuts. Cal's face stays only in the C.
+- Round 6, ruler: ticks now spaced from the i outward, so a long tick sits right under the i and its dot, like the reading on a scale; on the large cut the spacing (11.5 units) is about the i's stem width (11.7), so the ruler follows the letters' rhythm. It runs from under the c to under the r's stem. Long ticks now end level with the bottom of the C, so the ruler and the C share a bottom line; short ticks 40% (large) and 50% (medium) of that. A touch heavier on hero sizes (1.3 units from 96 px), and a bit stronger on dark (75%).
