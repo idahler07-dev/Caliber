@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
+import { resolveActiveTier, type Tier } from "@/lib/tier";
 
-export type Tier = "FREE" | "PLUS" | "SEASON_PASS";
+export { resolveActiveTier, type Tier };
 
 /** Free vs Plus entitlements (PLAN §10). One place so every feature agrees. */
 export const LIMITS = {
@@ -27,10 +28,7 @@ export function limitsFor(tier: Tier) {
 /** A subscription only counts while active and not past its period end. */
 export async function getTier(userId: string): Promise<Tier> {
   const sub = await prisma.subscription.findUnique({ where: { userId } });
-  if (!sub || sub.tier === "FREE") return "FREE";
-  if (sub.status !== "ACTIVE" && sub.status !== "PAST_DUE") return "FREE";
-  if (sub.currentPeriodEnd && sub.currentPeriodEnd.getTime() < Date.now()) return "FREE";
-  return sub.tier as Tier;
+  return resolveActiveTier(sub);
 }
 
 export function monthKey(d = new Date()): string {

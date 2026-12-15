@@ -24,9 +24,12 @@ export async function exportUserData(userId: string) {
 }
 
 export async function requestDeletion(userId: string) {
-  await prisma.user.update({ where: { id: userId }, data: { deletionRequestedAt: new Date() } });
-  // Parent links stop working immediately.
-  await prisma.parentAccess.updateMany({ where: { studentId: userId, revokedAt: null }, data: { revokedAt: new Date() } });
+  const now = new Date();
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: userId }, data: { deletionRequestedAt: now } }),
+    // Parent links stop working immediately.
+    prisma.parentAccess.updateMany({ where: { studentId: userId, revokedAt: null }, data: { revokedAt: now } }),
+  ]);
 }
 
 export async function cancelDeletion(userId: string) {

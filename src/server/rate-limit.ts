@@ -55,6 +55,7 @@ export async function checkAndIncrementRateLimit({
   const nextReset = new Date(now.getTime() + windowMs);
 
   return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`rl:${key}`}::text))`;
     const existing = await tx.rateLimit.findUnique({ where: { key } });
 
     if (!existing || existing.resetAt <= now) {

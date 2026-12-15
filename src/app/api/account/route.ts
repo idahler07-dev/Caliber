@@ -38,7 +38,8 @@ export async function POST(request: Request) {
   }
   if (parsed.data.action === "delete") {
     // Typing your email guards against an accidental click.
-    if (parsed.data.confirmEmail?.trim().toLowerCase() !== session.user.email?.toLowerCase()) {
+    const expectedEmail = session.user.email?.trim().toLowerCase();
+    if (!expectedEmail || parsed.data.confirmEmail?.trim().toLowerCase() !== expectedEmail) {
       return NextResponse.json({ error: "confirm_mismatch" }, { status: 400 });
     }
     await requestDeletion(uid);

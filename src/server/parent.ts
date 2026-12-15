@@ -14,19 +14,22 @@ export async function listParentLinks(studentId: string) {
 
 /** The raw token is returned once and never stored; only its hash is. */
 export async function createParentLink(studentId: string, label: string | null, parentEmail: string | null = null, days = PARENT_LINK_DAYS) {
-  const active = await prisma.parentAccess.count({
-    where: { studentId, revokedAt: null, expiresAt: { gt: new Date() } },
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`parent-link:${studentId}`}::text))`;
+    const active = await tx.parentAccess.count({
+      where: { studentId, revokedAt: null, expiresAt: { gt: new Date() } },
+    });
+    if (active >= MAX_ACTIVE_PARENT_LINKS) return { ok: false as const, error: "limit_reached" as const };
+    const token = newToken();
+    const row = await tx.parentAccess.create({
+      data: {
+        studentId, label, parentEmail, tokenHash: hashToken(token),
+        expiresAt: new Date(Date.now() + Math.min(Math.max(days, 1), 180) * 86_400_000),
+      },
+      select: { id: true, expiresAt: true },
+    });
+    return { ok: true as const, id: row.id, token, expiresAt: row.expiresAt };
   });
-  if (active >= MAX_ACTIVE_PARENT_LINKS) return { ok: false as const, error: "limit_reached" as const };
-  const token = newToken();
-  const row = await prisma.parentAccess.create({
-    data: {
-      studentId, label, parentEmail, tokenHash: hashToken(token),
-      expiresAt: new Date(Date.now() + Math.min(Math.max(days, 1), 180) * 86_400_000),
-    },
-    select: { id: true, expiresAt: true },
-  });
-  return { ok: true as const, id: row.id, token, expiresAt: row.expiresAt };
 }
 
 export async function revokeParentLink(studentId: string, id: string) {

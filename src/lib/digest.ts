@@ -23,8 +23,15 @@ export function renderDigest(s: DigestSummary): { subject: string; text: string 
   }
   const soon = s.deadlines.slice(0, 5);
   lines.push("", soon.length ? "Coming up:" : "No upcoming deadlines.");
+  const formatDate = (dueAt: Date) => {
+    try {
+      return formatInTimeZone(dueAt, s.timeZone || "UTC", "MMM d");
+    } catch {
+      return formatInTimeZone(dueAt, "UTC", "MMM d");
+    }
+  };
   for (const d of soon) {
-    lines.push(`- ${formatInTimeZone(d.dueAt, s.timeZone, "MMM d")}: ${d.college ? `${d.college} ` : ""}${d.title}`);
+    lines.push(`- ${formatDate(d.dueAt)}: ${d.college ? `${d.college} ` : ""}${d.title}`);
   }
   lines.push("", `This summary never includes essays or budget. To stop these emails, ask ${s.studentName} to revoke your link in Caliber.`);
   return { subject: `${s.studentName}'s weekly Caliber update`, text: lines.join("\n") };

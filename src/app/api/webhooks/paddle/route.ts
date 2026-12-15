@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   }
   const update = subscriptionFromEvent(ev);
   if (!update) return NextResponse.json({ ok: true, ignored: true });
-  const user = await prisma.user.findUnique({ where: { id: update.userId }, select: { id: true } });
+  const user = await prisma.user.findFirst({ where: { id: update.userId, deletedAt: null }, select: { id: true } });
   if (!user) return NextResponse.json({ ok: true, ignored: true });
   const { userId, ...data } = update;
   await prisma.subscription.upsert({

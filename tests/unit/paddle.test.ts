@@ -11,6 +11,11 @@ describe("verifyPaddleSignature", () => {
   it("accepts a correct, fresh signature", () => {
     expect(verifyPaddleSignature(body, sign(now), secret, { now })).toBe(true);
   });
+  it("accepts a key-rotation header with multiple h1 values when one matches and ignores malformed segments", () => {
+    const sig = createHmac("sha256", secret).update(`${now}:${body}`).digest("hex");
+    expect(verifyPaddleSignature(body, `ts=${now};junksegment;h1=${"0".repeat(64)};h1=${sig}`, secret, { now })).toBe(true);
+    expect(verifyPaddleSignature(body, `ts=${now};junksegment;h1=${"0".repeat(64)}`, secret, { now })).toBe(false);
+  });
   it("rejects a tampered body, wrong secret, stale or missing header, and junk", () => {
     expect(verifyPaddleSignature(body + " ", sign(now), secret, { now })).toBe(false);
     expect(verifyPaddleSignature(body, sign(now), "other", { now })).toBe(false);
