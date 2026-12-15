@@ -23,6 +23,8 @@ test.describe("screens, signed out", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   test("public pages", async ({ page }) => {
+    // About 2 seconds a page; the list grows as pages ship (three tools added in #57).
+    test.setTimeout(30_000 + publicPages.length * 4_000);
     for (const p of publicPages) {
       await page.goto(p.path);
       await shoot(page, "public-" + p.name);

@@ -9,7 +9,9 @@ import {
   trimHistory,
   type CalChatMessage,
 } from "@/lib/cal-rules";
+import { parseCalAction, type CalActionResult } from "@/lib/cal-actions";
 import { getTier, limitsFor, dayKey, monthKey } from "@/server/plans";
+import { executeCalAction } from "./actions";
 import { calConfigured, complete } from "./provider";
 
 /** Monthly spend ceiling in USD; when reached, Cal drops to basic mode for everyone. */
@@ -81,11 +83,22 @@ export async function calDailyStatus(userId: string) {
 }
 
 export type CalReply =
-  | { ok: true; reply: string; conversationId: string; mode: "ai" | "basic"; left: number }
+  | {
+      ok: true;
+      reply: string;
+      conversationId: string;
+      mode: "ai" | "basic";
+      left: number;
+      /** Present when the message was a command Cal carried out (issue #57). */
+      actions?: CalActionResult[];
+    }
   | { ok: false; error: "cap" | "empty"; left: number };
 
-function cleanHistory(raw: unknown): CalChatMessage[] {
-  return ((raw as CalChatMessage[] | undefined) ?? []).filter(
+/** A stored message; assistant turns may carry the actions Cal took, so links survive a reload. */
+type StoredMessage = CalChatMessage & { actions?: CalActionResult[] };
+
+function cleanHistory(raw: unknown): StoredMessage[] {
+  return ((raw as StoredMessage[] | undefined) ?? []).filter(
     (m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string",
   );
 }
@@ -110,8 +123,17 @@ export async function chat(
 
   let reply: string;
   let mode: "ai" | "basic" = "basic";
+  let actions: CalActionResult[] | undefined;
+  // Order matters: the essay refusal is checked first, so a request to write an
+  // essay can never trigger an action (tests/e2e/cal.spec.ts "refuses to write an essay").
+  const action = isEssayWritingRequest(message) ? null : parseCalAction(message);
   if (isEssayWritingRequest(message)) {
     reply = ESSAY_REFUSAL;
+  } else if (action) {
+    // A clear command: do it and confirm in plain words. No model call needed.
+    const result = await executeCalAction(userId, action);
+    actions = [result];
+    reply = result.summary;
   } else {
     const overBudget =
       (await monthSpendMicro()) >= monthlyBudgetMicro() ||
@@ -139,17 +161,17 @@ export async function chat(
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`cal-convo:${convoId}`}::text))`;
       const fresh = await tx.calConversation.findFirst({ where: { id: convoId, userId } });
       if (fresh) {
-        const nextMessages: CalChatMessage[] = [
+        const nextMessages: StoredMessage[] = [
           ...cleanHistory(fresh.messagesJson),
           { role: "user" as const, content: message },
-          { role: "assistant" as const, content: reply },
+          { role: "assistant" as const, content: reply, ...(actions ? { actions } : {}) },
         ].slice(-40);
         return tx.calConversation.update({ where: { id: fresh.id }, data: { messagesJson: nextMessages }, select: { id: true } });
       }
     }
-    const initialMessages: CalChatMessage[] = [
+    const initialMessages: StoredMessage[] = [
       { role: "user" as const, content: message },
-      { role: "assistant" as const, content: reply },
+      { role: "assistant" as const, content: reply, ...(actions ? { actions } : {}) },
     ];
     return tx.calConversation.create({
       data: { userId, contextPath: input.contextPath?.slice(0, 120) ?? null, title: message.slice(0, 60), messagesJson: initialMessages },
@@ -157,7 +179,7 @@ export async function chat(
     });
   });
 
-  return { ok: true, reply, conversationId: saved.id, mode, left };
+  return { ok: true, reply, conversationId: saved.id, mode, left, ...(actions ? { actions } : {}) };
 }
 
 export async function getConversation(userId: string, id: string) {
