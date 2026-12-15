@@ -15,7 +15,7 @@ import { AskCal, QuickReplies, type ChatMessage } from "../../components/cal-cha
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
-import { CardTitle, CategoryTag, CollegeHeader, DateTile, DueIn, FactRow, FocusStat, ScoreEstimate, SourceNote, StatGroup, StepsBar, TabPanel, Tabs, WeekDots } from "../../components/data";
+import { CardTitle, CategoryTag, CollegeHeader, DateTile, DueIn, FactRow, FocusStat, ScoreEstimate, StatGroup, StepsBar, TabPanel, Tabs, WeekDots } from "../../components/data";
 import { CodeInput, type CodeState } from "../../components/code-input";
 import { cn } from "@/lib/utils";
 
@@ -1388,66 +1388,50 @@ export function HomeScreen() {
 
 
 /* ---------- College page (Quiet style, Dec 15) ----------
- * One college: header, four headline numbers on hairlines, one aid line,
- * underline tabs with hairline fact rows. Laptop adds a quiet deadlines
- * column; phone stacks it under the card. Sample college and figures.
+ * One college, few words: name and one meta line, four numbers, three tabs
+ * of at most four short rows. Laptop adds a quiet deadlines column; phone
+ * stacks it under the card. Sample college and figures.
  */
 const COLLEGE_TABS = [
   { value: "fit", label: "Fit" },
   { value: "applying", label: "Applying" },
-  { value: "aid", label: "Costs & aid" },
-  { value: "academics", label: "Academics" },
-  { value: "students", label: "Students" },
+  { value: "money", label: "Money" },
 ];
 
 const COLLEGE_FACTS: Record<string, [string, string | undefined, string?][]> = {
   fit: [
-    ["Your SAT", "1480"],
-    ["Your GPA", "3.9 of 4.0"],
-    ["Admission rate for internationals", undefined],
-    ["Your intended major offered", "Economics"],
+    ["Your GPA", "3.9"],
+    ["Your major", "Economics"],
+    ["International admit rate", undefined],
   ],
   applying: [
-    ["Early Decision", "Nov 1, 2027", "A binding round: if you get in, you go."],
-    ["Regular Decision", "Jan 2, 2028"],
-    ["Application fee", "$75, waiver available"],
-    ["Supplemental essays", "2"],
-    ["Interview", "Optional"],
+    ["Early Decision", "Nov 1", "A binding round: if you get in, you go."],
+    ["Regular Decision", "Jan 2"],
+    ["Essays", "2"],
+    ["Fee", "$75"],
   ],
-  aid: [
-    ["Meets full need for internationals", "Yes", "The college covers the full gap between cost and what your family can pay."],
+  money: [
     ["Internationals on aid", "61%"],
-    ["Average aid package", "$68,400"],
-    ["CSS Profile due", "Nov 1, 2027", "A form many private colleges use to work out aid."],
-    ["English minimum (IELTS)", undefined],
-  ],
-  academics: [
-    ["Students per teacher", "6"],
-    ["Most popular majors", "Economics, Computer Science, Biology"],
-    ["Open curriculum", "Yes"],
-  ],
-  students: [
-    ["Undergraduates", "6,800"],
-    ["International students", "12%"],
-    ["Setting", "City, northeast US"],
+    ["Average aid", "$68,400"],
+    ["CSS Profile", "Nov 1", "A form many private colleges use to work out aid."],
   ],
 };
 
-/* Your SAT against the middle 50%, on a 1200 to 1600 scale: grey band, ink dot. */
+/* Your SAT on the middle-50% band (1200 to 1600): grey band, ink dot, one caption. */
 function SatFit({ you, low, high }: { you: number; low: number; high: number }) {
   const min = 1200, max = 1600;
   const at = (v: number) => `${((v - min) / (max - min)) * 100}%`;
   return (
-    <div className="py-4" role="img" aria-label={`Your SAT ${you} against the middle 50% of ${low} to ${high}`}>
+    <div className="flex flex-col gap-3 py-5" role="img" aria-label={`Your SAT ${you}, inside the middle 50% of ${low} to ${high}`}>
+      <div className="flex items-baseline justify-between">
+        <span className="text-sm text-ink-2">Your SAT</span>
+        <span className="text-sm font-medium tabular-nums text-ink">{you}</span>
+      </div>
       <div className="relative h-1.5 rounded-full bg-track">
         <span className="absolute inset-y-0 rounded-full bg-input" style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }} />
         <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink ring-[3px] ring-white" style={{ left: at(you) }} />
       </div>
-      <div className="mt-2 flex justify-between text-xs tabular-nums text-muted-foreground">
-        <span>1200</span>
-        <span className="text-ink-2">Middle 50%: {low}–{high}</span>
-        <span>1600</span>
-      </div>
+      <div className="text-xs text-muted-foreground">Inside the middle 50%</div>
     </div>
   );
 }
@@ -1481,11 +1465,11 @@ export function CollegeScreen() {
             Colleges
           </a>
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_280px] gap-10 pt-5 pb-16 max-lg:grid-cols-1 max-lg:gap-8">
-          <div className="flex min-w-0 flex-col gap-6">
+        <div className="grid grid-cols-[minmax(0,1fr)_240px] gap-12 pt-6 pb-16 max-lg:grid-cols-1 max-lg:gap-10">
+          <div className="flex min-w-0 flex-col gap-8 max-md:gap-7">
             <CollegeHeader
               name="Halden University"
-              meta="Sample college · Private · 6,800 undergraduates"
+              meta="Private · 6,800 students"
               aside={
                 <Button variant={saved ? "ghost" : "secondary"} size="sm" onClick={() => { setSaved((v) => !v); toast(saved ? "Removed from your list" : "Added to your list"); }}>
                   {saved ? <Check /> : <Plus />}
@@ -1496,41 +1480,39 @@ export function CollegeScreen() {
             <StatGroup
               stats={[
                 { label: "Your fit", value: "71%", extra: <CategoryTag category="match" className="text-ink-2" /> },
-                { label: "Admission rate", value: "17%", line: "2024 · sample" },
-                { label: "SAT middle 50%", value: "1420–1540", line: "Test-optional" },
-                { label: "Cost per year", value: "$84,200", line: "Before aid" },
+                { label: "Admit rate", value: "17%" },
+                { label: "SAT range", value: "1420–1540" },
+                { label: "Cost a year", value: "$84,200", extra: <Badge variant="ok" className="text-ink-2">Full need met</Badge> },
               ]}
             />
-            <Badge variant="ok" className="-mt-2 text-ink-2">Meets full need for internationals</Badge>
             <Tabs label="College details" value={tab} onValueChange={setTab} tabs={COLLEGE_TABS}>
               {COLLEGE_TABS.map((t) => (
                 <TabPanel key={t.value} value={t.value} className="pt-1 outline-none">
                   {t.value === "fit" && <SatFit you={1480} low={1420} high={1540} />}
-                  <dl>
+                  <dl className={t.value === "fit" ? "border-t" : undefined}>
                     {COLLEGE_FACTS[t.value].map(([label, value, hint]) => (
                       <FactRow key={label} label={label} value={value} hint={hint} />
                     ))}
                   </dl>
-                  <SourceNote>Sample figures for this preview. Real pages name each source and the date it was checked.</SourceNote>
                 </TabPanel>
               ))}
             </Tabs>
+            <p className="-mt-4 text-xs text-muted-foreground">Sample figures.</p>
           </div>
           <aside className="flex flex-col gap-3 lg:pt-1" aria-label="Deadlines">
             <div className="text-label text-muted-foreground">Deadlines</div>
-            <dl className="border-t">
+            <ul className="flex flex-col gap-4">
               {[
-                ["Early Decision", "Nov 1"],
-                ["CSS Profile", "Nov 1"],
-                ["Regular Decision", "Jan 2"],
-              ].map(([l, d]) => (
-                <div key={l} className="flex items-baseline justify-between gap-4 border-b py-3">
-                  <dt className="text-sm text-ink-2">{l}</dt>
-                  <dd className="text-sm font-medium tabular-nums text-ink">{d}</dd>
-                </div>
+                ["Nov 1", "Early Decision"],
+                ["Nov 1", "CSS Profile"],
+                ["Jan 2", "Regular Decision"],
+              ].map(([d, l]) => (
+                <li key={l} className="flex items-center gap-3">
+                  <DateTile date={d} />
+                  <span className="text-sm text-ink">{l}<span className="sr-only">, {d}</span></span>
+                </li>
               ))}
-            </dl>
-            <p className="text-label leading-5 text-muted-foreground">Add Halden to your list and these go on your plan.</p>
+            </ul>
           </aside>
         </div>
       </AppFrame>

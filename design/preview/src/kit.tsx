@@ -13,7 +13,7 @@ import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo"
 import { LogoExplorations } from "./logo-explore";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
 import { EmptyState, ErrorState, Loading, OfflineBanner, Skeleton, toast } from "../../components/feedback";
-import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, DueIn, FactRow, FocusStat, ScoreRange, SourceNote, StatGroup, StepsBar, TabPanel, Tabs } from "../../components/data";
+import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, DueIn, FactRow, FocusStat, ScoreRange, StatGroup, StepsBar, TabPanel, Tabs } from "../../components/data";
 import { CodeInput } from "../../components/code-input";
 import { PreviewBar } from "./preview-bar";
 
@@ -358,28 +358,25 @@ export function Kit() {
           <Card className="gap-5">
             <CollegeHeader
               name="Halden University"
-              meta="Sample college · Private · 6,800 undergraduates"
+              meta="Private · 6,800 students"
               aside={<Button variant="secondary" size="sm" className="max-sm:hidden"><Plus />Add to list</Button>}
             />
             <StatGroup
               stats={[
                 { label: "Your fit", value: "71%", extra: <CategoryTag category="match" className="text-ink-2" /> },
-                { label: "Admission rate", value: "17%", line: "2024 · sample" },
-                { label: "SAT middle 50%", value: "1420–1540", line: "Test-optional" },
-                { label: "Cost per year", value: "$84,200", line: "Before aid" },
+                { label: "Admit rate", value: "17%" },
+                { label: "SAT range", value: "1420–1540" },
+                { label: "Cost a year", value: "$84,200", extra: <Badge variant="ok" className="text-ink-2">Full need met</Badge> },
               ]}
             />
-            <Badge variant="ok" className="-mt-1 text-ink-2">Meets full need for internationals</Badge>
-            <Tabs label="College details" value={tab} onValueChange={setTab} tabs={[{ value: "fit", label: "Fit" }, { value: "applying", label: "Applying" }, { value: "aid", label: "Costs & aid" }, { value: "academics", label: "Academics" }, { value: "students", label: "Students" }]}>
-              {["fit", "applying", "aid", "academics", "students"].map((t) => (
+            <Tabs label="College details" value={tab} onValueChange={setTab} tabs={[{ value: "fit", label: "Fit" }, { value: "applying", label: "Applying" }, { value: "money", label: "Money" }]}>
+              {["fit", "applying", "money"].map((t) => (
                 <TabPanel key={t} value={t} className="pt-1 outline-none">
                   <dl>
-                    <FactRow label="Meets full need for internationals" value="Yes" hint="The college covers the full gap between cost and what your family can pay." />
                     <FactRow label="Internationals on aid" value="61%" />
-                    <FactRow label="English minimum (IELTS)" />
-                    <FactRow label="CSS Profile due" value="Nov 1, 2027" hint="A form many private colleges use to work out aid." />
+                    <FactRow label="CSS Profile" value="Nov 1" hint="A form many private colleges use to work out aid." />
+                    <FactRow label="English minimum" />
                   </dl>
-                  <SourceNote>Sample figures for this preview. Real pages name each source and the date it was checked.</SourceNote>
                 </TabPanel>
               ))}
             </Tabs>
