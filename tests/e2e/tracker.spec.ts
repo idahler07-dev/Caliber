@@ -119,7 +119,7 @@ test("a college page says how applications are weighed, from its own Common Data
 });
 
 test("a college without a verified Common Data Set says Not verified", async ({ page }) => {
-  await page.goto("/colleges/sample-mit");
+  await page.goto("/colleges/sample-berea");
   await page.getByRole("tab", { name: "Applying" }).click();
   await expect(page.getByRole("heading", { name: "How applications are weighed" })).toBeVisible();
   await expect(page.getByText(/Not verified\. We show this only when/)).toBeVisible();

@@ -61,7 +61,7 @@ describe("CDS Section C7", () => {
     );
     expect(getC7Weighting("sample-umich", undefined, "University of Michigan-Ann Arbor")).not.toBeNull();
     expect(getC7Weighting("x", undefined, "University of Michigan-Dearborn")).toBeNull();
-    expect(getC7Weighting("sample-mit", undefined, "Massachusetts Institute of Technology")).toBeNull();
+    expect(getC7Weighting("sample-berea", undefined, "Berea College")).toBeNull();
   });
 
   it("keeps the copied marks for a spot-checked college", () => {
