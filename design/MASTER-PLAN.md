@@ -381,3 +381,40 @@ Wordmark directions log
 - Round 1 review: Cal's eyes in the dot were too small to read and the bigger dot ran into the i's stem; the rise (10% of the x-height) was invisible; the softened corners made the letters heavier; the l–i link read as a u.
 - Round 2: the Cal dot is 1.5× the plain dot, sits closer to the stem and stays inside the logo's height, with bigger eyes (shown from 40 px); the rise is 18% of the x-height; corner softening halved; the l–i link is a low foot.
 - Recommendation: 1 + 2 together on screen (Cal drops onto his i, then blinks and watches), with the plain coral dot in the files and at small sizes, where it is the same logo. 3 works as a calmer variant for print and reports. 4 reads like a printing error at small sizes, and 5 costs legibility for little gain.
+
+## Wordmark polish plan: ruler + Cal dot (Daler, Dec 15, 02:35: "Polish it here")
+
+Daler picked the ruler ticks plus Cal as the i-dot. Rising letters and custom cuts are dropped.
+
+What good logos do that we borrow:
+- **One mark under the word** (Amazon's smile, Nike's swoosh under early wordmarks): the ruler sits under the word like that, quiet, in one colour, never competing with the C.
+- **Responsive logo sizes** (Joe Harrison's responsive logos; Stripe, Apple and Google ship separate small and large cuts): one design, three cuts by size, so detail appears only where it can be seen.
+- **Optical sizing in type** (SF Pro Text vs Display, Inter's opsz): small sizes get fewer, thicker details, large sizes get finer ones.
+
+The cuts (by rendered logo height):
+1. **Small, under 28 px** (footer, favicons, app icon, small files): the C and the plain word with the round coral dot. No ticks, no eyes, no motion.
+2. **Medium, 28 to 43 px** (app header, sign-in): ruler with fewer, wider ticks; plain coral dot that drops in once.
+3. **Large, 44 px and up** (landing hero, emails, social image, big files): finer ruler, and the dot becomes Cal: a bigger coral dot with two ink eyes that drops in once and blinks now and then.
+
+Ruler rules:
+- Starts under the c's left edge and ends under the r's right edge; ticks evenly spaced, every 5th one longer, so the long ones fall at both ends.
+- Hangs from a hairline 0.15 of the x-height below the baseline; short ticks about 1/3 and long ones about 2/3 of the space left, and the whole ruler stays inside the logo's height.
+- Brand cyan at reduced strength (about 55% on light, 65% on dark), so the word stays the first thing you read.
+- Lines are drawn about 1 px on screen at every size (thicker in logo units when small), never thicker than the letter strokes, and with flat ends.
+
+Cal dot rules:
+- 1.4× the plain dot, centred on the i's stem, with the gap to the stem kept and its top kept inside the logo box.
+- Two upright ink eyes, flat (no shine), a little above the centre and leaning toward the word, like Cal's eyes on the C.
+- Motion (Motion library): falls onto the i, squashes, one small bounce, settles (about 0.7 s), once per visit; a blink every 4 to 8 s, paused when the tab is hidden. Reduced motion: still, no drop, no blinks.
+
+Files: `caliber-brand.ts` builds the logo for a given height, so the React logo and `make-brand.mjs` draw the same thing. logo.svg and logo-dark.svg become the large cut; new logo-small.svg and logo-small-dark.svg keep the plain cut; email logo and social image use the large cut; favicons and app icons stay as they are.
+
+Checks: render every cut at 16, 24, 28, 32, 40, 44, 48, 64 and 96 px on light and dark at 1× and 2×, look at each, and fix over several rounds; type-check and build the kit; show before and after at real sizes in the kit's Brand section.
+
+Wordmark polish log
+- Round 1: 21 and 31 ticks with short ticks a third of the space read as a dotted underline at 28 to 32 px, and as busy at 44 px.
+- Round 2: medium cut down to 11 ticks with longer short ticks (half the space): now reads as a scale. Ticks still blurred across two pixels at 1×.
+- Round 3: large cut down to 21 ticks (calmer at 44 px, still a ruler at 96 px); ticks drawn crisp below 64 px; no hairline along the top (it read as a link underline).
+- Round 4: ticks a touch heavier on very big logos; Cal's eyes in the dot a little bigger (0.21 × 0.37 of the dot) so they read at 44 px. The Cal dot is 1.29× the plain dot, its top level with the top of the C, 2.35 units above the stem.
+- Built: `caliber-brand.ts` (logoCut, logoDot, rulerInner, logoInner with a height), `components/logo.tsx` (CaliberLogo measures itself or takes `height`; the dot is a Motion element: drop once per visit via sessionStorage, blink every 4 to 8 s while the tab is visible, nothing with reduced motion), `make-brand.mjs` (logo.svg and logo-dark.svg are the large cut; logo-small.svg and logo-small-dark.svg the plain cut; email logo and social image use the large cut; favicons and app icons unchanged).
+- Checked: the React logo rendered on the server matches the files; jsdom: only the first large-enough logo drops, it settles in place, eyes only on the large cut, nothing moves with reduced motion. Not watched in a real browser here.

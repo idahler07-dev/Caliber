@@ -74,9 +74,12 @@ const png = (doc, width) => new Resvg(doc, { fitTo: { mode: "width", value: widt
 const out = (name, data) => (writeFileSync(join(here, name), data), console.log("wrote", name));
 const [, , lw, lh] = B.LOGO_VIEWBOX.split(" ").map(Number);
 
-// vector files
-out("logo.svg", svg(B.logoInner("light", "l"), B.LOGO_VIEWBOX, lw, lh));
-out("logo-dark.svg", svg(B.logoInner("dark", "l"), B.LOGO_VIEWBOX, lw, lh));
+// vector files: logo.svg is the large cut (ruler, Cal on the i) for use at 44 px tall and up;
+// logo-small.svg is the plain cut for anything smaller (see LOGO_CUTS in caliber-brand.ts)
+out("logo.svg", svg(B.logoInner("light", "l", lh), B.LOGO_VIEWBOX, lw, lh));
+out("logo-dark.svg", svg(B.logoInner("dark", "l", lh), B.LOGO_VIEWBOX, lw, lh));
+out("logo-small.svg", svg(B.logoInner("light", "l"), B.LOGO_VIEWBOX, lw, lh));
+out("logo-small-dark.svg", svg(B.logoInner("dark", "l"), B.LOGO_VIEWBOX, lw, lh));
 out("mark.svg", svg(B.markInner("light", "m"), B.MARK_VIEWBOX));
 out("mark-dark.svg", svg(B.markInner("dark", "m"), B.MARK_VIEWBOX));
 out("app-icon.svg", svg(B.appIconInner("i"), "0 0 120 120", 120, 120));
@@ -90,12 +93,13 @@ out("icon-512.png", png(svg(B.appIconInner("a"), "0 0 120 120", 120, 120), 512))
 out("icon-maskable-512.png", png(maskable, 512));
 out("apple-touch-icon.png", png(square, 180));
 out("mark-1024.png", png(svg(B.markInner("light", "m"), B.MARK_VIEWBOX), 1024));
-out("logo-email.png", png(svg(`<rect width="${lw}" height="${lh}" fill="#fff"/>${B.logoInner("light", "e")}`, B.LOGO_VIEWBOX), 265));
+// email logo: 265 x 62 px, large cut
+out("logo-email.png", png(svg(`<rect width="${lw}" height="${lh}" fill="#fff"/>${B.logoInner("light", "e", (265 * lh) / lw)}`, B.LOGO_VIEWBOX), 265));
 
 // social image: flat, the logo, one line, a short list and the trademark note (text as paths, so no fonts needed)
 const t = (w, text, x, y, size, fill) => `<path d="${opentype.loadSync(fontFile(w)).getPath(text, x, y, size).toPathData(2)}" fill="${fill}"/>`;
 const og = `<rect width="1200" height="630" fill="#F6F8FA"/>
-<g transform="translate(88 84) scale(${64 / 80})">${B.logoInner("light", "o")}</g>
+<g transform="translate(88 84) scale(${64 / 80})">${B.logoInner("light", "o", 64)}</g>
 ${t(800, "Plan your US college", 86, 318, 76, B.BRAND.ink)}${t(800, "applications in one place.", 86, 410, 76, B.BRAND.ink)}
 ${t(500, "College list, deadlines, essays and SAT prep.", 88, 472, 30, "#46566A")}
 <rect x="88" y="532" width="1024" height="1" fill="#DCE1E8"/>

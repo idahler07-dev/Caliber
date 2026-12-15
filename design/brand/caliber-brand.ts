@@ -52,11 +52,80 @@ export function markInner(tone: LogoTone, id: string, opts: { shine?: boolean } 
   return `<path d="${CAL_C}" fill="${c}" fill-rule="evenodd"/>${eyes(eyeFill, shine && tone === "light")}`;
 }
 
-/** Inner SVG for the full logo in its LOGO_VIEWBOX (80 high). */
-export function logoInner(tone: LogoTone, id: string): string {
+/*
+ * The logo comes in three cuts by its rendered height, like a font's optical
+ * sizes: small (under 28 px) is the C and the plain word; medium (28 to 43 px)
+ * adds the ruler with fewer, wider-spaced ticks; large (44 px and up) has the
+ * fine ruler and Cal as the i-dot. See design/MASTER-PLAN.md, "Wordmark polish".
+ */
+export type LogoCut = "small" | "medium" | "large";
+export const LOGO_CUTS = { medium: 28, large: 44 } as const;
+export function logoCut(px: number): LogoCut {
+  return px >= LOGO_CUTS.large ? "large" : px >= LOGO_CUTS.medium ? "medium" : "small";
+}
+
+/** Where the word sits, in the 120-box coordinates of WORDMARK. */
+export const WM = {
+  left: 118, // the c's left edge
+  right: 367.47, // the r's right edge
+  baseline: 81.35,
+  xHeight: 42.7,
+  iCx: 233.425, // the i's stem centre
+  iTop: 38.65, // the top of the i's stem
+  dot: { cx: 233.425, cy: 28.95, r: 6.335 },
+  boxTop: 20, // the logo box runs 20..100 here (80 high)
+  boxBottom: 100,
+} as const;
+
+/** The i-dot for a cut: plain below "large", Cal (bigger, with eyes) from "large" up. */
+export function logoDot(cut: LogoCut) {
+  if (cut !== "large") return { ...WM.dot, eyes: [] as { cx: number; cy: number; rx: number; ry: number }[] };
+  const gap = 2.35; // to the stem (the plain dot has 3.4; a bigger dot needs a touch less to stay in the box)
+  const r = (WM.iTop - gap - WM.boxTop) / 2; // top touches the box top, level with the top of the C
+  const cy = WM.iTop - gap - r;
+  const lean = r * 0.07; // eyes lean toward the word, like Cal's on the C
+  const eye = (dx: number) => ({ cx: WM.iCx + dx * r + lean, cy: cy - r * 0.08, rx: r * 0.21, ry: r * 0.37 });
+  return { cx: WM.iCx, cy, r, eyes: [eye(-0.31), eye(0.31)] };
+}
+
+/** Ruler ticks under the word for a cut and height in px (empty for "small"). */
+export function rulerInner(cut: LogoCut, px: number, color: string, strength: number): string {
+  if (cut === "small") return "";
+  const steps = cut === "large" ? 20 : 10; // medium 11 ticks, large 21; at least 7 px apart, so they read as a scale and not a dotted underline
+  const unit = 80 / px; // one screen pixel in logo units
+  const w = Math.max(unit * (cut === "large" ? 1 : 1.15), 1.1); // about 1 px on screen, a touch more on very big logos
+  const top = WM.baseline + WM.xHeight * 0.15;
+  const room = WM.boxBottom - top - w / 2;
+  const long = room * (cut === "large" ? 0.7 : 0.85), short = room * (cut === "large" ? 0.4 : 0.5);
+  const step = (WM.right - WM.left - w) / steps;
+  const f = (n: number) => n.toFixed(2);
+  let d = "";
+  for (let k = 0; k <= steps; k++) {
+    const x = WM.left + w / 2 + k * step;
+    d += `M${f(x)} ${f(top)}V${f(top + (k % 5 === 0 ? long : short))}`;
+  }
+  return `<path d="${d}" stroke="${color}" stroke-width="${f(w)}" stroke-linecap="butt" shape-rendering="${px < 64 ? "crispEdges" : "auto"}" fill="none" opacity="${strength}"/>`;
+}
+
+/** The i-dot as SVG (coral; ink eyes on Cal). */
+export function dotInner(cut: LogoCut, tone: LogoTone): string {
+  const d = logoDot(cut);
+  const fill = tone === "mono" ? "currentColor" : BRAND.coral;
+  const eyeFill = tone === "mono" ? BRAND.white : BRAND.ink; // mono: white eyes, for one-colour use on light grounds
+  return `<circle cx="${d.cx.toFixed(2)}" cy="${d.cy.toFixed(2)}" r="${d.r.toFixed(2)}" fill="${fill}"/>` + d.eyes.map((e) => `<ellipse cx="${e.cx.toFixed(2)}" cy="${e.cy.toFixed(2)}" rx="${e.rx.toFixed(2)}" ry="${e.ry.toFixed(2)}" fill="${eyeFill}"/>`).join("");
+}
+
+/**
+ * Inner SVG for the full logo in its LOGO_VIEWBOX (80 high), drawn for a
+ * rendered height in px (0 = the small, plain cut). `dot: false` leaves the
+ * i-dot out, for the React logo, which draws it itself so it can move.
+ */
+export function logoInner(tone: LogoTone, id: string, px = 0, opts: { dot?: boolean } = {}): string {
+  const cut = logoCut(px);
   const text = tone === "dark" ? BRAND.white : tone === "mono" ? "currentColor" : BRAND.ink;
-  const dot = tone === "mono" ? "currentColor" : BRAND.coral;
-  return `<g transform="translate(-25 -20)">${markInner(tone, id)}<path d="${WORDMARK}" fill="${text}"/><path d="${WORDMARK_DOT}" fill="${dot}"/></g>`;
+  const ruler = tone === "dark" ? BRAND.cyanTop : tone === "mono" ? "currentColor" : BRAND.cyan;
+  const strength = tone === "dark" ? 0.7 : tone === "mono" ? 0.45 : 0.6;
+  return `<g transform="translate(-25 -20)">${markInner(tone, id)}<path d="${WORDMARK}" fill="${text}"/>${rulerInner(cut, px, ruler, strength)}${opts.dot === false ? "" : dotInner(cut, tone)}</g>`;
 }
 
 export const LOGO_VIEWBOX = "0 0 343.47 80";

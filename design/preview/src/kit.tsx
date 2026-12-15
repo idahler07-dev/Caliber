@@ -9,7 +9,7 @@ import { CAL_JOURNEYS, CAL_REACTS, CalStage, useCalStage, type CalJourney, type 
 import { CalPeek } from "../../components/cal-peek";
 import { AskCal, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
 import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo";
-import { LogoExplorations } from "./logo-explore";
+import { WordmarkShowcase } from "./logo-showcase";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
 import { EmptyState, ErrorState, Loading, OfflineBanner, Skeleton, toast } from "../../components/feedback";
 import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, FactRow, MeterBar, SourceNote, StatGroup, TabPanel, Tabs } from "../../components/data";
@@ -123,7 +123,7 @@ export function Kit() {
               <CaliberLogo tone="dark" className="h-7" />
             </div>
           </Demo>
-          <Demo label="Logo at real sizes: top bar (24), page header (32), large (56), app icon (60, 40), favicon (32, 16)" className="flex-col items-start gap-5">
+          <Demo label="Logo at real sizes: top bar (24, small cut), page header (32, medium cut), large (56, large cut), app icon (60, 40), favicon (32, 16)" className="flex-col items-start gap-5">
             <CaliberLogo className="h-6" />
             <CaliberLogo className="h-8" />
             <CaliberLogo className="h-14" />
@@ -134,18 +134,8 @@ export function Kit() {
               <img src="./brand-favicon-16.png" alt="Favicon, 16 px" width={16} height={16} />
             </div>
           </Demo>
-          <Demo label="Wordmark directions (pick one)" className="block">
-            <LogoExplorations />
-          </Demo>
-          <Demo label="Before and after: the wordmark is now Plus Jakarta Sans (the app's own font), tighter, with a round coral dot and a normal r; the mark is flat; the word sits centred on the C at a fixed gap" className="flex-col items-start gap-4">
-            <div className="flex flex-wrap items-center gap-6">
-              <span className="w-14 text-label text-muted-foreground">Before</span>
-              <img src="./logo-before.svg" alt="The logo before" className="h-10 w-auto" />
-            </div>
-            <div className="flex flex-wrap items-center gap-6">
-              <span className="w-14 text-label text-muted-foreground">After</span>
-              <CaliberLogo className="h-10" />
-            </div>
+          <Demo label="Wordmark: ruler ticks under the word and Cal as the i-dot, in three cuts by size" className="block">
+            <WordmarkShowcase />
           </Demo>
           <Demo label="Cal: blinks, glances now and then, turns gently toward your pointer" className="justify-center gap-10 py-10 max-md:gap-6">
             <CalHero size={120} />
