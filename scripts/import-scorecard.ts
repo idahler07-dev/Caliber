@@ -1,5 +1,6 @@
 import "dotenv/config";
 import fs from "node:fs";
+import path from "node:path";
 import readline from "node:readline";
 import { PrismaPg } from "@prisma/adapter-pg";
 import {
@@ -1767,6 +1768,581 @@ const CURATED_OVERLAYS: CuratedCollegeOverlay[] = [
       cssFeeWaiverAvailable: false,
     },
   },
+  {
+    matchNames: ["Connecticut College"],
+    shortName: "Conn College",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Psychology", "Biology", "International Relations"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Trinity College"],
+    shortName: "Trinity",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Political Science", "Engineering", "Psychology"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Skidmore College"],
+    shortName: "Skidmore",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Business", "Psychology", "Biology", "Economics"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Union College"],
+    shortName: "Union",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Mechanical Engineering", "Biology", "Computer Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Dickinson College"],
+    shortName: "Dickinson",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["International Business & Management", "Economics", "Political Science", "Biology"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Franklin and Marshall College"],
+    shortName: "F&M",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Business, Organizations & Society", "Economics", "Biology", "Government"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Gettysburg College"],
+    shortName: "Gettysburg",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Business, Organizations & Management", "Political Science", "Psychology", "Biology"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: true,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Denison University"],
+    shortName: "Denison",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Communication", "Biology", "Computer Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: true,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Occidental College"],
+    shortName: "Oxy",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Diplomacy & World Affairs", "Biology", "Psychology"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Reed College"],
+    shortName: "Reed",
+    testPolicy: "TEST_BLIND",
+    popularMajors: ["Biology", "Economics", "Psychology", "Computer Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Whitman College"],
+    shortName: "Whitman",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Biology", "Psychology", "Politics"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: true,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Rhodes College"],
+    shortName: "Rhodes",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Biology", "Business", "Economics", "Neuroscience"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Furman University"],
+    shortName: "Furman",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Business Administration", "Politics & International Affairs", "Biology", "Health Sciences"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Centre College"],
+    shortName: "Centre",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics & Finance", "Biology", "Psychology", "Computer Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: true,
+      meritAidIntl: true,
+      isfaaAccepted: true,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Kalamazoo College"],
+    shortName: "Kalamazoo",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Biology", "Economics", "Business", "Psychology"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: true,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Beloit College"],
+    shortName: "Beloit",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Computer Science", "Biology", "Political Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: true,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["The College of Wooster"],
+    shortName: "Wooster",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Biology", "Economics", "Psychology", "Computer Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: true,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Clark University"],
+    shortName: "Clark",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Psychology", "Management", "Economics", "Computer Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Rensselaer Polytechnic Institute"],
+    shortName: "RPI",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Mechanical Engineering", "Aerospace Engineering", "Biomedical Engineering"],
+    aid: {
+      intlAidPolicy: "NONE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Worcester Polytechnic Institute"],
+    shortName: "WPI",
+    testPolicy: "TEST_BLIND",
+    popularMajors: ["Computer Science", "Mechanical Engineering", "Robotics Engineering", "Biomedical Engineering"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Stevens Institute of Technology"],
+    shortName: "Stevens",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Mechanical Engineering", "Quantitative Finance", "Software Engineering"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Rochester Institute of Technology"],
+    shortName: "RIT",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Software Engineering", "Mechanical Engineering", "Game Design"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Drexel University"],
+    shortName: "Drexel",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Computer Science", "Nursing", "Mechanical Engineering", "Finance"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Syracuse University"],
+    shortName: "Syracuse",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Information Management", "Finance", "Architecture", "Broadcast Journalism"],
+    aid: {
+      intlAidPolicy: "NONE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Fordham University"],
+    shortName: "Fordham",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Finance", "Economics", "Psychology", "Computer Science"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Villanova University"],
+    shortName: "Villanova",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Finance", "Nursing", "Economics", "Computer Science"],
+    aid: {
+      intlAidPolicy: "NONE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: false,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["George Washington University"],
+    shortName: "GWU",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["International Affairs", "Political Science", "Finance", "Computer Science"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Santa Clara University"],
+    shortName: "Santa Clara",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Finance", "Computer Science", "Mechanical Engineering", "Economics"],
+    aid: {
+      intlAidPolicy: "NONE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Pepperdine University"],
+    shortName: "Pepperdine",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Business Administration", "Psychology", "Communication", "Economics"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Loyola Marymount University"],
+    shortName: "LMU",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Finance", "Marketing", "Film & Television", "Psychology"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["University of San Diego"],
+    shortName: "USD",
+    testPolicy: "TEST_BLIND",
+    popularMajors: ["Finance", "Marketing", "Mechanical Engineering", "Biology"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Southern Methodist University"],
+    shortName: "SMU",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Finance", "Economics", "Computer Science", "Marketing"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Texas Christian University"],
+    shortName: "TCU",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Finance", "Nursing", "Marketing", "Strategic Communication"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Baylor University"],
+    shortName: "Baylor",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Biology", "Nursing", "Finance", "Health Science Studies"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["American University"],
+    shortName: "American",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["International Relations", "Political Science", "Business Administration", "Economics"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Howard University"],
+    shortName: "Howard",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Biology", "Political Science", "Finance", "Computer Science"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: true,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["The Cooper Union for the Advancement of Science and Art"],
+    shortName: "Cooper Union",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Mechanical Engineering", "Electrical Engineering", "Architecture", "Fine Arts"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+      aidDeadlineNote: "All admitted students receive at least a half-tuition merit scholarship; full-tuition transition underway.",
+    },
+  },
+  {
+    matchNames: ["Berklee College of Music"],
+    shortName: "Berklee",
+    testPolicy: "TEST_BLIND",
+    popularMajors: ["Music Production", "Performance", "Film Scoring", "Songwriting"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["Savannah College of Art and Design"],
+    shortName: "SCAD",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Animation", "Illustration", "Fashion", "User Experience Design"],
+    aid: {
+      intlAidPolicy: "LIMITED",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: false,
+      cssFeeWaiverAvailable: false,
+    },
+  },
+  {
+    matchNames: ["The New School"],
+    shortName: "The New School",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Fashion Design", "Communication Design", "Illustration", "Liberal Arts"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
+  {
+    matchNames: ["Hobart William Smith Colleges"],
+    shortName: "HWS",
+    testPolicy: "TEST_OPTIONAL",
+    popularMajors: ["Economics", "Media & Society", "Biology", "Psychology"],
+    aid: {
+      intlAidPolicy: "NEED_AWARE",
+      meetsFullNeedIntl: false,
+      meritAidIntl: true,
+      isfaaAccepted: false,
+      cssProfileRequired: true,
+      cssFeeWaiverAvailable: true,
+    },
+  },
 ];
 
 const OVERLAY_BY_NAME = new Map<string, CuratedCollegeOverlay>();
@@ -1974,9 +2550,27 @@ async function main() {
       mapped.push({ ...item, finalSlug });
     }
 
+    const cdsPath = path.resolve(process.cwd(), "data/cds-intl-aid.json");
+    type CdsIntlRow = {
+      scorecardName: string;
+      state: string;
+      policy: string;
+      avgIntlAwardUsd: number | null;
+      intlRecipientsCount: number | null;
+    };
+    const cdsByName = new Map<string, CdsIntlRow>();
+    if (fs.existsSync(cdsPath)) {
+      const rawCds = JSON.parse(fs.readFileSync(cdsPath, "utf8")) as CdsIntlRow[];
+      for (const row of rawCds) {
+        cdsByName.set(row.scorecardName.toLowerCase(), row);
+      }
+      console.log(`Loaded ${cdsByName.size} CDS international aid records.`);
+    }
+
     console.log(`Upserting ${mapped.length} colleges into database...`);
     let upserted = 0;
     let curatedCount = 0;
+    let aidUpsertedCount = 0;
     const now = new Date();
 
     for (let i = 0; i < mapped.length; i += BATCH_SIZE) {
@@ -1984,6 +2578,16 @@ async function main() {
       await Promise.all(
         batch.map(async (c) => {
           const overlay = OVERLAY_BY_NAME.get(c.name.toLowerCase());
+          const cds = cdsByName.get(c.name.toLowerCase());
+          const isCaPublicTestBlind =
+            c.name.startsWith("University of California-") ||
+            c.name.startsWith("California State University") ||
+            c.name.startsWith("California Polytechnic") ||
+            c.name === "San Diego State University" ||
+            c.name === "San Jose State University";
+          const effectiveTestPolicy =
+            overlay?.testPolicy ?? (isCaPublicTestBlind ? "TEST_BLIND" : undefined);
+
           const college = await prisma.college.upsert({
             where: { slug: c.finalSlug },
             update: {
@@ -2005,7 +2609,7 @@ async function main() {
               retentionRate: c.retentionRate,
               graduationRate: c.graduationRate,
               websiteUrl: c.websiteUrl,
-              testPolicy: overlay?.testPolicy ?? undefined,
+              testPolicy: effectiveTestPolicy,
               popularMajors: overlay?.popularMajors ?? undefined,
               isSample: false,
             },
@@ -2029,7 +2633,7 @@ async function main() {
               retentionRate: c.retentionRate,
               graduationRate: c.graduationRate,
               websiteUrl: c.websiteUrl,
-              testPolicy: overlay?.testPolicy ?? "TEST_OPTIONAL",
+              testPolicy: effectiveTestPolicy ?? "TEST_OPTIONAL",
               popularMajors: overlay?.popularMajors ?? [],
               isSample: false,
             },
@@ -2058,45 +2662,140 @@ async function main() {
             });
           }
 
+          let aidPayload:
+            | {
+                intlAidPolicy: IntlAidPolicy;
+                meetsFullNeedIntl: boolean;
+                meritAidIntl: boolean;
+                isfaaAccepted: boolean;
+                cssProfileRequired: boolean;
+                cssFeeWaiverAvailable: boolean;
+                avgIntlAwardUsd?: number;
+                intlRecipientsCount?: number;
+                aidDeadlineNote?: string;
+              }
+            | undefined;
+
           if (overlay) {
             curatedCount++;
+            aidPayload = {
+              ...overlay.aid,
+              avgIntlAwardUsd:
+                overlay.aid.avgIntlAwardUsd ?? cds?.avgIntlAwardUsd ?? undefined,
+              intlRecipientsCount: cds?.intlRecipientsCount ?? undefined,
+            };
+          } else if (cds) {
+            const p = cds.policy;
+            if (p === "Need-Based") {
+              aidPayload = {
+                intlAidPolicy: "NEED_AWARE",
+                meetsFullNeedIntl: false,
+                meritAidIntl: false,
+                isfaaAccepted: false,
+                cssProfileRequired: true,
+                cssFeeWaiverAvailable: false,
+                avgIntlAwardUsd: cds.avgIntlAwardUsd ?? undefined,
+                intlRecipientsCount: cds.intlRecipientsCount ?? undefined,
+              };
+            } else if (p === "Need & Merit") {
+              aidPayload = {
+                intlAidPolicy: "NEED_AWARE",
+                meetsFullNeedIntl: false,
+                meritAidIntl: true,
+                isfaaAccepted: false,
+                cssProfileRequired: true,
+                cssFeeWaiverAvailable: false,
+                avgIntlAwardUsd: cds.avgIntlAwardUsd ?? undefined,
+                intlRecipientsCount: cds.intlRecipientsCount ?? undefined,
+              };
+            } else if (p === "Merit") {
+              aidPayload = {
+                intlAidPolicy: c.control === "PUBLIC" ? "NONE" : "LIMITED",
+                meetsFullNeedIntl: false,
+                meritAidIntl: true,
+                isfaaAccepted: false,
+                cssProfileRequired: false,
+                cssFeeWaiverAvailable: false,
+                avgIntlAwardUsd: cds.avgIntlAwardUsd ?? undefined,
+                intlRecipientsCount: cds.intlRecipientsCount ?? undefined,
+              };
+            } else if (p === "No Aid") {
+              aidPayload = {
+                intlAidPolicy: "NONE",
+                meetsFullNeedIntl: false,
+                meritAidIntl: false,
+                isfaaAccepted: false,
+                cssProfileRequired: false,
+                cssFeeWaiverAvailable: false,
+                avgIntlAwardUsd: 0,
+                intlRecipientsCount: 0,
+              };
+            } else if (cds.avgIntlAwardUsd !== null && cds.avgIntlAwardUsd > 0) {
+              aidPayload = {
+                intlAidPolicy: c.control === "PUBLIC" ? "NONE" : "LIMITED",
+                meetsFullNeedIntl: false,
+                meritAidIntl: true,
+                isfaaAccepted: false,
+                cssProfileRequired: false,
+                cssFeeWaiverAvailable: false,
+                avgIntlAwardUsd: cds.avgIntlAwardUsd,
+                intlRecipientsCount: cds.intlRecipientsCount ?? undefined,
+              };
+            }
+          }
+
+          if (!aidPayload && c.control === "PUBLIC") {
+            aidPayload = {
+              intlAidPolicy: "NONE",
+              meetsFullNeedIntl: false,
+              meritAidIntl: false,
+              isfaaAccepted: false,
+              cssProfileRequired: false,
+              cssFeeWaiverAvailable: false,
+              aidDeadlineNote:
+                "Public US university — federal and state need-based aid is not available to non-resident international undergraduates.",
+            };
+          }
+
+          if (aidPayload) {
+            aidUpsertedCount++;
             await prisma.collegeAid.upsert({
               where: { collegeId: college.id },
-              update: overlay.aid,
+              update: aidPayload,
               create: {
                 collegeId: college.id,
-                ...overlay.aid,
+                ...aidPayload,
               },
             });
+          }
 
-            if (overlay.requirements) {
-              await prisma.collegeRequirement.upsert({
-                where: { collegeId: college.id },
-                update: overlay.requirements,
-                create: {
-                  collegeId: college.id,
-                  ...overlay.requirements,
-                },
-              });
-            }
+          if (overlay?.requirements) {
+            await prisma.collegeRequirement.upsert({
+              where: { collegeId: college.id },
+              update: overlay.requirements,
+              create: {
+                collegeId: college.id,
+                ...overlay.requirements,
+              },
+            });
+          }
 
-            if (overlay.rounds && overlay.rounds.length > 0) {
-              await prisma.collegeRound.deleteMany({
-                where: { collegeId: college.id },
-              });
-              await prisma.collegeRound.createMany({
-                data: overlay.rounds.map((r) => ({
-                  collegeId: college.id,
-                  name: r.name,
-                  roundType: r.roundType,
-                  deadlineAt: new Date(r.deadlineAt),
-                  timeRule: r.timeRule ?? "COLLEGE_LOCAL",
-                  collegeTimeZone: r.collegeTimeZone,
-                  isBinding: r.isBinding ?? false,
-                  isRestrictive: r.isRestrictive ?? false,
-                })),
-              });
-            }
+          if (overlay?.rounds && overlay.rounds.length > 0) {
+            await prisma.collegeRound.deleteMany({
+              where: { collegeId: college.id },
+            });
+            await prisma.collegeRound.createMany({
+              data: overlay.rounds.map((r) => ({
+                collegeId: college.id,
+                name: r.name,
+                roundType: r.roundType,
+                deadlineAt: new Date(r.deadlineAt),
+                timeRule: r.timeRule ?? "COLLEGE_LOCAL",
+                collegeTimeZone: r.collegeTimeZone,
+                isBinding: r.isBinding ?? false,
+                isRestrictive: r.isRestrictive ?? false,
+              })),
+            });
           }
         }),
       );
@@ -2107,7 +2806,7 @@ async function main() {
     }
 
     console.log(
-      `Done! Upserted ${upserted} real colleges (${curatedCount} with curated international aid overlays).`,
+      `Done! Upserted ${upserted} real colleges (${curatedCount} curated overlays, ${aidUpsertedCount} total CollegeAid records).`,
     );
   } finally {
     await prisma.$disconnect();
