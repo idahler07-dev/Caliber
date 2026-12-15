@@ -1480,7 +1480,7 @@ function CostTile() {
         <div>
           <Big unit="a year, on average">${net.toLocaleString("en-US")}</Big>
           <div className="mt-1 text-label text-muted-foreground">
-            after <span className="text-ink-2">${aid.toLocaleString("en-US")}</span> in aid, from <span className="line-through decoration-input">${sticker.toLocaleString("en-US")}</span>
+            after <span className="text-ink-2">${aid.toLocaleString("en-US")}</span> in aid, from <span className="line-through decoration-ink-2 decoration-[1.5px]">${sticker.toLocaleString("en-US")}</span>
           </div>
         </div>
         <Badge variant="ok" className="text-ink-2">Full need met, internationals too</Badge>
@@ -1561,7 +1561,7 @@ function DeadlineTile() {
         {groups.map((g) => (
           <li key={g.date} className="flex items-center gap-4 py-3 last:pb-0">
             <span className={cn("w-16 shrink-0 text-[17px] font-medium tracking-[-.01em] tabular-nums", g.past ? "text-muted-foreground" : "text-ink")}>{g.date}</span>
-            <span className={cn("min-w-0 flex-1 text-sm", g.past ? "text-muted-foreground line-through decoration-input" : "text-ink")}>{g.what}</span>
+            <span className={cn("min-w-0 flex-1 text-sm", g.past ? "text-muted-foreground line-through decoration-ink-2 decoration-[1.5px]" : "text-ink")}>{g.what}</span>
             <span className={cn("shrink-0 text-[13px] tabular-nums", g.past ? "text-muted-foreground" : "font-medium text-ink")}>{g.note}</span>
           </li>
         ))}
