@@ -408,6 +408,9 @@ Gemini (issue #42, PR #41, Dec 15) audited the live site, not the kit: the real 
 3. Time: within 14 days say "in N days"; further out show the date only. Colour only under 3 days (red) and under 14 (amber). Never date and countdown side by side.
 4. Progress is drawn (bar or ring) with the count next to it, not written as "x of y" in a sentence.
 5. Each kind of number has one look everywhere: due-date tile, progress bar, score range bar.
+6. Colour: red only for "due within 3 days" and wrong answers; everything else neutral ink and grey. No amber or coloured outline pills for ordinary dates.
+7. Weight: inside cards, titles and numbers at semibold (600), labels at medium; extra-bold only for the page greeting. The font and the rest of this morning's look stay.
+8. Layout (from Gemini's issue #42): fewer boxes, related rows grouped in one card, at most two buttons per block, Cal in one or two key spots only.
 
 ## Treatments
 
