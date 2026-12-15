@@ -21,7 +21,7 @@ const RISE = WM_XHEIGHT * 0.18; // direction 4: the r sits this much higher than
 export function ExploreLogo({ direction, height, dark, replay = 0 }: { direction: Direction; height: number; dark?: boolean; replay?: number }) {
   const [, , vw, vh] = LOGO_VIEWBOX.split(" ").map(Number) as [number, number, number, number];
   const ink = dark ? BRAND.white : BRAND.ink;
-  const c = dark ? BRAND.cyanTop : BRAND.cyan;
+  const c = dark ? BRAND.accentLight : BRAND.accent;
   const eyeInk = dark ? BRAND.white : BRAND.ink;
   const rising = direction === "rising";
   const cuts = direction === "cuts";
@@ -134,7 +134,7 @@ function Dot({ cx, cy, r, drop, eyes, eyeInk }: { cx: number; cy: number; r: num
     <g ref={ref} transform={`translate(${cx} ${cy})`}>
       {/* squash from the bottom, where it lands */}
       <motion.g style={{ y, scaleX: sx, scaleY: sy, originY: 1, transformBox: "fill-box" }}>
-        <circle r={r} fill={BRAND.coral} />
+        <circle r={r} fill={BRAND.accent} />
         {eyes && (
           <motion.g style={{ x: eyeX, scaleY: blink, transformBox: "fill-box", originY: 0.5 }}>
             <ellipse cx={-r * 0.3} cy={-r * 0.02} rx={r * 0.17} ry={r * 0.3} fill={eyeInk} />

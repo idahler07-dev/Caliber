@@ -437,3 +437,7 @@ Changes, all on this morning's design (Plus Jakarta Sans, ink and white, same la
 - **Cal:** same shape, colour and moves. Satin finish instead of glass: softer gradient, no sharp glint, no rim glow, lighter floor shadow. A little smaller on onboarding (92 to 76 px). On Home he only lives in the Ask Cal button.
 - **Fewer boxes:** one dark card per screen (Next step); other rows sit straight in their card, no tinted inner boxes; shadows only on the dark card and floating things.
 - **Onboarding (from Daler's 1609 screens):** grade as a row of tiles with one line under it ("You'd apply in fall 2027"); country with real flag icons; SAT answers with a small icon and one line each; if "Yes", a tap-a-bar score picker like 1609's goal step; summary page as a simple timeline from today to applying, with the four answers as small chips. Progress bar at the top as now. Cal's tuned timing and the leap after the SAT question stay.
+
+## Logo colours follow the iris palette (Dec 15, after Daler's "change all colors even cals")
+
+The logo keeps this morning's shape (Cal's C with eyes, the word, the round i-dot). Colours move to the site's new palette: Cal's C and the i-dot in Radix iris 9 (#5B5BD6), Cal's eyes in his deep iris (#23255C), the word in the neutral near-black ink (#14151F); on dark, the C and dot in Cal's lighter iris (#8B8EF0) with white word and eyes. App icon and favicon: white C with deep-iris eyes on an iris tile. No cyan or coral left in the brand files.
