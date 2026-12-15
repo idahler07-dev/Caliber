@@ -382,14 +382,14 @@ export function ScoreEstimate({
     <div className="flex flex-col">
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[34px] font-semibold leading-none tracking-[-.03em] text-ink tabular-nums">
+          <div className="text-[32px] font-medium leading-none tracking-[-.035em] text-ink tabular-nums">
             {low}–{high}
           </div>
           {by && <div className="mt-2 text-label text-muted-foreground">{by}</div>}
         </div>
         {change != null && change !== 0 && (
-          <span className={cn("mb-0.5 inline-flex h-6 shrink-0 items-center rounded-full px-2 text-xs font-semibold tabular-nums", change > 0 ? "bg-ok-bg text-ok-dark" : "bg-bad-bg text-bad-dark")}>
-            {change > 0 ? "↑" : "↓"} {Math.abs(change)}
+          <span className={cn("mb-0.5 shrink-0 text-sm font-medium tabular-nums", change > 0 ? "text-ok-dark" : "text-bad-dark")}>
+            {change > 0 ? "↑" : "↓"} {Math.abs(change)}{pts.length > 1 && <span className="font-normal text-muted-foreground"> since {pts[0].label}</span>}
           </span>
         )}
       </div>
@@ -435,7 +435,7 @@ export function ScoreEstimate({
               <dt className="truncate text-label text-muted-foreground">{s.label}</dt>
               <dd className="mt-1">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-body font-semibold text-ink tabular-nums">
+                  <span className="text-body font-medium text-ink tabular-nums">
                     {s.low}–{s.high}
                   </span>
                   {s.change != null && s.change !== 0 && (

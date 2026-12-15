@@ -15,7 +15,7 @@ import { AskCal, QuickReplies, type ChatMessage } from "../../components/cal-cha
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
-import { CardTitle, CategoryTag, CollegeHeader, DateTile, DueIn, FocusStat, ScoreEstimate, StepsBar, WeekDots } from "../../components/data";
+import { CardTitle, CategoryTag, CollegeHeader, ScoreEstimate, StepsBar } from "../../components/data";
 import { CodeInput, type CodeState } from "../../components/code-input";
 import { cn } from "@/lib/utils";
 
@@ -1122,6 +1122,126 @@ function Avatar() {
   return <span className="grid size-9 place-items-center rounded-full bg-tile text-label font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]" aria-label="Priya, account">P</span>;
 }
 
+/* ---------- Home, Quiet bento (Dec 15) ----------
+ * Same rules as the college page: one idea per tile, a number or a simple
+ * true-scale chart first, few words, no stock icons. */
+function HomeBento() {
+  const words = 120, target = 250;
+  const deadlines = [...DEADLINES].sort((a, b) => a[4] - b[4]);
+  const week = [true, true, false, true, false, true, false];
+  return (
+    <div className="grid grid-cols-1 gap-3 pt-8 max-md:pt-5 sm:grid-flow-row-dense sm:grid-cols-2 lg:grid-cols-3">
+      {/* Next step: the one dark tile, the one main action */}
+      <section aria-label="Next step" className="flex min-w-0 flex-col gap-5 rounded-[20px] bg-ink p-6 text-white max-sm:p-5 sm:col-span-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-sm font-medium text-white/70">Next step</h2>
+          <span className="text-[13px] text-white/60">Brown · Regular Decision</span>
+        </div>
+        <div className="text-[26px] font-medium leading-8 tracking-[-.025em] max-sm:text-[22px] max-sm:leading-7">Finish your Why Brown essay</div>
+        <div className="grid grid-cols-2 gap-6 border-t border-white/15 pt-4 max-sm:gap-4">
+          <div className="flex min-w-0 flex-col gap-2">
+            <div className="flex items-baseline gap-1.5"><span className="text-[22px] font-medium tracking-[-.02em] tabular-nums">{words}</span><span className="text-[13px] text-white/60">of {target} words</span></div>
+            <div role="img" aria-label={`${Math.round((words / target) * 100)}% written`} className="relative h-1.5 overflow-hidden rounded-full bg-white/15"><Grow to={(words / target) * 100} className="bg-white" /></div>
+          </div>
+          <div className="flex min-w-0 flex-col gap-0.5 border-l border-white/15 pl-6 max-sm:pl-4">
+            <div className="flex items-baseline gap-1.5"><span className="text-[22px] font-medium tracking-[-.02em] tabular-nums">9</span><span className="text-[13px] text-white/60">days left</span></div>
+            <span className="text-[13px] text-white/60">Due Wed, Dec 23</span>
+          </div>
+        </div>
+        <div>
+          <Button size="lg" className="bg-white text-ink shadow-none hover:bg-white/90 max-sm:w-full">
+            Open essay
+            <ArrowRight />
+          </Button>
+        </div>
+      </section>
+
+      {/* Score estimate */}
+      <Tile title="Score estimate" className="lg:row-span-2">
+        <ScoreEstimate
+          low={1310}
+          high={1380}
+          goal={1450}
+          by="For your March test"
+          change={40}
+          history={[
+            { label: "Dec 1", value: 1305 },
+            { label: "Dec 4", value: 1300 },
+            { label: "Dec 7", value: 1320 },
+            { label: "Dec 10", value: 1315 },
+            { label: "Dec 13", value: 1335 },
+            { label: "Today", value: 1345 },
+          ]}
+          sections={[
+            { label: "Reading and Writing", low: 650, high: 690, change: 10 },
+            { label: "Math", low: 660, high: 690, change: 30 },
+          ]}
+        />
+      </Tile>
+
+      {/* Deadlines as rows: date, what, when */}
+      <Tile title="Deadlines" className="sm:col-span-2">
+        <ul className="-mt-1 flex flex-col divide-y">
+          {deadlines.map(([college, what, round, date, days]) => {
+            const soon = days <= 3;
+            return (
+              <li key={what} className="flex items-center gap-4 py-3 last:pb-0">
+                <span className="w-16 shrink-0 text-[17px] font-medium tracking-[-.01em] tabular-nums text-ink">{date}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm text-ink">{what}</span>
+                  <span className="block truncate text-[13px] text-muted-foreground">{college.replace(/^University of /, "").replace(/ University$/, "")} · {round}</span>
+                </span>
+                <span className={cn("flex shrink-0 items-center gap-1.5 text-[13px] tabular-nums", soon ? "font-medium text-bad-dark" : "text-muted-foreground")}>
+                  {soon && <span aria-hidden="true" className="size-2 rounded-full bg-bad-dot" />}
+                  In {days} days
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </Tile>
+
+      {/* SAT practice today, with the week as dots */}
+      <Tile title="SAT today">
+        <Big unit="questions · 15 min">12</Big>
+        <div className="text-[13px] text-muted-foreground">Algebra and transitions</div>
+        <div className="mt-auto flex flex-col gap-2">
+          <div aria-label="Practised 4 of the last 7 days" role="img" className="flex gap-1.5">
+            {week.map((d, n) => (
+              <motion.span
+                key={n}
+                className={cn("h-6 flex-1 rounded-full", d ? "bg-ink" : n === 6 ? "bg-white shadow-[inset_0_0_0_1.5px_var(--ink)]" : "bg-track")}
+                initial={{ scaleY: 0.4, opacity: 0 }}
+                style={{ originY: 1 }}
+                whileInView={{ scaleY: 1, opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: n * 0.05, duration: 0.45, ease: EASE }}
+              />
+            ))}
+          </div>
+          <div className="flex justify-between text-[13px] text-muted-foreground"><span>4 of 7 days</span><span>Today</span></div>
+        </div>
+        <Button variant="secondary" className="w-full">Start today's set</Button>
+      </Tile>
+
+      {/* Profile strength */}
+      <Tile title="Profile strength">
+        <div className="flex items-center gap-4">
+          <CRing value={0.6} size={64} label title="Profile strength 60%" />
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[17px] font-medium text-ink">3 of 5 parts</span>
+            <span className="text-[13px] text-muted-foreground">Activities and awards left</span>
+          </div>
+        </div>
+        <a href="#profile" className="mt-auto flex items-center justify-between gap-3 border-t pt-4 text-sm text-ink no-underline hover:text-ink-2">
+          <span>Add 2 activities</span>
+          <span className="flex items-center gap-1 text-[13px] text-muted-foreground">10 min <ChevronRight className="size-4" aria-hidden="true" /></span>
+        </a>
+      </Tile>
+    </div>
+  );
+}
+
 export function HomeScreen() {
   const [mode, setMode] = React.useState<"filled" | "new" | "loading">("filled");
   // Ask Cal's chat (a sample: Cal answers with a short canned line)
@@ -1188,8 +1308,9 @@ export function HomeScreen() {
         </div>
       }
     >
-      <PageHeader kicker="Monday, December 14" title="Good afternoon, Priya" lede={mode === "new" ? "Let's finish setting you up." : "One thing matters most today."} />
+      <PageHeader kicker="Monday, December 14" title="Good afternoon, Priya" lede={mode === "new" ? "Let's finish setting you up." : undefined} />
 
+      {mode === "filled" ? <HomeBento /> : (
       <div className="grid grid-cols-[minmax(0,1fr)_320px] gap-5 pt-8 max-lg:grid-cols-1 max-md:gap-4 max-md:pt-5">
         <div className="flex flex-col gap-5 max-md:gap-4">
           {/* Next step: the one primary action of the page */}
@@ -1199,7 +1320,6 @@ export function HomeScreen() {
                 {mode === "new" ? <Plus className="size-4" /> : <Pencil className="size-4" />}
               </span>
               <span className="flex-1 text-sm font-medium text-white/70">Next step</span>
-              {mode === "filled" && <span className="text-label text-white/60">Brown · RD</span>}
             </div>
             {mode === "loading" ? (
               <Loading label="Loading your next step">
@@ -1207,24 +1327,6 @@ export function HomeScreen() {
               </Loading>
             ) : (
               <div className="text-h3 font-semibold leading-8 tracking-[-.015em] max-md:text-title max-md:leading-7">{mode === "new" ? "Add your activities" : "Finish your Why Brown essay"}</div>
-            )}
-            {mode === "filled" && (
-              <div className="grid grid-cols-2 gap-6 border-t border-white/12 pt-4 max-sm:gap-4">
-                <FocusStat dark label="Words" value="120" unit="/ 250" progress={120 / 250} />
-                <FocusStat
-                  dark
-                  label="Due"
-                  value="9"
-                  unit="days left"
-                  line={
-                    <span className="flex items-center gap-1.5 whitespace-nowrap">
-                      <Calendar className="size-3.5" aria-hidden="true" />
-                      Wed, Dec 23
-                    </span>
-                  }
-                  className="border-l border-white/12 pl-6 max-sm:pl-4"
-                />
-              </div>
             )}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Button size="lg" className="bg-white text-ink shadow-none hover:bg-white/90 max-sm:w-full">
@@ -1275,23 +1377,6 @@ export function HomeScreen() {
             {mode === "new" && (
               <EmptyState className="py-6" icon={GraduationCap} title="No deadlines yet" line="Add colleges to your list and their deadlines show up here." action={<Button variant="secondary">Build your list</Button>} />
             )}
-            {mode === "filled" && (
-              <div className="-mx-3 -mb-2 flex flex-col">
-                {[...DEADLINES].sort((a, b) => a[4] - b[4]).map(([college, what, round, date, days]) => (
-                  <ListRow key={what} className="cursor-pointer gap-3 [&+&]:mt-0.5">
-                    <DateTile date={date} soon={days <= 3} />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold leading-5 text-ink">{what}</div>
-                      <div className="truncate text-label text-muted-foreground">
-                        {college.replace(/^University of /, "").replace(/ University$/, "")} · {round}
-                      </div>
-                    </div>
-                    <DueIn days={days} date={date} />
-                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  </ListRow>
-                ))}
-              </div>
-            )}
           </Card>
 
           <Card className="gap-4">
@@ -1316,49 +1401,11 @@ export function HomeScreen() {
                 <ConfirmButton variant="secondary" size="sm" label="Save for later" leadKind="bookmark" kind="bookmark" doneLabel="Saved" className="max-sm:hidden" />
               </div>
             )}
-            {mode === "filled" && (
-              <WeekDots
-                className="border-t pt-4"
-                days={[
-                  { label: "T", done: true },
-                  { label: "W", done: true },
-                  { label: "T", done: false },
-                  { label: "F", done: true },
-                  { label: "S", done: false },
-                  { label: "S", done: true },
-                  { label: "M", done: false, today: true },
-                ]}
-              />
-            )}
           </Card>
         </div>
 
         {/* Right rail (under the main column on phone) */}
         <aside aria-label="Your progress" className="flex flex-col gap-5 max-md:gap-4">
-          {mode === "filled" && (
-            <Card className="gap-4">
-              <CardTitle icon={Target} title="Score estimate" aside={<span className="text-label text-muted-foreground">Updated today</span>} />
-              <ScoreEstimate
-                low={1310}
-                high={1380}
-                goal={1450}
-                by="For your March test"
-                change={40}
-                history={[
-                  { label: "Dec 1", value: 1305 },
-                  { label: "Dec 4", value: 1300 },
-                  { label: "Dec 7", value: 1320 },
-                  { label: "Dec 10", value: 1315 },
-                  { label: "Dec 13", value: 1335 },
-                  { label: "Today", value: 1345 },
-                ]}
-                sections={[
-                  { label: "Reading and Writing", low: 650, high: 690, change: 10 },
-                  { label: "Math", low: 660, high: 690, change: 30 },
-                ]}
-              />
-            </Card>
-          )}
           <Card className="gap-3">
             <div className="flex items-center gap-3.5 border-b pb-4">
               <CRing value={mode === "new" ? 0.2 : 0.6} size={52} label title={`Profile strength ${mode === "new" ? 20 : 60}%`} />
@@ -1381,6 +1428,7 @@ export function HomeScreen() {
           </Card>
         </aside>
       </div>
+      )}
     </AppFrame>
     </div>
   );
