@@ -279,7 +279,7 @@ export function CalChat({
           <Cal size={28} />
         </span>
         <div>
-          <b className="block text-sm font-bold leading-tight">Cal</b>
+          <b className="block text-sm font-semibold leading-tight">Cal</b>
           <span className="text-xs text-muted-foreground">Your tutor</span>
         </div>
         {onClose && (

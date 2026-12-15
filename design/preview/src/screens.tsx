@@ -156,13 +156,13 @@ export function SignInScreen() {
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }} className="w-full max-w-[420px]">
         {/* Cal peeks over the card's top edge, holding on: never on the form itself */}
         <CalPeek size={60} cal={<CalStage stage={cal} follow={false} behind />}>
-        <Card className="relative gap-0 rounded-[28px] p-8 shadow-[0_0_0_1px_var(--border),var(--sh-md)] max-sm:p-6">
+        <Card className="relative gap-0 rounded-[24px] p-8 max-sm:p-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EO } }} exit={{ opacity: 0, x: -16, transition: { duration: 0.15 } }}>
               {step === "start" ? (
                 <>
                   <CaliberLogo className="h-7" />
-                  <h1 className="mt-8 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Sign in to Caliber</h1>
+                  <h1 className="mt-8 text-[28px] font-semibold leading-9 tracking-[-.025em]">Sign in to Caliber</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">New here? Signing in creates your account.</p>
                   <Button
                     variant="secondary"
@@ -217,7 +217,7 @@ export function SignInScreen() {
                     Back
                   </Button>
                   <MailOpen className="mt-6 size-8 text-ink" aria-hidden="true" />
-                  <h1 className="mt-4 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Check your inbox</h1>
+                  <h1 className="mt-4 text-[28px] font-semibold leading-9 tracking-[-.025em]">Check your inbox</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">
                     Enter the code we sent to <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>.
                   </p>
@@ -507,8 +507,8 @@ function ChoiceList({ name, options, picked, onPick, onLook, meta, layout }: { n
   const ring = (on: boolean) =>
     cn(
       "outline-none shadow-[0_0_0_1px_var(--border)] transition-[background-color,box-shadow,transform] duration-150",
-      "hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(23,23,23,.22),0_6px_16px_-10px_rgba(23,23,23,.3)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
-      on && "shadow-[0_0_0_2px_var(--cal-strong)] hover:translate-y-0 hover:shadow-[0_0_0_2px_var(--cal-strong)]",
+      "hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
+      on && "shadow-[0_0_0_1.5px_var(--cal-strong)] hover:shadow-[0_0_0_1.5px_var(--cal-strong)]",
     );
 
   if (layout === "tiles")
@@ -695,7 +695,7 @@ function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode;
           {step}
         </motion.div>
       )}
-      <motion.h1 variants={RISE} ref={refEl} tabIndex={-1} className="max-w-[22ch] text-h2 font-extrabold tracking-[-0.02em] text-balance text-ink outline-none sm:text-[30px] sm:leading-[38px] lg:text-[34px] lg:leading-[42px]">
+      <motion.h1 variants={RISE} ref={refEl} tabIndex={-1} className="max-w-[22ch] text-h2 font-semibold tracking-[-0.02em] text-balance text-ink outline-none sm:text-[30px] sm:leading-[38px] lg:text-[34px] lg:leading-[42px]">
         {children}
       </motion.h1>
       {hint && (
@@ -1030,9 +1030,9 @@ export function OnboardingScreen() {
               )}
               {step === "recap" && (
                 <>
-                  <motion.ul variants={RISE} aria-label="Your answers" className="flex flex-wrap gap-2 max-lg:justify-center">
+                  <motion.ul variants={RISE} aria-label="Your answers" className="flex flex-wrap gap-x-5 gap-y-2 max-lg:justify-center">
                     {recapChips(answers).map(([k, icon, text]) => (
-                      <li key={k} className="inline-flex h-8 items-center gap-2 rounded-full bg-white px-3 text-label font-medium text-ink shadow-[inset_0_0_0_1px_var(--input)] [&_svg]:h-3 [&_svg]:w-[18px]">
+                      <li key={k} className="inline-flex h-6 items-center gap-2 text-label text-ink-2 [&_svg]:h-3 [&_svg]:w-[18px]">
                         {icon}
                         {text}
                       </li>
@@ -1119,7 +1119,7 @@ const DEADLINES = [
 ] as const;
 
 function Avatar() {
-  return <span className="grid size-9 place-items-center rounded-full bg-tile text-label font-bold text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]" aria-label="Priya, account">P</span>;
+  return <span className="grid size-9 place-items-center rounded-full bg-tile text-label font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]" aria-label="Priya, account">P</span>;
 }
 
 export function HomeScreen() {
@@ -1194,7 +1194,7 @@ export function HomeScreen() {
                 {mode === "new" ? <Plus className="size-4" /> : <Pencil className="size-4" />}
               </span>
               <span className="flex-1 text-sm font-medium text-white/70">Next step</span>
-              {mode === "filled" && <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-white/85">Brown · RD</span>}
+              {mode === "filled" && <span className="text-label text-white/60">Brown · RD</span>}
             </div>
             {mode === "loading" ? (
               <Loading label="Loading your next step">

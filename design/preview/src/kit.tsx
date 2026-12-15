@@ -13,7 +13,7 @@ import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo"
 import { LogoExplorations } from "./logo-explore";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
 import { EmptyState, ErrorState, Loading, OfflineBanner, Skeleton, toast } from "../../components/feedback";
-import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, DueIn, FactRow, FocusStat, MeterBar, ScoreRange, SourceNote, StatGroup, StepsBar, TabPanel, Tabs } from "../../components/data";
+import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, DueIn, FactRow, FocusStat, ScoreRange, SourceNote, StatGroup, StepsBar, TabPanel, Tabs } from "../../components/data";
 import { CodeInput } from "../../components/code-input";
 import { PreviewBar } from "./preview-bar";
 
@@ -32,7 +32,7 @@ const LOOKS = [
 function Block({ id, title, lede, children }: { id: string; title: string; lede?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-20 border-b py-12 last:border-b-0 max-md:py-8">
-      <h2 className="text-2xl font-bold leading-8 tracking-[-.02em]">{title}</h2>
+      <h2 className="text-2xl font-semibold leading-8 tracking-[-.02em]">{title}</h2>
       {lede && <p className="mt-2 max-w-[62ch] text-body leading-6 text-ink-2">{lede}</p>}
       <div className="mt-6 flex flex-col gap-6">{children}</div>
     </section>
@@ -61,8 +61,8 @@ const SWATCHES = [
 ] as const;
 
 const TYPE = [
-  ["Display", "text-[44px] leading-[48px] font-extrabold tracking-[-.03em] max-md:text-[34px] max-md:leading-10", "Get into the right US college"],
-  ["Heading 1", "text-[32px] leading-10 font-bold tracking-[-.025em]", "Your college list"],
+  ["Display", "text-[44px] leading-[48px] font-semibold tracking-[-.03em] max-md:text-[34px] max-md:leading-10", "Get into the right US college"],
+  ["Heading 1", "text-[32px] leading-10 font-semibold tracking-[-.025em]", "Your college list"],
   ["Heading 2", "text-2xl leading-8 font-semibold tracking-[-.02em]", "Upcoming deadlines"],
   ["Heading 3", "text-lg leading-[26px] font-semibold tracking-[-.01em]", "How your fit is built"],
   ["Body", "text-base leading-[26px] text-ink-2", "Fit is how well a college matches you, not your chance of getting in."],
@@ -107,7 +107,7 @@ export function Kit() {
       <main className="mx-auto max-w-[1080px] px-14 pb-24 max-lg:px-10 max-md:px-4.5">
         <header className="border-b pt-12 pb-8 max-md:pt-6 max-md:pb-6">
           <div className="mb-2 text-label font-medium text-muted-foreground">Design kit</div>
-          <h1 className="text-[32px] font-bold leading-10 tracking-[-.025em] max-md:text-[28px] max-md:leading-9">Caliber components</h1>
+          <h1 className="text-[32px] font-semibold leading-10 tracking-[-.025em] max-md:text-[28px] max-md:leading-9">Caliber components</h1>
           <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-2">
             Every part of the kit in every state, on laptop and phone. Built with shadcn/ui on Radix, Tailwind CSS v4, Motion, Lucide, Sonner and input-otp.
           </p>
@@ -354,7 +354,7 @@ export function Kit() {
           </Demo>
         </Block>
 
-        <Block id="data" title="Data" lede="Numbers are tabular. Missing facts say Not verified, never a guess.">
+        <Block id="data" title="Data" lede="Quiet style: hairlines, plain numbers, no pills. Missing facts say Not verified, never a guess.">
           <Card className="gap-5">
             <CollegeHeader
               name="Halden University"
@@ -363,12 +363,13 @@ export function Kit() {
             />
             <StatGroup
               stats={[
-                { label: "Your fit", value: "71%", extra: <div className="flex flex-col gap-2"><MeterBar value={71} label="Fit 71%" /><div className="flex flex-wrap items-center gap-1.5"><CategoryTag category="match" /><Badge>Possibly affordable</Badge></div></div> },
+                { label: "Your fit", value: "71%", extra: <CategoryTag category="match" className="text-ink-2" /> },
                 { label: "Admission rate", value: "17%", line: "2024 · sample" },
                 { label: "SAT middle 50%", value: "1420–1540", line: "Test-optional" },
-                { label: "Cost per year", value: "$84,200", line: "Before aid · Meets full need" },
+                { label: "Cost per year", value: "$84,200", line: "Before aid" },
               ]}
             />
+            <Badge variant="ok" className="-mt-1 text-ink-2">Meets full need for internationals</Badge>
             <Tabs label="College details" value={tab} onValueChange={setTab} tabs={[{ value: "fit", label: "Fit" }, { value: "applying", label: "Applying" }, { value: "aid", label: "Costs & aid" }, { value: "academics", label: "Academics" }, { value: "students", label: "Students" }]}>
               {["fit", "applying", "aid", "academics", "students"].map((t) => (
                 <TabPanel key={t} value={t} className="pt-1 outline-none">
@@ -460,7 +461,7 @@ export function Kit() {
               <Demo label="Cal peeking over a card (tap him)" className="block">
                 <CalPeek size={60}>
                   <Card className="gap-1.5">
-                    <div data-cal-point className="text-body font-bold">Finish your Why Brown essay</div>
+                    <div data-cal-point className="text-body font-semibold">Finish your Why Brown essay</div>
                     <div className="text-label text-muted-foreground">120 of 250 words · due in 9 days</div>
                   </Card>
                 </CalPeek>

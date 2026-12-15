@@ -508,3 +508,11 @@ Daler set aside blue and purple as overused and picked from drawn options: Graph
 - New tokens: `--ok-fill #28c840`, `--bad-fill #ff5f57`, `--warn-fill #febc2e` (exact, for small marks only), each with Apple's own edge as a hairline edge (`#1aab29`, `#e0443e`, `#dea123`) and a dark Apple-style glyph colour for labels (`--ok-ink #003a0c`, `--bad-ink #4d0000`, `--warn-ink #5c3b00`). White text never sits on these fills.
 - Daler then said the coloured buttons looked like childish Duolingo: "Make it modern, minimal, futuristic." So, test-like, after Bluebook: answer rows stay white with the letter in an outlined circle; after checking, the right row gets a thin green outline and "Correct answer", a wrong pick a thin red outline and "Your answer", each with a small round `ResultMark` in the exact macOS colour (check or cross in Apple's glyph colour). No coloured fills, no shake. "Check answer" keeps its ink colour and shows the same mark with "Correct" or "Not quite". The green and red tactile variants are gone.
 - The darker text and border shades (`--ok`, `--bad`, `--destructive`) moved to the same Apple hues so text still passes AA. Contrast check: 35 pairs.
+
+### Dec 15 pm, Quiet style (Daler picked direction 1)
+- One font, Geist (Geist Mono for code and keys). The wordmark stays as drawn paths.
+- No pills or sticker tags: Badge and the Reach/Match/Safety tag are a small dot or 3-bar mark with plain text.
+- Numbers in medium weight, labels in grey regular; bold weights stepped down one level across the kit.
+- College card: 44px monogram, name at 20px, 2 by 2 stats on hairlines, one green-dot line for full need, underline tabs, hairline fact rows.
+- Underline tabs with a thin ink line; the focus ring shows for keyboard only, never on a tap.
+- Sign-in card and choice tiles keep only a hairline: no drop shadow, no lift on hover. Onboarding recap is plain text, not chips.
