@@ -10,6 +10,7 @@ import { CalPeek } from "../../components/cal-peek";
 import { AskCal, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
 import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo";
 import { WordmarkShowcase } from "./logo-showcase";
+import { RestyleShowcase } from "./restyle-showcase";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
 import { EmptyState, ErrorState, Loading, OfflineBanner, Skeleton, toast } from "../../components/feedback";
 import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, FactRow, MeterBar, SourceNote, StatGroup, TabPanel, Tabs } from "../../components/data";
@@ -32,7 +33,7 @@ function Block({ id, title, lede, children }: { id: string; title: string; lede?
   return (
     <section id={id} className="scroll-mt-20 border-b py-12 last:border-b-0 max-md:py-8">
       <h2 className="text-h2 font-medium">{title}</h2>
-      {lede && <p className="mt-2 max-w-[62ch] text-body leading-6 text-ink-2">{lede}</p>}
+      {lede && <p className="mt-1.5 max-w-[62ch] text-body text-muted-foreground">{lede}</p>}
       <div className="mt-6 flex flex-col gap-6">{children}</div>
     </section>
   );
@@ -42,7 +43,7 @@ function Demo({ label, children, className }: { label: string; children: React.R
   return (
     <div>
       <Overline>{label}</Overline>
-      <div className={"dots flex flex-wrap items-center gap-3 rounded-xl p-6 shadow-[inset_0_0_0_1px_var(--border)] max-md:p-4 " + (className ?? "")}>{children}</div>
+      <div className={"flex flex-wrap items-center gap-3 rounded-xl bg-subtle p-6 shadow-[inset_0_0_0_1px_var(--border)] max-md:p-4 " + (className ?? "")}>{children}</div>
     </div>
   );
 }
@@ -109,10 +110,14 @@ export function Kit() {
         <header className="border-b pt-12 pb-8 max-md:pt-6 max-md:pb-6">
           <div className="mb-1.5 text-label font-medium text-muted-foreground">Design kit</div>
           <h1 className="text-h1 font-medium max-md:text-[24px] max-md:leading-8">Caliber components</h1>
-          <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-2">
+          <p className="mt-2 max-w-[60ch] text-body text-muted-foreground">
             Every part of the kit in every state, on laptop and phone. Calm restyle (Dec 15): Inter type, weights up to 600, 8px corners, hairlines instead of shadows. Built with shadcn/ui on Radix, Tailwind CSS v4, Motion, Phosphor icons, Sonner and input-otp.
           </p>
         </header>
+
+        <Block id="restyle" title="Calm restyle: before and after" lede="Next to 1609SAT ours looked bold and childish. The new look is calmer and grown-up: lighter type, smaller corners, flat buttons and quiet colour. Cal and his moves stay.">
+          <RestyleShowcase />
+        </Block>
 
         <Block id="brand" title="Brand" lede="The caliber wordmark with its cyan dot, Cal the mascot as the app icon, and Cal the tutor.">
           <Demo label="Logo">

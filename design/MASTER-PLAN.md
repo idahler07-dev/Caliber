@@ -491,3 +491,8 @@ Inter Variable via Fontsource, Tailwind CSS v4 theme tokens, shadcn/ui on Radix,
 4. Review at real sizes, desktop and phone, against the 1609 screenshot; fix; repeat until a round finds nothing new.
 
 ## 6. Log
+- **Round 1, tokens and components (Dec 15):** Inter Variable (Fontsource) replaces Plus Jakarta Sans; weight tokens capped (bold and extrabold land on 600); H1 28/36, H2 20/28, display 40/48 with slight negative tracking; radius 8 (cards 12, dialogs 16); card shadows removed; buttons flat, 32/36/44 tall; tactile lip 2px; tags with a hairline and a 6px dot; college monograms as light tints; sidebar white beside a grey canvas, sentence-case group labels; Home's Next step a light card.
+- **Round 1, review (headless Chromium, 1280 and 390):** chained radius replacements had shrunk cards to 8px and bubbles to 6px: fixed to 12. Onboarding question and sign-in titles still at 600: now 500. Ask Cal button was a heavy dark pill: now a white secondary button sized to the new heights. Play button 56px with a spring: 44px, plain. Spaced capitals left in kit labels and the onboarding step: sentence case.
+- **Round 2, polish:** gap between page header and first card too big on phone (56px): 32px. Dotted sign-in background read as playful: plain grey canvas. Active nav pill a shade too dark: slate 3. Kit demo boxes lost their dots.
+- **Round 3, check:** merged the wordmark thread's calmer logo; type-check and build clean; screens re-shot. No new findings at 1280 or 390. Before and after added to the top of the kit page.
+- **Not changed:** Cal's artwork and moves (Daler's choice); the app's own copies in `src/` (sync once Daler approves this look).

@@ -48,7 +48,7 @@ export function SideNav({ groups, current, rail = false }: { groups: NavGroup[];
                   on && "text-ink hover:bg-transparent",
                 )}
               >
-                {on && <motion.span layoutId={"nav-" + id} className="absolute inset-0 rounded-lg bg-soft" transition={SPRING} />}
+                {on && <motion.span layoutId={"nav-" + id} className="absolute inset-0 rounded-lg bg-tile" transition={SPRING} />}
                 {Icon && <Icon filled={on} className={cn("relative size-[18px] shrink-0", on ? "text-ink" : "text-muted-foreground")} aria-hidden="true" />}
                 {!rail && <span className="relative truncate">{l.label}</span>}
               </a>
