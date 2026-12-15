@@ -1,7 +1,8 @@
 import * as React from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import { ArrowLeft, ArrowRight, Book, Calendar, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, Home, Mail, MailOpen, User, Wallet } from "../../components/icons";
-import { BR, IN, NG, UZ, VN } from "country-flag-icons/react/3x2";
+import { ArrowLeft, ArrowRight, Book, Calendar, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, Home, Mail, MailOpen, Minus, Plus, User, Wallet } from "../../components/icons";
+import { Flag, allCountries, countryName, searchCountries } from "../../components/countries";
+import { SearchPick, type PickItem } from "../../components/search-pick";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { Card, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
@@ -287,49 +288,136 @@ type Q = {
   key: string;
   ask: (a: Record<string, string>) => string;
   hint?: string;
-  options?: string[];
+  options?: string[] | (() => string[]); // the answers to tap; a function when they depend on the browser
   layout?: "tiles"; // a row of tiles in place of the list
-  meta?: Record<string, Opt>; // an icon or flag, and one line, per answer
+  meta?: Record<string, Opt> | (() => Record<string, Opt>); // an icon or flag, and one line, per answer
+  search?: { label: string; placeholder: string; find: (q: string) => PickItem[]; free?: (q: string) => string; empty?: (q: string) => string };
   typed?: { label: string; placeholder: string; prefill?: string };
-  picker?: { min: number; max: number; step: number; start: number }; // tap-a-bar score picker
+  picker?: { min: number; max: number; step: number; bar: number; start: number }; // tap-a-bar score picker
   when?: (a: Record<string, string>) => boolean; // asked only when this is true
   segment?: string; // shares this question's segment of the progress bar
   beat: (answer: string) => Beat;
 };
+const optionsOf = (q: Q) => (typeof q.options === "function" ? q.options() : q.options);
+const metaOf = (q: Q) => (typeof q.meta === "function" ? q.meta() : q.meta);
 
-/* Real flag pictures (country-flag-icons, MIT): emoji flags don't draw on Windows. */
-const flag = (F: React.ComponentType<React.SVGProps<SVGSVGElement>>) => <F aria-hidden className="h-[18px] w-[27px] rounded-[3px] shadow-[0_0_0_1px_rgba(11,27,43,.12)]" />;
 const OPT_ICON = "grid size-8 place-items-center rounded-[10px] bg-muted text-ink-2 [&>svg]:size-[18px]";
+const flagOf = (name: string) => allCountries().find((c) => c.name === name)?.code;
+
+/*
+ * Country: a search over every country, with five quick picks under it. The first quick pick is a
+ * guess from the browser's time zone or language ("Looks like you're here"), so most students tap
+ * once; the other four are where most international applicants come from.
+ */
+const TZ: Record<string, string> = {
+  "Asia/Tashkent": "UZ", "Asia/Samarkand": "UZ", "Asia/Kolkata": "IN", "Asia/Calcutta": "IN", "Africa/Lagos": "NG", "Asia/Ho_Chi_Minh": "VN", "Asia/Saigon": "VN",
+  "America/Sao_Paulo": "BR", "Asia/Shanghai": "CN", "Asia/Karachi": "PK", "Asia/Dhaka": "BD", "Africa/Cairo": "EG", "Africa/Nairobi": "KE", "Africa/Accra": "GH",
+  "Asia/Seoul": "KR", "Asia/Tokyo": "JP", "Asia/Jakarta": "ID", "Asia/Manila": "PH", "Europe/Istanbul": "TR", "Asia/Dubai": "AE", "Asia/Riyadh": "SA",
+  "Asia/Almaty": "KZ", "Asia/Bishkek": "KG", "Asia/Dushanbe": "TJ", "Asia/Ashgabat": "TM", "Asia/Baku": "AZ", "Asia/Tbilisi": "GE", "Asia/Yerevan": "AM",
+  "Europe/Moscow": "RU", "Europe/Kyiv": "UA", "Europe/Kiev": "UA", "Asia/Kathmandu": "NP", "Asia/Colombo": "LK", "Asia/Bangkok": "TH", "Asia/Kuala_Lumpur": "MY",
+  "Asia/Singapore": "SG", "Asia/Hong_Kong": "HK", "Asia/Taipei": "TW", "Europe/London": "GB", "America/Mexico_City": "MX", "America/Bogota": "CO",
+  "America/Lima": "PE", "Africa/Johannesburg": "ZA", "Africa/Addis_Ababa": "ET", "Asia/Tehran": "IR", "Asia/Amman": "JO", "Africa/Casablanca": "MA",
+};
+function guessCountry(): string | undefined {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (TZ[tz]) return TZ[tz];
+    const region = navigator.languages?.map((l) => l.split("-")[1]).find((r) => r && r.length === 2 && r !== "US");
+    return region && allCountries().some((c) => c.code === region) ? region : undefined;
+  } catch {
+    return undefined;
+  }
+}
+const POPULAR = ["IN", "CN", "NG", "VN", "BR"];
+const quickCountries = () => {
+  const g = guessCountry();
+  return [...new Set([...(g ? [g] : []), ...POPULAR])].slice(0, 5);
+};
+const countryMeta = (): Record<string, Opt> => {
+  const g = guessCountry();
+  return Object.fromEntries(allCountries().map((c) => [c.name, { icon: <Flag code={c.code} />, line: c.code === g ? "Looks like you're here" : undefined }]));
+};
+
+// Majors: a few quick picks, a search over the common ones, and you can always type your own.
+const MAJORS = [
+  "Computer science", "Data science", "Software engineering", "Electrical engineering", "Mechanical engineering", "Civil engineering", "Chemical engineering", "Biomedical engineering", "Aerospace engineering",
+  "Mathematics", "Statistics", "Physics", "Chemistry", "Biology", "Neuroscience", "Biochemistry", "Environmental science", "Earth science", "Astronomy",
+  "Pre-med", "Nursing", "Public health", "Pharmacy", "Psychology", "Economics", "Business", "Finance", "Accounting", "Marketing", "Entrepreneurship",
+  "International relations", "Political science", "Law (pre-law)", "History", "Philosophy", "Sociology", "Anthropology", "Linguistics", "English literature",
+  "Creative writing", "Journalism", "Communications", "Film", "Music", "Art", "Graphic design", "Architecture", "Education", "Urban planning",
+  "Agriculture", "Hospitality", "Sports science", "Game design", "Cognitive science", "Information systems", "Cybersecurity", "Robotics", "Undecided",
+];
+const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const findMajors = (q: string): PickItem[] => {
+  const t = fold(q);
+  return MAJORS.map((m) => [fold(m).startsWith(t) ? 0 : fold(m).split(/[\s(-]+/).some((w) => w.startsWith(t)) ? 1 : fold(m).includes(t) ? 2 : 9, m] as const)
+    .filter(([r]) => r < 9)
+    .sort((a, b) => a[0] - b[0])
+    .slice(0, 5)
+    .map(([, m]) => ({ value: m, label: m }));
+};
 
 // the preview's "today" is Monday, December 14, 2026 (school year 2026 to 2027)
-const APPLY_YEAR: Record<string, number> = { "Grade 9": 2029, "Grade 10": 2028, "Grade 11": 2027, "Grade 12": 2026, "Gap year": 2026 };
+const APPLY_YEAR: Record<string, number> = { "Grade 9": 2029, "Grade 10": 2028, "Grade 11": 2027, "Grade 12": 2026, "Gap year": 2026, "In college": 2026 };
 const applyLine = (g?: string) =>
-  !g || !(g in APPLY_YEAR) ? "Pick one and I'll show when you'd apply." : APPLY_YEAR[g] === 2026 ? `You're applying now, to start in fall ${APPLY_YEAR[g]! + 1}.` : `You'd apply in fall ${APPLY_YEAR[g]}.`;
+  !g || !(g in APPLY_YEAR)
+    ? "Pick one and I'll show when you'd apply."
+    : g === "In college"
+      ? "You'd apply as a transfer student, by spring, to start in fall 2027."
+      : APPLY_YEAR[g] === 2026
+        ? `You're applying now, to start in fall ${APPLY_YEAR[g]! + 1}.`
+        : `You'd apply in fall ${APPLY_YEAR[g]}.`;
+
+// SAT test months after today (December 2026); the exact day comes from the College Board later
+const TEST_MONTHS = ["March 2027", "May 2027", "June 2027", "August or later"];
 
 const QUESTIONS: Q[] = [
   { key: "name", ask: () => "Hi, I'm Cal. What should I call you?", hint: "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name", prefill: "Priya" }, beat: () => ({ kind: "bow" }) },
-  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"], layout: "tiles", beat: () => ({ kind: "peek" }) },
+  {
+    key: "grade",
+    ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`,
+    options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year", "In college"],
+    layout: "tiles",
+    beat: () => ({ kind: "peek" }),
+  },
   {
     key: "country",
     ask: () => "Where do you live?",
     hint: "I'll only show aid that's open to students from your country.",
-    options: ["India", "Nigeria", "Vietnam", "Brazil", "Uzbekistan", "Somewhere else"],
-    meta: { India: { icon: flag(IN) }, Nigeria: { icon: flag(NG) }, Vietnam: { icon: flag(VN) }, Brazil: { icon: flag(BR) }, Uzbekistan: { icon: flag(UZ) }, "Somewhere else": { icon: <span className={OPT_ICON}><Globe /></span>, line: "You'll choose it from the full list" } },
+    search: { label: "Search for your country", placeholder: "Search all countries", find: (q) => searchCountries(q).map((c) => ({ value: c.name, label: c.name, icon: <Flag code={c.code} /> })), empty: (q) => `No country matches “${q}”. Try another spelling.` },
+    options: () => quickCountries().map(countryName),
+    meta: countryMeta,
     beat: () => ({ kind: "roll", face: "nod" }),
   },
   {
     key: "sat",
     ask: () => "Have you taken the SAT?",
-    options: ["Yes", "It's booked", "Not yet"],
+    options: ["Yes", "It's booked", "Not yet", "I'm not taking it"],
     meta: {
       Yes: { icon: <span className={OPT_ICON}><CheckCircle /></span>, line: "I have a score" },
       "It's booked": { icon: <span className={OPT_ICON}><Calendar /></span>, line: "I have a test date" },
       "Not yet": { icon: <span className={OPT_ICON}><Clock /></span>, line: "We'll pick a date that fits your plan" },
+      "I'm not taking it": { icon: <span className={OPT_ICON}><Globe /></span>, line: "Many colleges are test-optional" },
     },
     beat: (a) => ({ kind: "leap", face: a === "Yes" ? "excited" : a === "Not yet" ? "lean" : "nod" }),
   },
-  { key: "score", ask: () => "Nice. What did you score?", hint: "Your best total. You can change it later.", picker: { min: 800, max: 1600, step: 50, start: 1200 }, when: (a) => a.sat === "Yes", segment: "sat", beat: () => ({ kind: "peek" }) },
-  { key: "major", ask: () => "What do you want to study?", options: ["Computer science", "Business", "Biology", "Economics", "Not sure yet"], beat: () => ({ kind: "load" }) },
+  { key: "score", ask: () => "Nice. What did you score?", hint: "Your best total. You can change it later.", picker: { min: 400, max: 1600, step: 10, bar: 50, start: 1200 }, when: (a) => a.sat === "Yes", segment: "sat", beat: () => ({ kind: "peek" }) },
+  { key: "testDate", ask: () => "When is your test?", hint: "I'll plan your practice up to test day.", options: TEST_MONTHS, when: (a) => a.sat === "It's booked", segment: "sat", beat: () => ({ kind: "peek" }) },
+  {
+    key: "budget",
+    ask: () => "How much can your family pay each year?",
+    hint: "For everything: tuition, housing and food. This stays private and helps me find aid.",
+    options: ["I'll need full aid", "Up to $15,000", "$15,000 to $40,000", "More than $40,000", "Not sure yet"],
+    beat: () => ({ kind: "peek" }),
+  },
+  {
+    key: "major",
+    ask: () => "What do you want to study?",
+    hint: "It's fine to change your mind. Most students do.",
+    search: { label: "Search for a subject", placeholder: "Search subjects, or type your own", find: findMajors, free: (q) => `Use “${q}”` },
+    options: ["Computer science", "Business", "Biology", "Economics", "Not sure yet"],
+    beat: () => ({ kind: "load" }),
+  },
 ];
 const activeQuestions = (a: Record<string, string>) => QUESTIONS.filter((q) => !q.when || q.when(a));
 const SEGMENTS = QUESTIONS.filter((q) => !q.segment).map((q) => q.key);
@@ -339,25 +427,42 @@ const given = (a: Record<string, string>, k: string) => (a[k] && a[k] !== "Skip 
 function recapChips(a: Record<string, string>): [string, React.ReactNode, string][] {
   const country = given(a, "country");
   const sat = given(a, "sat");
+  const code = country ? flagOf(country) : undefined;
   const out: [string, React.ReactNode, string][] = [];
-  if (given(a, "grade")) out.push(["grade", <GraduationCap key="i" />, given(a, "grade")!]);
-  if (country) out.push(["country", QUESTIONS[2]!.meta?.[country]?.icon ?? <Globe key="i" />, country === "Somewhere else" ? "Country to add" : country]);
-  if (sat) out.push(["sat", <Book key="i" />, sat === "Yes" && given(a, "score") ? `SAT ${a.score}` : sat === "Yes" ? "SAT taken" : sat === "It's booked" ? "SAT booked" : "No SAT yet"]);
+  if (given(a, "grade")) out.push(["grade", <GraduationCap key="i" />, a.grade === "In college" ? "Transfer" : given(a, "grade")!]);
+  if (country) out.push(["country", code ? <Flag key="i" code={code} /> : <Globe key="i" />, country]);
+  if (sat)
+    out.push([
+      "sat",
+      <Book key="i" />,
+      sat === "Yes" && given(a, "score") ? `SAT ${a.score}` : sat === "Yes" ? "SAT taken" : sat === "It's booked" ? (given(a, "testDate") && a.testDate !== "August or later" ? `SAT in ${a.testDate!.split(" ")[0]}` : "SAT booked") : sat === "Not yet" ? "No SAT yet" : "Test-optional",
+    ]);
+  if (given(a, "budget")) out.push(["budget", <Wallet key="i" />, a.budget === "I'll need full aid" ? "Full aid" : a.budget === "Not sure yet" ? "Budget to decide" : `${a.budget} a year`]);
   if (given(a, "major")) out.push(["major", <File key="i" />, given(a, "major")!]);
   return out;
 }
 function planSteps(a: Record<string, string>) {
-  const year = APPLY_YEAR[given(a, "grade") ?? ""] ?? 2027;
+  const grade = given(a, "grade") ?? "";
+  const year = APPLY_YEAR[grade] ?? 2027;
   const now = year === 2026;
+  const transfer = grade === "In college";
   const sat = given(a, "sat");
-  return [
-    { when: "Today", title: "Build your list", line: "Colleges that fit your answers", done: true },
+  const aid = given(a, "budget") !== "More than $40,000";
+  const test =
     sat === "Yes"
       ? { when: "Done", title: given(a, "score") ? `SAT ${a.score}` : "SAT taken", line: "Your score is in your profile", done: true }
       : sat === "It's booked"
-        ? { when: "Booked", title: "Take the SAT", line: "I'll plan your practice up to test day", done: false }
-        : { when: now ? "Jan" : `By Oct ${year}`, title: "Take the SAT", line: "We'll pick a test date together", done: false },
-    { when: now ? "By early Jan" : `Fall ${year}`, title: now ? "Send your applications" : "Apply", line: now ? "Most deadlines fall in early January" : "Early deadlines are usually Nov 1", done: false },
+        ? { when: !given(a, "testDate") ? "Booked" : a.testDate === "August or later" ? "Aug or later" : a.testDate!.slice(0, 3), title: "Take the SAT", line: "I'll plan your practice up to test day", done: false }
+        : sat === "I'm not taking it"
+          ? { when: "Today", title: "Go test-optional", line: "I'll mark the colleges that don't need a score", done: true }
+          : { when: now ? "Mar" : `By Oct ${year}`, title: "Take the SAT", line: "We'll pick a test date together", done: false };
+  return [
+    { when: "Today", title: "Build your list", line: "Colleges that fit your answers", done: true },
+    test,
+    transfer
+      ? { when: "By Mar 1", title: "Send transfer applications", line: "Most transfer deadlines fall in spring", done: false }
+      : { when: now ? "By early Jan" : `Fall ${year}`, title: now ? "Send your applications" : "Apply", line: now ? "Most deadlines fall in early January" : "Early deadlines are usually Nov 1", done: false },
+    ...(aid ? [{ when: transfer ? "By Mar 1" : now ? "By Feb" : `Fall ${year}`, title: "Apply for aid", line: "The CSS Profile and each college's own form", done: false }] : []),
     { when: `Fall ${year + 1}`, title: "Start college", line: "Your first term in the US", done: false },
   ];
 }
@@ -410,14 +515,16 @@ function ChoiceList({ name, options, picked, onPick, onLook, meta, layout }: { n
     // grade as a row of tiles, with one line under it that says what the answer means
     return (
       <div className="flex flex-col gap-3">
-        <div role="radiogroup" aria-label={name} className="grid grid-cols-5 gap-2 max-[359px]:grid-cols-3">
+        <div role="radiogroup" aria-label={name} className="grid grid-cols-6 gap-2 max-sm:grid-cols-3">
           {options.map((o) => {
             const on = picked === o;
-            const [a, b] = o.startsWith("Grade ") ? ["Grade", o.slice(6)] : o.split(" ");
+            // a small label over one big word or number: Grade 9 · After school Gap · Transfer College
+            const [a, b] = o.startsWith("Grade ") ? ["Grade", o.slice(6)] : o === "Gap year" ? ["After school", "Gap year"] : o === "In college" ? ["Transfer", "College"] : ["", o];
+            const word = !/^\d+$/.test(b!);
             return (
-              <motion.button key={o} variants={RISE} type="button" role="radio" aria-checked={on} aria-label={o} data-choice={o} whileTap={{ scale: 0.97 }} {...hand(o)} className={cn("flex h-[88px] flex-col items-center justify-center gap-0.5 rounded-[18px] bg-white text-ink max-sm:h-20", ring(on))}>
-                <span className="text-label font-medium text-muted-foreground">{a}</span>
-                <span className="text-[26px] leading-8 font-semibold tracking-[-.02em] tabular-nums max-sm:text-[22px] max-sm:leading-7">{b === "year" ? "Gap" : b}</span>
+              <motion.button key={o} variants={RISE} type="button" role="radio" aria-checked={on} aria-label={o} data-choice={o} whileTap={{ scale: 0.97 }} {...hand(o)} className={cn("flex h-[88px] flex-col items-center justify-center gap-1 rounded-[18px] bg-white px-1 text-center text-ink max-sm:h-20", ring(on))}>
+                <span className="text-caption font-medium text-muted-foreground">{a}</span>
+                <span className={cn("font-semibold tracking-[-.02em] tabular-nums", word ? "text-body leading-5" : "text-[26px] leading-8 max-sm:text-[22px] max-sm:leading-7")}>{b}</span>
               </motion.button>
             );
           })}
@@ -482,17 +589,19 @@ function ChoiceList({ name, options, picked, onPick, onLook, meta, layout }: { n
  * Score picker (like 1609's goal step): a row of bars, taller for higher scores. Tap or drag across
  * the bars, or use the arrow keys (it is one slider to a screen reader: 50 a step, Page Up/Down 100).
  */
-function ScorePicker({ min, max, step, start, onDone, onLook }: { min: number; max: number; step: number; start: number; onDone: (v: number) => void; onLook?: (el: Element | null) => void }) {
+function ScorePicker({ min, max, step, bar, start, onDone, onLook }: { min: number; max: number; step: number; bar: number; start: number; onDone: (v: number) => void; onLook?: (el: Element | null) => void }) {
+  // SAT totals go from 400 to 1600 in steps of 10: the bars pick to the nearest 50, the arrows and the - and + buttons fine-tune by 10
   const [v, setV] = React.useState(start);
-  const bars = Math.round((max - min) / step) + 1;
+  const bars = Math.round((max - min) / bar) + 1;
+  const clamp = (x: number) => Math.max(min, Math.min(max, x));
   const at = (x: number, el: HTMLElement) => {
     const r = el.getBoundingClientRect();
     const k = Math.max(0, Math.min(bars - 1, Math.floor(((x - r.left) / r.width) * bars)));
-    setV(min + k * step);
+    setV(min + k * bar);
   };
   const key = (e: React.KeyboardEvent) => {
-    const d = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: 2 * step, PageDown: -2 * step }[e.key];
-    if (d) setV((x) => Math.max(min, Math.min(max, x + d)));
+    const d = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: bar, PageDown: -bar }[e.key];
+    if (d) setV((x) => clamp(x + d));
     else if (e.key === "Home") setV(min);
     else if (e.key === "End") setV(max);
     else if (e.key === "Enter") onDone(v);
@@ -501,9 +610,17 @@ function ScorePicker({ min, max, step, start, onDone, onLook }: { min: number; m
   };
   return (
     <div className="flex flex-col gap-5">
-      <motion.div variants={RISE} className="flex items-baseline gap-2 max-lg:justify-center">
-        <span className="text-[44px] leading-[48px] font-semibold tracking-[-.03em] text-ink tabular-nums">{v}</span>
-        <span className="text-body text-muted-foreground">of {max}</span>
+      <motion.div variants={RISE} className="flex items-center gap-3 max-lg:justify-center">
+        <Button variant="secondary" size="icon" aria-label={`${step} lower`} onClick={() => setV((x) => clamp(x - step))} disabled={v <= min}>
+          <Minus />
+        </Button>
+        <div className="flex min-w-[150px] items-baseline justify-center gap-2" aria-live="polite">
+          <span className="text-[44px] leading-[48px] font-semibold tracking-[-.03em] text-ink tabular-nums">{v}</span>
+          <span className="text-body text-muted-foreground">of {max}</span>
+        </div>
+        <Button variant="secondary" size="icon" aria-label={`${step} higher`} onClick={() => setV((x) => clamp(x + step))} disabled={v >= max}>
+          <Plus />
+        </Button>
       </motion.div>
       <motion.div variants={RISE} className="flex flex-col gap-2">
         <div
@@ -522,14 +639,14 @@ function ScorePicker({ min, max, step, start, onDone, onLook }: { min: number; m
           className="flex h-[132px] cursor-pointer touch-none items-end gap-[5px] rounded-xl outline-2 outline-offset-4 outline-transparent focus-visible:outline-ring"
         >
           {Array.from({ length: bars }, (_, n) => {
-            const score = min + n * step;
+            const score = min + n * bar;
             return (
               <motion.span
                 key={n}
                 aria-hidden
                 className={cn("flex-1 rounded-[5px]", score <= v ? "bg-cal-strong" : "bg-track")}
                 initial={false}
-                animate={{ height: `${28 + (n / (bars - 1)) * 72}%`, opacity: score === v ? 1 : score < v ? 0.75 : 1 }}
+                animate={{ height: `${28 + (n / (bars - 1)) * 72}%`, opacity: v - score < bar && score <= v ? 1 : score < v ? 0.75 : 1 }}
                 transition={{ type: "spring", stiffness: 500, damping: 32 }}
               />
             );
@@ -596,6 +713,7 @@ export function OnboardingScreen() {
   const [dir, setDir] = React.useState(1);
   const [draft, setDraft] = React.useState(QUESTIONS[0]!.typed?.prefill ?? "");
   const [picked, setPicked] = React.useState<string>();
+  const [searching, setSearching] = React.useState(false);
   const [small, setSmall] = React.useState(false);
   const heading = React.useRef<HTMLHeadingElement>(null);
   const cal = useCalStage(small ? 64 : 76); // smaller than before (was 96): the question leads, Cal helps
@@ -615,10 +733,15 @@ export function OnboardingScreen() {
   const i = typeof step === "number" ? step : QS.length;
   const q = typeof step === "number" ? QS[step] : undefined;
   const seg = q ? SEGMENTS.indexOf(q.segment ?? q.key) : SEGMENTS.length; // the score shares the SAT question's segment
+  // the quick answers; an answer picked from search earlier shows first, so Back keeps it on screen
+  const base = q ? optionsOf(q) : undefined;
+  const prev = q ? answers[q.key] : undefined;
+  const opts = base && prev && prev !== "Skip for now" && q?.search && !base.includes(prev) ? [prev, ...base.slice(0, -1)] : base;
 
   const go = (to: Step, d: number) => {
     setDir(d);
     setPicked(undefined);
+    setSearching(false);
     setStep(to);
     const a = ans.current;
     const t = typeof to === "number" ? activeQuestions(a)[to] : undefined;
@@ -702,7 +825,7 @@ export function OnboardingScreen() {
     setAnswers(ans.current);
     const peeking = !Number.isNaN(cal.line.get()); // still peeking over these answers from the last step
     const skip = text === "Skip for now";
-    const pickEl = q.options && !skip ? document.querySelector(`[data-choice="${CSS.escape(text)}"]`) : null;
+    const pickEl = (q.options || q.search) && !skip ? document.querySelector(`[data-choice="${CSS.escape(text)}"]`) : null;
     const beat: Beat = skip ? { kind: "bow" } : q.beat(text);
     const last = i === activeQuestions(ans.current).length - 1;
     const next1 = () => {
@@ -851,12 +974,22 @@ export function OnboardingScreen() {
         <div className="mt-7 w-full sm:mt-8 lg:mt-0 lg:self-center">
           <AnimatePresence mode="wait" custom={dir} initial={false}>
             <motion.section key={"a" + String(step)} custom={dir} variants={PAGE} initial="enter" animate="center" exit="exit" className="mx-auto flex max-w-[520px] flex-col gap-3 lg:mx-0">
-              {q?.options && (
+              {q?.search && (
+                <motion.div variants={RISE}>
+                  <SearchPick key={q.key} label={q.search.label} placeholder={q.search.placeholder} search={q.search.find} free={q.search.free} empty={q.search.empty} onPick={(it) => void answer(it.value)} onLook={look} onQuery={(t) => setSearching(t.length > 0)} />
+                </motion.div>
+              )}
+              {q?.search && !searching && (
+                <motion.p variants={RISE} className="mt-1 text-label font-medium text-muted-foreground max-lg:text-center">
+                  {q.key === "country" ? "Or pick one" : "Popular picks"}
+                </motion.p>
+              )}
+              {q && opts && !searching && (
                 <>
-                  <ChoiceList name={q.ask(answers)} options={q.options} meta={q.meta} layout={q.layout} picked={picked ?? answers[q.key]} onPick={answer} onLook={look} />
-                  {!q.meta && !q.layout && (
+                  <ChoiceList name={q.ask(answers)} options={opts} meta={metaOf(q)} layout={q.layout} picked={picked ?? answers[q.key]} onPick={answer} onLook={look} />
+                  {!q.meta && !q.layout && !q.search && (
                     <motion.p variants={RISE} className="mt-1 text-caption text-muted-foreground max-sm:hidden">
-                      Tip: press <Kbd>A</Kbd> to <Kbd>{String.fromCharCode(64 + q.options.length)}</Kbd> to answer.
+                      Tip: press <Kbd>A</Kbd> to <Kbd>{String.fromCharCode(64 + opts.length)}</Kbd> to answer.
                     </motion.p>
                   )}
                 </>

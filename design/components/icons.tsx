@@ -37,6 +37,7 @@ export const GraduationCap = make(P.GraduationCap, "GraduationCap");
 export const Info = make(P.Info, "Info");
 export const ListPlus = make(P.ListPlus, "ListPlus");
 export const Plus = make(P.Plus, "Plus");
+export const Minus = make(P.Minus, "Minus");
 export const Undo = make(P.ArrowCounterClockwise, "Undo");
 export const Search = make(P.MagnifyingGlass, "Search");
 export const Sliders = make(P.SlidersHorizontal, "Sliders");
