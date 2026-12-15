@@ -35,7 +35,7 @@ components/code-input.tsx  6-digit sign-in code box (input-otp)
 components/logo.tsx        Logo and mark components (artwork in brand/caliber-brand.ts)
 preview/                   Live sheet of every component and the Phase 0 screens (npm install, npm run dev)
 MASTER-PLAN.md             Design plan and review log for the Phase 0 polish (#12)
-brand/                     logo.svg, logo-dark.svg, mark.svg, mark-dark.svg, app-icon.svg, cal-hero.svg,
+brand/                     logo.svg, logo-dark.svg, mark.svg, mark-dark.svg, app-icon.svg, cal.svg (flat iris Cal, Dec 15), cal-hero.svg (the original glossy Cal, kept for reference),
                            favicons, PWA icons, apple-touch-icon, og.png, logo-email.png, caliber-brand.ts
 ```
 
