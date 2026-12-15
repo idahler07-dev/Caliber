@@ -105,5 +105,6 @@ export const X = make(P.X, "X");
 export const Trash2 = make(P.Trash, "Trash2");
 export const ArrowDown = make(P.ArrowDown, "ArrowDown");
 export const Bank = make(P.Bank, "Bank");
+export const Scales = make(P.Scales, "Scales");
 export const ListChecks = make(P.ListChecks, "ListChecks");
 export const MessageCircle = make(P.ChatCircleDots, "MessageCircle");

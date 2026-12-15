@@ -12,7 +12,7 @@ import type {
   TestPolicy,
 } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
-import { Card, NativeSelect } from "@/components/ui/controls";
+import { NativeSelect } from "@/components/ui/controls";
 import { CollegeLogo } from "@/components/ui/data";
 import {
   AffordabilityBadge,
@@ -306,9 +306,9 @@ export function CompareView({
   }
 
   return (
-    <div className="space-y-6">
-      <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="text-sm font-semibold text-ink tabular-nums">
+    <div className="flex flex-col gap-4 pb-14">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="text-sm text-ink-2 tabular-nums">
           Comparing {colleges.length} of 4 colleges
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -333,7 +333,7 @@ export function CompareView({
           <Button
             type="button"
             variant="secondary"
-            className="min-h-11 px-4"
+            size="sm"
             disabled={!pickSlug || colleges.length >= 4}
             onClick={handleAdd}
           >
@@ -341,7 +341,7 @@ export function CompareView({
             Add
           </Button>
         </div>
-      </Card>
+      </div>
 
       {colleges.length === 0 ? (
         <EmptyState
@@ -361,8 +361,8 @@ export function CompareView({
         <div className="overflow-x-auto rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b bg-subtle align-top">
-                <th className="w-48 px-4 py-4 text-label font-medium text-muted-foreground">
+              <tr className="border-b align-top">
+                <th className="w-48 px-5 py-4 text-[13px] font-medium text-muted-foreground">
                   Fact
                 </th>
                 {colleges.map((c) => (
@@ -373,11 +373,11 @@ export function CompareView({
                         <div className="min-w-0">
                           <Link
                             href={`/colleges/${c.slug}`}
-                            className="block font-semibold text-ink hover:underline"
+                            className="block font-medium text-ink no-underline underline-offset-4 hover:underline"
                           >
                             {c.name}
                           </Link>
-                          <div className="text-xs font-normal text-muted-foreground">
+                          <div className="text-[13px] font-normal text-muted-foreground">
                             {c.location}
                           </div>
                         </div>
@@ -406,11 +406,11 @@ export function CompareView({
                 return (
                   <tr
                     key={row.id}
-                    className={cn(differs && "bg-subtle/50")}
+                    className="transition-colors duration-150 hover:bg-subtle"
                   >
                     <th
                       scope="row"
-                      className="px-4 py-3.5 align-top font-medium text-ink-2"
+                      className="px-5 py-3 align-top font-normal text-ink-2"
                     >
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span>{row.label}</span>
@@ -418,7 +418,7 @@ export function CompareView({
                           <>
                             <span
                               aria-hidden="true"
-                              className="size-1.5 rounded-full bg-cal"
+                              className="size-1.5 rounded-full bg-muted-foreground"
                             />
                             <span className="sr-only">Values differ</span>
                           </>
@@ -431,10 +431,10 @@ export function CompareView({
                         <td
                           key={c.id}
                           className={cn(
-                            "px-4 py-3.5 align-top",
+                            "px-4 py-3 align-top tabular-nums",
                             best
                               ? isBest
-                                ? "font-semibold text-ink"
+                                ? "font-medium text-ink"
                                 : "text-muted-foreground"
                               : "text-ink",
                           )}
@@ -451,7 +451,7 @@ export function CompareView({
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-[13px] text-muted-foreground">
         Fit is how well a college matches you, not your chance of getting in. Always confirm
         requirements, aid policies, and deadlines on each college&apos;s own site.
       </p>

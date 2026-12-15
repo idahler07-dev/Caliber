@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Compass, RotateCcw, Search } from "@/components/ui/icons";
+import { Bank, Clipboard, Compass, GraduationCap, RotateCcw, Search } from "@/components/ui/icons";
+import { Big, Tile } from "@/components/ui/bento";
 import type {
   AffordabilityRisk,
   FitCategory,
@@ -10,7 +11,7 @@ import type {
   TestPolicy,
 } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Chip, Input, Label } from "@/components/ui/controls";
+import { Badge, Chip, Input, Label } from "@/components/ui/controls";
 import { CollegeLogo } from "@/components/ui/data";
 import { PageHeader } from "@/components/ui/layout";
 import {
@@ -127,148 +128,121 @@ export function ExploreView({
     setTestOptional(false);
   };
 
+  const fullNeed = filtered.filter((c) => c.meetsFullNeedIntl).length;
+  const isfaa = filtered.filter((c) => c.isfaaAccepted).length;
+  const cost = (c: ExploreCollegeRow) => (c.costOfAttendance !== null ? `$${c.costOfAttendance.toLocaleString("en-US")}` : null);
+  const sat = (c: ExploreCollegeRow) => (c.sat25 !== null && c.sat75 !== null ? `${c.sat25}–${c.sat75}` : c.testPolicy === "TEST_BLIND" ? "Test-blind" : null);
+  const anyFilter = Boolean(search || needBlind || meetsFullNeed || acceptsIsfaa || meritAid || testOptional);
+
   return (
-    <div className="space-y-6">
+    <div className="pb-14">
       <PageHeader
         kicker="Colleges"
         title="Explore US colleges"
-        lede="Verified international aid policies, ISFAA and CSS waivers, and SAT ranges."
+        lede="Aid for international students, fee waivers and SAT ranges, from each college's own pages."
         aside={
           !isSignedIn ? (
             <Button asChild>
-              <Link href="/sign-in?next=%2Fcolleges%2Fexplore">
-                Sign in to see your fit
-              </Link>
+              <Link href="/sign-in?next=%2Fcolleges%2Fexplore">Sign in to see your fit</Link>
             </Button>
           ) : null
         }
       />
 
-      <Card className="gap-4 p-5">
-        <div className="space-y-2">
-          <Label htmlFor="explore-search">Search colleges or majors</Label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              id="explore-search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search colleges, states, or majors..."
-              className="pl-9"
-            />
-          </div>
-        </div>
+      {/* summary strip: the figures for what's shown */}
+      <div className="grid grid-cols-1 gap-3 pt-6 sm:grid-cols-3">
+        <Tile title="Colleges" icon={GraduationCap}>
+          <Big unit={filtered.length === colleges.length ? "in Caliber" : `of ${colleges.length.toLocaleString("en-US")}`}>{filtered.length.toLocaleString("en-US")}</Big>
+        </Tile>
+        <Tile title="Meet full need" icon={Bank}>
+          <Big unit="for internationals">{fullNeed.toLocaleString("en-US")}</Big>
+        </Tile>
+        <Tile title="Accept ISFAA" icon={Clipboard}>
+          <Big unit="take the aid form">{isfaa.toLocaleString("en-US")}</Big>
+        </Tile>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Chip pressed={needBlind} onPressedChange={setNeedBlind}>
-            Need-blind
-          </Chip>
-          <Chip pressed={meetsFullNeed} onPressedChange={setMeetsFullNeed}>
-            Meets full need
-          </Chip>
-          <Chip pressed={acceptsIsfaa} onPressedChange={setAcceptsIsfaa}>
-            Accepts ISFAA
-          </Chip>
-          <Chip pressed={meritAid} onPressedChange={setMeritAid}>
-            Merit aid
-          </Chip>
-          <Chip pressed={testOptional} onPressedChange={setTestOptional}>
-            Test-optional / blind
-          </Chip>
+      {/* search, then the filters as one quiet row */}
+      <div className="flex flex-col gap-3 pt-6">
+        <Label htmlFor="explore-search" className="sr-only">
+          Search colleges or majors
+        </Label>
+        <div className="relative max-w-[520px]">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input id="explore-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search colleges, states or majors" className="pl-9" />
         </div>
-
-        <div className="text-xs font-medium text-muted-foreground">
-          Showing {filtered.length} of {colleges.length} colleges
-        </div>
-      </Card>
-
-      {filtered.length === 0 ? (
-        <EmptyState
-          icon={<Compass className="size-5" aria-hidden="true" />}
-          title="No colleges match those filters"
-          description="Try clearing one of your aid filters or broadening your search."
-          action={
-            <Button type="button" variant="secondary" onClick={resetFilters}>
-              <RotateCcw className="size-4" aria-hidden="true" />
-              Reset filters
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
+          <Chip pressed={needBlind} onPressedChange={setNeedBlind}>Need-blind</Chip>
+          <Chip pressed={meetsFullNeed} onPressedChange={setMeetsFullNeed}>Meets full need</Chip>
+          <Chip pressed={acceptsIsfaa} onPressedChange={setAcceptsIsfaa}>Accepts ISFAA</Chip>
+          <Chip pressed={meritAid} onPressedChange={setMeritAid}>Merit aid</Chip>
+          <Chip pressed={testOptional} onPressedChange={setTestOptional}>Test-optional</Chip>
+          {anyFilter && (
+            <Button variant="ghost" size="sm" onClick={resetFilters}>
+              <RotateCcw />
+              Clear
             </Button>
-          }
-        />
-      ) : (
-        <>
-          {/* Desktop table (>=768px) */}
-          <div className="hidden overflow-x-auto rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)] md:block">
-            <table className="w-full border-collapse text-left text-sm">
+          )}
+        </div>
+      </div>
+
+      <div className="pt-4">
+        {filtered.length === 0 ? (
+          <EmptyState
+            icon={<Compass className="size-5" aria-hidden="true" />}
+            title="No colleges match those filters"
+            description="Clear a filter or search for something broader."
+            action={
+              <Button type="button" variant="secondary" onClick={resetFilters}>
+                <RotateCcw className="size-4" aria-hidden="true" />
+                Clear filters
+              </Button>
+            }
+          />
+        ) : (
+          <section aria-label="Colleges" className="overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
+            {/* laptop: a hairline table */}
+            <table className="hidden w-full border-collapse text-left text-sm md:table">
               <thead>
-                <tr className="border-b bg-subtle text-label font-medium text-muted-foreground">
-                  <th className="px-4 py-3 font-medium">College</th>
-                  <th className="px-4 py-3 font-medium">Admit</th>
-                  <th className="px-4 py-3 font-medium">SAT mid-50%</th>
-                  <th className="px-4 py-3 font-medium">Cost / yr</th>
-                  <th className="px-4 py-3 font-medium">Intl aid</th>
-                  {isSignedIn ? <th className="px-4 py-3 font-medium">Your fit</th> : null}
+                <tr className="border-b text-[13px] text-muted-foreground">
+                  <th className="px-5 py-3 font-medium">College</th>
+                  <th className="px-4 py-3 text-right font-medium">Admit</th>
+                  <th className="px-4 py-3 text-right font-medium">SAT middle 50%</th>
+                  <th className="px-4 py-3 text-right font-medium">Cost a year</th>
+                  <th className="px-4 py-3 font-medium">Aid for internationals</th>
+                  {isSignedIn ? <th className="px-5 py-3 font-medium">Your fit</th> : null}
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {visibleColleges.map((c) => (
-                  <tr key={c.id} className="transition-colors hover:bg-subtle">
-                    <td className="px-4 py-3.5">
+                  <tr key={c.id} className="transition-colors duration-150 hover:bg-subtle">
+                    <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <CollegeLogo name={c.name} size={36} />
                         <div className="min-w-0">
-                          <Link
-                            href={`/colleges/${c.slug}`}
-                            className="font-semibold text-ink underline-offset-4 hover:underline"
-                          >
+                          <Link href={`/colleges/${c.slug}`} className="font-medium text-ink no-underline underline-offset-4 hover:underline">
                             {c.name}
                           </Link>
-                          <div className="text-xs text-muted-foreground">
+                          <div className="text-[13px] text-muted-foreground">
                             {c.city}, {c.state} · {c.control === "PRIVATE" ? "Private" : "Public"}
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 font-medium whitespace-nowrap text-ink tabular-nums">
-                      {formatAdmitOneIn(c.admitRate)}
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-ink tabular-nums">
-                      {c.sat25 !== null && c.sat75 !== null ? (
-                        `${c.sat25}–${c.sat75}`
-                      ) : (
-                        <span className="text-muted-foreground">
-                          {c.testPolicy === "TEST_BLIND"
-                            ? "Test-blind"
-                            : en.brand.notVerified}
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3.5 font-medium whitespace-nowrap text-ink tabular-nums">
-                      {c.costOfAttendance !== null
-                        ? `$${c.costOfAttendance.toLocaleString("en-US")}`
-                        : en.brand.notVerified}
-                    </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3 text-right font-medium whitespace-nowrap text-ink tabular-nums">{formatAdmitOneIn(c.admitRate)}</td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap text-ink tabular-nums">{sat(c) ?? <span className="text-muted-foreground">{en.brand.notVerified}</span>}</td>
+                    <td className="px-4 py-3 text-right font-medium whitespace-nowrap text-ink tabular-nums">{cost(c) ?? <span className="font-normal text-muted-foreground">{en.brand.notVerified}</span>}</td>
+                    <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <Badge variant={c.meetsFullNeedIntl ? "ok" : "muted"}>
-                          {formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}
-                        </Badge>
-                        {c.isfaaAccepted ? (
-                          <span className="text-label text-muted-foreground">· ISFAA</span>
-                        ) : null}
+                        <Badge variant={c.meetsFullNeedIntl ? "ok" : "muted"}>{formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}</Badge>
+                        {c.isfaaAccepted ? <span className="text-[13px] text-muted-foreground">· ISFAA</span> : null}
                       </div>
                     </td>
                     {isSignedIn ? (
-                      <td className="px-4 py-3.5">
-                        <div className="flex flex-wrap gap-x-2.5 gap-y-1">
-                          {c.fitCategory ? (
-                            <CategoryTag category={c.fitCategory} />
-                          ) : null}
-                          {c.affordabilityRisk ? (
-                            <AffordabilityBadge risk={c.affordabilityRisk} />
-                          ) : null}
+                      <td className="px-5 py-3">
+                        <div className="flex flex-wrap gap-x-3 gap-y-1">
+                          {c.fitCategory ? <CategoryTag category={c.fitCategory} /> : null}
+                          {c.affordabilityRisk ? <AffordabilityBadge risk={c.affordabilityRisk} /> : null}
                         </div>
                       </td>
                     ) : null}
@@ -276,89 +250,45 @@ export function ExploreView({
                 ))}
               </tbody>
             </table>
-          </div>
 
-          {/* Phone cards (<768px) */}
-          <div className="grid gap-3 md:hidden">
-            {visibleColleges.map((c) => (
-              <Card key={c.id} className="gap-3 p-4">
-                <div className="flex items-start gap-3">
-                  <CollegeLogo name={c.name} size={40} className="mt-0.5" />
-                  <div className="min-w-0 space-y-0.5">
-                    <Link
-                      href={`/colleges/${c.slug}`}
-                      className="inline-flex min-h-11 items-center text-base font-semibold text-ink underline-offset-4 hover:underline"
-                    >
-                      {c.name}
-                    </Link>
-                    <div className="text-xs text-muted-foreground">
-                      {c.city}, {c.state} · {c.control === "PRIVATE" ? "Private" : "Public"}
-                    </div>
-                  </div>
-                </div>
+            {/* phone: stacked rows */}
+            <ul className="divide-y md:hidden">
+              {visibleColleges.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/colleges/${c.slug}`} className="flex items-start gap-3 px-4 py-3.5 text-ink no-underline active:bg-subtle">
+                    <CollegeLogo name={c.name} size={40} className="mt-0.5" />
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="truncate text-sm font-medium text-ink">{c.name}</span>
+                      <span className="truncate text-[13px] text-muted-foreground">
+                        {c.city}, {c.state} · {formatAdmitOneIn(c.admitRate)} get in{cost(c) ? ` · ${cost(c)}` : ""}
+                      </span>
+                      <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        {c.fitCategory ? <CategoryTag category={c.fitCategory} /> : null}
+                        <Badge variant={c.meetsFullNeedIntl ? "ok" : "muted"}>{formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}</Badge>
+                      </span>
+                    </span>
+                    <span className="shrink-0 pt-0.5 text-[13px] text-ink tabular-nums">{sat(c) ?? ""}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  {c.fitCategory ? <CategoryTag category={c.fitCategory} /> : null}
-                  {c.affordabilityRisk ? (
-                    <AffordabilityBadge risk={c.affordabilityRisk} />
-                  ) : null}
-                  <Badge variant={c.meetsFullNeedIntl ? "ok" : "muted"}>
-                    {formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}
-                  </Badge>
-                  {c.isfaaAccepted ? (
-                    <span className="text-label text-muted-foreground">· ISFAA</span>
-                  ) : null}
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 border-t pt-3 text-xs tabular-nums">
-                  <div>
-                    <div className="text-muted-foreground">Admit</div>
-                    <div className="font-semibold text-ink">
-                      {formatAdmitOneIn(c.admitRate)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-muted-foreground">SAT 50%</div>
-                    <div className="font-semibold text-ink">
-                      {c.sat25 !== null && c.sat75 !== null
-                        ? `${c.sat25}–${c.sat75}`
-                        : c.testPolicy === "TEST_BLIND"
-                          ? "Test-blind"
-                          : en.brand.notVerified}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-muted-foreground">Cost / yr</div>
-                    <div className="font-semibold text-ink">
-                      {c.costOfAttendance !== null
-                        ? `$${c.costOfAttendance.toLocaleString("en-US")}`
-                        : en.brand.notVerified}
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
-
-          {visibleColleges.length < filtered.length ? (
-            <div className="flex flex-col items-center gap-2 pt-2">
-              <p className="text-xs text-muted-foreground">
-                Showing {visibleColleges.length} of {filtered.length} colleges
-              </p>
-              <Button
-                variant="secondary"
-                onClick={() => setVisibleCount((prev) => prev + 50)}
-              >
-                Show 50 more
-              </Button>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3 text-[13px] text-muted-foreground tabular-nums">
+              <span>
+                Showing {visibleColleges.length.toLocaleString("en-US")} of {filtered.length.toLocaleString("en-US")} colleges
+              </span>
+              {visibleColleges.length < filtered.length ? (
+                <Button variant="secondary" size="sm" onClick={() => setVisibleCount((prev) => prev + 50)}>
+                  Show 50 more
+                </Button>
+              ) : null}
             </div>
-          ) : null}
-        </>
-      )}
+          </section>
+        )}
+      </div>
 
-      <p className="text-xs text-muted-foreground">
-        Sources: US College Scorecard, Common Data Sets, and each college&apos;s published admissions/financial aid pages.{" "}
-        {en.brand.nonAdmissionDisclaimer}
+      <p className="pt-4 text-[13px] text-muted-foreground">
+        Sources: US College Scorecard, Common Data Sets and each college&apos;s own admissions and aid pages. {en.brand.nonAdmissionDisclaimer}
       </p>
     </div>
   );
