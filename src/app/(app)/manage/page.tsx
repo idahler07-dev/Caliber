@@ -8,6 +8,8 @@ import {
   type AdminCollegeProp,
 } from "@/components/manage/manage-console";
 import { listCollegesForAdmin } from "@/server/admin";
+import { getAdminOverview } from "@/server/admin-overview";
+import { Card } from "@/components/ui/controls";
 import { requireCurrentUser } from "@/server/session";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +40,7 @@ export default async function ManagePage() {
     );
   }
 
-  const rawColleges = await listCollegesForAdmin();
+  const [rawColleges, ov] = await Promise.all([listCollegesForAdmin(), getAdminOverview()]);
 
   const colleges: AdminCollegeProp[] = rawColleges.map((c) => ({
     id: c.id,
@@ -131,6 +133,16 @@ export default async function ManagePage() {
         title="College admin"
         lede="Manage source-verified college facts, stale checks, College Scorecard imports, and CDS Section H6 aid extraction."
       />
+      <Card className="gap-1" data-testid="admin-overview">
+        <h2 className="font-semibold">Overview</h2>
+        <p className="text-sm">
+          {ov.users} users · {ov.plus} Plus · {ov.season} Season Pass · {ov.essays} essays · {ov.pendingDeletion} pending deletion
+        </p>
+        <p className="text-sm">
+          Cal this month: {ov.cal.requests} requests, ${ov.cal.spendUsd.toFixed(2)} of ${ov.cal.budgetUsd.toFixed(0)} budget
+          {ov.cal.overBudget ? " (over budget: Cal is in basic mode)" : ""} · {ov.reportedQuestions} SAT questions reported
+        </p>
+      </Card>
       <ManageConsole initialColleges={colleges} />
     </div>
   );

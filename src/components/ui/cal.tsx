@@ -1,114 +1,558 @@
 "use client";
 /*
- * Cal, the Caliber tutor, from the UI kit: a cyan glass ball with two ink eyes, no cap.
+ * Cal, the Caliber tutor. One drawing at every size: the original glossy Cal
+ * from brand/cal-hero.svg, unchanged (body gradient, bottom shade, top-left
+ * crescent of light, bottom rim glow, soft blurred highlight, sharp specular,
+ * small glint), with the eyes set inside the glass: the highlights are drawn
+ * over the eyes, so the eyes read as part of the ball, not stuck on top.
  *
- * Two forms:
- * - <Cal />: the small, interactive Cal (16 to 96px). Blinks every 5s. Props:
- *   look (eyes slide right, on hover of Ask Cal), happy (eyes become smiles and
- *   Cal hops, on a right answer), down (eyes drop and squash, on a wrong answer).
- * - <CalHero />: the large animated Cal (brand/cal-hero.svg, 120 to 180px) for
- *   the landing page, onboarding and empty states. On an 11-second loop it
- *   floats, looks left and right, blinks, smiles, and its eyes melt into the C
- *   and spin (the loader idea), then come back.
+ * Turning: the two eyes are one rigid face fixed to the ball. A single
+ * transform moves the whole face round the sphere, foreshortens both eyes by
+ * the same angle, and tips the face a few degrees, so the eyes never slide
+ * against each other. The glass and its light stay where they are.
  *
- * Extra moods (thinking, wow, focused, oops, love) come from the brand kit and
- * share the same eye positions, for the AI counselor and feedback.
- * Rule: never more than one Cal on a screen.
+ * Alive (default from 40px): calm. It blinks every few seconds and now and
+ * then glances a little to one side, then back. With `follow`, the face turns
+ * gently toward the pointer. Reduced motion keeps Cal still.
+ * All movement is written straight into SVG attributes, so the artwork stays
+ * vector-sharp at every size. Rule: never more than one Cal on a screen.
  */
 import * as React from "react";
-import { motion } from "motion/react";
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue, type Transition } from "motion/react";
 import { cn } from "@/lib/utils";
 
-const INK = "#0B1B2B";
+const EYE = "#0A2742";
+export type CalMood = "calm" | "thinking" | "wow" | "focused" | "oops" | "love" | "happy" | "giggle" | "content" | "wink" | "excited" | "sad";
+export type CalReaction = "right" | "wrong" | "dizzy" | null;
 
-export type CalMood = "calm" | "thinking" | "wow" | "focused" | "oops" | "love";
+/* The original artwork's geometry (160 box): ball at 80,80 radius 52; eyes at x 65.17 and 94.83. */
+const R = 52;
+const SPREAD = Math.asin(14.83 / R); // 0.289 rad
+const MAX_YAW = 0.38; // about 24 degrees: a clear turn, the far eye still well inside the ball
+const MAX_PITCH = 0.26; // about 17 degrees
+const EYE_W = 12.36;
+const EYE_HALF = 6; // half the straight part; the round caps add EYE_W / 2 each end
+const GAZE = { stiffness: 130, damping: 19, mass: 1 }; // unhurried head turns
 
-/* Brand-kit moods, rescaled to the 24px Cal (eyes at x 9.45 and 14.55, y 12). */
-const MOOD_EYES: Record<Exclude<CalMood, "calm">, React.ReactNode> = {
-  thinking: <path d="M9.9 9.6v2.2M15 8.9v3" stroke={INK} strokeWidth="2.3" strokeLinecap="round" />,
-  wow: <path d="M9.45 12h0M14.55 12h0" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />,
-  focused: (
-    <>
-      <path d="M9.45 11.4v1.4M14.55 11.4v1.4" stroke={INK} strokeWidth="2.3" strokeLinecap="round" />
-      <path d="M8.2 9.8l2.3.35M15.8 9.8l-2.3.35" stroke={INK} strokeWidth=".8" strokeLinecap="round" />
-    </>
-  ),
-  oops: <path d="M8.4 10.4l2 1.6-2 1.6M15.6 10.4l-2 1.6 2 1.6" fill="none" stroke={INK} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />,
-  love: <path d="M9.45 13.7c-2.3-1.4-1.2-3.4 0-2.2 1.2-1.2 2.3.8 0 2.2zM14.55 13.7c-2.3-1.4-1.2-3.4 0-2.2 1.2-1.2 2.3.8 0 2.2z" fill={INK} />,
+/*
+ * The face is painted on the ball, so each eye sits at a real point on the
+ * sphere. Turning moves both eyes round the ball together (one piece), and
+ * each eye is foreshortened by its own angle: the eye nearer the edge narrows,
+ * the one nearer the middle widens a touch; looking up or down flattens both
+ * and lifts or drops them along the curve, and leans them on a combined turn.
+ */
+const COS_S = Math.cos(SPREAD);
+function eyeTransform(yaw: number, pitch: number, side: -1 | 1) {
+  const th = yaw + side * SPREAD;
+  const x = 80 + R * Math.sin(th) * Math.cos(pitch);
+  const y = 80 - R * Math.sin(pitch);
+  const lean = -Math.atan(Math.sin(th) * Math.tan(pitch)) * (180 / Math.PI);
+  return `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${lean.toFixed(2)}) scale(${Math.pow(Math.cos(th) / COS_S, 0.8).toFixed(4)} ${Math.pow(Math.cos(pitch), 0.85).toFixed(4)})`;
+}
+/*
+ * The ink takes the ball's light: lit from the top-left like the ball's
+ * gradient, darker as the eye nears the rim. So an eye turning to the edge
+ * darkens with the body instead of floating on top of it.
+ */
+const LIGHT = (() => {
+  const v = [-0.42, 0.52, 0.74];
+  const n = Math.hypot(...v);
+  return v.map((x) => x / n);
+})();
+const LIT: [number, number, number] = [0x2f, 0x62, 0x8c];
+const DARK: [number, number, number] = [0x0a, 0x27, 0x42];
+const RIM: [number, number, number] = [0x03, 0x14, 0x24];
+function eyeInk(yaw: number, pitch: number, side: -1 | 1) {
+  const th = yaw + side * SPREAD;
+  const nx = Math.sin(th) * Math.cos(pitch), ny = Math.sin(pitch), nz = Math.cos(th) * Math.cos(pitch);
+  const lit = Math.max(0, nx * LIGHT[0]! + ny * LIGHT[1]! + nz * LIGHT[2]!);
+  const k = Math.max(0, lit - 0.55) * 0.5; // only the lit side lifts, and only a little
+  const rim = Math.max(0, 0.93 - nz) * 1.6; // past about 21 degrees the ink starts to darken
+  const c = DARK.map((d, i) => d + (LIT[i]! - d) * k).map((d, i) => d + (RIM[i]! - d) * Math.min(1, rim));
+  return `rgb(${c.map((x) => Math.round(x)).join(",")})`;
+}
+const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+
+/* A group whose transform attribute follows a motion value: no re-render, no CSS transform, stays sharp. */
+function TrackedG({ t, colorFrom, children, ...rest }: { t: MotionValue<string>; colorFrom?: MotionValue<string>; children: React.ReactNode } & React.SVGProps<SVGGElement>) {
+  const ref = React.useRef<SVGGElement>(null);
+  const none = useMotionValue("");
+  useMotionValueEvent(t, "change", (v) => ref.current?.setAttribute("transform", v));
+  useMotionValueEvent(colorFrom ?? none, "change", (v) => ref.current?.setAttribute("color", v));
+  return (
+    <g ref={ref} transform={t.get()} {...rest}>
+      {children}
+    </g>
+  );
+}
+
+/*
+ * One eye, drawn round its own centre in the 160 box. Calm eyes are the
+ * original's pills (round-capped strokes). Expressions change the shape and
+ * add lids, brows or blush; they never put a white dot on the eye (the
+ * glass does the shine). Shapes are bold so they read at 24px too.
+ */
+type Look = CalMood | "worried" | "smile" | "dizzy";
+const PILL = `M0 ${EYE_HALF}V${-EYE_HALF}`;
+const ink = { fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round" } as const;
+function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
+  switch (look) {
+    case "smile":
+    case "happy":
+      // happy arcs: the eye pushed up by a smile
+      return <path d="M-8.5 4.5C-7.6-1.6-4.6-4.8 0-4.8S7.6-1.6 8.5 4.5" {...ink} strokeWidth="7.5" />;
+    case "content":
+      // relaxed, gently closed: arcs that hang down
+      return <path d="M-8-1.5C-6.5 3.8-3.4 5.6 0 5.6S6.5 3.8 8-1.5" {...ink} strokeWidth="6.5" />;
+    case "giggle":
+      // squeezed shut with delight: > <
+      return <path d={side < 0 ? "M-5-7L5.5 0-5 7" : "M5-7L-5.5 0 5 7"} {...ink} strokeWidth="6.5" />;
+    case "wink":
+      return side < 0 ? <path d={PILL} {...ink} strokeWidth={EYE_W} /> : <path d="M-8 2.5C-6-2.2-3.2-3.8 0-3.8S6-2.2 8 2.5" {...ink} strokeWidth="6.5" />;
+    case "worried":
+      return (
+        <>
+          <path d="M0 3.5V-2.5" {...ink} strokeWidth={EYE_W} />
+          <path d={side < 0 ? "M-7.5-13L5-17.5" : "M7.5-13L-5-17.5"} {...ink} strokeWidth="4" />
+        </>
+      );
+    case "wow":
+      // surprise: big round eyes, raised
+      return <ellipse cy="-2" rx="10" ry="11.6" fill="currentColor" />;
+    case "excited":
+      // eager: taller, bolder pills, lifted
+      return <path d="M0 6V-9" {...ink} strokeWidth={EYE_W * 1.22} />;
+    case "sad":
+      // a lid slants down toward the outer corner, eyes sit lower
+      return <path d="M-6.4 0.2L6.4-3.6V4.4A6.4 6.4 0 0 1-6.4 4.4Z" fill="currentColor" transform={side < 0 ? "translate(0 1.5) scale(1.15)" : "translate(0 1.5) scale(-1.15 1.15)"} />;
+    case "focused":
+      // a lid comes down over the top of the eye: determined
+      return (
+        <>
+          <path d="M-6.2-2.6L6.2-0.6V3.6A6.2 6.2 0 0 1-6.2 3.6Z" fill="currentColor" transform={side < 0 ? undefined : "scale(-1 1)"} />
+          <path d={side < 0 ? "M-8-12l13 1.2" : "M8-12l-13 1.2"} {...ink} strokeWidth="3.4" />
+        </>
+      );
+    case "oops":
+      // small eyes glancing down, a sweat drop on one side
+      return (
+        <>
+          <ellipse cy="2.5" rx="4.6" ry="5.4" fill="currentColor" />
+          {side > 0 && <path d="M15-15c-2.6 3.4-3.8 5.4-3.8 7.1a3.8 3.8 0 0 0 7.6 0c0-1.7-1.2-3.7-3.8-7.1z" fill="#E9FBFF" stroke={EYE} strokeWidth="1.6" />}
+        </>
+      );
+    case "love":
+      return <path d="M0 9.5c-12-7.2-6.4-17.8 0-11.6 6.4-6.2 12 4.4 0 11.6z" fill="currentColor" />;
+    case "dizzy":
+      // spiral eyes that turn slowly (still for reduced motion)
+      return (
+        <g>
+          <path d="M0 0m-2.2 0a2.2 2.2 0 1 1 4.4 0a4.6 4.6 0 1 1-9.2 0a7 7 0 1 1 14 0a9.2 9.2 0 1 1-18.4 0" {...ink} strokeWidth="3" />
+          <animateTransform attributeName="transform" type="rotate" from={side < 0 ? "0" : "360"} to={side < 0 ? "360" : "0"} dur="1.1s" repeatCount="indefinite" />
+        </g>
+      );
+    case "thinking":
+      // one eye narrowed under a lid, the other open
+      return side < 0 ? (
+        <path d="M-6.6-2.2H6.6V1.6A6.6 6.6 0 0 1-6.6 1.6Z" fill="currentColor" />
+      ) : (
+        <path d={PILL} {...ink} strokeWidth={EYE_W} />
+      );
+    default:
+      return <path d={PILL} {...ink} strokeWidth={EYE_W} />;
+  }
+}
+
+const OPEN: Look[] = ["calm", "wow", "focused", "worried", "oops", "thinking", "excited", "sad"];
+
+/*
+ * Cal's loader. The eyes slide together and melt into one dot (from the
+ * original logo animation), the dot rises to the top of the face and grows
+ * into an arc that stretches and shrinks as it travels round the inside of
+ * the ball (the motion of an indeterminate progress ring: the head runs ahead,
+ * the tail catches up). Same ink and thickness as the logo's C. When loading
+ * ends, the arc shrinks back to a dot at the top, drops to the middle and
+ * splits into the eyes.
+ */
+/* a vertical pill from y0 to y1 at x, written as two curves so it can morph into the other shapes */
+const pill = (x: number, y0: number, y1: number) => {
+  const m = (y0 + y1) / 2, a = y0 + (m - y0) / 3, b = y0 + ((m - y0) * 2) / 3;
+  const c = m + (y1 - m) / 3, d = m + ((y1 - m) * 2) / 3;
+  return `M${x} ${y0}C${x} ${a.toFixed(2)} ${x} ${b.toFixed(2)} ${x} ${m}C${x} ${c.toFixed(2)} ${x} ${d.toFixed(2)} ${x} ${y1}`;
 };
+const M_TOP = [pill(65.17, 86, 74), pill(63.6, 85, 75), pill(72, 85, 75), "M77.8 80C77.8 78.78 78.78 77.8 80 77.8C81.22 77.8 82.2 78.78 82.2 80"];
+const M_BOT = [pill(94.83, 86, 74), pill(96.4, 85, 75), pill(88, 85, 75), "M77.8 80C77.8 81.22 78.78 82.2 80 82.2C81.22 82.2 82.2 81.22 82.2 80"];
+const M_W = [12.36, 13.4, 14, 17];
+const M_TIMES = [0, 0.25, 0.6, 1];
+const RING = 33; // ring radius in the 160 box, inside the 52 ball
+const ARC_W = 14;
+const DOT_TOP = 80 - RING;
+const CIRC = 2 * Math.PI * RING; // dash lengths in real units (pathLength is not drawn the same everywhere)
+
+function Loader({ still, closing, onClosed }: { still: boolean; closing: boolean; onClosed: () => void }) {
+  const [stage, setStage] = React.useState<"melt" | "dot" | "arc">(still ? "arc" : "melt");
+  const dotY = useMotionValue(80);
+  const dotX = useMotionValue(80);
+  const dotR = useMotionValue(10.7); // the melted dot's size, shrinking to the arc's thickness
+  const len = useMotionValue(still ? 26 : 0.4); // dash length, percent of the ring
+  const off = useMotionValue(0); // dash offset, percent
+  const rot = useMotionValue(0); // degrees
+  const ring = useTransform(() => `rotate(${(rot.get() - 90).toFixed(2)} 80 80)`);
+  const dash = useTransform(() => `${(len.get() * CIRC / 100).toFixed(2)} ${((100 - len.get()) * CIRC / 100).toFixed(2)}`); // one dash per turn, never two
+  const dashOff = useTransform(() => ((off.get() * CIRC) / 100).toFixed(2));
+  const arcRef = React.useRef<SVGCircleElement>(null);
+  useMotionValueEvent(dash, "change", (v) => arcRef.current?.setAttribute("stroke-dasharray", v));
+  useMotionValueEvent(dashOff, "change", (v) => arcRef.current?.setAttribute("stroke-dashoffset", v));
+  const dotRef = React.useRef<SVGCircleElement>(null);
+  useMotionValueEvent(dotY, "change", (v) => dotRef.current?.setAttribute("cy", v.toFixed(2)));
+  useMotionValueEvent(dotX, "change", (v) => dotRef.current?.setAttribute("cx", v.toFixed(2)));
+  useMotionValueEvent(dotR, "change", (v) => dotRef.current?.setAttribute("r", v.toFixed(2)));
+
+  React.useEffect(() => {
+    if (still) return;
+    let live = true;
+    const stops: { stop: () => void }[] = [];
+    const go = (mv: MotionValue<number>, to: number | number[], o: object) =>
+      new Promise<void>((res) => stops.push(animate(mv, to as number, { ...o, onComplete: () => res() } as never)));
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      if (!closing) {
+        await wait(560); // the eyes melt (paths below)
+        if (!live) return;
+        setStage("dot");
+        // the dot rises to the top of the face, slimming to the arc's thickness, with a small overshoot
+        void go(dotR, ARC_W / 2, { duration: 0.26, ease: "easeOut" });
+        await go(dotY, DOT_TOP, { duration: 0.24, ease: [0.3, 1.35, 0.5, 1] });
+        if (!live) return;
+        setStage("arc");
+        stops.push(animate(rot, [0, 360], { duration: 2.1, ease: "linear", repeat: Infinity }));
+        stops.push(animate(len, [0.4, 62, 0.4], { duration: 1.35, times: [0, 0.5, 1], ease: [[0.4, 0, 0.2, 1], [0.4, 0, 0.2, 1]] as never, repeat: Infinity }));
+        stops.push(animate(off, [0, -12, -100], { duration: 1.35, times: [0, 0.5, 1], ease: [[0.4, 0, 0.2, 1], [0.4, 0, 0.2, 1]] as never, repeat: Infinity }));
+      } else {
+        rot.stop(); len.stop(); off.stop();
+        // shrink to a dot where the head is, then carry it round to the top
+        await go(len, 0.4, { duration: 0.24, ease: "easeOut" });
+        // then the dot glides straight back to the middle from wherever it is and grows
+        const head = ((rot.get() - off.get() * 3.6) * Math.PI) / 180;
+        dotX.set(80 + RING * Math.sin(head));
+        dotY.set(80 - RING * Math.cos(head));
+        dotR.set(ARC_W / 2);
+        setStage("dot");
+        void go(dotR, 10.7, { duration: 0.3 });
+        void go(dotX, 80, { duration: 0.3, ease: [0.4, 0, 0.2, 1] });
+        await go(dotY, 80, { duration: 0.3, ease: [0.4, 0, 0.2, 1] });
+        if (!live) return;
+        setStage("melt");
+        await wait(560); // the dot splits back into the eyes
+        if (live) onClosed(); // only now does the face take over: never two sets of eyes
+      }
+    })();
+    return () => {
+      live = false;
+      stops.forEach((s) => s.stop());
+    };
+  }, [still, closing, dotY, len, off, rot]);
+
+  const rev = <T,>(a: readonly T[]) => [...a].reverse();
+  const morph: Transition = still
+    ? { duration: 0 }
+    : closing
+      ? { duration: 0.5, times: M_TIMES, ease: ["easeOut", "easeInOut", [0.3, 0, 0.2, 1]] }
+      : { duration: 0.55, times: M_TIMES, ease: ["easeOut", [0.5, 0, 0.2, 1], "easeIn"] };
+  return (
+    <g fill="none" stroke={EYE} strokeLinecap="round" strokeLinejoin="round">
+      {stage === "melt" && (
+        <>
+          <motion.path initial={{ d: closing ? M_TOP[3] : M_TOP[0], strokeWidth: closing ? M_W[3] : M_W[0] }} animate={{ d: closing ? rev(M_TOP) : M_TOP, strokeWidth: closing ? rev(M_W) : M_W }} transition={morph} />
+          <motion.path initial={{ d: closing ? M_BOT[3] : M_BOT[0], strokeWidth: closing ? M_W[3] : M_W[0] }} animate={{ d: closing ? rev(M_BOT) : M_BOT, strokeWidth: closing ? rev(M_W) : M_W }} transition={morph} />
+        </>
+      )}
+      {stage === "dot" && <circle ref={dotRef} cx={dotX.get()} cy={dotY.get()} r={dotR.get()} fill={EYE} stroke="none" />}
+      {stage === "arc" && (
+        <TrackedG t={ring}>
+          <circle ref={arcRef} cx="80" cy="80" r={RING} strokeWidth={ARC_W} strokeDasharray={dash.get()} strokeDashoffset={dashOff.get()} />
+        </TrackedG>
+      )}
+    </g>
+  );
+}
 
 export function Cal({
-  look = false,
-  happy = false,
-  down = false,
   mood = "calm",
+  react = null,
+  look,
+  follow = false,
+  alive,
   size = 30,
+  shadow,
+  loading = false,
+  roll,
+  turn,
+  dizzy,
+  eyeSize,
   className,
   title,
+  /* older call sites */
+  happy = false,
+  down = false,
 }: {
-  look?: boolean;
-  happy?: boolean;
-  down?: boolean;
   mood?: CalMood;
+  react?: CalReaction;
+  look?: { x: number; y: number }; // -1..1 each (right, up); overrides idle glances
+  follow?: boolean;
+  alive?: boolean;
   size?: number;
+  shadow?: boolean; // ground shadow; default from 56px
+  loading?: boolean; // Cal's loader: the eyes melt into the C and spin
+  roll?: MotionValue<number>; // degrees the face has turned while rolling
+  turn?: { yaw: MotionValue<number>; pitch: MotionValue<number> }; // extra head turn from a move (radians)
+  dizzy?: MotionValue<number>; // 0..1: blends the eyes into turning spirals
+  eyeSize?: { s: MotionValue<number>; y: MotionValue<number> }; // eye scale and extra squash from a move
   className?: string;
   title?: string;
+  happy?: boolean;
+  down?: boolean;
 }) {
-  const id = "cal" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
-  const calm = mood === "calm";
+  const uid = "cal" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
+  const still = useReducedMotion();
+  const live = (alive ?? size >= 40) && !still;
+  const reaction: CalReaction = react ?? (happy ? "right" : down ? "wrong" : null);
+  const ground = shadow ?? size >= 56;
+  const ref = React.useRef<SVGSVGElement>(null);
+
+  // when loading ends, the loader plays backwards before the face comes back;
+  // decided during render so the loader never unmounts for a frame
+  const [closing, setClosing] = React.useState(false);
+  const [wasLoading, setWasLoading] = React.useState(loading);
+  if (loading !== wasLoading) {
+    setWasLoading(loading);
+    setClosing(!loading);
+  }
+  React.useEffect(() => {
+    if (closing && still) setClosing(false);
+  }, [closing, still]);
+
+  const aim = (): [number, number] =>
+    look ? [look.x * MAX_YAW, look.y * MAX_PITCH] : reaction === "wrong" ? [0, -0.16] : mood === "thinking" ? [0.24, 0.18] : [0, 0];
+  const [y0, p0] = aim();
+  const yawT = useMotionValue(y0);
+  const pitchT = useMotionValue(p0);
+  const yaw = useSpring(yawT, GAZE);
+  const pitch = useSpring(pitchT, GAZE);
+  const blink = useMotionValue(1);
+  const eyesNow = React.useRef<Look>("calm"); // closed or arc eyes don't blink
+  const lift = useMotionValue(0); // hop, in 160-box units
+  const sway = useMotionValue(0); // wobble
+  const squash = useMotionValue(1);
+
+  const dzLocal = useMotionValue(0);
+  const dz = dizzy ?? dzLocal;
+  // the eyes don't cross-fade (two shapes at half strength look muddy): the
+  // calm eye closes like a blink, then the spiral grows out of its middle
+  const calmScale = useTransform(dz, (v) => `scale(1 ${Math.max(0, 1 - v * 2).toFixed(3)})`);
+  const spiralScale = useTransform(dz, (v) => `scale(${Math.max(0, v * 2 - 1).toFixed(3)}) rotate(${((1 - v) * -140).toFixed(1)})`);
+  const yawAll = () => clamp(yaw.get() + (turn?.yaw.get() ?? 0), 0.46);
+  const pitchAll = () => clamp(pitch.get() + (turn?.pitch.get() ?? 0), 0.4);
+  const face = useTransform(() => `rotate(${((roll?.get() ?? 0) + yawAll() * (180 / Math.PI) * 0.15).toFixed(2)} 80 80)`);
+  const eyeL = useTransform(() => eyeTransform(yawAll(), pitchAll(), -1));
+  const eyeR = useTransform(() => eyeTransform(yawAll(), pitchAll(), 1));
+  const inkL = useTransform(() => eyeInk(yawAll(), pitchAll(), -1));
+  const inkR = useTransform(() => eyeInk(yawAll(), pitchAll(), 1));
+  const lids = useTransform(() => {
+    const k = eyeSize?.s.get() ?? 1;
+    return `scale(${k.toFixed(3)} ${(k * (eyeSize?.y.get() ?? 1) * blink.get()).toFixed(3)})`;
+  });
+  const body = useTransform(
+    () => `translate(${sway.get().toFixed(2)} ${(-lift.get()).toFixed(2)}) translate(80 132) scale(${(2 - squash.get()).toFixed(3)} ${squash.get().toFixed(3)}) translate(-80 -132)`,
+  );
+
+  // Where the face points: explicit look, pointer, mood, or now-and-then glances.
+  React.useEffect(() => {
+    const [y, p] = loading || closing ? [0, 0] : aim();
+    yawT.set(y);
+    pitchT.set(p);
+    if (look || reaction || mood === "thinking" || !live || loading || closing) return;
+    if (follow) {
+      const on = (e: PointerEvent) => {
+        const r = ref.current?.getBoundingClientRect();
+        if (!r) return;
+        const reach = Math.max(320, r.width * 5);
+        const dx = (e.clientX - (r.left + r.width / 2)) / reach;
+        const dy = (e.clientY - (r.top + r.height / 2)) / reach;
+        yawT.set(Math.max(-1, Math.min(1, dx)) * MAX_YAW);
+        pitchT.set(Math.max(-1, Math.min(1, -dy)) * MAX_PITCH);
+      };
+      window.addEventListener("pointermove", on);
+      return () => window.removeEventListener("pointermove", on);
+    }
+    let t = 0;
+    let away = false;
+    const glance = () => {
+      // Mostly looks at you; sometimes a small glance to one side, then back.
+      away = !away && Math.random() < 0.55;
+      yawT.set(away ? (Math.random() < 0.5 ? -1 : 1) * MAX_YAW * (0.5 + Math.random() * 0.35) : 0);
+      pitchT.set(away ? (Math.random() * 2 - 1) * MAX_PITCH * 0.45 : 0);
+      t = window.setTimeout(glance, away ? 1400 + Math.random() * 1200 : 5000 + Math.random() * 4000);
+    };
+    t = window.setTimeout(glance, 4000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [look?.x, look?.y, follow, live, mood, reaction, loading, closing]);
+
+  // Natural blinks: lids close fast, open a little slower, every 3 to 7 seconds.
+  React.useEffect(() => {
+    if (!live) return;
+    let t = 0;
+    let a: { stop: () => void } | undefined;
+    const next = () => {
+      t = window.setTimeout(() => {
+        if (dz.get() < 0.01 && OPEN.includes(eyesNow.current)) a = animate(blink, [1, 0.06, 0.06, 1], { duration: 0.22, times: [0, 0.32, 0.45, 1], ease: "easeInOut" });
+        next();
+      }, 3000 + Math.random() * 4000);
+    };
+    next();
+    return () => (clearTimeout(t), a?.stop());
+  }, [live, blink]);
+
+  // Reactions.
+  React.useEffect(() => {
+    if (still || !reaction) return;
+    if (reaction === "right") {
+      const a = animate(squash, [1, 0.95, 1.04, 1], { duration: 0.6, times: [0, 0.18, 0.5, 1] });
+      const b = animate(lift, [0, 0, 8, 0], { duration: 0.6, times: [0, 0.15, 0.48, 1], ease: "easeOut" });
+      return () => (a.stop(), b.stop());
+    }
+    if (reaction === "dizzy") {
+      const d = animate(sway, [0, -2.5, 2.5, -2, 2, -1, 0], { duration: 1.6, ease: "easeInOut" });
+      return () => d.stop();
+    }
+    const c = animate(sway, [0, -3, 2.5, -1, 0], { duration: 0.45, ease: "easeOut" });
+    return () => c.stop();
+  }, [reaction, still, squash, lift, sway]);
+
+  const eyes: Look = reaction === "right" ? "smile" : reaction === "wrong" ? "worried" : reaction === "dizzy" ? "dizzy" : mood;
+  eyesNow.current = eyes;
+  const view = ground ? "14 14 132 140" : "25 25 110 110";
+  const h = ground ? Math.round((size * 140) / 132) : size;
+  const id = (k: string) => uid + k;
+
   return (
-    <motion.svg
-      viewBox="0 0 24 24"
+    <svg
+      ref={ref}
+      viewBox={view}
       width={size}
-      height={size}
+      height={h}
       className={cn("shrink-0 overflow-visible", className)}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
-      animate={happy ? { y: [0, -4, 1, 0], scaleY: [1, 0.96, 1.02, 1] } : { y: 0, scaleY: 1 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
     >
       <defs>
-        <radialGradient id={id} cx="38%" cy="32%" r="75%">
-          <stop offset="0" stopColor="#B9F0FA" />
-          <stop offset=".55" stopColor="#22B8DA" />
+        <radialGradient id={id("b")} cx="38%" cy="32%" r="78%">
+          <stop offset="0" stopColor="#9BE7F6" />
+          <stop offset=".35" stopColor="#4FCDE8" />
+          <stop offset=".72" stopColor="#1BAFD3" />
           <stop offset="1" stopColor="#0787AA" />
         </radialGradient>
+        <radialGradient id={id("a")} cx="50%" cy="100%" r="70%">
+          <stop offset="0" stopColor="#056A87" stopOpacity=".55" />
+          <stop offset="1" stopColor="#056A87" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={id("g")}>
+          <stop offset="0" stopColor="#0A2742" stopOpacity=".22" />
+          <stop offset="1" stopColor="#0A2742" stopOpacity="0" />
+        </radialGradient>
+        <filter id={id("f5")} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
+        <filter id={id("f07")} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation=".7" />
+        </filter>
+        <clipPath id={id("c")}>
+          <circle cx="80" cy="80" r={R} />
+        </clipPath>
+        <mask id={id("m1")} maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
+          <circle cx="80" cy="80" r="46.5" fill="#fff" />
+          <circle cx="86" cy="87" r="45" fill="#000" />
+        </mask>
+        <mask id={id("m2")} maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
+          <circle cx="80" cy="80" r="50.5" fill="#fff" />
+          <circle cx="78" cy="73" r="48" fill="#000" />
+        </mask>
+        <linearGradient id={id("l1")} x1="38" y1="34" x2="92" y2="92" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset=".32" stopColor="#fff" stopOpacity=".75" />
+          <stop offset=".62" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={id("l2")} x1="0" y1="132" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#E6FFFA" stopOpacity=".95" />
+          <stop offset="1" stopColor="#E6FFFA" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id={id("sp")}>
+          <stop offset="0" stopColor="#fff" />
+          <stop offset=".45" stopColor="#fff" stopOpacity=".9" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <circle cx="12" cy="12" r="10.5" fill={`url(#${id})`} />
-      <circle cx="12" cy="12" r="10.5" fill="none" stroke="rgba(3,73,99,.28)" strokeWidth=".8" />
-      <ellipse cx="8.2" cy="6.9" rx="2.6" ry="1.4" transform="rotate(-32 8.2 6.9)" fill="#fff" opacity=".75" />
-      {calm ? (
-        <>
-          <motion.g
-            animate={{ x: look ? 1.2 : 0, y: down ? 1.3 : 0, scaleY: down ? 0.8 : 1, opacity: happy ? 0 : 1 }}
-            transition={{ type: "spring", stiffness: 400, damping: 28 }}
-          >
-            <g className="origin-[12px_12px] animate-[blink_5s_ease-in-out_infinite]">
-              <rect x="8.3" y="9.6" width="2.3" height="4.8" rx="1.15" fill={INK} />
-              <rect x="13.4" y="9.6" width="2.3" height="4.8" rx="1.15" fill={INK} />
-            </g>
-          </motion.g>
-          <motion.path
-            d="M8 12.6q1.45-1.9 2.9 0M13.1 12.6q1.45-1.9 2.9 0"
-            fill="none"
-            stroke={INK}
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            initial={false}
-            animate={{ opacity: happy ? 1 : 0, pathLength: happy ? 1 : 0 }}
-            transition={{ duration: 0.25 }}
-          />
-        </>
-      ) : (
-        MOOD_EYES[mood]
+
+      {ground && <ellipse cx="80" cy="141" rx="36" ry="6.5" fill={`url(#${id("g")})`} />}
+
+      <TrackedG t={body}>
+        {/* the ball */}
+        <circle cx="80" cy="80" r={R} fill={`url(#${id("b")})`} />
+        <g clipPath={`url(#${id("c")})`}>
+          <ellipse cx="80" cy="128" rx="60" ry="34" fill={`url(#${id("a")})`} />
+
+          {/* the face: one rigid piece, inside the glass */}
+          {(loading || closing) && <Loader still={!!still} closing={closing} onClosed={() => setClosing(false)} />}
+          <TrackedG t={face} opacity={loading || closing ? 0 : 1}>
+            {([-1, 1] as const).map((side) => (
+              <TrackedG key={side} t={side < 0 ? eyeL : eyeR} color={(side < 0 ? inkL : inkR).get()} colorFrom={side < 0 ? inkL : inkR}>
+                <TrackedG t={lids}>
+                  {dizzy ? (
+                    <>
+                      <TrackedG t={calmScale}>
+                        <Eye look={eyes} side={side} />
+                      </TrackedG>
+                      <TrackedG t={spiralScale}>
+                        <Eye look="dizzy" side={side} />
+                      </TrackedG>
+                    </>
+                  ) : (
+                    <Eye look={eyes} side={side} />
+                  )}
+                </TrackedG>
+              </TrackedG>
+            ))}
+          </TrackedG>
+
+        </g>
+
+        {/* the glass: light stays put while the face moves under it */}
+        <ellipse cx="64" cy="54" rx="20" ry="13" transform="rotate(-34 64 54)" fill="#fff" opacity=".22" filter={`url(#${id("f5")})`} />
+        <g filter={`url(#${id("f07")})`}>
+          <rect width="160" height="160" fill={`url(#${id("l1")})`} mask={`url(#${id("m1")})`} />
+        </g>
+        <rect width="160" height="160" fill={`url(#${id("l2")})`} mask={`url(#${id("m2")})`} />
+        <ellipse cx="59" cy="47" rx="9" ry="6" transform="rotate(-38 59 47)" fill={`url(#${id("sp")})`} />
+        <ellipse cx="58.6" cy="46.6" rx="3.6" ry="2.3" transform="rotate(-38 58.6 46.6)" fill="#fff" />
+        <ellipse cx="107" cy="58" rx="4" ry="2.2" transform="rotate(48 107 58)" fill="#fff" opacity=".45" filter={`url(#${id("f07")})`} />
+      </TrackedG>
+
+      {reaction === "right" && !still && (
+        <path d="M132 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFC53D">
+          <animate attributeName="opacity" values="0;1;0" dur=".9s" fill="freeze" />
+        </path>
       )}
-    </motion.svg>
+    </svg>
   );
 }
 
-/* Large animated Cal. Copy brand/cal-hero.svg to public/brand/. */
-export function CalHero({ className, title }: { className?: string; title?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/brand/cal-hero.svg" alt={title ?? ""} aria-hidden={title ? undefined : true} className={cn("size-[132px] select-none", className)} draggable={false} />;
+/* Large Cal for the landing page, onboarding and empty states: the same Cal, still, its face turning gently toward the pointer. */
+export function CalHero({ className, title, size = 132, follow = true }: { className?: string; title?: string; size?: number; follow?: boolean; src?: string }) {
+  return (
+    <div className={cn("inline-grid place-items-center", className)}>
+      <Cal size={size} follow={follow} alive shadow title={title} />
+    </div>
+  );
 }

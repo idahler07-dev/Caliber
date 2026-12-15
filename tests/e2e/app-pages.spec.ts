@@ -1,12 +1,18 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { appPages, STORAGE } from "./routes";
+import { adminPages, appPages, ADMIN_STORAGE, STORAGE } from "./routes";
 
 // Same "Every page" checks as pages.spec.ts, for signed-in pages (TESTING.md).
-test.use({ storageState: STORAGE });
+const groups = [
+  { who: "student", storage: STORAGE, pages: appPages },
+  { who: "admin", storage: ADMIN_STORAGE, pages: adminPages },
+];
 
-for (const page of appPages) {
-  test.describe(page.name, () => {
+for (const { who, storage, pages } of groups)
+for (const page of pages) {
+  test.describe(`${page.name} (${who})`, () => {
+    test.use({ storageState: storage });
+
     test("loads without errors", async ({ page: p }) => {
       const errors: string[] = [];
       p.on("pageerror", (e) => errors.push(e.message));

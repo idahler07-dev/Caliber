@@ -186,7 +186,7 @@ export async function sendDueReminders(
     take: batch,
     include: {
       deadline: true,
-      user: { select: { email: true, timeZone: true, deletedAt: true } },
+      user: { select: { email: true, timeZone: true, deletedAt: true, deletionRequestedAt: true } },
     },
   });
 
@@ -204,6 +204,7 @@ export async function sendDueReminders(
     if (
       !email ||
       r.user.deletedAt ||
+      r.user.deletionRequestedAt ||
       r.deadline.completed ||
       r.deadline.dueAt.getTime() <= now.getTime()
     ) {

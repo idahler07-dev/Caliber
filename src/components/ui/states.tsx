@@ -97,7 +97,7 @@ export function CardSkeleton({ className }: { className?: string }) {
 
 export function PageSkeleton() {
   return (
-    <div aria-label="Loading page" className="space-y-8 py-10">
+    <div role="status" aria-label="Loading page" className="space-y-8 py-10">
       <div className="animate-pulse space-y-3 border-b pb-8">
         <div className="h-3 w-20 rounded-full bg-tile" />
         <div className="h-10 w-64 rounded-xl bg-tile" />

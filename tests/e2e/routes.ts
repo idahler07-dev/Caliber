@@ -18,9 +18,24 @@ export const appPages = [
   { name: "applications", path: "/applications" },
   { name: "deadlines", path: "/deadlines" },
   { name: "essays", path: "/essays" },
+  { name: "cal", path: "/cal" },
+  { name: "build my essay", path: "/essays/build" },
   { name: "sat", path: "/sat" },
+  { name: "sat practice", path: "/sat/practice" },
+  { name: "sat review", path: "/sat/review" },
+  { name: "sat tests", path: "/sat/tests" },
+  { name: "sat progress", path: "/sat/progress" },
   { name: "settings", path: "/settings" },
+  { name: "plan", path: "/settings/plan" },
+  { name: "parent access", path: "/settings/parent" },
+  { name: "money", path: "/money" },
+  { name: "compare", path: "/colleges/compare" },
 ];
+
+// Admin-only pages (PLAN 14.5). The admin test account is promoted in auth.setup.ts.
+export const adminPages = [{ name: "manage", path: "/manage" }];
 
 export const TEST_STUDENT = "e2e-student@caliber.example";
 export const STORAGE = "tests/e2e/.auth/student.json";
+export const TEST_ADMIN = "e2e-admin@caliber.example";
+export const ADMIN_STORAGE = "tests/e2e/.auth/admin.json";

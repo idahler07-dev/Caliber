@@ -85,14 +85,30 @@ Each phase merges only when its own gates pass, on top of "Every page" above.
 - Picking, changing or clearing a round updates the deadline and its reminders straight away, without the student opening the Deadlines page (`tests/e2e/college-flow.spec.ts`, reads the database).
 - A reminder is sent once, even if two reminder runs overlap.
 
+**Compare colleges (8)** (`tests/e2e/compare.spec.ts`):
+- Shows the colleges in `?c=`, with fit, admit rate, cost, aid, ISFAA, English and earliest-deadline rows.
+- Never more than 4, even if the link has more; unknown or repeated colleges are ignored; `?c=none` shows the empty state.
+- Add and Remove update the page and the link; a signed-out visitor goes to sign-in and back to the same comparison.
+
+**College admin, `/manage` (14.5)** (`tests/e2e/admin.spec.ts`). The test admin is promoted in `auth.setup.ts`:
+- A student sees "Admin access required", no admin link, and 403 from every `/api/manage/*` route; a signed-out visitor gets sign-in or 401.
+- An admin creates a college (starts as MISSING), a bad slug is refused, nothing test-made is left behind.
+- Stale queue: a college with no source is MISSING; a source over 365 days old is STALE; "Mark verified today" clears either.
+- CDS Section H6: text without numbers gives a warning and no invented numbers; real text fills the form; saving writes the aid and a dated source.
+- Scorecard import: broken JSON and records without name, city or state are refused; a re-import updates the facts but keeps a hand-verified aid policy.
+- Not covered yet: live Scorecard search (needs network and an API key), adding rounds and sources through the screen.
+- Fixed: the tab bar now has real tabs, and the Colleges tab no longer scrolls sideways on a laptop.
+
 **Also:** profile pages and strength score; explore, college page tabs with sources, my list (8 colleges on Free); add to list end to end.
 
 ### Phase 2: essays and Cal
+**Status: built and covered by `tests/e2e/essays.spec.ts`, `cal.spec.ts`, `tests/unit/essays.test.ts`, `cal.test.ts`.**
 - Essay save end to end: autosave, named versions, word count against the limit, nothing lost on reload.
 - Cal never returns essay text to paste in; tutor gives a hint before the full solution; usage limits show and hold on Free.
 - Essays never reach a parent view.
 
 ### Phase 3: SAT
+**Status: built and covered by `tests/e2e/sat.spec.ts`, `tests/unit/sat-engine.test.ts`. Answers and explanations are never sent before an answer (tested). Desmos is not wired; the built-in calculator is the fallback.**
 **SAT player (9.5)**
 - Choices, "Check answer" on the tactile key, feedback sheet in green "Nice work" or red "Not quite", explanation, mark for review, optional timer.
 - Desmos and the reference sheet open on Math only.
@@ -101,6 +117,7 @@ Each phase merges only when its own gates pass, on top of "Every page" above.
 - Practice end to end: answer a set, see it in Review and Progress.
 
 ### Phase 4: money, Plus and launch
+**Status: built and covered by `tests/e2e/account.spec.ts`, `tests/unit/paddle.test.ts`, `money.test.ts` (webhook signatures, parent privacy, expiry/revoke, export, 7-day delete + purge, security headers). The webhook test uses a test-only secret set in `playwright.config.ts`. Nothing here has been checked by eye or against real Paddle.**
 - Plus locks look and behave as in section 10; payments run in the provider's test mode only.
 - Parent view never shows essays or budget, checked in the database query, not only the page.
 - Landing and pricing pages pass "Every page" and have titles and descriptions; the sitemap lists public college pages.

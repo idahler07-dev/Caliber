@@ -1,0 +1,177 @@
+import { expect, test } from "@playwright/test";
+import { Client } from "pg";
+import { ADMIN_STORAGE, STORAGE } from "./routes";
+
+test.use({ storageState: STORAGE });
+test.describe.configure({ mode: "serial" }); // tests share one database user
+test.beforeEach(({}, info) => {
+  test.skip(info.project.name !== "laptop", "laptop only (shared user data)");
+});
+
+async function reset() {
+  const c = new Client({ connectionString: process.env.DATABASE_URL });
+  await c.connect();
+  const ids = `select id from "User" where email in ('e2e-student@caliber.example','e2e-admin@caliber.example')`;
+  await c.query(`delete from "SatAttempt" where "userId" in (${ids})`);
+  await c.query(`delete from "SatReviewItem" where "userId" in (${ids})`);
+  await c.query(`delete from "SatTest" where "userId" in (${ids})`);
+  await c.query(`delete from "SatQuestion" where ref like 'e2e-%'`);
+  await c.end();
+}
+
+test.describe("SAT", () => {
+  test.beforeEach(reset);
+  test.afterAll(reset);
+
+  test("signed out is 401 on every SAT route", async ({ playwright, baseURL }) => {
+    const ctx = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+    for (const [m, u] of [
+      ["get", "/api/sat/questions"], ["post", "/api/sat/answer"], ["get", "/api/sat/hint?questionId=x"],
+      ["get", "/api/sat/review"], ["post", "/api/sat/error-cause"], ["post", "/api/sat/report"],
+      ["get", "/api/sat/tests"], ["post", "/api/sat/tests"], ["get", "/api/sat/tests/x"], ["post", "/api/sat/tests/x"],
+    ] as const) {
+      const r = await ctx[m](u, { data: m === "get" ? undefined : {} });
+      expect(r.status(), `${m} ${u}`).toBe(401);
+    }
+    await ctx.dispose();
+  });
+
+  test("questions never include the answer or explanation", async ({ request }) => {
+    const r = await request.get("/api/sat/questions?count=5");
+    expect(r.status()).toBe(200);
+    const d = await r.json();
+    expect(d.questions.length).toBeGreaterThan(0);
+    for (const q of d.questions) {
+      expect(q).not.toHaveProperty("answer");
+      expect(q).not.toHaveProperty("explanation");
+      expect(q).not.toHaveProperty("hint");
+      expect(q.choices).toHaveLength(4);
+    }
+    expect((await request.get("/api/sat/questions?skill=bogus")).status()).toBe(400);
+  });
+
+  test("answer, review queue, error cause and daily limit", async ({ request }) => {
+    const { questions } = await (await request.get("/api/sat/questions?count=5&skill=algebra")).json();
+    const q = questions[0];
+    expect((await request.post("/api/sat/answer", { data: { questionId: q.id, chosen: "Z" } })).status()).toBe(400);
+    expect((await request.post("/api/sat/answer", { data: { questionId: "nope", chosen: "A" } })).status()).toBe(404);
+
+    // Answer wrongly on purpose: try each letter until one is wrong
+    let wrong: { attemptId: string; answer: string } | null = null;
+    for (const letter of ["A", "B", "C", "D"]) {
+      const r = await request.post("/api/sat/answer", { data: { questionId: q.id, chosen: letter } });
+      const d = await r.json();
+      if (!d.correct) { wrong = d; break; }
+    }
+    expect(wrong).not.toBeNull();
+    expect((await request.post("/api/sat/error-cause", { data: { attemptId: wrong!.attemptId, cause: "careless" } })).status()).toBe(200);
+    expect((await request.post("/api/sat/error-cause", { data: { attemptId: wrong!.attemptId, cause: "nonsense" } })).status()).toBe(400);
+    // a missed question is queued for review in 1 day, so not due yet
+    const rev = await (await request.get("/api/sat/review")).json();
+    expect(rev.counts.total).toBeGreaterThanOrEqual(1);
+    expect(rev.counts.due).toBe(0);
+    const hint = await (await request.get(`/api/sat/hint?questionId=${q.id}`)).json();
+    expect(hint.hint.length).toBeGreaterThan(3);
+  });
+
+  test("Free plan: 20 practice answers a day, then 402", async ({ request }) => {
+    const { questions } = await (await request.get("/api/sat/questions?count=10")).json();
+    const q = questions[0];
+    for (let i = 0; i < 20; i++) {
+      const r = await request.post("/api/sat/answer", { data: { questionId: q.id, chosen: "A" } });
+      expect(r.status(), `answer ${i + 1}`).toBe(200);
+    }
+    expect((await request.post("/api/sat/answer", { data: { questionId: q.id, chosen: "A" } })).status()).toBe(402);
+    expect((await request.get("/api/sat/questions")).status()).toBe(402);
+  });
+
+  test("adaptive test: routes, scores, hides answers until done, limits Free to one", async ({ request }) => {
+    const s = await request.post("/api/sat/tests", { data: { section: "MATH" } });
+    expect(s.status()).toBe(201);
+    const { id } = await s.json();
+    const again = await request.post("/api/sat/tests", { data: { section: "MATH" } });
+    expect((await again.json()).id).toBe(id); // resumes the open test
+
+    let t = (await (await request.get(`/api/sat/tests/${id}`)).json()).test;
+    expect(t.module).toBe(1);
+    expect(t.questions).toHaveLength(4);
+    for (const q of t.questions) expect(q).not.toHaveProperty("answer");
+    // answering a question that is not in the module is rejected
+    expect((await request.post(`/api/sat/tests/${id}`, { data: { action: "answer", questionId: "x", chosen: "A" } })).status()).toBe(400);
+    for (const q of t.questions) await request.post(`/api/sat/tests/${id}`, { data: { action: "answer", questionId: q.id, chosen: "A" } });
+    const m1 = await (await request.post(`/api/sat/tests/${id}`, { data: { action: "submitModule" } })).json();
+    expect(m1.done).toBe(false);
+    expect(["HARD", "EASY"]).toContain(m1.route);
+    t = (await (await request.get(`/api/sat/tests/${id}`)).json()).test;
+    expect(t.module).toBe(2);
+    for (const q of t.questions) expect(q).not.toHaveProperty("answer");
+    const m2 = await (await request.post(`/api/sat/tests/${id}`, { data: { action: "submitModule" } })).json();
+    expect(m2.done).toBe(true);
+    expect(m2.scoreEstimate).toBeGreaterThanOrEqual(200);
+    expect(m2.scoreEstimate).toBeLessThanOrEqual(800);
+    t = (await (await request.get(`/api/sat/tests/${id}`)).json()).test;
+    expect(t.status).toBe("DONE");
+    expect(t.questions[0]).toHaveProperty("answer");
+    // Free: only one practice test
+    expect((await request.post("/api/sat/tests", { data: { section: "RW" } })).status()).toBe(402);
+  });
+
+  test("another user cannot read or change my test", async ({ request, browser }) => {
+    const { id } = await (await request.post("/api/sat/tests", { data: { section: "RW" } })).json();
+    const other = await browser.newContext({ storageState: ADMIN_STORAGE });
+    expect((await other.request.get(`/api/sat/tests/${id}`)).status()).toBe(404);
+    expect((await other.request.post(`/api/sat/tests/${id}`, { data: { action: "submitModule" } })).status()).toBe(404);
+    await other.close();
+  });
+
+  test("admin bank import: blocked for students, validated, then usable", async ({ request, browser }) => {
+    const good = {
+      ref: "e2e-001", skill: "algebra", difficulty: 1, stem: "What is 1 + 1?", choices: ["1", "2", "3", "4"],
+      answer: "B", hint: "Count.", explanation: "1 + 1 = 2.",
+    };
+    expect((await request.post("/api/manage/sat-questions", { data: { questions: [good] } })).status()).toBe(403);
+    expect((await request.get("/api/manage/sat-questions")).status()).toBe(403);
+    const admin = await browser.newContext({ storageState: ADMIN_STORAGE });
+    const a = admin.request;
+    expect((await a.post("/api/manage/sat-questions", { data: { questions: [{ ...good, answer: "E" }] } })).status()).toBe(400);
+    expect((await a.post("/api/manage/sat-questions", { data: { questions: [{ ...good, choices: ["1"] }] } })).status()).toBe(400);
+    expect((await a.post("/api/manage/sat-questions", { data: { questions: [good, good] } })).status()).toBe(400);
+    const ok = await a.post("/api/manage/sat-questions", { data: { questions: [good] } });
+    expect(ok.status()).toBe(200);
+    expect((await ok.json()).created).toBe(1);
+    const again = await (await a.post("/api/manage/sat-questions", { data: { questions: [good] } })).json();
+    expect(again.updated).toBe(1);
+    await admin.close();
+  });
+});
+
+test.describe("SAT pages", () => {
+  test.beforeEach(reset);
+  test.afterAll(reset);
+
+  test("practice flow: pick, hint, check, explanation", async ({ page }) => {
+    await page.goto("/sat/practice");
+    await expect(page.getByTestId("player")).toBeVisible();
+    await page.getByRole("button", { name: "Show hint" }).click();
+    await expect(page.getByTestId("hint")).toBeVisible();
+    await page.getByRole("radio").first().click();
+    await page.getByRole("button", { name: "Check answer" }).click();
+    await expect(page.getByTestId("result")).toBeVisible();
+    await expect(page.getByTestId("result")).toContainText(/Correct|Not quite/);
+  });
+
+  test("math skill shows a working calculator", async ({ page }) => {
+    await page.goto("/sat/practice?skill=algebra");
+    await page.getByRole("button", { name: "Calculator" }).click();
+    await page.getByLabel("Calculator input").fill("2+3*4");
+    await expect(page.getByText("= 14", { exact: true })).toBeVisible();
+  });
+
+  test("review is empty for a new student and overview shows skills", async ({ page }) => {
+    await page.goto("/sat/review");
+    await expect(page.getByTestId("review-empty")).toBeVisible();
+    await page.goto("/sat");
+    await expect(page.getByTestId("skills").locator("li")).toHaveCount(8);
+    await expect(page.getByTestId("today-left")).toContainText("20 of 20");
+  });
+});

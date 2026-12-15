@@ -1,27 +1,46 @@
 import Link from "next/link";
-import { FileCheck2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";
-import { EmptyState } from "@/components/ui/states";
+import { StartTest } from "@/components/sat/test-runner";
+import { limitsFor } from "@/server/plans";
+import { getTier } from "@/server/plans";
+import { listTests } from "@/server/sat";
+import { requireCurrentUser } from "@/server/session";
+import { formatInTimeZone } from "date-fns-tz";
 
-export default function SatTestsPage() {
+export const dynamic = "force-dynamic";
+export const metadata = { title: "SAT practice tests" };
+
+export default async function TestsPage() {
+  const user = await requireCurrentUser("/sat/tests");
+  const [tests, tier] = await Promise.all([listTests(user.id), getTier(user.id)]);
+  const limit = limitsFor(tier).practiceTests;
+  const open = tests.find((t) => t.status === "IN_PROGRESS");
+  const reason = !open && tests.length >= limit ? "The free plan includes one practice test, and you have used it. See plans for more." : null;
+  const tz = user.timeZone || "UTC";
   return (
     <div className="space-y-8">
-      <PageHeader
-        kicker="Prepare · SAT"
-        title="Practice tests & Bluebook scores"
-        lede="Adaptive Digital SAT simulations and official Bluebook score imports."
-      />
-      <EmptyState
-        icon={<FileCheck2 className="size-5" aria-hidden="true" />}
-        title="No tests taken or imported yet"
-        description="Full-length adaptive practice tests and Bluebook score imports arrive in Phase 3."
-        action={
-          <Button asChild variant="secondary">
-            <Link href="/sat">Back to SAT overview</Link>
-          </Button>
-        }
-      />
+      <PageHeader kicker="Prepare · SAT" title="Practice tests" lede="Short adaptive tests: your first module decides how hard the second one is." />
+      {open ? (
+        <Card><p className="text-sm">You have a test in progress.</p><Link className="font-medium underline" href={`/sat/tests/${open.id}`}>Continue</Link></Card>
+      ) : (
+        <StartTest disabledReason={reason} />
+      )}
+      <section aria-labelledby="past" className="space-y-3">
+        <h2 id="past" className="text-lg font-semibold">Your tests</h2>
+        {tests.length === 0 ? <p className="text-sm text-muted-foreground">No tests yet.</p> : (
+          <ul className="space-y-2" data-testid="test-list">
+            {tests.map((t) => (
+              <li key={t.id}><Card className="flex-row items-center justify-between py-3">
+                <span className="text-sm">{t.section === "MATH" ? "Math" : "Reading and Writing"} · {formatInTimeZone(t.startedAt, tz, "MMM d")}</span>
+                <Link className="text-sm font-medium underline" href={`/sat/tests/${t.id}`}>
+                  {t.status === "DONE" ? `Score ${t.scoreEstimate}` : "Continue"}
+                </Link>
+              </Card></li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
