@@ -1399,7 +1399,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 function Tile({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]", className)}>
+    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[20px] bg-white p-5 max-sm:p-4 shadow-[0_0_0_1px_var(--border)]", className)}>
       <h2 className="text-label font-medium text-muted-foreground">{title}</h2>
       {children}
     </section>
@@ -1503,60 +1503,137 @@ function CostTile() {
 }
 
 function AdmitTile() {
-  const rate = 17;
+  // 17% is about 1 in 6: six tall shapes, one filled.
   return (
     <Tile title="Admit rate">
-      <Big unit="get in">{rate}%</Big>
-      <div role="img" aria-label={`${rate} in 100 applicants get in`} className="grid w-full max-w-[200px] grid-cols-10 gap-[4px]">
-        {Array.from({ length: 100 }, (_, n) => (
+      <Big unit="get in">1 in 6</Big>
+      <div role="img" aria-label="About 1 in 6 applicants get in" className="mt-auto grid grid-cols-6 items-end gap-2">
+        {Array.from({ length: 6 }, (_, n) => (
           <motion.span
             key={n}
-            className={cn("aspect-square rounded-full", n < rate ? "bg-ink" : "bg-track")}
-            initial={n < rate ? { scale: 0.3, opacity: 0 } : false}
-            whileInView={{ scale: 1, opacity: 1 }}
+            className={cn("h-14 rounded-full", n === 0 ? "bg-ink" : "bg-track")}
+            style={{ originY: 1 }}
+            initial={{ scaleY: 0.35, opacity: 0 }}
+            whileInView={{ scaleY: 1, opacity: 1 }}
             viewport={{ once: true }}
-            transition={{ delay: n * 0.03, duration: 0.3, ease: EASE }}
+            transition={{ delay: n * 0.06, duration: 0.6, ease: EASE }}
           />
         ))}
       </div>
-      <div className="text-xs text-muted-foreground">17 in every 100 applicants, 2024</div>
+      <div className="text-xs text-muted-foreground">17% admitted in 2024</div>
     </Tile>
   );
 }
 
 function DeadlineTile() {
-  // a month track from Sep to Feb; dots for each date
+  // a month track from Sep 1 to Feb 28, with today marked
   const months = ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb"];
   const pos = (m: number, d: number) => ((m + (d - 1) / 31) / months.length) * 100;
-  const marks = [
-    { at: pos(2, 1), label: "Early Decision", sub: "Nov 1 · binding", strong: true },
-    { at: pos(2, 1), label: "CSS Profile", sub: "Nov 1", strong: false },
-    { at: pos(4, 2), label: "Regular Decision", sub: "Jan 2", strong: true },
+  const today = pos(3, 15);
+  const groups = [
+    { date: "Nov 1", at: pos(2, 1), what: "Early Decision, CSS Profile", note: "Passed", past: true },
+    { date: "Jan 2", at: pos(4, 2), what: "Regular Decision", note: "18 days left", past: false },
   ];
   return (
     <Tile title="Deadlines" className="sm:col-span-2">
-      <div className="relative pt-2 pb-1">
+      <div role="img" aria-label="Early Decision and CSS Profile were due Nov 1; Regular Decision is due Jan 2, 18 days from today" className="relative pt-6 pb-1">
         <div className="relative h-1 rounded-full bg-track">
-          <Grow to={pos(4, 2)} className="bg-input" />
-          {marks.filter((m) => m.strong).map((m) => (
-            <span key={m.label} className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink ring-[3px] ring-white" style={{ left: `${m.at}%` }} />
+          <Grow to={today} className="bg-input" />
+          {groups.map((g) => (
+            <span key={g.date} className={cn("absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-[3px] ring-white", g.past ? "bg-input" : "bg-ink")} style={{ left: `${g.at}%` }} />
           ))}
+          <motion.span
+            className="absolute -top-5 flex -translate-x-1/2 flex-col items-center"
+            style={{ left: `${today}%` }}
+            initial={{ opacity: 0, y: -4 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.7, duration: 0.4, ease: EASE }}
+          >
+            <span className="text-[11px] font-medium leading-3 text-ink">Today</span>
+            <span className="mt-1 h-3.5 w-px bg-ink" />
+          </motion.span>
         </div>
         <div className="mt-2.5 grid grid-cols-6 text-xs text-muted-foreground">
           {months.map((m) => <span key={m}>{m}</span>)}
         </div>
       </div>
-      <ul className="grid grid-cols-3 gap-3 border-t pt-4">
-        {marks.map((m) => (
-          <li key={m.label} className="min-w-0">
-            <div className="text-sm font-medium text-ink">{m.sub.split(" · ")[0]}</div>
-            <div className="truncate text-xs text-muted-foreground">{m.label}</div>
+      <ul className="grid grid-cols-2 gap-4 border-t pt-4">
+        {groups.map((g) => (
+          <li key={g.date} className="flex min-w-0 flex-col gap-0.5">
+            <div className="flex items-baseline gap-2">
+              <span className={cn("text-[20px] font-medium tracking-[-.02em] tabular-nums", g.past ? "text-muted-foreground" : "text-ink")}>{g.date}</span>
+              <span className={cn("text-xs", g.past ? "text-muted-foreground" : "font-medium text-ink")}>{g.note}</span>
+            </div>
+            <div className="text-xs text-muted-foreground">{g.what}</div>
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span>Test-optional</span><span>2 essays</span><span>Interview optional</span><span>$75 fee</span>
-      </div>
+    </Tile>
+  );
+}
+
+/* Small drawings for what an application needs. Drawn here, not stock icons. */
+const Sketch = {
+  tests: (
+    <svg viewBox="0 0 36 24" className="h-6 w-9" aria-hidden="true">
+      <rect x="0.75" y="0.75" width="34.5" height="22.5" rx="4" fill="none" stroke="var(--input)" strokeWidth="1.5" />
+      {[0, 1].map((r) => [0, 1, 2, 3].map((c) => (
+        <circle key={`${r}${c}`} cx={9 + c * 6} cy={9 + r * 6} r="2" fill={c === (r ? 2 : 1) ? "var(--ink)" : "none"} stroke={c === (r ? 2 : 1) ? "var(--ink)" : "var(--input)"} strokeWidth="1.2" />
+      )))}
+    </svg>
+  ),
+  essays: (
+    <svg viewBox="0 0 36 24" className="h-6 w-9" aria-hidden="true">
+      {[0, 12].map((x, i) => (
+        <g key={x}>
+          <rect x={x + 6.75} y={0.75 + (i ? 0 : 2)} width="16.5" height="21" rx="2.5" fill="#fff" stroke={i ? "var(--ink)" : "var(--input)"} strokeWidth="1.5" />
+          {[7, 11, 15].map((y) => <line key={y} x1={x + 10} x2={x + (y === 15 ? 16 : 20)} y1={y + (i ? 0 : 2)} y2={y + (i ? 0 : 2)} stroke={i ? "var(--ink)" : "var(--input)"} strokeWidth="1.2" strokeLinecap="round" />)}
+        </g>
+      ))}
+    </svg>
+  ),
+  interview: (
+    <svg viewBox="0 0 36 24" className="h-6 w-9" aria-hidden="true">
+      <rect x="2.75" y="2.75" width="18.5" height="12.5" rx="6.25" fill="none" stroke="var(--input)" strokeWidth="1.5" strokeDasharray="3 2.5" />
+      <rect x="14.75" y="8.75" width="18.5" height="12.5" rx="6.25" fill="#fff" stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="3 2.5" />
+    </svg>
+  ),
+  fee: (
+    <svg viewBox="0 0 36 24" className="h-6 w-9" aria-hidden="true">
+      <path d="M4 3.75h28a1.25 1.25 0 0 1 1.25 1.25v4a3 3 0 0 0 0 6v4A1.25 1.25 0 0 1 32 20.25H4A1.25 1.25 0 0 1 2.75 19v-4a3 3 0 0 0 0-6V5A1.25 1.25 0 0 1 4 3.75Z" fill="none" stroke="var(--ink)" strokeWidth="1.5" />
+      <line x1="24" x2="24" y1="7" y2="17" stroke="var(--input)" strokeWidth="1.2" strokeDasharray="2 2" />
+    </svg>
+  ),
+};
+
+function ApplyTile() {
+  const needs: { sketch: React.ReactNode; value: string; what: string }[] = [
+    { sketch: Sketch.tests, value: "Optional", what: "SAT or ACT scores" },
+    { sketch: Sketch.essays, value: "2", what: "essays, 250 words each" },
+    { sketch: Sketch.interview, value: "Optional", what: "interview, online" },
+    { sketch: Sketch.fee, value: "$75", what: "fee, waiver available" },
+  ];
+  return (
+    <Tile title="What they ask for" className="sm:col-span-2 lg:col-span-3">
+      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] bg-border shadow-[0_0_0_1px_var(--border)] lg:grid-cols-4">
+        {needs.map((n, i) => (
+          <motion.li
+            key={n.what}
+            className="flex flex-col gap-3 bg-white p-4"
+            initial={{ opacity: 0, y: 6 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.07, duration: 0.5, ease: EASE }}
+          >
+            {n.sketch}
+            <div>
+              <div className="text-[20px] font-medium tracking-[-.02em] text-ink">{n.value}</div>
+              <div className="text-xs text-muted-foreground">{n.what}</div>
+            </div>
+          </motion.li>
+        ))}
+      </ul>
     </Tile>
   );
 }
@@ -1564,18 +1641,19 @@ function DeadlineTile() {
 function ClassTile() {
   return (
     <Tile title="Class size">
-      <Big unit="students per teacher">6</Big>
-      <div aria-hidden="true" className="mt-auto flex items-end gap-2">
-        <span className="h-7 w-3 rounded-full bg-ink" />
-        <span className="mx-1 h-7 w-px bg-border" />
+      <Big unit="students per teacher">6:1</Big>
+      <div aria-hidden="true" className="mt-auto flex items-end gap-1.5">
+        <span className="h-10 w-3 rounded-full bg-ink" />
+        <span className="mx-1.5 h-10 w-px bg-border" />
         {Array.from({ length: 6 }, (_, n) => (
           <motion.span
             key={n}
-            className="size-3 rounded-full bg-input"
-            initial={{ y: 8, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
+            className="h-6 w-3 rounded-full bg-input"
+            style={{ originY: 1 }}
+            initial={{ scaleY: 0.3, opacity: 0 }}
+            whileInView={{ scaleY: 1, opacity: 1 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.1 + n * 0.06, duration: 0.4, ease: EASE }}
+            transition={{ delay: 0.1 + n * 0.06, duration: 0.5, ease: EASE }}
           />
         ))}
       </div>
@@ -1585,16 +1663,37 @@ function ClassTile() {
 }
 
 function MajorsTile() {
-  const majors: [string, number][] = [["Economics", 18], ["Computer Science", 14], ["Biology", 11]];
+  // one bar for all students, each major sized to its true share
+  const majors: [string, number, string][] = [["Economics", 18, "bg-ink"], ["Computer Science", 14, "bg-muted-foreground"], ["Biology", 11, "bg-input"]];
+  const other = 100 - majors.reduce((s, [, p]) => s + p, 0);
   return (
     <Tile title="Popular majors">
-      <ul className="flex flex-col gap-3.5">
-        {majors.map(([m, p], n) => (
-          <li key={m} className="flex flex-col gap-1.5">
-            <div className="flex justify-between text-sm"><span className="text-ink">{m}</span><span className="tabular-nums text-muted-foreground">{p}%</span></div>
-            <div className="relative h-1.5 overflow-hidden rounded-full bg-track"><Grow to={(p / 20) * 100} className="bg-ink" delay={n * 0.1} /></div>
+      <div role="img" aria-label={majors.map(([m, p]) => `${m} ${p}%`).join(", ") + `, other majors ${other}%`} className="flex h-3 gap-[2px] overflow-hidden rounded-full">
+        {majors.map(([m, p, c], n) => (
+          <motion.span
+            key={m}
+            className={cn("h-full", c)}
+            initial={{ width: 0 }}
+            whileInView={{ width: `${p}%` }}
+            viewport={{ once: true }}
+            transition={{ delay: n * 0.12, duration: 0.7, ease: EASE }}
+          />
+        ))}
+        <span className="h-full flex-1 bg-track" />
+      </div>
+      <ul className="flex flex-col gap-2.5">
+        {majors.map(([m, p, c]) => (
+          <li key={m} className="flex items-center gap-2 text-sm">
+            <span className={cn("size-2 rounded-full", c)} />
+            <span className="flex-1 text-ink">{m}</span>
+            <span className="tabular-nums text-muted-foreground">{p}%</span>
           </li>
         ))}
+        <li className="flex items-center gap-2 text-sm">
+          <span className="size-2 rounded-full bg-track shadow-[inset_0_0_0_1px_var(--input)]" />
+          <span className="flex-1 text-muted-foreground">Other majors</span>
+          <span className="tabular-nums text-muted-foreground">{other}%</span>
+        </li>
       </ul>
     </Tile>
   );
@@ -1605,7 +1704,7 @@ function StudentsTile() {
     <Tile title="Students">
       <Big unit="undergraduates">6,800</Big>
       <div className="mt-auto flex flex-col gap-2">
-        <div role="img" aria-label="12% international" className="relative h-1.5 overflow-hidden rounded-full bg-track"><Grow to={12} className="bg-ink" /></div>
+        <div role="img" aria-label="12% international" className="relative h-3 overflow-hidden rounded-full bg-track"><Grow to={12} className="bg-ink" /></div>
         <div className="flex justify-between text-xs text-muted-foreground"><span><span className="font-medium text-ink">12%</span> international</span><span>City campus</span></div>
       </div>
     </Tile>
@@ -1652,11 +1751,12 @@ export function CollegeScreen() {
             }
           />
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-flow-row-dense sm:grid-cols-2 lg:grid-cols-3">
           <FitTile />
           <CostTile />
           <AdmitTile />
           <DeadlineTile />
+          <ApplyTile />
           <ClassTile />
           <MajorsTile />
           <StudentsTile />
