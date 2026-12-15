@@ -89,7 +89,7 @@ export function SearchPick({
           onBlur={() => onLook?.(null)}
           className={cn(
             "h-12 w-full rounded-[14px] bg-white pr-10 pl-10 text-field text-ink outline-none placeholder:text-muted-foreground",
-            "shadow-[0_0_0_1px_var(--input)] transition-shadow duration-150 hover:shadow-[0_0_0_1px_var(--dis)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(33,31,38,.08)]",
+            "shadow-[0_0_0_1px_var(--input)] transition-shadow duration-150 hover:shadow-[0_0_0_1px_var(--dis)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
           )}
         />
         {q && (

@@ -20,7 +20,7 @@ import { Cal, type CalMood } from "./cal";
 import { cn } from "@/lib/utils";
 
 /*
- * A hand: one flat, soft mitt in Cal's own cyan, shaded a touch darker
+ * A hand: one flat, soft mitt in Cal's own tangerine, shaded a touch darker
  * toward the bottom like the lower half of his ball. No outline, no
  * highlight, no rim, so it reads as part of him. With `finger` (0..1) one
  * rounded finger slides out of the mitt to the right (mirror the hand to point
@@ -46,7 +46,7 @@ export function CalHand({ id, w = 20, finger, grip }: { id: string; w?: number; 
           <stop offset="1" stopColor="#16A9CF" />
         </linearGradient>
       </defs>
-      <motion.ellipse cx="10" cy="12.9" rx="7.6" ry="1.2" fill="#0A2742" style={{ opacity: shade }} />
+      <motion.ellipse cx="10" cy="12.9" rx="7.6" ry="1.2" fill="#2B1203" style={{ opacity: shade }} />
       {finger && <motion.rect x="9" y="2.4" width="16" height="5.8" rx="2.9" fill={`url(#${id})`} style={{ scaleX: f, originX: 0, transformBox: "fill-box" }} />}
       <motion.rect x={px} y={py} width={pw} height={ph} rx={pr} fill={`url(#${id})`} />
     </svg>

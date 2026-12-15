@@ -52,7 +52,7 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("flex flex-col items-center px-6 py-10 text-center", className)}>
-      <div className="grid size-12 place-items-center rounded-[14px] bg-tile text-ink-2 shadow-[inset_0_0_0_1px_rgba(33,31,38,.04)]">
+      <div className="grid size-12 place-items-center rounded-[14px] bg-tile text-ink-2 shadow-[inset_0_0_0_1px_rgba(23,23,23,.04)]">
         <Icon className="size-[22px]" aria-hidden="true" />
       </div>
       <h3 className="mt-4 text-base font-bold leading-6 tracking-[-.01em] text-ink">{title}</h3>

@@ -20,7 +20,7 @@ import * as React from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue, type Transition } from "motion/react";
 import { cn } from "@/lib/utils";
 
-const EYE = "#0A2742";
+const EYE = "#2B1203";
 export type CalMood = "calm" | "thinking" | "wow" | "focused" | "oops" | "love" | "happy" | "giggle" | "content" | "wink" | "excited" | "sad";
 export type CalReaction = "right" | "wrong" | "dizzy" | null;
 
@@ -28,11 +28,11 @@ export type CalReaction = "right" | "wrong" | "dizzy" | null;
  * Cal's finish (plan update, Dec 15: "why does it look cheap"). Same shape, colour, eyes and moves;
  * only the light on the ball changes.
  * - soft (default, Dec 15 "he is too plain, but don't make it cheap"): a soft-touch toy, matte like
- *   vinyl. Three cyan tones for a real sphere, a broad diffuse sheen (no hot spot, no glint), a
+ *   vinyl. Three tangerine tones for a real sphere, a broad diffuse sheen (no hot spot, no glint), a
  *   gentle darkening toward the edge, and a faint light bounced up from the floor on the lower
  *   right. Depth comes from shading, not shine.
- * - satin: two cyan tones in a soft gradient, one soft highlight, no glint, no rim glow.
- * - flat: a drawn, flat character: one cyan with a darker crescent of shade, no shine at all.
+ * - satin: two tangerine tones in a soft gradient, one soft highlight, no glint, no rim glow.
+ * - flat: a drawn, flat character: one tangerine with a darker crescent of shade, no shine at all.
  * - glass: the original shiny glass (sharp glint, rim glow), kept to compare.
  * Switch every Cal at once with setCalFinish(), or one Cal with its `finish` prop.
  */
@@ -470,28 +470,28 @@ export function Cal({
     >
       <defs>
         <radialGradient id={id("b")} cx="38%" cy="32%" r="78%">
-          <stop offset="0" stopColor="#9BE7F6" />
-          <stop offset=".35" stopColor="#4FCDE8" />
-          <stop offset=".72" stopColor="#1BAFD3" />
-          <stop offset="1" stopColor="#0787AA" />
+          <stop offset="0" stopColor="#FFC59A" />
+          <stop offset=".35" stopColor="#FF9A4D" />
+          <stop offset=".72" stopColor="#FF7A1A" />
+          <stop offset="1" stopColor="#E0600A" />
         </radialGradient>
-        {/* satin: two cyan tones, a gentle fall-off, no hot spot */}
+        {/* satin: two tangerine tones, a gentle fall-off, no hot spot */}
         <radialGradient id={id("bs")} cx="36%" cy="30%" r="82%">
-          <stop offset="0" stopColor="#3FC6E3" />
-          <stop offset="1" stopColor="#0B9AC0" />
+          <stop offset="0" stopColor="#FF8F3D" />
+          <stop offset="1" stopColor="#EE6A0E" />
         </radialGradient>
         {/* soft: three tones for a real sphere, lit from the top left */}
         <radialGradient id={id("bk")} cx="34%" cy="27%" r="88%">
-          <stop offset="0" stopColor="#6AD8EF" />
-          <stop offset=".42" stopColor="#25B5D9" />
-          <stop offset=".8" stopColor="#0C95BC" />
-          <stop offset="1" stopColor="#0A82A6" />
+          <stop offset="0" stopColor="#FFAE70" />
+          <stop offset=".42" stopColor="#FF821F" />
+          <stop offset=".8" stopColor="#EE6810" />
+          <stop offset="1" stopColor="#D95A08" />
         </radialGradient>
         {/* soft: the edge turns away from the light, so it darkens a little all round */}
         <radialGradient id={id("ao")} cx="50%" cy="50%" r="50%">
-          <stop offset=".72" stopColor="#05506A" stopOpacity="0" />
-          <stop offset=".93" stopColor="#05506A" stopOpacity=".16" />
-          <stop offset="1" stopColor="#05506A" stopOpacity=".34" />
+          <stop offset=".72" stopColor="#7A2E00" stopOpacity="0" />
+          <stop offset=".93" stopColor="#7A2E00" stopOpacity=".16" />
+          <stop offset="1" stopColor="#7A2E00" stopOpacity=".34" />
         </radialGradient>
         {/* soft: light bounced up from the floor, a thin crescent on the lower right */}
         <mask id={id("rb")} maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
@@ -505,12 +505,12 @@ export function Cal({
           <feGaussianBlur stdDeviation="1.6" />
         </filter>
         <radialGradient id={id("a")} cx="50%" cy="100%" r="70%">
-          <stop offset="0" stopColor="#056A87" stopOpacity=".55" />
-          <stop offset="1" stopColor="#056A87" stopOpacity="0" />
+          <stop offset="0" stopColor="#9A3D00" stopOpacity=".55" />
+          <stop offset="1" stopColor="#9A3D00" stopOpacity="0" />
         </radialGradient>
         <radialGradient id={id("g")}>
-          <stop offset="0" stopColor="#0A2742" stopOpacity={glass ? ".22" : ".12"} />
-          <stop offset="1" stopColor="#0A2742" stopOpacity="0" />
+          <stop offset="0" stopColor="#2B1203" stopOpacity={glass ? ".22" : ".12"} />
+          <stop offset="1" stopColor="#2B1203" stopOpacity="0" />
         </radialGradient>
         <filter id={id("f5")} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="5" />
@@ -539,8 +539,8 @@ export function Cal({
           <stop offset=".62" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={id("l2")} x1="0" y1="132" x2="0" y2="96" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#E6FFFA" stopOpacity=".95" />
-          <stop offset="1" stopColor="#E6FFFA" stopOpacity="0" />
+          <stop offset="0" stopColor="#FFF4EA" stopOpacity=".95" />
+          <stop offset="1" stopColor="#FFF4EA" stopOpacity="0" />
         </linearGradient>
         <radialGradient id={id("sp")}>
           <stop offset="0" stopColor="#fff" />
@@ -550,15 +550,15 @@ export function Cal({
       </defs>
 
       {ground && <ellipse cx="80" cy="141" rx="36" ry="6.5" fill={`url(#${id("g")})`} />}
-      {ground && soft && <ellipse cx="80" cy="140" rx="20" ry="3.2" fill="#0A2742" opacity=".14" filter={`url(#${id("f16")})`} />}
+      {ground && soft && <ellipse cx="80" cy="140" rx="20" ry="3.2" fill="#2B1203" opacity=".14" filter={`url(#${id("f16")})`} />}
 
       <TrackedG t={body}>
         {/* the ball */}
-        <circle cx="80" cy="80" r={R} fill={finish === "flat" ? "#1AACD0" : `url(#${id(glass ? "b" : soft ? "bk" : "bs")})`} />
+        <circle cx="80" cy="80" r={R} fill={finish === "flat" ? "#FF7A1A" : `url(#${id(glass ? "b" : soft ? "bk" : "bs")})`} />
         <g clipPath={`url(#${id("c")})`}>
           {finish === "flat" ? (
-            /* a drawn crescent of shade in the darker cyan: hard edge, no blur */
-            <circle cx="88" cy="96" r={R} fill="#0B93B8" mask={`url(#${id("fs")})`} />
+            /* a drawn crescent of shade in the darker tangerine: hard edge, no blur */
+            <circle cx="88" cy="96" r={R} fill="#EE6A0E" mask={`url(#${id("fs")})`} />
           ) : (
             <ellipse cx="80" cy="128" rx="60" ry="34" fill={`url(#${id("a")})`} opacity={glass ? 1 : soft ? 0.42 : 0.55} />
           )}
@@ -594,7 +594,7 @@ export function Cal({
             <>
               <circle cx="80" cy="80" r={R} fill={`url(#${id("ao")})`} />
               <g filter={`url(#${id("f16")})`}>
-                <rect width="160" height="160" fill="#C8F4FF" opacity=".32" mask={`url(#${id("rb")})`} />
+                <rect width="160" height="160" fill="#FFE3CC" opacity=".32" mask={`url(#${id("rb")})`} />
               </g>
             </>
           )}

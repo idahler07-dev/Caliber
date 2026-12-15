@@ -507,7 +507,7 @@ function ChoiceList({ name, options, picked, onPick, onLook, meta, layout }: { n
   const ring = (on: boolean) =>
     cn(
       "outline-none shadow-[0_0_0_1px_var(--border)] transition-[background-color,box-shadow,transform] duration-150",
-      "hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(33,31,38,.22),0_6px_16px_-10px_rgba(33,31,38,.3)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(33,31,38,.08)]",
+      "hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(23,23,23,.22),0_6px_16px_-10px_rgba(23,23,23,.3)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
       on && "shadow-[0_0_0_2px_var(--cal-strong)] hover:translate-y-0 hover:shadow-[0_0_0_2px_var(--cal-strong)]",
     );
 

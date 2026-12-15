@@ -24,12 +24,12 @@ export const WORDMARK_DOT =
   "M111.77 -41.88Q108.78 -41.88 106.78 -43.92Q104.79 -45.95 104.79 -49.02Q104.79 -52.01 106.78 -54.08Q108.78 -56.15 111.77 -56.15Q114.92 -56.15 116.87 -54.08Q118.83 -52.01 118.83 -49.02Q118.83 -45.95 116.87 -43.92Q114.92 -41.88 111.77 -41.88Z";
 
 export const BRAND = {
-  ink: "#0A2742",
-  cyan: "#0596BC",
-  cyanTop: "#16B3DB",
-  cyanBottom: "#0590B8",
-  tileTop: "#0FA8D2",
-  tileBottom: "#0389AE",
+  ink: "#2B1203",
+  cyan: "#FF7A1A",
+  cyanTop: "#FF8F3D",
+  cyanBottom: "#EE6A0E",
+  tileTop: "#FF8A33",
+  tileBottom: "#E8620A",
   coral: "#FF6A45",
   white: "#FFFFFF",
 } as const;
@@ -64,11 +64,11 @@ export const MARK_VIEWBOX = "23 18 73.05 84";
 /** App icon (120 box): white C with ink eyes on a cyan tile with a soft drop shadow. */
 export function appIconInner(id: string, opts: { rounded?: boolean; dark?: boolean } = {}): string {
   const rounded = opts.rounded ?? true;
-  const top = opts.dark ? "#14406A" : BRAND.tileTop;
+  const top = opts.dark ? "#2A2A2A" : BRAND.tileTop;
   const bottom = opts.dark ? BRAND.ink : BRAND.tileBottom;
-  const eye = opts.dark ? "#22B8DA" : BRAND.ink;
+  const eye = opts.dark ? "#FF7A1A" : BRAND.ink;
   const clip = rounded ? `<clipPath id="${id}r"><rect width="120" height="120" rx="27"/></clipPath>` : "";
-  return `<defs>${clip}<linearGradient id="${id}bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient><linearGradient id="${id}c" gradientUnits="userSpaceOnUse" x1="35" y1="20" x2="75" y2="100"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D3EEF6"/></linearGradient><filter id="${id}d" filterUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="200"><feGaussianBlur stdDeviation="2.6"/></filter></defs><g${rounded ? ` clip-path="url(#${id}r)"` : ""}><rect width="120" height="120" fill="url(#${id}bg)"/><g filter="url(#${id}d)" opacity=".3" transform="translate(0 2.6)"><path d="${CAL_C}" fill="#023E55" fill-rule="evenodd"/></g><path d="${CAL_C}" fill="url(#${id}c)" fill-rule="evenodd"/>${CAL_EYES.map((e) => `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${eye}"/><circle cx="${e.sx}" cy="${e.sy}" r="${e.sr}" fill="#FFFFFF"/>`).join("")}</g>`;
+  return `<defs>${clip}<linearGradient id="${id}bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient><linearGradient id="${id}c" gradientUnits="userSpaceOnUse" x1="35" y1="20" x2="75" y2="100"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE6D2"/></linearGradient><filter id="${id}d" filterUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="200"><feGaussianBlur stdDeviation="2.6"/></filter></defs><g${rounded ? ` clip-path="url(#${id}r)"` : ""}><rect width="120" height="120" fill="url(#${id}bg)"/><g filter="url(#${id}d)" opacity=".3" transform="translate(0 2.6)"><path d="${CAL_C}" fill="#7A2E00" fill-rule="evenodd"/></g><path d="${CAL_C}" fill="url(#${id}c)" fill-rule="evenodd"/>${CAL_EYES.map((e) => `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${eye}"/><circle cx="${e.sx}" cy="${e.sy}" r="${e.sr}" fill="#FFFFFF"/>`).join("")}</g>`;
 }
 
 /** Favicon (120 box): flat white C with bigger ink eyes on a cyan tile, readable at 16px. */

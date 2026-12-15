@@ -51,7 +51,7 @@ export function StatGroup({ stats, className }: { stats: Stat[]; className?: str
   );
 }
 
-/* Small bar for a share, e.g. fit. Cyan fills it. */
+/* Small bar for a share, e.g. fit. Graphite fills it. */
 export function MeterBar({ value, label }: { value: number; label: string }) {
   return (
     <div role="meter" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} className="h-1.5 w-full overflow-hidden rounded-full bg-track">
@@ -384,15 +384,15 @@ export function ScoreEstimate({
             <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
               <defs>
                 <linearGradient id={`se-${gid}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="var(--cal)" stopOpacity=".16" />
-                  <stop offset="1" stopColor="var(--cal)" stopOpacity="0" />
+                  <stop offset="0" stopColor="var(--cal-strong)" stopOpacity=".16" />
+                  <stop offset="1" stopColor="var(--cal-strong)" stopOpacity="0" />
                 </linearGradient>
               </defs>
               {goal && (
                 <line x1="0" x2={W} y1={y(goal)} y2={y(goal)} stroke="var(--input)" strokeWidth="1.5" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
               )}
               <path d={`${line} L${W} ${H} L0 ${H} Z`} fill={`url(#se-${gid})`} />
-              <path d={line} fill="none" stroke="var(--cal)" strokeWidth="2.25" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <path d={line} fill="none" stroke="var(--cal-strong)" strokeWidth="2.25" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             </svg>
             {goal && (
               <span className="absolute right-0 -translate-y-full pb-1 text-caption font-medium text-muted-foreground tabular-nums" style={{ top: pct(goal) }}>
@@ -400,7 +400,7 @@ export function ScoreEstimate({
               </span>
             )}
             <span
-              className="absolute right-0 size-2.5 -translate-y-1/2 translate-x-1/2 rounded-full bg-cal shadow-[0_0_0_3px_var(--card)]"
+              className="absolute right-0 size-2.5 -translate-y-1/2 translate-x-1/2 rounded-full bg-cal-strong shadow-[0_0_0_3px_var(--card)]"
               style={{ top: pct(last.value) }}
               aria-hidden="true"
             />
@@ -432,7 +432,7 @@ export function ScoreEstimate({
                 <div className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
                   <span className="absolute inset-y-0 left-0 rounded-full bg-cal-strong" style={{ width: `${((s.low - 200) / 600) * 100}%` }} />
                   <span
-                    className="absolute inset-y-0 rounded-r-full bg-cal-line"
+                    className="absolute inset-y-0 rounded-r-full bg-[var(--input)]"
                     style={{ left: `${((s.low - 200) / 600) * 100}%`, width: `${((s.high - s.low) / 600) * 100}%` }}
                   />
                 </div>
@@ -510,7 +510,7 @@ export function FocusStat({
           className={cn("mt-2.5 h-1.5 w-full overflow-hidden rounded-full", dark ? "bg-white/15" : "bg-track")}
         >
           <motion.div
-            className={cn("h-full rounded-full", dark ? "bg-cal-line" : "bg-cal-strong")}
+            className={cn("h-full rounded-full", dark ? "bg-white" : "bg-cal-strong")}
             initial={{ width: 0 }}
             animate={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}

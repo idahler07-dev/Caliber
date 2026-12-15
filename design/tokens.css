@@ -116,33 +116,33 @@
   --radius: 0.75rem; /* 12px: buttons and choices */
 
   --background: #fff;
-  --foreground: #211f26;
+  --foreground: #171717;
   --card: #fff;
-  --card-foreground: #211f26;
+  --card-foreground: #171717;
   --popover: #fff;
-  --popover-foreground: #211f26;
-  --primary: #211f26;
+  --popover-foreground: #171717;
+  --primary: #171717;
   --primary-foreground: #fff;
   --secondary: #fff;
-  --secondary-foreground: #211f26;
-  --muted: #f2eff3; /* mauve 3 */
-  --muted-foreground: #65636d; /* mauve 11 */
-  --accent: #eae7ec;
-  --accent-foreground: #211f26;
+  --secondary-foreground: #171717;
+  --muted: #f3f3f2; /* gray 3 */
+  --muted-foreground: #636361; /* gray 11 */
+  --accent: #ebebea;
+  --accent-foreground: #171717;
   --destructive: #d13415;
-  --border: #e4e1e8; /* mauve 5 */
-  --input: #d0cdd7; /* mauve 7 */
-  --ring: #211f26;
+  --border: #e4e4e2; /* gray 5 */
+  --input: #d0d0cd; /* gray 7 */
+  --ring: #171717;
 
-  --ink: #211f26; /* near-black with a violet cast: text, main button, the dark card */
-  --ink-2: #4a4752; /* body copy */
-  --ink-hover: #34313b;
-  --subtle: #faf9fb; /* mauve 2: sidebar, hover rows */
-  --tile: #f2eff3; /* mauve 3: tiles, inputs, table heads */
-  --soft: #eae7ec; /* mauve 4: soft button */
-  --soft-hover: #e3dfe6;
-  --soft-press: #dbd8e0;
-  --dis: #8e8c99; /* mauve 9: placeholders, disabled text */
+  --ink: #171717; /* graphite near-black: text, main button, the dark card */
+  --ink-2: #464644; /* body copy */
+  --ink-hover: #2e2e2d;
+  --subtle: #fafaf9; /* gray 2: sidebar, hover rows */
+  --tile: #f3f3f2; /* gray 3: tiles, inputs, table heads */
+  --soft: #ebebea; /* gray 4: soft button */
+  --soft-hover: #e3e3e1;
+  --soft-press: #d9d9d6;
+  --dis: #8d8d8a; /* gray 9: placeholders, disabled text */
 
   --ok: #15803d; /* clear green: fills, borders, white text on top (5.0:1) */
   --ok-dark: #166534; /* text on --ok-bg and white; the tactile lip */
@@ -165,21 +165,21 @@
   --warn-line: #f3d673; /* amber 6 */
   --warn-dot: #ffb224; /* amber 9, a touch deeper */
 
-  --streak: #ef5f00; /* orange 10, once per screen (3.3:1 on white) */
-  --streak-bg: #fff1e7;
-  --streak-text: #bc4800;
+  --streak: #171717; /* streak flame in ink, so tangerine stays Cal's */
+  --streak-bg: #f3f3f2;
+  --streak-text: #171717;
 
-  --cal: #5b5bd6; /* Caliber iris: one rich accent, flat, no glow (Dec 15 pm, after Linear) */
-  --cal-bg: #f0f1fe; /* iris 3 */
-  --cal-line: #cbcdff; /* iris 6: range bands */
-  --cal-strong: #5151cd; /* iris 10: rings and bars */
-  --cal-text: #4f4bc0; /* text on white and --cal-bg */
-  --track: #eae7ec; /* mauve 4: ring and bar track */
+  --cal: #ee6a0e; /* Tangerine: Cal, the logo and Ask Cal only (Dec 15, Daler's pick) */
+  --cal-bg: #fff1e6;
+  --cal-line: #ffcfa8;
+  --cal-strong: #171717; /* progress, rings and charts stay graphite */
+  --cal-text: #a84300; /* tangerine text on white and --cal-bg */
+  --track: #ebebea; /* gray 4: ring and bar track */
 
-  --sh-xs: 0 1px 2px #211f260f;
-  --sh-sm: 0 1px 3px #211f2614, 0 1px 2px -1px #211f260f;
-  --sh-md: 0 6px 16px -4px #211f261a, 0 2px 4px -2px #211f260f;
-  --sh-lg: 0 20px 40px -12px #211f262e, 0 6px 12px -6px #211f2614;
+  --sh-xs: 0 1px 2px #1717170f;
+  --sh-sm: 0 1px 3px #17171714, 0 1px 2px -1px #1717170f;
+  --sh-md: 0 6px 16px -4px #1717171a, 0 2px 4px -2px #1717170f;
+  --sh-lg: 0 20px 40px -12px #1717172e, 0 6px 12px -6px #17171714;
 
   --eo: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
   --ein: cubic-bezier(0.7, 0, 0.84, 0); /* leave */
@@ -219,7 +219,7 @@
 /* Dotted canvas used behind demos and empty states. */
 .dots {
   background-color: var(--subtle);
-  background-image: radial-gradient(#211f2617 1px, transparent 1px);
+  background-image: radial-gradient(#17171717 1px, transparent 1px);
   background-position: -8px -8px;
   background-size: 16px 16px;
 }

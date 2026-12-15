@@ -485,3 +485,12 @@ Daler: "too much text, make it visual and easy to read", colour "not generic", l
 
 - Score card: range as the headline, change as a small green pill, one smooth trend line (Dec 1 to today) with the goal as a dashed line, then Reading and Writing and Math, each with a thin 200-800 bar. The two paragraphs are gone.
 - Colour, after Linear: neutrals move from warm sand to Radix mauve (grey with a faint violet cast), ink #211f26, and the one accent becomes iris #5b5bd6 (bars #5151cd, text #4f4bc0). Flat, no glow. This replaces the denim #2b4a7a and the sand notes above.
+
+### Dec 15 pm, Graphite with Tangerine (Daler's picks)
+
+Daler set aside blue and purple as overused and picked from drawn options: Graphite for the whole kit, Tangerine for Cal and the logo.
+
+- Neutrals: plain greys (#fafaf9 to #d0d0cd), ink #171717. Progress, rings, the score line and bars are graphite (--cal-strong is ink).
+- Tangerine: --cal #ee6a0e (3.1:1, for dots and small marks), Cal's body and the logo in #ff7a1a tones, --cal-text #a84300 on --cal-bg #fff1e6. Tangerine is only for Cal, the logo and Ask Cal.
+- The streak flame moves to ink so tangerine stays Cal's. Green stays for gains, red for urgent.
+- This replaces the iris and mauve notes above.
