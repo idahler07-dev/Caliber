@@ -41,7 +41,7 @@ export function CollegeLogoPlaceholder({
     <div
       aria-hidden="true"
       className={cn(
-        "grid shrink-0 place-items-center rounded-full border border-border bg-muted font-extrabold tracking-tight text-ink",
+        "grid shrink-0 place-items-center rounded-[10px] bg-tile font-semibold tracking-tight text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]",
         SIZE_CLASSES[size],
         className,
       )}

@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import * as React from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, Info, Trash2 } from "@/components/ui/icons";
+import { AlertTriangle, ArrowDown, ArrowUp, Info, Trash } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/controls";
+import { CollegeLogo } from "@/components/ui/data";
 import {
   AffordabilityBadge,
   CategoryTag,
   type AffordabilityRiskKind,
   type FitCategoryKind,
 } from "@/components/ui/states";
-import { CollegeLogoPlaceholder } from "@/components/colleges/college-logo-placeholder";
 import {
   checkRoundConflicts,
   type RoundType,
@@ -103,15 +103,41 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
 
   return (
     <div className="space-y-6">
-      <Card className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4">
-        <span className="text-sm font-semibold text-ink">{items.length} colleges</span>
-        <span className="text-sm text-ink-2">
-          {counts.REACH} Reach · {counts.MATCH} Match · {counts.SAFETY} Safety
-        </span>
-        {counts.SAFETY === 0 || counts.MATCH === 0 ? (
-          <span className="text-sm text-warn">
-            A balanced list has at least one Match and one Safety.
-          </span>
+      <Card className="gap-3 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm tabular-nums">
+            <span className="font-semibold text-ink">{items.length} colleges</span>
+            <span className="inline-flex items-center gap-1.5 text-ink">
+              <CategoryTag category="REACH" />
+              <span className="text-muted-foreground">{counts.REACH}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-ink">
+              <CategoryTag category="MATCH" />
+              <span className="text-muted-foreground">{counts.MATCH}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-ink">
+              <CategoryTag category="SAFETY" />
+              <span className="text-muted-foreground">{counts.SAFETY}</span>
+            </span>
+          </div>
+          {counts.SAFETY === 0 || counts.MATCH === 0 ? (
+            <span className="text-label font-medium text-warn">
+              A balanced list has at least one Match and one Safety.
+            </span>
+          ) : null}
+        </div>
+        {items.length > 0 ? (
+          <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-track" aria-hidden="true">
+            {counts.REACH > 0 ? (
+              <span className="bg-ink" style={{ width: `${(counts.REACH / items.length) * 100}%` }} />
+            ) : null}
+            {counts.MATCH > 0 ? (
+              <span className="bg-ink/55" style={{ width: `${(counts.MATCH / items.length) * 100}%` }} />
+            ) : null}
+            {counts.SAFETY > 0 ? (
+              <span className="bg-ok-dot" style={{ width: `${(counts.SAFETY / items.length) * 100}%` }} />
+            ) : null}
+          </div>
         ) : null}
       </Card>
 
@@ -122,10 +148,10 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
               key={c.code}
               className={
                 c.severity === "error"
-                  ? "flex gap-3 rounded-xl bg-bad-bg p-4 text-sm text-bad-dark"
+                  ? "flex gap-3 rounded-xl bg-bad-bg p-4 text-sm text-bad-dark shadow-[0_0_0_1px_var(--bad-line)]"
                   : c.severity === "warning"
-                    ? "flex gap-3 rounded-xl bg-warn-bg p-4 text-sm text-warn"
-                    : "flex gap-3 rounded-xl bg-muted p-4 text-sm text-ink-2"
+                    ? "flex gap-3 rounded-xl bg-white p-4 text-sm text-warn shadow-[0_0_0_1px_var(--border)]"
+                    : "flex gap-3 rounded-xl bg-white p-4 text-sm text-ink-2 shadow-[0_0_0_1px_var(--border)]"
               }
             >
               {c.severity === "info" ? (
@@ -142,10 +168,10 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
       <ul className="space-y-3">
         {items.map((item, index) => (
           <li key={item.collegeId}>
-            <Card className="space-y-3 p-4">
+            <Card className="gap-3 p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
-                  <CollegeLogoPlaceholder name={item.name} size="sm" className="mt-0.5" />
+                  <CollegeLogo name={item.name} size={40} className="mt-0.5" />
                   <div className="min-w-0">
                     <Link
                       href={`/colleges/${item.slug}`}
@@ -156,17 +182,17 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
                     <p className="text-sm text-ink-2">{item.location}</p>
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <CategoryTag category={item.category} />
                   <AffordabilityBadge risk={item.affordabilityRisk} />
                 </div>
               </div>
               {item.reason ? <p className="text-sm text-ink-2">{item.reason}</p> : null}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-semibold text-ink-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+                <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-ink-2">
                   Application round
                   <select
-                    className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm font-normal text-ink"
+                    className="h-11 w-full rounded-[10px] bg-white px-3 text-sm font-normal text-ink shadow-[0_0_0_1px_var(--input)]"
                     value={item.roundId ?? ""}
                     onChange={(e) => chooseRound(item.collegeId, e.target.value)}
                   >
@@ -204,7 +230,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
                     aria-label={`Remove ${item.name}`}
                     onClick={() => remove(item.collegeId)}
                   >
-                    <Trash2 className="size-4" aria-hidden="true" />
+                    <Trash className="size-4" aria-hidden="true" />
                   </Button>
                 </div>
               </div>

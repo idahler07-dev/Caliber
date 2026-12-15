@@ -104,3 +104,6 @@ export const WifiOff = make(P.WifiSlash, "WifiOff");
 export const X = make(P.X, "X");
 export const Trash2 = make(P.Trash, "Trash2");
 export const ArrowDown = make(P.ArrowDown, "ArrowDown");
+export const Bank = make(P.Bank, "Bank");
+export const ListChecks = make(P.ListChecks, "ListChecks");
+export const MessageCircle = make(P.ChatCircleDots, "MessageCircle");

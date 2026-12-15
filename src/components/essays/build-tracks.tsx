@@ -42,7 +42,7 @@ export function BuildTracks() {
             role="tab"
             aria-selected={x.id === track}
             onClick={() => setTrack(x.id)}
-            className={`h-9 rounded-full px-4 text-sm font-medium ${x.id === track ? "bg-ink text-white" : "bg-white shadow-[0_0_0_1px_rgba(11,27,43,.12)]"}`}
+            className={`min-h-11 rounded-full px-4 text-sm font-medium transition-colors ${x.id === track ? "bg-ink text-white" : "bg-white text-ink shadow-[0_0_0_1px_var(--input)] hover:bg-subtle"}`}
           >
             {x.title}
           </button>

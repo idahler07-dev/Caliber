@@ -233,7 +233,7 @@ export function SignInCard({
   return (
     <Card className="w-full max-w-[440px] gap-6 p-6 sm:p-8">
       <div className="space-y-1.5">
-        <h1 className="text-2xl font-extrabold tracking-[-0.025em] text-ink">
+        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-ink">
           {step === "method" ? en.auth.heading : "Check your email"}
         </h1>
         <p className="text-sm text-ink-2">
@@ -266,7 +266,7 @@ export function SignInCard({
 
           <div className="relative flex items-center py-1">
             <div className="grow border-t" />
-            <span className="px-3 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            <span className="px-3 text-label font-medium text-muted-foreground">
               or
             </span>
             <div className="grow border-t" />
@@ -359,7 +359,7 @@ export function SignInCard({
                     onChange={(e) => handleDigitChange(index, e.target.value)}
                     onKeyDown={(e) => handleDigitKeyDown(index, e)}
                     onPaste={handleDigitPaste}
-                    className="h-12 w-full rounded-[10px] bg-white text-center text-lg font-bold text-ink shadow-[0_0_0_1px_var(--input),var(--sh-xs)] outline-none transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)] disabled:bg-muted disabled:text-dis"
+                    className="h-12 w-full rounded-[10px] bg-white text-center text-lg font-semibold text-ink tabular-nums shadow-[0_0_0_1px_var(--input),var(--sh-xs)] outline-none transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)] disabled:bg-muted disabled:text-dis"
                   />
                 ))}
               </div>

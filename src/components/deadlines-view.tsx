@@ -4,9 +4,10 @@ import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Trash2 } from "@/components/ui/icons";
+import { Trash } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card, Input, Label } from "@/components/ui/controls";
+import { cn } from "@/lib/utils";
 
 export type DeadlineItemProp = {
   id: string;
@@ -19,17 +20,13 @@ export type DeadlineItemProp = {
   slug: string | null;
 };
 
-const LEVEL_CLASS = {
-  normal: "text-ink-2",
-  amber: "text-warn",
-  red: "text-bad-dark",
-} as const;
-
 function daysText(days: number, completed: boolean) {
   if (completed) return "Done";
   if (days < 0) return `${-days} day${days === -1 ? "" : "s"} ago`;
   if (days === 0) return "Due today";
-  return `${days} day${days === 1 ? "" : "s"} left`;
+  if (days === 1) return "Tomorrow";
+  if (days <= 14) return `in ${days} days`;
+  return `${days} days left`;
 }
 
 async function call(method: string, body: unknown) {
@@ -80,7 +77,7 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
 
   return (
     <div className="space-y-6">
-      <Card className="p-4">
+      <Card className="p-5">
         <form onSubmit={add} className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
           <div className="space-y-1">
             <Label htmlFor="dl-title">Add your own deadline</Label>
@@ -128,55 +125,79 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
           or add your own above.
         </p>
       ) : (
-        <ul className="space-y-3">
-          {items.map((d) => (
-            <li key={d.id}>
-              <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <label className="flex min-w-0 flex-1 items-start gap-3">
-                  <input
-                    type="checkbox"
-                    className="mt-1 size-5"
-                    checked={d.completed}
-                    onChange={(e) => toggle(d.id, e.target.checked)}
-                    aria-label={`Mark ${d.title} done`}
-                  />
-                  <span className="min-w-0">
-                    <span
-                      className={
-                        d.completed
-                          ? "block text-sm font-semibold text-ink-2 line-through"
-                          : "block text-sm font-semibold text-ink"
-                      }
-                    >
-                      {d.slug ? (
-                        <Link href={`/colleges/${d.slug}`} className="hover:underline">
-                          {d.title}
-                        </Link>
-                      ) : (
-                        d.title
-                      )}
+        <ul className="space-y-2.5">
+          {items.map((d) => {
+            const passed = d.days < 0 && !d.completed;
+            const soon = !d.completed && d.days <= 3;
+            return (
+              <li key={d.id}>
+                <Card className="flex flex-row flex-wrap items-center justify-between gap-3 p-4">
+                  <label className="flex min-w-0 flex-1 items-start gap-3">
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-5"
+                      checked={d.completed}
+                      onChange={(e) => toggle(d.id, e.target.checked)}
+                      aria-label={`Mark ${d.title} done`}
+                    />
+                    <span className="min-w-0">
+                      <span
+                        className={cn(
+                          "block text-sm font-semibold",
+                          d.completed || passed
+                            ? "text-ink-2 line-through decoration-ink-2"
+                            : "text-ink",
+                        )}
+                      >
+                        {d.slug ? (
+                          <Link href={`/colleges/${d.slug}`} className="hover:underline">
+                            {d.title}
+                          </Link>
+                        ) : (
+                          d.title
+                        )}
+                      </span>
+                      <span
+                        className={cn(
+                          "block text-xs text-muted-foreground tabular-nums",
+                          (d.completed || passed) && "line-through decoration-ink-2",
+                        )}
+                      >
+                        {d.display}
+                      </span>
                     </span>
-                    <span className="block text-xs text-ink-2">{d.display}</span>
-                  </span>
-                </label>
-                <span
-                  className={`text-sm font-semibold ${d.completed ? "text-ink-2" : LEVEL_CLASS[d.level]}`}
-                >
-                  {daysText(d.days, d.completed)}
-                </span>
-                {d.category === "custom" ? (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Delete ${d.title}`}
-                    onClick={() => remove(d.id)}
+                  </label>
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 text-sm font-medium tabular-nums",
+                      d.completed
+                        ? "text-muted-foreground"
+                        : soon
+                          ? "text-bad-dark"
+                          : d.level === "amber"
+                            ? "text-warn"
+                            : "text-ink-2",
+                    )}
                   >
-                    <Trash2 className="size-4" aria-hidden="true" />
-                  </Button>
-                ) : null}
-              </Card>
-            </li>
-          ))}
+                    {soon ? (
+                      <span aria-hidden="true" className="size-2 rounded-full bg-bad-dot" />
+                    ) : null}
+                    {daysText(d.days, d.completed)}
+                  </span>
+                  {d.category === "custom" ? (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Delete ${d.title}`}
+                      onClick={() => remove(d.id)}
+                    >
+                      <Trash className="size-4" aria-hidden="true" />
+                    </Button>
+                  ) : null}
+                </Card>
+              </li>
+            );
+          })}
         </ul>
       )}
       <p className="text-xs text-ink-2">

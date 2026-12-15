@@ -258,13 +258,14 @@ export function DueIn({ days, date, className }: { days: number; date: string; c
   if (days > 14) return <span className="sr-only">Due {date}</span>;
   const soon = days <= 3;
   const label = days < 0 ? `${-days} ${-days === 1 ? "day" : "days"} late` : days === 0 ? "Today" : days === 1 ? "Tomorrow" : `in ${days} days`;
+  const srText = days < 0 ? `${label}, was due ${date}` : `Due ${label.toLowerCase()}, ${date}`;
   return (
     <span
       className={cn("inline-flex shrink-0 items-center justify-end gap-1.5 text-right text-sm font-medium tabular-nums", soon ? "text-bad-dark" : "text-muted-foreground", className)}
-      aria-label={days < 0 ? `${label}, was due ${date}` : `Due ${label.toLowerCase()}, ${date}`}
     >
       <span aria-hidden="true" className={cn("size-2 rounded-full", soon ? "bg-bad-dot" : "bg-warn-dot")} />
-      {label}
+      <span aria-hidden="true">{label}</span>
+      <span className="sr-only">{srText}</span>
     </span>
   );
 }

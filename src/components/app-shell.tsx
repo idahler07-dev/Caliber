@@ -15,17 +15,17 @@ import {
   GraduationCap,
   Home,
   LogOut,
+  MessageCircle,
   Search,
   Settings,
   Shield,
-  Sparkles,
   User,
   Users,
   Wallet,
   X,
 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
-import { Badge, Input, Kbd, Progress } from "@/components/ui/controls";
+import { Input, Kbd, Progress } from "@/components/ui/controls";
 import { CaliberLogo, CaliberMark } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
@@ -122,7 +122,7 @@ const PREPARE_ITEMS: NavItem[] = [
 const CAL_ITEM: NavItem = {
   href: "/cal",
   label: en.nav.cal,
-  icon: Sparkles,
+  icon: MessageCircle,
   matchPrefix: ["/cal"],
 };
 
@@ -160,7 +160,7 @@ const PHONE_TABS = [
     matchPrefix: ["/applications", "/deadlines", "/essays", "/money"],
   },
   { href: "/sat", label: "SAT", icon: BookOpenText, matchPrefix: ["/sat"] },
-  { href: "/cal", label: "Cal", icon: Sparkles, matchPrefix: ["/cal"] },
+  { href: "/cal", label: "Cal", icon: MessageCircle, matchPrefix: ["/cal"] },
 ];
 
 function isMatch(pathname: string, prefixes: string[]): boolean {
@@ -253,11 +253,11 @@ export function AppShell({
           {active ? (
             <motion.span
               layoutId={`shell-pill-${navId}`}
-              className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_var(--border),var(--sh-xs)]"
+              className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_var(--border)]"
               transition={{ type: "spring", stiffness: 520, damping: 40 }}
             />
           ) : null}
-          <Icon className="relative size-4 shrink-0" aria-hidden="true" />
+          <Icon className={cn("relative size-[18px] shrink-0", active ? "text-ink" : "text-muted-foreground")} aria-hidden="true" />
           <span className="relative truncate">{item.label}</span>
         </Link>
 
@@ -297,7 +297,7 @@ export function AppShell({
         aria-current={active ? "page" : undefined}
         className={cn(
           "relative grid size-11 place-items-center rounded-xl text-ink-2 transition-colors hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ring",
-          active && "bg-white text-ink shadow-[0_0_0_1px_var(--border),var(--sh-xs)]",
+          active && "bg-white text-ink shadow-[0_0_0_1px_var(--border)]",
         )}
       >
         <Icon className="size-5" aria-hidden="true" />
@@ -361,7 +361,7 @@ export function AppShell({
         <button
           type="button"
           onClick={() => void signOut({ redirectTo: "/" })}
-          className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-bad hover:bg-bad-bg"
+          className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-bad-dark hover:bg-bad-bg"
         >
           <LogOut className="size-4" aria-hidden="true" />
           Sign out
@@ -376,7 +376,7 @@ export function AppShell({
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-white/92 px-4 backdrop-blur-md md:hidden">
         <Link href="/home" className="inline-flex min-h-11 items-center gap-2">
           <CaliberMark className="h-7" />
-          <span className="text-sm font-bold tracking-[-0.01em] text-ink">
+          <span className="text-sm font-semibold tracking-[-0.01em] text-ink">
             {en.brand.name}
           </span>
         </Link>
@@ -400,7 +400,7 @@ export function AppShell({
               onClick={() => setAccountOpen((o) => !o)}
               className="grid size-11 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-bold text-white">
+              <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-semibold text-white">
                 {initials}
               </span>
             </button>
@@ -447,7 +447,7 @@ export function AppShell({
               onClick={() => setAccountOpen((o) => !o)}
               className="grid size-11 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-bold text-white">
+              <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-semibold text-white">
                 {initials}
               </span>
             </button>
@@ -470,7 +470,7 @@ export function AppShell({
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="flex h-10 w-full cursor-pointer items-center justify-between rounded-[10px] bg-white px-3 text-sm text-muted-foreground shadow-[0_0_0_1px_var(--border),var(--sh-xs)] transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ring"
+            className="flex h-10 w-full cursor-pointer items-center justify-between rounded-[10px] bg-white px-3 text-sm text-muted-foreground shadow-[0_0_0_1px_var(--border)] transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ring"
           >
             <span className="flex items-center gap-2">
               <Search className="size-3.5" aria-hidden="true" />
@@ -483,7 +483,7 @@ export function AppShell({
             <div className="flex flex-col gap-0.5">{renderNavLink(HOME_ITEM)}</div>
 
             <div>
-              <div className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              <div className="px-2.5 pb-1 text-label font-medium text-muted-foreground">
                 {en.nav.apply}
               </div>
               <div className="flex flex-col gap-0.5">
@@ -492,7 +492,7 @@ export function AppShell({
             </div>
 
             <div>
-              <div className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              <div className="px-2.5 pb-1 text-label font-medium text-muted-foreground">
                 {en.nav.prepare}
               </div>
               <div className="flex flex-col gap-0.5">
@@ -506,9 +506,9 @@ export function AppShell({
           <div className="mt-auto space-y-3 pt-4">
             <Link
               href="/profile"
-              className="block rounded-xl bg-white p-3 shadow-[0_0_0_1px_var(--border),var(--sh-xs)] transition-colors hover:bg-background"
+              className="block rounded-xl bg-white p-3 shadow-[0_0_0_1px_var(--border)] transition-colors hover:bg-background"
             >
-              <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-ink">
+              <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-ink tabular-nums">
                 <span>Profile {user.profilePercent}%</span>
                 <span className="text-muted-foreground">Complete</span>
               </div>
@@ -523,7 +523,7 @@ export function AppShell({
                 className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-xs font-bold text-white">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-xs font-semibold text-white">
                     {initials}
                   </span>
                   <div className="min-w-0">
@@ -535,9 +535,9 @@ export function AppShell({
                     </div>
                   </div>
                 </div>
-                <Badge variant={user.tier === "FREE" ? "muted" : "cal"}>
+                <span className="shrink-0 text-xs font-medium text-muted-foreground">
                   {user.tier === "FREE" ? "Free" : "Plus"}
-                </Badge>
+                </span>
               </button>
 
               {accountOpen ? (
@@ -569,8 +569,8 @@ export function AppShell({
               href={tab.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold transition-colors",
-                active ? "text-ink" : "text-muted-foreground hover:text-ink",
+                "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium transition-colors",
+                active ? "font-semibold text-ink" : "text-muted-foreground hover:text-ink",
               )}
             >
               <Icon

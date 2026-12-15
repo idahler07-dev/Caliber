@@ -78,7 +78,7 @@ export function TestRunner({ initial }: { initial: T }) {
             <p className="font-medium">{n + 1}. {q.stem}</p>
             <AnswerGroup value={q.chosen ?? ""} onValueChange={(v) => void choose(q.id, v)} aria-label={`Question ${n + 1} choices`}>
               {q.choices.map((c, k) => (
-                <AnswerChoice key={k} value={LETTERS[k]} letter={LETTERS[k]}><span className="mr-2 font-semibold">{LETTERS[k]}</span>{c}</AnswerChoice>
+                <AnswerChoice key={k} value={LETTERS[k]} letter={LETTERS[k]}>{c}</AnswerChoice>
               ))}
             </AnswerGroup>
           </Card></li>

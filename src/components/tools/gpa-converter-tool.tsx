@@ -187,7 +187,7 @@ export function GpaConverterTool({
             </div>
           </div>
 
-          <div className="text-4xl font-extrabold tracking-[-0.03em] text-ink [font-feature-settings:'tnum'_1]">
+          <div className="text-4xl font-semibold tracking-[-0.03em] text-ink tabular-nums">
             {converted !== null ? `${converted.toFixed(2)} / 4.00` : "—"}
           </div>
 
@@ -213,7 +213,7 @@ export function GpaConverterTool({
       <Card className="gap-4 p-6">
         <div>
           <Overline className="mb-1">College context</Overline>
-          <h2 className="text-lg font-bold text-ink">
+          <h2 className="text-lg font-semibold text-ink">
             How your converted GPA compares to sample US colleges
           </h2>
           <p className="text-sm text-ink-2">
@@ -237,11 +237,11 @@ export function GpaConverterTool({
                 <div className="space-y-0.5">
                   <Link
                     href={`/colleges/${c.slug}`}
-                    className="text-sm font-bold text-ink underline-offset-4 hover:underline"
+                    className="text-sm font-semibold text-ink underline-offset-4 hover:underline"
                   >
                     {c.name}
                   </Link>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="text-xs text-muted-foreground tabular-nums">
                     {c.city}, {c.state} · Avg GPA{" "}
                     {c.gpaAvg !== null ? c.gpaAvg.toFixed(2) : en.brand.notVerified}{" "}
                     · Admit{" "}
@@ -255,7 +255,7 @@ export function GpaConverterTool({
                   {diff !== null ? (
                     <Badge
                       variant={
-                        diff >= 0.05 ? "ok" : diff >= -0.15 ? "muted" : "streak"
+                        diff >= 0.05 ? "ok" : diff >= -0.15 ? "muted" : "warn"
                       }
                     >
                       {diff >= 0.05

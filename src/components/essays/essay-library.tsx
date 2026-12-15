@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Input, Label, Overline, Textarea } from "@/components/ui/controls";
+import { MeterBar } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/states";
 import { FileText } from "@/components/ui/icons";
 import { PROMPT_CATALOG, similarPrompts } from "@/lib/essays/prompts";
@@ -68,7 +69,7 @@ export function EssayLibrary({
   return (
     <div className="space-y-10">
       <section aria-labelledby="my-essays" className="space-y-3">
-        <h2 id="my-essays" className="text-lg font-semibold">
+        <h2 id="my-essays" className="text-lg font-semibold text-ink">
           My essays
         </h2>
         {essays.length === 0 ? (
@@ -88,16 +89,21 @@ export function EssayLibrary({
               const st = limitState(e.wordCount, e.wordLimit);
               return (
                 <li key={e.id}>
-                  <Card className="gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
+                  <Card className="gap-3 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-label font-medium text-muted-foreground">
+                        {e.college ? e.college.name : e.platform === "UC" ? "UC" : "Common App"}
+                      </span>
                       <Badge variant={STATUS_VARIANT[e.status]}>{STATUS_LABEL[e.status]}</Badge>
-                      {e.college ? <Badge>{e.college.name}</Badge> : <Badge>{e.platform === "UC" ? "UC" : "Common App"}</Badge>}
                     </div>
-                    <Link href={`/essays/${e.id}`} className="text-base font-semibold hover:underline">
+                    <Link href={`/essays/${e.id}`} className="text-base font-semibold text-ink hover:underline">
                       {e.title}
                     </Link>
                     <p className="line-clamp-2 text-sm text-muted-foreground">{e.prompt}</p>
-                    <p className="text-sm" aria-live="polite">
+                    {e.wordLimit && e.wordLimit > 0 ? (
+                      <MeterBar value={(e.wordCount / e.wordLimit) * 100} label={`${e.title} word count`} />
+                    ) : null}
+                    <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
                       {e.wordCount}
                       {e.wordLimit ? ` / ${e.wordLimit}` : ""} words
                       {st === "over" ? " (over the limit)" : ""}
@@ -190,7 +196,7 @@ export function EssayLibrary({
                   id="e-college"
                   value={collegeId}
                   onChange={(e) => setCollegeId(e.target.value)}
-                  className="h-10 w-full rounded-xl bg-white px-3 text-sm shadow-[0_0_0_1px_rgba(11,27,43,.12)]"
+                  className="h-10 w-full rounded-[10px] bg-white px-3 text-sm text-ink shadow-[0_0_0_1px_var(--input)]"
                 >
                   <option value="">No college</option>
                   {listColleges.map((c) => (

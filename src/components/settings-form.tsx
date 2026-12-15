@@ -86,7 +86,7 @@ export function SettingsForm({
     <Card className="p-6">
       <form onSubmit={handleSave} className="space-y-5">
         <div className="space-y-1">
-          <h2 className="text-lg font-bold text-ink">Display name &amp; time zone</h2>
+          <h2 className="text-lg font-semibold text-ink">Display name &amp; time zone</h2>
           <p className="text-sm text-ink-2">
             Deadlines, home greetings, and email reminders use this time zone. Updating it
             recalculates Applicant Local deadlines right away.

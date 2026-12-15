@@ -11,14 +11,23 @@ import type {
 } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Chip, Input, Label } from "@/components/ui/controls";
+import { CollegeLogo } from "@/components/ui/data";
 import { PageHeader } from "@/components/ui/layout";
 import {
   AffordabilityBadge,
   CategoryTag,
   EmptyState,
 } from "@/components/ui/states";
-import { CollegeLogoPlaceholder } from "@/components/colleges/college-logo-placeholder";
 import { en } from "@/messages/en";
+
+function formatAdmitOneIn(rate: number | null): string {
+  if (rate == null || rate <= 0) return en.brand.notVerified;
+  const frac = rate > 1 ? rate / 100 : rate;
+  if (frac <= 0) return en.brand.notVerified;
+  if (frac >= 0.67) return `${Math.round(frac * 100)}%`;
+  const denom = Math.max(1, Math.round(1 / frac));
+  return `1 in ${denom}`;
+}
 
 export type ExploreCollegeRow = {
   id: string;
@@ -191,16 +200,16 @@ export function ExploreView({
       ) : (
         <>
           {/* Desktop table (>=768px) */}
-          <div className="hidden overflow-x-auto rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)] md:block">
+          <div className="hidden overflow-x-auto rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)] md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b bg-tile/70 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-                  <th className="px-4 py-3">College</th>
-                  <th className="px-4 py-3">Admit rate</th>
-                  <th className="px-4 py-3">SAT mid-50%</th>
-                  <th className="px-4 py-3">Cost / yr</th>
-                  <th className="px-4 py-3">Intl aid</th>
-                  {isSignedIn ? <th className="px-4 py-3">Your fit</th> : null}
+                <tr className="border-b bg-subtle text-label font-medium text-muted-foreground">
+                  <th className="px-4 py-3 font-medium">College</th>
+                  <th className="px-4 py-3 font-medium">Admit</th>
+                  <th className="px-4 py-3 font-medium">SAT mid-50%</th>
+                  <th className="px-4 py-3 font-medium">Cost / yr</th>
+                  <th className="px-4 py-3 font-medium">Intl aid</th>
+                  {isSignedIn ? <th className="px-4 py-3 font-medium">Your fit</th> : null}
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -208,11 +217,11 @@ export function ExploreView({
                   <tr key={c.id} className="transition-colors hover:bg-subtle">
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
-                        <CollegeLogoPlaceholder name={c.name} size="sm" />
+                        <CollegeLogo name={c.name} size={36} />
                         <div className="min-w-0">
                           <Link
                             href={`/colleges/${c.slug}`}
-                            className="font-bold text-ink underline-offset-4 hover:underline"
+                            className="font-semibold text-ink underline-offset-4 hover:underline"
                           >
                             {c.name}
                           </Link>
@@ -222,12 +231,10 @@ export function ExploreView({
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 font-medium text-ink">
-                      {c.admitRate !== null
-                        ? `${Math.round(c.admitRate * 100)}%`
-                        : en.brand.notVerified}
+                    <td className="px-4 py-3.5 font-medium whitespace-nowrap text-ink tabular-nums">
+                      {formatAdmitOneIn(c.admitRate)}
                     </td>
-                    <td className="px-4 py-3.5 text-ink">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-ink tabular-nums">
                       {c.sat25 !== null && c.sat75 !== null ? (
                         `${c.sat25}–${c.sat75}`
                       ) : (
@@ -238,24 +245,24 @@ export function ExploreView({
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3.5 font-medium text-ink">
+                    <td className="px-4 py-3.5 font-medium whitespace-nowrap text-ink tabular-nums">
                       {c.costOfAttendance !== null
                         ? `$${c.costOfAttendance.toLocaleString("en-US")}`
                         : en.brand.notVerified}
                     </td>
                     <td className="px-4 py-3.5">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <Badge variant={c.meetsFullNeedIntl ? "ok" : "muted"}>
                           {formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}
                         </Badge>
                         {c.isfaaAccepted ? (
-                          <Badge variant="muted">ISFAA</Badge>
+                          <span className="text-label text-muted-foreground">· ISFAA</span>
                         ) : null}
                       </div>
                     </td>
                     {isSignedIn ? (
                       <td className="px-4 py-3.5">
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="flex flex-wrap gap-x-2.5 gap-y-1">
                           {c.fitCategory ? (
                             <CategoryTag category={c.fitCategory} />
                           ) : null}
@@ -276,11 +283,11 @@ export function ExploreView({
             {visibleColleges.map((c) => (
               <Card key={c.id} className="gap-3 p-4">
                 <div className="flex items-start gap-3">
-                  <CollegeLogoPlaceholder name={c.name} size="md" className="mt-1" />
-                  <div className="min-w-0 space-y-1">
+                  <CollegeLogo name={c.name} size={40} className="mt-0.5" />
+                  <div className="min-w-0 space-y-0.5">
                     <Link
                       href={`/colleges/${c.slug}`}
-                      className="inline-flex min-h-11 items-center text-base font-bold text-ink underline-offset-4 hover:underline"
+                      className="inline-flex min-h-11 items-center text-base font-semibold text-ink underline-offset-4 hover:underline"
                     >
                       {c.name}
                     </Link>
@@ -290,7 +297,7 @@ export function ExploreView({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {c.fitCategory ? <CategoryTag category={c.fitCategory} /> : null}
                   {c.affordabilityRisk ? (
                     <AffordabilityBadge risk={c.affordabilityRisk} />
@@ -298,16 +305,16 @@ export function ExploreView({
                   <Badge variant={c.meetsFullNeedIntl ? "ok" : "muted"}>
                     {formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}
                   </Badge>
-                  {c.isfaaAccepted ? <Badge variant="muted">ISFAA</Badge> : null}
+                  {c.isfaaAccepted ? (
+                    <span className="text-label text-muted-foreground">· ISFAA</span>
+                  ) : null}
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 border-t pt-3 text-xs">
+                <div className="grid grid-cols-3 gap-2 border-t pt-3 text-xs tabular-nums">
                   <div>
                     <div className="text-muted-foreground">Admit</div>
                     <div className="font-semibold text-ink">
-                      {c.admitRate !== null
-                        ? `${Math.round(c.admitRate * 100)}%`
-                        : en.brand.notVerified}
+                      {formatAdmitOneIn(c.admitRate)}
                     </div>
                   </div>
                   <div>

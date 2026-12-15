@@ -24,8 +24,8 @@ import type {
   TestPolicy,
 } from "@/generated/prisma/client";
 import { Badge, Card, Input, Label, Textarea } from "@/components/ui/controls";
+import { CollegeLogo } from "@/components/ui/data";
 import { Button } from "@/components/ui/button";
-import { CollegeLogoPlaceholder } from "@/components/colleges/college-logo-placeholder";
 import type { CdsH6Extract } from "@/lib/admissions/cds-h6";
 import type { ScorecardMappedCollege } from "@/lib/admissions/scorecard";
 import type { FreshnessStatus } from "@/lib/admissions/stale-facts";
@@ -653,28 +653,28 @@ export function ManageConsole({
       {/* Overview strip + mode switch */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card className="p-4">
-          <div className="text-xs font-semibold uppercase text-muted-foreground">
+          <div className="text-label font-medium text-muted-foreground">
             Colleges
           </div>
-          <div className="mt-1 text-2xl font-extrabold text-ink">{counts.total}</div>
+          <div className="mt-1 text-2xl font-semibold text-ink tabular-nums">{counts.total}</div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs font-semibold uppercase text-muted-foreground">
+          <div className="text-label font-medium text-muted-foreground">
             Fresh (&le;365d)
           </div>
-          <div className="mt-1 text-2xl font-extrabold text-ok">{counts.fresh}</div>
+          <div className="mt-1 text-2xl font-semibold text-ok-dark tabular-nums">{counts.fresh}</div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs font-semibold uppercase text-muted-foreground">
+          <div className="text-label font-medium text-muted-foreground">
             Stale (&gt;1 yr)
           </div>
-          <div className="mt-1 text-2xl font-extrabold text-warn">{counts.stale}</div>
+          <div className="mt-1 text-2xl font-semibold text-warn tabular-nums">{counts.stale}</div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs font-semibold uppercase text-muted-foreground">
+          <div className="text-label font-medium text-muted-foreground">
             Missing sources
           </div>
-          <div className="mt-1 text-2xl font-extrabold text-bad">{counts.missing}</div>
+          <div className="mt-1 text-2xl font-semibold text-bad-dark tabular-nums">{counts.missing}</div>
         </Card>
       </div>
 
@@ -731,7 +731,7 @@ export function ManageConsole({
 
             <select
               aria-label="Filter by source freshness"
-              className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
+              className="h-11 w-full rounded-[10px] bg-white px-3 text-sm text-ink shadow-[0_0_0_1px_var(--input)]"
               value={freshFilter}
               onChange={(e) =>
                 setFreshFilter(e.target.value as "ALL" | FreshnessStatus)
@@ -752,13 +752,9 @@ export function ManageConsole({
                     className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-subtle"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <CollegeLogoPlaceholder
-                        name={c.name}
-                        shortName={c.shortName}
-                        size="sm"
-                      />
+                      <CollegeLogo name={c.name} size={36} />
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-bold text-ink">
+                        <div className="truncate text-sm font-semibold text-ink">
                           {c.name}
                         </div>
                         <div className="text-xs text-muted-foreground">

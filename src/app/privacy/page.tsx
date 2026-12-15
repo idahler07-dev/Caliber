@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
         <div className="space-y-3 border-b pb-8">
           <Overline className="mb-0">Legal</Overline>
-          <h1 className="text-3xl font-extrabold tracking-[-0.025em] text-ink">
+          <h1 className="text-3xl font-semibold tracking-[-0.025em] text-ink">
             Privacy Policy
           </h1>
           <p className="text-sm text-ink-2">
@@ -23,7 +23,7 @@ export default function PrivacyPage() {
 
         <div className="mt-8 space-y-6">
           <Card className="gap-2 bg-subtle/70 p-5 shadow-none">
-            <h2 className="text-base font-bold text-ink">In plain language</h2>
+            <h2 className="text-base font-semibold text-ink">In plain language</h2>
             <ul className="list-disc space-y-1.5 pl-5 text-sm text-ink-2">
               <li>Your annual family budget band is private to you and excluded from parent reports at the database query layer.</li>
               <li>Your essays are private and are never used to train AI models.</li>
@@ -33,11 +33,11 @@ export default function PrivacyPage() {
           </Card>
 
           <section className="space-y-3 text-sm leading-relaxed text-ink-2">
-            <h2 className="text-base font-bold text-ink">1. Information we collect</h2>
+            <h2 className="text-base font-semibold text-ink">1. Information we collect</h2>
             <p>
               We store only the email, name, time zone (defaulting to UTC until updated), academic profile, preferences, and college list data you choose to save.
             </p>
-            <h2 className="text-base font-bold text-ink">2. Parent access boundaries</h2>
+            <h2 className="text-base font-semibold text-ink">2. Parent access boundaries</h2>
             <p>
               When you share a parent progress link, Caliber queries only deadlines, college list milestones, and SAT progress. Essays and family budget bands are omitted from all parent database queries.
             </p>

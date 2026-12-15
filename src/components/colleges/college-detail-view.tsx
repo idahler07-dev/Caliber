@@ -5,15 +5,14 @@ import Link from "next/link";
 import { toast } from "sonner";
 import {
   ArrowLeft,
+  ArrowRight,
   Bookmark,
-  BookmarkCheck,
   CalendarClock,
   CheckCircle2,
   ChevronDown,
   ExternalLink,
   Flag,
   Lock,
-  Sparkles,
 } from "@/components/ui/icons";
 import type {
   AffordabilityRisk,
@@ -26,12 +25,22 @@ import type {
   IntlAidPolicy,
   TestPolicy,
 } from "@/generated/prisma/client";
+import { AddRemoveButton } from "@/components/ui/add-remove-button";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Overline, Progress } from "@/components/ui/controls";
+import { Badge, Card, Overline } from "@/components/ui/controls";
+import { CollegeLogo, MeterBar } from "@/components/ui/data";
 import { AffordabilityBadge, CategoryTag } from "@/components/ui/states";
-import { CollegeLogoPlaceholder } from "@/components/colleges/college-logo-placeholder";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
+
+function formatAdmitOneIn(rate: number | null): string {
+  if (rate == null || rate <= 0) return en.brand.notVerified;
+  const frac = rate > 1 ? rate / 100 : rate;
+  if (frac <= 0) return en.brand.notVerified;
+  if (frac >= 0.67) return `${Math.round(frac * 100)}%`;
+  const denom = Math.max(1, Math.round(1 / frac));
+  return `1 in ${denom}`;
+}
 
 export type CollegeDetailRound = {
   id: string;
@@ -332,25 +341,14 @@ export function CollegeDetailView({
   };
 
   const listButton = isSignedIn ? (
-    <Button
-      type="button"
-      variant={onList ? "secondary" : "default"}
-      disabled={listBusy}
-      onClick={() => void handleToggleList()}
-      className="min-h-11 px-4"
-    >
-      {onList ? (
-        <>
-          <BookmarkCheck className="size-4 text-ok" aria-hidden="true" />
-          On your list
-        </>
-      ) : (
-        <>
-          <Bookmark className="size-4" aria-hidden="true" />
-          Add to list
-        </>
-      )}
-    </Button>
+    <AddRemoveButton
+      added={onList}
+      pending={listBusy}
+      variant="default"
+      onAdd={handleToggleList}
+      onRemove={handleToggleList}
+      className="px-4"
+    />
   ) : (
     <Button asChild className="min-h-11 px-4">
       <Link href={signInReturnUrl}>
@@ -374,7 +372,7 @@ export function CollegeDetailView({
       <div>
         <Link
           href="/colleges/explore"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink-2 transition-colors hover:text-ink"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Explore colleges
@@ -384,14 +382,10 @@ export function CollegeDetailView({
       {/* Header */}
       <header className="flex flex-col justify-between gap-5 border-b pb-7 md:flex-row md:items-center">
         <div className="flex items-start gap-4">
-          <CollegeLogoPlaceholder
-            name={college.name}
-            shortName={college.shortName}
-            size="lg"
-          />
+          <CollegeLogo name={college.name} size={52} />
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-[28px] leading-[34px] font-extrabold tracking-[-0.03em] text-ink sm:text-[32px] sm:leading-[40px]">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.025em] text-ink sm:text-[32px] sm:leading-[40px]">
                 {college.name}
               </h1>
               {college.aid?.meetsFullNeedIntl ? (
@@ -423,7 +417,7 @@ export function CollegeDetailView({
               <div className="flex flex-wrap items-center gap-1.5">
                 <CategoryTag category={fit.category} />
                 {fit.fitScore !== null ? (
-                  <span className="text-sm font-extrabold text-ink">
+                  <span className="text-sm font-semibold text-ink tabular-nums">
                     {fit.fitScore}%
                   </span>
                 ) : null}
@@ -437,10 +431,10 @@ export function CollegeDetailView({
             </div>
           ) : (
             <div className="space-y-1">
-              <div className="text-sm font-bold text-ink">Sign in to score</div>
+              <div className="text-sm font-semibold text-ink">Sign in to score</div>
               <Link
                 href={signInReturnUrl}
-                className="text-xs font-semibold text-ink-2 underline underline-offset-4 hover:text-ink"
+                className="text-xs font-medium text-ink-2 underline underline-offset-4 hover:text-ink"
               >
                 See your Reach/Match/Safety
               </Link>
@@ -450,17 +444,15 @@ export function CollegeDetailView({
 
         <Card className="justify-between gap-2 p-4">
           <Overline className="mb-0">Admission rate</Overline>
-          <div className="text-2xl font-extrabold tracking-[-0.02em] whitespace-nowrap text-ink tabular-nums">
-            {college.admitRate !== null
-              ? `${Math.round(college.admitRate * 100)}%`
-              : en.brand.notVerified}
+          <div className="text-2xl font-medium tracking-[-0.025em] whitespace-nowrap text-ink tabular-nums">
+            {formatAdmitOneIn(college.admitRate)}
           </div>
           <p className="text-xs text-muted-foreground">Overall acceptance</p>
         </Card>
 
         <Card className="justify-between gap-2 p-4">
           <Overline className="mb-0">SAT middle 50%</Overline>
-          <div className="text-2xl font-extrabold tracking-[-0.02em] whitespace-nowrap text-ink tabular-nums">
+          <div className="text-2xl font-medium tracking-[-0.025em] whitespace-nowrap text-ink tabular-nums">
             {college.sat25 !== null && college.sat75 !== null
               ? `${college.sat25}–${college.sat75}`
               : college.testPolicy === "TEST_BLIND"
@@ -474,7 +466,7 @@ export function CollegeDetailView({
 
         <Card className="justify-between gap-2 p-4">
           <Overline className="mb-0">Cost per year</Overline>
-          <div className="text-2xl font-extrabold tracking-[-0.02em] whitespace-nowrap text-ink tabular-nums">
+          <div className="text-2xl font-medium tracking-[-0.025em] whitespace-nowrap text-ink tabular-nums">
             {formatUsd(college.costOfAttendance)}
           </div>
           <p className="text-xs text-muted-foreground">
@@ -578,9 +570,9 @@ export function CollegeDetailView({
                       ).map((part) => (
                         <div
                           key={part.key}
-                          className="space-y-1.5 rounded-xl bg-subtle p-3.5"
+                          className="space-y-2 rounded-xl bg-subtle p-3.5"
                         >
-                          <div className="flex items-center justify-between text-xs font-semibold">
+                          <div className="flex items-center justify-between text-xs font-medium tabular-nums">
                             <span className="text-ink">
                               {part.label} ({part.weight})
                             </span>
@@ -588,9 +580,9 @@ export function CollegeDetailView({
                               {part.val === "n/a" ? "n/a" : `${part.val}%`}
                             </span>
                           </div>
-                          <Progress
+                          <MeterBar
                             value={part.val === "n/a" ? 0 : part.val}
-                            aria-label={part.label}
+                            label={part.label}
                           />
                         </div>
                       ))}
@@ -625,7 +617,7 @@ export function CollegeDetailView({
               ) : (
                 <Card className="gap-4 p-6">
                   <Overline className="mb-0">Personalized fit</Overline>
-                  <h2 className="text-lg font-bold text-ink">
+                  <h2 className="text-lg font-semibold text-ink">
                     See whether {college.shortName || college.name} is a Reach, Match, or Safety for you
                   </h2>
                   <p className="text-sm leading-relaxed text-ink-2">
@@ -643,11 +635,11 @@ export function CollegeDetailView({
               )}
 
               {/* Calm inline Plus preview (never locks free content) */}
-              <Card className="gap-4 border-dashed bg-subtle/40 p-6">
+              <Card className="gap-4 bg-subtle/40 p-6">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <Badge variant="cal">Plus</Badge>
-                    <span className="text-sm font-bold text-ink">
+                    <span className="text-sm font-semibold text-ink">
                       Cal&apos;s deep international admissions read
                     </span>
                   </div>
@@ -656,14 +648,14 @@ export function CollegeDetailView({
                 <p className="text-sm text-ink-2">
                   Context on how past international aid decisions, supplement essays, and ED vs RD admit rates interact for your country and budget.
                 </p>
-                <div className="rounded-xl border bg-white p-3.5 text-xs text-muted-foreground blur-[2px] select-none">
+                <div className="rounded-xl bg-white p-3.5 text-xs text-muted-foreground shadow-[0_0_0_1px_var(--border)] blur-[2px] select-none">
                   For students applying from outside the US with need, early round strategy depends on how {college.name} balances merit vs need-based aid...
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button asChild variant="secondary" size="sm" className="min-h-11 px-4">
                     <Link href={isSignedIn ? "/settings/plan" : signInReturnUrl}>
-                      <Sparkles className="size-4 text-cal" aria-hidden="true" />
                       Learn about Plus
+                      <ArrowRight className="size-4" aria-hidden="true" />
                     </Link>
                   </Button>
                 </div>
@@ -683,7 +675,7 @@ export function CollegeDetailView({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <Overline className="mb-1">Rounds &amp; deadlines</Overline>
-                    <h2 className="text-lg font-bold text-ink">
+                    <h2 className="text-lg font-semibold text-ink">
                       Upcoming admission deadlines
                     </h2>
                   </div>
@@ -704,19 +696,21 @@ export function CollegeDetailView({
                         className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-bold text-ink">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="text-sm font-semibold text-ink">
                               {round.name}
                             </span>
-                            <Badge variant="muted">{round.roundType}</Badge>
+                            <span className="text-label text-muted-foreground">
+                              {round.roundType}
+                            </span>
                             {round.isBinding ? (
                               <Badge variant="bad">Binding</Badge>
                             ) : null}
                             {round.isRestrictive && !round.isBinding ? (
-                              <Badge variant="streak">Restrictive</Badge>
+                              <Badge variant="warn">Restrictive</Badge>
                             ) : null}
                           </div>
-                          <div className="flex items-center gap-1.5 text-xs text-ink-2">
+                          <div className="flex items-center gap-1.5 text-xs text-ink-2 tabular-nums">
                             <CalendarClock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                             <span>{round.deadlineDisplay}</span>
                           </div>
@@ -727,9 +721,10 @@ export function CollegeDetailView({
                             round.urgency === "red"
                               ? "bad"
                               : round.urgency === "amber"
-                                ? "streak"
+                                ? "warn"
                                 : "muted"
                           }
+                          className="tabular-nums"
                         >
                           {round.daysLeft < 0
                             ? "Passed"
@@ -828,6 +823,56 @@ export function CollegeDetailView({
               aria-labelledby="tab-aid"
               className="space-y-6"
             >
+              {college.costOfAttendance != null &&
+              college.costOfAttendance > 0 &&
+              college.aid?.avgIntlAwardUsd != null &&
+              college.aid.avgIntlAwardUsd > 0 ? (
+                <Card className="gap-4 p-6">
+                  <Overline className="mb-0">Estimated cost split (per year)</Overline>
+                  {(() => {
+                    const coa = college.costOfAttendance;
+                    const award = Math.min(coa, college.aid.avgIntlAwardUsd);
+                    const pay = Math.max(0, coa - award);
+                    const aidPct = Math.round((award / coa) * 100);
+                    return (
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm tabular-nums">
+                          <span className="text-ink-2">
+                            Sticker price{" "}
+                            <strong className="font-semibold text-ink">
+                              ${coa.toLocaleString("en-US")}
+                            </strong>
+                          </span>
+                          <span className="font-semibold text-ink">
+                            Est. you pay: ${pay.toLocaleString("en-US")}/yr
+                          </span>
+                        </div>
+                        <div
+                          role="img"
+                          aria-label={`Average aid covers $${award.toLocaleString("en-US")} (${aidPct}%), leaving $${pay.toLocaleString("en-US")} per year.`}
+                          className="flex h-3 w-full overflow-hidden rounded-full bg-track"
+                        >
+                          <span
+                            className="bg-cal-strong"
+                            style={{ width: `${aidPct}%` }}
+                          />
+                        </div>
+                        <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+                          <span className="inline-flex items-center gap-1.5">
+                            <span aria-hidden="true" className="size-2 rounded-full bg-cal-strong" />
+                            Avg intl aid: ${award.toLocaleString("en-US")} ({aidPct}%)
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <span aria-hidden="true" className="size-2 rounded-full bg-track shadow-[inset_0_0_0_1px_var(--border)]" />
+                            You pay: ${pay.toLocaleString("en-US")}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </Card>
+              ) : null}
+
               <Card className="gap-0 divide-y p-6">
                 <Overline className="mb-2">Costs &amp; international financial aid</Overline>
                 <FactRow
@@ -947,14 +992,21 @@ export function CollegeDetailView({
                         (major.toLowerCase().includes(studentMajor!.toLowerCase()) ||
                           studentMajor!.toLowerCase().includes(major.toLowerCase()));
                       return (
-                        <Badge
+                        <span
                           key={major}
-                          variant={matchesStudent ? "ok" : "muted"}
-                          className="h-7 px-3 text-xs"
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1 text-xs font-medium",
+                            matchesStudent
+                              ? "bg-ok-bg/60 text-ok-dark shadow-[0_0_0_1px_var(--ok-line)]"
+                              : "bg-subtle text-ink shadow-[0_0_0_1px_var(--border)]",
+                          )}
                         >
+                          {matchesStudent ? (
+                            <span aria-hidden="true" className="size-1.5 rounded-full bg-ok-dot" />
+                          ) : null}
                           {major}
                           {matchesStudent ? " · matches yours" : ""}
-                        </Badge>
+                        </span>
                       );
                     })}
                   </div>

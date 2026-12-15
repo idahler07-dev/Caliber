@@ -4,10 +4,10 @@ import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Trash2 } from "@/components/ui/icons";
+import { Trash } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/controls";
-import { CollegeLogoPlaceholder } from "@/components/colleges/college-logo-placeholder";
+import { CollegeLogo, StepsBar } from "@/components/ui/data";
 
 export type AppItemProp = {
   id: string;
@@ -70,7 +70,7 @@ export function ApplicationsView({
   return (
     <div className="space-y-6">
       {startable.length > 0 ? (
-        <Card className="space-y-3 p-4">
+        <Card className="gap-3 p-5">
           <p className="text-sm font-semibold text-ink">Start an application</p>
           <div className="flex flex-wrap gap-2">
             {startable.map((s) => (
@@ -102,10 +102,10 @@ export function ApplicationsView({
         const done = app.items.filter((i) => i.done).length;
         const groups = Array.from(new Set(app.items.map((i) => i.groupName)));
         return (
-          <Card key={app.id} className="space-y-4 p-4">
+          <Card key={app.id} className="gap-4 p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
-                <CollegeLogoPlaceholder name={app.name} size="sm" className="mt-0.5" />
+                <CollegeLogo name={app.name} size={40} className="mt-0.5" />
                 <div>
                   <Link
                     href={`/colleges/${app.slug}`}
@@ -113,7 +113,7 @@ export function ApplicationsView({
                   >
                     {app.name}
                   </Link>
-                  <p className="text-sm text-ink-2">
+                  <p className="text-sm text-ink-2 tabular-nums">
                     {done} of {app.items.length} done
                     {app.deadlineDisplay ? ` · ${app.deadlineDisplay}` : ""}
                   </p>
@@ -122,7 +122,7 @@ export function ApplicationsView({
               <div className="flex items-center gap-2">
                 <select
                   aria-label={`Status for ${app.name}`}
-                  className="h-11 rounded-lg border border-border bg-white px-3 text-sm text-ink"
+                  className="h-11 rounded-[10px] bg-white px-3 text-sm text-ink shadow-[0_0_0_1px_var(--input)]"
                   value={app.status}
                   onChange={(e) =>
                     run(
@@ -146,13 +146,16 @@ export function ApplicationsView({
                     run("DELETE", { applicationId: app.id }, "Could not delete.")
                   }
                 >
-                  <Trash2 className="size-4" aria-hidden="true" />
+                  <Trash className="size-4" aria-hidden="true" />
                 </Button>
               </div>
             </div>
+            {app.items.length > 0 ? (
+              <StepsBar done={done} total={app.items.length} />
+            ) : null}
             {groups.map((g) => (
-              <div key={g} className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-ink-2">
+              <div key={g} className="space-y-2 border-t pt-3">
+                <p className="text-label font-medium text-muted-foreground">
                   {g}
                 </p>
                 <ul className="space-y-2">

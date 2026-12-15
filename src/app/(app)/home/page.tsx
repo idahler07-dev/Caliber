@@ -2,15 +2,27 @@ import Link from "next/link";
 import { formatInTimeZone } from "date-fns-tz";
 import {
   ArrowRight,
-  CheckCircle2,
+  Calendar,
+  Chalkboard,
+  CheckCircle,
+  ChevronRight,
   Circle,
   Compass,
-  Sparkles,
+  GraduationCap,
+  ListChecks,
 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { CRing } from "@/components/ui/c-ring";
 import { Cal } from "@/components/ui/cal";
-import { Badge, Card, ListRow, Overline, Progress } from "@/components/ui/controls";
+import { Card, ListRow } from "@/components/ui/controls";
+import {
+  CardTitle,
+  CollegeLogo,
+  DateTile,
+  DueIn,
+  FocusStat,
+  StepsBar,
+} from "@/components/ui/data";
 import { PageHeader } from "@/components/ui/layout";
 import {
   AffordabilityBadge,
@@ -24,7 +36,10 @@ import {
   type CollegeFitInput,
   type StudentFitInput,
 } from "@/lib/admissions/suggestions";
+import { daysLeft } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
+import { listDeadlines } from "@/server/deadlines";
+import { latestEstimates, practiceQuota, reviewCounts } from "@/server/sat";
 import { requireCurrentUser } from "@/server/session";
 import { en } from "@/messages/en";
 
@@ -52,17 +67,48 @@ function formatMoney(usd: number | null): string {
   return `$${usd.toLocaleString("en-US")}/yr`;
 }
 
+function formatAdmitOneIn(rate: number | null | undefined): string {
+  if (rate == null || rate <= 0) return en.brand.notVerified;
+  const frac = rate > 1 ? rate / 100 : rate;
+  if (frac <= 0) return en.brand.notVerified;
+  if (frac >= 0.67) return `${Math.round(frac * 100)}%`;
+  const denom = Math.max(1, Math.round(1 / frac));
+  return `1 in ${denom}`;
+}
+
 export default async function HomePage() {
   const user = await requireCurrentUser("/home");
-  const colleges = await prisma.college.findMany({
-    include: {
-      aid: true,
-    },
-    orderBy: { name: "asc" },
-  });
+  const [colleges, deadlines, satQuota, satReview, satEst] = await Promise.all([
+    prisma.college.findMany({
+      include: {
+        aid: true,
+      },
+      orderBy: { name: "asc" },
+    }),
+    listDeadlines(user.id),
+    practiceQuota(user.id),
+    reviewCounts(user.id),
+    latestEstimates(user.id),
+  ]);
 
   const displayName = user.profile?.preferredName ?? user.name ?? "Student";
   const { greeting, dateLabel, tz } = getGreetingAndDate(user.timeZone);
+  const now = new Date();
+
+  const upcomingDeadlines = deadlines
+    .filter((d) => !d.completed)
+    .slice(0, 3)
+    .map((d) => ({
+      id: d.id,
+      title: d.title,
+      days: daysLeft(d.dueAt, now, tz),
+      shortDate: formatInTimeZone(d.dueAt, tz, "MMM d"),
+    }));
+
+  const currentSat =
+    satEst.RW != null && satEst.MATH != null
+      ? satEst.RW + satEst.MATH
+      : (user.profile?.satTakenScore ?? null);
 
   const profileSummary = computeProfileCompletion({
     ageConfirmedAt: user.ageConfirmedAt,
@@ -135,67 +181,151 @@ export default async function HomePage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        kicker={`${dateLabel} · ${tz}`}
+        kicker={`${dateLabel} · ${tz}${
+          user.profile?.graduationYear
+            ? ` · Class of ${user.profile.graduationYear}`
+            : ""
+        }`}
         title={`${greeting}, ${displayName}`}
         lede="Your starting plan, next steps, and 9 matched US colleges."
-        aside={
-          user.profile?.graduationYear ? (
-            <Badge variant="muted" className="h-7 px-3 text-xs">
-              Class of {user.profile.graduationYear}
-            </Badge>
-          ) : null
-        }
       />
+
+      {/* Quiet bento strip: one dark Next step tile, deadlines, SAT today */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="flex flex-col justify-between gap-4 rounded-[20px] bg-ink p-5 text-white md:col-span-2 lg:col-span-1">
+          <div className="space-y-2">
+            <div className="text-label font-medium text-white/60">Next step</div>
+            <h2 className="text-lg font-semibold leading-6 tracking-[-.015em] text-white">
+              {nextChecklistItem
+                ? nextChecklistItem.title
+                : "Review your 9 matched colleges"}
+            </h2>
+            <p className="text-sm text-white/70">
+              {nextChecklistItem
+                ? `${nextChecklistItem.minutes} min · Sharpens your Reach, Match, and Safety bands.`
+                : "Your Stage 2 profile basics are complete. Compare aid and start your list."}
+            </p>
+          </div>
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <span className="text-label text-white/60 tabular-nums">
+              {profileSummary.stage2CompleteCount} of{" "}
+              {profileSummary.stage2TotalCount} steps done
+            </span>
+            <Link
+              href={nextChecklistItem?.href ?? "/colleges/explore"}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[12px] bg-white px-4 text-sm font-semibold text-ink no-underline transition-transform duration-150 hover:bg-white/90 active:scale-[.985]"
+            >
+              {nextChecklistItem ? "Continue" : "Explore colleges"}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+
+        <Card className="gap-4 p-5">
+          <CardTitle
+            icon={Calendar}
+            title="Deadlines"
+            aside={
+              <Link
+                href="/deadlines"
+                className="text-label font-medium text-muted-foreground hover:text-ink"
+              >
+                All
+              </Link>
+            }
+          />
+          {upcomingDeadlines.length === 0 ? (
+            <div className="flex flex-1 flex-col justify-between gap-2 text-sm text-muted-foreground">
+              <p>Pick a college round or add a task to track dates here.</p>
+              <Link
+                href="/deadlines"
+                className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:underline"
+              >
+                Add deadline
+                <ChevronRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {upcomingDeadlines.map((d) => (
+                <Link
+                  key={d.id}
+                  href="/deadlines"
+                  className="flex items-center gap-3 rounded-xl px-1.5 py-1 transition-colors hover:bg-subtle"
+                >
+                  <DateTile date={d.shortDate} soon={d.days <= 3} />
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
+                    {d.title}
+                  </span>
+                  <DueIn days={d.days} date={d.shortDate} />
+                </Link>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        <Card className="gap-4 p-5">
+          <CardTitle
+            icon={Chalkboard}
+            title="SAT today"
+            aside={
+              <Link
+                href="/sat"
+                className="text-label font-medium text-muted-foreground hover:text-ink"
+              >
+                Overview
+              </Link>
+            }
+          />
+          <FocusStat
+            label={currentSat != null ? "Score estimate" : "Daily questions left"}
+            value={
+              currentSat != null
+                ? currentSat
+                : Number.isFinite(satQuota.limit)
+                  ? satQuota.left
+                  : satQuota.used
+            }
+            unit={
+              currentSat != null
+                ? "/ 1600"
+                : Number.isFinite(satQuota.limit)
+                  ? `of ${satQuota.limit}`
+                  : "answered"
+            }
+            line={`${satReview.due} review ${satReview.due === 1 ? "question" : "questions"} due · ${
+              Number.isFinite(satQuota.limit)
+                ? `${satQuota.left} of ${satQuota.limit} left today`
+                : `${satQuota.used} answered today`
+            }`}
+          />
+          <div className="mt-auto">
+            <Button asChild variant="secondary" size="sm" className="w-full">
+              <Link href="/sat/practice">Practice questions</Link>
+            </Button>
+          </div>
+        </Card>
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         <div className="space-y-6">
-          {/* Next step card */}
-          <Card className="gap-4 p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-1">
-                <Overline className="mb-1">Next step</Overline>
-                <h2 className="text-xl font-bold tracking-[-0.015em] text-ink">
-                  {nextChecklistItem
-                    ? `${nextChecklistItem.title} · ${nextChecklistItem.minutes} min`
-                    : "Explore and compare your 9 matched colleges"}
-                </h2>
-                <p className="text-sm text-ink-2">
-                  {nextChecklistItem
-                    ? "Adding Stage 2 details sharpens your Reach, Match, and Safety bands."
-                    : "Your Stage 2 profile basics are complete. Review aid details and start building your list."}
-                </p>
-              </div>
-              <Button asChild>
-                <Link href={nextChecklistItem?.href ?? "/colleges/explore"}>
-                  {nextChecklistItem ? "Continue" : "Explore colleges"}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-          </Card>
-
           {/* Stage 2 progressive setup checklist */}
           <Card className="gap-4 p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-bold text-ink">
-                  {en.home.checklistTitle}
-                </h2>
-                <p className="text-sm text-ink-2">{en.home.checklistSubtitle}</p>
-              </div>
-              <span className="text-xs font-semibold text-muted-foreground">
-                {profileSummary.stage2CompleteCount} of{" "}
-                {profileSummary.stage2TotalCount} done
-              </span>
-            </div>
-
-            <Progress
-              value={
-                (profileSummary.stage2CompleteCount /
-                  Math.max(1, profileSummary.stage2TotalCount)) *
-                100
+            <CardTitle
+              icon={ListChecks}
+              title={en.home.checklistTitle}
+              aside={
+                <span className="text-label font-medium text-muted-foreground tabular-nums">
+                  {profileSummary.stage2CompleteCount} of{" "}
+                  {profileSummary.stage2TotalCount} done
+                </span>
               }
-              aria-label="Stage 2 setup checklist progress"
+            />
+            <p className="text-sm text-ink-2">{en.home.checklistSubtitle}</p>
+
+            <StepsBar
+              done={profileSummary.stage2CompleteCount}
+              total={profileSummary.stage2TotalCount}
             />
 
             <div className="divide-y">
@@ -203,8 +333,8 @@ export default async function HomePage() {
                 <ListRow key={item.id} className="justify-between px-1 py-2.5">
                   <div className="flex min-w-0 items-center gap-3">
                     {item.done ? (
-                      <CheckCircle2
-                        className="size-4 shrink-0 text-ok"
+                      <CheckCircle
+                        className="size-4 shrink-0 text-ok-dot"
                         aria-hidden="true"
                       />
                     ) : (
@@ -223,7 +353,7 @@ export default async function HomePage() {
                       >
                         {item.title}
                       </span>
-                      <span className="ml-2 text-xs text-muted-foreground">
+                      <span className="ml-2 text-xs text-muted-foreground tabular-nums">
                         · {item.minutes} min
                       </span>
                     </div>
@@ -236,41 +366,41 @@ export default async function HomePage() {
             </div>
           </Card>
 
-          {/* 9 matched sample colleges */}
+          {/* 9 matched colleges */}
           <Card className="gap-5 p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-ink">
-                  {en.home.matchesTitle}
-                </h2>
-                <p className="text-sm text-ink-2">{en.home.matchesSubtitle}</p>
-              </div>
-              <Button asChild variant="secondary" size="sm">
-                <Link href="/colleges/explore">Explore all 20</Link>
-              </Button>
-            </div>
+            <CardTitle
+              icon={GraduationCap}
+              title={en.home.matchesTitle}
+              aside={
+                <Button asChild variant="secondary" size="sm">
+                  <Link href="/colleges/explore">
+                    Explore all {colleges.length.toLocaleString("en-US")}
+                  </Link>
+                </Button>
+              }
+            />
+            <p className="-mt-2 text-sm text-ink-2">{en.home.matchesSubtitle}</p>
 
-            {/* Balance summary */}
-            <div className="grid grid-cols-3 gap-3 rounded-2xl bg-subtle p-3.5">
-              <div>
-                <div className="text-xs font-semibold text-bad-dark">Reach</div>
-                <div className="text-xl font-extrabold text-ink">{reachCount}</div>
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-warn">Match</div>
-                <div className="text-xl font-extrabold text-ink">{matchCount}</div>
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-ok-dark">Safety</div>
-                <div className="text-xl font-extrabold text-ink">{safetyCount}</div>
-              </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-y py-2.5 text-sm tabular-nums">
+              <span className="inline-flex items-center gap-2 text-ink">
+                <CategoryTag category="REACH" />
+                <span className="text-muted-foreground">{reachCount}</span>
+              </span>
+              <span className="inline-flex items-center gap-2 text-ink">
+                <CategoryTag category="MATCH" />
+                <span className="text-muted-foreground">{matchCount}</span>
+              </span>
+              <span className="inline-flex items-center gap-2 text-ink">
+                <CategoryTag category="SAFETY" />
+                <span className="text-muted-foreground">{safetyCount}</span>
+              </span>
             </div>
 
             {matches.length === 0 ? (
               <EmptyState
                 icon={<Compass className="size-5" aria-hidden="true" />}
-                title="No sample colleges loaded yet"
-                description="Run the database seed to load the 20 sample international-aid colleges."
+                title="No colleges loaded yet"
+                description="Load the college catalog to see matched schools here."
                 action={
                   <Button asChild>
                     <Link href="/colleges/explore">Open Explore</Link>
@@ -284,38 +414,38 @@ export default async function HomePage() {
                   return (
                     <div
                       key={college.id}
-                      className="flex flex-col gap-2.5 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                     >
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Link
-                            href={`/colleges/${college.slug}`}
-                            className="text-base font-bold text-ink underline-offset-4 hover:underline"
-                          >
-                            {college.name}
-                          </Link>
-                          <CategoryTag category={fit.category} />
-                          <AffordabilityBadge risk={fit.affordabilityRisk} />
-                        </div>
-                        <p className="text-sm text-ink-2">{fit.reason}</p>
-                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                          <span>
-                            {college.city}, {college.state}
-                          </span>
-                          <span>
-                            Admit:{" "}
-                            {college.admitRate != null
-                              ? `${Math.round(college.admitRate * 100)}%`
-                              : en.brand.notVerified}
-                          </span>
-                          <span>
-                            Cost: {formatMoney(college.costOfAttendance ?? null)}
-                          </span>
-                          <span>
-                            {fullEval.fitScore !== null
-                              ? `Fit: ${fullEval.fitScore}% · Based on ${fullEval.signalsCompared} of 4 parts`
-                              : "Add your scores to see your fit."}
-                          </span>
+                      <div className="flex min-w-0 items-start gap-3">
+                        <CollegeLogo name={college.name} size={40} />
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <Link
+                              href={`/colleges/${college.slug}`}
+                              className="text-base font-semibold text-ink underline-offset-4 hover:underline"
+                            >
+                              {college.name}
+                            </Link>
+                            <CategoryTag category={fit.category} />
+                            <AffordabilityBadge risk={fit.affordabilityRisk} />
+                          </div>
+                          <p className="text-sm text-ink-2">{fit.reason}</p>
+                          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                            <span>
+                              {college.city}, {college.state}
+                            </span>
+                            <span>
+                              Admit: {formatAdmitOneIn(college.admitRate)}
+                            </span>
+                            <span>
+                              Cost: {formatMoney(college.costOfAttendance ?? null)}
+                            </span>
+                            <span>
+                              {fullEval.fitScore !== null
+                                ? `Fit: ${fullEval.fitScore}% · ${fullEval.signalsCompared} of 4 parts`
+                                : "Add your scores to see your fit."}
+                            </span>
+                          </div>
                         </div>
                       </div>
                       <Button
@@ -344,8 +474,10 @@ export default async function HomePage() {
             <div className="flex items-center gap-4">
               <CRing value={profileSummary.percent / 100} size={72} label />
               <div>
-                <Overline className="mb-1">Profile strength</Overline>
-                <div className="text-lg font-extrabold text-ink">
+                <div className="text-label font-medium text-muted-foreground">
+                  Profile strength
+                </div>
+                <div className="mt-0.5 text-lg font-semibold text-ink tabular-nums">
                   {profileSummary.percent} / 100
                 </div>
                 <p className="text-xs text-muted-foreground">
@@ -375,7 +507,7 @@ export default async function HomePage() {
             <div className="flex items-center gap-3">
               <Cal size={32} />
               <div>
-                <div className="text-sm font-bold text-ink">Ask Cal</div>
+                <div className="text-sm font-semibold text-ink">Ask Cal</div>
                 <div className="text-xs text-muted-foreground">
                   Counselor &amp; SAT tutor
                 </div>
@@ -386,10 +518,33 @@ export default async function HomePage() {
             </p>
             <Button asChild variant="secondary" className="w-full">
               <Link href="/cal">
-                <Sparkles className="size-4" aria-hidden="true" />
                 Ask Cal what to do this week
+                <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </Button>
+          </Card>
+
+          <Card className="gap-2 p-5">
+            <div className="text-label font-medium text-muted-foreground">
+              Jump to
+            </div>
+            <div className="divide-y">
+              {[
+                { href: "/colleges/list", label: "My college list" },
+                { href: "/essays", label: "Essays & supplements" },
+                { href: "/money", label: "Cost & aid estimator" },
+                { href: "/sat/review", label: "SAT spaced review" },
+              ].map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="flex items-center justify-between py-2.5 text-sm font-medium text-ink-2 transition-colors hover:text-ink"
+                >
+                  <span>{link.label}</span>
+                  <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
           </Card>
         </div>
       </div>
