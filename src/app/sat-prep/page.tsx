@@ -4,6 +4,7 @@ import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { SatPreview, ScorePreview } from "@/components/landing/previews";
 import { Button } from "@/components/ui/button";
+import { CalPeek } from "@/components/ui/cal-peek";
 
 export const metadata = {
   title: "SAT Prep",
@@ -53,7 +54,9 @@ export default function SatPrepPublicPage() {
           </div>
 
           <div className="dots relative rounded-[28px] p-6 shadow-[0_0_0_1px_var(--border)] sm:p-12">
-            <SatPreview />
+            <CalPeek size={56}>
+              <SatPreview />
+            </CalPeek>
             <div className="mt-4 sm:-mb-16 sm:ml-auto sm:w-[78%]">
               <ScorePreview />
             </div>

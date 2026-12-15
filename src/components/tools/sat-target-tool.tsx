@@ -8,6 +8,7 @@ import { Badge, Card, FieldError, Input, Label, Overline } from "@/components/ui
 import { PageHeader } from "@/components/ui/layout";
 import { CategoryTag } from "@/components/ui/states";
 import { CollegeLogo } from "@/components/ui/data";
+import { CalPeek } from "@/components/ui/cal-peek";
 import type { ToolCollegeRow } from "@/components/tools/gpa-converter-tool";
 import {
   computeSatTargetForCollege,
@@ -314,7 +315,8 @@ export function SatTargetTool({
         </div>
 
         {/* Summary & study pace rail */}
-        <Card className="gap-4 p-6 lg:sticky lg:top-24">
+        <CalPeek size={52} className="lg:sticky lg:top-28">
+        <Card className="gap-4 p-6">
           <div className="flex items-center gap-3">
             <div className="grid size-11 place-items-center rounded-xl bg-tile text-ink-2">
               <Target className="size-5" aria-hidden="true" />
@@ -366,6 +368,7 @@ export function SatTargetTool({
             </Link>
           </Button>
         </Card>
+        </CalPeek>
       </div>
 
     </div>

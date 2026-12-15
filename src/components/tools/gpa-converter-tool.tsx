@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label, Overline } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";
 import { CollegeLogo } from "@/components/ui/data";
+import { CalPeek } from "@/components/ui/cal-peek";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
@@ -169,12 +170,13 @@ export function GpaConverterTool({
           <div className="flex items-start gap-2 rounded-xl bg-subtle p-3.5 text-xs leading-relaxed text-ink-2">
             <Info className="mt-0.5 size-4 shrink-0 text-cal" aria-hidden="true" />
             <p>
-              US admissions offices always read your original transcript in your country&apos;s grading context—they do not require an exact mathematical conversion.
+              Colleges read your transcript in your country&apos;s own scale. This is an estimate to compare with.
             </p>
           </div>
         </Card>
 
-        <Card className="gap-4 p-6">
+        <CalPeek size={52}>
+        <Card className="h-full gap-4 p-6">
           <div className="flex items-center gap-3">
             <div className="grid size-11 place-items-center rounded-xl bg-subtle text-ink">
               <Calculator className="size-5 text-cal" aria-hidden="true" />
@@ -207,6 +209,7 @@ export function GpaConverterTool({
             </Link>
           </Button>
         </Card>
+        </CalPeek>
       </div>
 
       {/* College GPA comparison */}
