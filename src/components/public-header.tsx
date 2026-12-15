@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Menu, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { CaliberLogo } from "@/components/ui/logo";
 

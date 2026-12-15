@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icons";
 import { Badge, Card } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";
 import { getTier, LIMITS } from "@/server/plans";

@@ -6,7 +6,7 @@ import {
   Circle,
   Compass,
   Sparkles,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { CRing } from "@/components/ui/c-ring";
 import { Cal } from "@/components/ui/cal";

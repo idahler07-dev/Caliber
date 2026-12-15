@@ -23,7 +23,7 @@ import {
   Users,
   Wallet,
   X,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Badge, Input, Kbd, Progress } from "@/components/ui/controls";
 import { CaliberLogo, CaliberMark } from "@/components/ui/logo";

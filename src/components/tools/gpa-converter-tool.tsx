@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Calculator, Info } from "lucide-react";
+import { ArrowRight, Calculator, Info } from "@/components/ui/icons";
 import type { GradeScale } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label, Overline } from "@/components/ui/controls";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Compass } from "lucide-react";
+import { ArrowLeft, Compass } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { CaliberLogo } from "@/components/ui/logo";
 import { EmptyState } from "@/components/ui/states";

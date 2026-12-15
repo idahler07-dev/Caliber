@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Globe } from "lucide-react";
+import { Globe } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card, Overline } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";

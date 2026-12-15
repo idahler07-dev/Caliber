@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { AlertCircle, RefreshCw } from "./icons";
 import { Button } from "./button";
 import { Card } from "./controls";
 import { cn } from "@/lib/utils";
