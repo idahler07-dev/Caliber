@@ -18,7 +18,6 @@ import {
   Flag,
   Formula,
   Lightbulb,
-  Lock,
   Pause,
   Pencil,
   Play,
@@ -171,7 +170,7 @@ export function QuestionPlayer({
     return (
       <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]" data-testid="sat-limit">
         <EmptyState
-          icon={Lock}
+          art="locked"
           title="That's today's free questions"
           line="They come back tomorrow. Plans with unlimited practice are on the plan page."
           action={

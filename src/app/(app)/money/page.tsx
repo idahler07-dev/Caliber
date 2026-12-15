@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Wallet } from "@/components/ui/icons";
+
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
 import { EmptyState } from "@/components/ui/states";
@@ -39,7 +39,7 @@ export default async function MoneyPage() {
       />
       {rows.length === 0 ? (
         <EmptyState
-          icon={<Wallet className="size-5" aria-hidden="true" />}
+          art="costs"
           title="Add colleges to see costs"
           description="Your budget stays private to you. Add colleges from Explore to compare costs and required aid forms."
           action={

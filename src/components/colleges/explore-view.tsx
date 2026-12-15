@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Bank, Clipboard, Compass, GraduationCap, RotateCcw, Search } from "@/components/ui/icons";
+import { Bank, Clipboard, GraduationCap, RotateCcw, Search } from "@/components/ui/icons";
 import { Big, Tile } from "@/components/ui/bento";
 import type {
   AffordabilityRisk,
@@ -194,7 +194,7 @@ export function ExploreView({
       <div className="pt-4">
         {filtered.length === 0 ? (
           <EmptyState
-            icon={<Compass className="size-5" aria-hidden="true" />}
+            art="search"
             title="No colleges match those filters"
             description="Clear a filter or search for something broader."
             action={

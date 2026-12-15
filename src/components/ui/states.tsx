@@ -1,17 +1,21 @@
 import * as React from "react";
-import { AlertCircle, RefreshCw } from "./icons";
+import { RefreshCw } from "./icons";
 import { Button } from "./button";
 import { Card } from "./controls";
+import { Illustration, type IllustrationName } from "./illustration";
 import { cn } from "@/lib/utils";
 
 export function EmptyState({
   icon,
+  art,
   title,
   description,
   action,
   className,
 }: {
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
+  /** A spot illustration in place of the icon tile (design/illustrations). */
+  art?: IllustrationName;
   title: string;
   description: string;
   action?: React.ReactNode;
@@ -24,9 +28,11 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="grid size-11 place-items-center rounded-xl bg-tile text-ink-2">
-        {icon}
-      </div>
+      {art ? (
+        <Illustration name={art} />
+      ) : icon ? (
+        <div className="grid size-11 place-items-center rounded-xl bg-tile text-ink-2">{icon}</div>
+      ) : null}
       <div className="max-w-md space-y-1.5">
         <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">{title}</h2>
         <p className="text-sm leading-relaxed text-ink-2">{description}</p>
@@ -57,9 +63,7 @@ export function ErrorState({
         className,
       )}
     >
-      <div className="grid size-11 place-items-center rounded-xl bg-bad-bg text-bad-dark">
-        <AlertCircle className="size-5" aria-hidden="true" />
-      </div>
+      <Illustration name="error" />
       <div className="max-w-md space-y-1.5">
         <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">{title}</h2>
         <p className="text-sm leading-relaxed text-ink-2">{description}</p>

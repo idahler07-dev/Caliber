@@ -245,7 +245,7 @@ export default async function HomePage() {
         {/* Score estimate: practice tests as columns, the two sections under it */}
         <Tile icon={TrendUp} title="Score estimate" className="lg:row-span-2">
           {total == null && history.length === 0 ? (
-            <EmptyState className="flex-1 justify-center py-6" icon={TrendUp} title="No estimate yet" line="Take a practice test and your score estimate shows here." action={<Button asChild variant="secondary"><Link href="/sat/tests">Take a practice test</Link></Button>} />
+            <EmptyState className="flex-1 justify-center py-6" art="chart" artSize="sm" title="No estimate yet" line="Take a practice test and your score estimate shows here." action={<Button asChild variant="secondary"><Link href="/sat/tests">Take a practice test</Link></Button>} />
           ) : (
             <div className="flex flex-1 flex-col gap-5">
               <div className="min-w-0">
@@ -279,7 +279,7 @@ export default async function HomePage() {
         {/* Deadlines as rows: date, what, when */}
         <Tile icon={Calendar} title="Deadlines" className="sm:col-span-2">
           {upcoming.length === 0 ? (
-            <EmptyState className="py-6" icon={Calendar} title="No deadlines yet" line="Add colleges to your list and their deadlines show up here." action={<Button asChild variant="secondary"><Link href="/colleges/explore">Build your list</Link></Button>} />
+            <EmptyState className="py-6" art="schedule" artSize="sm" title="No deadlines yet" line="Add colleges to your list and their deadlines show up here." action={<Button asChild variant="secondary"><Link href="/colleges/explore">Build your list</Link></Button>} />
           ) : (
             <ul className="-mt-1 flex flex-col divide-y">
               {upcoming.map((d) => {
@@ -388,7 +388,7 @@ export default async function HomePage() {
         {/* Colleges for you: the matches as rows */}
         <Tile icon={GraduationCap} title="Colleges for you" className="sm:col-span-2 lg:col-span-3">
           {matches.length === 0 ? (
-            <EmptyState className="py-6" icon={GraduationCap} title="No colleges yet" line="Open Explore to see every college we have." action={<Button asChild variant="secondary"><Link href="/colleges/explore">Open Explore</Link></Button>} />
+            <EmptyState className="py-6" art="saved" artSize="sm" title="No colleges yet" line="Open Explore to see every college we have." action={<Button asChild variant="secondary"><Link href="/colleges/explore">Open Explore</Link></Button>} />
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
