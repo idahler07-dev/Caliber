@@ -19,10 +19,24 @@ export const CAL_EYES = [
  * The logo: "caliber" in Plus Jakarta Sans SemiBold (600, the UI font), letter
  * spacing -2%, as paths with the ascender at y 0 and the baseline at y 100.
  * Made by design/brand/make-brand.mjs --wordmark. The i-dot is drawn apart
- * (LOGO_DOT) as a round dot in brand cyan, the logo's one accent.
+ * (LOGO_DOT) as a round dot.
  */
 export const WORDMARK =
   "M36.86 101.59L36.86 101.59Q26.16 101.59 17.90 96.63Q9.64 91.68 4.82 83.22Q0 74.77 0 64.07L0 64.07Q0 53.50 4.76 45.05Q9.51 36.59 17.83 31.77Q26.16 26.95 36.86 26.95L36.86 26.95Q44.12 26.95 50.46 29.52Q56.80 32.10 61.49 36.59Q66.18 41.08 68.43 47.03L68.43 47.03L55.35 53.10Q53.10 47.56 48.15 44.19Q43.20 40.82 36.86 40.82L36.86 40.82Q30.78 40.82 25.96 43.79Q21.14 46.76 18.36 52.11Q15.59 57.46 15.59 64.20L15.59 64.20Q15.59 70.94 18.36 76.29Q21.14 81.64 25.96 84.68Q30.78 87.71 36.86 87.71L36.86 87.71Q43.33 87.71 48.15 84.35Q52.97 80.98 55.35 75.30L55.35 75.30L68.43 81.51Q66.31 87.19 61.62 91.74Q56.94 96.30 50.59 98.94Q44.25 101.59 36.86 101.59ZM101.06 101.59L101.06 101.59Q93.79 101.59 88.31 99.01Q82.83 96.43 79.79 91.88Q76.75 87.32 76.75 81.11L76.75 81.11Q76.75 75.30 79.33 70.67Q81.90 66.05 87.32 62.88Q92.73 59.71 100.92 58.39L100.92 58.39L123.65 54.69L123.65 51.92Q123.65 46.63 119.75 43.26Q115.85 39.89 109.38 39.89L109.38 39.89Q103.43 39.89 99.01 43.00Q94.58 46.10 92.47 50.99L92.47 50.99L80.05 44.78Q82.03 39.50 86.53 35.47Q91.02 31.44 97.03 29.19Q103.04 26.95 109.78 26.95L109.78 26.95Q118.23 26.95 124.77 30.12Q131.31 33.29 134.94 38.90Q138.57 44.52 138.57 51.92L138.57 51.92L138.57 100L124.31 100L124.31 91.68Q122.72 93.53 121.00 94.98L121.00 94.98Q117.04 98.15 112.09 99.87Q107.13 101.59 101.06 101.59ZM123.65 70.28L123.65 66.45L103.83 69.88Q97.89 70.94 95.11 73.65Q92.34 76.35 92.34 80.58L92.34 80.58Q92.34 84.68 95.44 87.25Q98.55 89.83 103.43 89.83L103.43 89.83Q109.51 89.83 114.07 87.19Q118.63 84.54 121.14 80.12Q123.65 75.69 123.65 70.28L123.65 70.28ZM168.30 100L153.37 100L153.37-0.00L168.30-0.00L168.30 100ZM198.02 100L183.09 100L183.09 28.53L198.02 28.53L198.02 100ZM250.99 101.59L250.99 101.59Q242.67 101.59 235.93 98.15L235.93 98.15Q230.52 95.51 227.08 90.89L227.08 90.89L227.08 100L212.81 100L212.81-0.00L227.74-0.00L227.74 36.72Q231.18 32.89 235.93 30.38L235.93 30.38Q242.54 26.95 250.99 26.95L250.99 26.95Q261.16 26.95 269.29 31.84Q277.41 36.72 282.10 45.18Q286.79 53.63 286.79 64.20Q286.79 74.77 282.10 83.22Q277.41 91.68 269.35 96.63Q261.29 101.59 250.99 101.59ZM249.54 87.71L249.54 87.71Q255.88 87.71 260.77 84.68Q265.65 81.64 268.49 76.29Q271.33 70.94 271.33 64.20Q271.33 57.46 268.49 52.18Q265.65 46.90 260.77 43.86Q255.88 40.82 249.54 40.82L249.54 40.82Q243.33 40.82 238.38 43.86Q233.42 46.90 230.58 52.18Q227.74 57.46 227.74 64.20Q227.74 70.94 230.58 76.29Q233.42 81.64 238.38 84.68Q243.33 87.71 249.54 87.71ZM332.23 101.59L332.23 101.59Q321.53 101.59 313.28 96.63Q305.02 91.68 300.40 83.16Q295.77 74.64 295.77 64.07L295.77 64.07Q295.77 53.24 300.46 44.91Q305.15 36.59 313.08 31.77Q321.00 26.95 331.04 26.95L331.04 26.95Q339.10 26.95 345.44 29.72Q351.78 32.50 356.14 37.32Q360.50 42.14 362.81 48.35Q365.13 54.56 365.13 61.56L365.13 61.56Q365.13 63.28 364.99 65.13Q364.86 66.97 364.46 68.56L364.46 68.56L311.23 68.56Q311.49 73.18 313.47 76.88L313.47 76.88Q316.12 82.30 321.07 85.34Q326.02 88.38 332.36 88.38L332.36 88.38Q338.84 88.38 343.39 85.47Q347.95 82.56 350.59 77.94L350.59 77.94L362.75 83.88Q360.63 88.90 356.21 92.93Q351.78 96.96 345.64 99.27Q339.50 101.59 332.23 101.59ZM311.62 56.67L311.62 56.67L349.41 56.67Q349.27 53.37 348.08 50.46L348.08 50.46Q345.84 45.44 341.41 42.47Q336.99 39.50 331.04 39.50Q325.10 39.50 320.48 42.47Q315.85 45.44 313.34 50.86L313.34 50.86Q312.15 53.50 311.62 56.67ZM391.94 100L377.01 100L377.01 28.53L391.28 28.53L391.28 37.65Q393.66 33.03 397.62 30.65L397.62 30.65Q402.91 27.61 410.30 27.61L410.30 27.61L414.66 27.61L414.66 41.22L408.45 41.22Q401.06 41.22 396.50 45.77Q391.94 50.33 391.94 58.78L391.94 58.78L391.94 100Z";
+
+/** The wordmark split: its c (Cal's letter: cyan, with his eyes) and the rest. */
+export const WORD_C = WORDMARK.slice(0, WORDMARK.indexOf("Z") + 1);
+export const WORD_REST = WORDMARK.slice(WORDMARK.indexOf("Z") + 1);
+
+/**
+ * Cal's eyes in the c's counter (WORDMARK coordinates), placed like his eyes in
+ * the old big C: upright ovals a little above the middle, the second near the
+ * opening as if he's looking at the word. Sized to the SemiBold c.
+ */
+export const C_EYES = [
+  { cx: 29.6, cy: 61.6, rx: 5.0, ry: 7.7 },
+  { cx: 46.6, cy: 61.3, rx: 4.7, ry: 7.4 },
+] as const;
 
 /** The i-dot, round, in the WORDMARK coordinates. */
 export const LOGO_DOT = { cx: 190.55, cy: 10.17, r: 7.84 } as const;
@@ -40,45 +54,53 @@ export const BRAND = {
 
 export type LogoTone = "light" | "dark" | "mono";
 
-/** Inner SVG for the Cal mark in the 120 box. `id` keeps gradient ids unique on a page. */
-export function markInner(tone: LogoTone, id: string, opts: { shine?: boolean } = {}): string {
-  const shine = opts.shine ?? false; // flat by default: one solid colour, no glints
-  const eyes = (fill: string, withShine: boolean) =>
-    CAL_EYES.map(
-      (e) =>
-        `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${fill}"/>` +
-        (withShine ? `<circle cx="${e.sx}" cy="${e.sy}" r="${e.sr}" fill="#FFFFFF"/>` : ""),
-    ).join("");
-  if (tone === "mono") return `<path d="${CAL_C}" fill="currentColor" fill-rule="evenodd"/>${eyes("currentColor", false)}`;
-  void id;
-  const eyeFill = tone === "dark" ? BRAND.white : BRAND.ink;
-  const c = tone === "dark" ? BRAND.cyanTop : BRAND.cyan; // flat brand cyan (a touch lighter on dark backgrounds)
-  return `<path d="${CAL_C}" fill="${c}" fill-rule="evenodd"/>${eyes(eyeFill, shine && tone === "light")}`;
+/** The mark: the logo's cyan c with Cal's eyes, on its own (MARK_VIEWBOX). */
+export function markInner(tone: LogoTone, _id?: string): string {
+  const c = tone === "dark" ? BRAND.cyanTop : tone === "mono" ? "currentColor" : BRAND.cyan;
+  return `<path d="${WORD_C}" fill="${c}"/>${eyesInner(tone)}`;
 }
 
-/** Inner SVG for the logo in LOGO_VIEWBOX: ink word (white on dark), cyan i-dot. No mascot, no motion. */
-export function logoInner(tone: LogoTone, _id?: string): string {
+/** Cal's eyes in the c: ink on light, white on dark. */
+export function eyesInner(tone: LogoTone): string {
+  const fill = tone === "dark" ? BRAND.white : tone === "mono" ? "currentColor" : BRAND.ink;
+  return C_EYES.map((e) => `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${fill}"/>`).join("");
+}
+
+/**
+ * Inner SVG for the logo in LOGO_VIEWBOX: the word in ink (white on dark) with
+ * its c in cyan, Cal's eyes in the c. The c is the one accent; the round i-dot
+ * is the word's colour. `eyes: false` leaves the eyes
+ * out, for the React logo, which draws them so they can appear and blink.
+ */
+export function logoInner(tone: LogoTone, _id?: string, opts: { eyes?: boolean } = {}): string {
   const text = tone === "dark" ? BRAND.white : tone === "mono" ? "currentColor" : BRAND.ink;
-  const dot = tone === "dark" ? BRAND.cyanTop : tone === "mono" ? "currentColor" : BRAND.cyan;
-  return `<path d="${WORDMARK}" fill="${text}"/><circle cx="${LOGO_DOT.cx}" cy="${LOGO_DOT.cy}" r="${LOGO_DOT.r}" fill="${dot}"/>`;
+  const accent = tone === "dark" ? BRAND.cyanTop : tone === "mono" ? "currentColor" : BRAND.cyan;
+  return `<path d="${WORD_C}" fill="${accent}"/>${opts.eyes === false ? "" : eyesInner(tone)}<path d="${WORD_REST}" fill="${text}"/><circle cx="${LOGO_DOT.cx}" cy="${LOGO_DOT.cy}" r="${LOGO_DOT.r}" fill="${text}"/>`;
 }
 
 /** The word with 1 unit of room: ascender to the round letters' overshoot below the baseline. */
 export const LOGO_VIEWBOX = "-1 -1 416.66 103.59";
-export const MARK_VIEWBOX = "23 18 73.05 84"; // Cal's C on its own
+export const MARK_VIEWBOX = "-5 25 78.43 78.43"; // the c with eyes, square
 
-/** App icon (120 box): flat white C with ink eyes on a solid cyan tile. No gradients, glints or shadows. */
+/* The c with eyes on a 120 tile: scaled k times about its box centre; eyes grown about the counter's middle. */
+function cOnTile(k: number, cFill: string, eyeFill: string, grow = 1): string {
+  const tx = 61 - 34.2 * k, ty = 60 - 64.3 * k; // a hair right of centre: the opening side is light
+  const eyes = C_EYES.map((e) => `<ellipse cx="${(37 + (e.cx - 37) * grow).toFixed(2)}" cy="${e.cy}" rx="${(e.rx * grow).toFixed(2)}" ry="${(e.ry * grow).toFixed(2)}" fill="${eyeFill}"/>`).join("");
+  return `<g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k})"><path d="${WORD_C}" fill="${cFill}"/>${eyes}</g>`;
+}
+
+/** App icon (120 box): the white c with Cal's ink eyes on a solid cyan tile. No gradients, glints or shadows. */
 export function appIconInner(id: string, opts: { rounded?: boolean; dark?: boolean } = {}): string {
   const rounded = opts.rounded ?? true;
   const bg = opts.dark ? BRAND.ink : BRAND.cyan;
   const eye = opts.dark ? BRAND.cyanTop : BRAND.ink;
   const clip = rounded ? `<defs><clipPath id="${id}r"><rect width="120" height="120" rx="27"/></clipPath></defs>` : "";
-  return `${clip}<g${rounded ? ` clip-path="url(#${id}r)"` : ""}><rect width="120" height="120" fill="${bg}"/><path d="${CAL_C}" fill="#FFFFFF" fill-rule="evenodd"/>${CAL_EYES.map((e) => `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${eye}"/>`).join("")}</g>`;
+  return `${clip}<g${rounded ? ` clip-path="url(#${id}r)"` : ""}><rect width="120" height="120" fill="${bg}"/>${cOnTile(0.9, "#FFFFFF", eye, 1.1)}</g>`;
 }
 
-/** Favicon (120 box): flat white C with bigger ink eyes on a cyan tile, readable at 16px. */
+/** Favicon (120 box): the c bigger on the tile, eyes a bit bigger, so it reads at 16 px. */
 export function faviconInner(): string {
-  return `<rect width="120" height="120" rx="24" fill="${BRAND.cyan}"/><g transform="translate(-4.5 0) scale(1.075) translate(-2 -4)"><path d="${CAL_C}" fill="#FFFFFF" fill-rule="evenodd"/></g><ellipse cx="62.2" cy="57.6" rx="7.4" ry="10.6" fill="${BRAND.ink}"/><ellipse cx="83.6" cy="57.3" rx="7" ry="10.2" fill="${BRAND.ink}"/>`;
+  return `<rect width="120" height="120" rx="24" fill="${BRAND.cyan}"/>${cOnTile(1.12, "#FFFFFF", BRAND.ink, 1.2)}`;
 }
 
 export function svgDoc(inner: string, viewBox: string, w?: number, h?: number): string {
