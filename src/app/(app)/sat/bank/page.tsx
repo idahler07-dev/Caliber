@@ -30,7 +30,7 @@ export default async function SatBankPage({
 
   const renderSection = (title: string, items: typeof rwSkills) => (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="text-body font-semibold tracking-[-.01em] text-ink">{title}</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         {items.map((s) => {
           const count =
@@ -88,18 +88,19 @@ export default async function SatBankPage({
         lede="Browse by source, domain, and difficulty — then launch focused practice."
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-3">
-        <nav className="flex flex-wrap gap-2" aria-label="Question bank source">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-3">
+        <nav className="-mb-3 flex flex-wrap gap-1" aria-label="Question bank source">
           {tabs.map((t) => {
             const active = activeSource === t.id;
             return (
               <Link
                 key={t.id}
                 href={t.id === "all" ? "/sat/bank" : `/sat/bank?source=${t.id}`}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                aria-current={active ? "page" : undefined}
+                className={`relative flex h-11 items-center px-3 text-sm font-medium no-underline transition-colors duration-150 ${
                   active
-                    ? "bg-ink text-white"
-                    : "bg-subtle text-ink hover:bg-border/60"
+                    ? "text-ink after:absolute after:inset-x-3 after:-bottom-px after:h-[1.5px] after:bg-ink"
+                    : "text-muted-foreground hover:text-ink"
                 }`}
               >
                 {t.label} ({t.count})
@@ -131,7 +132,7 @@ export default async function SatBankPage({
 
       <section className="space-y-3">
         <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold">Caliber Original Question Bank (Structure &amp; Placeholders)</h2>
+          <h2 className="text-body font-semibold tracking-[-.01em] text-ink">Caliber Original Question Bank (Structure &amp; Placeholders)</h2>
           <span className="text-xs text-muted-foreground">Ready for full standalone operation</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">

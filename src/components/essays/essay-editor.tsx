@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, Input, Label, Textarea } from "@/components/ui/controls";
+import { Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
 import { MeterBar } from "@/components/ui/data";
 import { Check } from "@/components/ui/icons";
 import { countWords, limitState } from "@/lib/essays/text";
@@ -204,17 +204,17 @@ export function EssayEditor({
             <label htmlFor="status" className="sr-only">
               Status
             </label>
-            <select
+            <NativeSelect wrapperClassName="w-auto"
               id="status"
               value={status}
               onChange={(e) => void changeStatus(e.target.value as Status)}
-              className="h-9 rounded-[10px] bg-white px-2.5 text-sm text-ink shadow-[0_0_0_1px_var(--input)]"
+              className="h-9 max-sm:h-11"
             >
               <option value="NOT_STARTED">Not started</option>
               <option value="DRAFTING">Drafting</option>
               <option value="REVIEWING">Reviewing</option>
               <option value="FINAL">Final</option>
-            </select>
+            </NativeSelect>
             <Button variant="secondary" onClick={() => setFocus((f) => !f)} aria-pressed={focus}>
               {focus ? "Exit focus" : "Focus mode"}
             </Button>

@@ -44,7 +44,7 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
       </ul>
       {list ? (
         <section aria-labelledby="codes" className="space-y-3" data-testid="official-codes">
-          <h2 id="codes" className="text-lg font-semibold">
+          <h2 id="codes" className="text-body font-semibold tracking-[-.01em] text-ink">
             {rows.find((r) => r.slug === skill)?.name} · {level[0] + level.slice(1).toLowerCase()} · {list.total} codes
           </h2>
           <ul className="flex flex-wrap gap-2 font-mono text-sm">

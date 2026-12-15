@@ -23,7 +23,7 @@ import type {
   IntlAidPolicy,
   TestPolicy,
 } from "@/generated/prisma/client";
-import { Badge, Card, Input, Label, Textarea } from "@/components/ui/controls";
+import { Badge, Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
 import { CollegeLogo } from "@/components/ui/data";
 import { Button } from "@/components/ui/button";
 import type { CdsH6Extract } from "@/lib/admissions/cds-h6";
@@ -729,11 +729,11 @@ export function ManageConsole({
               </Button>
             </div>
 
-            <select
-              aria-label="Filter by source freshness"
-              className="h-11 w-full rounded-[10px] bg-white px-3 text-sm text-ink shadow-[0_0_0_1px_var(--input)]"
-              value={freshFilter}
-              onChange={(e) =>
+            <NativeSelect
+       aria-label="Filter by source freshness"
+       
+       value={freshFilter}
+       onChange={(e) =>
                 setFreshFilter(e.target.value as "ALL" | FreshnessStatus)
               }
             >
@@ -741,7 +741,7 @@ export function ManageConsole({
               <option value="FRESH">Fresh only</option>
               <option value="STALE">Stale only (&gt;365d)</option>
               <option value="MISSING">Missing sources only</option>
-            </select>
+            </NativeSelect>
 
             <ul className="max-h-[540px] divide-y overflow-y-auto">
               {filtered.map((c) => (
@@ -776,7 +776,7 @@ export function ManageConsole({
             <Card className="p-6">
               <form onSubmit={saveCollege} className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-lg font-bold text-ink">
+                  <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
                     {creatingNew
                       ? "Create college"
                       : editing
@@ -842,55 +842,55 @@ export function ManageConsole({
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="m-region">Region</Label>
-                    <select
-                      id="m-region"
-                      className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                      value={region}
-                      onChange={(e) => setRegion(e.target.value)}
+                    <NativeSelect
+           id="m-region"
+           
+           value={region}
+           onChange={(e) => setRegion(e.target.value)}
                     >
                       <option value="Northeast">Northeast</option>
                       <option value="Midwest">Midwest</option>
                       <option value="South">South</option>
                       <option value="West">West</option>
-                    </select>
+                    </NativeSelect>
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="m-control">Control</Label>
-                    <select
-                      id="m-control"
-                      className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                      value={control}
-                      onChange={(e) => setControl(e.target.value as CollegeControl)}
+                    <NativeSelect
+           id="m-control"
+           
+           value={control}
+           onChange={(e) => setControl(e.target.value as CollegeControl)}
                     >
                       <option value="PRIVATE">Private</option>
                       <option value="PUBLIC">Public</option>
-                    </select>
+                    </NativeSelect>
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="m-setting">Setting</Label>
-                    <select
-                      id="m-setting"
-                      className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                      value={setting}
-                      onChange={(e) => setSetting(e.target.value as CampusSetting)}
+                    <NativeSelect
+           id="m-setting"
+           
+           value={setting}
+           onChange={(e) => setSetting(e.target.value as CampusSetting)}
                     >
                       <option value="URBAN">Urban</option>
                       <option value="SUBURBAN">Suburban</option>
                       <option value="RURAL">Rural</option>
-                    </select>
+                    </NativeSelect>
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="m-size">Size</Label>
-                    <select
-                      id="m-size"
-                      className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                      value={size}
-                      onChange={(e) => setSize(e.target.value as CollegeSize)}
+                    <NativeSelect
+           id="m-size"
+           
+           value={size}
+           onChange={(e) => setSize(e.target.value as CollegeSize)}
                     >
                       <option value="SMALL">Small (&lt;3k)</option>
                       <option value="MEDIUM">Medium (3k–12k)</option>
                       <option value="LARGE">Large (12k+)</option>
-                    </select>
+                    </NativeSelect>
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="m-admit">Admit rate (%)</Label>
@@ -948,17 +948,17 @@ export function ManageConsole({
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="m-policy">Test policy</Label>
-                    <select
-                      id="m-policy"
-                      className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                      value={testPolicy}
-                      onChange={(e) => setTestPolicy(e.target.value as TestPolicy)}
+                    <NativeSelect
+           id="m-policy"
+           
+           value={testPolicy}
+           onChange={(e) => setTestPolicy(e.target.value as TestPolicy)}
                     >
                       <option value="TEST_OPTIONAL">Test-optional</option>
                       <option value="REQUIRED">Required</option>
                       <option value="TEST_BLIND">Test-blind</option>
                       <option value="UNKNOWN">Unknown</option>
-                    </select>
+                    </NativeSelect>
                   </div>
                   <div className="space-y-1 sm:col-span-2">
                     <Label htmlFor="m-url">Website URL</Label>
@@ -983,15 +983,15 @@ export function ManageConsole({
 
                 {/* International aid */}
                 <div className="space-y-3 border-t pt-4">
-                  <h3 className="text-sm font-bold text-ink">International aid</h3>
+                  <h3 className="text-sm font-semibold text-ink">International aid</h3>
                   <div className="grid gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))]">
                     <div className="space-y-1">
                       <Label htmlFor="m-aid-policy">Intl aid policy</Label>
-                      <select
-                        id="m-aid-policy"
-                        className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                        value={intlAidPolicy}
-                        onChange={(e) =>
+                      <NativeSelect
+            id="m-aid-policy"
+            
+            value={intlAidPolicy}
+            onChange={(e) =>
                           setIntlAidPolicy(e.target.value as IntlAidPolicy)
                         }
                       >
@@ -1000,7 +1000,7 @@ export function ManageConsole({
                         <option value="LIMITED">Limited</option>
                         <option value="NONE">None</option>
                         <option value="UNKNOWN">Unknown</option>
-                      </select>
+                      </NativeSelect>
                     </div>
                     <div className="space-y-1">
                       <Label htmlFor="m-aid-recip">Intl recipients</Label>
@@ -1074,15 +1074,15 @@ export function ManageConsole({
 
                 {/* Requirements */}
                 <div className="space-y-3 border-t pt-4">
-                  <h3 className="text-sm font-bold text-ink">Requirements</h3>
+                  <h3 className="text-sm font-semibold text-ink">Requirements</h3>
                   <div className="grid gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))]">
                     <div className="space-y-1">
                       <Label htmlFor="m-platform">Platform</Label>
-                      <select
-                        id="m-platform"
-                        className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                        value={platform}
-                        onChange={(e) =>
+                      <NativeSelect
+            id="m-platform"
+            
+            value={platform}
+            onChange={(e) =>
                           setPlatform(e.target.value as ApplicationPlatform)
                         }
                       >
@@ -1091,7 +1091,7 @@ export function ManageConsole({
                         <option value="COALITION">Coalition App</option>
                         <option value="DIRECT">Direct portal</option>
                         <option value="OTHER">Other</option>
-                      </select>
+                      </NativeSelect>
                     </div>
                     <div className="space-y-1">
                       <Label htmlFor="m-supp">Supplements</Label>
@@ -1207,7 +1207,7 @@ export function ManageConsole({
             {/* Rounds manager when editing an existing college */}
             {editing && !creatingNew ? (
               <Card className="space-y-4 p-6">
-                <h3 className="text-base font-bold text-ink">
+                <h3 className="text-base font-semibold text-ink">
                   Application rounds ({editing.rounds.length})
                 </h3>
                 {editing.rounds.length > 0 ? (
@@ -1254,11 +1254,11 @@ export function ManageConsole({
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="r-type">Type</Label>
-                    <select
-                      id="r-type"
-                      className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                      value={roundType}
-                      onChange={(e) =>
+                    <NativeSelect
+           id="r-type"
+           
+           value={roundType}
+           onChange={(e) =>
                         setRoundType(e.target.value as ApplicationRoundType)
                       }
                     >
@@ -1270,7 +1270,7 @@ export function ManageConsole({
                       <option value="RD">RD</option>
                       <option value="ROLLING">Rolling</option>
                       <option value="PRIORITY">Priority</option>
-                    </select>
+                    </NativeSelect>
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="r-date">Date (UTC)</Label>
@@ -1284,18 +1284,18 @@ export function ManageConsole({
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="r-rule">Timezone rule</Label>
-                    <select
-                      id="r-rule"
-                      className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                      value={roundRule}
-                      onChange={(e) =>
+                    <NativeSelect
+           id="r-rule"
+           
+           value={roundRule}
+           onChange={(e) =>
                         setRoundRule(e.target.value as DeadlineTimeRule)
                       }
                     >
                       <option value="US_EASTERN">US_EASTERN</option>
                       <option value="COLLEGE_LOCAL">COLLEGE_LOCAL</option>
                       <option value="APPLICANT_LOCAL">APPLICANT_LOCAL</option>
-                    </select>
+                    </NativeSelect>
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="r-tz">College time zone</Label>
@@ -1336,7 +1336,7 @@ export function ManageConsole({
             {editing && !creatingNew ? (
               <Card className="space-y-3 p-6">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base font-bold text-ink">
+                  <h3 className="text-base font-semibold text-ink">
                     Verified sources ({editing.dataSources.length})
                   </h3>
                   <Badge variant={freshBadgeVariant(editing.freshness.status)}>
@@ -1389,7 +1389,7 @@ export function ManageConsole({
       {tab === "stale" ? (
         <Card className="space-y-4 p-6">
           <div>
-            <h2 className="text-lg font-bold text-ink">
+            <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
               Stale or missing fact verification (&gt;365 days)
             </h2>
             <p className="text-sm text-ink-2">
@@ -1410,7 +1410,7 @@ export function ManageConsole({
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-ink">{c.name}</span>
+                      <span className="text-sm font-semibold text-ink">{c.name}</span>
                       <Badge variant={freshBadgeVariant(c.freshness.status)}>
                         {c.freshness.status}
                       </Badge>
@@ -1453,7 +1453,7 @@ export function ManageConsole({
       {tab === "cds-h6" ? (
         <Card className="space-y-5 p-6">
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-ink">
+            <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
               Common Data Set Section H6 extractor
             </h2>
             <p className="text-sm text-ink-2">
@@ -1464,18 +1464,18 @@ export function ManageConsole({
 
           <div className="space-y-2">
             <Label htmlFor="h6-col">Target college</Label>
-            <select
-              id="h6-col"
-              className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-              value={h6CollegeId}
-              onChange={(e) => setH6CollegeId(e.target.value)}
+            <NativeSelect
+       id="h6-col"
+       
+       value={h6CollegeId}
+       onChange={(e) => setH6CollegeId(e.target.value)}
             >
               {initialColleges.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.state})
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
 
           <div className="space-y-2">
@@ -1512,11 +1512,11 @@ export function ManageConsole({
               <div className="grid gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))]">
                 <div className="space-y-1">
                   <Label htmlFor="h6-policy">Intl aid policy</Label>
-                  <select
-                    id="h6-policy"
-                    className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                    value={h6Policy}
-                    onChange={(e) =>
+                  <NativeSelect
+          id="h6-policy"
+          
+          value={h6Policy}
+          onChange={(e) =>
                       setH6Policy(e.target.value as IntlAidPolicy)
                     }
                   >
@@ -1525,7 +1525,7 @@ export function ManageConsole({
                     <option value="LIMITED">LIMITED</option>
                     <option value="NONE">NONE</option>
                     <option value="UNKNOWN">UNKNOWN</option>
-                  </select>
+                  </NativeSelect>
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="h6-recip">Intl recipients count</Label>
@@ -1626,7 +1626,7 @@ export function ManageConsole({
         <div className="space-y-6">
           <Card className="space-y-4 p-6">
             <div className="space-y-1">
-              <h2 className="text-lg font-bold text-ink">
+              <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
                 Search US College Scorecard
               </h2>
               <p className="text-sm text-ink-2">
@@ -1657,7 +1657,7 @@ export function ManageConsole({
                     className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                   >
                     <div>
-                      <div className="text-sm font-bold text-ink">{r.name}</div>
+                      <div className="text-sm font-semibold text-ink">{r.name}</div>
                       <div className="text-xs text-muted-foreground">
                         {r.city}, {r.state} · {r.control} ·{" "}
                         {r.admitRate != null
@@ -1686,7 +1686,7 @@ export function ManageConsole({
           </Card>
 
           <Card className="space-y-3 p-6">
-            <h3 className="text-base font-bold text-ink">
+            <h3 className="text-base font-semibold text-ink">
               Offline fallback: paste raw Scorecard JSON record
             </h3>
             <Textarea

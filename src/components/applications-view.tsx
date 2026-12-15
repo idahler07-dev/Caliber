@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Trash } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/controls";
+import { Card, NativeSelect } from "@/components/ui/controls";
 import { CollegeLogo, StepsBar } from "@/components/ui/data";
 
 export type AppItemProp = {
@@ -120,11 +120,11 @@ export function ApplicationsView({
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <select
-                  aria-label={`Status for ${app.name}`}
-                  className="h-11 rounded-[10px] bg-white px-3 text-sm text-ink shadow-[0_0_0_1px_var(--input)]"
-                  value={app.status}
-                  onChange={(e) =>
+                <NativeSelect wrapperClassName="w-auto"
+         aria-label={`Status for ${app.name}`}
+         
+         value={app.status}
+         onChange={(e) =>
                     run(
                       "PATCH",
                       { applicationId: app.id, status: e.target.value },
@@ -137,7 +137,7 @@ export function ApplicationsView({
                       {label(s)}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
                 <Button
                   variant="ghost"
                   size="icon"

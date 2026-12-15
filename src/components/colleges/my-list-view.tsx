@@ -5,7 +5,7 @@ import * as React from "react";
 import { AlertTriangle, ArrowDown, ArrowUp, Info, Trash } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/controls";
+import { Card, NativeSelect } from "@/components/ui/controls";
 import { CollegeLogo } from "@/components/ui/data";
 import {
   AffordabilityBadge,
@@ -191,10 +191,10 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
               <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
                 <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-ink-2">
                   Application round
-                  <select
-                    className="h-11 w-full rounded-[10px] bg-white px-3 text-sm font-normal text-ink shadow-[0_0_0_1px_var(--input)]"
-                    value={item.roundId ?? ""}
-                    onChange={(e) => chooseRound(item.collegeId, e.target.value)}
+                  <NativeSelect
+          
+          value={item.roundId ?? ""}
+          onChange={(e) => chooseRound(item.collegeId, e.target.value)}
                   >
                     <option value="">Not chosen yet</option>
                     {item.rounds.map((r) => (
@@ -203,7 +203,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
                         {r.isBinding ? " (binding)" : ""} — {r.display}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
                 <div className="flex items-center gap-1">
                   <Button

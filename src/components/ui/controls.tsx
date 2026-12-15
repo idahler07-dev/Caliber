@@ -7,7 +7,7 @@
 import * as React from "react";
 import { Checkbox as CheckboxPrimitive, Label as LabelPrimitive, Progress as ProgressPrimitive, RadioGroup as RadioGroupPrimitive, Switch as SwitchPrimitive, Toggle as TogglePrimitive, ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
 import { AnimatePresence, motion } from "motion/react";
-import { AlertCircle } from "./icons";
+import { AlertCircle, ChevronDown } from "./icons";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -28,6 +28,26 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
       )}
       {...props}
     />
+  );
+}
+
+/* A native select drawn as the text field (the shadcn native-select pattern): the phone's own picker, our look. */
+export function NativeSelect({ className, wrapperClassName, ...props }: React.ComponentProps<"select"> & { wrapperClassName?: string }) {
+  return (
+    <span className={cn("relative inline-flex w-full min-w-0", wrapperClassName)}>
+      <select
+        data-slot="native-select"
+        className={cn(
+          "h-10 w-full min-w-0 cursor-pointer appearance-none rounded-[10px] bg-white pr-9 pl-3 text-body text-ink outline-none max-sm:h-11 max-sm:text-field",
+          "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 ease-out",
+          "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
+          "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] disabled:cursor-not-allowed disabled:bg-muted disabled:text-dis disabled:shadow-[0_0_0_1px_var(--border)]",
+          className,
+        )}
+        {...props}
+      />
+      <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
+    </span>
   );
 }
 

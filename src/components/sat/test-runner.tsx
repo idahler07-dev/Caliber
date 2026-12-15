@@ -43,7 +43,7 @@ export function TestRunner({ initial }: { initial: T }) {
     return (
       <div className="space-y-4" data-testid="test-done">
         <Card>
-          <h2 className="text-lg font-semibold">Estimated {t.section === "MATH" ? "Math" : "Reading and Writing"} score: {t.scoreEstimate}</h2>
+          <h2 className="text-body font-semibold tracking-[-.01em] text-ink">Estimated {t.section === "MATH" ? "Math" : "Reading and Writing"} score: {t.scoreEstimate}</h2>
           <p className="text-sm text-muted-foreground">{right} of {t.questions.length} correct. This is a rough estimate from a short practice test, not an official score.</p>
         </Card>
         <ul className="space-y-3">

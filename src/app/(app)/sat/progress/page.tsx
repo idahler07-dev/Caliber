@@ -32,7 +32,7 @@ export default async function ProgressPage() {
         </p>
       </Card>
       <section aria-labelledby="why" className="space-y-3">
-        <h2 id="why" className="text-lg font-semibold text-ink">Why you miss questions</h2>
+        <h2 id="why" className="text-body font-semibold tracking-[-.01em] text-ink">Why you miss questions</h2>
         {totalCauses > 0 ? (
           <Card className="gap-3 p-5">
             <div
@@ -80,7 +80,7 @@ export default async function ProgressPage() {
         )}
       </section>
       <section aria-labelledby="by-skill" className="space-y-3">
-        <h2 id="by-skill" className="text-lg font-semibold text-ink">By skill</h2>
+        <h2 id="by-skill" className="text-body font-semibold tracking-[-.01em] text-ink">By skill</h2>
         <ul className="space-y-2">
           {p.bySkill.map((s) => (
             <li key={s.slug}><Card className="gap-2 p-4">

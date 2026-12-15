@@ -167,11 +167,10 @@ export function SatTargetTool({
                       key={w}
                       type="button"
                       onClick={() => setWeeks(w)}
+                      aria-pressed={weeks === w}
                       className={cn(
-                        "min-h-11 cursor-pointer rounded-full px-3.5 text-sm font-semibold transition-colors",
-                        weeks === w
-                          ? "bg-ink text-white"
-                          : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle",
+                        "min-h-11 min-w-11 cursor-pointer rounded-[12px] bg-white px-3 text-sm font-medium text-ink tabular-nums outline-none transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
+                        weeks === w ? "font-semibold shadow-[0_0_0_1.5px_var(--ink)]" : "shadow-[0_0_0_1px_var(--border)] hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)]",
                       )}
                     >
                       {w}w
@@ -195,7 +194,8 @@ export function SatTargetTool({
                       key={c.id}
                       type="button"
                       onClick={() => removeCollege(c.id)}
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                      aria-label={`Remove ${c.shortName || c.name}`}
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[12px] bg-white px-3 text-sm font-medium text-ink shadow-[0_0_0_1.5px_var(--ink)] transition-[box-shadow] hover:shadow-[0_0_0_1.5px_var(--ink-2)]"
                     >
                       <span>{c.shortName || c.name}</span>
                       <X className="size-3.5" aria-hidden="true" />
@@ -226,7 +226,7 @@ export function SatTargetTool({
                       key={c.id}
                       type="button"
                       onClick={() => toggleAdd(c.id)}
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full bg-white px-3 text-xs font-semibold text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-[12px] bg-white px-3 text-sm font-medium text-ink shadow-[0_0_0_1px_var(--border)] transition-[box-shadow] hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)]"
                     >
                       <Plus className="size-3.5" aria-hidden="true" />
                       {c.shortName || c.name}
@@ -241,7 +241,7 @@ export function SatTargetTool({
           <Card className="gap-4 p-6">
             <div>
               <Overline className="mb-1">Score-to-list impact</Overline>
-              <h2 className="text-lg font-bold text-ink">
+              <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
                 Where your SAT places you
               </h2>
             </div>

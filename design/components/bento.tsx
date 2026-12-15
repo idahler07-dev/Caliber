@@ -60,6 +60,8 @@ export function Columns({
   label,
   axis = "all",
   tone,
+  highlightIndex,
+  tones,
 }: {
   data: { label: string; value: number }[];
   min?: number;
@@ -72,7 +74,12 @@ export function Columns({
   label: string;
   axis?: "all" | "ends" | "none";
   tone?: (i: number) => string;
+  /** the same as highlight and tone, as plain values, for server components */
+  highlightIndex?: number;
+  tones?: string[];
 }) {
+  if (highlightIndex != null && !highlight) highlight = (i) => i === highlightIndex;
+  if (tones && !tone) tone = (i) => tones[i] ?? "bg-input";
   const pct = (v: number) => Math.max(0, Math.min(1, (v - min) / (max - min))) * 100;
   const gap = data.length > 10 ? "gap-[3px]" : "gap-2";
   // room at the top for value labels, so bars keep their true scale below it

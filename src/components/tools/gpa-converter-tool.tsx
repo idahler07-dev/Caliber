@@ -132,11 +132,10 @@ export function GpaConverterTool({
                       setScale(opt.id);
                       setRawValue(opt.defaultSample);
                     }}
+                    aria-pressed={selected}
                     className={cn(
-                      "min-h-11 cursor-pointer rounded-full px-3 text-sm font-semibold whitespace-nowrap transition-colors",
-                      selected
-                        ? "bg-ink text-white"
-                        : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle",
+                      "min-h-11 cursor-pointer rounded-[12px] bg-white px-3 text-sm font-medium whitespace-nowrap text-ink outline-none transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
+                      selected ? "font-semibold shadow-[0_0_0_1.5px_var(--ink)]" : "shadow-[0_0_0_1px_var(--border)] hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)]",
                     )}
                   >
                     {opt.label}
@@ -213,7 +212,7 @@ export function GpaConverterTool({
       <Card className="gap-4 p-6">
         <div>
           <Overline className="mb-1">College context</Overline>
-          <h2 className="text-lg font-semibold text-ink">
+          <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
             How your converted GPA compares to sample US colleges
           </h2>
           <p className="text-sm text-ink-2">

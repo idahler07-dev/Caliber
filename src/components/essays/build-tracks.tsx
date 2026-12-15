@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Card, Label, Textarea } from "@/components/ui/controls";
+import { Tabs } from "@/components/ui/data";
 import { BUILD_NOTICE, BUILD_TRACKS } from "@/lib/essays/prompts";
 
 const KEY = "caliber:build-notes:v1";
@@ -35,19 +36,7 @@ export function BuildTracks() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">{BUILD_NOTICE} Notes stay on this device.</p>
-      <div role="tablist" aria-label="Tracks" className="flex flex-wrap gap-2">
-        {BUILD_TRACKS.map((x) => (
-          <button
-            key={x.id}
-            role="tab"
-            aria-selected={x.id === track}
-            onClick={() => setTrack(x.id)}
-            className={`min-h-11 rounded-full px-4 text-sm font-medium transition-colors ${x.id === track ? "bg-ink text-white" : "bg-white text-ink shadow-[0_0_0_1px_var(--input)] hover:bg-subtle"}`}
-          >
-            {x.title}
-          </button>
-        ))}
-      </div>
+      <Tabs label="Tracks" tabs={BUILD_TRACKS.map((x) => ({ value: x.id, label: x.title }))} value={track} onValueChange={setTrack} />
       <p className="text-sm">
         {t.blurb} <span className="text-muted-foreground">{answered} of {t.questions.length} answered</span>
       </p>

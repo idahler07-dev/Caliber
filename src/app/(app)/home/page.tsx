@@ -255,7 +255,7 @@ export default async function HomePage() {
                   height={132}
                   values="highlight"
                   axis="ends"
-                  highlight={(i) => i === history.length - 1}
+                  highlightIndex={history.length - 1}
                 />
               )}
               <dl className="mt-auto flex flex-col divide-y border-t">
@@ -312,8 +312,8 @@ export default async function HomePage() {
               height={72}
               values="none"
               axis="all"
-              tone={(i) => (i === week.length - 1 ? "bg-track shadow-[inset_0_0_0_1.5px_var(--ink)]" : week[i]!.value ? "bg-ink" : "bg-track")}
-              highlight={(i) => i === week.length - 1}
+              tones={week.map((d, i) => (i === week.length - 1 ? "bg-track shadow-[inset_0_0_0_1.5px_var(--ink)]" : d.value ? "bg-ink" : "bg-track"))}
+              highlightIndex={week.length - 1}
             />
             <div className="text-[13px] text-muted-foreground">
               <span className="font-medium text-ink tabular-nums">{weekTotal} min</span> this week · {activeDays} of 7 days

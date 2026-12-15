@@ -438,7 +438,7 @@ export function CollegeDetailView({
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <Overline className="mb-1">How your fit is built</Overline>
-                        <h2 className="text-lg font-bold text-ink">
+                        <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
                           {fit.reason}
                         </h2>
                       </div>
@@ -527,7 +527,7 @@ export function CollegeDetailView({
               ) : (
                 <Card className="gap-4 p-6">
                   <Overline className="mb-0">Personalized fit</Overline>
-                  <h2 className="text-lg font-semibold text-ink">
+                  <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
                     See whether {college.shortName || college.name} is a Reach, Match, or Safety for you
                   </h2>
                   <p className="text-sm leading-relaxed text-ink-2">
@@ -585,7 +585,7 @@ export function CollegeDetailView({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <Overline className="mb-1">Rounds &amp; deadlines</Overline>
-                    <h2 className="text-lg font-semibold text-ink">
+                    <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
                       Upcoming admission deadlines
                     </h2>
                   </div>
@@ -1011,7 +1011,7 @@ export function CollegeDetailView({
       {/* Sources (collapsible) + Report a mistake */}
       <Card className="gap-4 p-5">
         <details className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold text-ink">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-ink">
             <span>
               Sources ({college.sources.length})
             </span>

@@ -25,26 +25,26 @@ export default async function SettingsPage() {
         <Overline className="mb-0">Account &amp; time zone</Overline>
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl bg-subtle p-3.5">
-            <div className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+            <div className="text-label font-medium text-muted-foreground">
               Email
             </div>
-            <div className="mt-1 truncate text-sm font-bold text-ink">
+            <div className="mt-1 truncate text-sm font-semibold text-ink">
               {user.email}
             </div>
           </div>
           <div className="rounded-xl bg-subtle p-3.5">
-            <div className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+            <div className="text-label font-medium text-muted-foreground">
               Country
             </div>
-            <div className="mt-1 text-sm font-bold text-ink">
+            <div className="mt-1 text-sm font-semibold text-ink">
               {user.profile?.country ?? "Not set"}
             </div>
           </div>
           <div className="rounded-xl bg-subtle p-3.5">
-            <div className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+            <div className="text-label font-medium text-muted-foreground">
               Time zone
             </div>
-            <div className="mt-1 flex items-center gap-1.5 text-sm font-bold text-ink">
+            <div className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-ink">
               <Globe className="size-4 text-cal" aria-hidden="true" />
               {user.timeZone || "UTC"}
             </div>

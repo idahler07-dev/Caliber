@@ -13,7 +13,7 @@ import type {
   SatStatus,
   StudyWindow,
 } from "@/generated/prisma/client";
-import { Badge, Card, Input, Label, Textarea } from "@/components/ui/controls";
+import { Badge, Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
 import { Button } from "@/components/ui/button";
 import { BUDGET_BAND_META, POPULAR_MAJORS } from "@/lib/admissions/countries";
 import { evaluateEnglishValidity } from "@/lib/admissions/english-expiry";
@@ -356,7 +356,7 @@ export function ProfileEditor({
       <Card className="p-6">
         <form onSubmit={saveAcademics} className="space-y-6">
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-ink">
+            <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
               Academics, scores &amp; English proof
             </h2>
             <p className="text-sm text-ink-2">
@@ -389,11 +389,11 @@ export function ProfileEditor({
 
             <div className="space-y-1.5">
               <Label htmlFor="prof-gpa-scale">Grading scale</Label>
-              <select
-                id="prof-gpa-scale"
-                className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                value={gpaScale}
-                onChange={(e) => setGpaScale(e.target.value as GradeScale | "")}
+              <NativeSelect
+        id="prof-gpa-scale"
+        
+        value={gpaScale}
+        onChange={(e) => setGpaScale(e.target.value as GradeScale | "")}
               >
                 <option value="">Select scale</option>
                 {GPA_SCALES.map((s) => (
@@ -401,7 +401,7 @@ export function ProfileEditor({
                     {s.label}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
 
             <div className="space-y-1.5">
@@ -467,11 +467,11 @@ export function ProfileEditor({
 
             <div className="space-y-1.5">
               <Label htmlFor="prof-budget">Annual family budget (private)</Label>
-              <select
-                id="prof-budget"
-                className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                value={budgetBand}
-                onChange={(e) => setBudgetBand(e.target.value as BudgetBand | "")}
+              <NativeSelect
+        id="prof-budget"
+        
+        value={budgetBand}
+        onChange={(e) => setBudgetBand(e.target.value as BudgetBand | "")}
               >
                 <option value="">Select budget band</option>
                 {(Object.keys(BUDGET_BAND_META) as BudgetBand[]).map((band) => (
@@ -479,26 +479,26 @@ export function ProfileEditor({
                     {BUDGET_BAND_META[band].label}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
           </div>
 
           <div className="border-t pt-5">
-            <h3 className="mb-3 text-sm font-bold text-ink">SAT® details</h3>
+            <h3 className="mb-3 text-sm font-semibold text-ink">SAT® details</h3>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
                 <Label htmlFor="prof-sat-status">SAT status</Label>
-                <select
-                  id="prof-sat-status"
-                  className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                  value={satStatus}
-                  onChange={(e) => setSatStatus(e.target.value as SatStatus | "")}
+                <NativeSelect
+         id="prof-sat-status"
+         
+         value={satStatus}
+         onChange={(e) => setSatStatus(e.target.value as SatStatus | "")}
                 >
                   <option value="">Not set</option>
                   <option value="TAKEN">Already taken</option>
                   <option value="BOOKED">Test date booked</option>
                   <option value="NOT_YET">Not taken yet</option>
-                </select>
+                </NativeSelect>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="prof-sat-score">Current SAT (400–1600)</Label>
@@ -528,11 +528,11 @@ export function ProfileEditor({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="prof-study-window">Best study time</Label>
-                <select
-                  id="prof-study-window"
-                  className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                  value={studyWindow}
-                  onChange={(e) =>
+                <NativeSelect
+         id="prof-study-window"
+         
+         value={studyWindow}
+         onChange={(e) =>
                     setStudyWindow(e.target.value as StudyWindow | "")
                   }
                 >
@@ -540,7 +540,7 @@ export function ProfileEditor({
                   <option value="MORNING">Morning</option>
                   <option value="AFTER_SCHOOL">After school</option>
                   <option value="EVENING">Evening</option>
-                </select>
+                </NativeSelect>
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="prof-sat-date">Next SAT test date</Label>
@@ -559,7 +559,7 @@ export function ProfileEditor({
 
           <div className="border-t pt-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-ink">
+              <h3 className="text-sm font-semibold text-ink">
                 English proficiency &amp; 2-year expiry
               </h3>
               <Badge
@@ -580,11 +580,11 @@ export function ProfileEditor({
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="prof-eng-type">English proof</Label>
-                <select
-                  id="prof-eng-type"
-                  className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                  value={englishTestType}
-                  onChange={(e) =>
+                <NativeSelect
+         id="prof-eng-type"
+         
+         value={englishTestType}
+         onChange={(e) =>
                     setEnglishTestType(e.target.value as EnglishTestType)
                   }
                 >
@@ -593,7 +593,7 @@ export function ProfileEditor({
                   <option value="TOEFL">TOEFL iBT</option>
                   <option value="DUOLINGO">Duolingo English Test</option>
                   <option value="WAIVER">English-medium waiver</option>
-                </select>
+                </NativeSelect>
               </div>
 
               {englishTestType !== "NONE" && englishTestType !== "WAIVER" ? (
@@ -658,7 +658,7 @@ export function ProfileEditor({
       <Card className="space-y-5 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold text-ink">
+            <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
               Extracurricular activities ({initial.activities.length}/10)
             </h2>
             <p className="text-sm text-ink-2">
@@ -675,7 +675,7 @@ export function ProfileEditor({
                 className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0"
               >
                 <div className="min-w-0 space-y-0.5">
-                  <div className="text-sm font-bold text-ink">
+                  <div className="text-sm font-semibold text-ink">
                     {a.title}
                     {a.role ? ` · ${a.role}` : ""}
                   </div>
@@ -793,7 +793,7 @@ export function ProfileEditor({
       {/* 3. Honors (up to 5) */}
       <Card className="space-y-5 p-6">
         <div>
-          <h2 className="text-lg font-bold text-ink">
+          <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
             Honors &amp; awards ({initial.honors.length}/5)
           </h2>
         </div>
@@ -806,7 +806,7 @@ export function ProfileEditor({
                 className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
               >
                 <div className="min-w-0">
-                  <span className="text-sm font-bold text-ink">{h.title}</span>
+                  <span className="text-sm font-semibold text-ink">{h.title}</span>
                   {h.level || h.gradeLevel ? (
                     <span className="ml-2 text-xs text-muted-foreground">
                       {[h.level, h.gradeLevel].filter(Boolean).join(" · ")}
@@ -843,18 +843,18 @@ export function ProfileEditor({
             </div>
             <div className="space-y-1">
               <Label htmlFor="honor-level">Recognition level</Label>
-              <select
-                id="honor-level"
-                className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                value={honorLevel}
-                onChange={(e) => setHonorLevel(e.target.value)}
+              <NativeSelect
+        id="honor-level"
+        
+        value={honorLevel}
+        onChange={(e) => setHonorLevel(e.target.value)}
               >
                 {HONOR_LEVELS.map((lvl) => (
                   <option key={lvl} value={lvl}>
                     {lvl}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="honor-grade">Grade</Label>
@@ -883,7 +883,7 @@ export function ProfileEditor({
       <Card className="p-6">
         <form onSubmit={savePreferences} className="space-y-5">
           <div>
-            <h2 className="text-lg font-bold text-ink">Campus preferences</h2>
+            <h2 className="text-body font-semibold tracking-[-.01em] text-ink">Campus preferences</h2>
             <p className="text-sm text-ink-2">
               Powers the 20% preferences signal in your fit score.
             </p>
@@ -892,11 +892,11 @@ export function ProfileEditor({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="pref-size">Campus size</Label>
-              <select
-                id="pref-size"
-                className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                value={preferredSize}
-                onChange={(e) =>
+              <NativeSelect
+        id="pref-size"
+        
+        value={preferredSize}
+        onChange={(e) =>
                   setPreferredSize(e.target.value as CollegeSize | "")
                 }
               >
@@ -904,16 +904,16 @@ export function ProfileEditor({
                 <option value="SMALL">Small (&lt;3,000)</option>
                 <option value="MEDIUM">Medium (3,000–12,000)</option>
                 <option value="LARGE">Large (12,000+)</option>
-              </select>
+              </NativeSelect>
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="pref-setting">Setting</Label>
-              <select
-                id="pref-setting"
-                className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-                value={preferredSetting}
-                onChange={(e) =>
+              <NativeSelect
+        id="pref-setting"
+        
+        value={preferredSetting}
+        onChange={(e) =>
                   setPreferredSetting(e.target.value as CampusSetting | "")
                 }
               >
@@ -921,7 +921,7 @@ export function ProfileEditor({
                 <option value="URBAN">Urban</option>
                 <option value="SUBURBAN">Suburban</option>
                 <option value="RURAL">Rural</option>
-              </select>
+              </NativeSelect>
             </div>
           </div>
 

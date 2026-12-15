@@ -81,7 +81,7 @@ export default async function SatOverviewPage() {
         </Card>
       </div>
       <section aria-labelledby="skills" className="space-y-3">
-        <h2 id="skills" className="text-lg font-semibold text-ink">Skills</h2>
+        <h2 id="skills" className="text-body font-semibold tracking-[-.01em] text-ink">Skills</h2>
         <ul className="grid gap-3 md:grid-cols-2" data-testid="skills">
           {prog.bySkill.map((s) => (
             <li key={s.slug}>

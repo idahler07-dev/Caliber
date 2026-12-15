@@ -12,7 +12,7 @@ import type {
   TestPolicy,
 } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/controls";
+import { Card, NativeSelect } from "@/components/ui/controls";
 import { CollegeLogo } from "@/components/ui/data";
 import {
   AffordabilityBadge,
@@ -312,11 +312,11 @@ export function CompareView({
           Comparing {colleges.length} of 4 colleges
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Add college to compare"
-            className="h-11 rounded-[10px] bg-white px-3 text-sm text-ink shadow-[0_0_0_1px_var(--input)]"
-            value={pickSlug}
-            onChange={(e) => setPickSlug(e.target.value)}
+          <NativeSelect wrapperClassName="w-auto"
+      aria-label="Add college to compare"
+      
+      value={pickSlug}
+      onChange={(e) => setPickSlug(e.target.value)}
             disabled={colleges.length >= 4 || availableOptions.length === 0}
           >
             <option value="">
@@ -329,7 +329,7 @@ export function CompareView({
                 {o.name} ({o.state})
               </option>
             ))}
-          </select>
+          </NativeSelect>
           <Button
             type="button"
             variant="secondary"

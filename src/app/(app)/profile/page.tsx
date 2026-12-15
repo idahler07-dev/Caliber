@@ -148,10 +148,10 @@ export default async function ProfilePage() {
             },
           ].map((item) => (
             <div key={item.label} className="rounded-xl bg-subtle p-3.5">
-              <div className="text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+              <div className="text-label font-medium text-muted-foreground">
                 {item.label}
               </div>
-              <div className="mt-1 text-sm font-bold text-ink">{item.value}</div>
+              <div className="mt-1 text-sm font-semibold text-ink">{item.value}</div>
             </div>
           ))}
         </div>

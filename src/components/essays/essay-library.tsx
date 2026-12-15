@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Input, Label, Overline, Textarea } from "@/components/ui/controls";
+import { Badge, Card, Input, Label, Overline, Textarea, NativeSelect } from "@/components/ui/controls";
 import { MeterBar } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/states";
 import { FileText } from "@/components/ui/icons";
@@ -69,7 +69,7 @@ export function EssayLibrary({
   return (
     <div className="space-y-10">
       <section aria-labelledby="my-essays" className="space-y-3">
-        <h2 id="my-essays" className="text-lg font-semibold text-ink">
+        <h2 id="my-essays" className="text-body font-semibold tracking-[-.01em] text-ink">
           My essays
         </h2>
         {essays.length === 0 ? (
@@ -118,7 +118,7 @@ export function EssayLibrary({
       </section>
 
       <section aria-labelledby="start" className="space-y-3">
-        <h2 id="start" className="text-lg font-semibold">
+        <h2 id="start" className="text-body font-semibold tracking-[-.01em] text-ink">
           Start from a prompt
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -158,7 +158,7 @@ export function EssayLibrary({
       </section>
 
       <section aria-labelledby="custom" className="space-y-3">
-        <h2 id="custom" className="text-lg font-semibold">
+        <h2 id="custom" className="text-body font-semibold tracking-[-.01em] text-ink">
           Add a college supplement
         </h2>
         <Card>
@@ -192,11 +192,11 @@ export function EssayLibrary({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="e-college">College (optional)</Label>
-                <select
+                <NativeSelect
                   id="e-college"
                   value={collegeId}
                   onChange={(e) => setCollegeId(e.target.value)}
-                  className="h-10 w-full rounded-[10px] bg-white px-3 text-sm text-ink shadow-[0_0_0_1px_var(--input)]"
+
                 >
                   <option value="">No college</option>
                   {listColleges.map((c) => (
@@ -204,7 +204,7 @@ export function EssayLibrary({
                       {c.name}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
             </div>
             <Button type="submit" disabled={busy === "custom" || !title.trim() || !prompt.trim()}>
