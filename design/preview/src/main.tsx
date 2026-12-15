@@ -1,3 +1,4 @@
+import { setCalFinish } from "../../components/cal";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./index.css";
 import * as React from "react";
@@ -21,6 +22,12 @@ function usePage(): Page {
     return () => removeEventListener("hashchange", on);
   }, []);
   return page in PAGES ? page : "kit";
+}
+
+// ?finish=flat or ?finish=glass shows the other Cal finishes on every screen (for comparing)
+{
+  const f = new URLSearchParams(location.search).get("finish");
+  if (f === "flat" || f === "glass" || f === "satin") setCalFinish(f);
 }
 
 function App() {

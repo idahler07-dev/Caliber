@@ -79,7 +79,7 @@ export function ErrorState({ onRetry, line = "We couldn't load this. Your work i
 
 export function OfflineBanner() {
   return (
-    <div role="status" className="flex items-center gap-2.5 rounded-xl bg-warn-bg px-3.5 py-2.5 text-sm font-medium text-warn shadow-[inset_0_0_0_1px_var(--warn-line)]">
+    <div role="status" className="flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 text-sm font-medium text-ink shadow-[inset_0_0_0_1px_var(--border)]">
       <Offline className="size-4 shrink-0" aria-hidden="true" />
       You're offline. Changes will save when you're back.
     </div>

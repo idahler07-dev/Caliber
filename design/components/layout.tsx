@@ -2,7 +2,7 @@
 /*
  * App frame, from the UI kit and PLAN.md 3.2.
  * Desktop (1024px+): 248px sidebar (slate 2, hairline on the right): logo block,
- *   grouped links with an icon and an uppercase overline per group, a white pill
+ *   grouped links with an icon and a small sentence-case label per group, a white pill
  *   that slides to the current link, footer pinned to the bottom.
  * Tablet (768-1023px): the sidebar shrinks to a 64px icon rail; labels become tooltips.
  * Phone (under 768px): 56px top bar (white 92% + blur) with the logo or a back
@@ -30,7 +30,7 @@ export function SideNav({ groups, current, rail = false }: { groups: NavGroup[];
             (rail ? (
               <div className="mx-auto my-1.5 h-px w-6 bg-border" aria-hidden="true" />
             ) : (
-              <div className="px-2.5 py-1.5 text-overline font-semibold uppercase tracking-[.06em] text-muted-foreground">{g.title}</div>
+              <div className="px-2.5 py-1.5 text-label font-medium text-muted-foreground">{g.title}</div>
             ))}
           {g.links.map((l) => {
             const on = current === l.href;
@@ -191,7 +191,7 @@ export function PageHeader({ kicker, title, lede, aside }: { kicker?: string; ti
     <div className="flex items-end justify-between gap-6 border-b pt-12 pb-8 max-md:flex-col max-md:items-start max-md:gap-4 max-md:pt-6 max-md:pb-6">
       <div className="min-w-0">
         {kicker && <div className="mb-2 text-xs font-semibold uppercase tracking-[.06em] text-muted-foreground">{kicker}</div>}
-        <h1 className="text-[32px] font-extrabold leading-10 tracking-[-.025em] text-ink max-md:text-[28px] max-md:leading-9">{title}</h1>
+        <h1 className="text-[32px] font-bold leading-10 tracking-[-.025em] text-ink max-md:text-[28px] max-md:leading-9">{title}</h1>
         {lede && <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-2">{lede}</p>}
       </div>
       {aside && <div className="flex shrink-0 items-center gap-2">{aside}</div>}
@@ -203,7 +203,7 @@ export function PageHeader({ kicker, title, lede, aside }: { kicker?: string; ti
 export function Section({ id, kicker, title, lede, children }: { id?: string; kicker?: string; title: string; lede?: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className="border-b py-12 last:border-b-0 max-md:py-8">
-      {kicker && <div className="mb-2 text-xs font-semibold uppercase tracking-[.06em] text-muted-foreground">{kicker}</div>}
+      {kicker && <div className="mb-2 text-label font-medium text-muted-foreground">{kicker}</div>}
       <h2 id={id ? `${id}-title` : undefined} className="text-2xl font-bold leading-8 tracking-[-.02em] text-ink">
         {title}
       </h2>

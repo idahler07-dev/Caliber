@@ -306,9 +306,10 @@ export function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
 }
 
 /* ---------- Cards and tiles ---------- */
-/* Card at rest: 20px corners, hairline + small shadow. */
+/* Card at rest: 20px corners and a hairline, no shadow. Shadows belong only to the one dark
+   Next step card and to things that float (menus, dialogs, the chat). Plan update, Dec 15. */
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card" className={cn("flex flex-col gap-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]", className)} {...props} />;
+  return <div data-slot="card" className={cn("flex flex-col gap-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]", className)} {...props} />;
 }
 
 /* Grey tile that lifts to white on hover. */
@@ -324,9 +325,9 @@ export function Tile({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-/* Small uppercase heading over a group. */
+/* Small heading over a group: medium weight, sentence case (no spaced capitals). */
 export function Overline({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("mb-3 text-overline font-semibold uppercase tracking-[.06em] text-muted-foreground", className)} {...props} />;
+  return <div className={cn("mb-3 text-label font-medium text-muted-foreground", className)} {...props} />;
 }
 
 /* Row inside a card list: icon/ring, title + meta, optional trailing control. */

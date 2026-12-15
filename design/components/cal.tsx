@@ -1,10 +1,9 @@
 "use client";
 /*
- * Cal, the Caliber tutor. One drawing at every size: the original glossy Cal
- * from brand/cal-hero.svg, unchanged (body gradient, bottom shade, top-left
- * crescent of light, bottom rim glow, soft blurred highlight, sharp specular,
- * small glint), with the eyes set inside the glass: the highlights are drawn
- * over the eyes, so the eyes read as part of the ball, not stuck on top.
+ * Cal, the Caliber tutor. One drawing at every size. Since Dec 15 the default
+ * finish is satin (see CalFinish below); the original glossy glass from
+ * brand/cal-hero.svg is kept as the "glass" finish. The eyes sit inside the
+ * ball, so any light is drawn over them and they read as part of it.
  *
  * Turning: the two eyes are one rigid face fixed to the ball. A single
  * transform moves the whole face round the sphere, foreshortens both eyes by
@@ -24,6 +23,29 @@ import { cn } from "@/lib/utils";
 const EYE = "#0A2742";
 export type CalMood = "calm" | "thinking" | "wow" | "focused" | "oops" | "love" | "happy" | "giggle" | "content" | "wink" | "excited" | "sad";
 export type CalReaction = "right" | "wrong" | "dizzy" | null;
+
+/*
+ * Cal's finish (plan update, Dec 15: "why does it look cheap"). Same shape, colour, eyes and moves;
+ * only the light on the ball changes.
+ * - satin (default): two cyan tones in a soft gradient, one soft highlight, no glint, no rim glow.
+ * - flat: a drawn, flat character: one cyan with a darker crescent of shade, no shine at all.
+ * - glass: the original shiny glass (sharp glint, rim glow), kept to compare.
+ * Switch every Cal at once with setCalFinish(), or one Cal with its `finish` prop.
+ */
+export type CalFinish = "satin" | "flat" | "glass";
+let FINISH: CalFinish = "satin";
+const finishSubs = new Set<() => void>();
+export function setCalFinish(f: CalFinish) {
+  FINISH = f;
+  finishSubs.forEach((fn) => fn());
+}
+export function useCalFinish(): CalFinish {
+  return React.useSyncExternalStore(
+    (fn) => (finishSubs.add(fn), () => void finishSubs.delete(fn)),
+    () => FINISH,
+    () => FINISH,
+  );
+}
 
 /* The original artwork's geometry (160 box): ball at 80,80 radius 52; eyes at x 65.17 and 94.83. */
 const R = 52;
@@ -279,6 +301,7 @@ export function Cal({
   bounce,
   className,
   title,
+  finish: finishProp,
   /* older call sites */
   happy = false,
   down = false,
@@ -298,9 +321,13 @@ export function Cal({
   bounce?: MotionValue<number>; // the light bounced up from the ground onto his underside; off when he is behind a card
   className?: string;
   title?: string;
+  finish?: CalFinish; // defaults to the kit-wide finish (satin)
   happy?: boolean;
   down?: boolean;
 }) {
+  const globalFinish = useCalFinish();
+  const finish = finishProp ?? globalFinish;
+  const glass = finish === "glass";
   const uid = "cal" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const still = useReducedMotion();
   const live = (alive ?? size >= 40) && !still;
@@ -442,12 +469,17 @@ export function Cal({
           <stop offset=".72" stopColor="#1BAFD3" />
           <stop offset="1" stopColor="#0787AA" />
         </radialGradient>
+        {/* satin: two cyan tones, a gentle fall-off, no hot spot */}
+        <radialGradient id={id("bs")} cx="36%" cy="30%" r="82%">
+          <stop offset="0" stopColor="#3FC6E3" />
+          <stop offset="1" stopColor="#0B9AC0" />
+        </radialGradient>
         <radialGradient id={id("a")} cx="50%" cy="100%" r="70%">
           <stop offset="0" stopColor="#056A87" stopOpacity=".55" />
           <stop offset="1" stopColor="#056A87" stopOpacity="0" />
         </radialGradient>
         <radialGradient id={id("g")}>
-          <stop offset="0" stopColor="#0A2742" stopOpacity=".22" />
+          <stop offset="0" stopColor="#0A2742" stopOpacity={glass ? ".22" : ".12"} />
           <stop offset="1" stopColor="#0A2742" stopOpacity="0" />
         </radialGradient>
         <filter id={id("f5")} x="-50%" y="-50%" width="200%" height="200%">
@@ -462,6 +494,10 @@ export function Cal({
         <mask id={id("m1")} maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
           <circle cx="80" cy="80" r="46.5" fill="#fff" />
           <circle cx="86" cy="87" r="45" fill="#000" />
+        </mask>
+        <mask id={id("fs")} maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
+          <rect width="160" height="160" fill="#fff" />
+          <circle cx="74" cy="70" r={R} fill="#000" />
         </mask>
         <mask id={id("m2")} maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
           <circle cx="80" cy="80" r="50.5" fill="#fff" />
@@ -487,9 +523,14 @@ export function Cal({
 
       <TrackedG t={body}>
         {/* the ball */}
-        <circle cx="80" cy="80" r={R} fill={`url(#${id("b")})`} />
+        <circle cx="80" cy="80" r={R} fill={finish === "flat" ? "#1AACD0" : `url(#${id(glass ? "b" : "bs")})`} />
         <g clipPath={`url(#${id("c")})`}>
-          <ellipse cx="80" cy="128" rx="60" ry="34" fill={`url(#${id("a")})`} />
+          {finish === "flat" ? (
+            /* a drawn crescent of shade in the darker cyan: hard edge, no blur */
+            <circle cx="88" cy="96" r={R} fill="#0B93B8" mask={`url(#${id("fs")})`} />
+          ) : (
+            <ellipse cx="80" cy="128" rx="60" ry="34" fill={`url(#${id("a")})`} opacity={glass ? 1 : 0.55} />
+          )}
 
           {/* the face: one rigid piece, inside the glass */}
           {(loading || closing) && <Loader still={!!still} closing={closing} onClosed={() => setClosing(false)} />}
@@ -516,15 +557,20 @@ export function Cal({
 
         </g>
 
-        {/* the glass: light stays put while the face moves under it */}
-        <ellipse cx="64" cy="54" rx="20" ry="13" transform="rotate(-34 64 54)" fill="#fff" opacity=".22" filter={`url(#${id("f5")})`} />
-        <g filter={`url(#${id("f07")})`}>
-          <rect width="160" height="160" fill={`url(#${id("l1")})`} mask={`url(#${id("m1")})`} />
-        </g>
-        <motion.rect width="160" height="160" fill={`url(#${id("l2")})`} mask={`url(#${id("m2")})`} style={{ opacity: bounce ?? 1 }} />
-        <ellipse cx="59" cy="47" rx="9" ry="6" transform="rotate(-38 59 47)" fill={`url(#${id("sp")})`} />
-        <ellipse cx="58.6" cy="46.6" rx="3.6" ry="2.3" transform="rotate(-38 58.6 46.6)" fill="#fff" />
-        <ellipse cx="107" cy="58" rx="4" ry="2.2" transform="rotate(48 107 58)" fill="#fff" opacity=".45" filter={`url(#${id("f07")})`} />
+        {/* the light stays put while the face moves under it */}
+        {finish === "satin" && <ellipse cx="62" cy="50" rx="24" ry="15" transform="rotate(-34 62 50)" fill="#fff" opacity=".2" filter={`url(#${id("f5")})`} />}
+        {glass && (
+          <>
+            <ellipse cx="64" cy="54" rx="20" ry="13" transform="rotate(-34 64 54)" fill="#fff" opacity=".22" filter={`url(#${id("f5")})`} />
+            <g filter={`url(#${id("f07")})`}>
+              <rect width="160" height="160" fill={`url(#${id("l1")})`} mask={`url(#${id("m1")})`} />
+            </g>
+            <motion.rect width="160" height="160" fill={`url(#${id("l2")})`} mask={`url(#${id("m2")})`} style={{ opacity: bounce ?? 1 }} />
+            <ellipse cx="59" cy="47" rx="9" ry="6" transform="rotate(-38 59 47)" fill={`url(#${id("sp")})`} />
+            <ellipse cx="58.6" cy="46.6" rx="3.6" ry="2.3" transform="rotate(-38 58.6 46.6)" fill="#fff" />
+            <ellipse cx="107" cy="58" rx="4" ry="2.2" transform="rotate(48 107 58)" fill="#fff" opacity=".45" filter={`url(#${id("f07")})`} />
+          </>
+        )}
       </TrackedG>
 
       {reaction === "right" && !still && (

@@ -13,7 +13,7 @@ import { AskCal, QuickReplies, type ChatMessage } from "../../components/cal-cha
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
-import { CollegeLogo, DueIn, FocusStat, ScoreRange, StepsBar } from "../../components/data";
+import { DateTile, DueIn, FocusStat, ScoreRange, StepsBar } from "../../components/data";
 import { CodeInput, type CodeState } from "../../components/code-input";
 import { cn } from "@/lib/utils";
 
@@ -766,12 +766,12 @@ const SETUP = [
   ["Build your list", 10, false],
 ] as const;
 
-// sample data, counted from the preview's "today" (Friday, October 23): every countdown matches its date
-// (the Why Brown essay, due Nov 1, is the Next step card, so the list leaves it out: no number shows twice)
+// sample data, counted from the preview's "today" (Monday, December 14): every countdown matches its date
+// (the Why Brown essay, due Dec 23, is the Next step card, so the list leaves it out: no number shows twice)
 const DEADLINES = [
-  ["University of Rochester", "CSS Profile", "EA", "Nov 15", 23],
-  ["Brown University", "Send SAT scores", "ED", "Oct 25", 2],
-  ["Tufts University", "Recommendation letter", "ED II", "Jan 5", 74],
+  ["University of Rochester", "CSS Profile", "RD", "Dec 24", 10],
+  ["Brown University", "Send SAT scores", "RD", "Dec 16", 2],
+  ["Tufts University", "Recommendation letter", "ED II", "Jan 4", 21],
 ] as const;
 
 function Avatar() {
@@ -839,15 +839,13 @@ export function HomeScreen() {
         </div>
       }
     >
-      <PageHeader kicker="Friday, October 23" title="Good afternoon, Priya" lede={mode === "new" ? "Let's finish setting you up." : "One thing matters most today."} />
+      <PageHeader kicker="Monday, December 14" title="Good afternoon, Priya" lede={mode === "new" ? "Let's finish setting you up." : "One thing matters most today."} />
 
       <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 pt-8 max-lg:grid-cols-1 max-md:pt-6">
         <div className="flex flex-col gap-5">
           {/* Next step: the one primary action of the page */}
           <Card className="gap-4 bg-ink p-6 text-white shadow-[var(--sh-md)] max-md:p-5">
-            <div className="text-xs font-semibold uppercase tracking-[.06em] text-white/70">
-              Next step
-            </div>
+            <div className="text-sm font-medium text-white/70">Next step</div>
             {mode === "loading" ? (
               <Loading label="Loading your next step">
                 <div className="h-7 w-2/3 rounded-lg bg-white/12" />
@@ -857,8 +855,8 @@ export function HomeScreen() {
             )}
             {mode === "filled" && (
               <div className="grid grid-cols-2 gap-6 border-t border-white/12 pt-4 max-sm:gap-4">
-                <FocusStat dark label="Words" value="120" unit="of 250" progress={120 / 250} />
-                <FocusStat dark label="Due in" value="9" unit="days" line="Brown ED deadline" className="border-l border-white/12 pl-6 max-sm:pl-4" />
+                <FocusStat dark label="Words" value="120" unit="/ 250" progress={120 / 250} />
+                <FocusStat dark label="Due" value="9" unit="days left" line="Wednesday, Dec 23" className="border-l border-white/12 pl-6 max-sm:pl-4" />
               </div>
             )}
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -898,7 +896,7 @@ export function HomeScreen() {
                 <div className="flex flex-col gap-4">
                   {[0, 1, 2].map((k) => (
                     <div key={k} className="flex items-center gap-3">
-                      <Skeleton className="size-10 rounded-full" />
+                      <Skeleton className="size-10 rounded-[10px]" />
                       <div className="flex flex-1 flex-col gap-2"><Skeleton className="h-3.5 w-1/2" /><Skeleton className="h-3 w-1/3" /></div>
                       <Skeleton className="h-6 w-20 rounded-full" />
                     </div>
@@ -913,9 +911,9 @@ export function HomeScreen() {
               <div className="-mx-2 -my-2 flex flex-col">
                 {[...DEADLINES].sort((a, b) => a[4] - b[4]).map(([college, what, round, date, days]) => (
                   <ListRow key={what} className="cursor-pointer">
-                    <CollegeLogo name={college} size={36} />
+                    <DateTile date={date} />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold leading-5">{what}</div>
+                      <div className="truncate text-sm font-medium leading-5 text-ink">{what}</div>
                       <div className="truncate text-label text-muted-foreground">
                         {college.replace(/^University of /, "").replace(/ University$/, "")} · {round}
                       </div>
@@ -934,11 +932,11 @@ export function HomeScreen() {
             {mode === "loading" ? (
               <Loading label="Loading today's set"><Skeleton className="h-14 w-full rounded-xl" /></Loading>
             ) : (
-              <div className="flex items-center gap-4 rounded-2xl bg-tile p-4">
+              <div className="flex items-center gap-4">
                 <PlayButton label="Practise today's set" />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-body font-semibold">Algebra and Transitions</div>
-                  <div className="text-label text-muted-foreground">12 questions · about 15 min</div>
+                  <div className="truncate text-body font-semibold">12 questions</div>
+                  <div className="text-label text-muted-foreground">Algebra and Transitions · about 15 min</div>
                 </div>
                 <ConfirmButton variant="secondary" size="sm" label="Save for later" leadKind="bookmark" kind="bookmark" doneLabel="Saved" className="max-sm:hidden" />
               </div>

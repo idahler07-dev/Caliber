@@ -3,9 +3,11 @@
  * Data parts for Home and the college pages (PLAN 6, 8, 11.5).
  * - StatTile: label, big number (32px extra-bold, tabular), one line of context.
  * - FactRow: label left, value right; "Not verified" in grey when there is no value.
- * - CategoryTag: Reach (tomato), Match (amber), Safety (jade), always with the word.
- * - DeadlinePill: days left, amber under 14 days, red under 3 or passed (PLAN 6.5).
- * - CollegeLogo: the official logo, or initials in a circle when missing (PLAN 13).
+ * - CategoryTag: Reach, Match, Safety as a neutral pill with a 3-step chance mark (no colour).
+ * - DeadlinePill / DueIn: neutral, red only for 3 days or less, solid red once passed.
+ * - DateTile: a small calendar tile (month over day) for a dated row.
+ * - CollegeLogo: the official logo, or grey initials when missing (PLAN 13).
+ * Numbers are semibold (600) everywhere (plan update, Dec 15).
  * - Tabs: underline tabs for pages; a pill slides under the current tab.
  */
 import * as React from "react";
@@ -18,9 +20,9 @@ import { cn } from "@/lib/utils";
 
 export function StatTile({ label, value, line, className }: { label: string; value: React.ReactNode; line?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)] max-md:p-4", className)}>
+    <div className={cn("rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] max-md:p-4", className)}>
       <div className="text-label font-medium leading-5 text-muted-foreground">{label}</div>
-      <div className="mt-1 text-[32px] font-extrabold leading-10 tracking-[-.025em] text-ink tabular-nums max-md:text-[26px] max-md:leading-8">{value}</div>
+      <div className="mt-1 text-[32px] font-semibold leading-10 tracking-[-.025em] text-ink tabular-nums max-md:text-[26px] max-md:leading-8">{value}</div>
       {line && <div className="mt-1 text-label leading-5 text-ink-2">{line}</div>}
     </div>
   );
@@ -38,9 +40,9 @@ export function StatGroup({ stats, className }: { stats: Stat[]; className?: str
   return (
     <dl className={cn("grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4", className)}>
       {stats.map((s) => (
-        <div key={s.label} className="flex min-w-0 flex-col gap-1 border-t-2 border-ink/10 pt-3">
+        <div key={s.label} className="flex min-w-0 flex-col gap-1 border-t border-border pt-3">
           <dt className="text-label font-medium leading-5 text-muted-foreground">{s.label}</dt>
-          <dd className="whitespace-nowrap text-[28px] font-extrabold leading-9 tracking-[-.025em] text-ink tabular-nums max-md:text-h3 max-md:leading-7">{s.value}</dd>
+          <dd className="whitespace-nowrap text-[28px] font-semibold leading-9 tracking-[-.025em] text-ink tabular-nums max-md:text-h3 max-md:leading-7">{s.value}</dd>
           {s.extra && <dd className="mt-1">{s.extra}</dd>}
           {s.line && <dd className="text-label leading-[18px] text-muted-foreground">{s.line}</dd>}
         </div>
@@ -80,18 +82,22 @@ export function FactRow({ label, value, hint, source }: { label: string; value?:
   );
 }
 
-/* Reach / Match / Safety: a neutral pill with a coloured dot, so a category never reads as a warning. */
+/* Reach / Match / Safety: a neutral pill with a small 3-step chance mark, so a category never reads as a warning and never needs colour. */
 const CATEGORY = {
-  reach: { word: "Reach", dot: "bg-bad-dot" },
-  match: { word: "Match", dot: "bg-warn-dot" },
-  safety: { word: "Safety", dot: "bg-ok-dot" },
+  reach: { word: "Reach", on: 1 },
+  match: { word: "Match", on: 2 },
+  safety: { word: "Safety", on: 3 },
 } as const;
 
 export function CategoryTag({ category, className }: { category: keyof typeof CATEGORY; className?: string }) {
   const c = CATEGORY[category];
   return (
-    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2.5 text-xs font-semibold text-ink shadow-[inset_0_0_0_1px_var(--input)]", className)}>
-      <span aria-hidden="true" className={cn("size-2 rounded-full", c.dot)} />
+    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2.5 text-xs font-medium text-ink shadow-[inset_0_0_0_1px_var(--input)]", className)}>
+      <span aria-hidden="true" className="flex items-end gap-[2px]">
+        {[0, 1, 2].map((n) => (
+          <span key={n} className={cn("w-[3px] rounded-full", n < c.on ? "bg-ink" : "bg-input")} style={{ height: 5 + n * 2.5 }} />
+        ))}
+      </span>
       {c.word}
     </span>
   );
@@ -139,7 +145,7 @@ export function CollegeLogo({
   src?: string;
   source?: string;
   size?: number;
-  color?: string; // the college's own colour, from its record; the monogram tile takes it
+  color?: string; // kept for older call sites; ignored: monograms stay grey (plan update, Dec 15)
   className?: string;
 }) {
   const [broken, setBroken] = React.useState(false);
@@ -159,8 +165,8 @@ export function CollegeLogo({
       ) : (
         <span
           aria-hidden="true"
-          className={cn("grid size-full place-items-center font-semibold tracking-[-.01em]", color ? "text-white" : "bg-tile text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]")}
-          style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.36 : 0.44)), background: color }}
+          className="grid size-full place-items-center bg-tile font-semibold tracking-[-.01em] text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]"
+          style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.36 : 0.44)) }}
         >
           {initials || name[0]}
         </span>
@@ -243,16 +249,33 @@ export const TabPanel = TabsPrimitive.Content;
  * - ScoreRange: a score range drawn on its scale (SAT 400-1600).
  * - StepsBar: "2 of 5 done" as segments, with one total under it.
  */
+/*
+ * Time left for a dated row (numbers plan): within 14 days "in N days"; further out
+ * nothing, because the row's DateTile already shows the date. Red only for 3 days
+ * or less, so red always means "now". Never the date and a countdown side by side.
+ */
 export function DueIn({ days, date, className }: { days: number; date: string; className?: string }) {
+  if (days > 14) return <span className="sr-only">Due {date}</span>;
   const soon = days <= 3;
-  const label = days < 0 ? `${-days} ${-days === 1 ? "day" : "days"} late` : days === 0 ? "Today" : days === 1 ? "Tomorrow" : days <= 14 ? `${days} days` : date;
+  const label = days < 0 ? `${-days} ${-days === 1 ? "day" : "days"} late` : days === 0 ? "Today" : days === 1 ? "Tomorrow" : `in ${days} days`;
   return (
     <span
-      className={cn("inline-flex min-w-[68px] shrink-0 items-center justify-end gap-1.5 text-right text-sm font-semibold tabular-nums", soon || days < 0 ? "text-bad-dark" : "text-ink-2", className)}
-      aria-label={days < 0 ? label : days <= 14 ? `Due in ${days} days, ${date}` : `Due ${date}`}
+      className={cn("inline-flex shrink-0 items-center justify-end gap-1.5 text-right text-sm font-medium tabular-nums", soon ? "text-bad-dark" : "text-muted-foreground", className)}
+      aria-label={days < 0 ? `${label}, was due ${date}` : `Due ${label.toLowerCase()}, ${date}`}
     >
-      {(soon || days < 0) && <span aria-hidden="true" className="size-1.5 rounded-full bg-bad-dot" />}
+      {soon && <span aria-hidden="true" className="size-1.5 rounded-full bg-bad-dot" />}
       {label}
+    </span>
+  );
+}
+
+/* Calendar tile (month over day): the one look for a date in a list row. */
+export function DateTile({ date, className }: { date: string; className?: string }) {
+  const [mon = "", day = ""] = date.split(" ");
+  return (
+    <span aria-hidden="true" className={cn("flex size-10 shrink-0 flex-col items-center justify-center rounded-[10px] bg-white leading-none shadow-[inset_0_0_0_1px_var(--border)]", className)}>
+      <span className="text-[10px] font-medium text-muted-foreground">{mon}</span>
+      <span className="mt-0.5 text-[15px] font-semibold text-ink tabular-nums">{day}</span>
     </span>
   );
 }
@@ -278,7 +301,7 @@ export function FocusStat({
     <div className={cn("flex min-w-0 flex-col", className)}>
       <div className={cn("text-xs font-semibold", dark ? "text-white/60" : "text-muted-foreground")}>{label}</div>
       <div className="mt-1 flex items-baseline gap-1.5 whitespace-nowrap tabular-nums">
-        <span className={cn("text-[28px] font-bold leading-8 tracking-[-.02em]", dark ? "text-white" : "text-ink")}>{value}</span>
+        <span className={cn("text-[28px] font-semibold leading-8 tracking-[-.02em]", dark ? "text-white" : "text-ink")}>{value}</span>
         {unit && <span className={cn("text-sm font-medium", dark ? "text-white/60" : "text-muted-foreground")}>{unit}</span>}
       </div>
       {progress != null && (

@@ -4,7 +4,8 @@ import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { AnswerChoice, AnswerGroup, Badge, Card, Checkbox, Chip, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented, Switch, Textarea, Tile } from "../../components/controls";
 import { CRing, Spinner } from "../../components/c-ring";
-import { Cal, CalHero, type CalMood, type CalReaction } from "../../components/cal";
+import { Cal, CalHero, setCalFinish, useCalFinish, type CalFinish, type CalMood, type CalReaction } from "../../components/cal";
+import { cn } from "@/lib/utils";
 import { CAL_JOURNEYS, CAL_REACTS, CalStage, useCalStage, type CalJourney, type CalReact } from "../../components/cal-stage";
 import { CalPeek } from "../../components/cal-peek";
 import { AskCal, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
@@ -56,20 +57,18 @@ const SWATCHES = [
   ["subtle", "Sidebar, hover"],
   ["cal", "Cal, progress only"],
   ["ok", "Right, done"],
-  ["bad", "Wrong, delete"],
-  ["warn", "Due soon"],
-  ["streak", "Once per screen"],
+  ["bad", "Wrong answer, due in 3 days or less"],
 ] as const;
 
 const TYPE = [
   ["Display", "text-[44px] leading-[48px] font-extrabold tracking-[-.03em] max-md:text-[34px] max-md:leading-10", "Get into the right US college"],
-  ["Heading 1", "text-[32px] leading-10 font-extrabold tracking-[-.025em]", "Your college list"],
-  ["Heading 2", "text-2xl leading-8 font-bold tracking-[-.02em]", "Upcoming deadlines"],
-  ["Heading 3", "text-lg leading-[26px] font-bold tracking-[-.01em]", "How your fit is built"],
+  ["Heading 1", "text-[32px] leading-10 font-bold tracking-[-.025em]", "Your college list"],
+  ["Heading 2", "text-2xl leading-8 font-semibold tracking-[-.02em]", "Upcoming deadlines"],
+  ["Heading 3", "text-lg leading-[26px] font-semibold tracking-[-.01em]", "How your fit is built"],
   ["Body", "text-base leading-[26px] text-ink-2", "Fit is how well a college matches you, not your chance of getting in."],
-  ["Label", "text-sm leading-5 font-semibold", "Add to list"],
+  ["Label", "text-sm leading-5 font-medium", "Add to list"],
   ["Small", "text-label leading-5 font-medium text-muted-foreground", "Admission rate 17% (2024)"],
-  ["Overline", "text-xs leading-4 font-semibold uppercase tracking-[.06em] text-muted-foreground", "Apply"],
+  ["Group label", "text-label leading-5 font-medium text-muted-foreground", "Apply"],
 ] as const;
 
 export function Kit() {
@@ -107,8 +106,8 @@ export function Kit() {
       <PreviewBar current="kit" />
       <main className="mx-auto max-w-[1080px] px-14 pb-24 max-lg:px-10 max-md:px-4.5">
         <header className="border-b pt-12 pb-8 max-md:pt-6 max-md:pb-6">
-          <div className="mb-2 text-xs font-semibold uppercase tracking-[.06em] text-muted-foreground">Design kit</div>
-          <h1 className="text-[32px] font-extrabold leading-10 tracking-[-.025em] max-md:text-[28px] max-md:leading-9">Caliber components</h1>
+          <div className="mb-2 text-label font-medium text-muted-foreground">Design kit</div>
+          <h1 className="text-[32px] font-bold leading-10 tracking-[-.025em] max-md:text-[28px] max-md:leading-9">Caliber components</h1>
           <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-2">
             Every part of the kit in every state, on laptop and phone. Built with shadcn/ui on Radix, Tailwind CSS v4, Motion, Lucide, Sonner and input-otp.
           </p>
@@ -302,13 +301,13 @@ export function Kit() {
         <Block id="status" title="Status and progress" lede="Status never by colour alone. Cyan fills progress.">
           <Demo label="Badges and tags">
             <Badge variant="ok" dot>Meets full need</Badge>
-            <Badge variant="warn" dot>Need-aware</Badge>
+            <Badge>Need-aware</Badge>
             <Badge variant="bad" dot>No aid for internationals</Badge>
             <Badge variant="cal" dot>Cal's pick</Badge>
-            <Badge variant="streak" dot>5-day streak</Badge>
+            
             <Badge dot>Not started</Badge>
           </Demo>
-          <Demo label="College category: a neutral pill with a coloured dot, so it never reads as a warning">
+          <Demo label="College category: a neutral pill with a 3-step chance mark, no colour">
             <CategoryTag category="reach" />
             <CategoryTag category="match" />
             <CategoryTag category="safety" />
@@ -360,7 +359,7 @@ export function Kit() {
             />
             <StatGroup
               stats={[
-                { label: "Your fit", value: "71%", extra: <div className="flex flex-col gap-2"><MeterBar value={71} label="Fit 71%" /><div className="flex flex-wrap items-center gap-1.5"><CategoryTag category="match" /><Badge variant="warn">Possibly affordable</Badge></div></div> },
+                { label: "Your fit", value: "71%", extra: <div className="flex flex-col gap-2"><MeterBar value={71} label="Fit 71%" /><div className="flex flex-wrap items-center gap-1.5"><CategoryTag category="match" /><Badge>Possibly affordable</Badge></div></div> },
                 { label: "Admission rate", value: "17%", line: "2024 · sample" },
                 { label: "SAT middle 50%", value: "1420–1540", line: "Test-optional" },
                 { label: "Cost per year", value: "$84,200", line: "Before aid · Meets full need" },
@@ -381,11 +380,11 @@ export function Kit() {
             </Tabs>
           </Card>
           <Demo label="College logos: official logo in a tile, or a monogram when there is none">
-            <CollegeLogo name="Brown University" color="#4E3629" size={48} />
-            <CollegeLogo name="University of Rochester" color="#003B71" size={48} />
-            <CollegeLogo name="Tufts University" color="#3172AE" size={48} />
-            <CollegeLogo name="Massachusetts Institute of Technology" color="#A31F34" size={40} />
-            <CollegeLogo name="New York University" color="#57068C" size={32} />
+            <CollegeLogo name="Brown University" size={48} />
+            <CollegeLogo name="University of Rochester" size={48} />
+            <CollegeLogo name="Tufts University" size={48} />
+            <CollegeLogo name="Massachusetts Institute of Technology" size={40} />
+            <CollegeLogo name="New York University" size={32} />
             <span className="text-label text-muted-foreground">Official logos show here once their source is chosen.</span>
           </Demo>
           <Card className="gap-1 p-2">
@@ -446,7 +445,8 @@ export function Kit() {
         </Block>
 
         <Block id="cal" title="Cal" lede="Ask Cal opens the chat. During onboarding, answers are chips under Cal's question.">
-          <div className="grid grid-cols-[auto_1fr] items-start gap-8 max-md:grid-cols-1">
+          <CalFinishes />
+          <div className="mt-6 grid grid-cols-[auto_1fr] items-start gap-8 max-md:grid-cols-1">
             <CalChat messages={msgs} typing={typing} onSend={reply} />
             <div className="flex flex-col gap-6">
               <Demo label="Ask Cal (press it: Cal rolls across, wipes the label, and the button grows into the chat)">
@@ -622,10 +622,37 @@ function CalMoves() {
   );
 }
 
+/* Cal's three finishes at real sizes; the switch changes every Cal in the preview. */
+function CalFinishes() {
+  const finish = useCalFinish();
+  const NOTE: Record<CalFinish, string> = {
+    satin: "Satin (default): two cyan tones, one soft highlight, no glint or rim glow",
+    flat: "Flat: drawn, one cyan with a darker crescent, no shine",
+    glass: "Glass: the original shiny finish, kept to compare",
+  };
+  return (
+    <Demo label="Cal's finish (the switch changes every Cal in the preview)" className="flex-col items-start gap-5">
+      <Segmented label="Cal's finish" value={finish} onChange={setCalFinish} options={[{ value: "satin", label: "Satin" }, { value: "flat", label: "Flat" }, { value: "glass", label: "Glass" }]} />
+      <div className="grid w-full grid-cols-3 gap-4 max-md:grid-cols-1">
+        {(["satin", "flat", "glass"] as const).map((f) => (
+          <div key={f} className={cn("flex flex-col gap-3 rounded-2xl p-4 shadow-[inset_0_0_0_1px_var(--border)]", f === finish && "shadow-[inset_0_0_0_2px_var(--ink)]")}>
+            <div className="flex items-end gap-4">
+              <Cal size={96} finish={f} alive={false} />
+              <Cal size={60} finish={f} alive={false} />
+              <Cal size={30} finish={f} alive={false} />
+            </div>
+            <p className="text-label text-ink-2">{NOTE[f]}</p>
+          </div>
+        ))}
+      </div>
+    </Demo>
+  );
+}
+
 function MoveRow({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="w-full text-overline font-semibold uppercase text-muted-foreground">{title}</span>
+      <span className="w-full text-label font-medium text-muted-foreground">{title}</span>
       {children}
     </div>
   );
