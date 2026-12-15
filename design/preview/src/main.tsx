@@ -1,7 +1,4 @@
 import { setCalFinish } from "../../components/cal";
-import "@fontsource-variable/instrument-sans";
-import "@fontsource/instrument-serif";
-import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "./index.css";

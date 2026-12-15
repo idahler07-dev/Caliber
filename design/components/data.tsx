@@ -181,7 +181,7 @@ export function CollegeHeader({ name, meta, logo, source, color, aside }: { name
     <div className="flex items-center gap-3.5">
       <CollegeLogo name={name} src={logo} source={source} color={color} size={44} />
       <div className="min-w-0 flex-1">
-        <div className="font-display text-[28px] font-normal leading-8 text-ink">{name}</div>
+        <div className="text-[20px] font-semibold leading-7 tracking-[-.02em] text-ink">{name}</div>
         <div className="text-label leading-5 text-muted-foreground">{meta}</div>
       </div>
       {aside}
@@ -382,7 +382,7 @@ export function ScoreEstimate({
     <div className="flex flex-col">
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <div className="font-display text-[44px] font-normal leading-none tracking-[-.01em] text-ink tabular-nums">
+          <div className="text-[32px] font-medium leading-none tracking-[-.035em] text-ink tabular-nums">
             {low}–{high}
           </div>
           {by && <div className="mt-2 text-label text-muted-foreground">{by}</div>}
