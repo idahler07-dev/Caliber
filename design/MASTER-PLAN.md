@@ -381,3 +381,45 @@ Wordmark directions log
 - Round 1 review: Cal's eyes in the dot were too small to read and the bigger dot ran into the i's stem; the rise (10% of the x-height) was invisible; the softened corners made the letters heavier; the l–i link read as a u.
 - Round 2: the Cal dot is 1.5× the plain dot, sits closer to the stem and stays inside the logo's height, with bigger eyes (shown from 40 px); the rise is 18% of the x-height; corner softening halved; the l–i link is a low foot.
 - Recommendation: 1 + 2 together on screen (Cal drops onto his i, then blinks and watches), with the plain coral dot in the files and at small sizes, where it is the same logo. 3 works as a calmer variant for print and reports. 4 reads like a printing error at small sizes, and 5 costs legibility for little gain.
+
+---
+
+# Numbers plan (Dec 15): which numbers show, and how
+
+Daler, Dec 15: the "9 days" and word count look plain, "2 days" and other counts look random, too much going on; plan which numbers deserve to show before styling them. Built on this morning's design (the calm restyle was reverted at his request).
+
+## Audit of the preview (Home, Onboarding, Sign-in, kit)
+
+| Where | Numbers now | Problem |
+|---|---|---|
+| Home, Next step | "120 of 250 words · due in 9 days" | Two key facts buried in one grey line |
+| Home, Deadlines | date in the row ("Jan 4") and a coloured pill ("2 days left") | Every row says the time twice; three pill colours and lengths look random; the sample dates don't match today (Dec 14: Nov 1 is "9 days left") |
+| Home, SAT today | "Estimate 1310–1380", "12 questions · 15 min" | The estimate floats in the header with no scale |
+| Home, Profile | 60% ring in the card and 60% bar in the sidebar | Same number twice on one screen |
+| Home, new student | "2 of 5" plus a minute count on every row | Five small numbers where one total would do |
+| Onboarding | "STEP 1 OF 5" over a 5-part step bar | Says the same thing twice |
+
+Gemini (issue #42, PR #41, Dec 15) audited the live site, not the kit: the real pages still use the older skeleton screens; it asks for Home's summary boxes as one open stat grid, the setup checklist in one card, and one consistent deadline tag everywhere. Nothing in it conflicts with this plan.
+
+## Rules
+
+1. A number shows only if it changes what the student does next. Everything else goes one tap deeper.
+2. One number per row, never the same number twice on a screen.
+3. Time: within 14 days say "in N days"; further out show the date only. Colour only under 3 days (red) and under 14 (amber). Never date and countdown side by side.
+4. Progress is drawn (bar or ring) with the count next to it, not written as "x of y" in a sentence.
+5. Each kind of number has one look everywhere: due-date tile, progress bar, score range bar.
+
+## Treatments
+
+- **Next step card:** two clear blocks under the title: Words (big "120", small "/ 250", bar) and Due (big "9", small "days left", the date under it). Button below.
+- **Deadlines:** a small calendar tile (month over day) replaces the letter tile; the right side shows only "in 2 days" when within 14 days. Sample dates fixed to match Dec 14.
+- **SAT today:** estimate as "1310–1380" on a thin 400–1600 bar; today's set as "12 questions" with "about 15 min" under it.
+- **Profile:** ring stays in the card; the sidebar bar goes.
+- **New student:** one segmented bar "2 of 5 done · about 10 min left"; no minutes per row.
+- **Onboarding:** step bar stays; "Step 1 of 5" stays only for screen readers.
+
+## Tools
+
+Existing kit parts (CRing, MeterBar, Badge, Motion), Phosphor icons, Plus Jakarta Sans tabular figures, Radix Colors for the urgency tones. Checked in headless Chromium at 1280 and 390.
+
+## Log
