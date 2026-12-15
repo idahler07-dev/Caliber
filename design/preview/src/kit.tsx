@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowRight, Bookmark, Calendar, GraduationCap, ListPlus, Plus, Search, Sliders, Trash } from "../../components/icons";
+import { ArrowRight, Bookmark, Calendar, Check, Close, GraduationCap, ListPlus, Plus, Search, Sliders, Trash } from "../../components/icons";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { AnswerChoice, AnswerGroup, Badge, Card, Checkbox, Chip, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented, Switch, Textarea, Tile } from "../../components/controls";
@@ -296,9 +296,13 @@ export function Kit() {
               <AnswerChoice value="d" letter="D">x = 8</AnswerChoice>
             </AnswerGroup>
           </Demo>
+          <Demo label="After an answer: the exact MacBook green and red, with Apple's dark glyph colours">
+            <Button variant="tactile-ok" size="lg"><Check />Correct, continue</Button>
+            <Button variant="tactile-bad" size="lg"><Close />Got it</Button>
+          </Demo>
         </Block>
 
-        <Block id="status" title="Status and progress" lede="Status never by colour alone. Cyan fills progress.">
+        <Block id="status" title="Status and progress" lede="Status never by colour alone. Graphite fills progress; the MacBook red, yellow and green mark status.">
           <Demo label="Badges and tags">
             <Badge variant="ok" dot>Meets full need</Badge>
             <Badge>Need-aware</Badge>

@@ -472,7 +472,7 @@ export function WeekDots({ days, className }: { days: { label: string; done: boo
             <span
               className={cn(
                 "grid size-6 place-items-center rounded-full",
-                d.done ? "bg-ok-dot text-white" : "bg-tile",
+                d.done ? "bg-ok-dot text-ok-ink" : "bg-tile",
                 d.today && !d.done && "bg-white shadow-[inset_0_0_0_1.5px_var(--ink)]",
               )}
             >

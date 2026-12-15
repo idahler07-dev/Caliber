@@ -501,3 +501,11 @@ Daler set aside blue and purple as overused and picked from drawn options: Graph
 - Status dots use Apple's exact window colours: --bad-dot #FF5F57 (urgent, 3 days or less, late), --warn-dot #FEBC2E (due in 4 to 14 days), --ok-dot #28C840 (done). Dots only, never text: text keeps the darker ok, bad and warn tones for contrast.
 - DueIn now shows a yellow dot for 4 to 14 days and a red one for 3 or less. Practice days in WeekDots are green.
 - WindowDots: the three dots with their exact rims (#E0443E, #DEA123, #1AAB29), only on surfaces that are real windows. First use: the Ask Cal panel header on laptop (hidden on phone). Decorative; the panel keeps its close button.
+
+### Dec 15 pm, MacBook colours on answers and buttons
+
+- Daler kept Tangerine for Cal and the logo, and asked for the MacBook colours on every fitting button.
+- New tokens: `--ok-fill #28c840`, `--bad-fill #ff5f57`, `--warn-fill #febc2e` (exact), each with a hover, Apple's own edge as the lip (`#1aab29`, `#e0443e`, `#dea123`) and a dark Apple-style glyph colour for labels (`--ok-ink #003a0c`, `--bad-ink #4d0000`, `--warn-ink #5c3b00`). White text never sits on these fills.
+- Right and wrong answers: tinted row, a 2px ring in the exact colour, and the letter badge becomes a check or a cross on the exact fill.
+- The green and red tactile buttons and the Check answer button's right and wrong states use the exact fills.
+- The darker text and border shades (`--ok`, `--bad`, `--destructive`) moved to the same Apple hues so text still passes AA. Contrast check: 38 pairs.

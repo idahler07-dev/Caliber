@@ -21,7 +21,7 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
         "h-10 w-full min-w-0 rounded-[10px] bg-white px-3 text-body max-sm:h-11 max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow,background-color] duration-150 ease-out",
         "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
-        "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] aria-invalid:focus-visible:shadow-[0_0_0_2px_var(--bad),0_0_0_5px_rgba(209,52,21,.12)]",
+        "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] aria-invalid:focus-visible:shadow-[0_0_0_2px_var(--bad),0_0_0_5px_rgba(200,49,42,.12)]",
         "disabled:cursor-not-allowed disabled:bg-muted disabled:text-dis disabled:shadow-[0_0_0_1px_var(--border)]",
         "[font-feature-settings:'tnum'_1] file:border-0 file:bg-transparent",
         className,
@@ -356,8 +356,8 @@ export function AnswerChoice({
         "shadow-[inset_0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring",
         "transition-[box-shadow,background-color,transform] duration-150 ease-out hover:bg-subtle active:scale-[.985] disabled:cursor-default",
         "data-[state=checked]:bg-subtle data-[state=checked]:shadow-[inset_0_0_0_2px_var(--ink)]",
-        "data-[result=right]:bg-ok-bg data-[result=right]:shadow-[inset_0_0_0_2px_var(--ok)]",
-        "data-[result=wrong]:animate-shake data-[result=wrong]:bg-bad-bg data-[result=wrong]:shadow-[inset_0_0_0_2px_var(--bad)]",
+        "data-[result=right]:bg-ok-bg data-[result=right]:shadow-[inset_0_0_0_2px_var(--ok-fill)]",
+        "data-[result=wrong]:animate-shake data-[result=wrong]:bg-bad-bg data-[result=wrong]:shadow-[inset_0_0_0_2px_var(--bad-fill)]",
         className,
       )}
       {...props}
@@ -366,10 +366,20 @@ export function AnswerChoice({
         className={cn(
           "grid size-[26px] shrink-0 place-items-center rounded-lg bg-muted text-[12.5px] font-bold text-ink-2 transition-colors duration-150",
           "group-data-[state=checked]/ac:bg-ink group-data-[state=checked]/ac:text-white",
-          "group-data-[result=right]/ac:bg-ok group-data-[result=right]/ac:text-white group-data-[result=wrong]/ac:bg-bad group-data-[result=wrong]/ac:text-white",
+          "group-data-[result=right]/ac:bg-ok-fill group-data-[result=right]/ac:text-ok-ink group-data-[result=right]/ac:shadow-[inset_0_0_0_.5px_var(--ok-lip)]",
+          "group-data-[result=wrong]/ac:bg-bad-fill group-data-[result=wrong]/ac:text-bad-ink group-data-[result=wrong]/ac:shadow-[inset_0_0_0_.5px_var(--bad-lip)]",
         )}
       >
-        {letter}
+        {/* Right and wrong swap the letter for Apple's own window glyphs (a
+            check, a cross) on the exact macOS colours, so the state never
+            rests on colour alone. */}
+        {result === "right" ? (
+          <svg viewBox="0 0 12 12" aria-label="Right" className="size-3"><path d="M2.5 6.2 5 8.6l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        ) : result === "wrong" ? (
+          <svg viewBox="0 0 12 12" aria-label="Wrong" className="size-3"><path d="m3.2 3.2 5.6 5.6m0-5.6-5.6 5.6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /></svg>
+        ) : (
+          letter
+        )}
       </span>
       {children}
     </RadioGroupPrimitive.Item>
