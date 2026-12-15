@@ -3,6 +3,8 @@
 import * as React from "react";
 import { Card, Input, Label } from "@/components/ui/controls";
 import { StatTile } from "@/components/ui/data";
+import { OrgLogo } from "@/components/ui/org-logo";
+import { orgNotAffiliated } from "@/lib/org-logos";
 import { AidOutcomes } from "./aid-outcomes";
 import { estimateYearlyGap, formatUsd, fourYear } from "@/lib/money";
 
@@ -87,7 +89,10 @@ export function CostCalculator({ rows }: { rows: MoneyRow[] }) {
           return (
             <li key={r.id}>
               <Card className="gap-2.5 p-5">
-                <p className="font-semibold text-ink">{r.name}</p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-semibold text-ink">{r.name}</p>
+                  {r.css ? <OrgLogo id="css-profile" size="xs" className="max-sm:hidden" /> : null}
+                </div>
                 <p className="text-sm text-muted-foreground">
                   {POLICY[r.policy] ?? POLICY.UNKNOWN}
                   {r.meetsFullNeedIntl ? " · meets full need" : ""}
@@ -140,6 +145,7 @@ export function CostCalculator({ rows }: { rows: MoneyRow[] }) {
       </ul>
       <p className="text-xs text-muted-foreground">
         Estimates only. An average award is not your award. Check each college&apos;s financial aid page before you decide.
+        {rows.some((r) => r.css) ? ` ${orgNotAffiliated(["css-profile"])}` : ""}
       </p>
     </div>
   );

@@ -9,7 +9,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Kbd, NativeSelect, Segmented } from "@/components/ui/controls";
 import { EmptyState } from "@/components/ui/feedback";
-import { ArrowLeft, ArrowRight, Cards, Check, Shuffle } from "@/components/ui/icons";
+import { ArrowLeft, ArrowRight, Check, Shuffle } from "@/components/ui/icons";
 import { SAT_VOCAB_DECK, type VocabCategory, type VocabCard } from "@/lib/sat/vocab";
 import { cn } from "@/lib/utils";
 import { FilterField, ToolButton } from "./parts";
@@ -218,7 +218,7 @@ export function VocabDeck() {
       {!card ? (
         <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
           <EmptyState
-            icon={Cards}
+            art="book"
             title={statusFilter === "mastered" ? "No mastered words yet" : statusFilter === "learning" ? "Nothing marked to practise" : "No cards here"}
             line={statusFilter === "mastered" ? "Mark a word Got it and it moves here." : "Words you mark Still learning gather here for another look."}
             action={

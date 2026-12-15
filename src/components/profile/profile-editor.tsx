@@ -15,6 +15,7 @@ import type {
 } from "@/generated/prisma/client";
 import { Badge, Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
 import { Button } from "@/components/ui/button";
+import { OrgLogo } from "@/components/ui/org-logo";
 import { BUDGET_BAND_META, POPULAR_MAJORS } from "@/lib/admissions/countries";
 import { evaluateEnglishValidity } from "@/lib/admissions/english-expiry";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
@@ -618,7 +619,15 @@ export function ProfileEditor({
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div className="space-y-1.5">
-                <Label htmlFor="prof-eng-type">English proof</Label>
+                <div className="flex min-h-5 items-center justify-between gap-2">
+                  <Label htmlFor="prof-eng-type">English proof</Label>
+                  {englishTestType === "IELTS" || englishTestType === "TOEFL" || englishTestType === "DUOLINGO" ? (
+                    <OrgLogo
+                      id={englishTestType === "IELTS" ? "ielts" : englishTestType === "TOEFL" ? "toefl" : "duolingo-english-test"}
+                      size="xs"
+                    />
+                  ) : null}
+                </div>
                 <NativeSelect
          id="prof-eng-type"
          

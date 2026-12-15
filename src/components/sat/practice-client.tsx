@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, Switch } from "@/components/ui/controls";
 import { EmptyState } from "@/components/ui/feedback";
-import { CheckCircle, Funnel } from "@/components/ui/icons";
+import { OrgLogo } from "@/components/ui/org-logo";
+
 import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
 import { SKILLS } from "@/lib/sat/skills";
 import { FilterField } from "./parts";
@@ -108,9 +109,12 @@ export function PracticeClient({
           <label className="flex cursor-pointer items-center gap-3 text-sm text-ink">
             <Switch checked={excludeBluebook} onCheckedChange={setExcludeBluebook} aria-describedby="bb-line" />
             <span>
-              <span className="block font-medium">Skip Bluebook test questions</span>
+              <span className="flex items-center gap-2 font-medium">
+                <OrgLogo id="bluebook" size="xs" decorative />
+                Skip Bluebook test questions
+              </span>
               <span id="bb-line" className="block text-label text-muted-foreground">
-                Keeps the official practice tests fresh for later.
+                Keeps the official practice tests fresh for later. Bluebook is College Board&apos;s; Caliber is not affiliated with it.
               </span>
             </span>
           </label>
@@ -129,7 +133,7 @@ export function PracticeClient({
         onEmpty={
           <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
             <EmptyState
-              icon={Funnel}
+              art="search"
               title="No questions match"
               line={status === "missed" ? "You haven't missed any of these yet." : "Try another skill or level, or clear the filters."}
               action={
@@ -165,7 +169,7 @@ export function ReviewClient() {
       onEmpty={
         <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]" data-testid="review-empty">
           <EmptyState
-            icon={CheckCircle}
+            art="done"
             title="Nothing to review right now"
             line="Missed questions come back after 1, 3, 7 and 21 days, so they stick."
             action={
