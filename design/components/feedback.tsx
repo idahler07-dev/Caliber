@@ -52,10 +52,10 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("flex flex-col items-center px-6 py-10 text-center", className)}>
-      <div className="grid size-10 place-items-center rounded-lg bg-tile text-ink-2 shadow-[inset_0_0_0_1px_rgba(11,27,43,.04)]">
+      <div className="grid size-12 place-items-center rounded-[14px] bg-tile text-ink-2 shadow-[inset_0_0_0_1px_rgba(11,27,43,.04)]">
         <Icon className="size-[22px]" aria-hidden="true" />
       </div>
-      <h3 className="mt-4 text-base font-semibold leading-6 tracking-[-.01em] text-ink">{title}</h3>
+      <h3 className="mt-4 text-base font-bold leading-6 tracking-[-.01em] text-ink">{title}</h3>
       <p className="mt-1 max-w-[36ch] text-sm leading-[22px] text-muted-foreground">{line}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -65,7 +65,7 @@ export function EmptyState({
 export function ErrorState({ onRetry, line = "We couldn't load this. Your work is safe." }: { onRetry?: () => void; line?: string }) {
   return (
     <div role="alert" className="flex flex-col items-center px-6 py-10 text-center">
-      <h3 className="text-base font-semibold leading-6 text-ink">Something went wrong</h3>
+      <h3 className="text-base font-bold leading-6 text-ink">Something went wrong</h3>
       <p className="mt-1 max-w-[40ch] text-sm leading-[22px] text-muted-foreground">{line}</p>
       {onRetry && (
         <Button variant="secondary" className="mt-5" onClick={onRetry}>
@@ -98,7 +98,7 @@ export function Toaster() {
         unstyled: true,
         classNames: {
           toast:
-            "flex w-[356px] max-w-[calc(100vw-32px)] items-center gap-3 rounded-[8px] bg-ink px-4 py-3 text-sm font-medium text-white shadow-[var(--sh-lg)]",
+            "flex w-[356px] max-w-[calc(100vw-32px)] items-center gap-3 rounded-[14px] bg-ink px-4 py-3 text-sm font-medium text-white shadow-[var(--sh-lg)]",
           title: "flex-1",
           description: "text-white/70",
           actionButton:

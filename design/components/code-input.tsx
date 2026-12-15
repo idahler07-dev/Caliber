@@ -19,7 +19,7 @@ function Slot({ char, hasFakeCaret, isActive, state }: SlotProps & { state: Code
   return (
     <div
       className={cn(
-        "relative grid h-14 w-12 place-items-center rounded-lg bg-white text-[22px] font-medium text-ink tabular-nums transition-[box-shadow,background-color] duration-150 max-sm:h-[52px] max-sm:w-[42px] max-sm:text-h3",
+        "relative grid h-14 w-12 place-items-center rounded-[14px] bg-white text-[26px] font-bold text-ink tabular-nums transition-[box-shadow,background-color] duration-150 max-sm:h-[52px] max-sm:w-[42px] max-sm:text-h3",
         char ? "shadow-[0_0_0_1px_var(--dis),var(--sh-xs)]" : "shadow-[0_0_0_1px_var(--input),var(--sh-xs)]",
         isActive && state === "idle" && "shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
         state === "error" && "bg-bad-bg shadow-[0_0_0_1.5px_var(--bad)]",

@@ -23,17 +23,18 @@ const { Resvg } = tools("@resvg/resvg-js");
 const opentype = tools("opentype.js");
 const fontFile = (w) => join(dirname(tools.resolve("@fontsource/plus-jakarta-sans/package.json")), "files", `plus-jakarta-sans-latin-${w}-normal.woff`);
 
-/* The wordmark: "caliber" in Plus Jakarta Sans SemiBold, letter spacing -2%,
- * sized so the ascender is 100 units, baseline at y 100, left edge at x 0. The
- * i-dot comes out as LOGO_DOT (a round dot the width of the stem, a hair bigger). */
+/* The wordmark: "caliber" in Plus Jakarta Sans ExtraBold, letter spacing -2.5%,
+ * ascender 0.74 of the mark's height, x-height band centred on the mark, 0.3 of
+ * the mark's height after the C, and a round i-dot the width of the stem. */
 function buildWordmark() {
-  const font = opentype.loadSync(fontFile(600));
-  const em = font.unitsPerEm;
-  const probe = font.getPath("caliber", 0, 0, 100, { letterSpacing: -0.02 }).getBoundingBox();
-  const size = (100 * 100) / -probe.y1;
-  const x0 = (-probe.x1 * size) / 100;
+  const font = opentype.loadSync(fontFile(800));
+  const markH = 80, em = font.unitsPerEm;
+  const size = (markH * 0.74 * em) / font.charToGlyph("l").getBoundingBox().y2;
   const xh = (font.charToGlyph("x").getBoundingBox().y2 * size) / em;
-  const path = font.getPath("caliber", x0, 100, size, { letterSpacing: -0.02 });
+  const baseline = 60 + xh / 2;
+  const c = font.charToGlyph("c");
+  const x0 = 94 + markH * 0.3 - ((c.leftSideBearing ?? c.getBoundingBox().x1) * size) / em;
+  const path = font.getPath("caliber", x0, baseline, size, { letterSpacing: -0.025 });
   const contours = [];
   let cur = [];
   for (const cmd of path.commands) {
@@ -43,15 +44,16 @@ function buildWordmark() {
   if (cur.length) contours.push(cur);
   const ys = (cs) => cs.flatMap((k) => ("y" in k ? [k.y] : []));
   const xs = (cs) => cs.flatMap((k) => ("x" in k ? [k.x] : []));
-  const isDot = (cs) => Math.max(...ys(cs)) < 100 - xh - 1;
+  const isDot = (cs) => Math.max(...ys(cs)) < baseline - xh - 1;
   const toD = (cs) => Object.assign(new opentype.Path(), { commands: cs }).toPathData(2);
   const dot = contours.find(isDot);
-  const f = (n) => Number(n.toFixed(2));
-  const bb = path.getBoundingBox();
+  const cx = (Math.min(...xs(dot)) + Math.max(...xs(dot))) / 2, cy = (Math.min(...ys(dot)) + Math.max(...ys(dot))) / 2;
+  const r = ((Math.max(...xs(dot)) - Math.min(...xs(dot))) / 2) * 1.08;
+  const f = (n) => n.toFixed(2);
   return {
     word: contours.filter((k) => !isDot(k)).map(toD).join(""),
-    dot: { cx: f((Math.min(...xs(dot)) + Math.max(...xs(dot))) / 2), cy: f((Math.min(...ys(dot)) + Math.max(...ys(dot))) / 2), r: f(((Math.max(...xs(dot)) - Math.min(...xs(dot))) / 2) * 1.05) },
-    viewBox: `-1 -1 ${(bb.x2 + 2).toFixed(2)} ${(bb.y2 + 2).toFixed(2)}`,
+    dot: `M${f(cx - r)} ${f(cy)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0Z`,
+    width: path.getBoundingBox().x2 - 25 + 1,
   };
 }
 
@@ -60,8 +62,8 @@ if (process.argv.includes("--wordmark")) {
   const w = buildWordmark();
   let s = readFileSync(brandFile, "utf8");
   s = s.replace(/export const WORDMARK =\s*"[^"]+";/, `export const WORDMARK =\n  "${w.word}";`);
-  s = s.replace(/export const LOGO_DOT = \{[^}]+\} as const;/, `export const LOGO_DOT = { cx: ${w.dot.cx}, cy: ${w.dot.cy}, r: ${w.dot.r} } as const;`);
-  s = s.replace(/export const LOGO_VIEWBOX = "[^"]+";/, `export const LOGO_VIEWBOX = "${w.viewBox}";`);
+  s = s.replace(/export const WORDMARK_DOT =\s*"[^"]+";/, `export const WORDMARK_DOT =\n  "${w.dot}";`);
+  s = s.replace(/export const LOGO_VIEWBOX = "0 0 [0-9.]+ 80";/, `export const LOGO_VIEWBOX = "0 0 ${w.width.toFixed(2)} 80";`);
   writeFileSync(brandFile, s);
   console.log("wordmark rebuilt");
 }
@@ -72,9 +74,9 @@ const png = (doc, width) => new Resvg(doc, { fitTo: { mode: "width", value: widt
 const out = (name, data) => (writeFileSync(join(here, name), data), console.log("wrote", name));
 const [, , lw, lh] = B.LOGO_VIEWBOX.split(" ").map(Number);
 
-// vector files: the logo (the word) and Cal's mark
-out("logo.svg", svg(B.logoInner("light"), B.LOGO_VIEWBOX, lw, lh));
-out("logo-dark.svg", svg(B.logoInner("dark"), B.LOGO_VIEWBOX, lw, lh));
+// vector files
+out("logo.svg", svg(B.logoInner("light", "l"), B.LOGO_VIEWBOX, lw, lh));
+out("logo-dark.svg", svg(B.logoInner("dark", "l"), B.LOGO_VIEWBOX, lw, lh));
 out("mark.svg", svg(B.markInner("light", "m"), B.MARK_VIEWBOX));
 out("mark-dark.svg", svg(B.markInner("dark", "m"), B.MARK_VIEWBOX));
 out("app-icon.svg", svg(B.appIconInner("i"), "0 0 120 120", 120, 120));
@@ -88,14 +90,13 @@ out("icon-512.png", png(svg(B.appIconInner("a"), "0 0 120 120", 120, 120), 512))
 out("icon-maskable-512.png", png(maskable, 512));
 out("apple-touch-icon.png", png(square, 180));
 out("mark-1024.png", png(svg(B.markInner("light", "m"), B.MARK_VIEWBOX), 1024));
-// email logo: 160 px wide on white
-out("logo-email.png", png(svg(`<rect x="-1" y="-1" width="${lw}" height="${lh}" fill="#fff"/>${B.logoInner("light")}`, B.LOGO_VIEWBOX), 160));
+out("logo-email.png", png(svg(`<rect width="${lw}" height="${lh}" fill="#fff"/>${B.logoInner("light", "e")}`, B.LOGO_VIEWBOX), 265));
 
 // social image: flat, the logo, one line, a short list and the trademark note (text as paths, so no fonts needed)
 const t = (w, text, x, y, size, fill) => `<path d="${opentype.loadSync(fontFile(w)).getPath(text, x, y, size).toPathData(2)}" fill="${fill}"/>`;
 const og = `<rect width="1200" height="630" fill="#F6F8FA"/>
-<g transform="translate(88 96) scale(${40 / 100})">${B.logoInner("light")}</g>
-${t(600, "Plan your US college", 86, 318, 72, B.BRAND.ink)}${t(600, "applications in one place.", 86, 406, 72, B.BRAND.ink)}
+<g transform="translate(88 84) scale(${64 / 80})">${B.logoInner("light", "o")}</g>
+${t(800, "Plan your US college", 86, 318, 76, B.BRAND.ink)}${t(800, "applications in one place.", 86, 410, 76, B.BRAND.ink)}
 ${t(500, "College list, deadlines, essays and SAT prep.", 88, 472, 30, "#46566A")}
 <rect x="88" y="532" width="1024" height="1" fill="#DCE1E8"/>
 ${t(400, "SAT® is a trademark of the College Board, which does not endorse this site.", 88, 578, 21, "#46566A")}`;

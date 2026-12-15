@@ -1,11 +1,11 @@
 "use client";
 /*
  * Data parts for Home and the college pages (PLAN 6, 8, 11.5).
- * - StatTile: label, big number (28px medium, tabular), one line of context.
+ * - StatTile: label, big number (32px extra-bold, tabular), one line of context.
  * - FactRow: label left, value right; "Not verified" in grey when there is no value.
  * - CategoryTag: Reach (tomato), Match (amber), Safety (jade), always with the word.
  * - DeadlinePill: days left, amber under 14 days, red under 3 or passed (PLAN 6.5).
- * - CollegeLogo: the official logo, or initials on a light tint of the college colour when missing (PLAN 13).
+ * - CollegeLogo: the official logo, or initials in a circle when missing (PLAN 13).
  * - Tabs: underline tabs for pages; a pill slides under the current tab.
  */
 import * as React from "react";
@@ -18,9 +18,9 @@ import { cn } from "@/lib/utils";
 
 export function StatTile({ label, value, line, className }: { label: string; value: React.ReactNode; line?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-xl bg-white p-5 shadow-[0_0_0_1px_var(--border)] max-md:p-4", className)}>
+    <div className={cn("rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)] max-md:p-4", className)}>
       <div className="text-label font-medium leading-5 text-muted-foreground">{label}</div>
-      <div className="mt-1 text-[28px] font-medium leading-9 tracking-[-.02em] text-ink tabular-nums max-md:text-[24px] max-md:leading-8">{value}</div>
+      <div className="mt-1 text-[32px] font-extrabold leading-10 tracking-[-.025em] text-ink tabular-nums max-md:text-[26px] max-md:leading-8">{value}</div>
       {line && <div className="mt-1 text-label leading-5 text-ink-2">{line}</div>}
     </div>
   );
@@ -40,7 +40,7 @@ export function StatGroup({ stats, className }: { stats: Stat[]; className?: str
       {stats.map((s) => (
         <div key={s.label} className="flex min-w-0 flex-col gap-1 border-t-2 border-ink/10 pt-3">
           <dt className="text-label font-medium leading-5 text-muted-foreground">{s.label}</dt>
-          <dd className="whitespace-nowrap text-[24px] font-medium leading-8 tracking-[-.02em] text-ink tabular-nums max-md:text-h3 max-md:leading-7">{s.value}</dd>
+          <dd className="whitespace-nowrap text-[28px] font-extrabold leading-9 tracking-[-.025em] text-ink tabular-nums max-md:text-h3 max-md:leading-7">{s.value}</dd>
           {s.extra && <dd className="mt-1">{s.extra}</dd>}
           {s.line && <dd className="text-label leading-[18px] text-muted-foreground">{s.line}</dd>}
         </div>
@@ -90,8 +90,8 @@ const CATEGORY = {
 export function CategoryTag({ category, className }: { category: keyof typeof CATEGORY; className?: string }) {
   const c = CATEGORY[category];
   return (
-    <span className={cn("inline-flex h-[22px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-2 text-xs font-medium text-ink shadow-[inset_0_0_0_1px_var(--border)]", className)}>
-      <span aria-hidden="true" className={cn("size-1.5 rounded-full", c.dot)} />
+    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2.5 text-xs font-semibold text-ink shadow-[inset_0_0_0_1px_var(--input)]", className)}>
+      <span aria-hidden="true" className={cn("size-2 rounded-full", c.dot)} />
       {c.word}
     </span>
   );
@@ -146,7 +146,7 @@ export function CollegeLogo({
   const words = name.replace(/^(The)\s+/i, "").split(/\s+/);
   const core = words.filter((w) => /^[A-Z]/.test(w) && !/^(University|College|Institute|Of)$/i.test(w));
   const initials = (core.length ? core : words).slice(0, 2).map((w) => w[0]).join("");
-  const radius = Math.round(size * 0.22);
+  const radius = Math.round(size * 0.26);
   const show = src && !broken;
   return (
     <span
@@ -159,14 +159,8 @@ export function CollegeLogo({
       ) : (
         <span
           aria-hidden="true"
-          className="grid size-full place-items-center font-medium tracking-[-.01em]"
-          style={{
-            fontSize: Math.round(size * (initials.length > 1 ? 0.34 : 0.4)),
-            // calm restyle: the college's colour as a light tint with the colour itself as text, not a saturated block
-            color: color ?? "var(--ink)",
-            background: `color-mix(in oklab, ${color ?? "var(--ink)"} 9%, white)`,
-            boxShadow: `inset 0 0 0 1px color-mix(in oklab, ${color ?? "var(--ink)"} 14%, white)`,
-          }}
+          className="grid size-full place-items-center font-semibold tracking-[-.01em] text-white"
+          style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.36 : 0.44)), background: color ?? "var(--ink)" }}
         >
           {initials || name[0]}
         </span>
@@ -181,7 +175,7 @@ export function CollegeHeader({ name, meta, logo, source, color, aside }: { name
     <div className="flex items-center gap-3.5">
       <CollegeLogo name={name} src={logo} source={source} color={color} size={52} />
       <div className="min-w-0 flex-1">
-        <div className="text-lg font-semibold leading-6 tracking-[-.01em] text-ink">{name}</div>
+        <div className="text-lg font-bold leading-6 tracking-[-.01em] text-ink">{name}</div>
         <div className="text-label leading-5 text-muted-foreground">{meta}</div>
       </div>
       {aside}

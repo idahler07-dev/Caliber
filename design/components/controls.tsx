@@ -18,7 +18,7 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
     <input
       data-slot="input"
       className={cn(
-        "h-10 w-full min-w-0 rounded-lg bg-white px-3 text-body max-sm:h-11 max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
+        "h-10 w-full min-w-0 rounded-[10px] bg-white px-3 text-body max-sm:h-11 max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow,background-color] duration-150 ease-out",
         "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
         "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] aria-invalid:focus-visible:shadow-[0_0_0_2px_var(--bad),0_0_0_5px_rgba(209,52,21,.12)]",
@@ -37,7 +37,7 @@ export function Textarea({ className, ...props }: React.ComponentProps<"textarea
     <textarea
       data-slot="textarea"
       className={cn(
-        "flex field-sizing-content min-h-16 w-full rounded-lg bg-white px-3 py-2 text-body max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
+        "flex field-sizing-content min-h-16 w-full rounded-[10px] bg-white px-3 py-2 text-body max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
         className,
       )}
@@ -185,7 +185,7 @@ export function Segmented<T extends string>({
           {value === o.value && (
             <motion.span
               layoutId={id}
-              className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_rgba(11,27,43,.06)]"
+              className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_rgba(11,27,43,.06),var(--sh-sm)]"
               transition={TOGGLE_SPRING}
             />
           )}
@@ -253,19 +253,19 @@ export function Chip({
 }
 
 /* ---------- Status tag (shows a status only, never filters) ----------
- * Calm restyle: a white tag with the same hairline as everything else and a
- * small status dot; the text takes the status colour (AA on white, checked in
- * CI), so colour marks the status without boxing it in a coloured outline.
- * "solid" is kept for the one state that needs attention now (overdue).
+ * No painted fills: a white tag with a firm 1.5px outline in the status
+ * colour, a solid status dot and dark text, so colour marks the status
+ * without highlighting the words. Text passes WCAG AA on white (checked in
+ * CI). "solid" is kept for the one state that needs attention now (overdue).
  */
 const TAG = {
-  ok: "text-ok-dark shadow-[inset_0_0_0_1px_var(--border)] [--dot:var(--ok-dot)]",
-  bad: "text-bad-dark shadow-[inset_0_0_0_1px_var(--border)] [--dot:var(--bad-dot)]",
-  warn: "text-warn shadow-[inset_0_0_0_1px_var(--border)] [--dot:var(--warn-dot)]",
-  cal: "text-cal-text shadow-[inset_0_0_0_1px_var(--border)] [--dot:var(--cal)]",
-  muted: "text-ink-2 shadow-[inset_0_0_0_1px_var(--border)] [--dot:var(--dis)]",
-  streak: "text-streak-text shadow-[inset_0_0_0_1px_var(--border)] [--dot:var(--streak)]",
-  solid: "bg-bad! text-white [--dot:#fff]",
+  ok: "text-ok-dark shadow-[inset_0_0_0_1.5px_var(--ok-line)] [--dot:var(--ok-dot)]",
+  bad: "text-bad-dark shadow-[inset_0_0_0_1.5px_var(--bad-line)] [--dot:var(--bad-dot)]",
+  warn: "text-warn shadow-[inset_0_0_0_1.5px_var(--warn-line)] [--dot:var(--warn-dot)]",
+  cal: "text-cal-text shadow-[inset_0_0_0_1.5px_var(--cal-line)] [--dot:var(--cal)]",
+  muted: "text-ink-2 shadow-[inset_0_0_0_1.5px_var(--input)] [--dot:var(--dis)]",
+  streak: "text-streak-text shadow-[inset_0_0_0_1.5px_#ffcca7] [--dot:var(--streak)]",
+  solid: "bg-bad! text-white shadow-[inset_0_0_0_1px_var(--bad-dark)] [--dot:#fff]",
 } as const;
 const DOTTED = new Set<keyof typeof TAG>(["ok", "bad", "warn", "cal", "streak"]);
 
@@ -280,10 +280,10 @@ export function Badge({
   return (
     <span
       data-slot="badge"
-      className={cn("inline-flex h-[22px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-2 text-xs font-medium leading-none [&>svg]:size-3.5", TAG[variant], className)}
+      className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2.5 text-xs font-semibold leading-none [&>svg]:size-3.5", TAG[variant], className)}
       {...props}
     >
-      {showDot && <span aria-hidden="true" className="size-1.5 rounded-full bg-(--dot)" />}
+      {showDot && <span aria-hidden="true" className="size-2 rounded-full bg-(--dot)" />}
       {children}
     </span>
   );
@@ -306,9 +306,9 @@ export function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
 }
 
 /* ---------- Cards and tiles ---------- */
-/* Card at rest: 12px corners, a hairline, no shadow (calm restyle). */
+/* Card at rest: 20px corners, hairline + small shadow. */
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card" className={cn("flex flex-col gap-6 rounded-xl bg-white p-5 shadow-[0_0_0_1px_var(--border)]", className)} {...props} />;
+  return <div data-slot="card" className={cn("flex flex-col gap-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]", className)} {...props} />;
 }
 
 /* Grey tile that lifts to white on hover. */
@@ -316,7 +316,7 @@ export function Tile({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "rounded-xl bg-tile transition-[background-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_0_0_1px_rgba(11,27,43,.05)]",
+        "rounded-[20px] bg-tile transition-[background-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_0_0_1px_rgba(11,27,43,.05),var(--sh-md)]",
         className,
       )}
       {...props}
@@ -324,9 +324,9 @@ export function Tile({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-/* Small heading over a group (sentence case, calm restyle). */
+/* Small uppercase heading over a group. */
 export function Overline({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("mb-3 text-label font-medium text-muted-foreground", className)} {...props} />;
+  return <div className={cn("mb-3 text-overline font-semibold uppercase tracking-[.06em] text-muted-foreground", className)} {...props} />;
 }
 
 /* Row inside a card list: icon/ring, title + meta, optional trailing control. */
@@ -363,7 +363,7 @@ export function AnswerChoice({
     >
       <span
         className={cn(
-          "grid size-[26px] shrink-0 place-items-center rounded-lg bg-muted text-[12.5px] font-semibold text-ink-2 transition-colors duration-150",
+          "grid size-[26px] shrink-0 place-items-center rounded-lg bg-muted text-[12.5px] font-bold text-ink-2 transition-colors duration-150",
           "group-data-[state=checked]/ac:bg-ink group-data-[state=checked]/ac:text-white",
           "group-data-[result=right]/ac:bg-ok group-data-[result=right]/ac:text-white group-data-[result=wrong]/ac:bg-bad group-data-[result=wrong]/ac:text-white",
         )}

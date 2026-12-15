@@ -9,8 +9,7 @@ import { CAL_JOURNEYS, CAL_REACTS, CalStage, useCalStage, type CalJourney, type 
 import { CalPeek } from "../../components/cal-peek";
 import { AskCal, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
 import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo";
-import { WordmarkShowcase } from "./logo-showcase";
-import { RestyleShowcase } from "./restyle-showcase";
+import { LogoExplorations } from "./logo-explore";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
 import { EmptyState, ErrorState, Loading, OfflineBanner, Skeleton, toast } from "../../components/feedback";
 import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, FactRow, MeterBar, SourceNote, StatGroup, TabPanel, Tabs } from "../../components/data";
@@ -32,8 +31,8 @@ const LOOKS = [
 function Block({ id, title, lede, children }: { id: string; title: string; lede?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-20 border-b py-12 last:border-b-0 max-md:py-8">
-      <h2 className="text-h2 font-medium">{title}</h2>
-      {lede && <p className="mt-1.5 max-w-[62ch] text-body text-muted-foreground">{lede}</p>}
+      <h2 className="text-2xl font-bold leading-8 tracking-[-.02em]">{title}</h2>
+      {lede && <p className="mt-2 max-w-[62ch] text-body leading-6 text-ink-2">{lede}</p>}
       <div className="mt-6 flex flex-col gap-6">{children}</div>
     </section>
   );
@@ -43,7 +42,7 @@ function Demo({ label, children, className }: { label: string; children: React.R
   return (
     <div>
       <Overline>{label}</Overline>
-      <div className={"flex flex-wrap items-center gap-3 rounded-xl bg-subtle p-6 shadow-[inset_0_0_0_1px_var(--border)] max-md:p-4 " + (className ?? "")}>{children}</div>
+      <div className={"dots flex flex-wrap items-center gap-3 rounded-[20px] p-6 shadow-[inset_0_0_0_1px_var(--border)] max-md:p-4 " + (className ?? "")}>{children}</div>
     </div>
   );
 }
@@ -63,14 +62,14 @@ const SWATCHES = [
 ] as const;
 
 const TYPE = [
-  ["Display", "text-display font-medium max-md:text-[32px] max-md:leading-10", "Get into the right US college"],
-  ["Heading 1", "text-h1 font-medium", "Your college list"],
-  ["Heading 2", "text-h2 font-medium", "Upcoming deadlines"],
-  ["Heading 3", "text-h3 font-medium tracking-[-.01em]", "How your fit is built"],
+  ["Display", "text-[44px] leading-[48px] font-extrabold tracking-[-.03em] max-md:text-[34px] max-md:leading-10", "Get into the right US college"],
+  ["Heading 1", "text-[32px] leading-10 font-extrabold tracking-[-.025em]", "Your college list"],
+  ["Heading 2", "text-2xl leading-8 font-bold tracking-[-.02em]", "Upcoming deadlines"],
+  ["Heading 3", "text-lg leading-[26px] font-bold tracking-[-.01em]", "How your fit is built"],
   ["Body", "text-base leading-[26px] text-ink-2", "Fit is how well a college matches you, not your chance of getting in."],
-  ["Label", "text-sm leading-5 font-medium", "Add to list"],
+  ["Label", "text-sm leading-5 font-semibold", "Add to list"],
   ["Small", "text-label leading-5 font-medium text-muted-foreground", "Admission rate 17% (2024)"],
-  ["Group label", "text-label font-medium text-muted-foreground", "Apply"],
+  ["Overline", "text-xs leading-4 font-semibold uppercase tracking-[.06em] text-muted-foreground", "Apply"],
 ] as const;
 
 export function Kit() {
@@ -108,30 +107,26 @@ export function Kit() {
       <PreviewBar current="kit" />
       <main className="mx-auto max-w-[1080px] px-14 pb-24 max-lg:px-10 max-md:px-4.5">
         <header className="border-b pt-12 pb-8 max-md:pt-6 max-md:pb-6">
-          <div className="mb-1.5 text-label font-medium text-muted-foreground">Design kit</div>
-          <h1 className="text-h1 font-medium max-md:text-[24px] max-md:leading-8">Caliber components</h1>
-          <p className="mt-2 max-w-[60ch] text-body text-muted-foreground">
-            Every part of the kit in every state, on laptop and phone. Calm restyle (Dec 15): Inter type, weights up to 600, 8px corners, hairlines instead of shadows. Built with shadcn/ui on Radix, Tailwind CSS v4, Motion, Phosphor icons, Sonner and input-otp.
+          <div className="mb-2 text-xs font-semibold uppercase tracking-[.06em] text-muted-foreground">Design kit</div>
+          <h1 className="text-[32px] font-extrabold leading-10 tracking-[-.025em] max-md:text-[28px] max-md:leading-9">Caliber components</h1>
+          <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-2">
+            Every part of the kit in every state, on laptop and phone. Built with shadcn/ui on Radix, Tailwind CSS v4, Motion, Lucide, Sonner and input-otp.
           </p>
         </header>
 
-        <Block id="restyle" title="Calm restyle: before and after" lede="Next to 1609SAT ours looked bold and childish. The new look is calmer and grown-up: lighter type, smaller corners, flat buttons and quiet colour. Cal and his moves stay.">
-          <RestyleShowcase />
-        </Block>
-
-        <Block id="brand" title="Brand" lede="The caliber wordmark with Cal in its cyan c, the same c as the app icon, and Cal the tutor.">
+        <Block id="brand" title="Brand" lede="The cyan C with ink eyes, the wordmark with the coral dot, and Cal the tutor.">
           <Demo label="Logo">
-            <CaliberLogo className="h-6" />
+            <CaliberLogo className="h-8" />
             <CaliberMark className="h-9" />
             <CaliberAppIcon className="size-12" />
             <div className="rounded-xl bg-ink px-4 py-3">
-              <CaliberLogo tone="dark" className="h-5" />
+              <CaliberLogo tone="dark" className="h-7" />
             </div>
           </Demo>
-          <Demo label="Logo at real sizes: top bar (20), page header (24), large (40), app icon (60, 40), favicon (32, 16)" className="flex-col items-start gap-5">
-            <CaliberLogo className="h-5" />
+          <Demo label="Logo at real sizes: top bar (24), page header (32), large (56), app icon (60, 40), favicon (32, 16)" className="flex-col items-start gap-5">
             <CaliberLogo className="h-6" />
-            <CaliberLogo className="h-10" />
+            <CaliberLogo className="h-8" />
+            <CaliberLogo className="h-14" />
             <div className="flex items-end gap-4">
               <CaliberAppIcon className="size-[60px]" />
               <CaliberAppIcon className="size-10" />
@@ -139,8 +134,18 @@ export function Kit() {
               <img src="./brand-favicon-16.png" alt="Favicon, 16 px" width={16} height={16} />
             </div>
           </Demo>
-          <Demo label="Logo: a calmer wordmark, in a header before and after, and at every size" className="block">
-            <WordmarkShowcase />
+          <Demo label="Wordmark directions (pick one)" className="block">
+            <LogoExplorations />
+          </Demo>
+          <Demo label="Before and after: the wordmark is now Plus Jakarta Sans (the app's own font), tighter, with a round coral dot and a normal r; the mark is flat; the word sits centred on the C at a fixed gap" className="flex-col items-start gap-4">
+            <div className="flex flex-wrap items-center gap-6">
+              <span className="w-14 text-label text-muted-foreground">Before</span>
+              <img src="./logo-before.svg" alt="The logo before" className="h-10 w-auto" />
+            </div>
+            <div className="flex flex-wrap items-center gap-6">
+              <span className="w-14 text-label text-muted-foreground">After</span>
+              <CaliberLogo className="h-10" />
+            </div>
           </Demo>
           <Demo label="Cal: blinks, glances now and then, turns gently toward your pointer" className="justify-center gap-10 py-10 max-md:gap-6">
             <CalHero size={120} />
@@ -169,7 +174,7 @@ export function Kit() {
                 type="button"
                 onClick={() => setMood(m)}
                 aria-pressed={mood === m}
-                className={"flex cursor-pointer flex-col items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring " + (mood === m ? "bg-white shadow-[0_0_0_1px_var(--border)] text-ink" : "text-muted-foreground hover:bg-white/60")}
+                className={"flex cursor-pointer flex-col items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring " + (mood === m ? "bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)] text-ink" : "text-muted-foreground hover:bg-white/60")}
               >
                 <Cal mood={m} size={44} alive={false} />
                 {m}
@@ -193,7 +198,7 @@ export function Kit() {
         <Block id="foundations" title="Colour and type" lede="Named roles only. Every text pair passes WCAG AA, checked in CI.">
           <div className="grid grid-cols-4 gap-3 max-lg:grid-cols-3 max-sm:grid-cols-2">
             {SWATCHES.map(([name, use]) => (
-              <div key={name} className="overflow-hidden rounded-xl bg-white shadow-[0_0_0_1px_var(--border)]">
+              <div key={name} className="overflow-hidden rounded-[14px] bg-white shadow-[0_0_0_1px_var(--border)]">
                 <div className="h-14" style={{ background: `var(--${name})` }} />
                 <div className="px-3 py-2.5">
                   <div className="text-label font-semibold">--{name}</div>
@@ -374,7 +379,7 @@ export function Kit() {
               ["Pay the application fee", "Application · Tufts", -2],
             ].map(([t, m, d]) => (
               <ListRow key={t as string} className="items-start">
-                <div className="grid size-9 shrink-0 place-items-center rounded-[6px] bg-tile text-ink-2"><Calendar className="size-[18px]" /></div>
+                <div className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-tile text-ink-2"><Calendar className="size-[18px]" /></div>
                 <div className="min-w-0 flex-1 pt-px">
                   <div className="line-clamp-2 text-sm font-semibold leading-5">{t}</div>
                   <div className="truncate text-label leading-5 text-muted-foreground">{m}</div>
@@ -392,7 +397,7 @@ export function Kit() {
                 <div className="flex flex-col gap-4">
                   {[0, 1, 2].map((i) => (
                     <div key={i} className="flex items-center gap-3">
-                      <Skeleton className="size-9 rounded-[6px]" />
+                      <Skeleton className="size-9 rounded-[10px]" />
                       <div className="flex flex-1 flex-col gap-2">
                         <Skeleton className="h-3.5 w-3/4" />
                         <Skeleton className="h-3 w-1/2" />
@@ -434,7 +439,7 @@ export function Kit() {
               <Demo label="Cal peeking over a card (tap him)" className="block">
                 <CalPeek size={60}>
                   <Card className="gap-1.5">
-                    <div data-cal-point className="text-body font-semibold">Finish your Why Brown essay</div>
+                    <div data-cal-point className="text-body font-bold">Finish your Why Brown essay</div>
                     <div className="text-label text-muted-foreground">120 of 250 words · due in 9 days</div>
                   </Card>
                 </CalPeek>
@@ -558,10 +563,10 @@ function CalMoves() {
         <div className="col-start-1 row-start-1 flex items-end">
           <CalStage stage={cal} follow={false} />
         </div>
-        <div ref={(e) => void (spots.current[1] = e)} className="col-start-2 row-start-2 self-center justify-self-center rounded-xl bg-white px-5 py-3 text-label font-semibold text-ink-2 shadow-[0_0_0_1px_var(--border)]">
+        <div ref={(e) => void (spots.current[1] = e)} className="col-start-2 row-start-2 self-center justify-self-center rounded-2xl bg-white px-5 py-3 text-label font-semibold text-ink-2 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
           A card
         </div>
-        <div ref={(e) => void (spots.current[2] = e)} className="col-span-2 row-start-3 h-11 w-[70%] rounded-xl bg-white shadow-[0_0_0_1px_var(--border)] max-sm:w-[55%]" />
+        <div ref={(e) => void (spots.current[2] = e)} className="col-span-2 row-start-3 h-11 w-[70%] rounded-2xl bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)] max-sm:w-[55%]" />
       </div>
       <div className="flex flex-col gap-3">
         <MoveRow title="Jump to another spot">
@@ -603,7 +608,7 @@ function CalMoves() {
 function MoveRow({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="w-full text-caption font-medium text-muted-foreground">{title}</span>
+      <span className="w-full text-overline font-semibold uppercase text-muted-foreground">{title}</span>
       {children}
     </div>
   );

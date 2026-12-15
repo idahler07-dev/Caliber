@@ -1,9 +1,8 @@
 "use client";
 /*
  * App frame, from the UI kit and PLAN.md 3.2.
- * Desktop (1024px+): 248px white sidebar (hairline on the right) beside a light grey
- *   page (canvas) where white cards sit: logo block, grouped links with an icon and a
- *   small sentence-case label per group, a soft grey pill
+ * Desktop (1024px+): 248px sidebar (slate 2, hairline on the right): logo block,
+ *   grouped links with an icon and an uppercase overline per group, a white pill
  *   that slides to the current link, footer pinned to the bottom.
  * Tablet (768-1023px): the sidebar shrinks to a 64px icon rail; labels become tooltips.
  * Phone (under 768px): 56px top bar (white 92% + blur) with the logo or a back
@@ -31,7 +30,7 @@ export function SideNav({ groups, current, rail = false }: { groups: NavGroup[];
             (rail ? (
               <div className="mx-auto my-1.5 h-px w-6 bg-border" aria-hidden="true" />
             ) : (
-              <div className="px-2.5 py-1.5 text-caption font-medium text-muted-foreground">{g.title}</div>
+              <div className="px-2.5 py-1.5 text-overline font-semibold uppercase tracking-[.06em] text-muted-foreground">{g.title}</div>
             ))}
           {g.links.map((l) => {
             const on = current === l.href;
@@ -45,10 +44,10 @@ export function SideNav({ groups, current, rail = false }: { groups: NavGroup[];
                 className={cn(
                   "relative flex items-center gap-2.5 rounded-lg text-sm font-medium text-ink-2 no-underline outline-2 -outline-offset-2 outline-transparent transition-colors duration-150 hover:bg-soft hover:text-ink focus-visible:outline-ring",
                   rail ? "mx-auto size-10 justify-center" : "h-9 px-2.5",
-                  on && "text-ink hover:bg-transparent",
+                  on && "font-semibold text-ink hover:bg-transparent",
                 )}
               >
-                {on && <motion.span layoutId={"nav-" + id} className="absolute inset-0 rounded-lg bg-tile" transition={SPRING} />}
+                {on && <motion.span layoutId={"nav-" + id} className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_var(--border),var(--sh-xs)]" transition={SPRING} />}
                 {Icon && <Icon filled={on} className={cn("relative size-[18px] shrink-0", on ? "text-ink" : "text-muted-foreground")} aria-hidden="true" />}
                 {!rail && <span className="relative truncate">{l.label}</span>}
               </a>
@@ -97,12 +96,12 @@ export function BottomTabs({ tabs, current }: { tabs: NavLink[]; current?: strin
                 href={t.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "flex h-14 flex-col items-center justify-center gap-0.5 text-overline font-medium no-underline outline-2 -outline-offset-4 outline-transparent transition-colors duration-150 focus-visible:outline-ring",
+                  "flex h-14 flex-col items-center justify-center gap-0.5 text-overline font-semibold no-underline outline-2 -outline-offset-4 outline-transparent transition-colors duration-150 focus-visible:outline-ring",
                   on ? "text-ink" : "text-muted-foreground",
                 )}
               >
                 <span className="relative grid h-7 w-12 place-items-center">
-                  {Icon && <Icon filled={on} className="relative size-[22px]" aria-hidden="true" />}
+                  {Icon && <Icon filled={on} className="relative size-6" aria-hidden="true" />}
                 </span>
                 {t.label}
               </a>
@@ -125,7 +124,7 @@ export function TopBar({ logo, title, back, actions }: { logo: React.ReactNode; 
       ) : (
         <div className="flex h-11 items-center pl-2">{logo}</div>
       )}
-      {title && <b className="min-w-0 flex-1 truncate text-body font-medium tracking-[-.01em]">{title}</b>}
+      {title && <b className="min-w-0 flex-1 truncate text-body font-bold tracking-[-.01em]">{title}</b>}
       <div className="ml-auto flex items-center gap-1.5">{actions}</div>
     </header>
   );
@@ -160,10 +159,10 @@ export function AppFrame({
 }) {
   const wide = useMinWidth(1024);
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="min-h-dvh">
       <TopBar logo={logo} title={title} back={back} actions={actions} />
       <div className="md:grid md:grid-cols-[64px_minmax(0,1fr)] lg:grid-cols-[248px_minmax(0,1fr)]">
-        <aside aria-label="Sidebar" className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r bg-white py-5 md:flex md:px-2 lg:px-3.5">
+        <aside aria-label="Sidebar" className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r bg-subtle py-5 md:flex md:px-2 lg:px-3.5">
           <div className="flex h-9 items-center justify-center lg:hidden">{mark}</div>
           <div className="hidden items-center gap-2.5 px-2.5 lg:flex">
             {logo}
@@ -186,29 +185,29 @@ export function AppFrame({
   );
 }
 
-/* Page header (PLAN 11.3): overline, H1 28/36 medium, one-line description, actions on the right (under the title on phone). */
+/* Page header (PLAN 11.3): overline, H1 32/40, one-line description, actions on the right (under the title on phone). */
 export function PageHeader({ kicker, title, lede, aside }: { kicker?: string; title: string; lede?: string; aside?: React.ReactNode }) {
   return (
-    <div className="flex items-end justify-between gap-6 pt-10 pb-6 max-md:flex-col max-md:items-start max-md:gap-4 max-md:pt-6 max-md:pb-6">
+    <div className="flex items-end justify-between gap-6 border-b pt-12 pb-8 max-md:flex-col max-md:items-start max-md:gap-4 max-md:pt-6 max-md:pb-6">
       <div className="min-w-0">
-        {kicker && <div className="mb-1.5 text-label font-medium text-muted-foreground">{kicker}</div>}
-        <h1 className="text-h1 font-medium text-ink max-md:text-[24px] max-md:leading-8">{title}</h1>
-        {lede && <p className="mt-1.5 max-w-[60ch] text-body text-muted-foreground">{lede}</p>}
+        {kicker && <div className="mb-2 text-xs font-semibold uppercase tracking-[.06em] text-muted-foreground">{kicker}</div>}
+        <h1 className="text-[32px] font-extrabold leading-10 tracking-[-.025em] text-ink max-md:text-[28px] max-md:leading-9">{title}</h1>
+        {lede && <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-2">{lede}</p>}
       </div>
       {aside && <div className="flex shrink-0 items-center gap-2">{aside}</div>}
     </div>
   );
 }
 
-/* Content section (PLAN 11.3): overline, H2 20/28 medium, lede; content fades up once when scrolled into view. */
+/* Content section (PLAN 11.3): overline, H2 24/32, lede; content fades up once when scrolled into view. */
 export function Section({ id, kicker, title, lede, children }: { id?: string; kicker?: string; title: string; lede?: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className="border-b py-12 last:border-b-0 max-md:py-8">
-      {kicker && <div className="mb-1.5 text-label font-medium text-muted-foreground">{kicker}</div>}
-      <h2 id={id ? `${id}-title` : undefined} className="text-h2 font-medium text-ink">
+      {kicker && <div className="mb-2 text-xs font-semibold uppercase tracking-[.06em] text-muted-foreground">{kicker}</div>}
+      <h2 id={id ? `${id}-title` : undefined} className="text-2xl font-bold leading-8 tracking-[-.02em] text-ink">
         {title}
       </h2>
-      {lede && <p className="mt-1.5 max-w-[60ch] text-body text-muted-foreground">{lede}</p>}
+      {lede && <p className="mt-2 max-w-[60ch] text-body leading-6 text-ink-2">{lede}</p>}
       <motion.div
         className="mt-6"
         initial={{ opacity: 0, y: 12 }}

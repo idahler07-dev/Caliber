@@ -40,7 +40,7 @@ export function AskCal({
   anchor?: "left" | "right"; // which corner of the button the panel grows from
   className?: string;
 }) {
-  const h = size === "lg" ? 44 : 36; // the button heights
+  const h = size === "lg" ? 48 : 40;
   const d = h - 8; // the ball fills the round end, 4px in from the edge
   const S = Math.round((d * 110) / 104); // Cal's box for that ball
   const R = d / 2;
@@ -204,8 +204,7 @@ export function AskCal({
         onPointerEnter={() => setLook(true)}
         onPointerLeave={() => setLook(false)}
         onClick={open}
-        variant="secondary"
-        className="relative pr-4"
+        className="relative pr-5 shadow-[inset_0_1px_0_rgba(255,255,255,.14),inset_0_0_0_1px_rgba(255,255,255,.06),0_0_0_1px_var(--ink),0_1px_2px_rgba(11,27,43,.3),0_6px_16px_-6px_rgba(11,27,43,.4)]"
         style={{ paddingLeft: h + 2 }}
       >
         <motion.span ref={label} style={{ clipPath: rolling ? wipe : "none" }}>
@@ -272,13 +271,13 @@ export function CalChat({
   };
 
   return (
-    <div className={cn("flex h-[420px] w-[min(380px,100%)] flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-lg)]", className)}>
+    <div className={cn("flex h-[420px] w-[min(380px,100%)] flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-lg)]", className)}>
       <div className="flex h-[60px] shrink-0 items-center gap-2.5 border-b px-4">
         <span className={cn("grid size-7 place-items-center", seat && "invisible")}>
           <Cal size={28} />
         </span>
         <div>
-          <b className="block text-sm font-semibold leading-tight">Cal</b>
+          <b className="block text-sm font-bold leading-tight">Cal</b>
           <span className="text-xs text-muted-foreground">Your tutor</span>
         </div>
         {onClose && (
@@ -294,7 +293,7 @@ export function CalChat({
               key={m.id}
               {...pop}
               className={cn(
-                "max-w-[82%] rounded-[12px] px-3.5 py-2.5 text-sm leading-snug",
+                "max-w-[82%] rounded-[18px] px-3.5 py-2.5 text-sm leading-snug",
                 m.from === "me" ? "self-end rounded-br-md bg-ink text-white" : "self-start rounded-bl-md bg-muted text-ink",
               )}
             >
@@ -302,7 +301,7 @@ export function CalChat({
             </motion.div>
           ))}
           {typing && (
-            <motion.div key="typing" {...pop} exit={{ opacity: 0, transition: { duration: 0.1 } }} className="flex gap-1 self-start rounded-[12px] rounded-bl-md bg-muted px-3.5 py-3" role="status" aria-label="Cal is typing">
+            <motion.div key="typing" {...pop} exit={{ opacity: 0, transition: { duration: 0.1 } }} className="flex gap-1 self-start rounded-[18px] rounded-bl-md bg-muted px-3.5 py-3" role="status" aria-label="Cal is typing">
               {[0, 1, 2].map((i) => (
                 <motion.span key={i} className="size-1.5 rounded-full bg-ink/45" animate={{ y: [0, -3, 0] }} transition={{ repeat: Infinity, duration: 0.8, delay: i * 0.12 }} />
               ))}
@@ -311,7 +310,7 @@ export function CalChat({
         </AnimatePresence>
       </div>
       <div className="p-3 pt-0">
-        <div className="flex items-end gap-2 rounded-[12px] bg-white p-1.5 pl-3.5 shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-shadow duration-150 focus-within:shadow-[0_0_0_2px_var(--ink)]">
+        <div className="flex items-end gap-2 rounded-[22px] bg-white p-1.5 pl-3.5 shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-shadow duration-150 focus-within:shadow-[0_0_0_2px_var(--ink)]">
           <Textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

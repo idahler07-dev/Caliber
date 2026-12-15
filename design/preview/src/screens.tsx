@@ -150,17 +150,17 @@ export function SignInScreen() {
   return (
     <>
     <PreviewBar />
-    <div className="grid min-h-[calc(100dvh-40px)] place-items-center bg-canvas px-4 py-10">
+    <div className="dots grid min-h-[calc(100dvh-40px)] place-items-center px-4 py-10">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }} className="w-full max-w-[420px]">
         {/* Cal peeks over the card's top edge, holding on: never on the form itself */}
         <CalPeek size={60} cal={<CalStage stage={cal} follow={false} behind />}>
-        <Card className="relative gap-0 rounded-[16px] p-8 shadow-[0_0_0_1px_var(--border)] max-sm:p-6">
+        <Card className="relative gap-0 rounded-[28px] p-8 shadow-[0_0_0_1px_var(--border),var(--sh-md)] max-sm:p-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EO } }} exit={{ opacity: 0, x: -16, transition: { duration: 0.15 } }}>
               {step === "start" ? (
                 <>
-                  <CaliberLogo className="h-6" />
-                  <h1 className="mt-8 text-[24px] font-medium leading-8 tracking-[-.02em]">Sign in to Caliber</h1>
+                  <CaliberLogo className="h-7" />
+                  <h1 className="mt-8 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Sign in to Caliber</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">New here? Signing in creates your account.</p>
                   <Button
                     variant="secondary"
@@ -199,7 +199,7 @@ export function SignInScreen() {
                         aria-invalid={(touched && !valid) || undefined}
                         aria-describedby="si-email-err"
                         placeholder="name@example.com"
-                        className="h-11"
+                        className="h-12"
                       />
                       <FieldError id="si-email-err" msg={touched && !valid ? (email ? "Enter a valid email address." : "Enter your email address.") : undefined} />
                     </div>
@@ -215,7 +215,7 @@ export function SignInScreen() {
                     Back
                   </Button>
                   <MailOpen className="mt-6 size-8 text-ink" aria-hidden="true" />
-                  <h1 className="mt-4 text-[24px] font-medium leading-8 tracking-[-.02em]">Check your inbox</h1>
+                  <h1 className="mt-4 text-[28px] font-extrabold leading-9 tracking-[-.025em]">Check your inbox</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">
                     Enter the code we sent to <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>.
                   </p>
@@ -334,7 +334,7 @@ function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; o
             onBlur={() => onLook?.(null)}
             whileTap={{ scale: 0.985 }}
             className={cn(
-              "group/opt flex h-[52px] items-center gap-3.5 rounded-lg bg-white pr-4 pl-3 text-left text-body font-medium text-ink outline-none max-sm:h-14",
+              "group/opt flex h-[58px] items-center gap-3.5 rounded-[18px] bg-white pr-4 pl-3 text-left text-field font-semibold text-ink outline-none max-sm:h-14",
               "shadow-[0_0_0_1px_var(--border),0_1px_2px_rgba(11,27,43,.05)] transition-[background-color,box-shadow,transform] duration-150",
               "hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(11,27,43,.2),0_6px_16px_-8px_rgba(11,27,43,.25)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
               on && "shadow-[0_0_0_2px_var(--cal-strong)] hover:translate-y-0 hover:shadow-[0_0_0_2px_var(--cal-strong)]",
@@ -343,7 +343,7 @@ function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; o
             <span
               aria-hidden
               className={cn(
-                "grid size-8 shrink-0 place-items-center rounded-[6px] text-label font-semibold transition-colors duration-150",
+                "grid size-8 shrink-0 place-items-center rounded-[10px] text-label font-bold transition-colors duration-150",
                 on ? "bg-cal-strong text-white" : "bg-muted text-ink-2 group-hover/opt:bg-ink group-hover/opt:text-white",
               )}
             >
@@ -389,11 +389,11 @@ function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode;
   return (
     <div className="flex flex-col items-center gap-2.5 text-center lg:items-start lg:text-left">
       {step && (
-        <motion.div variants={RISE} className="text-label font-medium text-muted-foreground">
+        <motion.div variants={RISE} className="text-overline font-bold uppercase text-muted-foreground">
           {step}
         </motion.div>
       )}
-      <motion.h1 variants={RISE} ref={refEl} tabIndex={-1} className="max-w-[22ch] text-[24px] leading-8 font-medium tracking-[-0.02em] text-balance text-ink outline-none sm:text-[28px] sm:leading-9 lg:text-[30px] lg:leading-[38px]">
+      <motion.h1 variants={RISE} ref={refEl} tabIndex={-1} className="max-w-[22ch] text-h2 font-extrabold tracking-[-0.02em] text-balance text-ink outline-none sm:text-[30px] sm:leading-[38px] lg:text-[34px] lg:leading-[42px]">
         {children}
       </motion.h1>
       {hint && (
@@ -670,7 +670,7 @@ export function OnboardingScreen() {
               {q?.typed && (
                 <motion.form
                   variants={RISE}
-                  className="flex flex-col gap-3 rounded-xl bg-white p-5 shadow-[0_0_0_1px_var(--border)]"
+                  className="flex flex-col gap-3 rounded-[22px] bg-white p-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]"
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (draft.trim()) void answer(draft.trim());
@@ -678,7 +678,7 @@ export function OnboardingScreen() {
                 >
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor={"ob-" + q.key}>{q.typed.label}</Label>
-                    <Input id={"ob-" + q.key} value={draft} onChange={(e) => { setDraft(e.target.value); poke(); }} onFocus={(e) => look(e.currentTarget)} onBlur={() => look(null)} placeholder={q.typed.placeholder} autoComplete="given-name" className="h-11 text-field" />
+                    <Input id={"ob-" + q.key} value={draft} onChange={(e) => { setDraft(e.target.value); poke(); }} onFocus={(e) => look(e.currentTarget)} onBlur={() => look(null)} placeholder={q.typed.placeholder} autoComplete="given-name" className="h-12 text-field" />
                   </div>
                   <Button size="lg" type="submit" disabled={!draft.trim()}>
                     Continue
@@ -689,8 +689,8 @@ export function OnboardingScreen() {
               {step === "finding" && (
                 <div className="flex flex-col gap-2.5" aria-hidden>
                   {[0, 1, 2].map((n) => (
-                    <motion.div key={n} variants={RISE} className="flex items-center gap-3.5 rounded-xl bg-white p-4 shadow-[0_0_0_1px_var(--border)]">
-                      <Skeleton className="size-11 rounded-[8px]" />
+                    <motion.div key={n} variants={RISE} className="flex items-center gap-3.5 rounded-[18px] bg-white p-4 shadow-[0_0_0_1px_var(--border)]">
+                      <Skeleton className="size-11 rounded-[12px]" />
                       <div className="flex flex-1 flex-col gap-2">
                         <Skeleton className="h-3.5 w-[55%]" />
                         <Skeleton className="h-3 w-[35%]" />
@@ -702,7 +702,7 @@ export function OnboardingScreen() {
               )}
               {step === "recap" && (
                 <>
-                  <motion.dl data-recap variants={RISE} className="divide-y rounded-xl bg-white px-5 shadow-[0_0_0_1px_var(--border)]">
+                  <motion.dl data-recap variants={RISE} className="divide-y rounded-[22px] bg-white px-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
                     {QUESTIONS.slice(1).map((qq) => (
                       <div key={qq.key} className="flex items-center justify-between gap-4 py-3.5 text-body">
                         <dt className="text-ink-2">{{ grade: "Grade", country: "Lives in", sat: "SAT", major: "Wants to study" }[qq.key]}</dt>
@@ -775,7 +775,7 @@ const DEADLINES = [
 ] as const;
 
 function Avatar() {
-  return <span className="grid size-9 place-items-center rounded-full bg-tile text-label font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]" aria-label="Priya, account">P</span>;
+  return <span className="grid size-9 place-items-center rounded-full bg-tile text-label font-bold text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]" aria-label="Priya, account">P</span>;
 }
 
 export function HomeScreen() {
@@ -815,7 +815,7 @@ export function HomeScreen() {
       />
     </PreviewBar>
     <AppFrame
-      logo={<CaliberLogo className="h-5" />}
+      logo={<CaliberLogo className="h-6" />}
       mark={<CaliberMark className="h-7" />}
       brand="Caliber"
       groups={GROUPS}
@@ -836,7 +836,7 @@ export function HomeScreen() {
           <div className="flex items-center gap-2.5 rounded-xl p-1.5 hover:bg-soft">
             <Avatar />
             <div className="min-w-0">
-              <div className="truncate text-label font-medium text-ink">Priya Sharma</div>
+              <div className="truncate text-label font-semibold text-ink">Priya Sharma</div>
               <div className="text-xs">Free plan</div>
             </div>
           </div>
@@ -845,38 +845,40 @@ export function HomeScreen() {
     >
       <PageHeader kicker="Sunday, December 14" title="Good afternoon, Priya" lede={mode === "new" ? "Let's set you up. It takes about ten minutes." : "One thing matters most today."} />
 
-      <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 pt-2 max-lg:grid-cols-1 max-md:pt-0">
+      <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 pt-8 max-lg:grid-cols-1 max-md:pt-6">
         <div className="flex flex-col gap-5">
           {/* Next step: the one primary action of the page */}
-          <Card className="gap-3 p-6 max-md:p-5">
-            <div className="text-label font-medium text-cal-text">Next step</div>
+          <Card className="gap-4 bg-ink p-6 text-white shadow-[var(--sh-md)] max-md:p-5">
+            <div className="text-xs font-semibold uppercase tracking-[.06em] text-white/70">
+              Next step
+            </div>
             {mode === "loading" ? (
               <Loading label="Loading your next step">
-                <Skeleton className="h-6 w-2/3" />
+                <div className="h-7 w-2/3 rounded-lg bg-white/12" />
               </Loading>
             ) : (
-              <div className="text-title font-medium tracking-[-.01em] text-ink">{mode === "new" ? "Add your SAT score" : "Finish your Why Brown essay"}</div>
+              <div className="text-h3 font-bold leading-8 tracking-[-.015em]">{mode === "new" ? "Add your SAT score" : "Finish your Why Brown essay"}</div>
             )}
-            <div className="mt-1 flex flex-wrap items-center gap-3">
-              <Button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button size="lg" className="bg-white text-ink shadow-none hover:bg-white/90">
                 {mode === "new" ? "Add score" : "Open essay"}
                 <ArrowRight />
               </Button>
-              <span className="text-label text-muted-foreground">{mode === "new" ? "About 5 minutes" : "120 of 250 words · due in 9 days"}</span>
+              <span className="text-sm text-white/70">{mode === "new" ? "5 min" : "120 of 250 words · due in 9 days"}</span>
             </div>
           </Card>
 
           {mode !== "loading" && mode === "new" && (
             <Card>
               <div className="flex items-center justify-between">
-                <h2 className="text-body font-medium">Finish setting up</h2>
+                <h2 className="text-lg font-bold tracking-[-.01em]">Finish setting up</h2>
                 <span className="text-label font-medium tabular-nums text-muted-foreground">2 of 5</span>
               </div>
               <div className="-mx-2 -my-2 flex flex-col">
                 {SETUP.map(([t, min, ok]) => (
                   <ListRow key={t} className="cursor-pointer">
                     <span className={cn("grid size-6 place-items-center rounded-full", ok ? "bg-ink text-white" : "shadow-[inset_0_0_0_1.5px_var(--input)]")}>{ok && <Check className="size-3.5" bold />}</span>
-                    <span className={cn("flex-1 text-sm font-medium", ok && "text-muted-foreground line-through decoration-1")}>{t}</span>
+                    <span className={cn("flex-1 text-sm font-semibold", ok && "text-muted-foreground line-through decoration-1")}>{t}</span>
                     <span className="text-label tabular-nums text-muted-foreground">{min} min</span>
                   </ListRow>
                 ))}
@@ -886,7 +888,7 @@ export function HomeScreen() {
 
           <Card>
             <div className="flex items-center justify-between">
-              <h2 className="text-body font-medium">Deadlines</h2>
+              <h2 className="text-lg font-bold tracking-[-.01em]">Deadlines</h2>
               <Button variant="link" size="sm">See all</Button>
             </div>
             {mode === "loading" && (
@@ -911,7 +913,7 @@ export function HomeScreen() {
                   <ListRow key={what} className="cursor-pointer items-start">
                     <CollegeLogo name={college} color={SCHOOL_COLOR[college]} />
                     <div className="min-w-0 flex-1 pt-0.5">
-                      <div className="truncate text-sm font-medium leading-5">{what}</div>
+                      <div className="truncate text-sm font-semibold leading-5">{what}</div>
                       <div className="truncate text-label text-muted-foreground">
                         {college.replace(/^University of /, "").replace(/ University$/, "")} · {round} · {date.split(",")[0]}
                       </div>
@@ -925,16 +927,16 @@ export function HomeScreen() {
 
           <Card className="gap-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-body font-medium">SAT today</h2>
+              <h2 className="text-lg font-bold tracking-[-.01em]">SAT today</h2>
               <span className="text-label font-medium text-muted-foreground">Estimate 1310–1380</span>
             </div>
             {mode === "loading" ? (
               <Loading label="Loading today's set"><Skeleton className="h-14 w-full rounded-xl" /></Loading>
             ) : (
-              <div className="flex items-center gap-4 rounded-lg border bg-subtle p-3">
+              <div className="flex items-center gap-4 rounded-2xl bg-tile p-4">
                 <PlayButton label="Practise today's set" />
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium">12 questions · 15 min</div>
+                  <div className="text-body font-semibold">12 questions · 15 min</div>
                   <div className="text-label text-muted-foreground">Algebra and Transitions</div>
                 </div>
                 <ConfirmButton variant="secondary" size="sm" label="Save for later" leadKind="bookmark" kind="bookmark" doneLabel="Saved" className="max-sm:hidden" />
@@ -949,7 +951,7 @@ export function HomeScreen() {
             <div className="flex items-center gap-3">
               <CRing value={0.6} size={56} label title="Profile strength 60%" />
               <div>
-                <h2 className="text-body font-medium">Profile strength</h2>
+                <h2 className="text-base font-bold">Profile strength</h2>
                 <p className="text-label text-muted-foreground">Top fix: add 2 activities</p>
               </div>
             </div>
