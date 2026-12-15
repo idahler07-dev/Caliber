@@ -27,7 +27,7 @@ export function WordmarkShowcase() {
     <div className="flex w-full flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-[64ch] text-label text-muted-foreground">
-          The word in SemiBold, the same weight as the app's headings, with Cal living in its c: the c is drawn from the word itself, in cyan, with his two eyes. No separate C, no ruler. The one motion: his eyes pop in once per visit and he blinks now and then; with reduced motion they're simply there. The header size is 20 px.
+          The word in SemiBold with Cal living in its c: the c is drawn from the word itself, in cyan, with his two eyes. No separate C, no ruler. The one motion: his eyes pop in once per visit and he blinks now and then; with reduced motion they're simply there. The header size is 20 px.
         </p>
         <button
           type="button"
