@@ -37,10 +37,10 @@ export const BRAND = {
 export type LogoTone = "light" | "dark" | "mono";
 
 /** Inner SVG for the Cal mark in the 120 box. `id` keeps gradient ids unique on a page. */
-export function markInner(tone: LogoTone, id: string, opts: { shine?: boolean } = {}): string {
+export function markInner(tone: LogoTone, id: string, opts: { shine?: boolean; eyes?: boolean } = {}): string {
   const shine = opts.shine ?? false; // flat by default: one solid colour, no glints
   const eyes = (fill: string, withShine: boolean) =>
-    CAL_EYES.map(
+    opts.eyes === false ? "" : CAL_EYES.map(
       (e) =>
         `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${fill}"/>` +
         (withShine ? `<circle cx="${e.sx}" cy="${e.sy}" r="${e.sr}" fill="#FFFFFF"/>` : ""),
@@ -116,15 +116,15 @@ export function dotInner(tone: LogoTone): string {
 
 /**
  * Inner SVG for the full logo in its LOGO_VIEWBOX (80 high), drawn for a
- * rendered height in px (0 = the small, plain cut). `dot: false` leaves the
- * i-dot out, for the React logo, which draws it itself so it can move.
+ * rendered height in px (0 = the small, plain cut). `eyes: false` leaves Cal's
+ * eyes out of the C, for the React logo, which draws them itself so they can open and blink.
  */
-export function logoInner(tone: LogoTone, id: string, px = 0, opts: { dot?: boolean } = {}): string {
+export function logoInner(tone: LogoTone, id: string, px = 0, opts: { dot?: boolean; eyes?: boolean } = {}): string {
   const cut = logoCut(px);
   const text = tone === "dark" ? BRAND.white : tone === "mono" ? "currentColor" : BRAND.ink;
   const ruler = tone === "dark" ? BRAND.cyanTop : tone === "mono" ? "currentColor" : BRAND.cyan;
   const strength = tone === "dark" ? 0.75 : tone === "mono" ? 0.45 : 0.6;
-  return `<g transform="translate(-25 -20)">${markInner(tone, id)}<path d="${WORDMARK}" fill="${text}"/>${rulerInner(cut, px, ruler, strength)}${opts.dot === false ? "" : dotInner(tone)}</g>`;
+  return `<g transform="translate(-25 -20)">${markInner(tone, id, { eyes: opts.eyes })}<path d="${WORDMARK}" fill="${text}"/>${rulerInner(cut, px, ruler, strength)}${opts.dot === false ? "" : dotInner(tone)}</g>`;
 }
 
 export const LOGO_VIEWBOX = "0 0 343.47 80";

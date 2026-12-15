@@ -1,6 +1,6 @@
 /*
  * The polished wordmark (Dec 15): ruler ticks under the word, in three cuts
- * by size, with the plain coral i-dot (Cal's eyes stay in the C). Shows each cut, every size on light and dark,
+ * by size, with the plain, still coral i-dot; Cal's eyes open in the C. Shows each cut, every size on light and dark,
  * and before and after. Everything here is the real CaliberLogo.
  */
 import * as React from "react";
@@ -25,7 +25,7 @@ function ReplayButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       className="h-8 cursor-pointer rounded-full bg-white px-3 text-label font-semibold text-ink shadow-[0_0_0_1px_var(--input),var(--sh-xs)] outline-2 outline-offset-2 outline-transparent hover:bg-subtle focus-visible:outline-ring"
     >
-      Replay the drop
+      Replay the eyes
     </button>
   );
 }
@@ -37,7 +37,7 @@ export function WordmarkShowcase() {
     <div className="flex w-full flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-[62ch] text-label text-muted-foreground">
-          One logo, three cuts by size. Small (under {LOGO_CUTS.medium} px) is the C and the plain word. Medium ({LOGO_CUTS.medium} to {LOGO_CUTS.large - 1} px) adds a ruler with 11 ticks. Large ({LOGO_CUTS.large} px and up) has a finer ruler with 21 ticks. A long tick sits under the i, the long ticks end level with the bottom of the C, and the coral dot drops in once per visit (still with reduced motion). Cal's eyes stay in the C only.
+          One logo, three cuts by size. Small (under {LOGO_CUTS.medium} px) is the C and the plain word. Medium ({LOGO_CUTS.medium} to {LOGO_CUTS.large - 1} px) adds a ruler with 11 ticks. Large ({LOGO_CUTS.large} px and up) has a finer ruler with 21 ticks. A long tick sits under the i and the long ticks end level with the bottom of the C. The logo has one motion: from 28 px up, Cal's eyes open in the C once per visit, then he blinks now and then. The coral dot never moves. With reduced motion the eyes are simply open.
         </p>
         <ReplayButton onClick={again} />
       </div>
@@ -52,7 +52,7 @@ export function WordmarkShowcase() {
               <CaliberLogo height={h} replay={replay} />
             </div>
             <p className="text-label text-muted-foreground">
-              {h === 24 ? "Footer, small files, favicon row. No ticks, no motion." : h === 32 ? "App header and sign-in. Ruler with 11 ticks, plain dot that drops in once." : "Landing hero, emails, social image. Finer ruler, 21 ticks spaced about one i-stem apart."}
+              {h === 24 ? "Footer, small files, favicon row. No ticks, no motion." : h === 32 ? "App header and sign-in. Ruler with 11 ticks; Cal's eyes open once on load." : "Landing hero, emails, social image. Finer ruler, 21 ticks spaced about one i-stem apart."}
             </p>
           </div>
         ))}

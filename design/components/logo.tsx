@@ -1,6 +1,6 @@
 import * as React from "react";
 import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import { BRAND, LOGO_VIEWBOX, MARK_VIEWBOX, appIconInner, logoCut, logoDot, logoInner, markInner, type LogoCut, type LogoTone } from "@/lib/caliber-brand";
+import { BRAND, CAL_EYES, LOGO_VIEWBOX, MARK_VIEWBOX, appIconInner, logoCut, logoInner, markInner, type LogoTone } from "@/lib/caliber-brand";
 import { cn } from "@/lib/utils";
 
 /*
@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
  * shared with the icon generator (brand/make-brand.mjs) so the app and the
  * files match. The full logo has three cuts by rendered height (see
  * logoCut): small is plain, medium adds a ruler with 11 ticks, large a finer one
- * with 21. The i-dot is the plain coral dot (Cal's eyes live only in the C).
+ * with 21. The i-dot is the plain coral dot and never moves; Cal's eyes, only in
+ * the C, are the logo's one motion.
  */
 
 type Props = { className?: string; title?: string; tone?: LogoTone };
@@ -38,15 +39,15 @@ export function CaliberMark({ className, title, tone = "light" }: Props) {
   return <Svg viewBox={MARK_VIEWBOX} className={cn("h-8 w-auto", className)} title={title} html={markInner(tone, id)} />;
 }
 
-/* The dot drops in once per visit (the first logo big enough to show it), never with reduced motion. */
-const DROP_KEY = "caliber-logo-drop";
-let dropped = false;
-function claimDrop() {
-  if (dropped) return false;
-  dropped = true;
+/* Cal opens his eyes once per visit (the first logo big enough to show it), never with reduced motion. */
+const INTRO_KEY = "caliber-logo-eyes";
+let introduced = false;
+function claimIntro() {
+  if (introduced) return false;
+  introduced = true;
   try {
-    if (sessionStorage.getItem(DROP_KEY)) return false;
-    sessionStorage.setItem(DROP_KEY, "1");
+    if (sessionStorage.getItem(INTRO_KEY)) return false;
+    sessionStorage.setItem(INTRO_KEY, "1");
   } catch {
     /* storage blocked: once per page load is fine */
   }
@@ -57,7 +58,9 @@ function claimDrop() {
  * Full logo: Cal + "caliber" with the coral i-dot.
  * Pass `height` (px) where you can: it picks the cut on the server too. Without
  * it the logo measures itself (set its height with a class, as before).
- * `motion={false}` keeps it still (lists of logos, print); `replay` changes replay the drop (kit only).
+ * The one motion: on the medium and large cuts, Cal's eyes open once per visit,
+ * then he blinks now and then. `motion={false}` keeps it still; `replay` changes
+ * replay the eyes opening (kit only).
  */
 export function CaliberLogo({ className, title = "Caliber", tone = "light", height, motion: moves = true, replay = 0 }: Props & { height?: number; motion?: boolean; replay?: number }) {
   const id = useSvgId();
@@ -74,66 +77,76 @@ export function CaliberLogo({ className, title = "Caliber", tone = "light", heig
   }, [height]);
   const px = height ?? measured;
   const cut = logoCut(px);
-  const html = React.useMemo(() => logoInner(tone, id, px, { dot: false }), [tone, id, px]);
+  const html = React.useMemo(() => logoInner(tone, id, px, { eyes: false }), [tone, id, px]);
   return (
     <svg
       ref={ref}
       viewBox={LOGO_VIEWBOX}
-      className={cn("h-7 w-auto shrink-0 overflow-visible", className)}
+      className={cn("h-7 w-auto shrink-0", className)}
       style={height ? { height } : undefined}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
       <g dangerouslySetInnerHTML={{ __html: html }} />
-      <LogoDot cut={cut} tone={tone} moves={moves && px > 0} replay={replay} />
+      <CalEyes tone={tone} moves={moves && px > 0 && cut !== "small"} replay={replay} />
     </svg>
   );
 }
 
-/* The coral i-dot. On the medium and large cuts it falls onto the i once per visit: squashes, one small bounce, settles (about 0.7 s). */
-function LogoDot({ cut, tone, moves, replay }: { cut: LogoCut; tone: LogoTone; moves: boolean; replay: number }) {
+/*
+ * Cal's eyes in the C. Opening: shut for a beat, then a quick open that
+ * slightly overshoots and settles (about 0.45 s in all). Afterwards a blink
+ * every 5 to 9 s while the tab is visible. Shut = 15% of the eye's height, a
+ * soft line rather than nothing, so the face never looks empty.
+ */
+export const EYES_SHUT = 0.15;
+function CalEyes({ tone, moves, replay }: { tone: LogoTone; moves: boolean; replay: number }) {
   const still = useReducedMotion();
-  const d = logoDot();
-  const y = useMotionValue(0);
-  const o = useMotionValue(1);
-  const sx = useMotionValue(1);
-  const sy = useMotionValue(1);
-  const fall = d.r * 5; // from about two dots above its place
-  const canDrop = moves && !still && cut !== "small";
-  const [go, setGo] = React.useState(false);
+  const open = useMotionValue(1);
+  const live = moves && !still;
+  const [intro, setIntro] = React.useState(false);
   useIsoLayoutEffect(() => {
-    if (!canDrop || !(replay > 0 || claimDrop())) return;
-    y.set(-fall);
-    o.set(0);
-    setGo(true);
-  }, [canDrop, replay]);
+    if (!live || !(replay > 0 || claimIntro())) return;
+    open.set(EYES_SHUT); // shut before the first paint, so they never flash open
+    setIntro(true);
+  }, [live, replay]);
   React.useEffect(() => {
-    if (!go) return;
-    let live = true;
+    if (!intro) return;
+    let on = true;
     const run = async () => {
-      await new Promise((r) => setTimeout(r, 250));
-      animate(o, 1, { duration: 0.14 });
-      await animate(y, 0, { duration: 0.34, ease: [0.55, 0, 1, 0.45] }); // gravity
-      if (!live) return;
-      await Promise.all([animate(sx, 1.22, { duration: 0.07 }), animate(sy, 0.78, { duration: 0.07 })]);
-      await Promise.all([animate(sx, 1, { duration: 0.12 }), animate(sy, 1, { duration: 0.12 }), animate(y, -d.r * 0.9, { duration: 0.13, ease: "easeOut" })]);
-      await animate(y, 0, { duration: 0.12, ease: "easeIn" });
-      await Promise.all([animate(sx, [1.08, 1], { duration: 0.16 }), animate(sy, [0.92, 1], { duration: 0.16 })]);
-      setGo(false);
+      await new Promise((r) => setTimeout(r, 320)); // a beat with eyes shut, after the page settles
+      if (!on) return;
+      await animate(open, 1.06, { duration: 0.16, ease: [0.2, 0.8, 0.3, 1] }); // quick open, a hair past round
+      if (!on) return;
+      await animate(open, 1, { duration: 0.14, ease: "easeOut" });
+      setIntro(false);
     };
     run();
     return () => {
-      live = false;
-      y.set(0), o.set(1), sx.set(1), sy.set(1);
+      on = false;
+      open.set(1);
     };
-  }, [go]);
+  }, [intro]);
+  React.useEffect(() => {
+    if (!live || intro) return;
+    let t = 0;
+    const loop = () => {
+      t = window.setTimeout(async () => {
+        if (!document.hidden) await animate(open, [1, EYES_SHUT, 1], { duration: 0.2, times: [0, 0.4, 1], ease: ["easeIn", "easeOut"] });
+        loop();
+      }, 5000 + Math.random() * 4000);
+    };
+    loop();
+    return () => clearTimeout(t);
+  }, [live, intro]);
+  const fill = tone === "dark" ? BRAND.white : tone === "mono" ? "currentColor" : BRAND.ink;
   return (
-    <g transform={`translate(${(d.cx - 25).toFixed(2)} ${(d.cy - 20).toFixed(2)})`}>
-      {/* squash from the bottom, where it lands */}
-      <motion.g style={{ y, opacity: o, scaleX: sx, scaleY: sy, originY: 1, transformBox: "fill-box" }}>
-        <circle r={d.r} fill={tone === "mono" ? "currentColor" : BRAND.coral} />
-      </motion.g>
+    <g transform="translate(-25 -20)">
+      {CAL_EYES.map((e, k) => (
+        // each eye closes toward its own middle
+        <motion.ellipse key={k} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} fill={fill} style={{ scaleY: open, transformBox: "fill-box", originY: 0.5 }} />
+      ))}
     </g>
   );
 }
