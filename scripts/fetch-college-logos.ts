@@ -31,7 +31,10 @@ import {
   type LogoKind,
 } from "../src/lib/college-logo-pick";
 
-const UA = "caliber-college-logos/1.0 (one-time logo import; GitHub Actions)";
+const UA = "CaliberCollegeLogos/1.1 (one-time import of college logos for a college directory; runs on GitHub Actions) node/22";
+const STARTED = Date.now();
+/* Stop downloading after this long and write what we have, inside the job timeout. */
+const DEADLINE_MS = 70 * 60_000;
 const ROOT = path.resolve(__dirname, "..");
 const OUT_DIR = path.join(ROOT, "public/college-logos");
 const INDEX_FILE = path.join(ROOT, "src/lib/college-logo-index.ts");
@@ -48,10 +51,15 @@ async function fetchWithRetry(url: string, init: RequestInit = {}, tries = 5): P
   let last: unknown;
   for (let attempt = 1; attempt <= tries; attempt++) {
     try {
-      const res = await fetch(url, { ...init, headers: { "User-Agent": UA, ...(init.headers ?? {}) } });
+      const res = await fetch(url, {
+        ...init,
+        headers: { "User-Agent": UA, ...(init.headers ?? {}) },
+        signal: AbortSignal.timeout(45_000),
+      });
       if (res.status === 429 || res.status >= 500) {
         const retryAfter = Number(res.headers.get("retry-after") || "0");
         last = new Error(`HTTP ${res.status} for ${url.slice(0, 120)}`);
+        await res.body?.cancel().catch(() => {});
         console.warn(`  ${res.status} from ${new URL(url).host}, retry ${attempt}/${tries}`);
         await sleep(Math.min(MAX_WAIT_MS, Math.max(retryAfter * 1000, attempt * 5000)));
         continue;
@@ -191,8 +199,14 @@ async function loadCommonsInfo(files: string[]): Promise<Map<string, FileInfo>> 
       iiextmetadatafilter: "LicenseShortName|Artist",
       titles: batch.map((f) => `File:${f}`).join("|"),
     });
-    const res = await fetchWithRetry(`https://commons.wikimedia.org/w/api.php?${params}`);
-    if (!res.ok) throw new Error(`Commons HTTP ${res.status}`);
+    let res: Response;
+    try {
+      res = await fetchWithRetry(`https://commons.wikimedia.org/w/api.php?${params}`);
+      if (!res.ok) throw new Error(`Commons HTTP ${res.status}`);
+    } catch (err) {
+      console.warn(`  Commons batch ${i / 50 + 1} failed: ${err instanceof Error ? err.message : String(err)}`);
+      continue;
+    }
     const body = (await res.json()) as {
       query?: {
         normalized?: { from: string; to: string }[];
@@ -226,7 +240,8 @@ async function loadCommonsInfo(files: string[]): Promise<Map<string, FileInfo>> 
       out.set(asked, value);
       out.set(p.title.replace(/^File:/, ""), value);
     }
-    await sleep(500);
+    console.log(`  Commons: ${Math.min(i + 50, files.length)}/${files.length} files checked`);
+    await sleep(1500);
   }
   return out;
 }
@@ -276,8 +291,12 @@ async function main() {
 
   console.log(`Downloading ${jobs.length} logos...`);
   let done = 0;
-  await pool(jobs, 4, async ({ college, item, pick, fi }) => {
+  await pool(jobs, 2, async ({ college, item, pick, fi }) => {
     if (++done % 100 === 0) console.log(`  ${done}/${jobs.length}`);
+    if (Date.now() - STARTED > DEADLINE_MS) {
+      failed.push(`${college.name}: out of time this run`);
+      return;
+    }
     try {
       const res = await fetchWithRetry(fi.thumb);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -299,7 +318,7 @@ async function main() {
     } catch (err) {
       failed.push(`${college.name}: ${err instanceof Error ? err.message : String(err)}`);
     }
-    await sleep(150);
+    await sleep(400);
   });
 
   // Drop files from earlier runs that no longer have a logo.
