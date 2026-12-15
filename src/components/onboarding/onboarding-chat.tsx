@@ -696,7 +696,7 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
     cal.lookAt(pickEl);
     if (peeking) {
       if (beat.kind === "load" || (skip && last)) {
-        await cal.leaveTo({ x: 0, y: 0 });
+        await Promise.race([cal.leaveTo({ x: 0, y: 0 }), pause(900)]); // never let a stuck move hold the page
         moving.current = false;
         return void toSummary();
       }
@@ -754,12 +754,22 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
   const cta = React.useRef<HTMLButtonElement>(null);
   React.useEffect(() => {
     if (step !== "recap") return;
+    let gone = false;
     const t = window.setTimeout(async () => {
       const ok = await cal.peekOver(document.querySelector("[data-recap]"), { point: cta.current });
+      if (gone) {
+        // the student left the recap while he was on his way: come home instead of peeking over nothing
+        void cal.unpoint();
+        if (ok) void cal.leaveTo({ x: 0, y: 0 });
+        return;
+      }
       cal.setMood("happy");
       if (!ok) cal.lookAt(cta.current);
     }, 700);
-    return () => clearTimeout(t);
+    return () => {
+      gone = true;
+      clearTimeout(t);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
