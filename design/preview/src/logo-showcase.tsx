@@ -1,21 +1,19 @@
 /*
- * The polished wordmark (Dec 15): ruler ticks under the word, in three cuts
- * by size, with the plain, still coral i-dot; Cal's eyes open in the C. Shows each cut, every size on light and dark,
+ * The logo (Dec 15): just the word "caliber", with Cal's eyes in its c, ruler
+ * ticks under the word and the still coral i-dot, in three cuts by size. Shows each cut, every size on light and dark,
  * and before and after. Everything here is the real CaliberLogo.
  */
 import * as React from "react";
-import { LOGO_CUTS, LOGO_VIEWBOX, logoCut, logoInner } from "@/lib/caliber-brand";
+import { BRAND, CAL_C, CAL_EYES, LOGO_CUTS, WORDMARK, WORDMARK_DOT, logoCut } from "@/lib/caliber-brand";
 import { CaliberLogo } from "../../components/logo";
 
 const CUT_NAME = { small: "Small", medium: "Medium", large: "Large" } as const;
 const SIZES = [16, 24, 28, 32, 40, 44, 56, 72, 96];
 
-/** The logo as it shipped before this pass (the plain cut at any size). */
-function BeforeLogo({ height, dark }: { height: number; dark?: boolean }) {
-  const [, , vw, vh] = LOGO_VIEWBOX.split(" ").map(Number) as [number, number, number, number];
-  return (
-    <svg viewBox={LOGO_VIEWBOX} height={height} width={(vw * height) / vh} role="img" aria-label="Caliber, before" className="block shrink-0" dangerouslySetInnerHTML={{ __html: logoInner(dark ? "dark" : "light", "b", 0) }} />
-  );
+/** The logo as it shipped before this pass: the separate cyan C with eyes, then the word. */
+function BeforeLogo({ height }: { height: number }) {
+  const inner = `<g transform="translate(-25 -20)"><path d="${CAL_C}" fill="${BRAND.cyan}" fill-rule="evenodd"/>${CAL_EYES.map((e) => `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${BRAND.ink}"/>`).join("")}<path d="${WORDMARK}" fill="${BRAND.ink}"/><path d="${WORDMARK_DOT}" fill="${BRAND.coral}"/></g>`;
+  return <svg viewBox="0 0 343.47 80" height={height} width={(343.47 * height) / 80} role="img" aria-label="Caliber, before" className="block shrink-0" dangerouslySetInnerHTML={{ __html: inner }} />;
 }
 
 function ReplayButton({ onClick }: { onClick: () => void }) {
@@ -37,7 +35,7 @@ export function WordmarkShowcase() {
     <div className="flex w-full flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-[62ch] text-label text-muted-foreground">
-          One logo, three cuts by size. Small (under {LOGO_CUTS.medium} px) is the C and the plain word. Medium ({LOGO_CUTS.medium} to {LOGO_CUTS.large - 1} px) adds a ruler with 11 ticks. Large ({LOGO_CUTS.large} px and up) has a finer ruler with 21 ticks. A long tick sits under the i and the long ticks end level with the bottom of the C. The logo has one motion: from 28 px up, Cal's eyes open in the C once per visit, then he blinks now and then. The coral dot never moves. With reduced motion the eyes are simply open.
+          The logo is the word itself: no separate C. Cal's two eyes live in the c of "caliber". Three cuts by size: small (under {LOGO_CUTS.medium} px) is the plain word; medium ({LOGO_CUTS.medium} to {LOGO_CUTS.large - 1} px) adds the eyes and a ruler with 11 ticks; large ({LOGO_CUTS.large} px and up) has a finer ruler with 21. The one motion: on first load the eyes pop into the c, then blink now and then. The coral dot never moves. With reduced motion the eyes are simply there.
         </p>
         <ReplayButton onClick={again} />
       </div>
@@ -52,7 +50,7 @@ export function WordmarkShowcase() {
               <CaliberLogo height={h} replay={replay} />
             </div>
             <p className="text-label text-muted-foreground">
-              {h === 24 ? "Footer, small files, favicon row. No ticks, no motion." : h === 32 ? "App header and sign-in. Ruler with 11 ticks; Cal's eyes open once on load." : "Landing hero, emails, social image. Finer ruler, 21 ticks spaced about one i-stem apart."}
+              {h === 24 ? "Footer and small files: the plain word. No eyes, no ticks." : h === 32 ? "App header and sign-in. Eyes a touch bigger so they read; ruler with 11 ticks." : "Landing hero, emails, social image. Finer ruler, 21 ticks about one i-stem apart."}
             </p>
           </div>
         ))}

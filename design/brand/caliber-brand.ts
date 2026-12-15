@@ -23,6 +23,17 @@ export const WORDMARK =
 export const WORDMARK_DOT =
   "M227.09 28.95a6.33 6.33 0 1 0 12.67 0a6.33 6.33 0 1 0 -12.67 0Z";
 
+/** The wordmark split: the c (Cal's letter, with his eyes in it) and the rest. */
+export const WORD_C = WORDMARK.slice(0, WORDMARK.indexOf("Z") + 1);
+export const WORD_REST = WORDMARK.slice(WORDMARK.indexOf("Z") + 1);
+
+/** Cal's eyes inside the c's counter (120-box coordinates of WORDMARK): upright ovals, a little above centre and toward the opening, like Cal's eyes in his big C. */
+export const C_COUNTER = { cx: 141, cy: 60 } as const; // middle of the c's counter
+export const C_EYES = [
+  { cx: 136.9, cy: 58.4, rx: 2.75, ry: 4.4 },
+  { cx: 145.1, cy: 58.3, rx: 2.6, ry: 4.25 },
+] as const;
+
 export const BRAND = {
   ink: "#0A2742",
   cyan: "#0596BC",
@@ -36,20 +47,30 @@ export const BRAND = {
 
 export type LogoTone = "light" | "dark" | "mono";
 
-/** Inner SVG for the Cal mark in the 120 box. `id` keeps gradient ids unique on a page. */
-export function markInner(tone: LogoTone, id: string, opts: { shine?: boolean; eyes?: boolean } = {}): string {
-  const shine = opts.shine ?? false; // flat by default: one solid colour, no glints
-  const eyes = (fill: string, withShine: boolean) =>
-    opts.eyes === false ? "" : CAL_EYES.map(
-      (e) =>
-        `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${fill}"/>` +
-        (withShine ? `<circle cx="${e.sx}" cy="${e.sy}" r="${e.sr}" fill="#FFFFFF"/>` : ""),
-    ).join("");
-  if (tone === "mono") return `<path d="${CAL_C}" fill="currentColor" fill-rule="evenodd"/>${eyes("currentColor", false)}`;
-  void id;
-  const eyeFill = tone === "dark" ? BRAND.white : BRAND.ink;
-  const c = tone === "dark" ? BRAND.cyanTop : BRAND.cyan; // flat brand cyan (a touch lighter on dark backgrounds)
-  return `<path d="${CAL_C}" fill="${c}" fill-rule="evenodd"/>${eyes(eyeFill, shine && tone === "light")}`;
+/** The mark: the c of "caliber" with Cal's eyes, on its own (MARK_VIEWBOX). Same colour as the word, so the logo reads as one word. */
+export function markInner(tone: LogoTone, _id?: string, opts: { eyes?: boolean; grow?: number } = {}): string {
+  const c = tone === "dark" ? BRAND.white : tone === "mono" ? "currentColor" : BRAND.ink;
+  return `<path d="${WORD_C}" fill="${c}"/>${opts.eyes === false ? "" : eyesInner(tone, opts.grow)}`;
+}
+
+/** Eyes a little bigger on the medium cut, so they read at 28 to 43 px. */
+export function eyeGrow(cut: LogoCut): number {
+  return cut === "medium" ? 1.15 : 1;
+}
+
+/** Cal's eyes in the c: ink on light, white on dark. */
+export function eyesInner(tone: LogoTone, grow = 1): string {
+  const fill = tone === "dark" ? BRAND.white : tone === "mono" ? "currentColor" : BRAND.ink;
+  return C_EYES.map((e) => eyeAt(e, grow, fill)).join("");
+}
+
+/** One eye, grown about the counter's centre (so bigger eyes also sit a little further apart). */
+export function eyeGeom(e: (typeof C_EYES)[number], grow = 1) {
+  return { cx: C_COUNTER.cx + (e.cx - C_COUNTER.cx) * grow, cy: e.cy, rx: e.rx * grow, ry: e.ry * grow };
+}
+function eyeAt(e: (typeof C_EYES)[number], grow: number, fill: string): string {
+  const g = eyeGeom(e, grow);
+  return `<ellipse cx="${g.cx.toFixed(2)}" cy="${g.cy.toFixed(2)}" rx="${g.rx.toFixed(2)}" ry="${g.ry.toFixed(2)}" fill="${fill}"/>`;
 }
 
 /*
@@ -124,24 +145,33 @@ export function logoInner(tone: LogoTone, id: string, px = 0, opts: { dot?: bool
   const text = tone === "dark" ? BRAND.white : tone === "mono" ? "currentColor" : BRAND.ink;
   const ruler = tone === "dark" ? BRAND.cyanTop : tone === "mono" ? "currentColor" : BRAND.cyan;
   const strength = tone === "dark" ? 0.75 : tone === "mono" ? 0.45 : 0.6;
-  return `<g transform="translate(-25 -20)">${markInner(tone, id, { eyes: opts.eyes })}<path d="${WORDMARK}" fill="${text}"/>${rulerInner(cut, px, ruler, strength)}${opts.dot === false ? "" : dotInner(tone)}</g>`;
+  const eyes = opts.eyes !== false && cut !== "small"; // eyes only where they read (28 px up)
+  return `${markInner(tone, id, { eyes, grow: eyeGrow(cut) })}<path d="${WORD_REST}" fill="${text}"/>${rulerInner(cut, px, ruler, strength)}${opts.dot === false ? "" : dotInner(tone)}`;
 }
 
-export const LOGO_VIEWBOX = "0 0 343.47 80";
-export const MARK_VIEWBOX = "23 18 73.05 84";
 
-/** App icon (120 box): flat white C with ink eyes on a solid cyan tile. No gradients, glints or shadows. */
+export const LOGO_VIEWBOX = "116 20 253.47 80"; // every cut: the x-height sits in the middle, ascenders above and the ruler below balance
+export const MARK_VIEWBOX = "114.3 35 50 50"; // the c with eyes, square
+
+/* The c with eyes placed on a 120 tile: scaled k times, its box centred (a hair right, since the opening is light). */
+function cOnTile(k: number, eyeFill: string, cFill: string, grow = 1): string {
+  const tx = 61 - 139.3 * k, ty = 60 - 60 * k;
+  const eyes = C_EYES.map((e) => eyeAt(e, grow, eyeFill)).join("");
+  return `<g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k})"><path d="${WORD_C}" fill="${cFill}"/>${eyes}</g>`;
+}
+
+/** App icon (120 box): the white c with Cal's ink eyes (a bit bigger, to read on a phone) on a solid cyan tile. No gradients, glints or shadows. */
 export function appIconInner(id: string, opts: { rounded?: boolean; dark?: boolean } = {}): string {
   const rounded = opts.rounded ?? true;
   const bg = opts.dark ? BRAND.ink : BRAND.cyan;
   const eye = opts.dark ? BRAND.cyanTop : BRAND.ink;
   const clip = rounded ? `<defs><clipPath id="${id}r"><rect width="120" height="120" rx="27"/></clipPath></defs>` : "";
-  return `${clip}<g${rounded ? ` clip-path="url(#${id}r)"` : ""}><rect width="120" height="120" fill="${bg}"/><path d="${CAL_C}" fill="#FFFFFF" fill-rule="evenodd"/>${CAL_EYES.map((e) => `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${eye}"/>`).join("")}</g>`;
+  return `${clip}<g${rounded ? ` clip-path="url(#${id}r)"` : ""}><rect width="120" height="120" fill="${bg}"/>${cOnTile(1.6, eye, "#FFFFFF", 1.3)}</g>`;
 }
 
-/** Favicon (120 box): flat white C with bigger ink eyes on a cyan tile, readable at 16px. */
+/** Favicon (120 box): the c bigger on the tile, with slightly bigger eyes, so it reads at 16 px. */
 export function faviconInner(): string {
-  return `<rect width="120" height="120" rx="24" fill="${BRAND.cyan}"/><g transform="translate(-4.5 0) scale(1.075) translate(-2 -4)"><path d="${CAL_C}" fill="#FFFFFF" fill-rule="evenodd"/></g><ellipse cx="62.2" cy="57.6" rx="7.4" ry="10.6" fill="${BRAND.ink}"/><ellipse cx="83.6" cy="57.3" rx="7" ry="10.2" fill="${BRAND.ink}"/>`;
+  return `<rect width="120" height="120" rx="24" fill="${BRAND.cyan}"/>${cOnTile(2.05, BRAND.ink, "#FFFFFF", 1.45)}`;
 }
 
 export function svgDoc(inner: string, viewBox: string, w?: number, h?: number): string {
