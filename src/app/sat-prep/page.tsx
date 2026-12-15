@@ -30,13 +30,13 @@ export default function SatPrepPublicPage() {
 
       <main>
         {/* Hero: message on the left, the player on the right */}
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-28">
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-16 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-24">
           <div>
             <div className="mb-4 text-label font-medium text-cal-text">Digital SAT prep</div>
             <h1 className="text-[36px] leading-[42px] font-semibold tracking-[-0.035em] text-ink sm:text-[52px] sm:leading-[58px]">
               SAT practice that knows your college list.
             </h1>
-            <p className="mt-5 max-w-[46ch] text-lead text-ink-2">
+            <p className="mt-4 max-w-[46ch] text-lead text-ink-2">
               Practise in the real test&apos;s layout and see what each point means for the colleges you want.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -52,7 +52,7 @@ export default function SatPrepPublicPage() {
             </div>
           </div>
 
-          <div className="dots relative rounded-[28px] p-6 shadow-[0_0_0_1px_var(--border)] sm:p-10">
+          <div className="dots relative rounded-[28px] p-6 shadow-[0_0_0_1px_var(--border)] sm:p-12">
             <SatPreview />
             <div className="mt-4 sm:-mb-16 sm:ml-auto sm:w-[78%]">
               <ScorePreview />
@@ -61,7 +61,7 @@ export default function SatPrepPublicPage() {
         </section>
 
         {/* How it works */}
-        <section aria-labelledby="how-title" className="border-y bg-subtle py-20 sm:py-24">
+        <section aria-labelledby="how-title" className="border-y bg-subtle py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <h2 id="how-title" className="text-center text-[30px] leading-9 font-semibold tracking-[-0.03em] text-ink sm:text-[40px] sm:leading-[46px]">
               How it works
@@ -70,8 +70,8 @@ export default function SatPrepPublicPage() {
               {STEPS.map((s) => (
                 <li key={s.n} className="rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_var(--border)]">
                   <span className="grid size-9 place-items-center rounded-full bg-ink text-sm font-semibold text-white tabular-nums">{s.n}</span>
-                  <h3 className="mt-5 text-title font-semibold text-ink">{s.title}</h3>
-                  <p className="mt-1.5 text-body text-ink-2">{s.body}</p>
+                  <h3 className="mt-4 text-title font-semibold text-ink">{s.title}</h3>
+                  <p className="mt-2 text-body text-ink-2">{s.body}</p>
                 </li>
               ))}
             </ol>
@@ -79,7 +79,7 @@ export default function SatPrepPublicPage() {
         </section>
 
         {/* What's inside */}
-        <section aria-labelledby="inside-title" className="py-20 sm:py-24">
+        <section aria-labelledby="inside-title" className="py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <h2 id="inside-title" className="text-center text-[30px] leading-9 font-semibold tracking-[-0.03em] text-ink sm:text-[40px] sm:leading-[46px]">
               Everything test day has
@@ -93,7 +93,7 @@ export default function SatPrepPublicPage() {
                       <I className="size-5" />
                     </span>
                     <h3 className="mt-4 text-title font-semibold text-ink">{f.title}</h3>
-                    <p className="mt-1.5 text-body text-ink-2">{f.body}</p>
+                    <p className="mt-2 text-body text-ink-2">{f.body}</p>
                   </div>
                 );
               })}
@@ -101,8 +101,8 @@ export default function SatPrepPublicPage() {
           </div>
         </section>
 
-        <section className="px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8">
-          <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[28px] bg-ink px-6 py-14 text-center">
+        <section className="px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8">
+          <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[28px] bg-ink px-6 py-16 text-center">
             <h2 className="text-[28px] leading-9 font-semibold tracking-[-0.03em] text-white sm:text-[36px] sm:leading-[42px]">Find your starting score.</h2>
             <p className="mt-3 text-lead text-white/70">No account needed for the free check.</p>
             <Button asChild variant="secondary" size="lg" className="mt-8">

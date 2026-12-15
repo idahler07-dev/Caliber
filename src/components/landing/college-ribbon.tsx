@@ -33,7 +33,7 @@ const COLLEGES: [name: string, short: string][] = [
 
 function Mark({ name, short }: { name: string; short: string }) {
   return (
-    <li className="flex shrink-0 items-center gap-2.5 px-6 sm:px-8">
+    <li className="flex shrink-0 items-center gap-3 px-6 sm:px-8">
       <CollegeLogo name={name} size={36} className="shadow-none!" />
       <span className="text-[17px] font-semibold tracking-[-0.01em] whitespace-nowrap text-ink-2">{short}</span>
     </li>

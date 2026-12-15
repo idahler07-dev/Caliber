@@ -53,10 +53,10 @@ function TextLink({ href, children }: { href: string; children: React.ReactNode 
 /* One product: title, one line, a small preview on the dotted canvas, a link. */
 function ProductCard({ title, line, href, cta, children }: { title: string; line: string; href: string; cta: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col p-6 sm:p-7">
+    <div className="flex flex-col p-6 sm:p-8">
       <h3 className="text-title font-semibold tracking-[-0.01em] text-ink">{title}</h3>
       <p className="mt-1 text-body-sm text-muted-foreground">{line}</p>
-      <div className="dots mt-5 flex flex-1 items-center rounded-[16px] p-4 sm:p-5">
+      <div className="dots mt-4 flex flex-1 items-center rounded-[16px] p-4 sm:p-6">
         <div className="w-full">{children}</div>
       </div>
       <div className="mt-4">
@@ -83,11 +83,11 @@ function FeaturePanel({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid items-center gap-8 rounded-[28px] bg-subtle p-6 shadow-[0_0_0_1px_var(--border)] sm:p-10 lg:grid-cols-2 lg:gap-14 lg:p-14">
+    <div className="grid items-center gap-8 rounded-[28px] bg-subtle p-6 shadow-[0_0_0_1px_var(--border)] sm:p-12 lg:grid-cols-2 lg:gap-16 lg:p-16">
       <div className={flip ? "lg:order-2" : undefined}>
         <h3 className="text-[26px] leading-8 font-semibold tracking-[-0.025em] text-ink sm:text-[32px] sm:leading-[38px]">{title}</h3>
         <p className="mt-3 max-w-[44ch] text-lead text-ink-2">{body}</p>
-        <div className="mt-5">
+        <div className="mt-4">
           <TextLink href={href}>{cta}</TextLink>
         </div>
       </div>
@@ -116,14 +116,14 @@ export default function LandingPage() {
           <div aria-hidden="true" className="hero-dots pointer-events-none absolute inset-0" />
           <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-16 sm:px-6 sm:pt-24 lg:px-8 lg:pb-24">
             <div className="mx-auto max-w-3xl text-center">
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-label font-medium text-ink-2 shadow-[0_0_0_1px_var(--border),var(--sh-xs)]">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-label font-medium text-ink-2 shadow-[0_0_0_1px_var(--border),var(--sh-xs)]">
                 <Globe className="size-4 text-cal" aria-hidden="true" />
                 For students applying from outside the US
               </div>
               <h1 className="text-[40px] leading-[44px] font-semibold tracking-[-0.04em] text-ink sm:text-[60px] sm:leading-[64px]">
                 {en.brand.tagline}
               </h1>
-              <p className="mx-auto mt-5 max-w-[52ch] text-lead text-ink-2 sm:text-[19px] sm:leading-[30px]">{en.brand.subtitle}</p>
+              <p className="mx-auto mt-4 max-w-[52ch] text-lead text-ink-2 sm:text-[19px] sm:leading-[30px]">{en.brand.subtitle}</p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button asChild size="lg" className="w-full sm:w-auto">
                   <Link href="/sign-in">
@@ -137,7 +137,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="mx-auto mt-14 max-w-3xl sm:mt-16">
+            <div className="mx-auto mt-16 max-w-3xl sm:mt-16">
               <CalPeek size={64}>
                 <ListPreview />
               </CalPeek>
@@ -148,7 +148,7 @@ export default function LandingPage() {
         <CollegeRibbon count="1,500+" />
 
         {/* The three products */}
-        <section aria-labelledby="products-title" className="py-20 sm:py-28">
+        <section aria-labelledby="products-title" className="py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <h2 id="products-title" className="sr-only">
               What Caliber does
@@ -169,7 +169,7 @@ export default function LandingPage() {
         </section>
 
         {/* One panel per job */}
-        <section aria-labelledby="admissions-title" className="pb-20 sm:pb-28">
+        <section aria-labelledby="admissions-title" className="pb-16 sm:pb-24">
           <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
             <div className="pb-6">
               <h2 id="admissions-title" className="sr-only">
@@ -210,7 +210,7 @@ export default function LandingPage() {
         </section>
 
         {/* Free tools */}
-        <section aria-labelledby="tools-title" className="border-t bg-subtle py-20 sm:py-28">
+        <section aria-labelledby="tools-title" className="border-t bg-subtle py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <SectionHead kicker="Free tools" title="Start without an account." />
             <h2 id="tools-title" className="sr-only">
@@ -223,7 +223,7 @@ export default function LandingPage() {
                   <li key={t.href}>
                     <Link
                       href={t.href}
-                      className="group flex h-full items-center gap-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-md)] focus-visible:outline-ring"
+                      className="group flex h-full items-center gap-4 rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-md)] focus-visible:outline-ring"
                     >
                       <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-tile text-ink">
                         <I className="size-5" />
@@ -242,8 +242,8 @@ export default function LandingPage() {
         </section>
 
         {/* Closing call to action */}
-        <section className="px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
-          <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[28px] bg-ink px-6 py-14 text-center sm:py-16">
+        <section className="px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+          <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[28px] bg-ink px-6 py-16 text-center sm:py-16">
             <Cal size={72} follow={false} alive title="Cal, your Caliber counselor and tutor" />
             <h2 className="mt-6 text-[30px] leading-9 font-semibold tracking-[-0.03em] text-white sm:text-[40px] sm:leading-[46px]">
               Start your college list today.

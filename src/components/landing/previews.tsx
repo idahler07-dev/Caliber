@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 export function PreviewCard({ title, aside, className, children }: { title: string; aside?: React.ReactNode; className?: string; children: React.ReactNode }) {
   return (
     <div className={cn("rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-md)]", className)}>
-      <div className="flex items-center justify-between gap-3 border-b px-5 py-3.5">
+      <div className="flex items-center justify-between gap-3 border-b px-6 py-4">
         <span className="text-sm font-semibold text-ink">{title}</span>
         {aside ?? <span className="text-label text-muted-foreground">Example</span>}
       </div>
@@ -35,7 +35,7 @@ export function ListPreview() {
     <PreviewCard title="Your college list">
       <ul className="divide-y">
         {LIST.map((c) => (
-          <li key={c.name} className="flex items-center gap-3 px-5 py-3.5 sm:gap-4">
+          <li key={c.name} className="flex items-center gap-3 px-6 py-4 sm:gap-4">
             <CollegeLogo name={c.name} size={40} />
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-semibold text-ink">{c.name}</div>
@@ -73,14 +73,14 @@ export function AidPreview() {
   ] as const;
   return (
     <PreviewCard title="Aid for international students">
-      <div className="flex items-center gap-3 px-5 pt-4">
+      <div className="flex items-center gap-3 px-6 pt-4">
         <CollegeLogo name="Amherst College" size={40} />
         <div>
           <div className="text-sm font-semibold text-ink">Amherst College</div>
           <div className="text-label text-muted-foreground">Source: the college&apos;s aid page</div>
         </div>
       </div>
-      <ul className="space-y-2.5 px-5 pt-4 pb-5">
+      <ul className="space-y-3 px-6 pt-4 pb-6">
         {rows.map(([label, yes]) => (
           <li key={label} className="flex items-center justify-between gap-3 text-sm">
             <span className="text-ink-2">{label}</span>
@@ -103,7 +103,7 @@ export function AidPreview() {
 export function CostPreview() {
   return (
     <PreviewCard title="What you would pay">
-      <div className="space-y-4 px-5 py-5">
+      <div className="space-y-4 px-6 py-5">
         <div className="flex items-end justify-between gap-3">
           <div>
             <div className="text-label text-muted-foreground">You pay a year</div>
@@ -143,7 +143,7 @@ export function DeadlinePreview() {
     <PreviewCard title="Deadlines" aside={<span className="text-label text-muted-foreground">Your time: Lagos</span>}>
       <ul className="divide-y">
         {rows.map((r) => (
-          <li key={r.name} className="flex items-center gap-3 px-5 py-3.5">
+          <li key={r.name} className="flex items-center gap-3 px-6 py-4">
             <div className={cn("grid w-11 shrink-0 place-items-center rounded-[10px] py-1 leading-none shadow-[0_0_0_1px_var(--border)]", r.soon && "shadow-[0_0_0_1.5px_var(--ink)]")}>
               <span className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">{r.mon}</span>
               <span className="mt-0.5 text-base font-semibold text-ink tabular-nums">{r.day}</span>
@@ -272,7 +272,7 @@ export function EssayPreview() {
           <span className="text-sm text-muted-foreground"> / 100</span>
         </span>
       </div>
-      <div className="mt-3 space-y-2.5">
+      <div className="mt-3 space-y-3">
         {[
           ["Prompt fit", 18],
           ["Specific detail", 16],
