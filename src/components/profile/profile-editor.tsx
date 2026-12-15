@@ -18,6 +18,8 @@ import { Button } from "@/components/ui/button";
 import { BUDGET_BAND_META, POPULAR_MAJORS } from "@/lib/admissions/countries";
 import { evaluateEnglishValidity } from "@/lib/admissions/english-expiry";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
+import { analyzeActivity, COMMON_APP_LIMITS } from "@/lib/admissions/evaluation";
+import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
 
 export type ProfileEditorInitialProps = {
@@ -86,6 +88,43 @@ async function callProfileApi(method: "PATCH" | "POST" | "DELETE", body: unknown
   });
   const data = (await res.json().catch(() => ({}))) as { error?: string };
   return { ok: res.ok, error: data.error };
+}
+
+/* A live Common App counter beside a field label: "12 / 50", red when over. */
+function CharCount({ id, used, limit }: { id: string; used: number; limit: number }) {
+  const over = used > limit;
+  return (
+    <span id={id} className={cn("text-[13px] tabular-nums", over ? "font-medium text-bad-dark" : "text-muted-foreground")} aria-live="polite">
+      {used} / {limit}
+    </span>
+  );
+}
+
+/* Live checks under the description: starts with an action, shows a number. */
+function DescriptionChecks({ text }: { text: string }) {
+  const a = analyzeActivity({ title: "", role: "x", description: text });
+  const checks = [
+    { ok: a.hasActionVerb, label: "Starts with what you did" },
+    { ok: a.hasNumber, label: "Shows a number" },
+  ];
+  return (
+    <ul id="act-desc-tips" className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[13px]">
+      {checks.map((c) => (
+        <li key={c.label} className={cn("inline-flex items-center gap-1.5", c.ok ? "text-ink" : "text-muted-foreground")}>
+          <span aria-hidden="true" className={cn("size-2 rounded-full", c.ok ? "bg-ok-dot" : "shadow-[inset_0_0_0_1.5px_var(--muted-foreground)]")} />
+          {c.label}
+          <span className="sr-only">{c.ok ? ": yes" : ": not yet"}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* One line under a saved activity: the first thing that would make it stronger. */
+function ActivityTip({ activity }: { activity: { title: string; role: string | null; organization: string | null; description: string | null } }) {
+  const a = analyzeActivity(activity);
+  if (a.strong) return <p className="text-[13px] text-muted-foreground">Within Common App limits, with an action and a result.</p>;
+  return <p className="text-[13px] text-muted-foreground">{a.tips[0]}</p>;
 }
 
 export function ProfileEditor({
@@ -689,6 +728,7 @@ export function ProfileEditor({
                   {a.description ? (
                     <p className="text-sm text-ink-2">{a.description}</p>
                   ) : null}
+                  <ActivityTip activity={a} />
                 </div>
                 <Button
                   type="button"
@@ -720,39 +760,50 @@ export function ProfileEditor({
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="act-role">Position / role</Label>
+                <div className="flex items-baseline justify-between gap-2">
+                  <Label htmlFor="act-role">Position / role</Label>
+                  <CharCount id="act-role-count" used={actRole.length} limit={COMMON_APP_LIMITS.role} />
+                </div>
                 <Input
                   id="act-role"
                   value={actRole}
-                  onChange={(e) => setActRole(e.target.value)}
+                  onChange={(e) => setActRole(e.target.value.slice(0, COMMON_APP_LIMITS.role))}
                   placeholder="Captain"
-                  maxLength={60}
+                  maxLength={COMMON_APP_LIMITS.role}
+                  aria-describedby="act-role-count"
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="act-org">Organization</Label>
+                <div className="flex items-baseline justify-between gap-2">
+                  <Label htmlFor="act-org">Organization</Label>
+                  <CharCount id="act-org-count" used={actOrg.length} limit={COMMON_APP_LIMITS.organization} />
+                </div>
                 <Input
                   id="act-org"
                   value={actOrg}
-                  onChange={(e) => setActOrg(e.target.value)}
+                  onChange={(e) => setActOrg(e.target.value.slice(0, COMMON_APP_LIMITS.organization))}
                   placeholder="High school"
-                  maxLength={80}
+                  maxLength={COMMON_APP_LIMITS.organization}
+                  aria-describedby="act-org-count"
                 />
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-[1fr_110px_110px]">
               <div className="space-y-1">
-                <Label htmlFor="act-desc">
-                  Description ({actDesc.length}/150)
-                </Label>
+                <div className="flex items-baseline justify-between gap-2">
+                  <Label htmlFor="act-desc">Description</Label>
+                  <CharCount id="act-desc-count" used={actDesc.length} limit={COMMON_APP_LIMITS.description} />
+                </div>
                 <Textarea
                   id="act-desc"
                   rows={2}
                   value={actDesc}
-                  onChange={(e) => setActDesc(e.target.value.slice(0, 150))}
-                  placeholder="What you built, led, or achieved"
-                  maxLength={150}
+                  onChange={(e) => setActDesc(e.target.value.slice(0, COMMON_APP_LIMITS.description))}
+                  placeholder="Led 12 students to build a solar car; placed 3rd nationally"
+                  maxLength={COMMON_APP_LIMITS.description}
+                  aria-describedby="act-desc-count act-desc-tips"
                 />
+                <DescriptionChecks text={actDesc} />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="act-hours">Hrs / wk</Label>

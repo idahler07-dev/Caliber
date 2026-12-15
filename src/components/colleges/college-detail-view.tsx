@@ -27,6 +27,7 @@ import type {
 } from "@/generated/prisma/client";
 import { AddRemoveButton } from "@/components/ui/add-remove-button";
 import { CollegeBento } from "./college-bento";
+import { WeighingCard } from "./weighing-card";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Overline } from "@/components/ui/controls";
 import { CollegeLogo, MeterBar } from "@/components/ui/data";
@@ -722,6 +723,8 @@ export function CollegeDetailView({
                   </p>
                 ) : null}
               </Card>
+
+              <WeighingCard slug={college.slug} />
             </div>
           ) : null}
 

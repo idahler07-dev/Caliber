@@ -84,12 +84,18 @@ export async function startApplication(userId: string, collegeId: string) {
 }
 
 export async function listApplications(userId: string) {
-  const [apps, entries] = await Promise.all([
+  const [apps, entries, essays] = await Promise.all([
     prisma.application.findMany({
       where: { userId },
       orderBy: { createdAt: "asc" },
       include: {
-        college: { select: { slug: true, name: true } },
+        college: {
+          select: {
+            slug: true,
+            name: true,
+            aid: { select: { isfaaAccepted: true, cssProfileRequired: true } },
+          },
+        },
         items: { orderBy: { position: "asc" } },
       },
     }),
@@ -97,14 +103,23 @@ export async function listApplications(userId: string) {
       where: { userId },
       include: { round: true },
     }),
+    // titles and word counts only: essay text never leaves the essays pages
+    prisma.essay.findMany({
+      where: { userId, collegeId: { not: null } },
+      select: { collegeId: true, wordCount: true },
+    }),
   ]);
   const roundByCollege = new Map(
     entries.map((entry) => [entry.collegeId, entry.round] as const),
   );
-  return apps.map((app) => ({
-    ...app,
-    round: roundByCollege.get(app.collegeId) ?? null,
-  }));
+  return apps.map((app) => {
+    const mine = essays.filter((e) => e.collegeId === app.collegeId);
+    return {
+      ...app,
+      round: roundByCollege.get(app.collegeId) ?? null,
+      essays: { total: mine.length, started: mine.filter((e) => e.wordCount > 0).length },
+    };
+  });
 }
 
 export async function startableColleges(userId: string) {

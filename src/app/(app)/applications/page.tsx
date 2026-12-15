@@ -3,7 +3,9 @@ import {
   ApplicationsView,
   type ApplicationProp,
 } from "@/components/applications-view";
-import { formatDeadline, resolveRoundDeadline } from "@/lib/deadlines";
+import { aidFormsFor, deadlineState, roundLabel } from "@/lib/admissions/tracker";
+import { daysLeft, formatDeadline, resolveRoundDeadline } from "@/lib/deadlines";
+import { formatInTimeZone } from "date-fns-tz";
 import { listApplications, startableColleges } from "@/server/applications";
 import { requireCurrentUser } from "@/server/session";
 
@@ -18,18 +20,24 @@ export default async function ApplicationsPage() {
     startableColleges(user.id),
   ]);
 
+  const now = new Date();
   const applications: ApplicationProp[] = apps.map((a) => {
     let deadlineDisplay: string | null = null;
+    let dueAt: Date | null = null;
     if (a.round) {
-      deadlineDisplay = resolveRoundDeadline(
+      const resolved = resolveRoundDeadline(
         a.round.deadlineAt,
         a.round.timeRule,
         a.round.collegeTimeZone,
         tz,
-      ).display;
+      );
+      deadlineDisplay = resolved.display;
+      dueAt = resolved.at;
     } else if (a.deadlineAt) {
       deadlineDisplay = formatDeadline(a.deadlineAt, "America/New_York", tz);
+      dueAt = a.deadlineAt;
     }
+    const days = dueAt ? daysLeft(dueAt, now, tz) : null;
 
     return {
       id: a.id,
@@ -37,6 +45,12 @@ export default async function ApplicationsPage() {
       name: a.college.name,
       status: a.status,
       deadlineDisplay,
+      round: roundLabel(a.round?.roundType ?? a.roundType, a.round?.name),
+      deadlineShort: dueAt ? formatInTimeZone(dueAt, tz, "MMM d") : null,
+      daysLeft: days,
+      deadlineState: deadlineState(days),
+      essays: a.essays,
+      aidForms: aidFormsFor(a.items, a.college.aid),
       items: a.items.map((i) => ({
         id: i.id,
         groupName: i.groupName,
