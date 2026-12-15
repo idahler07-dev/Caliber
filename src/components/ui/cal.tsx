@@ -21,7 +21,7 @@ import * as React from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue, type Transition } from "motion/react";
 import { cn } from "@/lib/utils";
 
-const EYE = "#0A2742";
+const EYE = "#2B1203";
 export type CalMood = "calm" | "thinking" | "wow" | "focused" | "oops" | "love" | "happy" | "giggle" | "content" | "wink" | "excited" | "sad";
 export type CalReaction = "right" | "wrong" | "dizzy" | null;
 
@@ -138,7 +138,7 @@ function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
       return (
         <>
           <ellipse cy="2.5" rx="4.6" ry="5.4" fill="currentColor" />
-          {side > 0 && <path d="M15-15c-2.6 3.4-3.8 5.4-3.8 7.1a3.8 3.8 0 0 0 7.6 0c0-1.7-1.2-3.7-3.8-7.1z" fill="#E9FBFF" stroke={EYE} strokeWidth="1.6" />}
+          {side > 0 && <path d="M15-15c-2.6 3.4-3.8 5.4-3.8 7.1a3.8 3.8 0 0 0 7.6 0c0-1.7-1.2-3.7-3.8-7.1z" fill="#FFF4EA" stroke={EYE} strokeWidth="1.6" />}
         </>
       );
     case "love":
@@ -449,18 +449,18 @@ export function Cal({
     >
       <defs>
         <radialGradient id={id("b")} cx="38%" cy="32%" r="78%">
-          <stop offset="0" stopColor="#9BE7F6" />
-          <stop offset=".35" stopColor="#4FCDE8" />
-          <stop offset=".72" stopColor="#1BAFD3" />
-          <stop offset="1" stopColor="#0787AA" />
+          <stop offset="0" stopColor="#FFC59A" />
+          <stop offset=".35" stopColor="#FF9A4D" />
+          <stop offset=".72" stopColor="#FF7A1A" />
+          <stop offset="1" stopColor="#E0600A" />
         </radialGradient>
         <radialGradient id={id("a")} cx="50%" cy="100%" r="70%">
-          <stop offset="0" stopColor="#056A87" stopOpacity=".55" />
-          <stop offset="1" stopColor="#056A87" stopOpacity="0" />
+          <stop offset="0" stopColor="#9A3D00" stopOpacity=".55" />
+          <stop offset="1" stopColor="#9A3D00" stopOpacity="0" />
         </radialGradient>
         <radialGradient id={id("g")}>
-          <stop offset="0" stopColor="#0A2742" stopOpacity=".22" />
-          <stop offset="1" stopColor="#0A2742" stopOpacity="0" />
+          <stop offset="0" stopColor="#2B1203" stopOpacity=".22" />
+          <stop offset="1" stopColor="#2B1203" stopOpacity="0" />
         </radialGradient>
         <filter id={id("f5")} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="5" />
@@ -485,8 +485,8 @@ export function Cal({
           <stop offset=".62" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={id("l2")} x1="0" y1="132" x2="0" y2="96" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#E6FFFA" stopOpacity=".95" />
-          <stop offset="1" stopColor="#E6FFFA" stopOpacity="0" />
+          <stop offset="0" stopColor="#FFF4EA" stopOpacity=".95" />
+          <stop offset="1" stopColor="#FFF4EA" stopOpacity="0" />
         </linearGradient>
         <radialGradient id={id("sp")}>
           <stop offset="0" stopColor="#fff" />

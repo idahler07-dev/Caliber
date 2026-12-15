@@ -264,3 +264,240 @@ Round 7 log
 - **Green:** a clear green (#15803d) instead of the teal-leaning jade; white text 5.0:1.
 - **Button motion:** the tick only appears when an answer is actually right (Check answer now shows "Not quite" with a red shake when it isn't). Navigation buttons shoot their arrow ahead before the spinner; Save fills the bookmark; Reset spins; Delete drops the lid.
 - **Sign-in:** a plain line icon (no tinted tile), fewer words ("Enter the code we sent to …", "Resend in 0:26", shorter legal line), Cal peeking over the card instead of sitting under the preview's Kit button, which now sits at the bottom left; Cal turns away while you type the code.
+
+## Round 10 (Daler, 17:53): purposeful leaps, a peek pose, better hands, bold faces
+
+- Rolls stay as they were. Small jumps are gone: the default jump is a big leap (or a drop when the target is far below); the "excited" move is now a tall stretch with a shimmy instead of three little hops; "cheer" is one big leap straight up with the face spinning round.
+- **Peek pose:** Cal leaps over what is in between and drops in behind the top edge of a card, so only his top shows; his hands land on the edge and he looks down at the card. Popping out takes the hands off and lifts him clear before the next move. In onboarding he leaps into a peek over the answer list when you pick a country (then pops out and leaps home as the next page arrives), and when you pick a major (then pops out and rolls off to search); on the summary he leaps down to peek over it, eyes on "Show my colleges". This covers a little of the space above the card for a moment, which is the one cover we allow.
+- **Hands:** a single soft rounded nub each, in Cal's own glass, lit from the top-left, with a faint contact shadow; no fingers, no outlines.
+- **Faces:** bold and minimal, no brows, no sweat, no tiny eyes. Worried is a tall eye with a lid slanting down to the outer corner; focused is a flat lid; oops is a wince of two bold bars; sad sits low with heavy lids.
+
+## Round 11 plan (Daler, 18:11 and 18:12)
+
+What was wrong, and the fix for each.
+
+1. **Peek to the next page snapped.** The cards slid away while Cal was still holding the old edge, then he popped and jumped after the new page was in. Fix: one continuous move. His hands press on the edge, he pushes off out of the peek, and the page changes at that push-off, so the old cards leave under him while he is in the air and he lands home as the new page settles. The clip lets go on its own once he is above the edge. Same for the last answer (he pushes off, then rolls off to search) and for Back and Change answers.
+2. **Pointing.** When he peeks at something on a card, the hand nearer it lets go of the edge, lifts a little, turns toward it and a short finger slides out of the mitt, with two small pokes, then goes back. Minimal: the same glass mitt plus one capsule finger, no thumb, no outline.
+3. **Varied peeks.** Each peek picks, never the same twice in a row:
+   - **Spot:** left, centre or right along the edge, only where nothing above the edge would be covered (checked against the text and buttons on the page).
+   - **Entry:** leap in from above; dive in behind the card and rise up at the spot like a periscope; or land on the edge further along and roll along it, sinking in at the spot.
+   - **Pose:** two hands; one hand with the head tilted; chin on the edge (lower, hands close together under the chin).
+   - The home and sign-in peeks (`CalPeek`) also vary their spot, rise (spring, slow rise, quick pop) and head tilt.
+4. **Ask Cal.** Cal fills the button's round end, the full height of the button. Pressing: he rolls across the button and the label is wiped away behind him as he goes; at the far end the button grows into the chat panel (one surface morphing from pill to panel, from ink to white) while Cal hops up to his seat in the chat header; the chat content fades in last. Closing reverses it. Escape and a tap outside close it; focus moves into the message box and back to the button.
+
+Tools: Motion (`animate`, motion values, `AnimatePresence`), the existing stage, Lucide for the close icon. Review: frame sampling of each new move, then polish.
+
+Round 11 log
+- Peek to the next page is one move now: hands press, push-off, the page changes at the push-off and he lands home as the new page settles (sampled: push-off at 3.45 s, page change one frame later, landing about 0.8 s after). Back, Change answers and the last answer use the same push-off.
+- Pointing: the nearer hand lets go, lifts, comes forward a little and a finger slides out; two small pokes, then it goes back. The angle is kept between 40° up and 50° down so it always reads as pointing.
+- Varied peeks: spot (only free ones, else a corner), entry (leap, dive and rise, roll along the edge) and pose (two hands, one hand with a tilt, chin on the edge), never the same twice in a row. Sampled each entry; raised the chin pose so the eyes stay clear of the edge. `CalPeek` (home and sign-in) also varies its spot, its rise (spring, slow, pop with a wobble) and tilt, and points at the card's task (`data-cal-point`).
+- Ask Cal: Cal fills the round end of the button; he rolls across and wipes the label; the button grows into the chat (ink to white early, so no grey in between) while Cal hops into his header seat; Escape, a tap outside or the close button reverse it and focus goes back to the button. Checked the open and close sequence step by step in a test page.
+
+## Round 12 plan (Daler, 18:35, two phone screenshots)
+
+What I took from the screenshots, and how good products handle the same thing.
+
+**Seen on the phone**
+- Step 5: Cal peeked over the answers and covered the question ("What do you want t…y?"). The rule was "only free spots", but with no free spot it fell back to a corner anyway. He is also big there (84 px).
+- The hands read as separate glossy pills with a light rim and a white highlight, not as part of Cal. The pointing hand was a pill with a stick.
+- The cut where Cal goes behind the card can slant: the clip sat on the same layer as his tilt, so any lean tilted the cut line too. That is the "abrupt cut" mid move.
+- Some moves stack eye growth on top of each other (excited eyes × in-flight eyes) and squash the body hard, so eyes get too big and the body goes out of shape.
+- Home: the preview's own switch (Sample / New student / Loading) sits in the page and makes it look unfinished; decorative icons (target, sparkles, clock) are sprinkled about; university logos are single letters.
+
+**How others do it** (Duolingo for a mascot that lives in the UI; Linear, Stripe and Apple's tab bars for restraint)
+- A mascot never sits on the question or the answers; it has its own place and gestures from there.
+- One icon set, one stroke weight, one size per context; the selected tab uses the filled version of the same icon. Icons only where they help you scan or act, never as decoration next to a label.
+- Flat brand marks: one solid colour, no gradient, no glints.
+- Monograms for logos we cannot use: same shape, same size, the school's own colour, two letters.
+
+**Plan**
+1. **Never cover.** A peek only happens where nothing above the card would be covered; with no free spot Cal stays in his own row and a hand pops out beside him to point at your answer. Onboarding Cal shrinks to 72 px on phones (96 on laptops).
+2. **Clean cut.** The clip moves to a layer that never tilts or squashes, so the edge is always exactly the card's straight top edge.
+3. **Hands, redrawn.** One flat shape in Cal's mid cyan with a soft lower shade, no outline, no highlight, no rim. Pointing: the same mitt with one rounded finger as a single shape (no seams), proportioned like a cartoon glove (finger about 0.45 of the palm's height, a little longer than the palm is wide). Hands live beside him too, so he can wave and point from anywhere.
+4. **Eyes and body in shape.** Eye growth is capped (never more than 1.12× however moves stack) and squash and stretch are gentler.
+5. **Home moves, varied.** The peeking Cal on the next-step card does different things: rises at different spots and speeds, waves, points at the task, looks around, ducks and giggles when tapped, re-peeks somewhere else.
+6. **Icons.** Phosphor Icons (regular weight, filled when selected) across the kit: rounded ends that match Plus Jakarta and Cal. Decorative icons removed.
+7. **Logos.** Flat Caliber mark (solid cyan, no gradient, no glints); university monograms in each school's colour.
+8. **Layout.** Home on a phone: a real header (greeting and date), the preview switch moved into the preview's floating bar, the next step as the one hero, deadlines as clean rows with monograms and a plain due label, a tab bar with filled selected icons. Onboarding: the question left aligned under the step bar, answers right under it, Cal in his own row.
+9. Review in rounds: sample every move frame by frame, then fix and sample again.
+
+Round 12 log
+- Never cover: a peek needs a free spot above the card; without one (most phones) Cal points from his own row with a hand beside him. The step 5 cover from the screenshot can't happen any more.
+- Clean cut: the clip is on a still layer (no tilt, squash or roll), so the edge is always straight; the pale "bounced light" rim under the ball is switched off while he is behind a card (that rim was the white outline).
+- Hands: flat mitts, no outline or highlight; pointing closes into a rounded fist with one finger and a small thumb, held near level (25° up to 32° down) so it never dangles. Sampled up close at rest, pointing from a peek, pointing from his row and waving; the edge shadow only shows while a hand rests on the edge.
+- Eyes and body: eye growth capped at 1.12× whatever stacks, excited and wow eyes smaller, crouch and landing squash gentler; onboarding Cal 72 px on phones, 96 on laptops.
+- Home: the peeking Cal does something different each time (wave, look around, point at the task, duck and re-peek elsewhere; on tap a duck and giggle, a face spin or a wave), 25 to 40 s apart.
+- Icons: Phosphor, regular, filled when selected; target, sparkles and clock icons removed; tags and due dates use dots.
+- Logos: flat Caliber mark and app icon (no gradients, glints or shadows); school monograms in the school's colour.
+- Layout: the preview's controls moved out of the page into a thin preview bar at the top (no more Kit button on top of content); home header greets and says what matters; Ask Cal sits in the top bar and grows into the chat from there; deadlines are shorter rows; the tab bar shows the selected tab with a filled icon; onboarding questions are left aligned.
+
+## Round 13 (Daler, 18:53)
+
+- **One Cal on home:** the peeking Cal on the next-step card is gone; Cal on home is the one in Ask Cal.
+- **Onboarding, one planned move per step, each a different kind:** name, a bow; grade, a peek over the answers pointing at yours (from his own row when there is no free room) and a push-off home as the page changes; country, a roll off with the page and back in with the next; SAT, a big leap over to the answer you chose, a bounce on its top edge at the empty right end, and a leap home (only where that landing covers nothing; otherwise he points from his row); major, a roll off with the page that comes back in and turns straight into the loader, then the summary. The summary keeps its peek and point at "Show my colleges".
+- **Step bar:** one segment per question, and the current question's segment fills fully (question 2 of 5 shows two full segments); the half-filled segment is gone. Segments fill with a short ease instead of a spring that overshot.
+- Follow-up (18:57): Cal is centred again on onboarding pages (the question centred with him on phones, left on laptops). Country's roll now comes back in dizzy, rocking to a stop. On phones, where there is no room above the answers, the grade peek goes over the chosen answer itself, at its empty right end, so the peek happens on phones too.
+- Follow-up (18:58 and 18:59), speed and leaps: the next page now comes about 0.2 s after an answer (0.55 s for the leap, at the moment he lands), and Cal's move runs alongside the page change instead of in front of it; you can answer again while he is still moving. Grade: a nod as the page changes, then a quick peek over the new answers. SAT: a clearly visible big leap down to the answer you chose (on its top edge at the empty right end, or partly over the card's own right end when the edge above isn't free), varied every time: a high arc, a spinning flip or a long flat dive, landing either stuck or with one bounce, then a leap home. The loader before the summary is shorter (1.8 s).
+- Follow-up (19:02): timing set between the two: the next question comes about 0.45 s after an answer (0.65 s for the leap, just after he lands). The SAT leap is now never skipped: it takes over from any move still running (on a fast answer the country roll and dizziness were still going, so the leap was refused, which is why it never showed on the phone), and every variant is a tall arc. "Big leap" button added under Cal's moves in the kit.
+- Follow-up (19:04): after the SAT leap the page now waits for Cal: he lands on your answer, holds a beat (0.38 s), and the page changes only as he pushes off for home, so he is never left sitting on the next page's answers. The other steps keep about 0.45 s.
+- Follow-up (19:23): the pointing hand is a plain one-finger point now (the thumb is gone). Before the summary the loader starts as soon as Cal rolls back in: no 1.3 s hold and a quick settle instead of the long rock.
+- Follow-up (19:25): no pointing hand on the summary any more (he looks at "Show my colleges" from his row when there's no free room). Cal now sits on the top layer (above the sticky header and every card; dialogs and sheets moved above him), so a leap is never cut off by a white layer, and the top of every leap is kept on screen.
+
+## Logo polish plan (Daler, 19:37)
+
+How strong marks and lockups are built (Stripe, Linear, Duolingo, Notion, Airbnb's guidelines): one flat colour per part; the symbol and the word share a stroke weight so neither looks bolder; the symbol sits on the wordmark's baseline and reaches its ascender line (optical, a touch over, because round shapes look smaller); the gap between them is a fixed share of the symbol (about a third); letter spacing tightened for display sizes; small sizes get their own cut (fewer details, bigger eyes) rather than a shrunk copy; and the files are generated from one source so the app, the icons and the PNGs never drift.
+
+What I'll check and change:
+1. **Wordmark:** compare the current Outfit ExtraBold with Outfit Bold and Plus Jakarta Sans (our UI font) in ExtraBold and Bold, at a few letter spacings; pick by weight match with the C, the "r" ending (the current slanted cut reads odd) and legibility at 24 px.
+2. **Mark:** check the C's opening, its weight against the letters, and the eyes' size and spacing; no glints.
+3. **Lockup:** mark height from the wordmark's baseline to its ascender line (plus a small optical overshoot), gap about a third of the mark, coral i-dot kept as the one accent and sized to the letter's own dot.
+4. **Small cuts:** favicon (16, 32), top bar (24 px high), app icon; each checked at real size.
+5. **One source:** a script that writes every file in `design/brand/` (SVG and PNG) from `caliber-brand.ts`.
+6. Review at real sizes, fix, review again.
+
+Logo log
+- Compared four wordmarks (Outfit 800 and 700, Plus Jakarta Sans 800 and 700, each at 0 and -3% spacing). Picked Plus Jakarta Sans ExtraBold at -2.5%: it is the app's own font, its weight sits right next to the heavy C, and its r ends cleanly (Outfit's slanted r cut read odd).
+- The first lockup (ascender at 1/1.1 of the mark) made the word overpower the C; settled on an ascender of 0.74 of the mark with the word's x-height band centred on the C, at a gap of 0.3 of the mark.
+- Jakarta's own i-dot is square; the logo uses a round coral dot of the stem's width, which echoes Cal.
+- Tried redrawing the C as an even ring at four weights; the original C (a heavier back and a counter shifted toward the opening, like a head turned toward the word) reads better, so it stays, flat.
+- `design/brand/make-brand.mjs` now writes every brand file (logo, dark logo, marks, app icon, favicons, PWA and Apple icons, maskable icon with the 80% safe zone, email logo, social image) from `caliber-brand.ts`, and can rebuild the wordmark paths.
+
+## Wordmark directions plan (Daler, Dec 15, 02:22: "Go all")
+
+Five directions on top of the polished wordmark (Plus Jakarta Sans ExtraBold, round coral i-dot, the C kept). Explorations only: the shipped logo files stay as they are until Daler picks.
+
+How others carry a mascot or an idea into a wordmark without breaking it: a single, small move in one letter (Duolingo's owl only in the mark, Amazon's smile under the word, Google Photos' pinwheel, Nest's leaf). Rules I'll hold to: one idea per direction; the wordmark still reads at 16 px; anything detailed (eyes, ticks) only appears from a size where it is visible, and drops out below; motion only on first load, once, and never with reduced motion.
+
+1. **The dot is Cal:** the coral dot gets two ink eyes from 40 px up; on screen it blinks now and then and glances toward the pointer.
+2. **The dot drops in:** on first load the dot falls onto the i, squashes, bounces once and settles (about 0.7 s), like Cal's leaps. Shown alone and combined with 1.
+3. **Measuring marks:** fine ruler ticks under the word (a long tick under each letter, short ones between), in the C's cyan, from 32 px up.
+4. **Rising letters:** each letter sits a little higher than the last (about 4% of the x-height by the r), like a score going up.
+5. **Custom cuts:** letter ends softened to match the C's round ends, and the l and i joined at the foot into one shape.
+
+Shown in the kit's Brand section: each direction at 16, 24, 32 and 56 px, on light and dark, with the C, next to the current logo.
+
+Wordmark directions log
+- Built all five as live variants in the kit's Brand section (`preview/src/logo-explore.tsx`, from per-letter paths in `brand/wordmark-letters.ts`), each at 16, 24, 32 and 56 px and on dark, with the C. Shipped files untouched.
+- Round 1 review: Cal's eyes in the dot were too small to read and the bigger dot ran into the i's stem; the rise (10% of the x-height) was invisible; the softened corners made the letters heavier; the l–i link read as a u.
+- Round 2: the Cal dot is 1.5× the plain dot, sits closer to the stem and stays inside the logo's height, with bigger eyes (shown from 40 px); the rise is 18% of the x-height; corner softening halved; the l–i link is a low foot.
+- Recommendation: 1 + 2 together on screen (Cal drops onto his i, then blinks and watches), with the plain coral dot in the files and at small sizes, where it is the same logo. 3 works as a calmer variant for print and reports. 4 reads like a printing error at small sizes, and 5 costs legibility for little gain.
+
+---
+
+# Numbers plan (Dec 15): which numbers show, and how
+
+Daler, Dec 15: the "9 days" and word count look plain, "2 days" and other counts look random, too much going on; plan which numbers deserve to show before styling them. Built on this morning's design (the calm restyle was reverted at his request).
+
+## Audit of the preview (Home, Onboarding, Sign-in, kit)
+
+| Where | Numbers now | Problem |
+|---|---|---|
+| Home, Next step | "120 of 250 words · due in 9 days" | Two key facts buried in one grey line |
+| Home, Deadlines | date in the row ("Jan 4") and a coloured pill ("2 days left") | Every row says the time twice; three pill colours and lengths look random; the sample dates don't match today (Dec 14: Nov 1 is "9 days left") |
+| Home, SAT today | "Estimate 1310–1380", "12 questions · 15 min" | The estimate floats in the header with no scale |
+| Home, Profile | 60% ring in the card and 60% bar in the sidebar | Same number twice on one screen |
+| Home, new student | "2 of 5" plus a minute count on every row | Five small numbers where one total would do |
+| Onboarding | "STEP 1 OF 5" over a 5-part step bar | Says the same thing twice |
+
+Gemini (issue #42, PR #41, Dec 15) audited the live site, not the kit: the real pages still use the older skeleton screens; it asks for Home's summary boxes as one open stat grid, the setup checklist in one card, and one consistent deadline tag everywhere. Nothing in it conflicts with this plan.
+
+## Rules
+
+1. A number shows only if it changes what the student does next. Everything else goes one tap deeper.
+2. One number per row, never the same number twice on a screen.
+3. Time: within 14 days say "in N days"; further out show the date only. Colour only under 3 days (red) and under 14 (amber). Never date and countdown side by side.
+4. Progress is drawn (bar or ring) with the count next to it, not written as "x of y" in a sentence.
+5. Each kind of number has one look everywhere: due-date tile, progress bar, score range bar.
+6. Colour: red only for "due within 3 days" and wrong answers; everything else neutral ink and grey. No amber or coloured outline pills for ordinary dates.
+7. Weight: inside cards, titles and numbers at semibold (600), labels at medium; extra-bold only for the page greeting. The font and the rest of this morning's look stay.
+8. Layout (from Gemini's issue #42): fewer boxes, related rows grouped in one card, at most two buttons per block, Cal in one or two key spots only.
+
+## Treatments
+
+- **Next step card:** two clear blocks under the title: Words (big "120", small "/ 250", bar) and Due (big "9", small "days left", the date under it). Button below.
+- **Deadlines:** a small calendar tile (month over day) replaces the letter tile; the right side shows only "in 2 days" when within 14 days. Sample dates fixed to match Dec 14.
+- **SAT today:** estimate as "1310–1380" on a thin 400–1600 bar; today's set as "12 questions" with "about 15 min" under it.
+- **Profile:** ring stays in the card; the sidebar bar goes.
+- **New student:** one segmented bar "2 of 5 done · about 10 min left"; no minutes per row.
+- **Onboarding:** step bar stays; "Step 1 of 5" stays only for screen readers.
+
+## Tools
+
+Existing kit parts (CRing, MeterBar, Badge, Motion), Phosphor icons, Plus Jakarta Sans tabular figures, Radix Colors for the urgency tones. Checked in headless Chromium at 1280 and 390.
+
+## Log
+
+## Plan update (Dec 15, after "why does it look cheap" and "improve onboarding")
+
+Why it looks cheap, concretely: Cal is rendered as shiny glass (sharp white glint, rim glow, floor shadow) at large sizes; five accent colours (cyan, coral, amber, red, orange) plus saturated college tiles; extra-bold type on every heading; tinted boxes inside cards and drop shadows; numbers shown a different way on each card.
+
+Changes, all on this morning's design (Plus Jakarta Sans, ink and white, same layouts):
+- **Colour:** cyan only for Cal and progress; red only for "due in 3 days or less" and wrong answers; ink and greys for everything else. No amber, no orange, no coloured monogram tiles, no tinted tag backgrounds.
+- **Type:** page greeting stays bold; card titles and numbers semibold; labels medium. No spaced capitals except the one date line.
+- **Cal:** same shape, colour and moves. Satin finish instead of glass: softer gradient, no sharp glint, no rim glow, lighter floor shadow. A little smaller on onboarding (92 to 76 px). On Home he only lives in the Ask Cal button.
+- **Fewer boxes:** one dark card per screen (Next step); other rows sit straight in their card, no tinted inner boxes; shadows only on the dark card and floating things.
+- **Onboarding (from Daler's 1609 screens):** grade as a row of tiles with one line under it ("You'd apply in fall 2027"); country with real flag icons; SAT answers with a small icon and one line each; if "Yes", a tap-a-bar score picker like 1609's goal step; summary page as a simple timeline from today to applying, with the four answers as small chips. Progress bar at the top as now. Cal's tuned timing and the leap after the SAT question stay.
+
+# Built (Dec 15, claude-a): the plan update and numbers plan, in the kit
+
+Rated 8 of 10 and approved; built in `design/` only (the app is untouched until this is merged). Three changes of my own on top of the plan:
+
+1. **Cal's finish:** satin is the default (two cyan tones, one soft highlight, no glint, no rim glow, lighter floor shadow). Flat (drawn, one cyan with a darker crescent, no shine) and the old glass stay as finishes: `setCalFinish()`, the `finish` prop, the switch in the kit's Cal section, or `?finish=flat` on the preview. Picking one is a one-word change.
+2. **Due dates:** red for 3 days or less, plain grey otherwise. No amber anywhere (the plan's numbers rules still mentioned amber under 14 days; the plan update wins).
+3. **Flags:** real flag pictures (`country-flag-icons`, MIT) in place of emoji, because emoji flags don't draw on Windows.
+
+What changed:
+- **Colour:** amber and orange gone from badges, the offline banner and the kit page; college monograms always grey; Reach, Match and Safety show a small 3-step chance mark in ink instead of coloured dots.
+- **Type:** numbers and card titles semibold, labels medium, greeting bold; no spaced capitals except the date line over the greeting.
+- **Boxes:** cards keep the hairline and lose their shadow; only the dark Next step card and floating things have shadows; SAT today loses its tinted inner box.
+- **Home numbers:** the preview's today is Monday, Dec 14, and every countdown matches its date. Deadlines use a calendar tile (month over day) and show only "in N days" within 14 days, nothing further out. Next step: Words "120 / 250" with a bar; Due "9 days left" with the date under it. SAT today: "12 questions" with the topic and "about 15 min" under it, the estimate on a 400 to 1600 bar.
+- **Onboarding (from the 1609 screens):** Cal is smaller (76px, 64px on phones). Grade is a row of five tiles with one line under it that says when you'd apply ("You'd apply in fall 2027"). Country has flags. SAT answers have an icon and one line each. "Yes" adds a score step: a tap-a-bar picker (800 to 1600, steps of 50; a slider to screen readers, arrow keys and Page Up/Down) that shares the SAT segment of the progress bar. The summary shows the answers as chips and a timeline from today to starting college. Cal's timing, the leap after the SAT question and the peek over the summary are unchanged.
+
+From Gemini's audit (issue #42), taken here: rows inside one card instead of many small cards, no boxes inside boxes, one deadline look. The rest of #42 (wiring the kit into the app pages, the landing page's two buttons and three live sections) comes in the app pass after this merges.
+
+## Dec 15, later (claude-a, on Daler's notes)
+- Onboarding plans every answer: country searches every country (flags load on demand) with five quick picks led by a time-zone guess; grade adds "In college" (transfer); SAT adds "I'm not taking it" (test-optional) and asks the month when it's booked; scores go 400 to 1600 in 10s with - and +; a new budget question drives aid; major searches 60 subjects or takes what you type. The timeline follows every answer.
+- New kit parts: `SearchPick` (combobox, rows in one card) and `countries` (`Flag`, `searchCountries`).
+- Cal's default finish is now **soft**: matte like a vinyl toy, three tones for a real sphere, edge shading, a faint floor bounce on the lower right, a broad sheen, and a small catchlight on open eyes. No glint, no rim glow. Satin, flat and glass stay switchable. Cal is bigger on onboarding (120 laptop, 92 phone).
+
+## Dec 15, Home cues (claude-a, on Daler's notes)
+Daler: Home on phone should be more organised and appealing, with "proper visual cues, but modern and minimalistic", and a better score estimate card.
+- Every card opens with `CardTitle`: a small grey icon tile, the title, an optional action. The icon is the card's only decoration.
+- Next step (dark card): icon tile, "Next step" and a "Brown · RD" chip; the due date sits on one line with a calendar icon ("Wed, Dec 23"); the button fills the width on phone.
+- Deadlines: the date tile turns pale red in the last 3 days, every row ends in a chevron.
+- SAT today: topic chips and minutes under the count; a 7-day practice row (cyan ticks, today ringed). The play button is 48px on phone.
+- Score estimate is its own card (`ScoreEstimate`, redone the same day on Daler's note: "not overcrowded, proper appealing visual, not random lines"): one half-ring gauge (`ScoreGauge`) on 400-1600, filled in a cyan gradient with a soft glow up to the middle of the estimate, a white knob there, the goal as a small ink dot; the score (1345) big inside the ring with the range under it; one row of two chips ("+40 since Dec 1", "Goal 1450 · 105 to go"); the two sections side by side with no bars. No ticks or grid lines.
+- Profile strength: ring, "3 of 5 parts done", and the top fix as a row with its minutes.
+- Phone tabs: the current tab sits on a soft pill that slides between tabs.
+- Green only for a rise (`Change`); a dip stays grey, never red.
+
+## Dec 15, premium palette and score card (claude-a, on Daler's notes)
+Daler: "Don't make glowing neons ... change colour palette, ours doesn't look premium, too AI neon blue", "Think of a better SAT score card", "More premium colours". Reference: 1609's What's new page.
+- Neutrals move from cool slate to warm sand (Radix sand): sidebar #FAF9F7, tiles #F2F1EE, borders #E5E3DF.
+- Ink moves from navy #0B1B2B to a warm near-black #1C1B18 (text, main button, the dark card, shadows).
+- The one accent is Caliber blue #2B4A7A, deep and quiet, for progress (rings, bars, practice ticks) and Cal-only bits. No cyan in the UI, no glow anywhere.
+- Cal and the logo keep their cyan for now (brand artwork); toning them is Daler's call.
+- Score estimate is a typographic card like a coach's read, not a chart: "Likely by your March test", the range 1310–1380 as the headline with a quiet verdict pill ("Ambitious for 1450"), "↑ 40 since Dec 1", the two sections side by side with their own change, then "Where you stand" and "What it takes" in one sentence each. The gauge is gone.
+
+### Dec 15 pm, visual score card and iris accent
+
+Daler: "too much text, make it visual and easy to read", colour "not generic", learn from top sites beyond 1609 (OnePrep, Linear).
+
+- Score card: range as the headline, change as a small green pill, one smooth trend line (Dec 1 to today) with the goal as a dashed line, then Reading and Writing and Math, each with a thin 200-800 bar. The two paragraphs are gone.
+- Colour, after Linear: neutrals move from warm sand to Radix mauve (grey with a faint violet cast), ink #211f26, and the one accent becomes iris #5b5bd6 (bars #5151cd, text #4f4bc0). Flat, no glow. This replaces the denim #2b4a7a and the sand notes above.
+
+### Dec 15 pm, Graphite with Tangerine (Daler's picks)
+
+Daler set aside blue and purple as overused and picked from drawn options: Graphite for the whole kit, Tangerine for Cal and the logo.
+
+- Neutrals: plain greys (#fafaf9 to #d0d0cd), ink #171717. Progress, rings, the score line and bars are graphite (--cal-strong is ink).
+- Tangerine: --cal #ee6a0e (3.1:1, for dots and small marks), Cal's body and the logo in #ff7a1a tones, --cal-text #a84300 on --cal-bg #fff1e6. Tangerine is only for Cal, the logo and Ask Cal.
+- The streak flame moves to ink so tangerine stays Cal's. Green stays for gains, red for urgent.
+- This replaces the iris and mauve notes above.
+- Logo (Dec 15, Daler: "change whole logos too"): every logo file is tangerine now. The C, the app icon and the i-dot are tangerine, the wordmark and eyes are ink #171717. design/brand/ rebuilt with make-brand.mjs; public/brand/ (the app's files) rebuilt from src/lib/caliber-brand.ts; the app's own Cal in src/components/ui/cal.tsx is tangerine too. The social image moved to graphite greys.
+
+### Dec 15 pm, macOS window dots (Daler: "apple macbook three dot colors… exact colors")
+
+- Status dots use Apple's exact window colours: --bad-dot #FF5F57 (urgent, 3 days or less, late), --warn-dot #FEBC2E (due in 4 to 14 days), --ok-dot #28C840 (done). Dots only, never text: text keeps the darker ok, bad and warn tones for contrast.
+- DueIn now shows a yellow dot for 4 to 14 days and a red one for 3 or less. Practice days in WeekDots are green.
+- WindowDots: the three dots with their exact rims (#E0443E, #DEA123, #1AAB29), only on surfaces that are real windows. First use: the Ask Cal panel header on laptop (hidden on phone). Decorative; the panel keeps its close button.

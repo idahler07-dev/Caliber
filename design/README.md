@@ -39,7 +39,7 @@ brand/                     logo.svg, logo-dark.svg, mark.svg, mark-dark.svg, app
                            favicons, PWA icons, apple-touch-icon, og.png, logo-email.png, caliber-brand.ts
 ```
 
-Stack the code expects: Next.js + React 19, Tailwind CSS v4, shadcn/ui on Radix (the `radix-ui` package), `class-variance-authority`, `motion`, `lucide-react`, `sonner`, `input-otp`, and `cn()` from `@/lib/utils` (clsx + tailwind-merge). Wrap the app in Motion's `<MotionConfig reducedMotion="user">` and mount `<Toaster />` once. Font: Plus Jakarta Sans, weights 400 to 800. In `components/logo.tsx`, point the import at wherever `caliber-brand.ts` lands.
+Stack the code expects: Next.js + React 19, Tailwind CSS v4, shadcn/ui on Radix (the `radix-ui` package), `class-variance-authority`, `motion`, `@phosphor-icons/react` (through `components/icons.tsx`), `sonner`, `input-otp`, and `cn()` from `@/lib/utils` (clsx + tailwind-merge). Wrap the app in Motion's `<MotionConfig reducedMotion="user">` and mount `<Toaster />` once. Font: Plus Jakarta Sans, weights 400 to 800. In `components/logo.tsx`, point the import at wherever `caliber-brand.ts` lands.
 
 ## Foundations
 
@@ -79,7 +79,7 @@ Numbers use tabular figures everywhere.
 
 **Motion.** 100ms hovers and colour, 150ms press and anything leaving, 200ms state changes and expanding, 300ms sheets and page moves. Ease-out `cubic-bezier(.16,1,.3,1)` to enter, ease-in to leave. One spring, kept for learning moments (the lesson key, the play button, Cal). Only position and fade animate, never size. Everything switches off for reduced motion.
 
-**Icons.** Lucide at a 2px stroke, the set shadcn/ui uses. Icons next to a label are hidden from screen readers. Common ones: arrow-right (Next), play (Practise), check, x, plus, chevron-down, lightbulb (Hint), flag (Mark), bookmark (Save), rotate-ccw (Reset), search, sparkles (Ask Cal), trash-2, ellipsis, timer, message-circle-more, target, book-open-text (Reading), calculator (Math), trophy, layers, chart-line, brain.
+**Icons.** One set: Phosphor Icons (`@phosphor-icons/react`), regular weight everywhere, the filled weight only for the selected tab. Screens import from `components/icons.tsx` (the kit's own names), never from the library, so the set changes in one place. Icons are for scanning and acting; none sit next to a label as decoration. Status tags and due dates use the coloured dot, not an icon. Sizes: 16 in text and small buttons, 18 to 24 in navigation. Icons next to a label are hidden from screen readers. College logos we can't use are monograms: two letters, white, on the school's own colour.
 
 ## Component rules
 
@@ -105,6 +105,10 @@ Use the named sizes, never a pixel value: `text-overline` 11, `text-caption` 12,
 ## Cal on the move (`components/cal-stage.tsx`)
 
 `const cal = useCalStage(size)` and `<CalStage stage={cal} />`. Then `cal.play("react")` for a random in-place reaction, `cal.jumpTo(cal.offsetOnto(element))` to leap onto any element and `cal.jumpTo({ x: 0, y: 0 })` to come home, `cal.play("rollAcross")`, `cal.play("rollBack")`, `cal.play("cheer")`, `cal.setLoading(true)` for the loader. Play moves on events only; Cal is calm at rest. Reduced motion turns every move into an expression change.
+
+Peeking: `cal.peekOver(card, { point: element })` gets him in behind the card's top edge (a varied free spot, entry and pose; pass `spot`, `entry` or `pose` to fix one) and points at `element`. `cal.leaveTo({ x: 0, y: 0 }, { onLift })` is the way out: hands press, he pushes off and leaps; `onLift` fires at the push-off, so change the page there and he lands as it settles. `CalPeek` wraps a card for the home and sign-in peeks; put `data-cal-point` on the card's task to have him point at it.
+
+Ask Cal: `<AskCal chat={{ messages, typing, onSend }} anchor="left|right" />` rolls Cal across, wipes the label and grows into the chat panel; without `chat` it calls `onOpen` and rolls back. `AskCalButton` is the same component.
 
 ## Class merging (important for the app)
 

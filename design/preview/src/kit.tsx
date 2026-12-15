@@ -1,17 +1,19 @@
 import * as React from "react";
-import { ArrowRight, Bookmark, CalendarClock, GraduationCap, ListPlus, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
+import { ArrowRight, Bookmark, Calendar, GraduationCap, ListPlus, Plus, Search, Sliders, Trash } from "../../components/icons";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { AnswerChoice, AnswerGroup, Badge, Card, Checkbox, Chip, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented, Switch, Textarea, Tile } from "../../components/controls";
 import { CRing, Spinner } from "../../components/c-ring";
-import { Cal, CalHero, type CalMood, type CalReaction } from "../../components/cal";
+import { Cal, CalHero, setCalFinish, useCalFinish, type CalFinish, type CalMood, type CalReaction } from "../../components/cal";
+import { cn } from "@/lib/utils";
 import { CAL_JOURNEYS, CAL_REACTS, CalStage, useCalStage, type CalJourney, type CalReact } from "../../components/cal-stage";
 import { CalPeek } from "../../components/cal-peek";
-import { AskCalButton, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
+import { AskCal, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
 import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo";
+import { LogoExplorations } from "./logo-explore";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
 import { EmptyState, ErrorState, Loading, OfflineBanner, Skeleton, toast } from "../../components/feedback";
-import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, FactRow, MeterBar, SourceNote, StatGroup, TabPanel, Tabs } from "../../components/data";
+import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, DueIn, FactRow, FocusStat, MeterBar, ScoreRange, SourceNote, StatGroup, StepsBar, TabPanel, Tabs } from "../../components/data";
 import { CodeInput } from "../../components/code-input";
 import { PreviewBar } from "./preview-bar";
 
@@ -55,20 +57,18 @@ const SWATCHES = [
   ["subtle", "Sidebar, hover"],
   ["cal", "Cal, progress only"],
   ["ok", "Right, done"],
-  ["bad", "Wrong, delete"],
-  ["warn", "Due soon"],
-  ["streak", "Once per screen"],
+  ["bad", "Wrong answer, due in 3 days or less"],
 ] as const;
 
 const TYPE = [
   ["Display", "text-[44px] leading-[48px] font-extrabold tracking-[-.03em] max-md:text-[34px] max-md:leading-10", "Get into the right US college"],
-  ["Heading 1", "text-[32px] leading-10 font-extrabold tracking-[-.025em]", "Your college list"],
-  ["Heading 2", "text-2xl leading-8 font-bold tracking-[-.02em]", "Upcoming deadlines"],
-  ["Heading 3", "text-lg leading-[26px] font-bold tracking-[-.01em]", "How your fit is built"],
+  ["Heading 1", "text-[32px] leading-10 font-bold tracking-[-.025em]", "Your college list"],
+  ["Heading 2", "text-2xl leading-8 font-semibold tracking-[-.02em]", "Upcoming deadlines"],
+  ["Heading 3", "text-lg leading-[26px] font-semibold tracking-[-.01em]", "How your fit is built"],
   ["Body", "text-base leading-[26px] text-ink-2", "Fit is how well a college matches you, not your chance of getting in."],
-  ["Label", "text-sm leading-5 font-semibold", "Add to list"],
+  ["Label", "text-sm leading-5 font-medium", "Add to list"],
   ["Small", "text-label leading-5 font-medium text-muted-foreground", "Admission rate 17% (2024)"],
-  ["Overline", "text-xs leading-4 font-semibold uppercase tracking-[.06em] text-muted-foreground", "Apply"],
+  ["Group label", "text-label leading-5 font-medium text-muted-foreground", "Apply"],
 ] as const;
 
 export function Kit() {
@@ -106,8 +106,8 @@ export function Kit() {
       <PreviewBar current="kit" />
       <main className="mx-auto max-w-[1080px] px-14 pb-24 max-lg:px-10 max-md:px-4.5">
         <header className="border-b pt-12 pb-8 max-md:pt-6 max-md:pb-6">
-          <div className="mb-2 text-xs font-semibold uppercase tracking-[.06em] text-muted-foreground">Design kit</div>
-          <h1 className="text-[32px] font-extrabold leading-10 tracking-[-.025em] max-md:text-[28px] max-md:leading-9">Caliber components</h1>
+          <div className="mb-2 text-label font-medium text-muted-foreground">Design kit</div>
+          <h1 className="text-[32px] font-bold leading-10 tracking-[-.025em] max-md:text-[28px] max-md:leading-9">Caliber components</h1>
           <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-2">
             Every part of the kit in every state, on laptop and phone. Built with shadcn/ui on Radix, Tailwind CSS v4, Motion, Lucide, Sonner and input-otp.
           </p>
@@ -120,6 +120,30 @@ export function Kit() {
             <CaliberAppIcon className="size-12" />
             <div className="rounded-xl bg-ink px-4 py-3">
               <CaliberLogo tone="dark" className="h-7" />
+            </div>
+          </Demo>
+          <Demo label="Logo at real sizes: top bar (24), page header (32), large (56), app icon (60, 40), favicon (32, 16)" className="flex-col items-start gap-5">
+            <CaliberLogo className="h-6" />
+            <CaliberLogo className="h-8" />
+            <CaliberLogo className="h-14" />
+            <div className="flex items-end gap-4">
+              <CaliberAppIcon className="size-[60px]" />
+              <CaliberAppIcon className="size-10" />
+              <img src="./brand-favicon-32.png" alt="Favicon, 32 px" width={32} height={32} />
+              <img src="./brand-favicon-16.png" alt="Favicon, 16 px" width={16} height={16} />
+            </div>
+          </Demo>
+          <Demo label="Wordmark directions (pick one)" className="block">
+            <LogoExplorations />
+          </Demo>
+          <Demo label="Before and after: the wordmark is now Plus Jakarta Sans (the app's own font), tighter, with a round coral dot and a normal r; the mark is flat; the word sits centred on the C at a fixed gap" className="flex-col items-start gap-4">
+            <div className="flex flex-wrap items-center gap-6">
+              <span className="w-14 text-label text-muted-foreground">Before</span>
+              <img src="./logo-before.svg" alt="The logo before" className="h-10 w-auto" />
+            </div>
+            <div className="flex flex-wrap items-center gap-6">
+              <span className="w-14 text-label text-muted-foreground">After</span>
+              <CaliberLogo className="h-10" />
             </div>
           </Demo>
           <Demo label="Cal: blinks, glances now and then, turns gently toward your pointer" className="justify-center gap-10 py-10 max-md:gap-6">
@@ -198,7 +222,7 @@ export function Kit() {
             <Button variant="secondary">Add to list</Button>
             <Button variant="soft">Preview</Button>
             <Button variant="ghost">Skip for now</Button>
-            <Button variant="destructive"><Trash2 />Delete essay</Button>
+            <Button variant="destructive"><Trash />Delete essay</Button>
             <Button variant="link">See sources</Button>
           </Demo>
           <Demo label="Sizes, icons and keys">
@@ -262,7 +286,7 @@ export function Kit() {
             <Chip pressed={chips.need} onPressedChange={(p) => setChips({ ...chips, need: p })} count={42}>Meets full need</Chip>
             <Chip pressed={chips.merit} onPressedChange={(p) => setChips({ ...chips, merit: p })}>Merit aid</Chip>
             <Chip pressed={chips.testopt} onPressedChange={(p) => setChips({ ...chips, testopt: p })}>Test-optional</Chip>
-            <Button variant="secondary" size="sm" onClick={() => setSheet(true)}><SlidersHorizontal />Filters</Button>
+            <Button variant="secondary" size="sm" onClick={() => setSheet(true)}><Sliders />Filters</Button>
           </Demo>
           <Demo label="Answer choices (arrow keys move)" className="block">
             <AnswerGroup value={answer} onValueChange={setAnswer} aria-label="Answer" className="max-w-[520px]">
@@ -277,13 +301,13 @@ export function Kit() {
         <Block id="status" title="Status and progress" lede="Status never by colour alone. Cyan fills progress.">
           <Demo label="Badges and tags">
             <Badge variant="ok" dot>Meets full need</Badge>
-            <Badge variant="warn" dot>Need-aware</Badge>
+            <Badge>Need-aware</Badge>
             <Badge variant="bad" dot>No aid for internationals</Badge>
             <Badge variant="cal" dot>Cal's pick</Badge>
-            <Badge variant="streak" dot>5-day streak</Badge>
+            
             <Badge dot>Not started</Badge>
           </Demo>
-          <Demo label="College category: a neutral pill with a coloured dot, so it never reads as a warning">
+          <Demo label="College category: a neutral pill with a 3-step chance mark, no colour">
             <CategoryTag category="reach" />
             <CategoryTag category="match" />
             <CategoryTag category="safety" />
@@ -295,6 +319,23 @@ export function Kit() {
             <DeadlinePill daysLeft={0} />
             <DeadlinePill daysLeft={-2} />
             <DeadlinePill daysLeft={4} done />
+          </Demo>
+          <Demo label="Time left at the end of a row: a countdown within 14 days, the date after that; red only in the last 3 days">
+            <DueIn days={23} date="Nov 15" />
+            <DueIn days={9} date="Nov 1" />
+            <DueIn days={2} date="Oct 25" />
+            <DueIn days={1} date="Oct 24" />
+            <DueIn days={-2} date="Oct 21" />
+          </Demo>
+          <Demo label="Numbers in a focus card, a score range on its scale, and steps done" className="items-stretch">
+            <div className="grid w-full grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-4 max-lg:grid-cols-1">
+              <div className="grid grid-cols-2 gap-6 rounded-[20px] bg-ink p-5">
+                <FocusStat dark label="Words" value="120" unit="of 250" progress={0.48} line="130 to go" />
+                <FocusStat dark label="Due" value="9" unit="days" line="Brown ED · Nov 1" className="border-l border-white/12 pl-6" />
+              </div>
+              <div className="rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]"><ScoreRange low={1310} high={1380} /></div>
+              <div className="rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]"><StepsBar done={2} total={5} line="2 of 5 done · about 25 min left" /></div>
+            </div>
           </Demo>
           <Demo label="Rings and bars">
             <CRing value={0} size={40} />
@@ -318,7 +359,7 @@ export function Kit() {
             />
             <StatGroup
               stats={[
-                { label: "Your fit", value: "71%", extra: <div className="flex flex-col gap-2"><MeterBar value={71} label="Fit 71%" /><div className="flex flex-wrap items-center gap-1.5"><CategoryTag category="match" /><Badge variant="warn">Possibly affordable</Badge></div></div> },
+                { label: "Your fit", value: "71%", extra: <div className="flex flex-col gap-2"><MeterBar value={71} label="Fit 71%" /><div className="flex flex-wrap items-center gap-1.5"><CategoryTag category="match" /><Badge>Possibly affordable</Badge></div></div> },
                 { label: "Admission rate", value: "17%", line: "2024 · sample" },
                 { label: "SAT middle 50%", value: "1420–1540", line: "Test-optional" },
                 { label: "Cost per year", value: "$84,200", line: "Before aid · Meets full need" },
@@ -348,18 +389,18 @@ export function Kit() {
           </Demo>
           <Card className="gap-1 p-2">
             {[
-              ["Write 'Why Brown'", "250 words · Brown", 9],
-              ["Ask Ms. Karimova for a recommendation letter", "Recommendation · Rochester", 2],
-              ["Submit CSS Profile", "Aid form · Tufts", 31],
-              ["Pay the application fee", "Application · Tufts", -2],
-            ].map(([t, m, d]) => (
+              ["Write 'Why Brown'", "Essay · Brown ED", 9, "Nov 1"],
+              ["Ask Ms. Karimova for a recommendation letter", "Recommendation · Rochester EA", 2, "Oct 25"],
+              ["Submit CSS Profile", "Aid form · Tufts ED", 31, "Nov 23"],
+              ["Pay the application fee", "Application · Tufts ED", -2, "Oct 21"],
+            ].map(([t, m, d, date]) => (
               <ListRow key={t as string} className="items-start">
-                <div className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-tile text-ink-2"><CalendarClock className="size-[18px]" /></div>
+                <div className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-tile text-ink-2"><Calendar className="size-[18px]" /></div>
                 <div className="min-w-0 flex-1 pt-px">
                   <div className="line-clamp-2 text-sm font-semibold leading-5">{t}</div>
                   <div className="truncate text-label leading-5 text-muted-foreground">{m}</div>
                 </div>
-                <DeadlinePill daysLeft={d as number} />
+                <DueIn days={d as number} date={date as string} className="pt-2" />
               </ListRow>
             ))}
           </Card>
@@ -394,8 +435,8 @@ export function Kit() {
 
         <Block id="overlays" title="Dialogs, sheets, tooltips and toasts" lede="Sheets slide from the right on laptop and up from the bottom on phone. Toasts offer Undo.">
           <Demo label="Open one">
-            <Button variant="destructive" onClick={() => setDialog(true)}><Trash2 />Delete essay</Button>
-            <Button variant="secondary" onClick={() => setSheet(true)}><SlidersHorizontal />Filters</Button>
+            <Button variant="destructive" onClick={() => setDialog(true)}><Trash />Delete essay</Button>
+            <Button variant="secondary" onClick={() => setSheet(true)}><Sliders />Filters</Button>
             <Button variant="secondary" onClick={() => toast("Added to your list", { action: { label: "Undo", onClick: () => toast("Removed") } })}><Bookmark />Add to list</Button>
             <Tooltip content="Early Decision: you apply early and promise to attend if admitted.">
               <Button variant="link">What is ED?</Button>
@@ -404,17 +445,18 @@ export function Kit() {
         </Block>
 
         <Block id="cal" title="Cal" lede="Ask Cal opens the chat. During onboarding, answers are chips under Cal's question.">
-          <div className="grid grid-cols-[auto_1fr] items-start gap-8 max-md:grid-cols-1">
+          <CalFinishes />
+          <div className="mt-6 grid grid-cols-[auto_1fr] items-start gap-8 max-md:grid-cols-1">
             <CalChat messages={msgs} typing={typing} onSend={reply} />
             <div className="flex flex-col gap-6">
-              <Demo label="Ask Cal (press it: Cal rolls across and the chat opens)">
-                <AskCalButton onOpen={() => toast("The chat opens here")} />
-                <AskCalButton size="default" onOpen={() => toast("The chat opens here")} />
+              <Demo label="Ask Cal (press it: Cal rolls across, wipes the label, and the button grows into the chat)">
+                <AskCal chat={{ messages: msgs, typing, onSend: reply }} />
+                <AskCal size="default" chat={{ messages: msgs, typing, onSend: reply }} />
               </Demo>
               <Demo label="Cal peeking over a card (tap him)" className="block">
                 <CalPeek size={60}>
                   <Card className="gap-1.5">
-                    <div className="text-body font-bold">Finish your Why Brown essay</div>
+                    <div data-cal-point className="text-body font-bold">Finish your Why Brown essay</div>
                     <div className="text-label text-muted-foreground">120 of 250 words · due in 9 days</div>
                   </Card>
                 </CalPeek>
@@ -503,7 +545,7 @@ const REACT_NOTES: Record<CalReact, string> = {
   stretch: "A slow stretch up with content eyes, a hang, a soft settle.",
   bow: "A small bow, then a happy pop: nice to meet you.",
   ready: "Narrows the eyes, crouches and holds, then springs up: set to go.",
-  excited: "Bigger eager eyes and three quick little bounces.",
+  excited: "Bigger eager eyes, a tall stretch and a happy shimmy.",
 };
 const JOURNEY_NOTES: Record<CalJourney, string> = {
   leap: "One high arc, a landing squash, one small bounce.",
@@ -519,6 +561,7 @@ function CalMoves() {
   const [at, setAt] = React.useState(0);
   const [note, setNote] = React.useState("Calm at rest. Pick a move.");
   const trip = async (k?: CalJourney) => {
+    await cal.unpeek();
     const pool = [0, 1, 2].filter((n) => n !== at);
     const to = pool[Math.floor(Math.random() * pool.length)]!;
     const target = to === 0 ? { x: 0, y: 0 } : cal.offsetBeside(spots.current[to] ?? null);
@@ -555,10 +598,21 @@ function CalMoves() {
             <Button key={k} variant="secondary" size="sm" onClick={() => react(k)}>{({ lookAround: "Look around" } as Record<string, string>)[k] ?? k[0]!.toUpperCase() + k.slice(1)}</Button>
           ))}
         </MoveRow>
+        <MoveRow title="Poses">
+          <Button size="sm" onClick={async () => { setNote("Big leap: a tall arc down onto the card (a high arc, a spinning flip or a tall dive, never the same twice), a landing, and a leap home. Onboarding plays it after the SAT question."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.bounceOn(spots.current[2] ?? null); }}>Big leap</Button>
+          <Button variant="secondary" size="sm" onClick={async () => { setNote("A different spot, way in and pose each time: leap in, dive and rise, or roll along the edge; two hands, one hand and a tilt, or chin on the edge."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.peekOver(spots.current[2] ?? null); }}>Peek (varied)</Button>
+          <Button variant="secondary" size="sm" onClick={async () => { setNote("Peeks, then the nearer hand lets go and points at the card with one finger."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.peekOver(spots.current[2] ?? null, { point: spots.current[1] }); }}>Peek and point</Button>
+          {(["leap", "dive", "roll"] as const).map((k) => (
+            <Button key={k} variant="secondary" size="sm" onClick={async () => { setNote({ leap: "Over the top and down in behind the edge.", dive: "A dive in behind the bar, then a slow rise, eyes first.", roll: "Lands on the edge further along, rolls along it and sinks in." }[k]); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.peekOver(spots.current[2] ?? null, { entry: k }); }}>{{ leap: "Leap in", dive: "Dive in", roll: "Roll in" }[k]}</Button>
+          ))}
+          <Button variant="secondary" size="sm" onClick={async () => { setNote("Hands press on the edge, he pushes off and leaps home in one move."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); }}>Leave the peek</Button>
+          <Button variant="secondary" size="sm" onClick={async () => { setNote("From his own row, when there is no free room over a card: a hand comes out beside him and points."); await cal.leaveTo({ x: 0, y: 0 }); setAt(0); await cal.pointAt(spots.current[1] ?? null); await new Promise((r) => setTimeout(r, 900)); await cal.unpoint(); cal.lookAt(null); }}>Point from his row</Button>
+          <Button variant="secondary" size="sm" onClick={() => { setNote("A wave, from wherever he is."); void cal.wave(Math.random() < 0.5 ? -1 : 1); }}>Wave</Button>
+        </MoveRow>
         <MoveRow title="Rolls, dizzy and loading">
           <Button variant="secondary" size="sm" onClick={() => { setNote("Back a page. Three quick ones in a row and Cal gets dizzy without stopping."); void cal.play("rollBack"); }}>Roll back</Button>
           <Button variant="secondary" size="sm" onClick={() => { setNote("Off the right edge, in from the left, rocks to a stop and turns dizzy on the way."); void cal.play("rollAcross", { away: (box.current?.offsetWidth ?? 600) + 80 }); }}>Roll across</Button>
-          <Button variant="secondary" size="sm" onClick={() => { setNote("Cheer: a hop, then one of spin, bounce or wiggle."); void cal.play("cheer"); }}>Cheer</Button>
+          <Button variant="secondary" size="sm" onClick={() => { setNote("Cheer: one big leap straight up with the face spinning round."); void cal.play("cheer"); }}>Cheer</Button>
           <Button variant="secondary" size="sm" onClick={() => { setNote("Oops: worried brows and one small shake."); void cal.play("oops"); }}>Oops</Button>
           <Button variant="secondary" size="sm" onClick={async () => { setNote("The eyes melt into the C and spin, then melt back."); cal.setLoading(true); await new Promise((r) => setTimeout(r, 3200)); cal.setLoading(false); }}>Loader</Button>
         </MoveRow>
@@ -568,10 +622,38 @@ function CalMoves() {
   );
 }
 
+/* Cal's three finishes at real sizes; the switch changes every Cal in the preview. */
+function CalFinishes() {
+  const finish = useCalFinish();
+  const NOTE: Record<CalFinish, string> = {
+    soft: "Soft (default): matte like a vinyl toy, shaded into a real sphere, a broad sheen, no glint",
+    satin: "Satin: two cyan tones, one soft highlight, no glint or rim glow",
+    flat: "Flat: drawn, one cyan with a darker crescent, no shine",
+    glass: "Glass: the original shiny finish, kept to compare",
+  };
+  return (
+    <Demo label="Cal's finish (the switch changes every Cal in the preview)" className="flex-col items-start gap-5">
+      <Segmented label="Cal's finish" value={finish} onChange={setCalFinish} options={[{ value: "soft", label: "Soft" }, { value: "satin", label: "Satin" }, { value: "flat", label: "Flat" }, { value: "glass", label: "Glass" }]} />
+      <div className="grid w-full grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+        {(["soft", "satin", "flat", "glass"] as const).map((f) => (
+          <div key={f} className={cn("flex flex-col gap-3 rounded-2xl p-4 shadow-[inset_0_0_0_1px_var(--border)]", f === finish && "shadow-[inset_0_0_0_2px_var(--ink)]")}>
+            <div className="flex items-end gap-4">
+              <Cal size={96} finish={f} alive={false} />
+              <Cal size={60} finish={f} alive={false} />
+              <Cal size={30} finish={f} alive={false} />
+            </div>
+            <p className="text-label text-ink-2">{NOTE[f]}</p>
+          </div>
+        ))}
+      </div>
+    </Demo>
+  );
+}
+
 function MoveRow({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="w-full text-overline font-semibold uppercase text-muted-foreground">{title}</span>
+      <span className="w-full text-label font-medium text-muted-foreground">{title}</span>
       {children}
     </div>
   );

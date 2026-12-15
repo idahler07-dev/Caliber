@@ -2,7 +2,7 @@
 /*
  * C-ring: Caliber's one brand shape, for progress, mastery and loading.
  * - Not started: grey track only.
- * - In progress: cyan draws in clockwise and the % counts up when it scrolls into view.
+ * - In progress: graphite draws in clockwise and the % counts up when it scrolls into view.
  * - Mastered (done): full ring, then the check draws itself.
  * Sizes used in the kit: 16, 24, 32, 40, 56, 72.
  */

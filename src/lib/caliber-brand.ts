@@ -19,18 +19,18 @@ export const CAL_EYES = [
 export const WORDMARK =
   "M22.48 0.84Q16.49 0.84 11.7 -1.69Q6.9 -4.22 4.14 -8.67Q1.38 -13.12 1.38 -18.72Q1.38 -24.39 4.18 -28.84Q6.98 -33.29 11.78 -35.86Q16.57 -38.43 22.63 -38.43Q27 -38.43 30.61 -36.98Q34.21 -35.52 37.21 -32.6L28.77 -24.16Q27.62 -25.32 26.12 -25.89Q24.62 -26.47 22.63 -26.47Q20.48 -26.47 18.76 -25.51Q17.03 -24.55 15.99 -22.86Q14.96 -21.17 14.96 -18.79Q14.96 -16.49 15.99 -14.77Q17.03 -13.04 18.76 -12.04Q20.48 -11.05 22.63 -11.05Q24.78 -11.05 26.31 -11.74Q27.85 -12.43 29 -13.73L37.51 -5.29Q34.37 -2.22 30.72 -0.69Q27.08 0.84 22.48 0.84ZM56.46 0.77Q51.24 0.77 47.18 -1.76Q43.11 -4.3 40.81 -8.71Q38.51 -13.12 38.51 -18.72Q38.51 -24.39 40.81 -28.84Q43.11 -33.29 47.18 -35.79Q51.24 -38.28 56.46 -38.28Q59.99 -38.28 62.9 -37.01Q65.82 -35.75 67.7 -33.45Q69.58 -31.15 69.96 -28.23V-9.36Q69.58 -6.37 67.7 -4.1Q65.82 -1.84 62.9 -0.54Q59.99 0.77 56.46 0.77ZM59.3 -11.12Q62.6 -11.12 64.63 -13.27Q66.66 -15.42 66.66 -18.79Q66.66 -21.02 65.74 -22.71Q64.82 -24.39 63.17 -25.39Q61.52 -26.39 59.38 -26.39Q57.23 -26.39 55.58 -25.39Q53.93 -24.39 52.97 -22.67Q52.01 -20.94 52.01 -18.79Q52.01 -16.57 52.93 -14.84Q53.85 -13.12 55.54 -12.12Q57.23 -11.12 59.3 -11.12ZM66.13 0V-10.05L68.04 -19.25L66.13 -28.31V-37.51H79.24V0ZM85.53 0V-55.92H98.88V0ZM105.1 0V-37.51H118.52V0ZM147.06 0.77Q143.45 0.77 140.38 -0.65Q137.32 -2.07 135.32 -4.53Q133.33 -6.98 132.87 -9.9V-28.23Q133.33 -31.15 135.36 -33.45Q137.39 -35.75 140.46 -37.01Q143.53 -38.28 147.06 -38.28Q152.5 -38.28 156.65 -35.79Q160.79 -33.29 163.13 -28.84Q165.47 -24.39 165.47 -18.72Q165.47 -13.12 163.13 -8.71Q160.79 -4.3 156.65 -1.76Q152.5 0.77 147.06 0.77ZM124.73 0V-55.92H138.08V-28.31L135.86 -19.25L137.78 -10.05V0ZM144.68 -11.12Q146.83 -11.12 148.48 -12.12Q150.13 -13.12 151.05 -14.84Q151.97 -16.57 151.97 -18.79Q151.97 -20.94 151.05 -22.67Q150.13 -24.39 148.44 -25.39Q146.75 -26.39 144.6 -26.39Q142.45 -26.39 140.81 -25.39Q139.16 -24.39 138.24 -22.71Q137.32 -21.02 137.32 -18.79Q137.32 -16.49 138.24 -14.77Q139.16 -13.04 140.84 -12.08Q142.53 -11.12 144.68 -11.12ZM188.41 0.84Q182.12 0.84 177.28 -1.65Q172.45 -4.14 169.69 -8.59Q166.93 -13.04 166.93 -18.79Q166.93 -24.47 169.61 -28.88Q172.3 -33.29 176.94 -35.86Q181.58 -38.43 187.41 -38.43Q193.08 -38.43 197.5 -36.02Q201.91 -33.6 204.4 -29.34Q206.89 -25.08 206.89 -19.64Q206.89 -18.49 206.78 -17.3Q206.66 -16.11 206.28 -14.58L173.22 -14.42V-23.01L200.99 -23.24L195 -19.48Q194.93 -22.63 194.08 -24.66Q193.24 -26.7 191.63 -27.77Q190.02 -28.84 187.56 -28.84Q185.03 -28.84 183.19 -27.62Q181.35 -26.39 180.35 -24.16Q179.35 -21.94 179.35 -18.79Q179.35 -15.57 180.43 -13.31Q181.5 -11.05 183.5 -9.9Q185.49 -8.75 188.41 -8.75Q191.17 -8.75 193.28 -9.67Q195.39 -10.59 197.07 -12.5L204.05 -5.52Q201.29 -2.38 197.34 -0.77Q193.39 0.84 188.41 0.84ZM210.42 0V-37.51H223.77V0ZM223.77 -20.41 217.79 -25.47Q220.01 -31.84 223.69 -35.06Q227.38 -38.28 233.28 -38.28Q235.97 -38.28 237.92 -37.59Q239.88 -36.9 241.26 -35.44L233.51 -25.08Q232.9 -25.78 231.79 -26.2Q230.67 -26.62 229.29 -26.62Q226.68 -26.62 225.23 -25.05Q223.77 -23.47 223.77 -20.41Z";
 
-/** The dot on the i (coral in the full-colour logo). */
+/** The dot on the i (tangerine in the full-colour logo). */
 export const WORDMARK_DOT =
   "M111.77 -41.88Q108.78 -41.88 106.78 -43.92Q104.79 -45.95 104.79 -49.02Q104.79 -52.01 106.78 -54.08Q108.78 -56.15 111.77 -56.15Q114.92 -56.15 116.87 -54.08Q118.83 -52.01 118.83 -49.02Q118.83 -45.95 116.87 -43.92Q114.92 -41.88 111.77 -41.88Z";
 
 export const BRAND = {
-  ink: "#0A2742",
-  cyan: "#0596BC",
-  cyanTop: "#16B3DB",
-  cyanBottom: "#0590B8",
-  tileTop: "#0FA8D2",
-  tileBottom: "#0389AE",
-  coral: "#FF6A45",
+  ink: "#171717",
+  cyan: "#FF7A1A",
+  cyanTop: "#FF8F3D",
+  cyanBottom: "#EE6A0E",
+  tileTop: "#FF8A33",
+  tileBottom: "#E8620A",
+  coral: "#FF7A1A",
   white: "#FFFFFF",
 } as const;
 
@@ -64,11 +64,11 @@ export const MARK_VIEWBOX = "23 18 73.05 84";
 /** App icon (120 box): white C with ink eyes on a cyan tile with a soft drop shadow. */
 export function appIconInner(id: string, opts: { rounded?: boolean; dark?: boolean } = {}): string {
   const rounded = opts.rounded ?? true;
-  const top = opts.dark ? "#14406A" : BRAND.tileTop;
+  const top = opts.dark ? "#2A2A2A" : BRAND.tileTop;
   const bottom = opts.dark ? BRAND.ink : BRAND.tileBottom;
-  const eye = opts.dark ? "#22B8DA" : BRAND.ink;
+  const eye = opts.dark ? "#FF7A1A" : BRAND.ink;
   const clip = rounded ? `<clipPath id="${id}r"><rect width="120" height="120" rx="27"/></clipPath>` : "";
-  return `<defs>${clip}<linearGradient id="${id}bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient><linearGradient id="${id}c" gradientUnits="userSpaceOnUse" x1="35" y1="20" x2="75" y2="100"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D3EEF6"/></linearGradient><filter id="${id}d" filterUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="200"><feGaussianBlur stdDeviation="2.6"/></filter></defs><g${rounded ? ` clip-path="url(#${id}r)"` : ""}><rect width="120" height="120" fill="url(#${id}bg)"/><g filter="url(#${id}d)" opacity=".3" transform="translate(0 2.6)"><path d="${CAL_C}" fill="#023E55" fill-rule="evenodd"/></g><path d="${CAL_C}" fill="url(#${id}c)" fill-rule="evenodd"/>${CAL_EYES.map((e) => `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${eye}"/><circle cx="${e.sx}" cy="${e.sy}" r="${e.sr}" fill="#FFFFFF"/>`).join("")}</g>`;
+  return `<defs>${clip}<linearGradient id="${id}bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient><linearGradient id="${id}c" gradientUnits="userSpaceOnUse" x1="35" y1="20" x2="75" y2="100"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE6D2"/></linearGradient><filter id="${id}d" filterUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="200"><feGaussianBlur stdDeviation="2.6"/></filter></defs><g${rounded ? ` clip-path="url(#${id}r)"` : ""}><rect width="120" height="120" fill="url(#${id}bg)"/><g filter="url(#${id}d)" opacity=".3" transform="translate(0 2.6)"><path d="${CAL_C}" fill="#7A2E00" fill-rule="evenodd"/></g><path d="${CAL_C}" fill="url(#${id}c)" fill-rule="evenodd"/>${CAL_EYES.map((e) => `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="${eye}"/><circle cx="${e.sx}" cy="${e.sy}" r="${e.sr}" fill="#FFFFFF"/>`).join("")}</g>`;
 }
 
 /** Favicon (120 box): flat white C with bigger ink eyes on a cyan tile, readable at 16px. */
