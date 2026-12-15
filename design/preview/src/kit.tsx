@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowRight, Bookmark, Calendar, Check, Close, GraduationCap, ListPlus, Plus, Search, Sliders, Trash } from "../../components/icons";
+import { ArrowRight, Bookmark, Calendar, GraduationCap, ListPlus, Plus, Search, Sliders, Trash } from "../../components/icons";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { AnswerChoice, AnswerGroup, Badge, Card, Checkbox, Chip, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented, Switch, Textarea, Tile } from "../../components/controls";
@@ -296,9 +296,9 @@ export function Kit() {
               <AnswerChoice value="d" letter="D">x = 8</AnswerChoice>
             </AnswerGroup>
           </Demo>
-          <Demo label="After an answer: the exact MacBook green and red, with Apple's dark glyph colours">
-            <Button variant="tactile-ok" size="lg"><Check />Correct, continue</Button>
-            <Button variant="tactile-bad" size="lg"><Close />Got it</Button>
+          <Demo label="After checking: the button keeps its colour, a small MacBook-colour mark says how it went">
+            <ConfirmButton variant="tactile" size="lg" label="Check answer" kind="check" doneLabel="Correct" state="done" />
+            <ConfirmButton variant="tactile" size="lg" label="Check answer" kind="check" doneLabel="Correct" state="wrong" />
           </Demo>
         </Block>
 

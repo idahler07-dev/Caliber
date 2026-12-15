@@ -335,7 +335,41 @@ export function ListRow({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-100 hover:bg-subtle", className)} {...props} />;
 }
 
-/* ---------- Answer choices (Radix radio group: arrow keys move) ---------- */
+/* ---------- Result mark ----------
+ * The only place the exact macOS window colours fill a shape: a small circle
+ * like the window buttons, with Apple's own dark glyph colours (check on green,
+ * cross on red). Used after an answer, on the answer row and the Check button.
+ * Calm and test-like on purpose: no big coloured fills, no bounce, no shake.
+ */
+export function ResultMark({ result, className }: { result: "right" | "wrong"; className?: string }) {
+  const right = result === "right";
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "grid size-[18px] shrink-0 place-items-center rounded-full",
+        right ? "bg-ok-fill text-ok-ink shadow-[inset_0_0_0_.5px_var(--ok-lip)]" : "bg-bad-fill text-bad-ink shadow-[inset_0_0_0_.5px_var(--bad-lip)]",
+        className,
+      )}
+    >
+      <svg viewBox="0 0 12 12" className="size-[10px]">
+        {right ? (
+          <path d="M2.6 6.3 4.9 8.5 9.4 3.6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        ) : (
+          <path d="m3.4 3.4 5.2 5.2m0-5.2-5.2 5.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        )}
+      </svg>
+    </span>
+  );
+}
+
+/* ---------- Answer choices (Radix radio group: arrow keys move) ----------
+ * Test-like, after Bluebook: a white row, the letter in an outlined circle,
+ * a firm ink outline when chosen. After checking, the right row gets a thin
+ * green outline and "Correct answer", a wrong pick a thin red outline and
+ * "Your answer", each with a small macOS-colour mark. Rows never fill with
+ * colour and never shake.
+ */
 export function AnswerGroup({ className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
   return <RadioGroupPrimitive.Root data-slot="radio-group" className={cn("grid gap-2", className)} {...props} />;
 }
@@ -343,45 +377,42 @@ export function AnswerGroup({ className, ...props }: React.ComponentProps<typeof
 export function AnswerChoice({
   letter,
   result,
+  resultLabel,
   className,
   children,
   ...props
-}: React.ComponentProps<typeof RadioGroupPrimitive.Item> & { letter: string; result?: "right" | "wrong" }) {
+}: React.ComponentProps<typeof RadioGroupPrimitive.Item> & { letter: string; result?: "right" | "wrong"; resultLabel?: string }) {
+  const label = resultLabel ?? (result === "right" ? "Correct answer" : "Your answer");
   return (
     <RadioGroupPrimitive.Item
       data-slot="answer-choice"
       data-result={result}
       className={cn(
-        "group/ac flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white p-3 text-left text-body font-medium text-ink",
+        "group/ac flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white px-3 py-3 text-left text-body font-medium text-ink",
         "shadow-[inset_0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring",
-        "transition-[box-shadow,background-color,transform] duration-150 ease-out hover:bg-subtle active:scale-[.985] disabled:cursor-default",
-        "data-[state=checked]:bg-subtle data-[state=checked]:shadow-[inset_0_0_0_2px_var(--ink)]",
-        "data-[result=right]:bg-ok-bg data-[result=right]:shadow-[inset_0_0_0_2px_var(--ok-fill)]",
-        "data-[result=wrong]:animate-shake data-[result=wrong]:bg-bad-bg data-[result=wrong]:shadow-[inset_0_0_0_2px_var(--bad-fill)]",
+        "transition-[box-shadow,background-color] duration-150 ease-out hover:bg-subtle disabled:cursor-default disabled:hover:bg-white",
+        "data-[state=checked]:shadow-[inset_0_0_0_2px_var(--ink)]",
+        "data-[result=right]:shadow-[inset_0_0_0_1.5px_var(--ok)] data-[result=wrong]:shadow-[inset_0_0_0_1.5px_var(--bad)]",
         className,
       )}
       {...props}
     >
       <span
         className={cn(
-          "grid size-[26px] shrink-0 place-items-center rounded-lg bg-muted text-[12.5px] font-bold text-ink-2 transition-colors duration-150",
-          "group-data-[state=checked]/ac:bg-ink group-data-[state=checked]/ac:text-white",
-          "group-data-[result=right]/ac:bg-ok-fill group-data-[result=right]/ac:text-ok-ink group-data-[result=right]/ac:shadow-[inset_0_0_0_.5px_var(--ok-lip)]",
-          "group-data-[result=wrong]/ac:bg-bad-fill group-data-[result=wrong]/ac:text-bad-ink group-data-[result=wrong]/ac:shadow-[inset_0_0_0_.5px_var(--bad-lip)]",
+          "grid size-7 shrink-0 place-items-center rounded-full bg-white text-[12.5px] font-semibold text-ink-2 shadow-[inset_0_0_0_1.5px_var(--input)] transition-colors duration-150",
+          "group-data-[state=checked]/ac:bg-ink group-data-[state=checked]/ac:text-white group-data-[state=checked]/ac:shadow-none",
+          "group-data-[result]/ac:bg-white group-data-[result]/ac:text-ink-2 group-data-[result]/ac:shadow-[inset_0_0_0_1.5px_var(--input)]",
         )}
       >
-        {/* Right and wrong swap the letter for Apple's own window glyphs (a
-            check, a cross) on the exact macOS colours, so the state never
-            rests on colour alone. */}
-        {result === "right" ? (
-          <svg viewBox="0 0 12 12" aria-label="Right" className="size-3"><path d="M2.5 6.2 5 8.6l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        ) : result === "wrong" ? (
-          <svg viewBox="0 0 12 12" aria-label="Wrong" className="size-3"><path d="m3.2 3.2 5.6 5.6m0-5.6-5.6 5.6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /></svg>
-        ) : (
-          letter
-        )}
+        {letter}
       </span>
-      {children}
+      <span className="min-w-0 flex-1">{children}</span>
+      {result && (
+        <span className={cn("ml-2 inline-flex shrink-0 items-center gap-1.5 text-label font-semibold", result === "right" ? "text-ok-dark" : "text-bad-dark")}>
+          <ResultMark result={result} />
+          <span className="max-sm:sr-only">{label}</span>
+        </span>
+      )}
     </RadioGroupPrimitive.Item>
   );
 }

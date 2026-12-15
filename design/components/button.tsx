@@ -52,16 +52,6 @@ const buttonVariants = cva(
           "active:shadow-[inset_0_1px_0_rgba(255,255,255,.1),0_0_0_var(--ink)]",
           "disabled:translate-y-0 disabled:bg-muted disabled:text-dis disabled:shadow-[0_var(--lip)_0_var(--input)]",
         ],
-        "tactile-ok": [
-          "[--lip:4px] bg-ok-fill text-ok-ink hover:bg-ok-fill-hover focus-visible:outline-ok",
-          "shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_var(--lip)_0_var(--ok-lip),0_calc(var(--lip)+3px)_10px_-3px_rgba(23,23,23,.2)]",
-          "mb-[var(--lip)] duration-300 ease-spring active:scale-100 active:translate-y-(--lip) active:shadow-none active:duration-[34ms]",
-        ],
-        "tactile-bad": [
-          "[--lip:4px] bg-bad-fill text-bad-ink hover:bg-bad-fill-hover focus-visible:outline-bad",
-          "shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_var(--lip)_0_var(--bad-lip),0_calc(var(--lip)+3px)_10px_-3px_rgba(23,23,23,.2)]",
-          "mb-[var(--lip)] duration-300 ease-spring active:scale-100 active:translate-y-(--lip) active:shadow-none active:duration-[34ms]",
-        ],
       },
       size: {
         sm: "h-8 rounded-[10px] px-3 text-label after:absolute after:-inset-y-1.5 after:inset-x-0 [&_svg:not([class*='size-'])]:size-3.5",
