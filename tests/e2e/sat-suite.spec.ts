@@ -1,0 +1,116 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { Client } from "pg";
+
+/*
+ * The SAT suite pages Gemini added in #58, as designed in the Quiet kit (design/SAT-SUITE-PLAN.md).
+ * Each project signs in its own student, so the practice test here never shares data with
+ * sat.spec.ts. Screens go to screens/<project>/sat-suite-*.png for design review.
+ */
+test.use({ storageState: { cookies: [], origins: [] } });
+test.describe.configure({ mode: "serial" });
+
+const who = () => `e2e-sat-suite-${test.info().project.name}@caliber.example`;
+
+async function db<T>(fn: (c: Client) => Promise<T>) {
+  const c = new Client({ connectionString: process.env.DATABASE_URL });
+  await c.connect();
+  try {
+    return await fn(c);
+  } finally {
+    await c.end();
+  }
+}
+
+async function signIn(page: Page) {
+  const req = page.context().request;
+  const { csrfToken } = await (await req.get("/api/auth/csrf")).json();
+  const res = await req.post("/api/auth/callback/demo", { form: { csrfToken, email: who(), callbackUrl: "/home" } });
+  expect(res.ok(), "demo sign-in (needs DEMO_MODE=true)").toBeTruthy();
+  const done = await req.post("/api/onboarding", {
+    data: { ageConfirmed: true, preferredName: "Sam", country: "Uzbekistan", timeZone: "Asia/Tashkent", onboardingStep: 7 },
+  });
+  expect(done.ok(), "finish onboarding").toBeTruthy();
+}
+
+async function reset() {
+  const ids = `select id from "User" where email = $1`;
+  await db(async (c) => {
+    for (const t of ["SatAttempt", "SatReviewItem", "SatTest"]) await c.query(`delete from "${t}" where "userId" in (${ids})`, [who()]);
+  });
+}
+
+async function shoot(page: Page, name: string) {
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `screens/${test.info().project.name}/sat-suite-${name}.png`, fullPage: true, animations: "disabled" });
+}
+
+test.beforeEach(async ({ page }) => {
+  await signIn(page);
+  await reset();
+});
+test.afterAll(reset);
+
+for (const path of ["/sat/practice", "/sat/review", "/sat/tests", "/sat/vocab", "/sat/bank", "/sat"]) {
+  test(`${path} fits the screen and has no serious accessibility problems`, async ({ page }) => {
+    const res = await page.goto(path);
+    expect(res?.status(), "HTTP status").toBeLessThan(400);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await page.waitForLoadState("networkidle").catch(() => {});
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, "no sideways scroll").toBeLessThanOrEqual(0);
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+    const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    expect(serious.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`)).toEqual([]);
+    await shoot(page, path.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "sat");
+  });
+}
+
+test("vocab: flip a card and mark it", async ({ page }) => {
+  await page.goto("/sat/vocab");
+  const card = page.getByTestId("vocab-card");
+  await expect(card).toContainText("corroborate");
+  await card.click();
+  await expect(card).toContainText("confirm or give support");
+  await shoot(page, "vocab-back");
+  await page.getByRole("button", { name: "Got it" }).click();
+  await expect(page.getByTestId("vocab-mastered")).toHaveText("1");
+  await expect(card).not.toContainText("corroborate");
+});
+
+test("practice: filters, mark for review and cross out", async ({ page }) => {
+  await page.goto("/sat/practice?skill=craft-structure");
+  await expect(page.getByTestId("player")).toBeVisible();
+  await page.getByRole("button", { name: "Mark for review", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Marked for review", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Cross out answers" }).click();
+  await page.getByRole("button", { name: "Cross out choice A" }).click();
+  await expect(page.getByRole("button", { name: "Restore choice A" })).toBeVisible();
+  await shoot(page, "practice-tools");
+  await page.getByLabel("Level").selectOption("3");
+  await expect(page.getByTestId("player").or(page.getByText("No questions match"))).toBeVisible();
+});
+
+test("practice test: one question at a time, check page, then results", async ({ page }) => {
+  await page.goto("/sat/tests");
+  await page.getByRole("button", { name: "Start test", exact: true }).click();
+  await expect(page).toHaveURL(/\/sat\/tests\/[^/]+$/);
+  const run = page.getByTestId("test-run");
+  await expect(run).toBeVisible();
+  await run.getByRole("radio").first().click();
+  await shoot(page, "test-question");
+  for (let k = 0; k < 3; k++) await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByRole("button", { name: "Review", exact: true }).click();
+  await expect(page.getByTestId("test-review")).toBeVisible();
+  await shoot(page, "test-review");
+  await page.getByRole("button", { name: "Submit with blanks" }).click();
+  // second module: open the navigator and go to the check page
+  await expect(page.getByText("Module 2 of 2")).toBeVisible();
+  await page.getByRole("button", { name: /Question 1 of \d+/ }).click();
+  await page.getByRole("button", { name: "Check your work" }).click();
+  await page.getByRole("button", { name: "Submit with blanks" }).click();
+  await expect(page.getByTestId("test-done")).toBeVisible();
+  await expect(page.getByTestId("test-done")).toContainText("of 800");
+  await shoot(page, "test-done");
+});
