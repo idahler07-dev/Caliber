@@ -459,3 +459,14 @@ From Gemini's audit (issue #42), taken here: rows inside one card instead of man
 - Onboarding plans every answer: country searches every country (flags load on demand) with five quick picks led by a time-zone guess; grade adds "In college" (transfer); SAT adds "I'm not taking it" (test-optional) and asks the month when it's booked; scores go 400 to 1600 in 10s with - and +; a new budget question drives aid; major searches 60 subjects or takes what you type. The timeline follows every answer.
 - New kit parts: `SearchPick` (combobox, rows in one card) and `countries` (`Flag`, `searchCountries`).
 - Cal's default finish is now **soft**: matte like a vinyl toy, three tones for a real sphere, edge shading, a faint floor bounce on the lower right, a broad sheen, and a small catchlight on open eyes. No glint, no rim glow. Satin, flat and glass stay switchable. Cal is bigger on onboarding (120 laptop, 92 phone).
+
+## Dec 15, Home cues (claude-a, on Daler's notes)
+Daler: Home on phone should be more organised and appealing, with "proper visual cues, but modern and minimalistic", and a better score estimate card.
+- Every card opens with `CardTitle`: a small grey icon tile, the title, an optional action. The icon is the card's only decoration.
+- Next step (dark card): icon tile, "Next step" and a "Brown · RD" chip; the due date sits on one line with a calendar icon ("Wed, Dec 23"); the button fills the width on phone.
+- Deadlines: the date tile turns pale red in the last 3 days, every row ends in a chevron.
+- SAT today: topic chips and minutes under the count; a 7-day practice row (cyan ticks, today ringed). The play button is 48px on phone.
+- Score estimate is its own card (`ScoreEstimate`): the range as the headline, a green "+40 since Dec 1", the range on 400-1600 with ticks and the goal marked in ink, "Goal 1450 · 70 points to go", the two sections with their own bars, and what it is based on.
+- Profile strength: ring, "3 of 5 parts done", and the top fix as a row with its minutes.
+- Phone tabs: the current tab sits on a soft pill that slides between tabs.
+- Green only for a rise (`Change`); a dip stays grey, never red.

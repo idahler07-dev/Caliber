@@ -81,6 +81,7 @@ function useMinWidth(px: number) {
 
 /* Phone bottom tabs (PLAN 3.2): Home, Colleges, Apply, SAT, Cal. */
 export function BottomTabs({ tabs, current }: { tabs: NavLink[]; current?: string }) {
+  const id = React.useId();
   return (
     <nav
       aria-label="Main tabs"
@@ -96,12 +97,14 @@ export function BottomTabs({ tabs, current }: { tabs: NavLink[]; current?: strin
                 href={t.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "flex h-14 flex-col items-center justify-center gap-0.5 text-overline font-semibold no-underline outline-2 -outline-offset-4 outline-transparent transition-colors duration-150 focus-visible:outline-ring",
+                  "flex h-[60px] flex-col items-center justify-center gap-1 text-overline font-semibold no-underline outline-2 -outline-offset-4 outline-transparent transition-colors duration-150 focus-visible:outline-ring",
                   on ? "text-ink" : "text-muted-foreground",
                 )}
               >
-                <span className="relative grid h-7 w-12 place-items-center">
-                  {Icon && <Icon filled={on} className="relative size-6" aria-hidden="true" />}
+                <span className="relative grid h-7 w-14 place-items-center">
+                  {/* the current tab sits on a soft pill that slides between tabs */}
+                  {on && <motion.span layoutId={"tab-" + id} className="absolute inset-0 rounded-full bg-soft" transition={SPRING} />}
+                  {Icon && <Icon filled={on} className="relative size-[22px]" aria-hidden="true" />}
                 </span>
                 {t.label}
               </a>

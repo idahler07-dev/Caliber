@@ -13,7 +13,7 @@
 import * as React from "react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { motion } from "motion/react";
-import { HelpCircle, Info } from "./icons";
+import { Check, HelpCircle, Info, TrendUp, type Icon } from "./icons";
 import { Badge } from "./controls";
 import { Tooltip } from "./overlays";
 import { cn } from "@/lib/utils";
@@ -270,13 +270,196 @@ export function DueIn({ days, date, className }: { days: number; date: string; c
 }
 
 /* Calendar tile (month over day): the one look for a date in a list row. */
-export function DateTile({ date, className }: { date: string; className?: string }) {
+export function DateTile({ date, soon, className }: { date: string; soon?: boolean; className?: string }) {
   const [mon = "", day = ""] = date.split(" ");
+  // soon (3 days or less): the tile itself turns a pale red, so the row reads as "now" before its words are read
   return (
-    <span aria-hidden="true" className={cn("flex size-10 shrink-0 flex-col items-center justify-center rounded-[10px] bg-white leading-none shadow-[inset_0_0_0_1px_var(--border)]", className)}>
-      <span className="text-[10px] font-medium text-muted-foreground">{mon}</span>
-      <span className="mt-0.5 text-[15px] font-semibold text-ink tabular-nums">{day}</span>
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex size-10 shrink-0 flex-col items-center justify-center rounded-[10px] leading-none",
+        soon ? "bg-bad-bg shadow-[inset_0_0_0_1px_var(--bad-line)]" : "bg-white shadow-[inset_0_0_0_1px_var(--border)]",
+        className,
+      )}
+    >
+      <span className={cn("text-[10px] font-semibold", soon ? "text-bad-dark" : "text-muted-foreground")}>{mon}</span>
+      <span className={cn("mt-0.5 text-[15px] font-semibold tabular-nums", soon ? "text-bad-dark" : "text-ink")}>{day}</span>
     </span>
+  );
+}
+
+/*
+ * Card title (Home and app cards): a small grey icon tile, the title, and an
+ * optional action on the right. The icon names the kind of card at a glance;
+ * it is the only decoration a card gets.
+ */
+export function CardTitle({ icon: I, title, aside, className }: { icon: Icon; title: string; aside?: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("flex items-center gap-2.5", className)}>
+      <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-lg bg-tile text-ink-2">
+        <I className="size-4" />
+      </span>
+      <h2 className="min-w-0 flex-1 truncate text-body font-semibold tracking-[-.01em] text-ink">{title}</h2>
+      {aside}
+    </div>
+  );
+}
+
+/* Change since a date: green and an arrow up when it rose, grey when flat or down. Never red: a dip is not an alarm. */
+export function Change({ value, since, className }: { value: number; since: string; className?: string }) {
+  const up = value > 0;
+  return (
+    <span
+      className={cn(
+        "inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold tabular-nums",
+        up ? "bg-ok-bg text-ok-dark" : "bg-tile text-ink-2",
+        className,
+      )}
+    >
+      {up && <TrendUp className="size-3.5" bold aria-hidden="true" />}
+      {up ? "+" : value < 0 ? "−" : ""}
+      {Math.abs(value)}
+      <span className="font-medium opacity-80">since {since}</span>
+    </span>
+  );
+}
+
+/*
+ * Score estimate (SAT): the range as the headline, its change, then the range on
+ * the 400-1600 scale with the student's goal marked, then the two sections.
+ * Cyan is progress (the range); ink marks the goal.
+ */
+export function ScoreEstimate({
+  low,
+  high,
+  goal,
+  change,
+  since,
+  sections,
+  basis,
+  min = 400,
+  max = 1600,
+}: {
+  low: number;
+  high: number;
+  goal?: number;
+  change?: number;
+  since?: string;
+  sections?: { label: string; low: number; high: number; min?: number; max?: number }[];
+  basis?: React.ReactNode;
+  min?: number;
+  max?: number;
+}) {
+  const at = (v: number, a = min, b = max) => ((v - a) / (b - a)) * 100;
+  const mid = Math.round((low + high) / 2 / 10) * 10;
+  const toGo = goal != null ? goal - high : 0;
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <span className="text-[30px] font-semibold leading-9 tracking-[-.025em] text-ink tabular-nums">
+          {low}–{high}
+        </span>
+        {change != null && since && <Change value={change} since={since} />}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <div
+          role="img"
+          aria-label={`Score estimate ${low} to ${high} on a scale of ${min} to ${max}${goal ? `, goal ${goal}` : ""}`}
+          className="relative h-2.5 rounded-full bg-track"
+        >
+          {[800, 1200].map((t) => (
+            <span key={t} aria-hidden="true" className="absolute inset-y-0 w-px bg-white" style={{ left: `${at(t)}%` }} />
+          ))}
+          <motion.div
+            className="absolute inset-y-0 rounded-full bg-cal-strong"
+            style={{ left: `${at(low)}%` }}
+            initial={{ width: 0 }}
+            animate={{ width: `${Math.max(3, at(high) - at(low))}%` }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+          />
+          {goal != null && (
+            <span aria-hidden="true" className="absolute -top-1 -bottom-1 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: `${at(goal)}%` }} />
+          )}
+        </div>
+        <div className="relative h-4 text-caption text-muted-foreground tabular-nums" aria-hidden="true">
+          {[min, 800, 1200, max].map((t, i, a) => (
+            <span key={t} className={cn("absolute", i === 0 ? "left-0" : i === a.length - 1 ? "right-0" : "-translate-x-1/2")} style={i === 0 || i === a.length - 1 ? undefined : { left: `${at(t)}%` }}>
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {goal != null && (
+        <div className="flex items-center gap-2 text-label text-ink-2">
+          <span aria-hidden="true" className="h-3 w-0.5 rounded-full bg-ink" />
+          <span>
+            Goal <b className="font-semibold text-ink tabular-nums">{goal}</b>
+            {toGo > 0 ? <span className="text-muted-foreground"> · {toGo} points to go</span> : <span className="text-ok-dark"> · reached</span>}
+          </span>
+          <span className="sr-only">. Middle of the estimate: {mid}.</span>
+        </div>
+      )}
+
+      {sections && sections.length > 0 && (
+        <dl className="flex flex-col border-t pt-1">
+          {sections.map((s) => {
+            const a = s.min ?? 200;
+            const b = s.max ?? 800;
+            return (
+              <div key={s.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 border-b py-3 last:border-b-0 last:pb-0">
+                <dt className="truncate text-sm font-medium text-ink-2">{s.label}</dt>
+                <dd className="text-sm font-semibold text-ink tabular-nums">
+                  {s.low}–{s.high}
+                </dd>
+                <dd className="col-span-2 relative h-1.5 rounded-full bg-track" aria-hidden="true">
+                  <span className="absolute inset-y-0 rounded-full bg-cal-strong/70" style={{ left: `${at(s.low, a, b)}%`, width: `${Math.max(3, at(s.high, a, b) - at(s.low, a, b))}%` }} />
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      )}
+
+      {basis && (
+        <p className="flex items-start gap-1.5 text-label leading-5 text-muted-foreground">
+          <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          <span>{basis}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* Last 7 days of practice: one dot a day, a tick on days with a finished set, today ringed. */
+export function WeekDots({ days, className }: { days: { label: string; done: boolean; today?: boolean }[]; className?: string }) {
+  const n = days.filter((d) => d.done).length;
+  return (
+    <div className={cn("flex items-center justify-between gap-3", className)}>
+      <ol aria-label={`Practice in the last 7 days: ${n} of 7 days`} className="flex gap-1.5">
+        {days.map((d, i) => (
+          <li key={i} className="flex flex-col items-center gap-1">
+            <span
+              className={cn(
+                "grid size-6 place-items-center rounded-full",
+                d.done ? "bg-cal-strong text-white" : "bg-tile",
+                d.today && !d.done && "bg-white shadow-[inset_0_0_0_1.5px_var(--ink)]",
+              )}
+            >
+              {d.done && <Check className="size-3" bold aria-hidden="true" />}
+            </span>
+            <span className={cn("text-[10px] font-medium leading-none", d.today ? "text-ink" : "text-muted-foreground")} aria-hidden="true">
+              {d.label}
+            </span>
+            <span className="sr-only">{d.done ? "practised" : d.today ? "today, not yet" : "no practice"}</span>
+          </li>
+        ))}
+      </ol>
+      <span className="text-label text-muted-foreground tabular-nums">
+        <b className="font-semibold text-ink">{n}</b> of 7 days
+      </span>
+    </div>
   );
 }
 

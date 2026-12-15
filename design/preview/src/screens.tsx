@@ -1,6 +1,6 @@
 import * as React from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import { ArrowLeft, ArrowRight, Book, Calendar, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, Home, Mail, MailOpen, Minus, Plus, User, Wallet } from "../../components/icons";
+import { ArrowLeft, ArrowRight, Book, Calendar, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, Home, Lightning, Mail, MailOpen, Minus, Pencil, Plus, Target, User, Wallet } from "../../components/icons";
 import { Flag, allCountries, countryName, searchCountries } from "../../components/countries";
 import { SearchPick, type PickItem } from "../../components/search-pick";
 import { Button } from "../../components/button";
@@ -15,7 +15,7 @@ import { AskCal, QuickReplies, type ChatMessage } from "../../components/cal-cha
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
-import { DateTile, DueIn, FocusStat, ScoreRange, StepsBar } from "../../components/data";
+import { CardTitle, DateTile, DueIn, FocusStat, ScoreEstimate, StepsBar, WeekDots } from "../../components/data";
 import { CodeInput, type CodeState } from "../../components/code-input";
 import { cn } from "@/lib/utils";
 
@@ -1185,44 +1185,66 @@ export function HomeScreen() {
     >
       <PageHeader kicker="Monday, December 14" title="Good afternoon, Priya" lede={mode === "new" ? "Let's finish setting you up." : "One thing matters most today."} />
 
-      <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 pt-8 max-lg:grid-cols-1 max-md:pt-6">
-        <div className="flex flex-col gap-5">
+      <div className="grid grid-cols-[minmax(0,1fr)_320px] gap-5 pt-8 max-lg:grid-cols-1 max-md:gap-4 max-md:pt-5">
+        <div className="flex flex-col gap-5 max-md:gap-4">
           {/* Next step: the one primary action of the page */}
           <Card className="gap-4 bg-ink p-6 text-white shadow-[var(--sh-md)] max-md:p-5">
-            <div className="text-sm font-medium text-white/70">Next step</div>
+            <div className="flex items-center gap-2.5">
+              <span aria-hidden="true" className="grid size-7 place-items-center rounded-lg bg-white/10 text-white">
+                {mode === "new" ? <Plus className="size-4" /> : <Pencil className="size-4" />}
+              </span>
+              <span className="flex-1 text-sm font-medium text-white/70">Next step</span>
+              {mode === "filled" && <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-white/85">Brown · RD</span>}
+            </div>
             {mode === "loading" ? (
               <Loading label="Loading your next step">
                 <div className="h-7 w-2/3 rounded-lg bg-white/12" />
               </Loading>
             ) : (
-              <div className="text-h3 font-semibold leading-8 tracking-[-.015em]">{mode === "new" ? "Add your activities" : "Finish your Why Brown essay"}</div>
+              <div className="text-h3 font-semibold leading-8 tracking-[-.015em] max-md:text-title max-md:leading-7">{mode === "new" ? "Add your activities" : "Finish your Why Brown essay"}</div>
             )}
             {mode === "filled" && (
               <div className="grid grid-cols-2 gap-6 border-t border-white/12 pt-4 max-sm:gap-4">
                 <FocusStat dark label="Words" value="120" unit="/ 250" progress={120 / 250} />
-                <FocusStat dark label="Due" value="9" unit="days left" line="Wednesday, Dec 23" className="border-l border-white/12 pl-6 max-sm:pl-4" />
+                <FocusStat
+                  dark
+                  label="Due"
+                  value="9"
+                  unit="days left"
+                  line={
+                    <span className="flex items-center gap-1.5 whitespace-nowrap">
+                      <Calendar className="size-3.5" aria-hidden="true" />
+                      Wed, Dec 23
+                    </span>
+                  }
+                  className="border-l border-white/12 pl-6 max-sm:pl-4"
+                />
               </div>
             )}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button size="lg" className="bg-white text-ink shadow-none hover:bg-white/90">
+              <Button size="lg" className="bg-white text-ink shadow-none hover:bg-white/90 max-sm:w-full">
                 {mode === "new" ? "Add activities" : "Open essay"}
                 <ArrowRight />
               </Button>
-              {mode === "new" && <span className="text-sm text-white/70">About 10 minutes</span>}
+              {mode === "new" && (
+                <span className="flex items-center gap-1.5 text-sm text-white/70">
+                  <Clock className="size-4" aria-hidden="true" />
+                  About 10 minutes
+                </span>
+              )}
             </div>
           </Card>
 
           {mode !== "loading" && mode === "new" && (
-            <Card>
-              <div className="flex flex-col gap-3">
-                <h2 className="text-lg font-semibold tracking-[-.01em]">Finish setting up</h2>
-                <StepsBar done={2} total={5} line="2 of 5 done" />
-              </div>
-              <div className="-mx-2 -my-2 flex flex-col">
-                {SETUP.map(([t, , ok]) => (
+            <Card className="gap-4">
+              <CardTitle icon={CheckCircle} title="Finish setting up" aside={<span className="text-label text-muted-foreground tabular-nums">2 of 5</span>} />
+              <StepsBar done={2} total={5} />
+              <div className="-mx-3 -mb-2 flex flex-col">
+                {SETUP.map(([t, min, ok]) => (
                   <ListRow key={t} className="cursor-pointer">
                     <span className={cn("grid size-6 place-items-center rounded-full", ok ? "bg-ink text-white" : "shadow-[inset_0_0_0_1.5px_var(--input)]")}>{ok && <Check className="size-3.5" bold />}</span>
                     <span className={cn("flex-1 text-sm font-semibold", ok && "text-muted-foreground line-through decoration-1")}>{t}</span>
+                    {!ok && <span className="text-label text-muted-foreground tabular-nums">{min} min</span>}
                     {!ok && <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />}
                   </ListRow>
                 ))}
@@ -1230,19 +1252,16 @@ export function HomeScreen() {
             </Card>
           )}
 
-          <Card>
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold tracking-[-.01em]">Deadlines</h2>
-              <Button variant="link" size="sm">See all</Button>
-            </div>
+          <Card className="gap-3">
+            <CardTitle icon={Calendar} title="Deadlines" aside={<Button variant="link" size="sm">See all</Button>} />
             {mode === "loading" && (
               <Loading label="Loading deadlines">
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-4 py-1">
                   {[0, 1, 2].map((k) => (
                     <div key={k} className="flex items-center gap-3">
                       <Skeleton className="size-10 rounded-[10px]" />
                       <div className="flex flex-1 flex-col gap-2"><Skeleton className="h-3.5 w-1/2" /><Skeleton className="h-3 w-1/3" /></div>
-                      <Skeleton className="h-6 w-20 rounded-full" />
+                      <Skeleton className="h-4 w-14 rounded-full" />
                     </div>
                   ))}
                 </div>
@@ -1252,17 +1271,18 @@ export function HomeScreen() {
               <EmptyState className="py-6" icon={GraduationCap} title="No deadlines yet" line="Add colleges to your list and their deadlines show up here." action={<Button variant="secondary">Build your list</Button>} />
             )}
             {mode === "filled" && (
-              <div className="-mx-2 -my-2 flex flex-col">
+              <div className="-mx-3 -mb-2 flex flex-col">
                 {[...DEADLINES].sort((a, b) => a[4] - b[4]).map(([college, what, round, date, days]) => (
-                  <ListRow key={what} className="cursor-pointer">
-                    <DateTile date={date} />
+                  <ListRow key={what} className="cursor-pointer gap-3 [&+&]:mt-0.5">
+                    <DateTile date={date} soon={days <= 3} />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium leading-5 text-ink">{what}</div>
+                      <div className="truncate text-sm font-semibold leading-5 text-ink">{what}</div>
                       <div className="truncate text-label text-muted-foreground">
                         {college.replace(/^University of /, "").replace(/ University$/, "")} · {round}
                       </div>
                     </div>
                     <DueIn days={days} date={date} />
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   </ListRow>
                 ))}
               </div>
@@ -1270,38 +1290,82 @@ export function HomeScreen() {
           </Card>
 
           <Card className="gap-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold tracking-[-.01em]">SAT today</h2>
-            </div>
+            <CardTitle icon={Lightning} title="SAT today" />
             {mode === "loading" ? (
               <Loading label="Loading today's set"><Skeleton className="h-14 w-full rounded-xl" /></Loading>
             ) : (
-              <div className="flex items-center gap-4">
-                <PlayButton label="Practise today's set" />
+              <div className="flex items-center gap-3.5">
+                <PlayButton label="Practise today's set" className="max-sm:size-12" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-body font-semibold">12 questions</div>
-                  <div className="text-label text-muted-foreground">Algebra and Transitions · about 15 min</div>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    {["Algebra", "Transitions"].map((t) => (
+                      <span key={t} className="rounded-md bg-tile px-1.5 py-0.5 text-caption font-medium text-ink-2">{t}</span>
+                    ))}
+                    <span className="flex items-center gap-1 text-caption text-muted-foreground">
+                      <Clock className="size-3.5" aria-hidden="true" />
+                      15 min
+                    </span>
+                  </div>
                 </div>
                 <ConfirmButton variant="secondary" size="sm" label="Save for later" leadKind="bookmark" kind="bookmark" doneLabel="Saved" className="max-sm:hidden" />
               </div>
             )}
-            {mode === "filled" && <ScoreRange low={1310} high={1380} />}
+            {mode === "filled" && (
+              <WeekDots
+                className="border-t pt-4"
+                days={[
+                  { label: "T", done: true },
+                  { label: "W", done: true },
+                  { label: "T", done: false },
+                  { label: "F", done: true },
+                  { label: "S", done: false },
+                  { label: "S", done: true },
+                  { label: "M", done: false, today: true },
+                ]}
+              />
+            )}
           </Card>
         </div>
 
-        {/* Right rail */}
-        <aside aria-label="Shortcuts" className="flex flex-col gap-5">
+        {/* Right rail (under the main column on phone) */}
+        <aside aria-label="Your progress" className="flex flex-col gap-5 max-md:gap-4">
+          {mode === "filled" && (
+            <Card className="gap-4">
+              <CardTitle icon={Target} title="Score estimate" aside={<span className="text-label text-muted-foreground">Updated today</span>} />
+              <ScoreEstimate
+                low={1310}
+                high={1380}
+                goal={1450}
+                change={40}
+                since="Dec 1"
+                sections={[
+                  { label: "Reading and Writing", low: 650, high: 690 },
+                  { label: "Math", low: 660, high: 690 },
+                ]}
+                basis="From your last 120 practice questions. Practise more to narrow the range."
+              />
+            </Card>
+          )}
           <Card className="gap-3">
-            <div className="flex items-center gap-3">
-              <CRing value={0.6} size={56} label title="Profile strength 60%" />
-              <div>
-                <h2 className="text-base font-semibold">Profile strength</h2>
-                <p className="text-label text-muted-foreground">Top fix: add 2 activities</p>
+            <div className="flex items-center gap-3.5 border-b pb-4">
+              <CRing value={mode === "new" ? 0.2 : 0.6} size={52} label title={`Profile strength ${mode === "new" ? 20 : 60}%`} />
+              <div className="min-w-0">
+                <h2 className="text-body font-semibold tracking-[-.01em]">Profile strength</h2>
+                <p className="text-label text-muted-foreground">{mode === "new" ? "1 of 5 parts done" : "3 of 5 parts done"}</p>
               </div>
             </div>
-            <Button variant="soft" size="sm" className="self-start">
-              Improve profile
-            </Button>
+            <a href="#profile" className="-mx-3 -mb-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink no-underline outline-2 -outline-offset-2 outline-transparent transition-colors duration-100 hover:bg-subtle focus-visible:outline-ring">
+              <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-tile text-ink-2">
+                <Plus className="size-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-medium text-muted-foreground">Top fix</span>
+                <span className="block truncate text-sm font-semibold">Add 2 activities</span>
+              </span>
+              <span className="text-label text-muted-foreground tabular-nums">10 min</span>
+              <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+            </a>
           </Card>
         </aside>
       </div>
