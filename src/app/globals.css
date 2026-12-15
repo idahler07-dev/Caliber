@@ -1,2 +1,18 @@
 @import "tailwindcss";
 @import "./tokens.css";
+
+/* College ribbon on the landing page: one row of marks that drifts left, edges fading out. */
+@keyframes ribbon { to { transform: translateX(-50%); } }
+.ribbon-mask { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.ribbon-track { animation: ribbon 60s linear infinite; }
+.ribbon-mask:hover .ribbon-track, .ribbon-mask:focus-within .ribbon-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .ribbon-track { animation: none; }
+}
+
+/* Soft dotted canvas that fades out toward the edges, behind the landing hero. */
+.hero-dots {
+  background-image: radial-gradient(#17171714 1px, transparent 1px);
+  background-size: 20px 20px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+}

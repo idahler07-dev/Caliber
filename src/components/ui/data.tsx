@@ -17,6 +17,7 @@ import { Check, HelpCircle, Info, type Icon } from "./icons";
 import { Badge } from "./controls";
 import { Tooltip } from "./overlays";
 import { cn } from "@/lib/utils";
+import { COLLEGE_LOGO_SOURCE_LABEL, collegeLogoPath } from "@/lib/college-logos";
 
 export function StatTile({ label, value, line, className }: { label: string; value: React.ReactNode; line?: React.ReactNode; className?: string }) {
   return (
@@ -128,10 +129,11 @@ export function DeadlinePill({ daysLeft, done }: { daysLeft: number; done?: bool
 
 /*
  * College logo (PLAN 13): the college's own logo in a rounded square tile with
- * a hairline, sized to the row. `src` comes from the college record, which also
- * stores where the logo came from (`source`, shown on hover and to screen
- * readers). With no logo, or one that fails to load, a monogram tile in the
- * kit's neutrals: never a guessed or redrawn logo.
+ * a hairline, sized to the row. Without `src`, the logo file Caliber has for
+ * that college name (src/lib/college-logos.ts, from Wikimedia Commons, each
+ * file's source and licence in public/college-logos/sources.json). Where the
+ * logo came from is shown on hover. With no logo, or one that fails to load, a
+ * monogram tile in the kit's neutrals: never a guessed or redrawn logo.
  */
 export function CollegeLogo({
   name,
@@ -149,19 +151,22 @@ export function CollegeLogo({
   className?: string;
 }) {
   const [broken, setBroken] = React.useState(false);
+  const known = src ? undefined : collegeLogoPath(name);
+  const file = src ?? known;
+  const credit = source ?? (known ? COLLEGE_LOGO_SOURCE_LABEL : undefined);
   const words = name.replace(/^(The)\s+/i, "").split(/\s+/);
   const core = words.filter((w) => /^[A-Z]/.test(w) && !/^(University|College|Institute|Of)$/i.test(w));
   const initials = (core.length ? core : words).slice(0, 2).map((w) => w[0]).join("");
   const radius = Math.round(size * 0.26);
-  const show = src && !broken;
+  const show = file && !broken;
   return (
     <span
-      title={show && source ? `${name} logo · ${source}` : undefined}
+      title={show && credit ? `${name} logo · ${credit}` : undefined}
       className={cn("relative grid shrink-0 place-items-center overflow-hidden bg-white", show && "shadow-[0_0_0_1px_var(--border),var(--sh-xs)]", className)}
       style={{ width: size, height: size, borderRadius: radius }}
     >
       {show ? (
-        <img src={src} alt={`${name} logo`} className="size-full object-contain p-[12%]" onError={() => setBroken(true)} />
+        <img src={file} alt={`${name} logo`} loading="lazy" decoding="async" className="size-full object-contain p-[12%]" onError={() => setBroken(true)} />
       ) : (
         <span
           aria-hidden="true"
