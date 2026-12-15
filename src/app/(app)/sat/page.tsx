@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { officialBankEnabled } from "@/lib/sat/official";
-import { Play } from "lucide-react";
+import { Play } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";

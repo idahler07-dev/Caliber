@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass, GraduationCap } from "lucide-react";
+import { Compass, GraduationCap } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
 import { EmptyState } from "@/components/ui/states";

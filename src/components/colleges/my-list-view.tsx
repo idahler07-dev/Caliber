@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import * as React from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, Info, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, Info, Trash2 } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/controls";

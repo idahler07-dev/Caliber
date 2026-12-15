@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpenText, Calculator, RotateCcw, Target } from "lucide-react";
+import { ArrowRight, BookOpenText, Calculator, RotateCcw, Target } from "@/components/ui/icons";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { Button } from "@/components/ui/button";

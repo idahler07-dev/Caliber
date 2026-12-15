@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Plus, Search, Target, X } from "lucide-react";
+import { ArrowRight, Plus, Search, Target, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label, Overline } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";

@@ -14,7 +14,7 @@ import {
   Flag,
   Lock,
   Sparkles,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import type {
   AffordabilityRisk,
   ApplicationPlatform,

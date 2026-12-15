@@ -7,7 +7,7 @@
 import * as React from "react";
 import { Checkbox as CheckboxPrimitive, Label as LabelPrimitive, Progress as ProgressPrimitive, RadioGroup as RadioGroupPrimitive, Switch as SwitchPrimitive, Toggle as TogglePrimitive, ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
 import { AnimatePresence, motion } from "motion/react";
-import { CircleAlert } from "lucide-react";
+import { AlertCircle } from "./icons";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -20,8 +20,8 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
       className={cn(
         "h-10 w-full min-w-0 rounded-[10px] bg-white px-3 text-body max-sm:h-11 max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow,background-color] duration-150 ease-out",
-        "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
-        "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] aria-invalid:focus-visible:shadow-[0_0_0_2px_var(--bad),0_0_0_5px_rgba(209,52,21,.12)]",
+        "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
+        "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] aria-invalid:focus-visible:shadow-[0_0_0_2px_var(--bad),0_0_0_5px_rgba(200,49,42,.12)]",
         "disabled:cursor-not-allowed disabled:bg-muted disabled:text-dis disabled:shadow-[0_0_0_1px_var(--border)]",
         "[font-feature-settings:'tnum'_1] file:border-0 file:bg-transparent",
         className,
@@ -38,7 +38,7 @@ export function Textarea({ className, ...props }: React.ComponentProps<"textarea
       data-slot="textarea"
       className={cn(
         "flex field-sizing-content min-h-16 w-full rounded-[10px] bg-white px-3 py-2 text-body max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
-        "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
+        "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
         className,
       )}
       {...props}
@@ -71,7 +71,7 @@ export function FieldError({ id, msg }: { id?: string; msg?: string }) {
           role="alert"
         >
           <span className="flex items-center gap-1.5 pt-1.5 text-label font-medium text-bad">
-            <CircleAlert className="size-3.5 shrink-0" />
+            <AlertCircle className="size-3.5 shrink-0" />
             {msg}
           </span>
         </motion.p>
@@ -122,7 +122,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
       data-slot="switch"
       className={cn(
         "peer group/sw relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center justify-start rounded-full p-0.5 outline-2 outline-offset-2 outline-transparent after:absolute after:-inset-x-0.5 after:-inset-y-2.5",
-        "bg-soft-press shadow-[inset_0_1px_2px_rgba(11,27,43,.12)] transition-colors duration-200 ease-out focus-visible:outline-ring data-[state=checked]:justify-end data-[state=checked]:bg-ink",
+        "bg-soft-press shadow-[inset_0_1px_2px_rgba(23,23,23,.12)] transition-colors duration-200 ease-out focus-visible:outline-ring data-[state=checked]:justify-end data-[state=checked]:bg-ink",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
@@ -134,7 +134,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
           transition={TOGGLE_SPRING}
           whileTap={{ scaleX: 1.12, scaleY: 0.94 }}
           data-slot="switch-thumb"
-          className="pointer-events-none block size-5 rounded-full bg-white shadow-[0_1px_2px_rgba(11,27,43,.25),0_2px_6px_-2px_rgba(11,27,43,.2)]"
+          className="pointer-events-none block size-5 rounded-full bg-white shadow-[0_1px_2px_rgba(23,23,23,.25),0_2px_6px_-2px_rgba(23,23,23,.2)]"
         />
       </SwitchPrimitive.Thumb>
     </SwitchPrimitive.Root>
@@ -174,7 +174,7 @@ export function Segmented<T extends string>({
       value={value}
       onValueChange={(v: string) => v && onChange(v as T)}
       aria-label={label}
-      className={cn("inline-flex rounded-xl bg-muted p-1 shadow-[inset_0_0_0_1px_rgba(11,27,43,.04)]", className)}
+      className={cn("inline-flex rounded-xl bg-muted p-1 shadow-[inset_0_0_0_1px_rgba(23,23,23,.04)]", className)}
     >
       {options.map((o) => (
         <ToggleGroupPrimitive.Item
@@ -185,7 +185,7 @@ export function Segmented<T extends string>({
           {value === o.value && (
             <motion.span
               layoutId={id}
-              className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_rgba(11,27,43,.06),var(--sh-sm)]"
+              className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_rgba(23,23,23,.06),var(--sh-sm)]"
               transition={TOGGLE_SPRING}
             />
           )}
@@ -253,21 +253,21 @@ export function Chip({
 }
 
 /* ---------- Status tag (shows a status only, never filters) ----------
- * No painted fills: a white tag with a firm 1.5px outline in the status
- * colour, a solid status dot and dark text, so colour marks the status
- * without highlighting the words. Text passes WCAG AA on white (checked in
- * CI). "solid" is kept for the one state that needs attention now (overdue).
+ * Quiet style (Dec 15): no pill, no outline, no fill. A small status dot and
+ * plain text, so a status reads as a fact on the line, not a sticker. Text
+ * colours pass WCAG AA on white (checked in CI). "solid" (overdue, the one
+ * state that needs attention now) is the red text with a red dot.
  */
 const TAG = {
-  ok: "text-ok-dark shadow-[inset_0_0_0_1.5px_var(--ok-line)] [--dot:var(--ok-dot)]",
-  bad: "text-bad-dark shadow-[inset_0_0_0_1.5px_var(--bad-line)] [--dot:var(--bad-dot)]",
-  warn: "text-warn shadow-[inset_0_0_0_1.5px_var(--warn-line)] [--dot:var(--warn-dot)]",
-  cal: "text-cal-text shadow-[inset_0_0_0_1.5px_var(--cal-line)] [--dot:var(--cal)]",
-  muted: "text-ink-2 shadow-[inset_0_0_0_1.5px_var(--input)] [--dot:var(--dis)]",
-  streak: "text-streak-text shadow-[inset_0_0_0_1.5px_#ffcca7] [--dot:var(--streak)]",
-  solid: "bg-bad! text-white shadow-[inset_0_0_0_1px_var(--bad-dark)] [--dot:#fff]",
+  ok: "text-ok-dark [--dot:var(--ok-dot)]",
+  bad: "text-bad-dark [--dot:var(--bad-dot)]",
+  warn: "text-warn [--dot:var(--warn-dot)]",
+  cal: "text-cal-text [--dot:var(--cal)]",
+  muted: "text-muted-foreground [--dot:var(--dis)]",
+  streak: "text-streak-text [--dot:var(--streak)]",
+  solid: "text-bad-dark font-semibold [--dot:var(--bad)]",
 } as const;
-const DOTTED = new Set<keyof typeof TAG>(["ok", "bad", "warn", "cal", "streak"]);
+const DOTTED = new Set<keyof typeof TAG>(["ok", "bad", "warn", "cal", "streak", "solid"]);
 
 export function Badge({
   variant = "muted",
@@ -280,10 +280,10 @@ export function Badge({
   return (
     <span
       data-slot="badge"
-      className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2.5 text-xs font-semibold leading-none [&>svg]:size-3.5", TAG[variant], className)}
+      className={cn("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-label font-medium leading-5 [&>svg]:size-3.5", TAG[variant], className)}
       {...props}
     >
-      {showDot && <span aria-hidden="true" className="size-2 rounded-full bg-(--dot)" />}
+      {showDot && <span aria-hidden="true" className="size-1.5 rounded-full bg-(--dot)" />}
       {children}
     </span>
   );
@@ -306,9 +306,10 @@ export function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
 }
 
 /* ---------- Cards and tiles ---------- */
-/* Card at rest: 20px corners, hairline + small shadow. */
+/* Card at rest: 20px corners and a hairline, no shadow. Shadows belong only to the one dark
+   Next step card and to things that float (menus, dialogs, the chat). Plan update, Dec 15. */
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card" className={cn("flex flex-col gap-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]", className)} {...props} />;
+  return <div data-slot="card" className={cn("flex flex-col gap-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]", className)} {...props} />;
 }
 
 /* Grey tile that lifts to white on hover. */
@@ -316,7 +317,7 @@ export function Tile({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "rounded-[20px] bg-tile transition-[background-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_0_0_1px_rgba(11,27,43,.05),var(--sh-md)]",
+        "rounded-[20px] bg-tile transition-[background-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_0_0_1px_rgba(23,23,23,.05),var(--sh-md)]",
         className,
       )}
       {...props}
@@ -324,9 +325,9 @@ export function Tile({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-/* Small uppercase heading over a group. */
+/* Small heading over a group: medium weight, sentence case (no spaced capitals). */
 export function Overline({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("mb-3 text-overline font-semibold uppercase tracking-[.06em] text-muted-foreground", className)} {...props} />;
+  return <div className={cn("mb-3 text-label font-medium text-muted-foreground", className)} {...props} />;
 }
 
 /* Row inside a card list: icon/ring, title + meta, optional trailing control. */
@@ -334,7 +335,41 @@ export function ListRow({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-100 hover:bg-subtle", className)} {...props} />;
 }
 
-/* ---------- Answer choices (Radix radio group: arrow keys move) ---------- */
+/* ---------- Result mark ----------
+ * The only place the exact macOS window colours fill a shape: a small circle
+ * like the window buttons, with Apple's own dark glyph colours (check on green,
+ * cross on red). Used after an answer, on the answer row and the Check button.
+ * Calm and test-like on purpose: no big coloured fills, no bounce, no shake.
+ */
+export function ResultMark({ result, className }: { result: "right" | "wrong"; className?: string }) {
+  const right = result === "right";
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "grid size-[18px] shrink-0 place-items-center rounded-full",
+        right ? "bg-ok-fill text-ok-ink shadow-[inset_0_0_0_.5px_var(--ok-lip)]" : "bg-bad-fill text-bad-ink shadow-[inset_0_0_0_.5px_var(--bad-lip)]",
+        className,
+      )}
+    >
+      <svg viewBox="0 0 12 12" className="size-[10px]">
+        {right ? (
+          <path d="M2.6 6.3 4.9 8.5 9.4 3.6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        ) : (
+          <path d="m3.4 3.4 5.2 5.2m0-5.2-5.2 5.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        )}
+      </svg>
+    </span>
+  );
+}
+
+/* ---------- Answer choices (Radix radio group: arrow keys move) ----------
+ * Test-like, after Bluebook: a white row, the letter in an outlined circle,
+ * a firm ink outline when chosen. After checking, the right row gets a thin
+ * green outline and "Correct answer", a wrong pick a thin red outline and
+ * "Your answer", each with a small macOS-colour mark. Rows never fill with
+ * colour and never shake.
+ */
 export function AnswerGroup({ className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
   return <RadioGroupPrimitive.Root data-slot="radio-group" className={cn("grid gap-2", className)} {...props} />;
 }
@@ -342,35 +377,42 @@ export function AnswerGroup({ className, ...props }: React.ComponentProps<typeof
 export function AnswerChoice({
   letter,
   result,
+  resultLabel,
   className,
   children,
   ...props
-}: React.ComponentProps<typeof RadioGroupPrimitive.Item> & { letter: string; result?: "right" | "wrong" }) {
+}: React.ComponentProps<typeof RadioGroupPrimitive.Item> & { letter: string; result?: "right" | "wrong"; resultLabel?: string }) {
+  const label = resultLabel ?? (result === "right" ? "Correct answer" : "Your answer");
   return (
     <RadioGroupPrimitive.Item
       data-slot="answer-choice"
       data-result={result}
       className={cn(
-        "group/ac flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white p-3 text-left text-body font-medium text-ink",
+        "group/ac flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white px-3 py-3 text-left text-body font-medium text-ink",
         "shadow-[inset_0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring",
-        "transition-[box-shadow,background-color,transform] duration-150 ease-out hover:bg-subtle active:scale-[.985] disabled:cursor-default",
-        "data-[state=checked]:bg-subtle data-[state=checked]:shadow-[inset_0_0_0_2px_var(--ink)]",
-        "data-[result=right]:bg-ok-bg data-[result=right]:shadow-[inset_0_0_0_2px_var(--ok)]",
-        "data-[result=wrong]:animate-shake data-[result=wrong]:bg-bad-bg data-[result=wrong]:shadow-[inset_0_0_0_2px_var(--bad)]",
+        "transition-[box-shadow,background-color] duration-150 ease-out hover:bg-subtle disabled:cursor-default disabled:hover:bg-white",
+        "data-[state=checked]:shadow-[inset_0_0_0_2px_var(--ink)]",
+        "data-[result=right]:shadow-[inset_0_0_0_1.5px_var(--ok)] data-[result=wrong]:shadow-[inset_0_0_0_1.5px_var(--bad)]",
         className,
       )}
       {...props}
     >
       <span
         className={cn(
-          "grid size-[26px] shrink-0 place-items-center rounded-lg bg-muted text-[12.5px] font-bold text-ink-2 transition-colors duration-150",
-          "group-data-[state=checked]/ac:bg-ink group-data-[state=checked]/ac:text-white",
-          "group-data-[result=right]/ac:bg-ok group-data-[result=right]/ac:text-white group-data-[result=wrong]/ac:bg-bad group-data-[result=wrong]/ac:text-white",
+          "grid size-7 shrink-0 place-items-center rounded-full bg-white text-[12.5px] font-semibold text-ink-2 shadow-[inset_0_0_0_1.5px_var(--input)] transition-colors duration-150",
+          "group-data-[state=checked]/ac:bg-ink group-data-[state=checked]/ac:text-white group-data-[state=checked]/ac:shadow-none",
+          "group-data-[result]/ac:bg-white group-data-[result]/ac:text-ink-2 group-data-[result]/ac:shadow-[inset_0_0_0_1.5px_var(--input)]",
         )}
       >
         {letter}
       </span>
-      {children}
+      <span className="min-w-0 flex-1">{children}</span>
+      {result && (
+        <span className={cn("ml-2 inline-flex shrink-0 items-center gap-1.5 text-label font-semibold", result === "right" ? "text-ok-dark" : "text-bad-dark")}>
+          <ResultMark result={result} />
+          <span className="max-sm:sr-only">{label}</span>
+        </span>
+      )}
     </RadioGroupPrimitive.Item>
   );
 }

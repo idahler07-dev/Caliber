@@ -1,4 +1,4 @@
-import { User } from "lucide-react";
+import { User } from "@/components/ui/icons";
 import { CRing } from "@/components/ui/c-ring";
 import { Card, Overline } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";

@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, Lock, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Lock, Search } from "@/components/ui/icons";
 import type { BudgetBand, SatStatus } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
 import { CalHero } from "@/components/ui/cal";

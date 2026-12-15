@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Compass, RotateCcw, Search } from "lucide-react";
+import { Compass, RotateCcw, Search } from "@/components/ui/icons";
 import type {
   AffordabilityRisk,
   FitCategory,

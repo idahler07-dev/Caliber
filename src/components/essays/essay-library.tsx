@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Input, Label, Overline, Textarea } from "@/components/ui/controls";
 import { EmptyState } from "@/components/ui/states";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/ui/icons";
 import { PROMPT_CATALOG, similarPrompts } from "@/lib/essays/prompts";
 import { limitState } from "@/lib/essays/text";
 
