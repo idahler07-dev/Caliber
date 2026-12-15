@@ -466,7 +466,7 @@ Daler: Home on phone should be more organised and appealing, with "proper visual
 - Next step (dark card): icon tile, "Next step" and a "Brown · RD" chip; the due date sits on one line with a calendar icon ("Wed, Dec 23"); the button fills the width on phone.
 - Deadlines: the date tile turns pale red in the last 3 days, every row ends in a chevron.
 - SAT today: topic chips and minutes under the count; a 7-day practice row (cyan ticks, today ringed). The play button is 48px on phone.
-- Score estimate is its own card (`ScoreEstimate`): the range as the headline, a green "+40 since Dec 1", the range on 400-1600 with ticks and the goal marked in ink, "Goal 1450 · 70 points to go", the two sections with their own bars, and what it is based on.
+- Score estimate is its own card (`ScoreEstimate`, redone the same day on Daler's note: "not overcrowded, proper appealing visual, not random lines"): one half-ring gauge (`ScoreGauge`) on 400-1600, filled in a cyan gradient with a soft glow up to the middle of the estimate, a white knob there, the goal as a small ink dot; the score (1345) big inside the ring with the range under it; one row of two chips ("+40 since Dec 1", "Goal 1450 · 105 to go"); the two sections side by side with no bars. No ticks or grid lines.
 - Profile strength: ring, "3 of 5 parts done", and the top fix as a row with its minutes.
 - Phone tabs: the current tab sits on a soft pill that slides between tabs.
 - Green only for a rise (`Change`); a dip stays grey, never red.

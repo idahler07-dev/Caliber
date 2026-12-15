@@ -1343,7 +1343,6 @@ export function HomeScreen() {
                   { label: "Reading and Writing", low: 650, high: 690 },
                   { label: "Math", low: 660, high: 690 },
                 ]}
-                basis="From your last 120 practice questions. Practise more to narrow the range."
               />
             </Card>
           )}
