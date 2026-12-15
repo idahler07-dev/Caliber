@@ -30,7 +30,7 @@ test.describe("free tools", () => {
     await expect(page.getByTestId("english-cefr")).toHaveText("B2");
     await expect(page.getByTestId("english-result")).toContainText("93–97");
     await page.getByLabel("2. Enter your overall score").fill("123");
-    await expect(page.getByRole("alert")).toContainText("steps of 5");
+    await expect(page.getByRole("alert").filter({ hasText: "Enter a Duolingo" })).toContainText("steps of 5");
   });
 
   test("round checker flags ED with restrictive early action", async ({ page }) => {
@@ -39,7 +39,7 @@ test.describe("free tools", () => {
     await page.getByLabel("Round").nth(1).selectOption("REA");
     await expect(page.getByTestId("round-result")).toContainText("1 conflict");
     await page.getByRole("button", { name: "Add a college" }).click();
-    await expect(page.getByLabel("College 4")).toBeVisible();
+    await expect(page.getByLabel("College 4", { exact: true })).toBeVisible();
     expect(await serious(page)).toEqual([]);
   });
 
