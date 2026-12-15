@@ -9,6 +9,7 @@ import {
   FileText,
   GraduationCap,
 } from "@/components/ui/icons";
+import { CollegeStrip, LandingShowcase } from "@/components/landing-showcase";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { Button } from "@/components/ui/button";
@@ -125,6 +126,8 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <CollegeStrip />
+
         {/* Problem */}
         <section className="border-t bg-subtle/60 py-14 lg:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -167,6 +170,8 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+
+        <LandingShowcase />
 
         {/* Core pillars */}
         <section className="border-t py-14 lg:py-20">
