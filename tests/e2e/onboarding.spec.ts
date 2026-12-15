@@ -49,6 +49,7 @@ async function skipAll(page: Page) {
 test.describe("Cal's onboarding", () => {
   test("the first step needs a name and the 13+ confirmation", async ({ page }) => {
     await freshStudent(page);
+    await page.getByLabel("Your first name").fill("");
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.getByText("Tell Cal what to call you.")).toBeVisible();
     await page.getByLabel("Your first name").fill("Dana");

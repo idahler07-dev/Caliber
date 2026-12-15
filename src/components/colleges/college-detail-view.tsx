@@ -26,21 +26,13 @@ import type {
   TestPolicy,
 } from "@/generated/prisma/client";
 import { AddRemoveButton } from "@/components/ui/add-remove-button";
+import { CollegeBento } from "./college-bento";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Overline } from "@/components/ui/controls";
 import { CollegeLogo, MeterBar } from "@/components/ui/data";
-import { AffordabilityBadge, CategoryTag } from "@/components/ui/states";
+import { AffordabilityBadge } from "@/components/ui/states";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
-
-function formatAdmitOneIn(rate: number | null): string {
-  if (rate == null || rate <= 0) return en.brand.notVerified;
-  const frac = rate > 1 ? rate / 100 : rate;
-  if (frac <= 0) return en.brand.notVerified;
-  if (frac >= 0.67) return `${Math.round(frac * 100)}%`;
-  const denom = Math.max(1, Math.round(1 / frac));
-  return `1 in ${denom}`;
-}
 
 export type CollegeDetailRound = {
   id: string;
@@ -186,19 +178,6 @@ function formatPlatformLabel(platform?: ApplicationPlatform | null): string {
   }
 }
 
-function formatTestPolicy(policy: TestPolicy): string {
-  switch (policy) {
-    case "REQUIRED":
-      return "SAT / ACT required";
-    case "TEST_OPTIONAL":
-      return "Test-optional";
-    case "TEST_BLIND":
-      return "Test-blind";
-    default:
-      return en.brand.notVerified;
-  }
-}
-
 function formatSizeLabel(size: CollegeSize): string {
   if (size === "SMALL") return "Small (<3,000)";
   if (size === "MEDIUM") return "Medium (3,000–12,000)";
@@ -242,6 +221,7 @@ export function CollegeDetailView({
   hasApplication,
   studentMajor,
   studentTimeZone,
+  studentSat,
 }: {
   college: CollegeDetailProp;
   fit: CollegeDetailFitProp;
@@ -250,6 +230,7 @@ export function CollegeDetailView({
   hasApplication: boolean;
   studentMajor: string | null;
   studentTimeZone: string;
+  studentSat?: number | null;
 }) {
   const [activeTab, setActiveTab] = React.useState<TabId>("fit");
   const [onList, setOnList] = React.useState(initiallyOnList);
@@ -379,101 +360,30 @@ export function CollegeDetailView({
         </Link>
       </div>
 
-      {/* Header */}
-      <header className="flex flex-col justify-between gap-5 border-b pb-7 md:flex-row md:items-center">
-        <div className="flex items-start gap-4">
-          <CollegeLogo name={college.name} size={52} />
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.025em] text-ink sm:text-[32px] sm:leading-[40px]">
-                {college.name}
-              </h1>
-              {college.aid?.meetsFullNeedIntl ? (
-                <Badge variant="ok">Meets full intl need</Badge>
-              ) : null}
-            </div>
-            <p className="text-sm text-ink-2">
-              {college.city}, {college.state} ·{" "}
-              {college.control === "PRIVATE" ? "Private" : "Public"} ·{" "}
-              {college.undergradCount !== null
-                ? `${college.undergradCount.toLocaleString("en-US")} undergraduates`
-                : en.brand.notVerified}
-            </p>
-          </div>
+      {/* Header: the college, then the kit's bento of visual tiles */}
+      <header className="flex flex-wrap items-center gap-3.5">
+        <CollegeLogo name={college.name} size={44} />
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[20px] leading-7 font-semibold tracking-[-.02em] text-ink">{college.name}</h1>
+          <p className="text-label leading-5 text-muted-foreground">
+            {college.city}, {college.state} · {college.control === "PRIVATE" ? "Private" : "Public"}
+            {college.undergradCount !== null ? ` · ${college.undergradCount.toLocaleString("en-US")} students` : ""}
+          </p>
         </div>
-
         <div className="hidden shrink-0 items-center gap-2.5 md:flex">
           {listButton}
           {applyButton}
         </div>
       </header>
 
-      {/* Headline facts (2x2 on phone, 4 across on desktop) */}
-      <section aria-label="Headline facts" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card className="justify-between gap-2 p-4">
-          <Overline className="mb-0">Your fit</Overline>
-          {fit ? (
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <CategoryTag category={fit.category} />
-                {fit.fitScore !== null ? (
-                  <span className="text-sm font-semibold text-ink tabular-nums">
-                    {fit.fitScore}%
-                  </span>
-                ) : null}
-              </div>
-              <p className="text-xs font-medium text-muted-foreground">
-                {fit.fitScore !== null
-                  ? `Based on ${fit.signalsCompared} of 4 parts`
-                  : "Add your scores to see your fit."}
-              </p>
-              <AffordabilityBadge risk={fit.affordabilityRisk} />
-            </div>
-          ) : (
-            <div className="space-y-1">
-              <div className="text-sm font-semibold text-ink">Sign in to score</div>
-              <Link
-                href={signInReturnUrl}
-                className="text-xs font-medium text-ink-2 underline underline-offset-4 hover:text-ink"
-              >
-                See your Reach/Match/Safety
-              </Link>
-            </div>
-          )}
-        </Card>
+      <CollegeBento college={college} fit={fit} studentSat={studentSat ?? null} studentMajor={studentMajor} signInUrl={signInReturnUrl} />
 
-        <Card className="justify-between gap-2 p-4">
-          <Overline className="mb-0">Admission rate</Overline>
-          <div className="text-2xl font-medium tracking-[-0.025em] whitespace-nowrap text-ink tabular-nums">
-            {formatAdmitOneIn(college.admitRate)}
-          </div>
-          <p className="text-xs text-muted-foreground">Overall acceptance</p>
-        </Card>
-
-        <Card className="justify-between gap-2 p-4">
-          <Overline className="mb-0">SAT middle 50%</Overline>
-          <div className="text-2xl font-medium tracking-[-0.025em] whitespace-nowrap text-ink tabular-nums">
-            {college.sat25 !== null && college.sat75 !== null
-              ? `${college.sat25}–${college.sat75}`
-              : college.testPolicy === "TEST_BLIND"
-                ? "Test-blind"
-                : en.brand.notVerified}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {formatTestPolicy(college.testPolicy)}
-          </p>
-        </Card>
-
-        <Card className="justify-between gap-2 p-4">
-          <Overline className="mb-0">Cost per year</Overline>
-          <div className="text-2xl font-medium tracking-[-0.025em] whitespace-nowrap text-ink tabular-nums">
-            {formatUsd(college.costOfAttendance)}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Before aid · {formatAidPolicyLabel(college.aid?.intlAidPolicy)}
-          </p>
-        </Card>
-      </section>
+      {fit && fit.affordabilityRisk ? (
+        <div className="-mt-4 flex items-center gap-2 text-[13px] text-muted-foreground">
+          <AffordabilityBadge risk={fit.affordabilityRisk} />
+          <span>{fit.reason}</span>
+        </div>
+      ) : null}
 
       {/* Tabs */}
       <div>

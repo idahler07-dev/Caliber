@@ -27,6 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input, Kbd, Progress } from "@/components/ui/controls";
 import { CaliberLogo, CaliberMark } from "@/components/ui/logo";
+import type { Icon as IconType } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
 
@@ -46,7 +47,7 @@ type NavSubItem = {
 type NavItem = {
   href: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: IconType;
   matchPrefix: string[];
   children?: NavSubItem[];
 };
@@ -246,18 +247,18 @@ export function AppShell({
           href={item.href}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "relative flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-ink-2 no-underline transition-colors duration-150 hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ring",
+            "relative flex h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-ink-2 no-underline outline-2 -outline-offset-2 outline-transparent transition-colors duration-150 hover:bg-soft hover:text-ink focus-visible:outline-ring",
             active && "font-semibold text-ink hover:bg-transparent",
           )}
         >
           {active ? (
             <motion.span
               layoutId={`shell-pill-${navId}`}
-              className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_var(--border)]"
+              className="absolute inset-0 rounded-lg bg-white shadow-[0_0_0_1px_var(--border),var(--sh-xs)]"
               transition={{ type: "spring", stiffness: 520, damping: 40 }}
             />
           ) : null}
-          <Icon className={cn("relative size-[18px] shrink-0", active ? "text-ink" : "text-muted-foreground")} aria-hidden="true" />
+          <Icon filled={active} className={cn("relative size-[18px] shrink-0", active ? "text-ink" : "text-muted-foreground")} aria-hidden="true" />
           <span className="relative truncate">{item.label}</span>
         </Link>
 
@@ -296,11 +297,11 @@ export function AppShell({
         aria-label={item.label}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative grid size-11 place-items-center rounded-xl text-ink-2 transition-colors hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ring",
-          active && "bg-white text-ink shadow-[0_0_0_1px_var(--border)]",
+          "relative grid size-11 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ring",
+          active && "bg-white text-ink shadow-[0_0_0_1px_var(--border),var(--sh-xs)]",
         )}
       >
-        <Icon className="size-5" aria-hidden="true" />
+        <Icon filled={active} className="size-[18px]" aria-hidden="true" />
       </Link>
     );
   };
@@ -400,7 +401,7 @@ export function AppShell({
               onClick={() => setAccountOpen((o) => !o)}
               className="grid size-11 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-semibold text-white">
+              <span className="grid size-9 place-items-center rounded-full bg-tile text-label font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]">
                 {initials}
               </span>
             </button>
@@ -447,7 +448,7 @@ export function AppShell({
               onClick={() => setAccountOpen((o) => !o)}
               className="grid size-11 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-semibold text-white">
+              <span className="grid size-9 place-items-center rounded-full bg-tile text-label font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]">
                 {initials}
               </span>
             </button>
@@ -523,7 +524,7 @@ export function AppShell({
                 className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-xs font-semibold text-white">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-tile text-label font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]">
                     {initials}
                   </span>
                   <div className="min-w-0">
@@ -558,31 +559,39 @@ export function AppShell({
       {/* Phone 5 bottom tabs (<768px), all >= 44px tap targets */}
       <nav
         aria-label="Bottom tabs"
-        className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-5 border-t bg-white/95 px-1 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t bg-white/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
-        {PHONE_TABS.map((tab) => {
-          const active = isMatch(pathname, tab.matchPrefix);
-          const Icon = tab.icon;
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium transition-colors",
-                active ? "font-semibold text-ink" : "text-muted-foreground hover:text-ink",
-              )}
-            >
-              <Icon
-                className={cn("size-5", active && "text-ink")}
-                aria-hidden="true"
-              />
-              <span>{tab.label}</span>
-            </Link>
-          );
-        })}
+        <ul className="grid grid-cols-5">
+          {PHONE_TABS.map((tab) => {
+            const active = isMatch(pathname, tab.matchPrefix);
+            const Icon = tab.icon;
+            return (
+              <li key={tab.href}>
+                <Link
+                  href={tab.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex h-[60px] flex-col items-center justify-center gap-1 text-overline font-semibold no-underline outline-2 -outline-offset-4 outline-transparent transition-colors duration-150 focus-visible:outline-ring",
+                    active ? "text-ink" : "text-muted-foreground",
+                  )}
+                >
+                  <span className="relative grid h-7 w-14 place-items-center">
+                    {active ? (
+                      <motion.span
+                        layoutId={`shell-tab-${navId}`}
+                        className="absolute inset-0 rounded-full bg-soft"
+                        transition={{ type: "spring", stiffness: 520, damping: 40 }}
+                      />
+                    ) : null}
+                    <Icon filled={active} className="relative size-[22px]" aria-hidden="true" />
+                  </span>
+                  {tab.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
-
       {/* Quick-jump Cmd/Ctrl+K dialog */}
       <AnimatePresence>
         {paletteOpen ? (
