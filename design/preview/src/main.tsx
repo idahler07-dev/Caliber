@@ -27,7 +27,7 @@ function usePage(): Page {
 // ?finish=flat or ?finish=glass shows the other Cal finishes on every screen (for comparing)
 {
   const f = new URLSearchParams(location.search).get("finish");
-  if (f === "flat" || f === "glass" || f === "satin") setCalFinish(f);
+  if (f === "flat" || f === "glass" || f === "satin" || f === "soft") setCalFinish(f);
 }
 
 function App() {

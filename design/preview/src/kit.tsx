@@ -626,15 +626,16 @@ function CalMoves() {
 function CalFinishes() {
   const finish = useCalFinish();
   const NOTE: Record<CalFinish, string> = {
-    satin: "Satin (default): two cyan tones, one soft highlight, no glint or rim glow",
+    soft: "Soft (default): matte like a vinyl toy, shaded into a real sphere, a broad sheen, no glint",
+    satin: "Satin: two cyan tones, one soft highlight, no glint or rim glow",
     flat: "Flat: drawn, one cyan with a darker crescent, no shine",
     glass: "Glass: the original shiny finish, kept to compare",
   };
   return (
     <Demo label="Cal's finish (the switch changes every Cal in the preview)" className="flex-col items-start gap-5">
-      <Segmented label="Cal's finish" value={finish} onChange={setCalFinish} options={[{ value: "satin", label: "Satin" }, { value: "flat", label: "Flat" }, { value: "glass", label: "Glass" }]} />
-      <div className="grid w-full grid-cols-3 gap-4 max-md:grid-cols-1">
-        {(["satin", "flat", "glass"] as const).map((f) => (
+      <Segmented label="Cal's finish" value={finish} onChange={setCalFinish} options={[{ value: "soft", label: "Soft" }, { value: "satin", label: "Satin" }, { value: "flat", label: "Flat" }, { value: "glass", label: "Glass" }]} />
+      <div className="grid w-full grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+        {(["soft", "satin", "flat", "glass"] as const).map((f) => (
           <div key={f} className={cn("flex flex-col gap-3 rounded-2xl p-4 shadow-[inset_0_0_0_1px_var(--border)]", f === finish && "shadow-[inset_0_0_0_2px_var(--ink)]")}>
             <div className="flex items-end gap-4">
               <Cal size={96} finish={f} alive={false} />

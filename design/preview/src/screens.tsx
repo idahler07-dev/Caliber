@@ -716,7 +716,7 @@ export function OnboardingScreen() {
   const [searching, setSearching] = React.useState(false);
   const [small, setSmall] = React.useState(false);
   const heading = React.useRef<HTMLHeadingElement>(null);
-  const cal = useCalStage(small ? 64 : 76); // smaller than before (was 96): the question leads, Cal helps
+  const cal = useCalStage(small ? 92 : 120); // Dec 15: bigger again ("make him bigger"); the soft finish carries the size without looking loud
   const moving = React.useRef(false);
   const ans = React.useRef(answers); // the newest answers, for moves that run before the next render
   ans.current = answers;

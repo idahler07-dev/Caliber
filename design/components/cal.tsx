@@ -27,13 +27,17 @@ export type CalReaction = "right" | "wrong" | "dizzy" | null;
 /*
  * Cal's finish (plan update, Dec 15: "why does it look cheap"). Same shape, colour, eyes and moves;
  * only the light on the ball changes.
- * - satin (default): two cyan tones in a soft gradient, one soft highlight, no glint, no rim glow.
+ * - soft (default, Dec 15 "he is too plain, but don't make it cheap"): a soft-touch toy, matte like
+ *   vinyl. Three cyan tones for a real sphere, a broad diffuse sheen (no hot spot, no glint), a
+ *   gentle darkening toward the edge, and a faint light bounced up from the floor on the lower
+ *   right. Depth comes from shading, not shine.
+ * - satin: two cyan tones in a soft gradient, one soft highlight, no glint, no rim glow.
  * - flat: a drawn, flat character: one cyan with a darker crescent of shade, no shine at all.
  * - glass: the original shiny glass (sharp glint, rim glow), kept to compare.
  * Switch every Cal at once with setCalFinish(), or one Cal with its `finish` prop.
  */
-export type CalFinish = "satin" | "flat" | "glass";
-let FINISH: CalFinish = "satin";
+export type CalFinish = "soft" | "satin" | "flat" | "glass";
+let FINISH: CalFinish = "soft";
 const finishSubs = new Set<() => void>();
 export function setCalFinish(f: CalFinish) {
   FINISH = f;
@@ -111,7 +115,8 @@ function TrackedG({ t, colorFrom, children, ...rest }: { t: MotionValue<string>;
 /*
  * One eye, drawn round its own centre in the 160 box. Calm eyes are the
  * original's pills (round-capped strokes). Expressions change the shape and
- * add lids, brows or blush; they never put a white dot on the eye (the
+ * add lids, brows or blush. Only the soft finish adds a small catchlight to open
+ * eyes, since it has no glint of its own; satin, flat and glass put no white dot on the eye (the
  * glass does the shine). Shapes are bold so they read at 24px too.
  */
 type Look = CalMood | "worried" | "smile" | "dizzy";
@@ -321,13 +326,14 @@ export function Cal({
   bounce?: MotionValue<number>; // the light bounced up from the ground onto his underside; off when he is behind a card
   className?: string;
   title?: string;
-  finish?: CalFinish; // defaults to the kit-wide finish (satin)
+  finish?: CalFinish; // defaults to the kit-wide finish (soft)
   happy?: boolean;
   down?: boolean;
 }) {
   const globalFinish = useCalFinish();
   const finish = finishProp ?? globalFinish;
   const glass = finish === "glass";
+  const soft = finish === "soft";
   const uid = "cal" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const still = useReducedMotion();
   const live = (alive ?? size >= 40) && !still;
@@ -474,6 +480,30 @@ export function Cal({
           <stop offset="0" stopColor="#3FC6E3" />
           <stop offset="1" stopColor="#0B9AC0" />
         </radialGradient>
+        {/* soft: three tones for a real sphere, lit from the top left */}
+        <radialGradient id={id("bk")} cx="34%" cy="27%" r="88%">
+          <stop offset="0" stopColor="#6AD8EF" />
+          <stop offset=".42" stopColor="#25B5D9" />
+          <stop offset=".8" stopColor="#0C95BC" />
+          <stop offset="1" stopColor="#0A82A6" />
+        </radialGradient>
+        {/* soft: the edge turns away from the light, so it darkens a little all round */}
+        <radialGradient id={id("ao")} cx="50%" cy="50%" r="50%">
+          <stop offset=".72" stopColor="#05506A" stopOpacity="0" />
+          <stop offset=".93" stopColor="#05506A" stopOpacity=".16" />
+          <stop offset="1" stopColor="#05506A" stopOpacity=".34" />
+        </radialGradient>
+        {/* soft: light bounced up from the floor, a thin crescent on the lower right */}
+        <mask id={id("rb")} maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
+          <circle cx="80" cy="80" r={R - 0.5} fill="#fff" />
+          <circle cx="77" cy="75.5" r={R} fill="#000" />
+        </mask>
+        <filter id={id("f8")} x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="8" />
+        </filter>
+        <filter id={id("f16")} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="1.6" />
+        </filter>
         <radialGradient id={id("a")} cx="50%" cy="100%" r="70%">
           <stop offset="0" stopColor="#056A87" stopOpacity=".55" />
           <stop offset="1" stopColor="#056A87" stopOpacity="0" />
@@ -520,16 +550,17 @@ export function Cal({
       </defs>
 
       {ground && <ellipse cx="80" cy="141" rx="36" ry="6.5" fill={`url(#${id("g")})`} />}
+      {ground && soft && <ellipse cx="80" cy="140" rx="20" ry="3.2" fill="#0A2742" opacity=".14" filter={`url(#${id("f16")})`} />}
 
       <TrackedG t={body}>
         {/* the ball */}
-        <circle cx="80" cy="80" r={R} fill={finish === "flat" ? "#1AACD0" : `url(#${id(glass ? "b" : "bs")})`} />
+        <circle cx="80" cy="80" r={R} fill={finish === "flat" ? "#1AACD0" : `url(#${id(glass ? "b" : soft ? "bk" : "bs")})`} />
         <g clipPath={`url(#${id("c")})`}>
           {finish === "flat" ? (
             /* a drawn crescent of shade in the darker cyan: hard edge, no blur */
             <circle cx="88" cy="96" r={R} fill="#0B93B8" mask={`url(#${id("fs")})`} />
           ) : (
-            <ellipse cx="80" cy="128" rx="60" ry="34" fill={`url(#${id("a")})`} opacity={glass ? 1 : 0.55} />
+            <ellipse cx="80" cy="128" rx="60" ry="34" fill={`url(#${id("a")})`} opacity={glass ? 1 : soft ? 0.42 : 0.55} />
           )}
 
           {/* the face: one rigid piece, inside the glass */}
@@ -550,14 +581,27 @@ export function Cal({
                   ) : (
                     <Eye look={eyes} side={side} />
                   )}
+                  {/* soft: one small soft catchlight, top left like the light, on open eyes only */}
+                  {soft && (eyes === "calm" || eyes === "focused" || eyes === "excited") && <ellipse cx="-2" cy="-5.6" rx="2.1" ry="2.6" fill="#fff" opacity=".85" />}
+                  {soft && eyes === "wow" && <ellipse cx="-3" cy="-6" rx="2.6" ry="3" fill="#fff" opacity=".85" />}
                 </TrackedG>
               </TrackedG>
             ))}
           </TrackedG>
 
+          {/* soft: the edge darkens and the floor's light comes up the lower right, over the face too */}
+          {soft && (
+            <>
+              <circle cx="80" cy="80" r={R} fill={`url(#${id("ao")})`} />
+              <g filter={`url(#${id("f16")})`}>
+                <rect width="160" height="160" fill="#C8F4FF" opacity=".32" mask={`url(#${id("rb")})`} />
+              </g>
+            </>
+          )}
         </g>
 
         {/* the light stays put while the face moves under it */}
+        {soft && <ellipse cx="63" cy="51" rx="30" ry="19" transform="rotate(-32 63 51)" fill="#fff" opacity=".3" filter={`url(#${id("f8")})`} />}
         {finish === "satin" && <ellipse cx="62" cy="50" rx="24" ry="15" transform="rotate(-34 62 50)" fill="#fff" opacity=".2" filter={`url(#${id("f5")})`} />}
         {glass && (
           <>
