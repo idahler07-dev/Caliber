@@ -117,11 +117,11 @@ export function GpaConverterTool({
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-stretch">
         <Card className="gap-5 p-6">
           <div className="space-y-2.5">
             <Label>1. Choose your school&apos;s grading scale</Label>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {SCALE_OPTIONS.map((opt) => {
                 const selected = scale === opt.id;
                 return (
@@ -133,7 +133,7 @@ export function GpaConverterTool({
                       setRawValue(opt.defaultSample);
                     }}
                     className={cn(
-                      "min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors",
+                      "min-h-11 cursor-pointer rounded-full px-3 text-sm font-semibold whitespace-nowrap transition-colors",
                       selected
                         ? "bg-ink text-white"
                         : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle",

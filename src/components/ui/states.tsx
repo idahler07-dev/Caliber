@@ -114,18 +114,18 @@ export function PageSkeleton() {
 
 export type FitCategoryKind = "REACH" | "MATCH" | "SAFETY";
 
-const CATEGORY_STYLE: Record<FitCategoryKind, { label: string; classes: string }> = {
+const CATEGORY_STYLE: Record<FitCategoryKind, { label: string; dot: string }> = {
   REACH: {
     label: "Reach",
-    classes: "bg-bad-bg text-bad-dark shadow-[inset_0_0_0_1px_var(--bad-line)]",
+    dot: "bg-bad-dot",
   },
   MATCH: {
     label: "Match",
-    classes: "bg-warn-bg text-warn shadow-[inset_0_0_0_1px_var(--warn-line)]",
+    dot: "bg-warn-dot",
   },
   SAFETY: {
     label: "Safety",
-    classes: "bg-ok-bg text-ok-dark shadow-[inset_0_0_0_1px_var(--ok-line)]",
+    dot: "bg-ok-dot",
   },
 };
 
@@ -141,11 +141,11 @@ export function CategoryTag({
     <span
       data-slot="category-tag"
       className={cn(
-        "inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold",
-        meta.classes,
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[inset_0_0_0_1px_var(--input)]",
         className,
       )}
     >
+      <span aria-hidden="true" className={cn("size-2 rounded-full", meta.dot)} />
       {meta.label}
     </span>
   );
@@ -158,19 +158,22 @@ export type AffordabilityRiskKind =
 
 const AFFORDABILITY_STYLE: Record<
   AffordabilityRiskKind,
-  { label: string; classes: string }
+  { label: string; dot: string; classes: string }
 > = {
   LIKELY_AFFORDABLE: {
     label: "Likely affordable",
-    classes: "bg-ok-bg text-ok-dark shadow-[inset_0_0_0_1px_var(--ok-line)]",
+    dot: "bg-ok-dot",
+    classes: "text-ok-dark shadow-[inset_0_0_0_1.5px_var(--ok-line)]",
   },
   DEPENDS_ON_FULL_AID: {
     label: "Depends on full aid",
-    classes: "bg-warn-bg text-warn shadow-[inset_0_0_0_1px_var(--warn-line)]",
+    dot: "bg-warn-dot",
+    classes: "text-warn shadow-[inset_0_0_0_1.5px_var(--warn-line)]",
   },
   BUDGET_STRETCH: {
     label: "Budget stretch",
-    classes: "bg-bad-bg text-bad-dark shadow-[inset_0_0_0_1px_var(--bad-line)]",
+    dot: "bg-bad-dot",
+    classes: "text-bad-dark shadow-[inset_0_0_0_1.5px_var(--bad-line)]",
   },
 };
 
@@ -186,11 +189,12 @@ export function AffordabilityBadge({
     <span
       data-slot="affordability-badge"
       className={cn(
-        "inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold",
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 text-xs font-semibold whitespace-nowrap",
         meta.classes,
         className,
       )}
     >
+      <span aria-hidden="true" className={cn("size-2 rounded-full", meta.dot)} />
       {meta.label}
     </span>
   );

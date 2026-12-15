@@ -137,7 +137,7 @@ export function ExploreView({
               id="explore-search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search MIT, California, Computer Science..."
+              placeholder="Search colleges, states, or majors..."
               className="pl-9"
             />
           </div>

@@ -416,7 +416,7 @@ export function CollegeDetailView({
 
       {/* Headline facts (2x2 on phone, 4 across on desktop) */}
       <section aria-label="Headline facts" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card className="gap-2 p-4">
+        <Card className="justify-between gap-2 p-4">
           <Overline className="mb-0">Your fit</Overline>
           {fit ? (
             <div className="space-y-2">
@@ -448,9 +448,9 @@ export function CollegeDetailView({
           )}
         </Card>
 
-        <Card className="gap-2 p-4">
+        <Card className="justify-between gap-2 p-4">
           <Overline className="mb-0">Admission rate</Overline>
-          <div className="text-2xl font-extrabold tracking-[-0.02em] text-ink">
+          <div className="text-2xl font-extrabold tracking-[-0.02em] whitespace-nowrap text-ink tabular-nums">
             {college.admitRate !== null
               ? `${Math.round(college.admitRate * 100)}%`
               : en.brand.notVerified}
@@ -458,9 +458,9 @@ export function CollegeDetailView({
           <p className="text-xs text-muted-foreground">Overall acceptance</p>
         </Card>
 
-        <Card className="gap-2 p-4">
+        <Card className="justify-between gap-2 p-4">
           <Overline className="mb-0">SAT middle 50%</Overline>
-          <div className="text-2xl font-extrabold tracking-[-0.02em] text-ink">
+          <div className="text-2xl font-extrabold tracking-[-0.02em] whitespace-nowrap text-ink tabular-nums">
             {college.sat25 !== null && college.sat75 !== null
               ? `${college.sat25}–${college.sat75}`
               : college.testPolicy === "TEST_BLIND"
@@ -472,9 +472,9 @@ export function CollegeDetailView({
           </p>
         </Card>
 
-        <Card className="gap-2 p-4">
+        <Card className="justify-between gap-2 p-4">
           <Overline className="mb-0">Cost per year</Overline>
-          <div className="text-2xl font-extrabold tracking-[-0.02em] text-ink">
+          <div className="text-2xl font-extrabold tracking-[-0.02em] whitespace-nowrap text-ink tabular-nums">
             {formatUsd(college.costOfAttendance)}
           </div>
           <p className="text-xs text-muted-foreground">
@@ -485,34 +485,40 @@ export function CollegeDetailView({
 
       {/* Tabs */}
       <div>
-        <div
-          role="tablist"
-          aria-label="College sections"
-          className="flex gap-1 overflow-x-auto border-b"
-        >
-          {TABS.map((tab, idx) => {
-            const selected = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                id={`tab-${tab.id}`}
-                role="tab"
-                type="button"
-                aria-selected={selected}
-                aria-controls={`panel-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={cn(
-                  "min-h-11 shrink-0 cursor-pointer border-b-2 px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-                  selected
-                    ? "border-ink text-ink"
-                    : "border-transparent text-muted-foreground hover:text-ink",
-                )}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="relative">
+          <div
+            role="tablist"
+            aria-label="College sections"
+            className="flex gap-1 overflow-x-auto border-b pr-10 md:pr-0"
+          >
+            {TABS.map((tab, idx) => {
+              const selected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  id={`tab-${tab.id}`}
+                  role="tab"
+                  type="button"
+                  aria-selected={selected}
+                  aria-controls={`panel-${tab.id}`}
+                  onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                  className={cn(
+                    "min-h-11 shrink-0 cursor-pointer border-b-2 px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                    selected
+                      ? "border-ink text-ink"
+                      : "border-transparent text-muted-foreground hover:text-ink",
+                  )}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-background to-transparent md:hidden"
+          />
         </div>
 
         <div className="pt-6">
