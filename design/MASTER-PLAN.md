@@ -478,3 +478,10 @@ Daler: "Don't make glowing neons ... change colour palette, ours doesn't look pr
 - The one accent is Caliber blue #2B4A7A, deep and quiet, for progress (rings, bars, practice ticks) and Cal-only bits. No cyan in the UI, no glow anywhere.
 - Cal and the logo keep their cyan for now (brand artwork); toning them is Daler's call.
 - Score estimate is a typographic card like a coach's read, not a chart: "Likely by your March test", the range 1310–1380 as the headline with a quiet verdict pill ("Ambitious for 1450"), "↑ 40 since Dec 1", the two sections side by side with their own change, then "Where you stand" and "What it takes" in one sentence each. The gauge is gone.
+
+### Dec 15 pm, visual score card and iris accent
+
+Daler: "too much text, make it visual and easy to read", colour "not generic", learn from top sites beyond 1609 (OnePrep, Linear).
+
+- Score card: range as the headline, change as a small green pill, one smooth trend line (Dec 1 to today) with the goal as a dashed line, then Reading and Writing and Math, each with a thin 200-800 bar. The two paragraphs are gone.
+- Colour, after Linear: neutrals move from warm sand to Radix mauve (grey with a faint violet cast), ink #211f26, and the one accent becomes iris #5b5bd6 (bars #5151cd, text #4f4bc0). Flat, no glow. This replaces the denim #2b4a7a and the sand notes above.

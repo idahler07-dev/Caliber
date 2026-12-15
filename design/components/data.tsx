@@ -319,77 +319,127 @@ export function Change({ value, since, className }: { value: number; since?: str
 }
 
 /*
- * Score estimate (SAT), Dec 15 on Daler's notes ("think of a better score card",
- * "premium", learn from 1609): a typographic card, not a chart. The likely
- * range is the headline with an honest verdict on the goal beside it, the two
- * sections as label and value, then two short plain-language reads: where the
- * student stands and what the goal takes. No gauge, no glow, no scale lines.
+ * Score estimate (SAT), Dec 15 pm on Daler's note "too much text, make it
+ * visual and easy to read": the likely range as the headline with the change
+ * as a small pill, one smooth trend line with the goal as a dashed line, then
+ * the two sections, each with a thin bar on the 200-800 scale (solid to the
+ * low end, light band for the range). No paragraphs, no glow.
  */
 export function ScoreEstimate({
   low,
   high,
+  goal,
   by,
-  verdict,
   change,
-  since,
+  history,
   sections,
-  stand,
-  takes,
 }: {
   low: number;
   high: number;
-  by?: string; // "Likely by your March test"
-  verdict?: string; // "Ambitious for 1450"
-  change?: number;
-  since?: string;
+  goal?: number;
+  by?: string; // "For your March test"
+  change?: number; // since the first point of history
+  history?: { label: string; value: number }[]; // oldest first, last is today
   sections?: { label: string; low: number; high: number; change?: number }[];
-  stand?: React.ReactNode;
-  takes?: React.ReactNode;
 }) {
+  const gid = React.useId().replace(/:/g, "");
+  const pts = history ?? [];
+  const vals = [...pts.map((p) => p.value), ...(goal ? [goal] : [])];
+  const min = Math.floor((Math.min(...vals) - 20) / 25) * 25;
+  const max = Math.ceil((Math.max(...vals) + 20) / 25) * 25;
+  const W = 300;
+  const H = 100;
+  const y = (v: number) => 6 + ((max - v) / (max - min)) * (H - 12);
+  const x = (i: number) => (pts.length > 1 ? (i / (pts.length - 1)) * W : W);
+  let line = "";
+  pts.forEach((p, i) => {
+    if (i === 0) line = `M0 ${y(p.value).toFixed(1)}`;
+    else {
+      const mx = (x(i - 1) + x(i)) / 2;
+      line += ` C${mx.toFixed(1)} ${y(pts[i - 1].value).toFixed(1)} ${mx.toFixed(1)} ${y(p.value).toFixed(1)} ${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`;
+    }
+  });
+  const last = pts[pts.length - 1];
+  const pct = (v: number) => `${((y(v) / H) * 100).toFixed(2)}%`;
+
   return (
     <div className="flex flex-col">
-      {by && <div className="text-label text-muted-foreground">{by}</div>}
-      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="text-[32px] font-semibold leading-10 tracking-[-.025em] text-ink tabular-nums">
-          {low}–{high}
-        </span>
-        {verdict && (
-          <span className="inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--input)]">{verdict}</span>
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-[34px] font-semibold leading-none tracking-[-.03em] text-ink tabular-nums">
+            {low}–{high}
+          </div>
+          {by && <div className="mt-2 text-label text-muted-foreground">{by}</div>}
+        </div>
+        {change != null && change !== 0 && (
+          <span className={cn("mb-0.5 inline-flex h-6 shrink-0 items-center rounded-full px-2 text-xs font-semibold tabular-nums", change > 0 ? "bg-ok-bg text-ok-dark" : "bg-bad-bg text-bad-dark")}>
+            {change > 0 ? "↑" : "↓"} {Math.abs(change)}
+          </span>
         )}
       </div>
-      {change != null && <Change value={change} since={since} className="mt-1" />}
+
+      {pts.length > 1 && (
+        <figure className="mt-5" aria-label={`Estimate went from ${pts[0].value} on ${pts[0].label} to ${last.value} ${last.label.toLowerCase()}${goal ? `, goal ${goal}` : ""}`}>
+          <div className="relative h-24">
+            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
+              <defs>
+                <linearGradient id={`se-${gid}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="var(--cal)" stopOpacity=".16" />
+                  <stop offset="1" stopColor="var(--cal)" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {goal && (
+                <line x1="0" x2={W} y1={y(goal)} y2={y(goal)} stroke="var(--input)" strokeWidth="1.5" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+              )}
+              <path d={`${line} L${W} ${H} L0 ${H} Z`} fill={`url(#se-${gid})`} />
+              <path d={line} fill="none" stroke="var(--cal)" strokeWidth="2.25" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </svg>
+            {goal && (
+              <span className="absolute right-0 -translate-y-full pb-1 text-caption font-medium text-muted-foreground tabular-nums" style={{ top: pct(goal) }}>
+                Goal {goal}
+              </span>
+            )}
+            <span
+              className="absolute right-0 size-2.5 -translate-y-1/2 translate-x-1/2 rounded-full bg-cal shadow-[0_0_0_3px_var(--card)]"
+              style={{ top: pct(last.value) }}
+              aria-hidden="true"
+            />
+          </div>
+          <figcaption className="mt-2 flex justify-between text-caption text-muted-foreground" aria-hidden="true">
+            <span>{pts[0].label}</span>
+            <span>{last.label}</span>
+          </figcaption>
+        </figure>
+      )}
 
       {sections && sections.length > 0 && (
-        <dl className="mt-5 grid grid-cols-2 border-y py-3.5">
-          {sections.map((s, i) => (
-            <div key={s.label} className={cn("flex min-w-0 flex-col gap-0.5", i > 0 && "border-l pl-4")}>
+        <dl className="mt-5 grid grid-cols-2 gap-5 border-t pt-4">
+          {sections.map((s) => (
+            <div key={s.label} className="min-w-0">
               <dt className="truncate text-label text-muted-foreground">{s.label}</dt>
-              <dd className="flex items-baseline gap-2">
-                <span className="text-body font-semibold text-ink tabular-nums">
-                  {s.low}–{s.high}
-                </span>
-                {s.change != null && <Change value={s.change} className="text-caption" />}
+              <dd className="mt-1">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-body font-semibold text-ink tabular-nums">
+                    {s.low}–{s.high}
+                  </span>
+                  {s.change != null && s.change !== 0 && (
+                    <span className={cn("text-caption font-semibold tabular-nums", s.change > 0 ? "text-ok-dark" : "text-bad-dark")}>
+                      {s.change > 0 ? "↑" : "↓"}
+                      {Math.abs(s.change)}
+                    </span>
+                  )}
+                </div>
+                <div className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
+                  <span className="absolute inset-y-0 left-0 rounded-full bg-cal-strong" style={{ width: `${((s.low - 200) / 600) * 100}%` }} />
+                  <span
+                    className="absolute inset-y-0 rounded-r-full bg-cal-line"
+                    style={{ left: `${((s.low - 200) / 600) * 100}%`, width: `${((s.high - s.low) / 600) * 100}%` }}
+                  />
+                </div>
               </dd>
             </div>
           ))}
         </dl>
-      )}
-
-      {(stand || takes) && (
-        <div className="mt-4 flex flex-col gap-3.5">
-          {stand && (
-            <div>
-              <div className="text-caption font-medium text-muted-foreground">Where you stand</div>
-              <p className="mt-0.5 text-sm leading-[21px] text-ink">{stand}</p>
-            </div>
-          )}
-          {takes && (
-            <div>
-              <div className="text-caption font-medium text-muted-foreground">What it takes</div>
-              <p className="mt-0.5 text-sm leading-[21px] text-ink">{takes}</p>
-            </div>
-          )}
-        </div>
       )}
     </div>
   );
