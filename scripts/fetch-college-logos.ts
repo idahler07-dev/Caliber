@@ -1,0 +1,299 @@
+/*
+ * Fetch a small square logo for every college Caliber imports from College
+ * Scorecard (same filter as scripts/import-scorecard.ts: mainly bachelor's
+ * colleges with 500+ undergraduates).
+ *
+ *   pnpm colleges:logos
+ *
+ * 1. College Scorecard: each college's government ID (IPEDS unit ID) and name.
+ * 2. Wikidata: the college item with that IPEDS ID (property P1771) and its
+ *    logo (P154), icon (P2910), coat of arms (P94) and seal (P158) files.
+ * 3. Wikimedia Commons: each file's size and licence; we keep the one that
+ *    fits a small square best (src/lib/college-logo-pick.ts).
+ * 4. Writes public/college-logos/<slug>.png (fits 128x128),
+ *    public/college-logos/sources.json (file page, licence, author per logo)
+ *    and src/lib/college-logo-index.ts (which slugs have a logo).
+ *
+ * Needs open internet. Set COLLEGE_SCORECARD_API_KEY for a higher Scorecard
+ * rate limit (falls back to DEMO_KEY).
+ */
+import fs from "node:fs";
+import path from "node:path";
+import sharp from "sharp";
+import { slugifyCollegeName } from "../src/lib/admissions/scorecard";
+import {
+  commonsFileFromWikidataValue,
+  commonsFilePage,
+  pickLogo,
+  plainText,
+  uniqueBySlug,
+  type LogoCandidate,
+  type LogoKind,
+} from "../src/lib/college-logo-pick";
+
+const UA = "caliber-college-logos/1.0 (one-time logo import; GitHub Actions)";
+const ROOT = path.resolve(__dirname, "..");
+const OUT_DIR = path.join(ROOT, "public/college-logos");
+const INDEX_FILE = path.join(ROOT, "src/lib/college-logo-index.ts");
+const SOURCES_FILE = path.join(OUT_DIR, "sources.json");
+const BOX = 128;
+
+type College = { ipeds: string; name: string; state: string; slug: string };
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchWithRetry(url: string, init: RequestInit = {}, tries = 6): Promise<Response> {
+  let last: unknown;
+  for (let attempt = 1; attempt <= tries; attempt++) {
+    try {
+      const res = await fetch(url, { ...init, headers: { "User-Agent": UA, ...(init.headers ?? {}) } });
+      if (res.status === 429 || res.status >= 500) {
+        const retryAfter = Number(res.headers.get("retry-after") || "0");
+        last = new Error(`HTTP ${res.status} for ${url.slice(0, 120)}`);
+        await sleep(Math.max(retryAfter * 1000, attempt * 5000));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      last = err;
+      await sleep(attempt * 2000);
+    }
+  }
+  throw last instanceof Error ? last : new Error(String(last));
+}
+
+async function loadScorecard(): Promise<College[]> {
+  const key = process.env.COLLEGE_SCORECARD_API_KEY || "DEMO_KEY";
+  const out: College[] = [];
+  for (let page = 0; ; page++) {
+    const params = new URLSearchParams({
+      api_key: key,
+      "school.degrees_awarded.predominant": "3",
+      "latest.student.size__range": "500..",
+      sort: "latest.student.size:desc",
+      per_page: "100",
+      page: String(page),
+      fields: "id,school.name,school.state",
+    });
+    const res = await fetchWithRetry(`https://api.data.gov/ed/collegescorecard/v1/schools.json?${params}`);
+    if (!res.ok) throw new Error(`Scorecard HTTP ${res.status} on page ${page}`);
+    const body = (await res.json()) as {
+      metadata: { total: number; per_page: number };
+      results: { id: number | null; "school.name": string | null; "school.state": string | null }[];
+    };
+    for (const r of body.results) {
+      const name = (r["school.name"] ?? "").trim();
+      if (!r.id || !name) continue;
+      out.push({ ipeds: String(r.id), name, state: (r["school.state"] ?? "").trim(), slug: slugifyCollegeName(name) });
+    }
+    if ((page + 1) * body.metadata.per_page >= body.metadata.total || body.results.length === 0) break;
+  }
+  return out;
+}
+
+type Files = Record<LogoKind, Set<string>>;
+
+async function loadWikidata(ipedsIds: string[]): Promise<Map<string, { item: string; files: Files }>> {
+  const out = new Map<string, { item: string; files: Files }>();
+  const props: [LogoKind, string][] = [["logo", "P154"], ["icon", "P2910"], ["coat_of_arms", "P94"], ["seal", "P158"]];
+  for (let i = 0; i < ipedsIds.length; i += 150) {
+    const batch = ipedsIds.slice(i, i + 150);
+    const query = `SELECT ?ipeds ?item ?kind ?file WHERE {
+      VALUES ?ipeds { ${batch.map((id) => `"${id.replace(/\D/g, "")}"`).join(" ")} }
+      ?item wdt:P1771 ?ipeds .
+      VALUES (?kind ?prop) { ${props.map(([k, p]) => `("${k}" wdt:${p})`).join(" ")} }
+      ?item ?prop ?file .
+    }`;
+    const res = await fetchWithRetry("https://query.wikidata.org/sparql", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/sparql-results+json" },
+      body: new URLSearchParams({ query }).toString(),
+    });
+    if (!res.ok) throw new Error(`Wikidata HTTP ${res.status}`);
+    const body = (await res.json()) as { results: { bindings: Record<string, { value: string }>[] } };
+    for (const b of body.results.bindings) {
+      const ipeds = b.ipeds.value;
+      const file = commonsFileFromWikidataValue(b.file.value);
+      if (!file) continue;
+      const entry = out.get(ipeds) ?? {
+        item: b.item.value,
+        files: { logo: new Set(), icon: new Set(), coat_of_arms: new Set(), seal: new Set() },
+      };
+      entry.files[b.kind.value as LogoKind].add(file);
+      out.set(ipeds, entry);
+    }
+    await sleep(1000);
+  }
+  return out;
+}
+
+type FileInfo = { width: number; height: number; thumb: string; page: string; license?: string; author?: string };
+
+async function loadCommonsInfo(files: string[]): Promise<Map<string, FileInfo>> {
+  const out = new Map<string, FileInfo>();
+  for (let i = 0; i < files.length; i += 50) {
+    const batch = files.slice(i, i + 50);
+    const params = new URLSearchParams({
+      action: "query",
+      format: "json",
+      formatversion: "2",
+      prop: "imageinfo",
+      iiprop: "size|url|extmetadata",
+      iiurlwidth: "256",
+      iiextmetadatafilter: "LicenseShortName|Artist",
+      titles: batch.map((f) => `File:${f}`).join("|"),
+    });
+    const res = await fetchWithRetry(`https://commons.wikimedia.org/w/api.php?${params}`);
+    if (!res.ok) throw new Error(`Commons HTTP ${res.status}`);
+    const body = (await res.json()) as {
+      query?: {
+        normalized?: { from: string; to: string }[];
+        pages: {
+          title: string;
+          missing?: boolean;
+          imageinfo?: {
+            width: number;
+            height: number;
+            thumburl?: string;
+            descriptionurl?: string;
+            extmetadata?: Record<string, { value: string }>;
+          }[];
+        }[];
+      };
+    };
+    const back = new Map<string, string>();
+    for (const n of body.query?.normalized ?? []) back.set(n.to, n.from);
+    for (const p of body.query?.pages ?? []) {
+      const info = p.imageinfo?.[0];
+      if (p.missing || !info?.thumburl) continue;
+      const asked = (back.get(p.title) ?? p.title).replace(/^File:/, "");
+      const value: FileInfo = {
+        width: info.width,
+        height: info.height,
+        thumb: info.thumburl,
+        page: info.descriptionurl ?? commonsFilePage(asked),
+        license: plainText(info.extmetadata?.LicenseShortName?.value),
+        author: plainText(info.extmetadata?.Artist?.value),
+      };
+      out.set(asked, value);
+      out.set(p.title.replace(/^File:/, ""), value);
+    }
+    await sleep(500);
+  }
+  return out;
+}
+
+async function pool<T>(items: T[], size: number, fn: (item: T) => Promise<void>) {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: size }, async () => {
+      while (next < items.length) await fn(items[next++]);
+    }),
+  );
+}
+
+async function main() {
+  const all = await loadScorecard();
+  const { unique, ambiguous } = uniqueBySlug(all);
+  console.log(`Scorecard: ${all.length} colleges, ${ambiguous.length} shared names skipped.`);
+
+  const wikidata = await loadWikidata(unique.map((c) => c.ipeds));
+  console.log(`Wikidata: ${wikidata.size} colleges with a logo, icon, coat of arms or seal.`);
+
+  const allFiles = new Set<string>();
+  for (const w of wikidata.values()) for (const set of Object.values(w.files)) for (const f of set) allFiles.add(f);
+  const info = await loadCommonsInfo([...allFiles]);
+
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  const sources: Record<string, object> = {};
+  const missing: string[] = [];
+  const failed: string[] = [];
+
+  const jobs = unique.flatMap((c) => {
+    const w = wikidata.get(c.ipeds);
+    const candidates: LogoCandidate[] = [];
+    for (const [kind, set] of Object.entries(w?.files ?? {}) as [LogoKind, Set<string>][]) {
+      for (const file of set) {
+        const fi = info.get(file);
+        if (fi) candidates.push({ kind, file, width: fi.width, height: fi.height });
+      }
+    }
+    const pick = pickLogo(candidates);
+    if (!w || !pick) {
+      missing.push(c.name);
+      return [];
+    }
+    return [{ college: c, item: w.item, pick, fi: info.get(pick.file)! }];
+  });
+
+  await pool(jobs, 4, async ({ college, item, pick, fi }) => {
+    try {
+      const res = await fetchWithRetry(fi.thumb);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const png = await sharp(Buffer.from(await res.arrayBuffer()))
+        .resize(BOX, BOX, { fit: "inside", withoutEnlargement: true })
+        .png({ palette: true, quality: 90, compressionLevel: 9 })
+        .toBuffer();
+      fs.writeFileSync(path.join(OUT_DIR, `${college.slug}.png`), png);
+      sources[college.slug] = {
+        name: college.name,
+        ipeds: college.ipeds,
+        wikidata: item.replace(/^http:/, "https:"),
+        kind: pick.kind,
+        file: pick.file,
+        page: fi.page,
+        license: fi.license ?? null,
+        author: fi.author ?? null,
+      };
+    } catch (err) {
+      failed.push(`${college.name}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    await sleep(150);
+  });
+
+  // Drop files from earlier runs that no longer have a logo.
+  for (const f of fs.readdirSync(OUT_DIR)) {
+    if (f.endsWith(".png") && !sources[f.slice(0, -4)]) fs.unlinkSync(path.join(OUT_DIR, f));
+  }
+
+  const slugs = Object.keys(sources).sort();
+  const generatedAt = new Date().toISOString().slice(0, 10);
+  const sorted = Object.fromEntries(slugs.map((s) => [s, sources[s]]));
+  fs.writeFileSync(
+    SOURCES_FILE,
+    JSON.stringify(
+      {
+        generatedAt,
+        notice:
+          "College logos, seals and crests are the property of each college and are used only to identify it. Caliber is not affiliated with these colleges. Files come from Wikimedia Commons; each entry links its file page with licence and author.",
+        counts: { colleges: all.length, withLogo: slugs.length, noLogo: missing.length, sharedNameSkipped: ambiguous.length, failed: failed.length },
+        logos: sorted,
+        noLogo: missing.sort(),
+        sharedNameSkipped: ambiguous,
+        failed: failed.sort(),
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+  fs.writeFileSync(
+    INDEX_FILE,
+    [
+      "// Generated by scripts/fetch-college-logos.ts. Do not edit by hand.",
+      "// Slugs of colleges that have a logo file in public/college-logos.",
+      `export const COLLEGE_LOGOS_GENERATED_AT = "${generatedAt}";`,
+      "export const COLLEGE_LOGO_SLUGS: ReadonlySet<string> = new Set<string>(",
+      `  ${JSON.stringify(slugs.join("|"))}.split("|").filter(Boolean),`,
+      ");",
+      "",
+    ].join("\n"),
+  );
+
+  console.log(`Logos written: ${slugs.length}. No logo found: ${missing.length}. Failed: ${failed.length}.`);
+  if (slugs.length === 0) process.exit(1);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

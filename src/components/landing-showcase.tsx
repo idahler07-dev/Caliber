@@ -5,7 +5,7 @@ import { CollegeLogo } from "@/components/ui/data";
 import { CRing } from "@/components/ui/c-ring";
 import type { Icon } from "@/components/ui/icons";
 
-/* Colleges with data in Caliber. Monograms only, never their logos. */
+/* Colleges with data in Caliber. Their logos come from src/lib/college-logos.ts; grey initials where Caliber has none. */
 const STRIP = [
   "Massachusetts Institute of Technology",
   "Amherst College",
