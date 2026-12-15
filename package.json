@@ -17,7 +17,8 @@
     "db:remove-samples": "tsx scripts/remove-samples.ts",
     "db:make-admin": "tsx scripts/make-admin.ts",
     "cb:import": "tsx scripts/cb-import.ts",
-    "cb:remove": "tsx scripts/cb-remove.ts"
+    "cb:remove": "tsx scripts/cb-remove.ts",
+    "colleges:import": "tsx scripts/import-scorecard.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "2.11.3",

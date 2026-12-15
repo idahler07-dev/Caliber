@@ -4,6 +4,7 @@ import {
   regionFromState,
   slugifyCollegeName,
 } from "@/lib/admissions/scorecard";
+import { deduplicateSlug } from "../../scripts/import-scorecard";
 
 describe("College Scorecard mapper", () => {
   it("maps a private urban university accurately", () => {
@@ -68,6 +69,22 @@ describe("College Scorecard mapper", () => {
     expect(regionFromState("tx")).toBe("South");
     expect(slugifyCollegeName("University of California, Berkeley")).toBe(
       "university-of-california-berkeley",
+    );
+  });
+
+  it("deduplicates colliding college slugs and avoids sample- prefix", () => {
+    const used = new Set<string>();
+    expect(deduplicateSlug("columbia-college", "MO", 1001, used)).toBe(
+      "columbia-college",
+    );
+    expect(deduplicateSlug("columbia-college", "SC", 1002, used)).toBe(
+      "columbia-college-sc",
+    );
+    expect(deduplicateSlug("columbia-college", "SC", 1003, used)).toBe(
+      "columbia-college-1003",
+    );
+    expect(deduplicateSlug("sample-college", "CA", 1004, used)).toBe(
+      "us-sample-college",
     );
   });
 });

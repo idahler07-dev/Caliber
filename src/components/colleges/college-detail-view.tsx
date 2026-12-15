@@ -1020,7 +1020,7 @@ export function CollegeDetailView({
                   label="International undergraduates"
                   value={
                     college.intlPercent !== null
-                      ? `${college.intlPercent.toFixed(1)}%`
+                      ? `${(college.intlPercent <= 1 ? college.intlPercent * 100 : college.intlPercent).toFixed(1)}%`
                       : en.brand.notVerified
                   }
                 />
@@ -1028,7 +1028,7 @@ export function CollegeDetailView({
                   label="First-year retention rate"
                   value={
                     college.retentionRate !== null
-                      ? `${Math.round(college.retentionRate)}%`
+                      ? `${Math.round(college.retentionRate <= 1 ? college.retentionRate * 100 : college.retentionRate)}%`
                       : en.brand.notVerified
                   }
                 />
@@ -1036,7 +1036,7 @@ export function CollegeDetailView({
                   label="6-year graduation rate"
                   value={
                     college.graduationRate !== null
-                      ? `${Math.round(college.graduationRate)}%`
+                      ? `${Math.round(college.graduationRate <= 1 ? college.graduationRate * 100 : college.graduationRate)}%`
                       : en.brand.notVerified
                   }
                 />
