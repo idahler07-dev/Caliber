@@ -22,7 +22,7 @@ export function StatTile({ label, value, line, className }: { label: string; val
   return (
     <div className={cn("rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] max-md:p-4", className)}>
       <div className="text-label font-medium leading-5 text-muted-foreground">{label}</div>
-      <div className="mt-1 text-[32px] font-semibold leading-10 tracking-[-.025em] text-ink tabular-nums max-md:text-[26px] max-md:leading-8">{value}</div>
+      <div className="mt-1 text-[32px] font-medium leading-10 tracking-[-.025em] text-ink tabular-nums max-md:text-[26px] max-md:leading-8">{value}</div>
       {line && <div className="mt-1 text-label leading-5 text-ink-2">{line}</div>}
     </div>
   );
@@ -38,11 +38,11 @@ export type Stat = { label: string; value: React.ReactNode; line?: React.ReactNo
 export function StatGroup({ stats, className }: { stats: Stat[]; className?: string }) {
   // no boxes: the facts sit on the card in an open grid, each with a short accent rule above it
   return (
-    <dl className={cn("grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4", className)}>
+    <dl className={cn("grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4", className)}>
       {stats.map((s) => (
         <div key={s.label} className="flex min-w-0 flex-col gap-1 border-t border-border pt-3">
-          <dt className="text-label font-medium leading-5 text-muted-foreground">{s.label}</dt>
-          <dd className="whitespace-nowrap text-[28px] font-semibold leading-9 tracking-[-.025em] text-ink tabular-nums max-md:text-h3 max-md:leading-7">{s.value}</dd>
+          <dt className="text-label leading-5 text-muted-foreground">{s.label}</dt>
+          <dd className="whitespace-nowrap text-[28px] font-medium leading-9 tracking-[-.03em] text-ink tabular-nums max-md:text-[24px] max-md:leading-8">{s.value}</dd>
           {s.extra && <dd className="mt-1">{s.extra}</dd>}
           {s.line && <dd className="text-label leading-[18px] text-muted-foreground">{s.line}</dd>}
         </div>
@@ -74,7 +74,7 @@ export function FactRow({ label, value, hint, source }: { label: string; value?:
           </Tooltip>
         )}
       </dt>
-      <dd className={cn("text-right text-sm tabular-nums", missing ? "font-medium text-muted-foreground" : "font-semibold text-ink")}>
+      <dd className={cn("text-right text-sm tabular-nums", missing ? "text-muted-foreground" : "font-medium text-ink")}>
         {missing ? "Not verified" : value}
         {source && !missing && <span className="sr-only">. Source: {source}</span>}
       </dd>
@@ -82,7 +82,7 @@ export function FactRow({ label, value, hint, source }: { label: string; value?:
   );
 }
 
-/* Reach / Match / Safety: a neutral pill with a small 3-step chance mark, so a category never reads as a warning and never needs colour. */
+/* Reach / Match / Safety: plain text with a small 3-step chance mark (no pill, Quiet style), so a category never reads as a warning and never needs colour. */
 const CATEGORY = {
   reach: { word: "Reach", on: 1 },
   match: { word: "Match", on: 2 },
@@ -92,7 +92,7 @@ const CATEGORY = {
 export function CategoryTag({ category, className }: { category: keyof typeof CATEGORY; className?: string }) {
   const c = CATEGORY[category];
   return (
-    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2.5 text-xs font-medium text-ink shadow-[inset_0_0_0_1px_var(--input)]", className)}>
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-label font-medium leading-5 text-ink", className)}>
       <span aria-hidden="true" className="flex items-end gap-[2px]">
         {[0, 1, 2].map((n) => (
           <span key={n} className={cn("w-[3px] rounded-full", n < c.on ? "bg-ink" : "bg-input")} style={{ height: 5 + n * 2.5 }} />
@@ -179,9 +179,9 @@ export function CollegeLogo({
 export function CollegeHeader({ name, meta, logo, source, color, aside }: { name: string; meta: string; logo?: string; source?: string; color?: string; aside?: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3.5">
-      <CollegeLogo name={name} src={logo} source={source} color={color} size={52} />
+      <CollegeLogo name={name} src={logo} source={source} color={color} size={44} />
       <div className="min-w-0 flex-1">
-        <div className="text-lg font-bold leading-6 tracking-[-.01em] text-ink">{name}</div>
+        <div className="text-[20px] font-semibold leading-7 tracking-[-.02em] text-ink">{name}</div>
         <div className="text-label leading-5 text-muted-foreground">{meta}</div>
       </div>
       {aside}
@@ -221,11 +221,11 @@ export function Tabs({
           <TabsPrimitive.Trigger
             key={t.value}
             value={t.value}
-            className="relative h-11 shrink-0 cursor-pointer px-3 text-sm font-semibold text-muted-foreground outline-2 -outline-offset-4 outline-transparent transition-colors duration-150 hover:text-ink focus-visible:rounded-lg focus-visible:outline-ring data-[state=active]:text-ink"
+            className="relative h-11 shrink-0 cursor-pointer px-3 text-sm font-medium text-muted-foreground outline-2 -outline-offset-4 outline-transparent transition-colors duration-150 [-webkit-tap-highlight-color:transparent] hover:text-ink focus-visible:rounded-lg focus-visible:outline-ring pointer-coarse:focus-visible:outline-transparent data-[state=active]:text-ink"
           >
             {t.label}
             {value === t.value && (
-              <motion.span layoutId={"tab-" + id} className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-ink" transition={{ type: "spring", stiffness: 520, damping: 40 }} />
+              <motion.span layoutId={"tab-" + id} className="absolute inset-x-3 -bottom-px h-[1.5px] bg-ink" transition={{ type: "spring", stiffness: 520, damping: 40 }} />
             )}
           </TabsPrimitive.Trigger>
         ))}
@@ -382,14 +382,14 @@ export function ScoreEstimate({
     <div className="flex flex-col">
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[34px] font-semibold leading-none tracking-[-.03em] text-ink tabular-nums">
+          <div className="text-[32px] font-medium leading-none tracking-[-.035em] text-ink tabular-nums">
             {low}–{high}
           </div>
           {by && <div className="mt-2 text-label text-muted-foreground">{by}</div>}
         </div>
         {change != null && change !== 0 && (
-          <span className={cn("mb-0.5 inline-flex h-6 shrink-0 items-center rounded-full px-2 text-xs font-semibold tabular-nums", change > 0 ? "bg-ok-bg text-ok-dark" : "bg-bad-bg text-bad-dark")}>
-            {change > 0 ? "↑" : "↓"} {Math.abs(change)}
+          <span className={cn("mb-0.5 shrink-0 text-sm font-medium tabular-nums", change > 0 ? "text-ok-dark" : "text-bad-dark")}>
+            {change > 0 ? "↑" : "↓"} {Math.abs(change)}{pts.length > 1 && <span className="font-normal text-muted-foreground"> since {pts[0].label}</span>}
           </span>
         )}
       </div>
@@ -435,7 +435,7 @@ export function ScoreEstimate({
               <dt className="truncate text-label text-muted-foreground">{s.label}</dt>
               <dd className="mt-1">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-body font-semibold text-ink tabular-nums">
+                  <span className="text-body font-medium text-ink tabular-nums">
                     {s.low}–{s.high}
                   </span>
                   {s.change != null && s.change !== 0 && (
@@ -472,7 +472,7 @@ export function WeekDots({ days, className }: { days: { label: string; done: boo
             <span
               className={cn(
                 "grid size-6 place-items-center rounded-full",
-                d.done ? "bg-ok-dot text-white" : "bg-tile",
+                d.done ? "bg-ok-dot text-ok-ink" : "bg-tile",
                 d.today && !d.done && "bg-white shadow-[inset_0_0_0_1.5px_var(--ink)]",
               )}
             >
