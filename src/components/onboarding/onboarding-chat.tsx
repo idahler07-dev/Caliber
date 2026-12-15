@@ -659,7 +659,7 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
     const ride = cal.play("rollAcross", { calm: true });
     await pause(420);
     go("finding", 1);
-    await ride;
+    await Promise.race([ride, pause(1400)]); // Cal never holds up the page
     cal.setLoading(true);
     await pause(1800);
     cal.setLoading(false);
@@ -728,8 +728,14 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
       await pause(420);
       next1();
     } else if (beat.kind === "leap") {
-      const leapt = await cal.bounceOn(pickEl, { onTakeoff: next1 });
-      if (!leapt) next1();
+      let moved = false;
+      const once = () => {
+        if (moved) return;
+        moved = true;
+        next1();
+      };
+      const leapt = await Promise.race([cal.bounceOn(pickEl, { onTakeoff: once }), pause(1200).then(() => false)]);
+      if (!leapt) once();
     }
   };
 
@@ -786,9 +792,17 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
   // change one answer from the recap: back to that question, the other answers kept
   const change = async (key: string) => {
     cal.lookAt(null);
-    await cal.unpoint();
+    await Promise.race([cal.unpoint(), pause(600)]);
     const n = activeQuestions(ans.current).findIndex((x) => x.key === key);
-    await cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go(Math.max(0, n), -1) });
+    let went = false;
+    const to = () => {
+      if (went) return;
+      went = true;
+      moving.current = false;
+      go(Math.max(0, n), -1);
+    };
+    await Promise.race([cal.leaveTo({ x: 0, y: 0 }, { onLift: to }), pause(900)]);
+    to();
     cal.setMood("calm");
   };
 
