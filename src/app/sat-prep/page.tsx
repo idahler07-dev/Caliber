@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpenText, Calculator, RotateCcw, Target } from "lucide-react";
+import { ArrowRight, BookOpenText, Calculator, RotateCcw, Target } from "@/components/ui/icons";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ export default function SatPrepPublicPage() {
       <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="max-w-2xl space-y-4">
           <Overline className="mb-0">Digital SAT prep</Overline>
-          <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-[40px] sm:leading-[46px]">
+          <h1 className="text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-[40px] sm:leading-[46px]">
             SAT prep connected directly to your college list
           </h1>
           <p className="text-base leading-[26px] text-ink-2">
@@ -65,10 +65,10 @@ export default function SatPrepPublicPage() {
             const Icon = feature.icon;
             return (
               <Card key={feature.title} className="gap-3 p-5">
-                <div className="grid size-10 place-items-center rounded-xl bg-tile text-ink">
+                <div className="grid size-10 place-items-center rounded-xl bg-tile text-ink-2">
                   <Icon className="size-5" aria-hidden="true" />
                 </div>
-                <h2 className="text-base font-bold text-ink">{feature.title}</h2>
+                <h2 className="text-base font-semibold text-ink">{feature.title}</h2>
                 <p className="text-sm leading-relaxed text-ink-2">{feature.body}</p>
               </Card>
             );

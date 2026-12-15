@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Compass, Globe } from "lucide-react";
+import { Compass, Globe } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, Input, Label } from "@/components/ui/controls";
+import { Card, Input, Label, NativeSelect } from "@/components/ui/controls";
 
 const COMMON_TIME_ZONES = [
   "UTC",
@@ -86,7 +86,7 @@ export function SettingsForm({
     <Card className="p-6">
       <form onSubmit={handleSave} className="space-y-5">
         <div className="space-y-1">
-          <h2 className="text-lg font-bold text-ink">Display name &amp; time zone</h2>
+          <h2 className="text-body font-semibold tracking-[-.01em] text-ink">Display name &amp; time zone</h2>
           <p className="text-sm text-ink-2">
             Deadlines, home greetings, and email reminders use this time zone. Updating it
             recalculates Applicant Local deadlines right away.
@@ -107,11 +107,11 @@ export function SettingsForm({
 
           <div className="space-y-1.5">
             <Label htmlFor="settings-tz-preset">Common time zones</Label>
-            <select
-              id="settings-tz-preset"
-              className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-ink"
-              value={isPreset ? timeZone : "__custom__"}
-              onChange={(e) => {
+            <NativeSelect
+       id="settings-tz-preset"
+       
+       value={isPreset ? timeZone : "__custom__"}
+       onChange={(e) => {
                 if (e.target.value !== "__custom__") {
                   setTimeZone(e.target.value);
                 }
@@ -123,7 +123,7 @@ export function SettingsForm({
                 </option>
               ))}
               <option value="__custom__">Other IANA time zone...</option>
-            </select>
+            </NativeSelect>
           </div>
         </div>
 

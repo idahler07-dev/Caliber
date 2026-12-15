@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Input, Label, Overline, Textarea } from "@/components/ui/controls";
+import { Badge, Card, Input, Label, Overline, Textarea, NativeSelect } from "@/components/ui/controls";
+import { MeterBar } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/states";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/ui/icons";
 import { PROMPT_CATALOG, similarPrompts } from "@/lib/essays/prompts";
 import { limitState } from "@/lib/essays/text";
 
@@ -68,7 +69,7 @@ export function EssayLibrary({
   return (
     <div className="space-y-10">
       <section aria-labelledby="my-essays" className="space-y-3">
-        <h2 id="my-essays" className="text-lg font-semibold">
+        <h2 id="my-essays" className="text-body font-semibold tracking-[-.01em] text-ink">
           My essays
         </h2>
         {essays.length === 0 ? (
@@ -88,16 +89,21 @@ export function EssayLibrary({
               const st = limitState(e.wordCount, e.wordLimit);
               return (
                 <li key={e.id}>
-                  <Card className="gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
+                  <Card className="gap-3 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-label font-medium text-muted-foreground">
+                        {e.college ? e.college.name : e.platform === "UC" ? "UC" : "Common App"}
+                      </span>
                       <Badge variant={STATUS_VARIANT[e.status]}>{STATUS_LABEL[e.status]}</Badge>
-                      {e.college ? <Badge>{e.college.name}</Badge> : <Badge>{e.platform === "UC" ? "UC" : "Common App"}</Badge>}
                     </div>
-                    <Link href={`/essays/${e.id}`} className="text-base font-semibold hover:underline">
+                    <Link href={`/essays/${e.id}`} className="text-base font-semibold text-ink hover:underline">
                       {e.title}
                     </Link>
                     <p className="line-clamp-2 text-sm text-muted-foreground">{e.prompt}</p>
-                    <p className="text-sm" aria-live="polite">
+                    {e.wordLimit && e.wordLimit > 0 ? (
+                      <MeterBar value={(e.wordCount / e.wordLimit) * 100} label={`${e.title} word count`} />
+                    ) : null}
+                    <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
                       {e.wordCount}
                       {e.wordLimit ? ` / ${e.wordLimit}` : ""} words
                       {st === "over" ? " (over the limit)" : ""}
@@ -112,7 +118,7 @@ export function EssayLibrary({
       </section>
 
       <section aria-labelledby="start" className="space-y-3">
-        <h2 id="start" className="text-lg font-semibold">
+        <h2 id="start" className="text-body font-semibold tracking-[-.01em] text-ink">
           Start from a prompt
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -152,7 +158,7 @@ export function EssayLibrary({
       </section>
 
       <section aria-labelledby="custom" className="space-y-3">
-        <h2 id="custom" className="text-lg font-semibold">
+        <h2 id="custom" className="text-body font-semibold tracking-[-.01em] text-ink">
           Add a college supplement
         </h2>
         <Card>
@@ -186,11 +192,11 @@ export function EssayLibrary({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="e-college">College (optional)</Label>
-                <select
+                <NativeSelect
                   id="e-college"
                   value={collegeId}
                   onChange={(e) => setCollegeId(e.target.value)}
-                  className="h-10 w-full rounded-xl bg-white px-3 text-sm shadow-[0_0_0_1px_rgba(11,27,43,.12)]"
+
                 >
                   <option value="">No college</option>
                   {listColleges.map((c) => (
@@ -198,7 +204,7 @@ export function EssayLibrary({
                       {c.name}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
             </div>
             <Button type="submit" disabled={busy === "custom" || !title.trim() || !prompt.trim()}>

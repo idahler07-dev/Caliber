@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import * as React from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, Info, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, Info, Scales, Trash } from "@/components/ui/icons";
+import { Tile } from "@/components/ui/bento";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/controls";
+import { NativeSelect } from "@/components/ui/controls";
+import { CollegeLogo } from "@/components/ui/data";
 import {
   AffordabilityBadge,
   CategoryTag,
   type AffordabilityRiskKind,
   type FitCategoryKind,
 } from "@/components/ui/states";
-import { CollegeLogoPlaceholder } from "@/components/colleges/college-logo-placeholder";
 import {
   checkRoundConflicts,
   type RoundType,
@@ -101,121 +103,98 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
     }
   }
 
-  return (
-    <div className="space-y-6">
-      <Card className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4">
-        <span className="text-sm font-semibold text-ink">{items.length} colleges</span>
-        <span className="text-sm text-ink-2">
-          {counts.REACH} Reach · {counts.MATCH} Match · {counts.SAFETY} Safety
-        </span>
-        {counts.SAFETY === 0 || counts.MATCH === 0 ? (
-          <span className="text-sm text-warn">
-            A balanced list has at least one Match and one Safety.
-          </span>
-        ) : null}
-      </Card>
+  const share = (n: number) => (items.length ? (n / items.length) * 100 : 0);
+  const KINDS = [
+    ["REACH", "Reach", "bg-ink"],
+    ["MATCH", "Match", "bg-muted-foreground"],
+    ["SAFETY", "Safety", "bg-input"],
+  ] as const;
 
-      {conflicts.length > 0 ? (
-        <div className="space-y-2" role="status">
-          {conflicts.map((c) => (
-            <div
-              key={c.code}
-              className={
-                c.severity === "error"
-                  ? "flex gap-3 rounded-xl bg-bad-bg p-4 text-sm text-bad-dark"
-                  : c.severity === "warning"
-                    ? "flex gap-3 rounded-xl bg-warn-bg p-4 text-sm text-warn"
-                    : "flex gap-3 rounded-xl bg-muted p-4 text-sm text-ink-2"
-              }
-            >
-              {c.severity === "info" ? (
-                <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              ) : (
-                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              )}
-              <span>{c.message}</span>
+  return (
+    <div className="flex flex-col gap-3">
+      {/* balance: Reach, Match and Safety as one true-scale bar, the counts under it */}
+      <Tile title={`Your list · ${items.length} ${items.length === 1 ? "college" : "colleges"}`} icon={Scales}>
+        <div role="img" aria-label={`Reach ${counts.REACH}, match ${counts.MATCH}, safety ${counts.SAFETY}`} className="flex h-3 gap-[2px] overflow-hidden rounded-full bg-track">
+          {KINDS.map(([k, , c]) => (counts[k] > 0 ? <span key={k} className={cn("h-full", c)} style={{ width: `${share(counts[k])}%` }} /> : null))}
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {KINDS.map(([k, label, c]) => (
+            <div key={k} className="flex flex-col gap-0.5">
+              <span className="flex items-center gap-2 text-sm text-ink-2">
+                <span aria-hidden="true" className={cn("size-2 rounded-full", c)} />
+                {label}
+              </span>
+              <span className="text-[22px] font-medium tracking-[-.02em] text-ink tabular-nums">{counts[k]}</span>
             </div>
           ))}
         </div>
+        {items.length > 0 && (counts.SAFETY === 0 || counts.MATCH === 0) ? (
+          <p className="flex items-center gap-2 border-t pt-3 text-[13px] text-ink-2">
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-warn-dot" />A balanced list has at least one Match and one Safety.
+          </p>
+        ) : null}
+      </Tile>
+
+      {conflicts.length > 0 ? (
+        <ul className="flex flex-col gap-2" role="status">
+          {conflicts.map((c) => (
+            <li key={c.code} className={cn("flex gap-3 rounded-[14px] bg-white p-4 text-sm shadow-[0_0_0_1px_var(--border)]", c.severity === "error" ? "text-bad-dark" : c.severity === "warning" ? "text-ink" : "text-ink-2")}>
+              {c.severity === "info" ? <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" /> : <AlertTriangle className={cn("mt-0.5 size-4 shrink-0", c.severity === "error" ? "text-bad" : "text-warn")} aria-hidden="true" />}
+              <span>{c.message}</span>
+            </li>
+          ))}
+        </ul>
       ) : null}
 
-      <ul className="space-y-3">
-        {items.map((item, index) => (
-          <li key={item.collegeId}>
-            <Card className="space-y-3 p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex min-w-0 items-start gap-3">
-                  <CollegeLogoPlaceholder name={item.name} size="sm" className="mt-0.5" />
-                  <div className="min-w-0">
-                    <Link
-                      href={`/colleges/${item.slug}`}
-                      className="text-base font-semibold text-ink hover:underline"
-                    >
-                      {item.name}
-                    </Link>
-                    <p className="text-sm text-ink-2">{item.location}</p>
-                  </div>
+      {/* the colleges as rows: name, fit, round, order */}
+      <section aria-label="Colleges on your list" className="overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
+        <ul className="divide-y">
+          {items.map((item, index) => (
+            <li key={item.collegeId} className="flex flex-col gap-3 px-5 py-4 max-sm:px-4">
+              <div className="flex items-start gap-3">
+                <CollegeLogo name={item.name} size={40} className="mt-0.5" />
+                <div className="min-w-0 flex-1">
+                  <Link href={`/colleges/${item.slug}`} className="text-sm font-medium text-ink no-underline underline-offset-4 hover:underline">
+                    {item.name}
+                  </Link>
+                  <p className="truncate text-[13px] text-muted-foreground">{item.location}</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
                   <CategoryTag category={item.category} />
                   <AffordabilityBadge risk={item.affordabilityRisk} />
                 </div>
               </div>
-              {item.reason ? <p className="text-sm text-ink-2">{item.reason}</p> : null}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-semibold text-ink-2">
+              {item.reason ? <p className="text-[13px] text-ink-2">{item.reason}</p> : null}
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-[13px] font-medium text-ink-2 sm:max-w-[420px]">
                   Application round
-                  <select
-                    className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm font-normal text-ink"
-                    value={item.roundId ?? ""}
-                    onChange={(e) => chooseRound(item.collegeId, e.target.value)}
-                  >
+                  <NativeSelect value={item.roundId ?? ""} onChange={(e) => chooseRound(item.collegeId, e.target.value)}>
                     <option value="">Not chosen yet</option>
                     {item.rounds.map((r) => (
                       <option key={r.id} value={r.id}>
                         {r.name}
-                        {r.isBinding ? " (binding)" : ""} — {r.display}
+                        {r.isBinding ? " (binding)" : ""} · {r.display}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
                 <div className="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Move ${item.name} up`}
-                    disabled={index === 0}
-                    onClick={() => move(index, -1)}
-                  >
+                  <Button variant="ghost" size="icon" aria-label={`Move ${item.name} up`} disabled={index === 0} onClick={() => move(index, -1)}>
                     <ArrowUp className="size-4" aria-hidden="true" />
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Move ${item.name} down`}
-                    disabled={index === items.length - 1}
-                    onClick={() => move(index, 1)}
-                  >
+                  <Button variant="ghost" size="icon" aria-label={`Move ${item.name} down`} disabled={index === items.length - 1} onClick={() => move(index, 1)}>
                     <ArrowDown className="size-4" aria-hidden="true" />
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Remove ${item.name}`}
-                    onClick={() => remove(item.collegeId)}
-                  >
-                    <Trash2 className="size-4" aria-hidden="true" />
+                  <Button variant="ghost" size="icon" aria-label={`Remove ${item.name}`} onClick={() => remove(item.collegeId)}>
+                    <Trash className="size-4" aria-hidden="true" />
                   </Button>
                 </div>
               </div>
-            </Card>
-          </li>
-        ))}
-      </ul>
-      <p className="text-xs text-ink-2">
-        Fit is how well a college matches you, not your chance of getting in. Round rules
-        are general; confirm each college&apos;s own policy.
-      </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className="text-[13px] text-muted-foreground">Fit is how well a college matches you, not your chance of getting in. Round rules are general, so check each college&apos;s own policy.</p>
     </div>
   );
 }

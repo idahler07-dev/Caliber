@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Compass, Layers, Plus, X } from "lucide-react";
+import { Compass, Layers, Plus, X } from "@/components/ui/icons";
 import type {
   AffordabilityRisk,
   ApplicationPlatform,
@@ -12,13 +12,13 @@ import type {
   TestPolicy,
 } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
-import { Badge, Card } from "@/components/ui/controls";
+import { NativeSelect } from "@/components/ui/controls";
+import { CollegeLogo } from "@/components/ui/data";
 import {
   AffordabilityBadge,
   CategoryTag,
   EmptyState,
 } from "@/components/ui/states";
-import { CollegeLogoPlaceholder } from "@/components/colleges/college-logo-placeholder";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
 
@@ -56,6 +56,15 @@ export type CompareCollegeProp = {
     affordabilityRisk: AffordabilityRisk;
   };
 };
+
+function formatAdmitOneIn(rate: number | null): string {
+  if (rate == null || rate <= 0) return en.brand.notVerified;
+  const frac = rate > 1 ? rate / 100 : rate;
+  if (frac <= 0) return en.brand.notVerified;
+  if (frac >= 0.67) return `${Math.round(frac * 100)}%`;
+  const denom = Math.max(1, Math.round(1 / frac));
+  return `1 in ${denom}`;
+}
 
 function formatAidPolicy(p: IntlAidPolicy): string {
   switch (p) {
@@ -105,6 +114,8 @@ type CompareRowDef = {
   id: string;
   label: string;
   keyForDiff: (c: CompareCollegeProp) => string;
+  score?: (c: CompareCollegeProp) => number | null;
+  prefer?: "max" | "min";
   render: (c: CompareCollegeProp) => React.ReactNode;
 };
 
@@ -113,12 +124,14 @@ const COMPARE_ROWS: CompareRowDef[] = [
     id: "fit",
     label: "Fit tier & score",
     keyForDiff: (c) => `${c.fit.category}:${c.fit.fitScore ?? "null"}`,
+    score: (c) => c.fit.fitScore,
+    prefer: "max",
     render: (c) => (
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-1.5">
           <CategoryTag category={c.fit.category} />
           {c.fit.fitScore !== null ? (
-            <span className="font-bold text-ink">{c.fit.fitScore}%</span>
+            <span className="font-semibold tabular-nums">{c.fit.fitScore}%</span>
           ) : null}
         </div>
         <div className="text-xs text-muted-foreground">
@@ -140,10 +153,11 @@ const COMPARE_ROWS: CompareRowDef[] = [
     label: "Admission rate",
     keyForDiff: (c) =>
       c.admitRate !== null ? String(Math.round(c.admitRate * 100)) : "na",
-    render: (c) =>
-      c.admitRate !== null
-        ? `${Math.round(c.admitRate * 100)}%`
-        : en.brand.notVerified,
+    score: (c) => (c.admitRate !== null ? (c.admitRate > 1 ? c.admitRate / 100 : c.admitRate) : null),
+    prefer: "max",
+    render: (c) => (
+      <span className="tabular-nums">{formatAdmitOneIn(c.admitRate)}</span>
+    ),
   },
   {
     id: "sat",
@@ -152,7 +166,7 @@ const COMPARE_ROWS: CompareRowDef[] = [
       `${c.sat25 ?? ""}-${c.sat75 ?? ""}:${c.testPolicy}`,
     render: (c) => (
       <div>
-        <div className="font-semibold text-ink">
+        <div className="font-medium tabular-nums">
           {c.sat25 !== null && c.sat75 !== null
             ? `${c.sat25}–${c.sat75}`
             : c.testPolicy === "TEST_BLIND"
@@ -169,10 +183,15 @@ const COMPARE_ROWS: CompareRowDef[] = [
     id: "coa",
     label: "Cost / yr (before aid)",
     keyForDiff: (c) => String(c.costOfAttendance ?? "na"),
-    render: (c) =>
-      c.costOfAttendance !== null
-        ? `$${c.costOfAttendance.toLocaleString("en-US")}`
-        : en.brand.notVerified,
+    score: (c) => c.costOfAttendance,
+    prefer: "min",
+    render: (c) => (
+      <span className="tabular-nums">
+        {c.costOfAttendance !== null
+          ? `$${c.costOfAttendance.toLocaleString("en-US")}`
+          : en.brand.notVerified}
+      </span>
+    ),
   },
   {
     id: "aidPolicy",
@@ -184,12 +203,16 @@ const COMPARE_ROWS: CompareRowDef[] = [
     id: "fullNeed",
     label: "Meets full intl need",
     keyForDiff: (c) => String(c.meetsFullNeedIntl),
+    score: (c) => (c.meetsFullNeedIntl === null ? null : c.meetsFullNeedIntl ? 1 : 0),
+    prefer: "max",
     render: (c) => formatBool(c.meetsFullNeedIntl),
   },
   {
     id: "isfaa",
     label: "ISFAA accepted",
     keyForDiff: (c) => String(c.isfaaAccepted),
+    score: (c) => (c.isfaaAccepted === null ? null : c.isfaaAccepted ? 1 : 0),
+    prefer: "max",
     render: (c) => formatBool(c.isfaaAccepted),
   },
   {
@@ -215,6 +238,8 @@ const COMPARE_ROWS: CompareRowDef[] = [
     id: "supplements",
     label: "Supplemental essays",
     keyForDiff: (c) => String(c.supplementCount ?? "na"),
+    score: (c) => c.supplementCount,
+    prefer: "min",
     render: (c) =>
       c.supplementCount !== null
         ? `${c.supplementCount} essay${c.supplementCount === 1 ? "" : "s"}`
@@ -233,6 +258,19 @@ const COMPARE_ROWS: CompareRowDef[] = [
     render: (c) => c.earliestDeadline,
   },
 ];
+
+function findBestSlugs(row: CompareRowDef, colleges: CompareCollegeProp[]): Set<string> | null {
+  if (!row.score || !row.prefer || colleges.length < 2) return null;
+  const scored = colleges
+    .map((c) => ({ slug: c.slug, val: row.score!(c) }))
+    .filter((item): item is { slug: string; val: number } => item.val !== null);
+  if (scored.length < 2) return null;
+  const values = scored.map((s) => s.val);
+  const target = row.prefer === "max" ? Math.max(...values) : Math.min(...values);
+  const best = scored.filter((s) => s.val === target).map((s) => s.slug);
+  if (best.length === scored.length) return null;
+  return new Set(best);
+}
 
 export function CompareView({
   colleges,
@@ -268,17 +306,17 @@ export function CompareView({
   }
 
   return (
-    <div className="space-y-6">
-      <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="text-sm font-semibold text-ink">
+    <div className="flex flex-col gap-4 pb-14">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="text-sm text-ink-2 tabular-nums">
           Comparing {colleges.length} of 4 colleges
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Add college to compare"
-            className="h-11 rounded-lg border border-border bg-white px-3 text-sm text-ink"
-            value={pickSlug}
-            onChange={(e) => setPickSlug(e.target.value)}
+          <NativeSelect wrapperClassName="w-auto"
+      aria-label="Add college to compare"
+      
+      value={pickSlug}
+      onChange={(e) => setPickSlug(e.target.value)}
             disabled={colleges.length >= 4 || availableOptions.length === 0}
           >
             <option value="">
@@ -291,11 +329,11 @@ export function CompareView({
                 {o.name} ({o.state})
               </option>
             ))}
-          </select>
+          </NativeSelect>
           <Button
             type="button"
             variant="secondary"
-            className="min-h-11 px-4"
+            size="sm"
             disabled={!pickSlug || colleges.length >= 4}
             onClick={handleAdd}
           >
@@ -303,7 +341,7 @@ export function CompareView({
             Add
           </Button>
         </div>
-      </Card>
+      </div>
 
       {colleges.length === 0 ? (
         <EmptyState
@@ -320,31 +358,26 @@ export function CompareView({
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
+        <div className="overflow-x-auto rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b bg-tile/70 align-top">
-                <th className="w-48 px-4 py-4 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-                  Metric
+              <tr className="border-b align-top">
+                <th className="w-48 px-5 py-4 text-[13px] font-medium text-muted-foreground">
+                  Fact
                 </th>
                 {colleges.map((c) => (
                   <th key={c.id} className="min-w-[180px] px-4 py-4">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 items-start gap-2.5">
-                        <CollegeLogoPlaceholder
-                          name={c.name}
-                          shortName={c.shortName}
-                          size="sm"
-                          className="mt-0.5"
-                        />
+                        <CollegeLogo name={c.name} size={36} className="mt-0.5" />
                         <div className="min-w-0">
                           <Link
                             href={`/colleges/${c.slug}`}
-                            className="block font-bold text-ink hover:underline"
+                            className="block font-medium text-ink no-underline underline-offset-4 hover:underline"
                           >
                             {c.name}
                           </Link>
-                          <div className="text-xs font-normal text-muted-foreground">
+                          <div className="text-[13px] font-normal text-muted-foreground">
                             {c.location}
                           </div>
                         </div>
@@ -369,30 +402,47 @@ export function CompareView({
                 const differs =
                   colleges.length > 1 &&
                   new Set(colleges.map((c) => row.keyForDiff(c))).size > 1;
+                const best = findBestSlugs(row, colleges);
                 return (
                   <tr
                     key={row.id}
-                    className={cn(differs && "bg-subtle/60")}
+                    className="transition-colors duration-150 hover:bg-subtle"
                   >
                     <th
                       scope="row"
-                      className="px-4 py-3.5 align-top font-semibold text-ink-2"
+                      className="px-5 py-3 align-top font-normal text-ink-2"
                     >
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span>{row.label}</span>
                         {differs ? (
-                          <Badge variant="muted">Differs</Badge>
+                          <>
+                            <span
+                              aria-hidden="true"
+                              className="size-1.5 rounded-full bg-muted-foreground"
+                            />
+                            <span className="sr-only">Values differ</span>
+                          </>
                         ) : null}
                       </div>
                     </th>
-                    {colleges.map((c) => (
-                      <td
-                        key={c.id}
-                        className="px-4 py-3.5 align-top text-ink"
-                      >
-                        {row.render(c)}
-                      </td>
-                    ))}
+                    {colleges.map((c) => {
+                      const isBest = best?.has(c.slug);
+                      return (
+                        <td
+                          key={c.id}
+                          className={cn(
+                            "px-4 py-3 align-top tabular-nums",
+                            best
+                              ? isBest
+                                ? "font-medium text-ink"
+                                : "text-muted-foreground"
+                              : "text-ink",
+                          )}
+                        >
+                          {row.render(c)}
+                        </td>
+                      );
+                    })}
                   </tr>
                 );
               })}
@@ -401,7 +451,7 @@ export function CompareView({
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-[13px] text-muted-foreground">
         Fit is how well a college matches you, not your chance of getting in. Always confirm
         requirements, aid policies, and deadlines on each college&apos;s own site.
       </p>

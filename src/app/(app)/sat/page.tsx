@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { officialBankEnabled } from "@/lib/sat/official";
-import { Play } from "lucide-react";
+import { Clock, Play, Target, TrendUp } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/controls";
+import { CardTitle, FocusStat, MeterBar } from "@/components/ui/data";
 import { PageHeader } from "@/components/ui/layout";
 import { studyPlan } from "@/lib/sat/engine";
 import { progress, latestEstimates, practiceQuota, reviewCounts } from "@/server/sat";
@@ -35,36 +36,65 @@ export default async function SatOverviewPage() {
         }
       />
       <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <h2 className="font-semibold">Today</h2>
-          <p className="text-sm" data-testid="today-left">
-            {Number.isFinite(quota.limit) ? `${quota.left} of ${quota.limit} free questions left` : `${quota.used} answered`}
-          </p>
-          <Badge variant={prog.streak > 0 ? "ok" : "muted"}>{prog.streak} day streak</Badge>
+        <Card className="gap-4 p-5">
+          <CardTitle
+            icon={Target}
+            title="Today"
+            aside={<Badge variant={prog.streak > 0 ? "ok" : "muted"}>{prog.streak} day streak</Badge>}
+          />
+          <FocusStat
+            label="Daily allowance"
+            value={Number.isFinite(quota.limit) ? quota.left : quota.used}
+            unit={Number.isFinite(quota.limit) ? `of ${quota.limit} left` : "answered"}
+            line={
+              <span data-testid="today-left">
+                {Number.isFinite(quota.limit) ? `${quota.left} of ${quota.limit} free questions left` : `${quota.used} answered`}
+              </span>
+            }
+          />
         </Card>
-        <Card>
-          <h2 className="font-semibold">Review</h2>
-          <p className="text-sm">{review.due} due now · {review.total} waiting</p>
-          <Button asChild variant="secondary"><Link href="/sat/review">Open review</Link></Button>
+        <Card className="gap-4 p-5">
+          <CardTitle icon={Clock} title="Review" />
+          <FocusStat
+            label="Spaced review"
+            value={review.due}
+            unit="due now"
+            line={`${review.total} waiting across missed questions`}
+          />
+          <div className="mt-auto">
+            <Button asChild variant="secondary" size="sm" className="w-full"><Link href="/sat/review">Open review</Link></Button>
+          </div>
         </Card>
-        <Card>
-          <h2 className="font-semibold">Plan</h2>
-          <p className="text-sm" data-testid="plan-message">{plan.message}</p>
-          {current != null ? <p className="text-sm text-muted-foreground">Current estimate {current}{p?.satTargetScore ? ` · target ${p.satTargetScore}` : ""}</p> : null}
+        <Card className="gap-4 p-5">
+          <CardTitle icon={TrendUp} title="Plan" />
+          <FocusStat
+            label="Current estimate"
+            value={current ?? "—"}
+            unit={current != null ? "/ 1600" : undefined}
+            line={
+              <span data-testid="plan-message">
+                {plan.message}
+                {current != null && p?.satTargetScore ? ` · Target ${p.satTargetScore}` : ""}
+              </span>
+            }
+          />
         </Card>
       </div>
       <section aria-labelledby="skills" className="space-y-3">
-        <h2 id="skills" className="text-lg font-semibold">Skills</h2>
+        <h2 id="skills" className="text-body font-semibold tracking-[-.01em] text-ink">Skills</h2>
         <ul className="grid gap-3 md:grid-cols-2" data-testid="skills">
           {prog.bySkill.map((s) => (
             <li key={s.slug}>
-              <Card className="gap-1">
+              <Card className="gap-2.5 p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <Link href={`/sat/practice?skill=${s.slug}`} className="font-medium hover:underline">{s.name}</Link>
+                  <Link href={`/sat/practice?skill=${s.slug}`} className="font-semibold text-ink hover:underline">{s.name}</Link>
                   <Badge variant={s.label === "Strong" ? "ok" : s.label === "Improving" ? "warn" : "muted"}>{s.label}</Badge>
                 </div>
-                <p className="text-sm text-muted-foreground">{s.blurb}</p>
-                <p className="text-sm">{s.pct === null ? "Not started" : `${s.pct}% recent accuracy · ${s.attempts} answered`}</p>
+                <p className="text-sm text-ink-2">{s.blurb}</p>
+                <MeterBar value={s.pct ?? 0} label={s.name} />
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {s.pct === null ? "Not started" : `${s.pct}% recent accuracy · ${s.attempts} answered`}
+                </p>
               </Card>
             </li>
           ))}

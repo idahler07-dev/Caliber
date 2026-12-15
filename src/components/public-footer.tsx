@@ -15,7 +15,7 @@ export function PublicFooter() {
           </div>
 
           <div className="space-y-2 text-sm">
-            <div className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            <div className="text-label font-medium text-muted-foreground">
               Product
             </div>
             <ul className="space-y-1.5">
@@ -48,7 +48,7 @@ export function PublicFooter() {
           </div>
 
           <div className="space-y-2 text-sm">
-            <div className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            <div className="text-label font-medium text-muted-foreground">
               Legal &amp; privacy
             </div>
             <ul className="space-y-1.5">

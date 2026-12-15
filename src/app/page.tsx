@@ -1,18 +1,20 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Bank,
   CalendarClock,
+  Chalkboard,
   CheckCircle2,
   Compass,
-  DollarSign,
   FileText,
-  Sparkles,
-} from "lucide-react";
+  GraduationCap,
+} from "@/components/ui/icons";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { Button } from "@/components/ui/button";
 import { CalHero } from "@/components/ui/cal";
-import { Badge, Card, Overline } from "@/components/ui/controls";
+import { Card, Overline } from "@/components/ui/controls";
+import { CollegeLogo } from "@/components/ui/data";
 import { AffordabilityBadge, CategoryTag } from "@/components/ui/states";
 import { en } from "@/messages/en";
 
@@ -51,7 +53,7 @@ export default function LandingPage() {
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_440px]">
             <div className="space-y-6">
               <Overline className="mb-0">For international students</Overline>
-              <h1 className="text-[34px] leading-[1.12] font-extrabold tracking-[-0.03em] text-ink sm:text-[44px] sm:leading-[48px]">
+              <h1 className="text-[34px] leading-[1.12] font-semibold tracking-[-0.03em] text-ink sm:text-[44px] sm:leading-[48px]">
                 {en.brand.tagline}
               </h1>
               <p className="max-w-[54ch] text-base leading-[26px] text-ink-2 sm:text-lg">
@@ -84,14 +86,14 @@ export default function LandingPage() {
               <Card className="gap-4 p-5">
                 <div className="flex items-center justify-between gap-2 border-b pb-3">
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+                    <div className="text-label font-medium text-muted-foreground">
                       Your list
                     </div>
-                    <div className="text-sm font-bold text-ink">
+                    <div className="text-sm font-semibold text-ink">
                       Balanced with international aid
                     </div>
                   </div>
-                  <Badge variant="cal">Sample preview</Badge>
+                  <span className="text-label font-medium text-cal-text">Sample preview</span>
                 </div>
 
                 <div className="divide-y">
@@ -100,15 +102,18 @@ export default function LandingPage() {
                       key={item.name}
                       className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
                     >
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold text-ink">
-                          {item.name}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {item.meta} · {item.deadline}
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <CollegeLogo name={item.name} size={32} />
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold text-ink">
+                            {item.name}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {item.meta} · {item.deadline}
+                          </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <CategoryTag category={item.category} />
                         <AffordabilityBadge risk={item.risk} />
                       </div>
@@ -125,7 +130,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl space-y-2">
               <Overline className="mb-0">Why Caliber exists</Overline>
-              <h2 className="text-2xl font-extrabold tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-[38px]">
+              <h2 className="text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-[38px]">
                 Most US admissions tools ignore international rules
               </h2>
             </div>
@@ -133,7 +138,7 @@ export default function LandingPage() {
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               {[
                 {
-                  icon: DollarSign,
+                  icon: Bank,
                   title: "Guessing which colleges give aid",
                   body: "Every college clearly lists need-blind vs need-aware status, ISFAA acceptance, CSS Profile fee waivers, and affordability risk.",
                 },
@@ -151,10 +156,10 @@ export default function LandingPage() {
                 const Icon = card.icon;
                 return (
                   <Card key={card.title} className="gap-3 p-5">
-                    <div className="grid size-10 place-items-center rounded-xl bg-tile text-ink">
+                    <div className="grid size-10 place-items-center rounded-xl bg-tile text-ink-2">
                       <Icon className="size-5" aria-hidden="true" />
                     </div>
-                    <h3 className="text-base font-bold text-ink">{card.title}</h3>
+                    <h3 className="text-base font-semibold text-ink">{card.title}</h3>
                     <p className="text-sm leading-relaxed text-ink-2">{card.body}</p>
                   </Card>
                 );
@@ -174,7 +179,7 @@ export default function LandingPage() {
                   body: "Answer 5 core questions once to see 9 balanced colleges with plain-English fit reasons.",
                 },
                 {
-                  icon: DollarSign,
+                  icon: GraduationCap,
                   title: "Need-aware honesty",
                   body: "Automatic tier adjustment when substantial international aid changes admission odds.",
                 },
@@ -184,7 +189,7 @@ export default function LandingPage() {
                   body: "Structured reflection and sentence-level feedback—Cal never writes your essay.",
                 },
                 {
-                  icon: Sparkles,
+                  icon: Chalkboard,
                   title: "Built-in SAT prep",
                   body: "Targeted drills, error-cause review, and full-length practice tied to your list.",
                 },
@@ -192,8 +197,8 @@ export default function LandingPage() {
                 const Icon = item.icon;
                 return (
                   <Card key={item.title} className="gap-3 p-5">
-                    <Icon className="size-5 text-cal" aria-hidden="true" />
-                    <h3 className="text-base font-bold text-ink">{item.title}</h3>
+                    <Icon className="size-5 text-ink-2" aria-hidden="true" />
+                    <h3 className="text-base font-semibold text-ink">{item.title}</h3>
                     <p className="text-sm leading-relaxed text-ink-2">{item.body}</p>
                   </Card>
                 );
@@ -206,7 +211,7 @@ export default function LandingPage() {
         <section className="border-t bg-subtle/40 py-14">
           <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
             <div className="space-y-1">
-              <h2 className="text-2xl font-extrabold tracking-[-0.02em] text-ink">
+              <h2 className="text-2xl font-semibold tracking-[-0.02em] text-ink">
                 Start with your college list. It&apos;s free.
               </h2>
               <p className="text-sm text-ink-2">

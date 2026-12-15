@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Input, Label, Textarea } from "@/components/ui/controls";
+import { Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
+import { MeterBar } from "@/components/ui/data";
+import { Check } from "@/components/ui/icons";
 import { countWords, limitState } from "@/lib/essays/text";
 
 type Status = "NOT_STARTED" | "DRAFTING" | "REVIEWING" | "FINAL";
@@ -157,8 +159,10 @@ export function EssayEditor({
   return (
     <div className={focus ? "mx-auto max-w-2xl space-y-4" : "grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]"}>
       <div className="space-y-4">
-        <Card className="gap-2">
-          {essay.collegeName ? <Badge className="self-start">{essay.collegeName}</Badge> : null}
+        <Card className="gap-2 p-5">
+          {essay.collegeName ? (
+            <span className="text-label font-medium text-ink">{essay.collegeName}</span>
+          ) : null}
           <p className="text-sm text-muted-foreground">{essay.prompt}</p>
         </Card>
         <Label htmlFor="essay-text" className="sr-only">
@@ -176,29 +180,41 @@ export function EssayEditor({
           className="min-h-[420px] resize-y text-base leading-relaxed"
           placeholder="Start writing in your own words."
         />
+        {essay.wordLimit && essay.wordLimit > 0 ? (
+          <MeterBar value={(words / essay.wordLimit) * 100} label="Essay word count" />
+        ) : null}
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <span data-testid="word-count" aria-live="polite" className={state === "over" ? "font-semibold text-bad" : ""}>
+          <span
+            data-testid="word-count"
+            aria-live="polite"
+            className={state === "over" ? "font-semibold text-bad-dark tabular-nums" : "font-medium text-ink tabular-nums"}
+          >
             {words}
             {essay.wordLimit ? ` / ${essay.wordLimit}` : ""} words
           </span>
-          <span data-testid="save-state" className="text-muted-foreground" role="status">
+          <span
+            data-testid="save-state"
+            className="inline-flex items-center gap-1 text-muted-foreground"
+            role="status"
+          >
+            {saved === "saved" ? <Check className="size-3.5 text-ok-dot" aria-hidden="true" /> : null}
             {saved === "saving" ? "Saving…" : saved === "error" ? "Not saved. Check your connection." : "Saved"}
           </span>
           <span className="ml-auto flex items-center gap-2">
             <label htmlFor="status" className="sr-only">
               Status
             </label>
-            <select
+            <NativeSelect wrapperClassName="w-auto"
               id="status"
               value={status}
               onChange={(e) => void changeStatus(e.target.value as Status)}
-              className="h-9 rounded-xl bg-white px-2 text-sm shadow-[0_0_0_1px_rgba(11,27,43,.12)]"
+              className="h-9 max-sm:h-11"
             >
               <option value="NOT_STARTED">Not started</option>
               <option value="DRAFTING">Drafting</option>
               <option value="REVIEWING">Reviewing</option>
               <option value="FINAL">Final</option>
-            </select>
+            </NativeSelect>
             <Button variant="secondary" onClick={() => setFocus((f) => !f)} aria-pressed={focus}>
               {focus ? "Exit focus" : "Focus mode"}
             </Button>
@@ -208,8 +224,8 @@ export function EssayEditor({
 
       {focus ? null : (
         <aside className="space-y-4" aria-label="Essay tools">
-          <Card>
-            <h2 className="font-semibold">Feedback</h2>
+          <Card className="p-5">
+            <h2 className="font-semibold text-ink">Feedback</h2>
             <p className="text-sm text-muted-foreground">
               Points at things to think about. It never rewrites your essay.
               {left !== Infinity ? ` ${left} left this month.` : ""}
@@ -234,7 +250,7 @@ export function EssayEditor({
                   if (!items.length) return null;
                   return (
                     <div key={g}>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g}</p>
+                      <p className="text-label font-medium text-muted-foreground">{g}</p>
                       <ul className="list-disc space-y-1 pl-5 text-sm">
                         {items.map((c, i) => (
                           <li key={i}>{c.note}</li>

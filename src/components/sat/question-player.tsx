@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { AnswerChoice, AnswerGroup, Card } from "@/components/ui/controls";
+import { AnswerChoice, AnswerGroup, Card, ResultMark } from "@/components/ui/controls";
 import { CalculatorPanel, ReferenceSheet } from "./calculator";
 import { sectionOf } from "@/lib/sat/skills";
 
@@ -114,24 +114,33 @@ export function QuestionPlayer({
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)]" data-testid="player">
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">Question {i + 1} of {queue.length}</p>
+        <p className="text-label font-medium text-muted-foreground tabular-nums">
+          Question {i + 1} of {queue.length}
+        </p>
         {q.passage ? <Card className="whitespace-pre-line text-base leading-relaxed">{q.passage}</Card> : null}
-        <p className="whitespace-pre-line text-base font-medium" data-testid="stem">{q.stem}</p>
+        <p className="whitespace-pre-line text-base font-medium text-ink" data-testid="stem">{q.stem}</p>
         {q.choices.length > 0 ? (
           <AnswerGroup value={chosen} onValueChange={(v) => !result && setChosen(v)} aria-label="Answer choices">
             {q.choices.map((c, k) => {
               const letter = LETTERS[k];
               const r = result ? (letter === result.answer ? "right" : letter === chosen ? "wrong" : undefined) : undefined;
               return (
-                <AnswerChoice key={letter} value={letter} letter={letter} result={r} disabled={Boolean(result)}>
-                  <span className="mr-2 font-semibold">{letter}</span>{c}
+                <AnswerChoice
+                  key={letter}
+                  value={letter}
+                  letter={letter}
+                  result={r}
+                  resultLabel={r === "right" ? "Correct answer" : r === "wrong" ? "Your answer" : undefined}
+                  disabled={Boolean(result)}
+                >
+                  {c}
                 </AnswerChoice>
               );
             })}
           </AnswerGroup>
         ) : (
           <div className="space-y-2">
-            <label htmlFor="grid-in-answer" className="block text-sm font-medium">Your answer (number or fraction)</label>
+            <label htmlFor="grid-in-answer" className="block text-sm font-medium text-ink">Your answer (number or fraction)</label>
             <input
               id="grid-in-answer"
               type="text"
@@ -139,23 +148,24 @@ export function QuestionPlayer({
               onChange={(e) => !result && setChosen(e.target.value)}
               disabled={Boolean(result)}
               placeholder="e.g. 403 or 3/4"
-              className="h-11 w-full max-w-xs rounded-xl border border-border bg-white px-3 text-base"
+              className="h-11 w-full max-w-xs rounded-[10px] bg-white px-3 text-base text-ink tabular-nums shadow-[0_0_0_1px_var(--input)] outline-none focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)] disabled:bg-muted disabled:text-dis"
             />
           </div>
         )}
-        {error ? <p role="alert" className="text-sm text-bad">{error}</p> : null}
-        {hint ? <p className="rounded-xl bg-subtle p-3 text-sm" data-testid="hint">Hint: {hint}</p> : null}
+        {error ? <p role="alert" className="text-sm text-bad-dark">{error}</p> : null}
+        {hint ? <p className="rounded-xl bg-subtle p-3.5 text-sm text-ink-2" data-testid="hint">Hint: {hint}</p> : null}
         {!result ? (
           <div className="flex flex-wrap gap-2">
             <Button onClick={check} disabled={!chosen}>Check answer</Button>
             <Button variant="secondary" onClick={showHint} disabled={hint !== null}>Show hint</Button>
           </div>
         ) : (
-          <div className="space-y-3" data-testid="result">
-            <p className={result.correct ? "font-semibold text-ok" : "font-semibold text-bad"}>
-              {result.correct ? "Correct" : `Not quite. The answer is ${result.answer}.`}
+          <div className="space-y-3 rounded-[16px] bg-white p-4 shadow-[0_0_0_1px_var(--border)]" data-testid="result">
+            <p className={result.correct ? "flex items-center gap-2 font-semibold text-ok-dark" : "flex items-center gap-2 font-semibold text-bad-dark"}>
+              <ResultMark result={result.correct ? "right" : "wrong"} />
+              <span>{result.correct ? "Correct" : `Not quite. The answer is ${result.answer}.`}</span>
             </p>
-            <p className="text-sm">{result.explanation}</p>
+            <p className="text-sm leading-relaxed text-ink-2">{result.explanation}</p>
             {!result.correct ? (
               <fieldset className="space-y-1">
                 <legend className="text-sm font-medium">Why did you miss it?</legend>

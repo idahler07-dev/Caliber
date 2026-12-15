@@ -3,7 +3,10 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, Input, Label } from "@/components/ui/controls";
+import { Card, Input, Label, FieldError } from "@/components/ui/controls";
+import { CardTitle } from "@/components/ui/data";
+import { Users } from "@/components/ui/icons";
+import { cn } from "@/lib/utils";
 
 export type LinkRow = { id: string; label: string | null; expiresAt: string; revokedAt: string | null; lastViewedAt: string | null };
 
@@ -30,34 +33,55 @@ export function ParentLinks({ links }: { links: LinkRow[] }) {
   }
   const now = Date.now();
   return (
-    <div className="space-y-6">
-      <Card className="gap-3">
-        <Label htmlFor="pl-label">Who is this link for? (optional)</Label>
-        <Input id="pl-label" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} placeholder="Mom" />
-        <Label htmlFor="pl-email">Parent email for a weekly summary (optional)</Label>
-        <Input id="pl-email" type="email" value={email} maxLength={120} onChange={(e) => setEmail(e.target.value)} placeholder="parent@example.com" />
-        <Button onClick={create}>Create a read-only link</Button>
-        {error ? <p role="alert" className="text-sm text-bad">{error}</p> : null}
+    <div className="flex flex-col gap-5">
+      <Card className="gap-4">
+        <CardTitle icon={Users} title="New parent link" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="pl-label">Who is it for? (optional)</Label>
+            <Input id="pl-label" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} placeholder="Mom" />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="pl-email">Email for a weekly summary (optional)</Label>
+            <Input id="pl-email" type="email" value={email} maxLength={120} onChange={(e) => setEmail(e.target.value)} placeholder="parent@example.com" />
+          </div>
+        </div>
+        <div>
+          <Button onClick={create}>Create a read-only link</Button>
+        </div>
+        <FieldError msg={error ?? undefined} />
         {url ? (
-          <div className="space-y-1 rounded-xl bg-subtle p-3" data-testid="new-link">
-            <p className="text-sm font-medium">Copy this link now. It is shown only once.</p>
-            <code className="block break-all text-xs">{url}</code>
+          <div className="flex flex-col gap-1.5 rounded-[14px] bg-subtle p-4" data-testid="new-link">
+            <p className="text-sm font-medium text-ink">Copy this link now. It&apos;s shown only once.</p>
+            <code className="block font-mono text-[13px] break-all text-ink-2">{url}</code>
           </div>
         ) : null}
       </Card>
-      <ul className="space-y-2" data-testid="parent-links">
-        {links.map((l) => {
-          const expired = new Date(l.expiresAt).getTime() <= now;
-          const status = l.revokedAt ? "Revoked" : expired ? "Expired" : "Active";
-          return (
-            <li key={l.id}><Card className="flex-row items-center justify-between py-3">
-              <span className="text-sm">{l.label || "Parent link"} · {status}
-                {l.lastViewedAt ? ` · last viewed ${new Date(l.lastViewedAt).toLocaleDateString()}` : ""}</span>
-              {status === "Active" ? <Button variant="secondary" onClick={() => void revoke(l.id)}>Revoke</Button> : null}
-            </Card></li>
-          );
-        })}
-      </ul>
+      <Card className="gap-1 py-2 empty:hidden">
+        <ul className="flex flex-col divide-y" data-testid="parent-links">
+          {links.map((l) => {
+            const expired = new Date(l.expiresAt).getTime() <= now;
+            const status = l.revokedAt ? "Revoked" : expired ? "Expired" : "Active";
+            return (
+              <li key={l.id} className="flex items-center gap-3 py-3">
+                <span className={cn("size-2 shrink-0 rounded-full", status === "Active" ? "bg-ok-dot" : "bg-input")} aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-ink">{l.label || "Parent link"}</span>
+                  <span className="block truncate text-[13px] text-muted-foreground">
+                    {status}
+                    {l.lastViewedAt ? ` · last viewed ${new Date(l.lastViewedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}
+                  </span>
+                </span>
+                {status === "Active" ? (
+                  <Button variant="ghost" size="sm" onClick={() => void revoke(l.id)}>
+                    Revoke
+                  </Button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
     </div>
   );
 }

@@ -1,9 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isDemoAuthEnabled, isGoogleAuthEnabled } from "@/lib/auth";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { getCurrentUser } from "@/server/session";
-import { CaliberLogo } from "@/components/ui/logo";
 import { SignInCard } from "@/components/auth/sign-in-card";
 
 export const dynamic = "force-dynamic";
@@ -22,13 +20,7 @@ export default async function SignInPage({
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-subtle px-4 py-12">
-      <div className="mb-8">
-        <Link href="/" className="inline-flex items-center">
-          <CaliberLogo className="h-8" />
-        </Link>
-      </div>
-
+    <main className="dots grid min-h-dvh place-items-center px-4 py-10">
       <SignInCard
         nextPath={nextPath}
         googleEnabled={isGoogleAuthEnabled}

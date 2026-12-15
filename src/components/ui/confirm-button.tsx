@@ -6,11 +6,14 @@
  *   past-tense word ("Saved", "Deleted", "Correct"), then return.
  * - Width never changes between states (all labels are stacked in one grid cell).
  * - Loading sets aria-busy; the result is announced to screen readers.
- * The kit animates the icons with lucide-animated; this version uses motion on lucide icons.
+ * The icons are the kit's Phosphor set (components/icons.tsx), animated with Motion.
+ * "Check answer" keeps its own colour: right and wrong show only a small
+ * macOS-colour mark and a word, never a green or red button.
  */
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bookmark, RotateCcw, Trash2, X } from "lucide-react";
+import { Bookmark, Trash, Undo } from "./icons";
+import { ResultMark } from "./controls";
 import { Button, type ButtonProps } from "./button";
 import { Spinner } from "./c-ring";
 import { cn } from "@/lib/utils";
@@ -34,25 +37,25 @@ function DoneIcon({ kind }: { kind: Kind }) {
   if (kind === "bookmark")
     return (
       <motion.span className="flex" initial={{ scaleY: 1 }} animate={{ scaleY: [1, 1.3, 0.9, 1.05, 1], scaleX: [1, 0.9, 1.1, 0.95, 1] }} transition={{ duration: 0.6 }}>
-        <Bookmark className="size-[17px]" fill="currentColor" />
+        <Bookmark className="size-[17px]" filled />
       </motion.span>
     );
   if (kind === "delete")
     return (
       <motion.span className="flex" initial={{ y: -2 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 500, damping: 30 }}>
-        <Trash2 className="size-[17px]" />
+        <Trash className="size-[17px]" />
       </motion.span>
     );
   return (
     <motion.span className="flex" initial={{ rotate: 0 }} animate={{ rotate: -360 }} transition={{ type: "spring", stiffness: 110, damping: 15 }}>
-      <RotateCcw className="size-[17px]" />
+      <Undo className="size-[17px]" />
     </motion.span>
   );
 }
 
 const LEAD: Record<"delete" | "reset" | "bookmark", React.ComponentType<{ className?: string }>> = {
-  delete: Trash2,
-  reset: RotateCcw,
+  delete: Trash,
+  reset: Undo,
   bookmark: Bookmark,
 };
 
@@ -125,8 +128,6 @@ export function ConfirmButton({
       {doneLabel}
     </>
   );
-  const isCheck = kind === "check";
-
   return (
     <Button
       {...props}
@@ -134,11 +135,6 @@ export function ConfirmButton({
       data-state={state}
       onClick={handle}
       className={cn(
-        isCheck && props.variant !== "soft" && "data-[state=done]:bg-ok! data-[state=done]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_0_0_1px_var(--ok-dark),0_1px_2px_rgba(11,27,43,.25)]!",
-        isCheck && props.variant === "tactile" && "data-[state=done]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_var(--lip)_0_var(--ok-dark)]!",
-        isCheck && props.variant === "soft" && "data-[state=done]:bg-ok-bg! data-[state=done]:text-ok!",
-        isCheck && "data-[state=wrong]:bg-bad! data-[state=wrong]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_0_0_1px_var(--bad-dark),0_1px_2px_rgba(11,27,43,.25)]!",
-        isCheck && props.variant === "tactile" && "data-[state=wrong]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_var(--lip)_0_var(--bad-dark)]!",
         loads && "[&_.trail]:transition-transform [&_.trail]:duration-200 hover:[&_.trail]:translate-x-0.5",
         className,
       )}
@@ -171,7 +167,7 @@ export function ConfirmButton({
             <motion.span key="load" aria-hidden="true" variants={swap} initial="hidden" animate="shown" exit="gone" className="grid place-items-center">
               {kind === "reset" ? (
                 <motion.span className="flex" animate={{ rotate: -360 }} transition={{ repeat: Infinity, duration: 0.7, ease: "linear" }}>
-                  <RotateCcw className="size-[17px]" />
+                  <Undo className="size-[17px]" />
                 </motion.span>
               ) : (
                 <Spinner />
@@ -180,15 +176,13 @@ export function ConfirmButton({
           )}
           {state === "wrong" && (
             <motion.span key="wrong" aria-hidden="true" variants={swap} initial="hidden" animate="shown" exit="gone" className="inline-flex items-center gap-1.5">
-              <motion.span className="flex" animate={{ x: [0, -4, 4, -3, 2, 0] }} transition={{ duration: 0.4 }}>
-                <X className="size-[17px]" strokeWidth={2.5} />
-              </motion.span>
+              <ResultMark result="wrong" />
               Not quite
             </motion.span>
           )}
           {state === "done" && kind && (
             <motion.span key="done" aria-hidden="true" variants={swap} initial="hidden" animate="shown" exit="gone" className="inline-flex items-center gap-1.5">
-              <DoneIcon kind={kind} />
+              {kind === "check" ? <ResultMark result="right" /> : <DoneIcon kind={kind} />}
               {doneLabel}
             </motion.span>
           )}
@@ -207,7 +201,7 @@ export function PlayButton({ small, label, className }: { small?: boolean; label
       aria-label={label}
       className={cn(
         "grid shrink-0 cursor-pointer place-items-center rounded-full bg-ink text-white outline-2 outline-offset-3 outline-transparent focus-visible:outline-ring",
-        "shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_1px_2px_rgba(11,27,43,.2),0_4px_10px_-4px_rgba(11,27,43,.28)] transition-[transform,background-color] duration-300 ease-spring hover:scale-[1.04] hover:bg-ink-hover active:scale-[.92] active:duration-100",
+        "shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_1px_2px_rgba(23,23,23,.2),0_4px_10px_-4px_rgba(23,23,23,.28)] transition-[transform,background-color] duration-300 ease-spring hover:scale-[1.04] hover:bg-ink-hover active:scale-[.92] active:duration-100",
         small ? "size-10" : "size-14",
         className,
       )}

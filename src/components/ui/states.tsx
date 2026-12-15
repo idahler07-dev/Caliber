@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { AlertCircle, RefreshCw } from "./icons";
 import { Button } from "./button";
 import { Card } from "./controls";
 import { cn } from "@/lib/utils";
@@ -20,15 +20,15 @@ export function EmptyState({
   return (
     <Card
       className={cn(
-        "items-center justify-center border-dashed py-12 text-center shadow-none",
+        "items-center justify-center rounded-[20px] bg-white py-12 text-center shadow-[0_0_0_1px_var(--border)]",
         className,
       )}
     >
-      <div className="grid size-12 place-items-center rounded-2xl bg-tile text-ink-2">
+      <div className="grid size-11 place-items-center rounded-xl bg-tile text-ink-2">
         {icon}
       </div>
       <div className="max-w-md space-y-1.5">
-        <h2 className="text-lg font-bold tracking-[-0.01em] text-ink">{title}</h2>
+        <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">{title}</h2>
         <p className="text-sm leading-relaxed text-ink-2">{description}</p>
       </div>
       {action ? <div className="pt-1">{action}</div> : null}
@@ -53,15 +53,15 @@ export function ErrorState({
     <Card
       role="alert"
       className={cn(
-        "items-center justify-center py-12 text-center",
+        "items-center justify-center rounded-[20px] bg-white py-12 text-center shadow-[0_0_0_1px_var(--border)]",
         className,
       )}
     >
-      <div className="grid size-12 place-items-center rounded-2xl bg-bad-bg text-bad">
+      <div className="grid size-11 place-items-center rounded-xl bg-bad-bg text-bad-dark">
         <AlertCircle className="size-5" aria-hidden="true" />
       </div>
       <div className="max-w-md space-y-1.5">
-        <h2 className="text-lg font-bold tracking-[-0.01em] text-ink">{title}</h2>
+        <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">{title}</h2>
         <p className="text-sm leading-relaxed text-ink-2">{description}</p>
       </div>
       {onRetry ? (
@@ -81,7 +81,7 @@ export function CardSkeleton({ className }: { className?: string }) {
     <div
       aria-hidden="true"
       className={cn(
-        "animate-pulse rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]",
+        "animate-pulse rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]",
         className,
       )}
     >
@@ -114,18 +114,18 @@ export function PageSkeleton() {
 
 export type FitCategoryKind = "REACH" | "MATCH" | "SAFETY";
 
-const CATEGORY_STYLE: Record<FitCategoryKind, { label: string; dot: string }> = {
+const CATEGORY_STYLE: Record<FitCategoryKind, { label: string; on: number }> = {
   REACH: {
     label: "Reach",
-    dot: "bg-bad-dot",
+    on: 1,
   },
   MATCH: {
     label: "Match",
-    dot: "bg-warn-dot",
+    on: 2,
   },
   SAFETY: {
     label: "Safety",
-    dot: "bg-ok-dot",
+    on: 3,
   },
 };
 
@@ -141,11 +141,19 @@ export function CategoryTag({
     <span
       data-slot="category-tag"
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 text-xs font-semibold whitespace-nowrap text-ink shadow-[inset_0_0_0_1px_var(--input)]",
+        "inline-flex shrink-0 items-center gap-1.5 text-label leading-5 font-medium whitespace-nowrap text-ink",
         className,
       )}
     >
-      <span aria-hidden="true" className={cn("size-2 rounded-full", meta.dot)} />
+      <span aria-hidden="true" className="flex items-end gap-[2px]">
+        {[0, 1, 2].map((n) => (
+          <span
+            key={n}
+            className={cn("w-[3px] rounded-full", n < meta.on ? "bg-ink" : "bg-input")}
+            style={{ height: 5 + n * 2.5 }}
+          />
+        ))}
+      </span>
       {meta.label}
     </span>
   );
@@ -158,22 +166,22 @@ export type AffordabilityRiskKind =
 
 const AFFORDABILITY_STYLE: Record<
   AffordabilityRiskKind,
-  { label: string; dot: string; classes: string }
+  { label: string; dot: string; textClass: string }
 > = {
   LIKELY_AFFORDABLE: {
     label: "Likely affordable",
     dot: "bg-ok-dot",
-    classes: "text-ok-dark shadow-[inset_0_0_0_1.5px_var(--ok-line)]",
+    textClass: "text-ink-2",
   },
   DEPENDS_ON_FULL_AID: {
     label: "Depends on full aid",
     dot: "bg-warn-dot",
-    classes: "text-warn shadow-[inset_0_0_0_1.5px_var(--warn-line)]",
+    textClass: "text-ink-2",
   },
   BUDGET_STRETCH: {
     label: "Budget stretch",
     dot: "bg-bad-dot",
-    classes: "text-bad-dark shadow-[inset_0_0_0_1.5px_var(--bad-line)]",
+    textClass: "text-bad-dark",
   },
 };
 
@@ -189,12 +197,12 @@ export function AffordabilityBadge({
     <span
       data-slot="affordability-badge"
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 text-xs font-semibold whitespace-nowrap",
-        meta.classes,
+        "inline-flex shrink-0 items-center gap-1.5 text-label leading-5 font-medium whitespace-nowrap",
+        meta.textClass,
         className,
       )}
     >
-      <span aria-hidden="true" className={cn("size-2 rounded-full", meta.dot)} />
+      <span aria-hidden="true" className={cn("size-1.5 rounded-full", meta.dot)} />
       {meta.label}
     </span>
   );

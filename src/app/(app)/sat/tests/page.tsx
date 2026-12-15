@@ -27,7 +27,7 @@ export default async function TestsPage() {
         <StartTest disabledReason={reason} />
       )}
       <section aria-labelledby="past" className="space-y-3">
-        <h2 id="past" className="text-lg font-semibold">Your tests</h2>
+        <h2 id="past" className="text-body font-semibold tracking-[-.01em] text-ink">Your tests</h2>
         {tests.length === 0 ? <p className="text-sm text-muted-foreground">No tests yet.</p> : (
           <ul className="space-y-2" data-testid="test-list">
             {tests.map((t) => (

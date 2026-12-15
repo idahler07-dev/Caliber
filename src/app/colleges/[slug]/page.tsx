@@ -254,6 +254,7 @@ export default async function CollegeDetailPage({
         initiallyOnList={initiallyOnList}
         hasApplication={hasApplication}
         studentMajor={user?.profile?.intendedMajor ?? null}
+        studentSat={user?.profile?.satTakenScore ?? null}
         studentTimeZone={studentTimeZone}
       />
     </>

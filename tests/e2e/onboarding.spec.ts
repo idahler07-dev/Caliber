@@ -25,64 +25,85 @@ async function freshStudent(page: Page) {
   const res = await req.post("/api/auth/callback/demo", { form: { csrfToken, email, callbackUrl: "/onboarding" } });
   expect(res.ok(), "demo sign-in (needs DEMO_MODE=true)").toBeTruthy();
   await page.goto("/onboarding");
-  await expect(page.getByLabel("First name or nickname")).toBeVisible();
+  await expect(page.getByLabel("Your first name")).toBeVisible();
   return email;
 }
 
 async function firstStep(page: Page) {
-  await page.getByLabel("First name or nickname").fill("Dana");
+  await page.getByLabel("Your first name").fill("Dana");
   await page.locator("#age-gate-checkbox").click();
   await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: /What grade are you in/ })).toBeVisible();
 }
 
-test.describe("Cal's onboarding chat", () => {
+// each Skip moves to the next question once the page has changed
+async function skipAll(page: Page) {
+  for (let i = 0; i < 6; i++) {
+    const h = await page.getByRole("heading", { level: 1 }).innerText();
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(h);
+  }
+  await expect(page.getByRole("heading", { name: /You're all set/ })).toBeVisible({ timeout: 10_000 });
+}
+
+test.describe("Cal's onboarding", () => {
   test("the first step needs a name and the 13+ confirmation", async ({ page }) => {
     await freshStudent(page);
+    await page.getByLabel("Your first name").fill("");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByText("Tell Cal what to call you.")).toBeVisible();
+    await page.getByLabel("Your first name").fill("Dana");
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.getByText("You must be 13 or older").first()).toBeVisible();
-    await page.getByLabel("First name or nickname").fill("Dana");
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.getByText("You must be 13 or older").first()).toBeVisible();
-    await expect(page.getByLabel("First name or nickname")).toBeVisible(); // still on step one
-    // no Skip on the first step
-    await expect(page.getByRole("button", { name: "Skip for now" })).toHaveCount(0);
+    await expect(page.getByLabel("Your first name")).toBeVisible(); // still on step one
+    // Skip and Back are off on the first step
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: /Back/ })).toBeDisabled();
   });
 
-  test("Back and Skip for now are there after step one, and never offer Plus", async ({ page }) => {
+  test("Back and Skip work after step one, and never offer Plus", async ({ page }) => {
     await freshStudent(page);
     await firstStep(page);
-    await expect(page.getByRole("button", { name: "Skip for now" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Back/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeEnabled();
     await expect(page.locator("body")).not.toContainText(/\bPlus\b/);
     await page.getByRole("button", { name: /Back/ }).click();
-    await expect(page.getByLabel("First name or nickname")).toHaveValue("Dana");
+    await expect(page.getByLabel("Your first name")).toHaveValue("Dana");
+  });
+
+  test("tapping an answer moves on by itself", async ({ page }) => {
+    await freshStudent(page);
+    await firstStep(page);
+    await page.getByRole("radio", { name: "Grade 11" }).click();
+    await expect(page.getByRole("heading", { name: /When do you want to start college/ })).toBeVisible();
   });
 
   test("skipping everything reaches a recap that says what was skipped, then Home", async ({ page }) => {
     await freshStudent(page);
     await firstStep(page);
-    for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Skip for now" }).click();
-    await expect(page.getByText("Skipped — add later in Profile").first()).toBeVisible();
-    await page.getByRole("button", { name: /See my 9 matched colleges/ }).click();
+    await skipAll(page);
+    await expect(page.getByText(/^Skipped: grade, start year, country, budget, subject, SAT/)).toBeVisible();
+    await page.getByRole("button", { name: /Show my colleges/ }).click();
     await page.waitForURL(/\/home/);
   });
 
-  test("'Change' on the recap goes back to that step and keeps the other answers", async ({ page }) => {
+  test("'Change answers' on the recap goes back and keeps the answers", async ({ page }) => {
     await freshStudent(page);
     await firstStep(page);
-    for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Skip for now" }).click();
-    await page.getByRole("button", { name: "Change" }).first().click();
-    await expect(page.getByLabel("First name or nickname")).toHaveValue("Dana");
-    await page.getByLabel("First name or nickname").fill("Dana K");
+    await skipAll(page);
+    await page.getByRole("button", { name: "Change answers" }).click();
+    await expect(page.getByLabel("Your first name")).toHaveValue("Dana");
+    await page.getByLabel("Your first name").fill("Dana K");
     await page.getByRole("button", { name: "Continue" }).click();
-    for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Skip for now" }).click();
-    await expect(page.getByText("Skipped — add later in Profile").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: /What grade are you in/ })).toBeVisible();
+    await skipAll(page);
+    await expect(page.getByRole("heading", { name: "You're all set, Dana K" })).toBeVisible();
   });
 
   test("answers are saved in the background: reload mid-way and carry on", async ({ page }) => {
     const email = await freshStudent(page);
     await firstStep(page);
-    await page.getByRole("button", { name: "Skip for now" }).click();
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await expect(page.getByRole("heading", { name: /When do you want to start college/ })).toBeVisible();
     // wait for the background save of the step
     await expect
       .poll(async () => {
@@ -94,9 +115,9 @@ test.describe("Cal's onboarding chat", () => {
       }, { timeout: 8000 })
       .toBeGreaterThanOrEqual(2);
     await page.reload();
-    // we are past the name step: Back is offered, the name box is not the active question
-    await expect(page.getByRole("button", { name: /Back/ })).toBeVisible();
-    await expect(page.getByLabel("First name or nickname")).toHaveCount(0);
+    // we are past the name step
+    await expect(page.getByRole("heading", { name: /When do you want to start college/ })).toBeVisible();
+    await expect(page.getByLabel("Your first name")).toHaveCount(0);
   });
 
   test("an unfinished account is sent to onboarding from the app", async ({ page }) => {

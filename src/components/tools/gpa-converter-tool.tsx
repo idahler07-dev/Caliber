@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Calculator, Info } from "lucide-react";
+import { ArrowRight, Calculator, Info } from "@/components/ui/icons";
 import type { GradeScale } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label, Overline } from "@/components/ui/controls";
@@ -132,11 +132,10 @@ export function GpaConverterTool({
                       setScale(opt.id);
                       setRawValue(opt.defaultSample);
                     }}
+                    aria-pressed={selected}
                     className={cn(
-                      "min-h-11 cursor-pointer rounded-full px-3 text-sm font-semibold whitespace-nowrap transition-colors",
-                      selected
-                        ? "bg-ink text-white"
-                        : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle",
+                      "min-h-11 cursor-pointer rounded-[12px] bg-white px-3 text-sm font-medium whitespace-nowrap text-ink outline-none transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
+                      selected ? "font-semibold shadow-[0_0_0_1.5px_var(--ink)]" : "shadow-[0_0_0_1px_var(--border)] hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)]",
                     )}
                   >
                     {opt.label}
@@ -187,7 +186,7 @@ export function GpaConverterTool({
             </div>
           </div>
 
-          <div className="text-4xl font-extrabold tracking-[-0.03em] text-ink [font-feature-settings:'tnum'_1]">
+          <div className="text-4xl font-semibold tracking-[-0.03em] text-ink tabular-nums">
             {converted !== null ? `${converted.toFixed(2)} / 4.00` : "—"}
           </div>
 
@@ -213,7 +212,7 @@ export function GpaConverterTool({
       <Card className="gap-4 p-6">
         <div>
           <Overline className="mb-1">College context</Overline>
-          <h2 className="text-lg font-bold text-ink">
+          <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
             How your converted GPA compares to sample US colleges
           </h2>
           <p className="text-sm text-ink-2">
@@ -237,11 +236,11 @@ export function GpaConverterTool({
                 <div className="space-y-0.5">
                   <Link
                     href={`/colleges/${c.slug}`}
-                    className="text-sm font-bold text-ink underline-offset-4 hover:underline"
+                    className="text-sm font-semibold text-ink underline-offset-4 hover:underline"
                   >
                     {c.name}
                   </Link>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="text-xs text-muted-foreground tabular-nums">
                     {c.city}, {c.state} · Avg GPA{" "}
                     {c.gpaAvg !== null ? c.gpaAvg.toFixed(2) : en.brand.notVerified}{" "}
                     · Admit{" "}
@@ -255,7 +254,7 @@ export function GpaConverterTool({
                   {diff !== null ? (
                     <Badge
                       variant={
-                        diff >= 0.05 ? "ok" : diff >= -0.15 ? "muted" : "streak"
+                        diff >= 0.05 ? "ok" : diff >= -0.15 ? "muted" : "warn"
                       }
                     >
                       {diff >= 0.05

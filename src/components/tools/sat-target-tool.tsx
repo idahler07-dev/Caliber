@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Plus, Search, Target, X } from "lucide-react";
+import { ArrowRight, Plus, Search, Target, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label, Overline } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";
@@ -167,11 +167,10 @@ export function SatTargetTool({
                       key={w}
                       type="button"
                       onClick={() => setWeeks(w)}
+                      aria-pressed={weeks === w}
                       className={cn(
-                        "min-h-11 cursor-pointer rounded-full px-3.5 text-sm font-semibold transition-colors",
-                        weeks === w
-                          ? "bg-ink text-white"
-                          : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle",
+                        "min-h-11 min-w-11 cursor-pointer rounded-[12px] bg-white px-3 text-sm font-medium text-ink tabular-nums outline-none transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
+                        weeks === w ? "font-semibold shadow-[0_0_0_1.5px_var(--ink)]" : "shadow-[0_0_0_1px_var(--border)] hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)]",
                       )}
                     >
                       {w}w
@@ -195,7 +194,8 @@ export function SatTargetTool({
                       key={c.id}
                       type="button"
                       onClick={() => removeCollege(c.id)}
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                      aria-label={`Remove ${c.shortName || c.name}`}
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[12px] bg-white px-3 text-sm font-medium text-ink shadow-[0_0_0_1.5px_var(--ink)] transition-[box-shadow] hover:shadow-[0_0_0_1.5px_var(--ink-2)]"
                     >
                       <span>{c.shortName || c.name}</span>
                       <X className="size-3.5" aria-hidden="true" />
@@ -226,7 +226,7 @@ export function SatTargetTool({
                       key={c.id}
                       type="button"
                       onClick={() => toggleAdd(c.id)}
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full bg-white px-3 text-xs font-semibold text-ink shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-[12px] bg-white px-3 text-sm font-medium text-ink shadow-[0_0_0_1px_var(--border)] transition-[box-shadow] hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)]"
                     >
                       <Plus className="size-3.5" aria-hidden="true" />
                       {c.shortName || c.name}
@@ -241,7 +241,7 @@ export function SatTargetTool({
           <Card className="gap-4 p-6">
             <div>
               <Overline className="mb-1">Score-to-list impact</Overline>
-              <h2 className="text-lg font-bold text-ink">
+              <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
                 Where your SAT places you
               </h2>
             </div>
@@ -268,7 +268,7 @@ export function SatTargetTool({
                         <div className="flex flex-wrap items-center gap-2">
                           <Link
                             href={`/colleges/${college.slug}`}
-                            className="text-base font-bold text-ink underline-offset-4 hover:underline"
+                            className="text-base font-semibold text-ink underline-offset-4 hover:underline"
                           >
                             {college.name}
                           </Link>
@@ -284,7 +284,7 @@ export function SatTargetTool({
                           </Badge>
                         </div>
                         {result.recommendedTarget !== null ? (
-                          <span className="text-xs font-semibold text-ink">
+                          <span className="text-xs font-semibold text-ink tabular-nums">
                             75th target: {result.recommendedTarget}
                           </span>
                         ) : null}
@@ -301,8 +301,8 @@ export function SatTargetTool({
         {/* Summary & study pace rail */}
         <Card className="gap-4 p-6">
           <div className="flex items-center gap-3">
-            <div className="grid size-11 place-items-center rounded-xl bg-subtle text-ink">
-              <Target className="size-5 text-cal" aria-hidden="true" />
+            <div className="grid size-11 place-items-center rounded-xl bg-tile text-ink-2">
+              <Target className="size-5" aria-hidden="true" />
             </div>
             <div>
               <Overline className="mb-0.5">Recommended SAT target</Overline>
@@ -312,18 +312,18 @@ export function SatTargetTool({
             </div>
           </div>
 
-          <div className="text-4xl font-extrabold tracking-[-0.03em] text-ink [font-feature-settings:'tnum'_1]">
+          <div className="text-4xl font-semibold tracking-[-0.03em] text-ink tabular-nums">
             {overallTargetSat !== null ? overallTargetSat : "—"}
           </div>
 
           {pace ? (
             <div className="space-y-3 border-t pt-4">
-              <div className="grid grid-cols-2 gap-3 rounded-xl bg-subtle p-3.5 text-center">
+              <div className="grid grid-cols-2 gap-3 rounded-xl bg-subtle p-3.5 text-center tabular-nums">
                 <div>
                   <div className="text-xs font-medium text-muted-foreground">
                     Study / week
                   </div>
-                  <div className="text-lg font-extrabold text-ink">
+                  <div className="text-lg font-semibold text-ink">
                     {pace.hoursPerWeek} hrs
                   </div>
                 </div>
@@ -331,7 +331,7 @@ export function SatTargetTool({
                   <div className="text-xs font-medium text-muted-foreground">
                     Practice / day
                   </div>
-                  <div className="text-lg font-extrabold text-ink">
+                  <div className="text-lg font-semibold text-ink">
                     {pace.questionsPerDay} q&apos;s
                   </div>
                 </div>

@@ -49,8 +49,8 @@ test("official scores: validated, totalled, saved to the profile, owner-only", a
 
 test("score import form on the SAT page", async ({ page }) => {
   await page.goto("/sat");
-  await page.getByLabel("Reading and Writing").fill("600");
-  await page.getByLabel("Math").fill("650");
+  await page.getByRole("textbox", { name: "Reading and Writing", exact: true }).fill("600");
+  await page.getByRole("textbox", { name: "Math", exact: true }).fill("650");
   await page.getByLabel("Test date").fill("2026-10-04");
   await page.getByRole("button", { name: "Add score" }).click();
   await expect(page.getByTestId("score-list")).toContainText("1250");

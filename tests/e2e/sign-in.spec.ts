@@ -8,8 +8,8 @@ test("offers Google and email, with the age and terms lines", async ({ page }) =
   await page.goto(signIn);
   await expect(page.getByRole("button", { name: /continue with google/i })).toBeVisible();
   await expect(page.getByRole("button", { name: /continue with email/i })).toBeVisible();
-  await expect(page.getByText("By continuing you agree to the Terms and Privacy Policy.")).toBeVisible();
-  await expect(page.getByText("You must be 13 or older.")).toBeVisible();
+  await expect(page.getByText(/By continuing, you agree to the Terms and Privacy Policy/)).toBeVisible();
+  await expect(page.getByText(/For students 13 and older/)).toBeVisible();
 });
 
 test("every button has a 44 by 44 tap area", async ({ page }) => {

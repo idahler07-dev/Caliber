@@ -3,7 +3,9 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, Input, Label } from "@/components/ui/controls";
+import { Card, FieldError, Input, Label } from "@/components/ui/controls";
+import { CardTitle } from "@/components/ui/data";
+import { Clipboard } from "@/components/ui/icons";
 
 type Row = { id: string; score: number; ebrw: number | null; math: number | null; takenAt: string | null };
 
@@ -29,21 +31,27 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
     router.refresh();
   }
   return (
-    <Card className="gap-3" data-testid="score-import">
-      <h2 className="font-semibold">Official SAT scores</h2>
-      <p className="text-sm text-muted-foreground">Copy the section scores from your College Board score report. They count toward your college fit.</p>
+    <Card className="gap-4" data-testid="score-import">
+      <CardTitle icon={Clipboard} title="Official SAT scores" />
+      <p className="-mt-1 text-sm text-ink-2">From your College Board score report. They count toward your college fit.</p>
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="space-y-1"><Label htmlFor="s-ebrw">Reading and Writing</Label><Input id="s-ebrw" inputMode="numeric" value={ebrw} onChange={(e) => setEbrw(e.target.value)} placeholder="650" /></div>
-        <div className="space-y-1"><Label htmlFor="s-math">Math</Label><Input id="s-math" inputMode="numeric" value={math} onChange={(e) => setMath(e.target.value)} placeholder="700" /></div>
-        <div className="space-y-1"><Label htmlFor="s-date">Test date</Label><Input id="s-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+        <div className="flex flex-col gap-1.5"><Label htmlFor="s-ebrw">Reading and Writing</Label><Input id="s-ebrw" inputMode="numeric" value={ebrw} onChange={(e) => setEbrw(e.target.value)} placeholder="650" /></div>
+        <div className="flex flex-col gap-1.5"><Label htmlFor="s-math">Math</Label><Input id="s-math" inputMode="numeric" value={math} onChange={(e) => setMath(e.target.value)} placeholder="700" /></div>
+        <div className="flex flex-col gap-1.5"><Label htmlFor="s-date">Test date</Label><Input id="s-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
       </div>
-      <Button onClick={add} disabled={!ebrw || !math || !date}>Add score</Button>
-      {error ? <p role="alert" className="text-sm text-bad">{error}</p> : null}
-      <ul className="space-y-1" data-testid="score-list">
+      <div>
+        <Button variant="secondary" onClick={add} disabled={!ebrw || !math || !date}>Add score</Button>
+      </div>
+      <FieldError msg={error ?? undefined} />
+      <ul className="flex flex-col divide-y border-t empty:hidden" data-testid="score-list">
         {scores.map((s) => (
-          <li key={s.id} className="flex items-center justify-between text-sm">
-            <span>{s.score} ({s.ebrw} + {s.math}){s.takenAt ? ` · ${s.takenAt.slice(0, 10)}` : ""}</span>
-            <Button variant="ghost" onClick={() => void remove(s.id)}>Remove</Button>
+          <li key={s.id} className="flex items-center gap-4 py-3 last:pb-0">
+            <span className="w-14 shrink-0 text-[17px] font-medium tracking-[-.01em] text-ink tabular-nums">{s.score}</span>
+            <span className="min-w-0 flex-1 text-[13px] text-muted-foreground tabular-nums">
+              Reading and Writing {s.ebrw} · Math {s.math}
+              {s.takenAt ? ` · ${new Date(s.takenAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}` : ""}
+            </span>
+            <Button variant="ghost" size="sm" onClick={() => void remove(s.id)}>Remove</Button>
           </li>
         ))}
       </ul>
