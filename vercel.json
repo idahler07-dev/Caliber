@@ -1,4 +1,23 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "app": {
+      "root": ".",
+      "framework": "nextjs"
+    },
+    "preview": {
+      "root": "design/preview",
+      "framework": "vite"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "app"
+      }
+    }
+  ],
   "crons": [
     { "path": "/api/cron/reminders", "schedule": "0 * * * *" },
     { "path": "/api/cron/purge", "schedule": "30 3 * * *" },
