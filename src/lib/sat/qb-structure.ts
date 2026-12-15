@@ -1,6 +1,26 @@
 export type BankSource = "all" | "cb" | "caliber";
 export type BankStatus = "all" | "unseen" | "missed";
 
+/** Prefix markers used for active College Board Bluebook practice-test items. */
+export const BLUEBOOK_REF_PREFIXES = ["bb-", "cb-bb-", "bluebook-"] as const;
+
+/** Known individual refs flagged as active Bluebook overlaps. */
+export const ACTIVE_BLUEBOOK_REFS = new Set<string>();
+
+/**
+ * Classifies whether a SatQuestion.ref corresponds to an active Bluebook practice-test item.
+ */
+export function isActiveBluebookRef(ref: string | null | undefined): boolean {
+  if (!ref) return false;
+  const lower = ref.trim().toLowerCase();
+  if (ACTIVE_BLUEBOOK_REFS.has(lower)) return true;
+  return (
+    BLUEBOOK_REF_PREFIXES.some((prefix) => lower.startsWith(prefix)) ||
+    lower.includes("-bb-") ||
+    lower.includes("-bluebook-")
+  );
+}
+
 export type CaliberPackPlaceholder = {
   id: string;
   section: "RW" | "MATH";

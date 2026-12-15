@@ -16,9 +16,11 @@ export async function GET(request: Request) {
   const difficulty = diffRaw === 1 || diffRaw === 2 || diffRaw === 3 ? diffRaw : null;
   const stRaw = url.searchParams.get("status");
   const status: BankStatus = stRaw === "unseen" || stRaw === "missed" ? stRaw : "all";
+  const bbRaw = url.searchParams.get("excludeBluebook");
+  const excludeBluebook = bbRaw === "1" || bbRaw === "true";
   const n = Math.min(10, Math.max(1, Number(url.searchParams.get("count") ?? 5) || 5));
   const quota = await practiceQuota(session.user.id);
   if (quota.left <= 0) return NextResponse.json({ error: "daily_limit", quota }, { status: 402 });
-  const questions = await nextQuestions(session.user.id, skill, Math.min(n, quota.left), { source, difficulty, status });
+  const questions = await nextQuestions(session.user.id, skill, Math.min(n, quota.left), { source, difficulty, status, excludeBluebook });
   return NextResponse.json({ questions, quota });
 }

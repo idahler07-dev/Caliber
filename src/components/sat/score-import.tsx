@@ -11,22 +11,38 @@ type Row = { id: string; score: number; ebrw: number | null; math: number | null
 
 export function ScoreImport({ scores }: { scores: Row[] }) {
   const router = useRouter();
+  const [rows, setRows] = React.useState<Row[]>(scores);
   const [ebrw, setEbrw] = React.useState("");
   const [math, setMath] = React.useState("");
   const [date, setDate] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
 
+  React.useEffect(() => {
+    setRows(scores);
+  }, [scores]);
+
   async function add() {
     setError(null);
+    const eNum = Number(ebrw);
+    const mNum = Number(math);
+    const dStr = date;
     const r = await fetch("/api/scores", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ebrw: Number(ebrw), math: Number(math), takenAt: date }),
+      body: JSON.stringify({ ebrw: eNum, math: mNum, takenAt: dStr }),
     });
     if (!r.ok) return setError(r.status === 403 ? "You have reached the score limit." : "Check the scores (200 to 800, ending in 0) and the date.");
+    const created = (await r.json().catch(() => null)) as { id?: string; score?: number } | null;
+    if (created?.id && typeof created.score === "number") {
+      setRows((prev) => [
+        { id: created.id!, score: created.score!, ebrw: eNum, math: mNum, takenAt: `${dStr}T00:00:00.000Z` },
+        ...prev.filter((row) => row.id !== created.id),
+      ]);
+    }
     setEbrw(""); setMath(""); setDate("");
     router.refresh();
   }
   async function remove(id: string) {
+    setRows((prev) => prev.filter((row) => row.id !== id));
     await fetch("/api/scores", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) });
     router.refresh();
   }
@@ -44,7 +60,7 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
       </div>
       <FieldError msg={error ?? undefined} />
       <ul className="flex flex-col divide-y border-t empty:hidden" data-testid="score-list">
-        {scores.map((s) => (
+        {rows.map((s) => (
           <li key={s.id} className="flex items-center gap-4 py-3 last:pb-0">
             <span className="w-14 shrink-0 text-[17px] font-medium tracking-[-.01em] text-ink tabular-nums">{s.score}</span>
             <span className="min-w-0 flex-1 text-[13px] text-muted-foreground tabular-nums">

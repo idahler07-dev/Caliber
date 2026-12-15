@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Tile } from "@/components/ui/bento";
 import { ExternalLink, Info, ListChecks } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
@@ -63,11 +63,16 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
                     {DIFFICULTIES.map((d) => {
                       const on = skill === r.slug && level === d;
                       return (
-                        <Button key={d} asChild variant={on ? "secondary" : "ghost"} size="sm">
-                          <Link href={`/sat/official?skill=${r.slug}&level=${d}`} aria-current={on ? "page" : undefined} data-testid={`pick-${r.slug}-${d}`}>
-                            {lv(d)} <span className="text-muted-foreground tabular-nums">{r.counts[d]}</span>
-                          </Link>
-                        </Button>
+                        <Link
+                          key={d}
+                          prefetch={false}
+                          href={`/sat/official?skill=${r.slug}&level=${d}`}
+                          aria-current={on ? "page" : undefined}
+                          data-testid={`pick-${r.slug}-${d}`}
+                          className={buttonVariants({ variant: on ? "secondary" : "ghost", size: "sm" })}
+                        >
+                          {lv(d)} <span className="text-muted-foreground tabular-nums">{r.counts[d]}</span>
+                        </Link>
                       );
                     })}
                   </span>
@@ -93,14 +98,22 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
                 </span>
                 <span className="flex gap-1">
                   {page > 0 && (
-                    <Button asChild variant="ghost" size="sm">
-                      <Link href={`/sat/official?skill=${skill}&level=${level}&page=${page - 1}`}>Previous</Link>
-                    </Button>
+                    <Link
+                      prefetch={false}
+                      href={`/sat/official?skill=${skill}&level=${level}&page=${page - 1}`}
+                      className={buttonVariants({ variant: "ghost", size: "sm" })}
+                    >
+                      Previous
+                    </Link>
                   )}
                   {(page + 1) * PAGE < list.total && (
-                    <Button asChild variant="secondary" size="sm">
-                      <Link href={`/sat/official?skill=${skill}&level=${level}&page=${page + 1}`}>Next</Link>
-                    </Button>
+                    <Link
+                      prefetch={false}
+                      href={`/sat/official?skill=${skill}&level=${level}&page=${page + 1}`}
+                      className={buttonVariants({ variant: "secondary", size: "sm" })}
+                    >
+                      Next
+                    </Link>
                   )}
                 </span>
               </div>
