@@ -9,7 +9,6 @@ import { Badge, Card, Checkbox, Input, Label, NativeSelect, Overline } from "@/c
 import { CardTitle } from "@/components/ui/data";
 import { PageHeader } from "@/components/ui/layout";
 import { checkRoundConflicts, type RoundType } from "@/lib/admissions/round-conflicts";
-import { en } from "@/messages/en";
 
 const ROUNDS: { id: RoundType; label: string }[] = [
   { id: "ED", label: "Early Decision (ED)" },
@@ -59,11 +58,11 @@ export function RoundChecker({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <div className="space-y-8 py-6">
       <PageHeader
-        kicker="Free admissions tool"
+        kicker="Free tool"
         title="Early round conflict checker"
         lede="List where you plan to apply and in which round. See which early plans can't go together."
         aside={
-          <Button asChild className="min-h-11 px-4">
+          <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/applications" : "/sign-in?next=%2Fapplications"}>
               Track my rounds
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -172,7 +171,7 @@ export function RoundChecker({ isSignedIn }: { isSignedIn: boolean }) {
           )}
           <p className="border-t pt-3 text-xs text-muted-foreground">
             General rules only. Each college&apos;s own early policy is the final word, so check it before you apply.{" "}
-            {en.brand.nonAdmissionDisclaimer}
+           
           </p>
         </Card>
       </div>

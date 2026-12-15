@@ -20,11 +20,11 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <div className="space-y-8 py-6">
       <PageHeader
-        kicker="Free admissions tool"
+        kicker="Free tool"
         title="College essay rubric grader"
         lede="Paste a draft to see a 0 to 100 score in six parts and what to work on next."
         aside={
-          <Button asChild className="min-h-11 px-4">
+          <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/essays" : "/sign-in?next=%2Fessays"}>
               Write in Caliber
               <ArrowRight className="size-4" aria-hidden="true" />

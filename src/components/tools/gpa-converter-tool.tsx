@@ -7,6 +7,7 @@ import type { GradeScale } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label, Overline } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";
+import { CollegeLogo } from "@/components/ui/data";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
@@ -104,11 +105,11 @@ export function GpaConverterTool({
   return (
     <div className="space-y-8 py-6">
       <PageHeader
-        kicker="Free admissions tool"
+        kicker="Free tool"
         title="International GPA to US 4.0 converter"
-        lede="Estimate how percentage, 5.0, IB Diploma, and A-Level grades translate onto a US 4.0 scale."
+        lede="Your percentage, 5.0, IB or A-Level grades on the US 4.0 scale, next to US colleges."
         aside={
-          <Button asChild className="min-h-11 px-4">
+          <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/profile" : "/sign-in?next=%2Fprofile"}>
               Save to my profile
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -213,7 +214,7 @@ export function GpaConverterTool({
         <div>
           <Overline className="mb-1">College context</Overline>
           <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
-            How your converted GPA compares to sample US colleges
+            Colleges near your GPA
           </h2>
           <p className="text-sm text-ink-2">
             {converted !== null
@@ -233,7 +234,9 @@ export function GpaConverterTool({
                 key={c.id}
                 className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="space-y-0.5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <CollegeLogo name={c.name} size={36} />
+                  <div className="min-w-0 space-y-0.5">
                   <Link
                     href={`/colleges/${c.slug}`}
                     className="text-sm font-semibold text-ink underline-offset-4 hover:underline"
@@ -247,6 +250,7 @@ export function GpaConverterTool({
                     {c.admitRate !== null
                       ? `${Math.round(c.admitRate * 100)}%`
                       : en.brand.notVerified}
+                  </div>
                   </div>
                 </div>
 
@@ -274,7 +278,7 @@ export function GpaConverterTool({
         </div>
 
         <p className="border-t pt-3 text-xs text-muted-foreground">
-          {en.brand.nonAdmissionDisclaimer}
+         
         </p>
       </Card>
     </div>
