@@ -1,13 +1,33 @@
 "use client";
-
+/*
+ * The practice and review question player, in the Quiet kit after Bluebook (design/SAT-SUITE-PLAN.md):
+ * a thin bar with where you are and grey icon tools (timer, mark for review, cross out, notes,
+ * calculator, reference); the passage on the left and the question on the right on laptop;
+ * cross-out keys only while Cross out is on; one tactile Check answer; the kit's calm result.
+ */
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { AnswerChoice, AnswerGroup, Card, ResultMark } from "@/components/ui/controls";
-import { Clock, Flag, Pencil, X } from "@/components/ui/icons";
+import { AnswerChoice, AnswerGroup, Chip, Input, ResultMark, Textarea } from "@/components/ui/controls";
+import { EmptyState, ErrorState } from "@/components/ui/feedback";
+import {
+  Calculator,
+  Chat,
+  Eye,
+  EyeSlash,
+  Flag,
+  Formula,
+  Lightbulb,
+  Lock,
+  Pause,
+  Pencil,
+  Play,
+  Strikethrough,
+} from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { CalculatorPanel, ReferenceSheet } from "./calculator";
-import { sectionOf } from "@/lib/sat/skills";
+import { BarDivider, CrossOutKey, QuestionSkeleton, TimerReadout, ToolButton, ToolPanel } from "./parts";
+import { sectionOf, skillBySlug } from "@/lib/sat/skills";
 
 export type PlayerQuestion = {
   id: string;
@@ -20,6 +40,7 @@ export type PlayerQuestion = {
 type Result = { correct: boolean; answer: string; explanation: string; attemptId: string };
 
 const LETTERS = ["A", "B", "C", "D"];
+const LEVEL = ["", "Easy", "Medium", "Hard"];
 const CAUSES: { id: string; label: string }[] = [
   { id: "concept", label: "I did not know the idea" },
   { id: "careless", label: "Careless mistake" },
@@ -51,10 +72,15 @@ function writeStorageMap<T>(key: string, map: Record<string, T>) {
   }
 }
 
-function formatClock(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+/* Difficulty as three small bars, filled to the level (the kit's quiet way to show a level). */
+function LevelBars({ level }: { level: number }) {
+  return (
+    <span role="img" aria-label={`${LEVEL[level] ?? "Unrated"} difficulty`} className="inline-flex items-end gap-[2px]">
+      {[1, 2, 3].map((n) => (
+        <span key={n} className={cn("w-[3px] rounded-full", n <= level ? "bg-ink-2" : "bg-input")} style={{ height: 4 + n * 3 }} />
+      ))}
+    </span>
+  );
 }
 
 export function QuestionPlayer({
@@ -69,25 +95,29 @@ export function QuestionPlayer({
 }) {
   const [queue, setQueue] = React.useState<PlayerQuestion[] | null>(null);
   const [limited, setLimited] = React.useState(false);
+  const [loadFailed, setLoadFailed] = React.useState(false);
   const [i, setI] = React.useState(0);
   const [chosen, setChosen] = React.useState("");
   const [hint, setHint] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<Result | null>(null);
+  const [checking, setChecking] = React.useState(false);
   const [cause, setCause] = React.useState<string | null>(null);
   const [tool, setTool] = React.useState<"calc" | "ref" | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [reported, setReported] = React.useState(false);
 
-  // OnePrep-style tools: elapsed timer, flag for review, scratchpad notes, and answer strikethrough
+  // Bluebook tools: elapsed timer, mark for review, notes on the passage, and cross out
   const [elapsedSec, setElapsedSec] = React.useState(0);
   const [timerPaused, setTimerPaused] = React.useState(false);
   const [timerHidden, setTimerHidden] = React.useState(false);
   const [flaggedIds, setFlaggedIds] = React.useState<Record<string, boolean>>({});
   const [notesById, setNotesById] = React.useState<Record<string, string>>({});
   const [notesOpen, setNotesOpen] = React.useState(false);
+  const [crossMode, setCrossMode] = React.useState(false);
   const [struck, setStruck] = React.useState<Record<string, boolean>>({});
 
   const started = React.useRef(Date.now());
+  const resultRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     setFlaggedIds(readStorageMap<boolean>(FLAGS_KEY));
@@ -95,13 +125,14 @@ export function QuestionPlayer({
   }, []);
 
   const load = React.useCallback(async () => {
+    setLoadFailed(false);
     try {
       const r = await source();
       setLimited(Boolean(r.limited));
       setQueue(r.questions);
       setI(0);
     } catch {
-      setError("Could not load questions.");
+      setLoadFailed(true);
       setQueue([]);
     }
   }, [source]);
@@ -116,7 +147,6 @@ export function QuestionPlayer({
     setHint(null);
     setResult(null);
     setCause(null);
-    setTool(null);
     setReported(false);
     setError(null);
     setElapsedSec(0);
@@ -127,26 +157,46 @@ export function QuestionPlayer({
 
   React.useEffect(() => {
     if (!q?.id || timerPaused || result) return;
-    const id = window.setInterval(() => {
-      setElapsedSec((prev) => prev + 1);
-    }, 1000);
+    const id = window.setInterval(() => setElapsedSec((prev) => prev + 1), 1000);
     return () => window.clearInterval(id);
   }, [q?.id, timerPaused, result]);
 
-  if (queue === null) return <p role="status" className="text-sm text-muted-foreground">Loading questions…</p>;
+  // Move focus to the result so keyboard and screen reader users land on the explanation.
+  React.useEffect(() => {
+    if (result) resultRef.current?.focus();
+  }, [result]);
+
+  if (queue === null) return <QuestionSkeleton />;
   if (limited) {
     return (
-      <p className="rounded-xl bg-subtle p-4 text-sm" data-testid="sat-limit">
-        You have used today&apos;s free questions. They come back tomorrow, or{" "}
-        <Link href="/settings/plan" className="font-medium underline">see plans</Link> for unlimited practice.
-      </p>
+      <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]" data-testid="sat-limit">
+        <EmptyState
+          icon={Lock}
+          title="That's today's free questions"
+          line="They come back tomorrow. Plans with unlimited practice are on the plan page."
+          action={
+            <Button asChild variant="secondary">
+              <Link href="/settings/plan">See plans</Link>
+            </Button>
+          }
+        />
+      </div>
     );
   }
-  if (!q) return <>{error ? <p role="alert" className="text-sm text-bad">{error}</p> : onEmpty}</>;
+  if (loadFailed) {
+    return (
+      <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
+        <ErrorState line="We couldn't load questions. Your answers so far are saved." onRetry={() => void load()} />
+      </div>
+    );
+  }
+  if (!q) return <>{onEmpty}</>;
 
   const isMath = sectionOf(q.skill) === "MATH";
+  const skillName = skillBySlug(q.skill)?.name ?? "SAT";
   const isFlagged = Boolean(flaggedIds[q.id]);
   const noteValue = notesById[q.id] ?? "";
+  const showCross = crossMode && !result && q.choices.length > 0;
 
   function toggleFlag() {
     if (!q) return;
@@ -166,32 +216,40 @@ export function QuestionPlayer({
 
   function toggleStrike(letter: string) {
     setStruck((prev) => ({ ...prev, [letter]: !prev[letter] }));
+    if (chosen === letter) setChosen("");
   }
 
   async function check() {
     if (!chosen || !q) return;
     setError(null);
-    const res = await fetch("/api/sat/answer", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        questionId: q.id,
-        chosen,
-        timeMs: Date.now() - started.current,
-        usedHint: hint !== null,
-        mode,
-      }),
-    });
-    const d = await res.json().catch(() => ({}));
-    if (res.status === 402) return setLimited(true);
-    if (!res.ok) return setError("Could not check that answer. Try again.");
-    setResult(d);
+    setChecking(true);
+    try {
+      const res = await fetch("/api/sat/answer", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          questionId: q.id,
+          chosen,
+          timeMs: Date.now() - started.current,
+          usedHint: hint !== null,
+          mode,
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.status === 402) return setLimited(true);
+      if (!res.ok) return setError("We couldn't check that answer. Try again.");
+      setResult(d);
+    } catch {
+      setError("We couldn't check that answer. Check your connection and try again.");
+    } finally {
+      setChecking(false);
+    }
   }
   async function showHint() {
     if (!q) return;
-    const r = await fetch(`/api/sat/hint?questionId=${encodeURIComponent(q.id)}`);
-    const d = await r.json().catch(() => ({}));
-    setHint(r.ok ? d.hint : "No hint for this one.");
+    const r = await fetch(`/api/sat/hint?questionId=${encodeURIComponent(q.id)}`).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    setHint(r?.ok ? d.hint : "No hint for this one.");
   }
   async function tag(c: string) {
     if (!result) return;
@@ -200,7 +258,7 @@ export function QuestionPlayer({
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ attemptId: result.attemptId, cause: c }),
-    });
+    }).catch(() => null);
   }
   async function report() {
     if (!q) return;
@@ -209,196 +267,230 @@ export function QuestionPlayer({
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ questionId: q.id }),
-    });
+    }).catch(() => null);
   }
   const last = i >= (queue?.length ?? 0) - 1;
   const calPrompt = result
-    ? `Walk me through this SAT ${q.skill} question (${result.correct ? "I got it right" : `I picked ${chosen}, answer is ${result.answer}`}): ${q.stem.slice(0, 220)}`
+    ? `Walk me through this SAT ${skillName} question (${result.correct ? "I got it right" : `I picked ${chosen}, answer is ${result.answer}`}): ${q.stem.slice(0, 220)}`
     : "";
 
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)]" data-testid="player">
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-label font-medium text-muted-foreground tabular-nums">
-            Question {i + 1} of {queue.length}
+  const toolPanel =
+    tool === "calc" ? (
+      <ToolPanel title="Calculator" onClose={() => setTool(null)}>
+        <CalculatorPanel />
+      </ToolPanel>
+    ) : tool === "ref" ? (
+      <ToolPanel title="Reference sheet" onClose={() => setTool(null)}>
+        <ReferenceSheet />
+      </ToolPanel>
+    ) : null;
+
+  const question = (
+    <div className="min-w-0 space-y-4">
+      <p className="whitespace-pre-line text-lead font-medium text-ink" data-testid="stem">
+        {q.stem}
+      </p>
+      {q.choices.length > 0 ? (
+        <AnswerGroup value={chosen} onValueChange={(v) => !result && !struck[v] && setChosen(v)} aria-label="Answer choices">
+          {q.choices.map((c, k) => {
+            const letter = LETTERS[k];
+            const r = result ? (letter === result.answer ? "right" : letter === chosen ? "wrong" : undefined) : undefined;
+            const isStruck = Boolean(struck[letter]) && !result;
+            return (
+              <div key={letter} className="flex items-stretch gap-1.5">
+                <div className="min-w-0 flex-1">
+                  <AnswerChoice
+                    value={letter}
+                    letter={letter}
+                    result={r}
+                    resultLabel={r === "right" ? "Correct answer" : r === "wrong" ? "Your answer" : undefined}
+                    disabled={Boolean(result)}
+                    className={cn(isStruck && "text-muted-foreground opacity-60")}
+                  >
+                    <span className={cn(isStruck && "line-through decoration-ink/50 decoration-[1.5px]")}>{c}</span>
+                  </AnswerChoice>
+                </div>
+                {showCross ? (
+                  <CrossOutKey
+                    letter={letter}
+                    struck={isStruck}
+                    onToggle={() => toggleStrike(letter)}
+                    label={isStruck ? `Restore choice ${letter}` : `Cross out choice ${letter}`}
+                  />
+                ) : null}
+              </div>
+            );
+          })}
+        </AnswerGroup>
+      ) : (
+        <div className="flex max-w-xs flex-col gap-1.5">
+          <label htmlFor="grid-in-answer" className="text-sm font-semibold text-ink">
+            Your answer
+          </label>
+          <Input
+            id="grid-in-answer"
+            type="text"
+            inputMode="decimal"
+            value={chosen}
+            onChange={(e) => !result && setChosen(e.target.value)}
+            disabled={Boolean(result)}
+            placeholder="403 or 3/4"
+            aria-describedby="grid-in-hint"
+          />
+          <p id="grid-in-hint" className="text-label text-muted-foreground">
+            A whole number, a decimal or a fraction.
           </p>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {!timerHidden ? (
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-muted px-2.5 py-1 text-xs font-medium text-ink-2 tabular-nums">
-                <Clock className="size-3.5" aria-hidden="true" />
-                {formatClock(elapsedSec)}
-              </span>
-            ) : null}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setTimerPaused((p) => !p)}
-              disabled={Boolean(result)}
-            >
-              {timerPaused ? "Resume" : "Pause"}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setTimerHidden((h) => !h)}
-            >
-              {timerHidden ? "Show timer" : "Hide timer"}
-            </Button>
-            <Button
-              type="button"
-              variant={isFlagged ? "default" : "secondary"}
-              size="sm"
-              onClick={toggleFlag}
-              aria-pressed={isFlagged}
-            >
-              <Flag className="size-3.5" filled={isFlagged} aria-hidden="true" />
-              {isFlagged ? "Flagged" : "Flag"}
-            </Button>
-            {q.passage ? (
-              <Button
-                type="button"
-                variant={notesOpen || noteValue.length > 0 ? "default" : "secondary"}
-                size="sm"
-                onClick={() => setNotesOpen((o) => !o)}
-                aria-pressed={notesOpen}
-              >
-                <Pencil className="size-3.5" aria-hidden="true" />
-                {noteValue.length > 0 ? "Notes (saved)" : "Notes"}
+        </div>
+      )}
+
+      {error ? (
+        <p role="alert" className="text-sm text-bad-dark">
+          {error}
+        </p>
+      ) : null}
+      {hint && !result ? (
+        <div className="flex gap-3 rounded-xl bg-subtle p-3.5" data-testid="hint">
+          <Lightbulb className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <p className="text-sm leading-[22px] text-ink-2">
+            <span className="font-medium text-ink">Hint. </span>
+            {hint}
+          </p>
+        </div>
+      ) : null}
+
+      {!result ? (
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <Button variant="tactile" onClick={check} disabled={!chosen || checking} aria-busy={checking} className="max-sm:flex-1">
+            Check answer
+          </Button>
+          <Button variant="ghost" onClick={showHint} disabled={hint !== null}>
+            <Lightbulb aria-hidden="true" />
+            Show hint
+          </Button>
+        </div>
+      ) : (
+        <div
+          ref={resultRef}
+          tabIndex={-1}
+          className="space-y-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] outline-none max-sm:p-4"
+          data-testid="result"
+        >
+          <p className={cn("flex items-center gap-2 text-body font-semibold", result.correct ? "text-ok-dark" : "text-bad-dark")}>
+            <ResultMark result={result.correct ? "right" : "wrong"} />
+            <span>{result.correct ? "Correct" : `Not quite. The answer is ${result.answer}.`}</span>
+          </p>
+          <p className="text-sm leading-[22px] text-ink-2">{result.explanation}</p>
+          {!result.correct ? (
+            <fieldset className="space-y-2 border-t pt-4">
+              <legend className="mb-2 text-label font-medium text-muted-foreground">Why did you miss it?</legend>
+              <div className="flex flex-wrap gap-2">
+                {CAUSES.map((c) => (
+                  <Chip key={c.id} pressed={cause === c.id} onPressedChange={() => void tag(c.id)}>
+                    {c.label}
+                  </Chip>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-2 border-t pt-4">
+            {!last ? (
+              <Button variant="tactile" onClick={() => setI(i + 1)} className="max-sm:flex-1">
+                Next question
               </Button>
-            ) : null}
+            ) : (
+              <Button variant="tactile" onClick={() => void load()} className="max-sm:flex-1">
+                More questions
+              </Button>
+            )}
+            <Button asChild variant="secondary">
+              <Link href={`/cal?q=${encodeURIComponent(calPrompt)}`}>
+                <Chat aria-hidden="true" />
+                Ask Cal about this question
+              </Link>
+            </Button>
+            <Button variant="ghost" size="sm" onClick={report} disabled={reported} className="sm:ml-auto">
+              {reported ? "Thanks, reported" : "Report a mistake"}
+            </Button>
           </div>
         </div>
+      )}
+    </div>
+  );
 
-        {q.passage ? (
-          <Card className="whitespace-pre-line text-base leading-relaxed">{q.passage}</Card>
-        ) : null}
-
-        {notesOpen ? (
-          <Card className="gap-2 bg-subtle p-4 shadow-none">
-            <label htmlFor={`note-${q.id}`} className="text-xs font-semibold text-ink">
-              Passage notes &amp; key phrases (saved in this browser)
-            </label>
-            <textarea
-              id={`note-${q.id}`}
-              rows={3}
-              value={noteValue}
-              onChange={(e) => updateNote(e.target.value)}
-              placeholder="Summarize the claim, tone shift, or transition…"
-              className="w-full rounded-[10px] bg-white p-2.5 text-sm text-ink shadow-[0_0_0_1px_var(--input)] outline-none focus-visible:shadow-[0_0_0_2px_var(--ink)]"
-            />
-          </Card>
-        ) : null}
-
-        <p className="whitespace-pre-line text-base font-medium text-ink" data-testid="stem">{q.stem}</p>
-        {q.choices.length > 0 ? (
-          <AnswerGroup value={chosen} onValueChange={(v) => !result && setChosen(v)} aria-label="Answer choices">
-            {q.choices.map((c, k) => {
-              const letter = LETTERS[k];
-              const r = result ? (letter === result.answer ? "right" : letter === chosen ? "wrong" : undefined) : undefined;
-              const isStruck = Boolean(struck[letter]) && !result;
-              return (
-                <div key={letter} className="flex items-stretch gap-2">
-                  <div className="min-w-0 flex-1">
-                    <AnswerChoice
-                      value={letter}
-                      letter={letter}
-                      result={r}
-                      resultLabel={r === "right" ? "Correct answer" : r === "wrong" ? "Your answer" : undefined}
-                      disabled={Boolean(result)}
-                      className={cn(isStruck && "opacity-55 line-through")}
-                    >
-                      {c}
-                    </AnswerChoice>
-                  </div>
-                  {!result ? (
-                    <button
-                      type="button"
-                      onClick={() => toggleStrike(letter)}
-                      aria-pressed={isStruck}
-                      aria-label={isStruck ? `Restore choice ${letter}` : `Cross out choice ${letter}`}
-                      className={cn(
-                        "flex w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-xs font-medium outline-2 outline-offset-2 outline-transparent transition-colors focus-visible:outline-ring",
-                        isStruck
-                          ? "bg-ink text-white"
-                          : "bg-white text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] hover:bg-subtle hover:text-ink",
-                      )}
-                    >
-                      <X className="size-3.5" aria-hidden="true" />
-                    </button>
-                  ) : null}
-                </div>
-              );
-            })}
-          </AnswerGroup>
-        ) : (
-          <div className="space-y-2">
-            <label htmlFor="grid-in-answer" className="block text-sm font-medium text-ink">Your answer (number or fraction)</label>
-            <input
-              id="grid-in-answer"
-              type="text"
-              value={chosen}
-              onChange={(e) => !result && setChosen(e.target.value)}
-              disabled={Boolean(result)}
-              placeholder="e.g. 403 or 3/4"
-              className="h-11 w-full max-w-xs rounded-[10px] bg-white px-3 text-base text-ink tabular-nums shadow-[0_0_0_1px_var(--input)] outline-none focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)] disabled:bg-muted disabled:text-dis"
-            />
-          </div>
-        )}
-        {error ? <p role="alert" className="text-sm text-bad-dark">{error}</p> : null}
-        {hint ? <p className="rounded-xl bg-subtle p-3.5 text-sm text-ink-2" data-testid="hint">Hint: {hint}</p> : null}
-        {!result ? (
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={check} disabled={!chosen}>Check answer</Button>
-            <Button variant="secondary" onClick={showHint} disabled={hint !== null}>Show hint</Button>
-          </div>
-        ) : (
-          <div className="space-y-3 rounded-[16px] bg-white p-4 shadow-[0_0_0_1px_var(--border)]" data-testid="result">
-            <p className={result.correct ? "flex items-center gap-2 font-semibold text-ok-dark" : "flex items-center gap-2 font-semibold text-bad-dark"}>
-              <ResultMark result={result.correct ? "right" : "wrong"} />
-              <span>{result.correct ? "Correct" : `Not quite. The answer is ${result.answer}.`}</span>
-            </p>
-            <p className="text-sm leading-relaxed text-ink-2">{result.explanation}</p>
-            {!result.correct ? (
-              <fieldset className="space-y-1">
-                <legend className="text-sm font-medium">Why did you miss it?</legend>
-                <div className="flex flex-wrap gap-2">
-                  {CAUSES.map((c) => (
-                    <Button key={c.id} variant={cause === c.id ? "default" : "secondary"} onClick={() => void tag(c.id)} aria-pressed={cause === c.id}>
-                      {c.label}
-                    </Button>
-                  ))}
-                </div>
-              </fieldset>
+  return (
+    <div className="space-y-5" data-testid="player">
+      {/* The tool bar: where you are on the left, the tools on the right */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pb-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-ink tabular-nums">
+            Question {i + 1} <span className="font-normal text-muted-foreground">of {queue.length}</span>
+            {isFlagged ? (
+              <span className="ml-2 inline-flex items-center gap-1 text-label font-medium text-warn">
+                <Flag className="size-3.5" filled aria-hidden="true" />
+                Marked
+              </span>
             ) : null}
-            <div className="flex flex-wrap gap-2">
-              {!last ? (
-                <Button onClick={() => setI(i + 1)}>Next question</Button>
-              ) : (
-                <Button onClick={() => void load()}>More questions</Button>
-              )}
-              <Button asChild variant="secondary">
-                <Link href={`/cal?q=${encodeURIComponent(calPrompt)}`}>Ask Cal about this question</Link>
-              </Button>
-              <Button variant="ghost" onClick={report} disabled={reported}>
-                {reported ? "Thanks, reported" : "Report a mistake"}
-              </Button>
-            </div>
-          </div>
-        )}
+          </p>
+          <p className="mt-0.5 flex items-center gap-2 text-label text-muted-foreground">
+            <span className="truncate">{skillName}</span>
+            <span aria-hidden="true">·</span>
+            <LevelBars level={q.difficulty} />
+            <span>{LEVEL[q.difficulty] ?? ""}</span>
+          </p>
+        </div>
+        <div className="-mr-1 flex items-center" role="toolbar" aria-label="Question tools">
+          {!timerHidden ? <TimerReadout sec={elapsedSec} label="Time on this question" /> : null}
+          <ToolButton
+            icon={timerPaused ? Play : Pause}
+            label={timerPaused ? "Resume timer" : "Pause timer"}
+            onClick={() => setTimerPaused((p) => !p)}
+            disabled={Boolean(result)}
+          />
+          <ToolButton icon={timerHidden ? Eye : EyeSlash} label={timerHidden ? "Show timer" : "Hide timer"} onClick={() => setTimerHidden((h) => !h)} />
+          <BarDivider />
+          <ToolButton icon={Flag} filled={isFlagged} label={isFlagged ? "Marked for review" : "Mark for review"} pressed={isFlagged} onClick={toggleFlag} />
+          {q.choices.length > 0 ? (
+            <ToolButton icon={Strikethrough} label="Cross out answers" pressed={crossMode} onClick={() => setCrossMode((m) => !m)} disabled={Boolean(result)} />
+          ) : null}
+          {q.passage ? <ToolButton icon={Pencil} label={noteValue ? "Notes, saved" : "Notes"} pressed={notesOpen} onClick={() => setNotesOpen((o) => !o)} /> : null}
+          {isMath ? (
+            <>
+              <ToolButton icon={Calculator} label="Calculator" pressed={tool === "calc"} onClick={() => setTool(tool === "calc" ? null : "calc")} />
+              <ToolButton icon={Formula} label="Reference" pressed={tool === "ref"} onClick={() => setTool(tool === "ref" ? null : "ref")} />
+            </>
+          ) : null}
+        </div>
       </div>
-      <aside className="space-y-3" aria-label="Tools">
-        {isMath ? (
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => setTool(tool === "calc" ? null : "calc")} aria-pressed={tool === "calc"}>Calculator</Button>
-            <Button variant="secondary" onClick={() => setTool(tool === "ref" ? null : "ref")} aria-pressed={tool === "ref"}>Reference</Button>
+
+      {q.passage ? (
+        /* Reading: the passage on the left, the question on the right (stacked on phone) */
+        <div className="grid gap-6 lg:grid-cols-2 lg:gap-0">
+          <div className="min-w-0 space-y-4 lg:border-r lg:pr-8">
+            <p className="whitespace-pre-line text-body leading-[26px] text-ink">{q.passage}</p>
+            {notesOpen ? (
+              <ToolPanel title="Notes" onClose={() => setNotesOpen(false)} className="bg-subtle shadow-none">
+                <Textarea
+                  id={`note-${q.id}`}
+                  aria-label="Notes on this passage"
+                  rows={3}
+                  value={noteValue}
+                  onChange={(e) => updateNote(e.target.value)}
+                  placeholder="The claim, a shift in tone, a key transition"
+                />
+                <p className="text-label text-muted-foreground">Saved on this device.</p>
+              </ToolPanel>
+            ) : null}
           </div>
-        ) : null}
-        {tool === "calc" ? <Card><CalculatorPanel /></Card> : null}
-        {tool === "ref" ? <Card><ReferenceSheet /></Card> : null}
-      </aside>
+          <div className="min-w-0 lg:pl-8">{question}</div>
+        </div>
+      ) : (
+        /* Math and short questions: one column, the tools beside it on laptop */
+        <div className={cn("grid gap-6", toolPanel && "lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]")}>
+          {toolPanel ? <div className="min-w-0 lg:order-2">{toolPanel}</div> : null}
+          <div className="min-w-0 max-w-3xl lg:order-1">{question}</div>
+        </div>
+      )}
+      {q.passage && toolPanel ? toolPanel : null}
     </div>
   );
 }
