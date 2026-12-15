@@ -48,6 +48,7 @@ export const Check = make(P.Check, "Check");
 export const File = make(P.FileText, "File");
 export const Home = make(P.House, "Home");
 export const Grid = make(P.SquaresFour, "Grid");
+export const Globe = make(P.GlobeHemisphereWest, "Globe");
 export const Mail = make(P.Envelope, "Mail");
 export const MailOpen = make(P.EnvelopeOpen, "MailOpen");
 export const Chat = make(P.ChatCircleDots, "Chat");

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import { ArrowLeft, ArrowRight, Book, Chat, Check, ChevronRight, File, GraduationCap, Grid, Home, Mail, MailOpen, User, Wallet } from "../../components/icons";
+import { ArrowLeft, ArrowRight, Book, Calendar, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, Home, Mail, MailOpen, User, Wallet } from "../../components/icons";
+import { BR, IN, NG, UZ, VN } from "country-flag-icons/react/3x2";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { Card, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
@@ -281,14 +282,85 @@ export function SignInScreen() {
  * SAT: a quick leap onto the answer you chose, then home · major: a roll that turns into the loader.
  */
 type Beat = { kind: "bow" | "peek" | "roll" | "leap" | "load"; face?: CalReact };
-type Q = { key: string; ask: (a: Record<string, string>) => string; hint?: string; options?: string[]; typed?: { label: string; placeholder: string; prefill?: string }; beat: (answer: string) => Beat };
+type Opt = { icon?: React.ReactNode; line?: string };
+type Q = {
+  key: string;
+  ask: (a: Record<string, string>) => string;
+  hint?: string;
+  options?: string[];
+  layout?: "tiles"; // a row of tiles in place of the list
+  meta?: Record<string, Opt>; // an icon or flag, and one line, per answer
+  typed?: { label: string; placeholder: string; prefill?: string };
+  picker?: { min: number; max: number; step: number; start: number }; // tap-a-bar score picker
+  when?: (a: Record<string, string>) => boolean; // asked only when this is true
+  segment?: string; // shares this question's segment of the progress bar
+  beat: (answer: string) => Beat;
+};
+
+/* Real flag pictures (country-flag-icons, MIT): emoji flags don't draw on Windows. */
+const flag = (F: React.ComponentType<React.SVGProps<SVGSVGElement>>) => <F aria-hidden className="h-[18px] w-[27px] rounded-[3px] shadow-[0_0_0_1px_rgba(11,27,43,.12)]" />;
+const OPT_ICON = "grid size-8 place-items-center rounded-[10px] bg-muted text-ink-2 [&>svg]:size-[18px]";
+
+// the preview's "today" is Monday, December 14, 2026 (school year 2026 to 2027)
+const APPLY_YEAR: Record<string, number> = { "Grade 9": 2029, "Grade 10": 2028, "Grade 11": 2027, "Grade 12": 2026, "Gap year": 2026 };
+const applyLine = (g?: string) =>
+  !g || !(g in APPLY_YEAR) ? "Pick one and I'll show when you'd apply." : APPLY_YEAR[g] === 2026 ? `You're applying now, to start in fall ${APPLY_YEAR[g]! + 1}.` : `You'd apply in fall ${APPLY_YEAR[g]}.`;
+
 const QUESTIONS: Q[] = [
   { key: "name", ask: () => "Hi, I'm Cal. What should I call you?", hint: "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name", prefill: "Priya" }, beat: () => ({ kind: "bow" }) },
-  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"], beat: () => ({ kind: "peek" }) },
-  { key: "country", ask: () => "Where do you live?", hint: "I'll only show aid that's open to students from your country.", options: ["India", "Uzbekistan", "Nigeria", "Vietnam", "Brazil", "Somewhere else"], beat: () => ({ kind: "roll", face: "nod" }) },
-  { key: "sat", ask: () => "Have you taken the SAT?", options: ["Yes", "It's booked", "Not yet"], beat: (a) => ({ kind: "leap", face: a === "Yes" ? "excited" : a === "Not yet" ? "lean" : "nod" }) },
+  { key: "grade", ask: (a) => `Nice to meet you, ${a.name}. What grade are you in?`, options: ["Grade 9", "Grade 10", "Grade 11", "Grade 12", "Gap year"], layout: "tiles", beat: () => ({ kind: "peek" }) },
+  {
+    key: "country",
+    ask: () => "Where do you live?",
+    hint: "I'll only show aid that's open to students from your country.",
+    options: ["India", "Nigeria", "Vietnam", "Brazil", "Uzbekistan", "Somewhere else"],
+    meta: { India: { icon: flag(IN) }, Nigeria: { icon: flag(NG) }, Vietnam: { icon: flag(VN) }, Brazil: { icon: flag(BR) }, Uzbekistan: { icon: flag(UZ) }, "Somewhere else": { icon: <span className={OPT_ICON}><Globe /></span>, line: "You'll choose it from the full list" } },
+    beat: () => ({ kind: "roll", face: "nod" }),
+  },
+  {
+    key: "sat",
+    ask: () => "Have you taken the SAT?",
+    options: ["Yes", "It's booked", "Not yet"],
+    meta: {
+      Yes: { icon: <span className={OPT_ICON}><CheckCircle /></span>, line: "I have a score" },
+      "It's booked": { icon: <span className={OPT_ICON}><Calendar /></span>, line: "I have a test date" },
+      "Not yet": { icon: <span className={OPT_ICON}><Clock /></span>, line: "We'll pick a date that fits your plan" },
+    },
+    beat: (a) => ({ kind: "leap", face: a === "Yes" ? "excited" : a === "Not yet" ? "lean" : "nod" }),
+  },
+  { key: "score", ask: () => "Nice. What did you score?", hint: "Your best total. You can change it later.", picker: { min: 800, max: 1600, step: 50, start: 1200 }, when: (a) => a.sat === "Yes", segment: "sat", beat: () => ({ kind: "peek" }) },
   { key: "major", ask: () => "What do you want to study?", options: ["Computer science", "Business", "Biology", "Economics", "Not sure yet"], beat: () => ({ kind: "load" }) },
 ];
+const activeQuestions = (a: Record<string, string>) => QUESTIONS.filter((q) => !q.when || q.when(a));
+const SEGMENTS = QUESTIONS.filter((q) => !q.segment).map((q) => q.key);
+
+// the summary: the answers as small chips, then a simple timeline from today to college
+const given = (a: Record<string, string>, k: string) => (a[k] && a[k] !== "Skip for now" ? a[k] : undefined);
+function recapChips(a: Record<string, string>): [string, React.ReactNode, string][] {
+  const country = given(a, "country");
+  const sat = given(a, "sat");
+  const out: [string, React.ReactNode, string][] = [];
+  if (given(a, "grade")) out.push(["grade", <GraduationCap key="i" />, given(a, "grade")!]);
+  if (country) out.push(["country", QUESTIONS[2]!.meta?.[country]?.icon ?? <Globe key="i" />, country === "Somewhere else" ? "Country to add" : country]);
+  if (sat) out.push(["sat", <Book key="i" />, sat === "Yes" && given(a, "score") ? `SAT ${a.score}` : sat === "Yes" ? "SAT taken" : sat === "It's booked" ? "SAT booked" : "No SAT yet"]);
+  if (given(a, "major")) out.push(["major", <File key="i" />, given(a, "major")!]);
+  return out;
+}
+function planSteps(a: Record<string, string>) {
+  const year = APPLY_YEAR[given(a, "grade") ?? ""] ?? 2027;
+  const now = year === 2026;
+  const sat = given(a, "sat");
+  return [
+    { when: "Today", title: "Build your list", line: "Colleges that fit your answers", done: true },
+    sat === "Yes"
+      ? { when: "Done", title: given(a, "score") ? `SAT ${a.score}` : "SAT taken", line: "Your score is in your profile", done: true }
+      : sat === "It's booked"
+        ? { when: "Booked", title: "Take the SAT", line: "I'll plan your practice up to test day", done: false }
+        : { when: now ? "Jan" : `By Oct ${year}`, title: "Take the SAT", line: "We'll pick a test date together", done: false },
+    { when: now ? "By early Jan" : `Fall ${year}`, title: now ? "Send your applications" : "Apply", line: now ? "Most deadlines fall in early January" : "Early deadlines are usually Nov 1", done: false },
+    { when: `Fall ${year + 1}`, title: "Start college", line: "Your first term in the US", done: false },
+  ];
+}
 
 type Step = number | "finding" | "recap";
 
@@ -304,21 +376,63 @@ const RISE: Variants = {
   exit: { opacity: 0, transition: { duration: 0.12 } },
 };
 
-function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; options: string[]; picked?: string; onPick: (v: string) => void; onLook?: (el: Element | null) => void }) {
+function ChoiceList({ name, options, picked, onPick, onLook, meta, layout }: { name: string; options: string[]; picked?: string; onPick: (v: string) => void; onLook?: (el: Element | null) => void; meta?: Record<string, Opt>; layout?: "tiles" }) {
   // letter keys: press A, B, C… to answer (not while typing in a field)
   React.useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest?.("input, textarea")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest?.("input, textarea, [role=slider]")) return;
       const n = e.key.toLowerCase().charCodeAt(0) - 97;
       if (e.key.length === 1 && n >= 0 && n < options.length) onPick(options[n]!);
     };
     addEventListener("keydown", on);
     return () => removeEventListener("keydown", on);
   }, [options, onPick]);
+  const [hover, setHover] = React.useState<string>();
+  const lookAt = (o: string | undefined, el: Element | null) => {
+    setHover(o);
+    onLook?.(el);
+  };
+  const hand = (o: string) => ({
+    onClick: () => onPick(o),
+    onPointerEnter: (e: React.PointerEvent) => lookAt(o, e.currentTarget),
+    onPointerLeave: () => lookAt(undefined, null),
+    onFocus: (e: React.FocusEvent) => lookAt(o, e.currentTarget),
+    onBlur: () => lookAt(undefined, null),
+  });
+  const ring = (on: boolean) =>
+    cn(
+      "outline-none shadow-[0_0_0_1px_var(--border)] transition-[background-color,box-shadow,transform] duration-150",
+      "hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(11,27,43,.22),0_6px_16px_-10px_rgba(11,27,43,.3)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
+      on && "shadow-[0_0_0_2px_var(--cal-strong)] hover:translate-y-0 hover:shadow-[0_0_0_2px_var(--cal-strong)]",
+    );
+
+  if (layout === "tiles")
+    // grade as a row of tiles, with one line under it that says what the answer means
+    return (
+      <div className="flex flex-col gap-3">
+        <div role="radiogroup" aria-label={name} className="grid grid-cols-5 gap-2 max-[359px]:grid-cols-3">
+          {options.map((o) => {
+            const on = picked === o;
+            const [a, b] = o.startsWith("Grade ") ? ["Grade", o.slice(6)] : o.split(" ");
+            return (
+              <motion.button key={o} variants={RISE} type="button" role="radio" aria-checked={on} aria-label={o} data-choice={o} whileTap={{ scale: 0.97 }} {...hand(o)} className={cn("flex h-[88px] flex-col items-center justify-center gap-0.5 rounded-[18px] bg-white text-ink max-sm:h-20", ring(on))}>
+                <span className="text-label font-medium text-muted-foreground">{a}</span>
+                <span className="text-[26px] leading-8 font-semibold tracking-[-.02em] tabular-nums max-sm:text-[22px] max-sm:leading-7">{b === "year" ? "Gap" : b}</span>
+              </motion.button>
+            );
+          })}
+        </div>
+        <motion.p variants={RISE} aria-live="polite" className="min-h-6 text-body text-ink-2 max-lg:text-center">
+          {applyLine(hover ?? picked)}
+        </motion.p>
+      </div>
+    );
+
   return (
     <div role="radiogroup" aria-label={name} className="flex flex-col gap-2.5">
       {options.map((o, n) => {
         const on = picked === o;
+        const m = meta?.[o];
         return (
           <motion.button
             key={o}
@@ -327,29 +441,27 @@ function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; o
             role="radio"
             aria-checked={on}
             data-choice={o}
-            onClick={() => onPick(o)}
-            onPointerEnter={(e) => onLook?.(e.currentTarget)}
-            onPointerLeave={() => onLook?.(null)}
-            onFocus={(e) => onLook?.(e.currentTarget)}
-            onBlur={() => onLook?.(null)}
+            {...hand(o)}
             whileTap={{ scale: 0.985 }}
-            className={cn(
-              "group/opt flex h-[58px] items-center gap-3.5 rounded-[18px] bg-white pr-4 pl-3 text-left text-field font-semibold text-ink outline-none max-sm:h-14",
-              "shadow-[0_0_0_1px_var(--border),0_1px_2px_rgba(11,27,43,.05)] transition-[background-color,box-shadow,transform] duration-150",
-              "hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(11,27,43,.2),0_6px_16px_-8px_rgba(11,27,43,.25)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
-              on && "shadow-[0_0_0_2px_var(--cal-strong)] hover:translate-y-0 hover:shadow-[0_0_0_2px_var(--cal-strong)]",
-            )}
+            className={cn("group/opt flex items-center gap-3.5 rounded-[18px] bg-white pr-4 pl-3 text-left text-ink", m?.line ? "min-h-[64px] py-2.5" : "h-[58px] max-sm:h-14", ring(on))}
           >
-            <span
-              aria-hidden
-              className={cn(
-                "grid size-8 shrink-0 place-items-center rounded-[10px] text-label font-bold transition-colors duration-150",
-                on ? "bg-cal-strong text-white" : "bg-muted text-ink-2 group-hover/opt:bg-ink group-hover/opt:text-white",
-              )}
-            >
-              {String.fromCharCode(65 + n)}
+            {m?.icon ? (
+              <span aria-hidden className="grid w-8 shrink-0 place-items-center">{m.icon}</span>
+            ) : (
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-8 shrink-0 place-items-center rounded-[10px] text-label font-semibold transition-colors duration-150",
+                  on ? "bg-cal-strong text-white" : "bg-muted text-ink-2 group-hover/opt:bg-ink group-hover/opt:text-white",
+                )}
+              >
+                {String.fromCharCode(65 + n)}
+              </span>
+            )}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-field font-semibold">{o}</span>
+              {m?.line && <span className="text-label text-muted-foreground">{m.line}</span>}
             </span>
-            <span className="flex-1">{o}</span>
             <motion.span
               aria-hidden
               initial={false}
@@ -362,6 +474,79 @@ function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; o
           </motion.button>
         );
       })}
+    </div>
+  );
+}
+
+/*
+ * Score picker (like 1609's goal step): a row of bars, taller for higher scores. Tap or drag across
+ * the bars, or use the arrow keys (it is one slider to a screen reader: 50 a step, Page Up/Down 100).
+ */
+function ScorePicker({ min, max, step, start, onDone, onLook }: { min: number; max: number; step: number; start: number; onDone: (v: number) => void; onLook?: (el: Element | null) => void }) {
+  const [v, setV] = React.useState(start);
+  const bars = Math.round((max - min) / step) + 1;
+  const at = (x: number, el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    const k = Math.max(0, Math.min(bars - 1, Math.floor(((x - r.left) / r.width) * bars)));
+    setV(min + k * step);
+  };
+  const key = (e: React.KeyboardEvent) => {
+    const d = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: 2 * step, PageDown: -2 * step }[e.key];
+    if (d) setV((x) => Math.max(min, Math.min(max, x + d)));
+    else if (e.key === "Home") setV(min);
+    else if (e.key === "End") setV(max);
+    else if (e.key === "Enter") onDone(v);
+    else return;
+    e.preventDefault();
+  };
+  return (
+    <div className="flex flex-col gap-5">
+      <motion.div variants={RISE} className="flex items-baseline gap-2 max-lg:justify-center">
+        <span className="text-[44px] leading-[48px] font-semibold tracking-[-.03em] text-ink tabular-nums">{v}</span>
+        <span className="text-body text-muted-foreground">of {max}</span>
+      </motion.div>
+      <motion.div variants={RISE} className="flex flex-col gap-2">
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-label="Your SAT total"
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-valuenow={v}
+          data-choice="score"
+          onKeyDown={key}
+          onFocus={(e) => onLook?.(e.currentTarget)}
+          onBlur={() => onLook?.(null)}
+          onPointerDown={(e) => (e.currentTarget.setPointerCapture(e.pointerId), at(e.clientX, e.currentTarget))}
+          onPointerMove={(e) => e.buttons && at(e.clientX, e.currentTarget)}
+          className="flex h-[132px] cursor-pointer touch-none items-end gap-[5px] rounded-xl outline-2 outline-offset-4 outline-transparent focus-visible:outline-ring"
+        >
+          {Array.from({ length: bars }, (_, n) => {
+            const score = min + n * step;
+            return (
+              <motion.span
+                key={n}
+                aria-hidden
+                className={cn("flex-1 rounded-[5px]", score <= v ? "bg-cal-strong" : "bg-track")}
+                initial={false}
+                animate={{ height: `${28 + (n / (bars - 1)) * 72}%`, opacity: score === v ? 1 : score < v ? 0.75 : 1 }}
+                transition={{ type: "spring", stiffness: 500, damping: 32 }}
+              />
+            );
+          })}
+        </div>
+        <div className="flex justify-between text-caption text-muted-foreground tabular-nums" aria-hidden>
+          <span>{min}</span>
+          <span>{(min + max) / 2}</span>
+          <span>{max}</span>
+        </div>
+      </motion.div>
+      <motion.div variants={RISE}>
+        <Button size="lg" className="w-full" onClick={() => onDone(v)}>
+          Continue
+          <ArrowRight />
+        </Button>
+      </motion.div>
     </div>
   );
 }
@@ -413,8 +598,11 @@ export function OnboardingScreen() {
   const [picked, setPicked] = React.useState<string>();
   const [small, setSmall] = React.useState(false);
   const heading = React.useRef<HTMLHeadingElement>(null);
-  const cal = useCalStage(small ? 72 : 96);
+  const cal = useCalStage(small ? 64 : 76); // smaller than before (was 96): the question leads, Cal helps
   const moving = React.useRef(false);
+  const ans = React.useRef(answers); // the newest answers, for moves that run before the next render
+  ans.current = answers;
+  const QS = activeQuestions(answers);
 
   React.useEffect(() => {
     const m = window.matchMedia("(max-width: 639px)");
@@ -424,14 +612,17 @@ export function OnboardingScreen() {
     return () => m.removeEventListener("change", on);
   }, []);
 
-  const i = typeof step === "number" ? step : QUESTIONS.length;
-  const q = typeof step === "number" ? QUESTIONS[step] : undefined;
+  const i = typeof step === "number" ? step : QS.length;
+  const q = typeof step === "number" ? QS[step] : undefined;
+  const seg = q ? SEGMENTS.indexOf(q.segment ?? q.key) : SEGMENTS.length; // the score shares the SAT question's segment
 
   const go = (to: Step, d: number) => {
     setDir(d);
     setPicked(undefined);
     setStep(to);
-    if (typeof to === "number") setDraft(answers[QUESTIONS[to]!.key] && !QUESTIONS[to]!.options ? answers[QUESTIONS[to]!.key]! : (QUESTIONS[to]!.typed?.prefill ?? ""));
+    const a = ans.current;
+    const t = typeof to === "number" ? activeQuestions(a)[to] : undefined;
+    if (t) setDraft(a[t.key] && t.typed ? a[t.key]! : (t.typed?.prefill ?? ""));
   };
 
   // Cal's gaze: follows what the student points at or types in, unless he is busy moving
@@ -507,12 +698,13 @@ export function OnboardingScreen() {
     moving.current = true;
     quiet.current.forEach(clearTimeout);
     setPicked(text);
-    setAnswers({ ...answers, [q.key]: text });
+    ans.current = { ...answers, [q.key]: text };
+    setAnswers(ans.current);
     const peeking = !Number.isNaN(cal.line.get()); // still peeking over these answers from the last step
     const skip = text === "Skip for now";
     const pickEl = q.options && !skip ? document.querySelector(`[data-choice="${CSS.escape(text)}"]`) : null;
     const beat: Beat = skip ? { kind: "bow" } : q.beat(text);
-    const last = i === QUESTIONS.length - 1;
+    const last = i === activeQuestions(ans.current).length - 1;
     const next1 = () => {
       go(i + 1, 1);
       moving.current = false;
@@ -608,7 +800,7 @@ export function OnboardingScreen() {
             <span className="max-sm:hidden">Back</span>
           </Button>
           <div className="mx-auto w-full max-w-[420px]">
-            <Steps at={i} total={QUESTIONS.length} />
+            <Steps at={seg} total={SEGMENTS.length} />
           </div>
           <Button variant="ghost" size="sm" onClick={() => answer("Skip for now")} disabled={typeof step !== "number" || step === 0}>
             Skip
@@ -634,7 +826,7 @@ export function OnboardingScreen() {
                 onAnimationComplete={(d) => d === "center" && heading.current?.focus({ preventScroll: true })}
               >
                 {q && (
-                  <PageTitle refEl={heading} step={`Step ${i + 1} of ${QUESTIONS.length}`} hint={q.hint}>
+                  <PageTitle refEl={heading} step={`Step ${seg + 1} of ${SEGMENTS.length}`} hint={q.hint}>
                     {q.ask(answers)}
                   </PageTitle>
                 )}
@@ -661,16 +853,19 @@ export function OnboardingScreen() {
             <motion.section key={"a" + String(step)} custom={dir} variants={PAGE} initial="enter" animate="center" exit="exit" className="mx-auto flex max-w-[520px] flex-col gap-3 lg:mx-0">
               {q?.options && (
                 <>
-                  <ChoiceList name={q.ask(answers)} options={q.options} picked={picked ?? answers[q.key]} onPick={answer} onLook={look} />
-                  <motion.p variants={RISE} className="mt-1 text-caption text-muted-foreground max-sm:hidden">
-                    Tip: press <Kbd>A</Kbd> to <Kbd>{String.fromCharCode(64 + q.options.length)}</Kbd> to answer.
-                  </motion.p>
+                  <ChoiceList name={q.ask(answers)} options={q.options} meta={q.meta} layout={q.layout} picked={picked ?? answers[q.key]} onPick={answer} onLook={look} />
+                  {!q.meta && !q.layout && (
+                    <motion.p variants={RISE} className="mt-1 text-caption text-muted-foreground max-sm:hidden">
+                      Tip: press <Kbd>A</Kbd> to <Kbd>{String.fromCharCode(64 + q.options.length)}</Kbd> to answer.
+                    </motion.p>
+                  )}
                 </>
               )}
+              {q?.picker && <ScorePicker key={q.key} {...q.picker} start={Number(answers[q.key]) || q.picker.start} onDone={(v) => void answer(String(v))} onLook={look} />}
               {q?.typed && (
                 <motion.form
                   variants={RISE}
-                  className="flex flex-col gap-3 rounded-[22px] bg-white p-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]"
+                  className="flex flex-col gap-3 rounded-[22px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]"
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (draft.trim()) void answer(draft.trim());
@@ -702,14 +897,30 @@ export function OnboardingScreen() {
               )}
               {step === "recap" && (
                 <>
-                  <motion.dl data-recap variants={RISE} className="divide-y rounded-[22px] bg-white px-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
-                    {QUESTIONS.slice(1).map((qq) => (
-                      <div key={qq.key} className="flex items-center justify-between gap-4 py-3.5 text-body">
-                        <dt className="text-ink-2">{{ grade: "Grade", country: "Lives in", sat: "SAT", major: "Wants to study" }[qq.key]}</dt>
-                        <dd className={cn("text-right font-semibold", shown(qq.key) ? "text-ink" : "text-muted-foreground")}>{shown(qq.key) ?? "Not given"}</dd>
-                      </div>
+                  <motion.ul variants={RISE} aria-label="Your answers" className="flex flex-wrap gap-2 max-lg:justify-center">
+                    {recapChips(answers).map(([k, icon, text]) => (
+                      <li key={k} className="inline-flex h-8 items-center gap-2 rounded-full bg-white px-3 text-label font-medium text-ink shadow-[inset_0_0_0_1px_var(--input)] [&_svg]:h-3 [&_svg]:w-[18px]">
+                        {icon}
+                        {text}
+                      </li>
                     ))}
-                  </motion.dl>
+                  </motion.ul>
+                  <motion.ol data-recap variants={RISE} aria-label="Your plan, from today to college" className="relative flex flex-col rounded-[22px] bg-white px-5 py-2 shadow-[0_0_0_1px_var(--border)]">
+                    {planSteps(answers).map((st, n, all) => (
+                      <li key={st.when} className="relative flex gap-4 py-3">
+                        {/* the line from one step to the next */}
+                        {n < all.length - 1 && <span aria-hidden className="absolute top-[30px] bottom-[-14px] left-[5px] w-[2px] rounded-full bg-track" />}
+                        <span aria-hidden className={cn("relative mt-1.5 size-3 shrink-0 rounded-full", st.done ? "bg-cal-strong" : "bg-white shadow-[inset_0_0_0_2px_var(--input)]")} />
+                        <div className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="text-body font-semibold text-ink">{st.title}</div>
+                            <div className="text-label text-muted-foreground">{st.line}</div>
+                          </div>
+                          <div className="shrink-0 text-label font-medium text-ink-2 tabular-nums">{st.when}</div>
+                        </div>
+                      </li>
+                    ))}
+                  </motion.ol>
                   <motion.div variants={RISE} className="mt-2 flex flex-col gap-2">
                     <Button ref={cta} size="lg" onClick={() => (location.hash = "#home")}>
                       Show my colleges

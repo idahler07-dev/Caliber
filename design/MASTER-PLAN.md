@@ -437,3 +437,20 @@ Changes, all on this morning's design (Plus Jakarta Sans, ink and white, same la
 - **Cal:** same shape, colour and moves. Satin finish instead of glass: softer gradient, no sharp glint, no rim glow, lighter floor shadow. A little smaller on onboarding (92 to 76 px). On Home he only lives in the Ask Cal button.
 - **Fewer boxes:** one dark card per screen (Next step); other rows sit straight in their card, no tinted inner boxes; shadows only on the dark card and floating things.
 - **Onboarding (from Daler's 1609 screens):** grade as a row of tiles with one line under it ("You'd apply in fall 2027"); country with real flag icons; SAT answers with a small icon and one line each; if "Yes", a tap-a-bar score picker like 1609's goal step; summary page as a simple timeline from today to applying, with the four answers as small chips. Progress bar at the top as now. Cal's tuned timing and the leap after the SAT question stay.
+
+# Built (Dec 15, claude-a): the plan update and numbers plan, in the kit
+
+Rated 8 of 10 and approved; built in `design/` only (the app is untouched until this is merged). Three changes of my own on top of the plan:
+
+1. **Cal's finish:** satin is the default (two cyan tones, one soft highlight, no glint, no rim glow, lighter floor shadow). Flat (drawn, one cyan with a darker crescent, no shine) and the old glass stay as finishes: `setCalFinish()`, the `finish` prop, the switch in the kit's Cal section, or `?finish=flat` on the preview. Picking one is a one-word change.
+2. **Due dates:** red for 3 days or less, plain grey otherwise. No amber anywhere (the plan's numbers rules still mentioned amber under 14 days; the plan update wins).
+3. **Flags:** real flag pictures (`country-flag-icons`, MIT) in place of emoji, because emoji flags don't draw on Windows.
+
+What changed:
+- **Colour:** amber and orange gone from badges, the offline banner and the kit page; college monograms always grey; Reach, Match and Safety show a small 3-step chance mark in ink instead of coloured dots.
+- **Type:** numbers and card titles semibold, labels medium, greeting bold; no spaced capitals except the date line over the greeting.
+- **Boxes:** cards keep the hairline and lose their shadow; only the dark Next step card and floating things have shadows; SAT today loses its tinted inner box.
+- **Home numbers:** the preview's today is Monday, Dec 14, and every countdown matches its date. Deadlines use a calendar tile (month over day) and show only "in N days" within 14 days, nothing further out. Next step: Words "120 / 250" with a bar; Due "9 days left" with the date under it. SAT today: "12 questions" with the topic and "about 15 min" under it, the estimate on a 400 to 1600 bar.
+- **Onboarding (from the 1609 screens):** Cal is smaller (76px, 64px on phones). Grade is a row of five tiles with one line under it that says when you'd apply ("You'd apply in fall 2027"). Country has flags. SAT answers have an icon and one line each. "Yes" adds a score step: a tap-a-bar picker (800 to 1600, steps of 50; a slider to screen readers, arrow keys and Page Up/Down) that shares the SAT segment of the progress bar. The summary shows the answers as chips and a timeline from today to starting college. Cal's timing, the leap after the SAT question and the peek over the summary are unchanged.
+
+From Gemini's audit (issue #42), taken here: rows inside one card instead of many small cards, no boxes inside boxes, one deadline look. The rest of #42 (wiring the kit into the app pages, the landing page's two buttons and three live sections) comes in the app pass after this merges.
