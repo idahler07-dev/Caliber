@@ -361,3 +361,23 @@ Logo log
 - Jakarta's own i-dot is square; the logo uses a round coral dot of the stem's width, which echoes Cal.
 - Tried redrawing the C as an even ring at four weights; the original C (a heavier back and a counter shifted toward the opening, like a head turned toward the word) reads better, so it stays, flat.
 - `design/brand/make-brand.mjs` now writes every brand file (logo, dark logo, marks, app icon, favicons, PWA and Apple icons, maskable icon with the 80% safe zone, email logo, social image) from `caliber-brand.ts`, and can rebuild the wordmark paths.
+
+## Wordmark directions plan (Daler, Dec 15, 02:22: "Go all")
+
+Five directions on top of the polished wordmark (Plus Jakarta Sans ExtraBold, round coral i-dot, the C kept). Explorations only: the shipped logo files stay as they are until Daler picks.
+
+How others carry a mascot or an idea into a wordmark without breaking it: a single, small move in one letter (Duolingo's owl only in the mark, Amazon's smile under the word, Google Photos' pinwheel, Nest's leaf). Rules I'll hold to: one idea per direction; the wordmark still reads at 16 px; anything detailed (eyes, ticks) only appears from a size where it is visible, and drops out below; motion only on first load, once, and never with reduced motion.
+
+1. **The dot is Cal:** the coral dot gets two ink eyes from 40 px up; on screen it blinks now and then and glances toward the pointer.
+2. **The dot drops in:** on first load the dot falls onto the i, squashes, bounces once and settles (about 0.7 s), like Cal's leaps. Shown alone and combined with 1.
+3. **Measuring marks:** fine ruler ticks under the word (a long tick under each letter, short ones between), in the C's cyan, from 32 px up.
+4. **Rising letters:** each letter sits a little higher than the last (about 4% of the x-height by the r), like a score going up.
+5. **Custom cuts:** letter ends softened to match the C's round ends, and the l and i joined at the foot into one shape.
+
+Shown in the kit's Brand section: each direction at 16, 24, 32 and 56 px, on light and dark, with the C, next to the current logo.
+
+Wordmark directions log
+- Built all five as live variants in the kit's Brand section (`preview/src/logo-explore.tsx`, from per-letter paths in `brand/wordmark-letters.ts`), each at 16, 24, 32 and 56 px and on dark, with the C. Shipped files untouched.
+- Round 1 review: Cal's eyes in the dot were too small to read and the bigger dot ran into the i's stem; the rise (10% of the x-height) was invisible; the softened corners made the letters heavier; the l–i link read as a u.
+- Round 2: the Cal dot is 1.5× the plain dot, sits closer to the stem and stays inside the logo's height, with bigger eyes (shown from 40 px); the rise is 18% of the x-height; corner softening halved; the l–i link is a low foot.
+- Recommendation: 1 + 2 together on screen (Cal drops onto his i, then blinks and watches), with the plain coral dot in the files and at small sizes, where it is the same logo. 3 works as a calmer variant for print and reports. 4 reads like a printing error at small sizes, and 5 costs legibility for little gain.

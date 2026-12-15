@@ -9,6 +9,7 @@ import { CAL_JOURNEYS, CAL_REACTS, CalStage, useCalStage, type CalJourney, type 
 import { CalPeek } from "../../components/cal-peek";
 import { AskCal, CalChat, QuickReplies, type ChatMessage } from "../../components/cal-chat";
 import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo";
+import { LogoExplorations } from "./logo-explore";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
 import { EmptyState, ErrorState, Loading, OfflineBanner, Skeleton, toast } from "../../components/feedback";
 import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, FactRow, MeterBar, SourceNote, StatGroup, TabPanel, Tabs } from "../../components/data";
@@ -132,6 +133,9 @@ export function Kit() {
               <img src="./brand-favicon-32.png" alt="Favicon, 32 px" width={32} height={32} />
               <img src="./brand-favicon-16.png" alt="Favicon, 16 px" width={16} height={16} />
             </div>
+          </Demo>
+          <Demo label="Wordmark directions (pick one)" className="block">
+            <LogoExplorations />
           </Demo>
           <Demo label="Before and after: the wordmark is now Plus Jakarta Sans (the app's own font), tighter, with a round coral dot and a normal r; the mark is flat; the word sits centred on the C at a fixed gap" className="flex-col items-start gap-4">
             <div className="flex flex-wrap items-center gap-6">
