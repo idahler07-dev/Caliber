@@ -10,6 +10,7 @@ export const publicPages = [
   { name: "english converter", path: "/tools/english-converter" },
   { name: "round checker", path: "/tools/round-checker" },
   { name: "essay grader", path: "/tools/essay-grader" },
+  { name: "free sat check", path: "/free-sat-test" },
 ];
 
 // Signed-in pages. The "signed in" setup project signs in a test student with
