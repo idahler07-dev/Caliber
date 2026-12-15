@@ -8,8 +8,8 @@ import { en } from "@/messages/en";
  * "How applications are weighed": the college's own Common Data Set, Section C7 (issue #56, A3).
  * Factors grouped by how much they count, highest first. Without a verified row it says so.
  */
-export function WeighingCard({ slug }: { slug: string }) {
-  const c7 = getC7Weighting(slug);
+export function WeighingCard({ slug, name }: { slug: string; name?: string | null }) {
+  const c7 = getC7Weighting(slug, undefined, name);
   return (
     <Card className="gap-4 p-6">
       <div>

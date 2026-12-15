@@ -7,7 +7,7 @@
  *
  * Only rows copied from a college's own published CDS file go in VERIFIED_C7, each with its year
  * and the file's address. A college without a verified row returns null, and the page shows
- * "Not verified" rather than a guess. Keys are college slugs as the app stores them.
+ * "Not verified" rather than a guess.
  */
 
 export const C7_LEVELS = ["VERY_IMPORTANT", "IMPORTANT", "CONSIDERED", "NOT_CONSIDERED"] as const;
@@ -44,6 +44,8 @@ export const C7_FACTORS = [
 export type C7FactorId = (typeof C7_FACTORS)[number]["id"];
 
 export type C7Row = {
+  /** College names this row belongs to, as the college database spells them. */
+  names?: readonly string[];
   /** The CDS year the marks come from, e.g. "2024-2025". */
   year: string;
   /** The college's own CDS file. */
@@ -52,11 +54,73 @@ export type C7Row = {
 };
 
 /*
- * Verified rows. Empty until each college's marks are copied by hand from its own CDS file (see the
- * pull request for #56): the marks are boxes on a PDF form, and copying them by machine loses which
- * column each box sits in. Add a row only with its year and source address.
+ * Verified rows, copied by hand from each college's own CDS file (the marks are boxes on a PDF form,
+ * and copying them by machine loses which column each box sits in). Each row keeps its year and the
+ * file's address. Keys are the slugs the app makes from the college's name; `names` lets the same row
+ * match a college stored under another slug, such as the demo colleges. Add a row only from the
+ * college's own file; a college without one keeps "Not verified".
  */
-export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {};
+const VI = "VERY_IMPORTANT";
+const I = "IMPORTANT";
+const C = "CONSIDERED";
+const NC = "NOT_CONSIDERED";
+
+export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
+  "carnegie-mellon-university": {
+    names: ["Carnegie Mellon University"],
+    year: "2024-2025",
+    sourceUrl: "https://www.cmu.edu/ira/CDS/pdf/cds_2024-25/common-data-set-2024-2025-26jun2025.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: I, recommendations: I, interview: NC, extracurriculars: VI, talent: I, character: VI, firstGeneration: I, alumniRelation: NC, geography: C, stateResidency: NC, religion: NC, volunteer: VI, work: C, interest: NC },
+  },
+  "cornell-university": {
+    names: ["Cornell University"],
+    year: "2024-2025",
+    sourceUrl: "https://irp.dpb.cornell.edu/wp-content/uploads/2025/07/CDS-2024-2025-v6-print.pdf",
+    factors: { rigor: VI, classRank: I, gpa: I, testScores: C, essay: VI, recommendations: VI, interview: C, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "dartmouth-college": {
+    names: ["Dartmouth College"],
+    year: "2024-2025",
+    sourceUrl: "https://dartmouth.edu/oir/pdfs/cds_2024-2025.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: VI, essay: VI, recommendations: VI, interview: C, extracurriculars: VI, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "grinnell-college": {
+    names: ["Grinnell College"],
+    year: "2024-2025",
+    sourceUrl: "https://www.grinnell.edu/sites/default/files/docs/2025-03/Grinnell-2024-2025-Common-Data-Set.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: I, testScores: I, essay: I, recommendations: VI, interview: C, extracurriculars: I, talent: I, character: C, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "michigan-state-university": {
+    names: ["Michigan State University"],
+    year: "2025-2026",
+    sourceUrl: "https://edge.sitecorecloud.io/michiganstab57e-msustrategi129d-prod9868-7e5e/media/project/msu/ir/docs/cds/cds-2025-2026.pdf",
+    factors: { rigor: I, classRank: NC, gpa: VI, testScores: C, essay: I, recommendations: NC, interview: C, extracurriculars: I, talent: C, character: C, firstGeneration: C, alumniRelation: NC, geography: NC, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "reed-college": {
+    names: ["Reed College"],
+    year: "2024-2025",
+    sourceUrl: "https://reed.edu/ir/cds/cds2425/CDS_secC_202425.pdf",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: NC, essay: VI, recommendations: I, interview: I, extracurriculars: C, talent: C, character: I, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "tufts-university": {
+    names: ["Tufts University"],
+    year: "2024-2025",
+    sourceUrl: "https://provost.tufts.edu/institutionalresearch/wp-content/uploads/sites/5/CDS_2024-2025.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: C, extracurriculars: I, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "university-of-michigan-ann-arbor": {
+    names: ["University of Michigan-Ann Arbor", "University of Michigan Ann Arbor", "University of Michigan"],
+    year: "2024-2025",
+    sourceUrl: "https://obp.umich.edu/wp-content/uploads/pubdata/cds/CDS_2024-25_UMAA.pdf",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: I, essay: I, recommendations: I, interview: NC, extracurriculars: C, talent: C, character: I, firstGeneration: I, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "university-of-rochester": {
+    names: ["University of Rochester"],
+    year: "2024-2025",
+    sourceUrl: "https://www.rochester.edu/provost/wp-content/uploads/2025/10/CDS_2024-2025-completed-for-web-10.27.25.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: I, recommendations: I, interview: I, extracurriculars: VI, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: I },
+  },
+};
 
 export type C7Weighting = C7Row & {
   /** Factors grouped by level, highest first, for a compact display. */
@@ -84,12 +148,25 @@ export function groupC7(row: C7Row): C7Weighting {
   };
 }
 
-/** The college's verified C7 weighting, or null when none is verified ("Not verified" on the page). */
+/** Lower case, letters and digits only, so "University of Michigan-Ann Arbor" and its variants compare equal. */
+export function normalizeCollegeName(name: string): string {
+  return name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/**
+ * The college's verified C7 weighting, or null when none is verified ("Not verified" on the page).
+ * Looks the college up by slug first, then by an exact (normalized) name listed on a row.
+ */
 export function getC7Weighting(
   slug: string,
   data: Readonly<Record<string, C7Row>> = VERIFIED_C7,
+  name?: string | null,
 ): C7Weighting | null {
-  const row = data[slug];
+  let row: C7Row | undefined = data[slug];
+  if (!row && name) {
+    const wanted = normalizeCollegeName(name);
+    row = Object.values(data).find((r) => r.names?.some((n) => normalizeCollegeName(n) === wanted));
+  }
   if (!row || !isCompleteC7Row(row)) return null;
   return groupC7(row);
 }

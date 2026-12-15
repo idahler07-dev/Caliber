@@ -50,6 +50,24 @@ describe("CDS Section C7", () => {
   });
 
   it("only ships complete, sourced rows", () => {
+    expect(Object.keys(VERIFIED_C7).length).toBeGreaterThan(0);
     for (const row of Object.values(VERIFIED_C7)) expect(isCompleteC7Row(row)).toBe(true);
+  });
+
+  it("finds a row by slug, or by the college's exact name when the slug differs", () => {
+    expect(getC7Weighting("grinnell-college")?.year).toBe("2024-2025");
+    expect(getC7Weighting("sample-grinnell", undefined, "Grinnell College")?.sourceUrl).toBe(
+      VERIFIED_C7["grinnell-college"].sourceUrl,
+    );
+    expect(getC7Weighting("sample-umich", undefined, "University of Michigan-Ann Arbor")).not.toBeNull();
+    expect(getC7Weighting("x", undefined, "University of Michigan-Dearborn")).toBeNull();
+    expect(getC7Weighting("sample-mit", undefined, "Massachusetts Institute of Technology")).toBeNull();
+  });
+
+  it("keeps the copied marks for a spot-checked college", () => {
+    const d = VERIFIED_C7["dartmouth-college"].factors;
+    expect([d.rigor, d.essay, d.extracurriculars, d.character]).toEqual(Array(4).fill("VERY_IMPORTANT"));
+    expect([d.stateResidency, d.religion]).toEqual(["NOT_CONSIDERED", "NOT_CONSIDERED"]);
+    expect(VERIFIED_C7["reed-college"].factors.testScores).toBe("NOT_CONSIDERED");
   });
 });

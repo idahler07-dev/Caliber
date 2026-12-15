@@ -110,8 +110,16 @@ test("Applications shows the College Tracker above the checklists", async ({ pag
   }
 });
 
-test("a college page says how applications are weighed, or Not verified", async ({ page }) => {
+test("a college page says how applications are weighed, from its own Common Data Set", async ({ page }) => {
   await page.goto(`/colleges/${SLUG}`);
+  await page.getByRole("tab", { name: "Applying" }).click();
+  await expect(page.getByRole("heading", { name: "How applications are weighed" })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: "Very important" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Common Data Set 2024-2025" })).toHaveAttribute("href", /grinnell\.edu/);
+});
+
+test("a college without a verified Common Data Set says Not verified", async ({ page }) => {
+  await page.goto("/colleges/sample-mit");
   await page.getByRole("tab", { name: "Applying" }).click();
   await expect(page.getByRole("heading", { name: "How applications are weighed" })).toBeVisible();
   await expect(page.getByText(/Not verified\. We show this only when/)).toBeVisible();
