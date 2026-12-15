@@ -44,16 +44,33 @@ export async function createEssay(userId: string, input: CreateEssayInput) {
     if ("catalogKey" in input) {
       const p = findCatalogPrompt(input.catalogKey);
       if (!p) return { ok: false as const, error: "unknown_prompt" as const };
-      // One essay per catalogue prompt per user.
+      // A college supplement belongs to that college: prefer the copy on the student's list.
+      let collegeId: string | null = null;
+      if (p.group.kind === "college") {
+        const names = p.group.matchNames;
+        const listed = await tx.listEntry.findFirst({
+          where: { userId, college: { name: { in: names } } },
+          select: { collegeId: true },
+        });
+        const any = listed
+          ? null
+          : await tx.college.findFirst({
+              where: { name: { in: names } },
+              orderBy: [{ isSample: "asc" }, { createdAt: "asc" }],
+              select: { id: true },
+            });
+        collegeId = listed?.collegeId ?? any?.id ?? null;
+      }
+      // One essay per library prompt per user (matched on the official wording).
       const existing = await tx.essay.findFirst({
-        where: { userId, platform: p.platform, title: p.title, collegeId: null },
+        where: { userId, prompt: p.prompt },
         select: { id: true },
       });
       if (existing) return { ok: true as const, id: existing.id, created: false };
       const count = await tx.essay.count({ where: { userId } });
       if (count >= MAX_ESSAYS_PER_USER) return { ok: false as const, error: "limit_reached" as const };
       const e = await tx.essay.create({
-        data: { userId, platform: p.platform, title: p.title, prompt: p.prompt, wordLimit: p.wordLimit },
+        data: { userId, collegeId, platform: p.storedPlatform, title: p.title, prompt: p.prompt, wordLimit: p.wordLimit },
         select: { id: true },
       });
       return { ok: true as const, id: e.id, created: true };

@@ -4,11 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Info } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
-import { Card, Input, Label, Textarea } from "@/components/ui/controls";
+import { Card, Input, Label, NativeSelect, Textarea } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";
 import { RubricCard } from "@/components/essays/rubric-card";
 import type { EssayType } from "@/lib/essays/feedback";
 import { countWords } from "@/lib/essays/text";
+import { COLLEGE_SUPPLEMENTS, PLATFORM_GROUPS, findLibraryPrompt } from "@/lib/essays/library";
 
 export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
   const [content, setContent] = React.useState("");
@@ -16,6 +17,16 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
   const [limitRaw, setLimitRaw] = React.useState("650");
   const limit = /^\d{2,4}$/.test(limitRaw.trim()) ? Number(limitRaw) : null;
   const words = countWords(content);
+  const [promptKey, setPromptKey] = React.useState("");
+  const picked = promptKey ? findLibraryPrompt(promptKey) : undefined;
+
+  function pickPrompt(key: string) {
+    setPromptKey(key);
+    const p = key ? findLibraryPrompt(key) : undefined;
+    if (!p) return;
+    setType(p.essayType);
+    setLimitRaw(p.wordLimit ? String(p.wordLimit) : "");
+  }
 
   return (
     <div className="space-y-8 py-6">
@@ -35,6 +46,35 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <Card className="gap-4 p-6">
+          <div className="space-y-1.5">
+            <Label htmlFor="grader-prompt">Prompt (optional)</Label>
+            <NativeSelect id="grader-prompt" value={promptKey} onChange={(e) => pickPrompt(e.target.value)}>
+              <option value="">No prompt picked</option>
+              {PLATFORM_GROUPS.map((g) => (
+                <optgroup key={g.id} label={g.name}>
+                  {g.prompts.map((p) => (
+                    <option key={p.key} value={p.key}>
+                      {p.title}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+              {COLLEGE_SUPPLEMENTS.map((c) => (
+                <optgroup key={c.id} label={c.shortName ?? c.name}>
+                  {c.sections.flatMap((sec) => sec.prompts).map((p) => (
+                    <option key={p.key} value={p.key}>
+                      {p.title}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </NativeSelect>
+            {picked ? (
+              <p className="text-sm text-muted-foreground" data-testid="grader-prompt-text">
+                {picked.prompt}
+              </p>
+            ) : null}
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor="grader-text">Your draft</Label>
             <Textarea

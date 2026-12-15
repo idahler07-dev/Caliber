@@ -10,6 +10,7 @@ import { MeterBar } from "@/components/ui/data";
 import { Check } from "@/components/ui/icons";
 import { inferEssayType, type EssayType } from "@/lib/essays/feedback";
 import { countWords, limitState } from "@/lib/essays/text";
+import { essayTypeForPrompt, findLibraryPromptByText } from "@/lib/essays/library";
 import { RubricCard } from "./rubric-card";
 
 type Status = "NOT_STARTED" | "DRAFTING" | "REVIEWING" | "FINAL";
@@ -48,8 +49,12 @@ export function EssayEditor({
   const [feedback, setFeedback] = React.useState<FeedbackRow | null>(essay.feedbacks[0] ?? null);
   const [left, setLeft] = React.useState(feedbackLeft);
   const [asking, setAsking] = React.useState(false);
-  // Essay type is a client choice, guessed from the title and prompt (no schema change).
-  const [essayType, setEssayType] = React.useState<EssayType>(() => inferEssayType(essay.title, essay.prompt));
+  // Essay type is a client choice (no schema change): a prompt picked from the
+  // library sets it; otherwise it is guessed from the title and prompt.
+  const [essayType, setEssayType] = React.useState<EssayType>(
+    () => essayTypeForPrompt(essay.prompt) ?? inferEssayType(essay.title, essay.prompt),
+  );
+  const libraryPrompt = React.useMemo(() => findLibraryPromptByText(essay.prompt), [essay.prompt]);
   const lastSaved = React.useRef(essay.content);
 
   const words = countWords(content);
@@ -164,10 +169,17 @@ export function EssayEditor({
     <div className={focus ? "mx-auto max-w-2xl space-y-4" : "grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]"}>
       <div className="space-y-4">
         <Card className="gap-2 p-5">
-          {essay.collegeName ? (
-            <span className="text-label font-medium text-ink">{essay.collegeName}</span>
+          {essay.collegeName || libraryPrompt ? (
+            <span className="text-label font-medium text-ink" data-testid="essay-platform">
+              {essay.collegeName ?? libraryPrompt?.group.name}
+            </span>
           ) : null}
           <p className="text-sm text-muted-foreground">{essay.prompt}</p>
+          {libraryPrompt ? (
+            <p className="text-caption text-muted-foreground">
+              Official wording{libraryPrompt.limitNote ? ` · ${libraryPrompt.limitNote}` : ""}
+            </p>
+          ) : null}
         </Card>
         <Label htmlFor="essay-text" className="sr-only">
           Your essay

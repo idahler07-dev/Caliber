@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { createEssay, listEssays } from "@/server/essays";
 
 const postSchema = z.union([
-  z.object({ catalogKey: z.string().trim().min(1).max(20) }),
+  z.object({ catalogKey: z.string().trim().min(1).max(40) }),
   z.object({
     title: z.string().trim().min(1).max(120),
     prompt: z.string().trim().min(1).max(2000),

@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Input, Label, Overline, Textarea, NativeSelect } from "@/components/ui/controls";
+import { Badge, Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
 import { MeterBar } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/states";
 import { FileText } from "@/components/ui/icons";
-import { PROMPT_CATALOG, similarPrompts } from "@/lib/essays/prompts";
+import { platformLabel } from "@/lib/essays/library";
+import { PromptPicker } from "./prompt-picker";
 import { limitState } from "@/lib/essays/text";
 
 export type EssayRow = {
@@ -76,7 +77,7 @@ export function EssayLibrary({
           <EmptyState
             icon={<FileText className="size-5" aria-hidden="true" />}
             title="No essays yet"
-            description="Pick a prompt below to start. You can also build your essay from your own memories first."
+            description="Pick an official prompt below to start. You can also build your essay from your own memories first."
             action={
               <Button asChild variant="secondary">
                 <Link href="/essays/build">Build my essay</Link>
@@ -92,7 +93,7 @@ export function EssayLibrary({
                   <Card className="gap-3 p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-label font-medium text-muted-foreground">
-                        {e.college ? e.college.name : e.platform === "UC" ? "UC" : "Common App"}
+                        {platformLabel(e.platform, e.prompt, e.college?.name)}
                       </span>
                       <Badge variant={STATUS_VARIANT[e.status]}>{STATUS_LABEL[e.status]}</Badge>
                     </div>
@@ -121,45 +122,16 @@ export function EssayLibrary({
         <h2 id="start" className="text-body font-semibold tracking-[-.01em] text-ink">
           Start from a prompt
         </h2>
-        <p className="text-sm text-muted-foreground">
-          Paraphrased prompts. Always confirm the exact wording on the application portal.
-        </p>
-        {(["COMMON_APP", "UC"] as const).map((platform) => (
-          <div key={platform}>
-            <Overline>{platform === "UC" ? "UC personal insight questions" : "Common App"}</Overline>
-            <ul className="space-y-2">
-              {PROMPT_CATALOG.filter((p) => p.platform === platform).map((p) => {
-                const similar = similarPrompts(p.theme, p.key).filter((s) => s.platform !== p.platform);
-                return (
-                  <li key={p.key}>
-                    <Card className="flex-row items-center gap-4 py-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium">{p.title}</p>
-                        <p className="text-sm text-muted-foreground">
-                          Up to {p.wordLimit} words
-                          {similar.length ? ` · similar to ${similar.map((s) => s.title).join(", ")}` : ""}
-                        </p>
-                      </div>
-                      <Button
-                        variant="secondary"
-                        disabled={busy === p.key}
-                        onClick={() => post({ catalogKey: p.key }, p.key)}
-                        aria-label={`Start essay: ${p.title}`}
-                      >
-                        Start
-                      </Button>
-                    </Card>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+        <PromptPicker
+          listCollegeNames={listColleges.map((c) => c.name)}
+          busyKey={busy}
+          onStart={(key) => void post({ catalogKey: key }, key)}
+        />
       </section>
 
       <section aria-labelledby="custom" className="space-y-3">
         <h2 id="custom" className="text-body font-semibold tracking-[-.01em] text-ink">
-          Add a college supplement
+          Add another prompt
         </h2>
         <Card>
           <form
@@ -182,7 +154,7 @@ export function EssayLibrary({
               <Input id="e-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} required />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="e-prompt">Prompt (paste from the college)</Label>
+              <Label htmlFor="e-prompt">Prompt (paste the exact wording)</Label>
               <Textarea id="e-prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={2000} required />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">

@@ -24,17 +24,17 @@ describe("limitState", () => {
 });
 
 describe("prompt catalogue", () => {
-  it("has unique keys, limits and 7 Common App + 8 UC prompts", () => {
+  it("has unique keys and 7 Common App + 8 UC prompts", () => {
     const keys = PROMPT_CATALOG.map((p) => p.key);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(PROMPT_CATALOG.filter((p) => p.platform === "COMMON_APP")).toHaveLength(7);
-    expect(PROMPT_CATALOG.filter((p) => p.platform === "UC")).toHaveLength(8);
-    for (const p of PROMPT_CATALOG) expect(p.wordLimit).toBeGreaterThan(0);
+    expect(PROMPT_CATALOG.filter((p) => p.storedPlatform === "COMMON_APP")).toHaveLength(7);
+    expect(PROMPT_CATALOG.filter((p) => p.storedPlatform === "UC")).toHaveLength(8);
+    for (const p of PROMPT_CATALOG.filter((x) => x.storedPlatform !== "OTHER")) expect(p.wordLimit).toBeGreaterThan(0);
   });
   it("finds prompts and similar ones across platforms", () => {
     expect(findCatalogPrompt("ca-2")?.title).toMatch(/setback/i);
     expect(findCatalogPrompt("nope")).toBeUndefined();
-    expect(similarPrompts("growth", "ca-2").some((p) => p.platform === "UC")).toBe(true);
+    expect(similarPrompts("ca-2").some((p) => p.storedPlatform === "UC")).toBe(true);
   });
   it("has three tracks of five questions", () => {
     expect(BUILD_TRACKS.map((t) => t.id)).toEqual(["roots", "turning-points", "drive"]);

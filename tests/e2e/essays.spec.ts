@@ -116,6 +116,41 @@ test.describe("essays UI", () => {
     await expect(page.getByTestId("essay-list")).toContainText("Lessons from a setback");
   });
 
+  test("official prompts by platform and college supplements set the limit and type", async ({ page, request }) => {
+    await page.goto("/essays");
+    const picker = page.getByTestId("prompt-picker");
+    await expect(picker.getByRole("img", { name: "Common App logo" })).toBeVisible();
+    await expect(picker.getByText(/Official wording from/).first()).toBeVisible();
+
+    await picker.getByRole("button", { name: /Coalition on Scoir/ }).click();
+    await expect(picker.getByText("Submit an essay on a topic of your choice.")).toBeVisible();
+    await picker.getByRole("button", { name: /University of California/ }).click();
+    await expect(picker.getByText("What have you done to make your school or your community a better place?")).toBeVisible();
+
+    await picker.getByRole("radio", { name: /Supplements/ }).click();
+    await picker.getByRole("button", { name: /Dartmouth College/ }).click();
+    await picker.getByRole("button", { name: "Start essay: Why Dartmouth" }).click();
+    await page.waitForURL(/\/essays\/.+/);
+    await expect(page.getByText(/As you seek admission to Dartmouth's Class of 2031/)).toBeVisible();
+    await expect(page.getByTestId("word-count")).toContainText("0 / 100 words");
+    await expect(page.getByLabel("Essay type").first()).toHaveValue("Why Us");
+
+    // The same prompt again opens the same essay, stored as a college supplement.
+    const again = await request.post("/api/essays", { data: { catalogKey: "dart-1" } });
+    expect(again.status()).toBe(200);
+    const list = await (await request.get("/api/essays")).json();
+    const row = list.essays.find((e: { title: string }) => e.title === "Why Dartmouth");
+    expect(row.platform).toBe("DIRECT");
+    expect(row.wordLimit).toBe(100);
+  });
+
+  test("the free grader can score against an official prompt", async ({ page }) => {
+    await page.goto("/tools/essay-grader");
+    await page.getByLabel("Prompt (optional)").selectOption("uc-6");
+    await expect(page.getByTestId("grader-prompt-text")).toContainText("Think about an academic subject that inspires you.");
+    await expect(page.getByLabel("Word limit")).toHaveValue("350");
+  });
+
   test("build tracks keep notes on the device", async ({ page }) => {
     await page.goto("/essays/build");
     await page.getByRole("tab", { name: "Drive" }).click();
