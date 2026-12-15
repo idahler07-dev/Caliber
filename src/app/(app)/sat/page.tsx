@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { officialBankEnabled } from "@/lib/sat/official";
 import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/controls";
@@ -73,6 +74,7 @@ export default async function SatOverviewPage() {
       <div className="flex flex-wrap gap-3">
         <Button asChild variant="secondary"><Link href="/sat/tests">Practice tests</Link></Button>
         <Button asChild variant="secondary"><Link href="/sat/progress">Progress</Link></Button>
+        {officialBankEnabled() ? <Button asChild variant="secondary"><Link href="/sat/official">Official questions</Link></Button> : null}
       </div>
       <Card className="bg-subtle/60 p-4 text-xs text-muted-foreground shadow-none">{en.brand.collegeBoardDisclaimer}</Card>
     </div>
