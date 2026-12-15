@@ -1,6 +1,6 @@
 import * as React from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import { ArrowLeft, ArrowRight, Book, Calendar, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, HelpCircle, Home, Lightning, Mail, MailOpen, Minus, Pencil, Plus, Target, User, Wallet } from "../../components/icons";
+import { ArrowLeft, ArrowRight, Book, Calendar, Chat, Check, CheckCircle, ChevronRight, Clock, File, Globe, GraduationCap, Grid, Home, Lightning, Mail, MailOpen, Minus, Pencil, Plus, Target, User, Wallet } from "../../components/icons";
 import { Flag, allCountries, countryName, searchCountries } from "../../components/countries";
 import { SearchPick, type PickItem } from "../../components/search-pick";
 import { Button } from "../../components/button";
@@ -15,8 +15,7 @@ import { AskCal, QuickReplies, type ChatMessage } from "../../components/cal-cha
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
-import { Tooltip } from "../../components/overlays";
-import { CardTitle, CategoryTag, CollegeHeader, DateTile, DueIn, FocusStat, ScoreEstimate, StatGroup, StepsBar, WeekDots } from "../../components/data";
+import { CardTitle, CategoryTag, CollegeHeader, DateTile, DueIn, FocusStat, ScoreEstimate, StepsBar, WeekDots } from "../../components/data";
 import { CodeInput, type CodeState } from "../../components/code-input";
 import { cn } from "@/lib/utils";
 
@@ -1389,134 +1388,227 @@ export function HomeScreen() {
 
 
 /* ---------- College page (Quiet style, Dec 15) ----------
- * Everything on one page, grouped like a spec sheet: header, four headline
- * numbers, then short sections (Admissions, Cost and aid, Academics,
- * Students), each a compact grid of label-over-value cells. Laptop keeps
- * "Your fit" and the deadlines in a side column; phone puts your fit under
- * the numbers and the deadlines at the end. Sample college and figures.
+ * Bento of small visual tiles instead of rows of text (Daler: "visuals, not
+ * lines of text"). Each tile shows one idea as a drawing first and a number
+ * second: your fit as a ring and a band, net cost as a split bar, admit rate
+ * as 100 dots, deadlines on a month track, class size as dots, majors as
+ * bars, students as a share bar. Bars and dots ease in once when they scroll
+ * into view (reduced motion: static). No stock icons. Sample figures.
  */
-type Fact = { label: string; value?: string; hint?: string };
+const EASE = [0.16, 1, 0.3, 1] as const;
 
-const COLLEGE_SECTIONS: { title: string; facts: Fact[] }[] = [
-  {
-    title: "Admissions",
-    facts: [
-      { label: "Test policy", value: "Test-optional" },
-      { label: "Early Decision", value: "Nov 1", hint: "A binding round: if you get in, you go." },
-      { label: "Regular Decision", value: "Jan 2" },
-      { label: "Essays", value: "2 supplements" },
-      { label: "Interview", value: "Optional" },
-      { label: "Fee", value: "$75, waiver" },
-    ],
-  },
-  {
-    title: "Cost and aid",
-    facts: [
-      { label: "Meets full need", value: "Yes, internationals too" },
-      { label: "Internationals on aid", value: "61%" },
-      { label: "Average aid", value: "$68,400" },
-      { label: "CSS Profile", value: "Nov 1", hint: "A form many private colleges use to work out aid." },
-      { label: "English minimum" },
-    ],
-  },
-  {
-    title: "Academics",
-    facts: [
-      { label: "Students per teacher", value: "6" },
-      { label: "Open curriculum", value: "Yes" },
-      { label: "Popular majors", value: "Economics, CS, Biology" },
-    ],
-  },
-  {
-    title: "Students",
-    facts: [
-      { label: "Undergraduates", value: "6,800" },
-      { label: "International", value: "12%" },
-      { label: "Setting", value: "City, northeast US" },
-    ],
-  },
-];
-
-/* A section: small heading, hairline, then label-over-value cells, 2 across on phone, 3 on laptop. */
-function FactGrid({ title, facts }: { title: string; facts: Fact[] }) {
+function Tile({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title}>
-      <h2 className="border-b pb-2.5 text-sm font-semibold text-ink">{title}</h2>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 pt-4 md:grid-cols-3">
-        {facts.map((f) => (
-          <div key={f.label} className="min-w-0">
-            <dt className="flex items-center gap-1 text-label leading-5 text-muted-foreground">
-              {f.label}
-              {f.hint && (
-                <Tooltip content={f.hint}>
-                  <button type="button" aria-label={`What is ${f.label}?`} className="relative grid size-4 cursor-help place-items-center rounded-full text-muted-foreground outline-2 outline-offset-2 outline-transparent after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-ring">
-                    <HelpCircle className="size-3.5" />
-                  </button>
-                </Tooltip>
-              )}
-            </dt>
-            <dd className={cn("mt-0.5 text-sm leading-5", f.value ? "font-medium text-ink" : "text-muted-foreground")}>{f.value ?? "Not verified"}</dd>
-          </div>
-        ))}
-      </dl>
+    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]", className)}>
+      <h2 className="text-label font-medium text-muted-foreground">{title}</h2>
+      {children}
     </section>
   );
 }
 
-/* Your fit: your SAT as a dot on the college's middle-50% band, then GPA and major. */
-function YourFit() {
-  const you = 1480, low = 1420, high = 1540, min = 1200, max = 1600;
-  const at = (v: number) => `${((v - min) / (max - min)) * 100}%`;
+function Big({ children, unit }: { children: React.ReactNode; unit?: string }) {
   return (
-    <section aria-label="Your fit" className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold text-ink">Your fit</h2>
-      <div role="img" aria-label={`Your SAT ${you}, inside the middle 50% of ${low} to ${high}`} className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between text-label">
-          <span className="text-muted-foreground">Your SAT</span>
-          <span className="font-medium tabular-nums text-ink">{you}</span>
+    <div className="flex items-baseline gap-1.5">
+      <span className="text-[32px] font-medium leading-9 tracking-[-.035em] text-ink tabular-nums">{children}</span>
+      {unit && <span className="text-label text-muted-foreground">{unit}</span>}
+    </div>
+  );
+}
+
+/* A bar that grows from the left once it is on screen. */
+function Grow({ to, className, delay = 0 }: { to: number; className?: string; delay?: number }) {
+  return (
+    <motion.span
+      className={cn("absolute inset-y-0 left-0 rounded-full", className)}
+      initial={{ width: 0 }}
+      whileInView={{ width: `${to}%` }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.9, delay, ease: EASE }}
+    />
+  );
+}
+
+function FitTile() {
+  const you = 1480, low = 1420, high = 1540, min = 1200, max = 1600;
+  const at = (v: number) => ((v - min) / (max - min)) * 100;
+  return (
+    <Tile title="Your fit">
+      <div className="flex items-center gap-4">
+        <CRing value={0.71} size={64} label title="Fit 71%" />
+        <div className="flex flex-col gap-1">
+          <CategoryTag category="match" className="text-ink" />
+          <span className="text-label text-muted-foreground">Your SAT sits inside their range</span>
         </div>
-        <div className="relative h-1.5 rounded-full bg-track">
-          <span className="absolute inset-y-0 rounded-full bg-input" style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }} />
-          <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink ring-[3px] ring-white" style={{ left: at(you) }} />
+      </div>
+      <div role="img" aria-label={`Your SAT ${you}, inside the middle 50% of ${low} to ${high}`} className="mt-auto flex flex-col gap-2">
+        <div className="relative h-8">
+          <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-track" />
+          <motion.div
+            className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-input"
+            style={{ left: `${at(low)}%`, width: `${at(high) - at(low)}%` }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          />
+          <motion.div
+            className="absolute top-0 flex -translate-x-1/2 flex-col items-center"
+            initial={{ left: `${at(min + 40)}%` }}
+            whileInView={{ left: `${at(you)}%` }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, ease: EASE }}
+          >
+            <span className="mt-[10px] size-3 rounded-full bg-ink ring-[3px] ring-white" />
+          </motion.div>
         </div>
         <div className="flex justify-between text-xs tabular-nums text-muted-foreground">
           <span>{low}</span>
-          <span>middle 50%</span>
+          <span className="font-medium text-ink">You {you}</span>
           <span>{high}</span>
         </div>
       </div>
-      <dl className="border-t">
-        {[
-          ["Your GPA", "3.9"],
-          ["Your major", "Economics"],
-        ].map(([l, v]) => (
-          <div key={l} className="flex items-baseline justify-between border-b py-2.5 text-label">
-            <dt className="text-muted-foreground">{l}</dt>
-            <dd className="font-medium text-ink">{v}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    </Tile>
   );
 }
 
-function Deadlines() {
+function CostTile() {
+  const sticker = 84200, aid = 68400, net = sticker - aid;
+  const aidShare = (aid / sticker) * 100;
   return (
-    <section aria-label="Deadlines" className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold text-ink">Deadlines</h2>
-      <ul className="flex flex-col gap-3">
-        {[
-          ["Nov 1", "Early Decision"],
-          ["Nov 1", "CSS Profile"],
-          ["Jan 2", "Regular Decision"],
-        ].map(([d, l]) => (
-          <li key={l} className="flex items-center gap-3">
-            <DateTile date={d} />
-            <span className="text-sm text-ink">{l}<span className="sr-only">, {d}</span></span>
+    <Tile title="What families pay" className="sm:col-span-2">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div>
+          <Big unit="a year, on average">${net.toLocaleString("en-US")}</Big>
+          <div className="mt-1 text-label text-muted-foreground">
+            after <span className="text-ink-2">${aid.toLocaleString("en-US")}</span> in aid, from <span className="line-through decoration-input">${sticker.toLocaleString("en-US")}</span>
+          </div>
+        </div>
+        <Badge variant="ok" className="text-ink-2">Full need met, internationals too</Badge>
+      </div>
+      <div className="flex flex-col gap-2">
+        <div role="img" aria-label={`Aid covers ${Math.round(aidShare)}% of the cost`} className="relative h-3 overflow-hidden rounded-full bg-ink">
+          <Grow to={aidShare} className="rounded-r-none bg-track" />
+        </div>
+        <div className="flex justify-between text-xs text-muted-foreground">
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-track shadow-[inset_0_0_0_1px_var(--input)]" />Aid {Math.round(aidShare)}%</span>
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-ink" />You pay</span>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3 border-t pt-4">
+        <div><div className="text-[20px] font-medium tracking-[-.02em] text-ink tabular-nums">61%</div><div className="text-xs text-muted-foreground">of internationals get aid</div></div>
+        <div><div className="text-[20px] font-medium tracking-[-.02em] text-ink tabular-nums">Nov 1</div><div className="text-xs text-muted-foreground">CSS Profile due</div></div>
+      </div>
+    </Tile>
+  );
+}
+
+function AdmitTile() {
+  const rate = 17;
+  return (
+    <Tile title="Admit rate">
+      <Big unit="get in">{rate}%</Big>
+      <div role="img" aria-label={`${rate} in 100 applicants get in`} className="grid w-full max-w-[200px] grid-cols-10 gap-[4px]">
+        {Array.from({ length: 100 }, (_, n) => (
+          <motion.span
+            key={n}
+            className={cn("aspect-square rounded-full", n < rate ? "bg-ink" : "bg-track")}
+            initial={n < rate ? { scale: 0.3, opacity: 0 } : false}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: n * 0.03, duration: 0.3, ease: EASE }}
+          />
+        ))}
+      </div>
+      <div className="text-xs text-muted-foreground">17 in every 100 applicants, 2024</div>
+    </Tile>
+  );
+}
+
+function DeadlineTile() {
+  // a month track from Sep to Feb; dots for each date
+  const months = ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb"];
+  const pos = (m: number, d: number) => ((m + (d - 1) / 31) / months.length) * 100;
+  const marks = [
+    { at: pos(2, 1), label: "Early Decision", sub: "Nov 1 · binding", strong: true },
+    { at: pos(2, 1), label: "CSS Profile", sub: "Nov 1", strong: false },
+    { at: pos(4, 2), label: "Regular Decision", sub: "Jan 2", strong: true },
+  ];
+  return (
+    <Tile title="Deadlines" className="sm:col-span-2">
+      <div className="relative pt-2 pb-1">
+        <div className="relative h-1 rounded-full bg-track">
+          <Grow to={pos(4, 2)} className="bg-input" />
+          {marks.filter((m) => m.strong).map((m) => (
+            <span key={m.label} className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink ring-[3px] ring-white" style={{ left: `${m.at}%` }} />
+          ))}
+        </div>
+        <div className="mt-2.5 grid grid-cols-6 text-xs text-muted-foreground">
+          {months.map((m) => <span key={m}>{m}</span>)}
+        </div>
+      </div>
+      <ul className="grid grid-cols-3 gap-3 border-t pt-4">
+        {marks.map((m) => (
+          <li key={m.label} className="min-w-0">
+            <div className="text-sm font-medium text-ink">{m.sub.split(" · ")[0]}</div>
+            <div className="truncate text-xs text-muted-foreground">{m.label}</div>
           </li>
         ))}
       </ul>
-    </section>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <span>Test-optional</span><span>2 essays</span><span>Interview optional</span><span>$75 fee</span>
+      </div>
+    </Tile>
+  );
+}
+
+function ClassTile() {
+  return (
+    <Tile title="Class size">
+      <Big unit="students per teacher">6</Big>
+      <div aria-hidden="true" className="mt-auto flex items-end gap-2">
+        <span className="h-7 w-3 rounded-full bg-ink" />
+        <span className="mx-1 h-7 w-px bg-border" />
+        {Array.from({ length: 6 }, (_, n) => (
+          <motion.span
+            key={n}
+            className="size-3 rounded-full bg-input"
+            initial={{ y: 8, opacity: 0 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 + n * 0.06, duration: 0.4, ease: EASE }}
+          />
+        ))}
+      </div>
+      <div className="text-xs text-muted-foreground">Open curriculum: you pick your own classes</div>
+    </Tile>
+  );
+}
+
+function MajorsTile() {
+  const majors: [string, number][] = [["Economics", 18], ["Computer Science", 14], ["Biology", 11]];
+  return (
+    <Tile title="Popular majors">
+      <ul className="flex flex-col gap-3.5">
+        {majors.map(([m, p], n) => (
+          <li key={m} className="flex flex-col gap-1.5">
+            <div className="flex justify-between text-sm"><span className="text-ink">{m}</span><span className="tabular-nums text-muted-foreground">{p}%</span></div>
+            <div className="relative h-1.5 overflow-hidden rounded-full bg-track"><Grow to={(p / 20) * 100} className="bg-ink" delay={n * 0.1} /></div>
+          </li>
+        ))}
+      </ul>
+    </Tile>
+  );
+}
+
+function StudentsTile() {
+  return (
+    <Tile title="Students">
+      <Big unit="undergraduates">6,800</Big>
+      <div className="mt-auto flex flex-col gap-2">
+        <div role="img" aria-label="12% international" className="relative h-1.5 overflow-hidden rounded-full bg-track"><Grow to={12} className="bg-ink" /></div>
+        <div className="flex justify-between text-xs text-muted-foreground"><span><span className="font-medium text-ink">12%</span> international</span><span>City campus</span></div>
+      </div>
+    </Tile>
   );
 }
 
@@ -1548,7 +1640,7 @@ export function CollegeScreen() {
             Colleges
           </a>
         </div>
-        <div className="flex flex-col gap-6 pt-4">
+        <div className="pt-4 pb-6">
           <CollegeHeader
             name="Halden University"
             meta="Private · Northeast US · 6,800 students"
@@ -1559,29 +1651,17 @@ export function CollegeScreen() {
               </Button>
             }
           />
-          <StatGroup
-            stats={[
-              { label: "Your fit", value: "71%", extra: <CategoryTag category="match" className="text-ink-2" /> },
-              { label: "Admit rate", value: "17%", line: "2024" },
-              { label: "SAT range", value: "1420–1540", line: "Middle 50%" },
-              { label: "Cost a year", value: "$84,200", extra: <Badge variant="ok" className="text-ink-2">Full need met</Badge> },
-            ]}
-          />
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_260px] gap-10 pt-8 pb-14 max-lg:grid-cols-1 max-lg:gap-8 max-md:pt-7">
-          <div className="flex min-w-0 flex-col gap-8">
-            <div className="lg:hidden"><YourFit /></div>
-            {COLLEGE_SECTIONS.map((sec) => (
-              <FactGrid key={sec.title} {...sec} />
-            ))}
-            <div className="lg:hidden"><Deadlines /></div>
-            <p className="text-xs text-muted-foreground">Sample figures. Real pages name each source and the date it was checked.</p>
-          </div>
-          <aside className="flex flex-col gap-8 max-lg:hidden">
-            <YourFit />
-            <Deadlines />
-          </aside>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <FitTile />
+          <CostTile />
+          <AdmitTile />
+          <DeadlineTile />
+          <ClassTile />
+          <MajorsTile />
+          <StudentsTile />
         </div>
+        <p className="pt-4 pb-14 text-xs text-muted-foreground">Sample figures. Real pages name each source and the date it was checked.</p>
       </AppFrame>
     </div>
   );
