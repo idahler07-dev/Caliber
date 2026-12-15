@@ -1,6 +1,6 @@
 import * as React from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import { ArrowLeft, ArrowRight, Book, Chat, Check, File, GraduationCap, Grid, Home, Mail, MailOpen, User, Wallet } from "../../components/icons";
+import { ArrowLeft, ArrowRight, Book, Chat, Check, ChevronRight, File, GraduationCap, Grid, Home, Mail, MailOpen, User, Wallet } from "../../components/icons";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { Card, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
@@ -13,7 +13,7 @@ import { AskCal, QuickReplies, type ChatMessage } from "../../components/cal-cha
 import { CaliberLogo, CaliberMark } from "../../components/logo";
 import { AppFrame, PageHeader, type NavGroup, type NavLink } from "../../components/layout";
 import { EmptyState, Loading, Skeleton, toast } from "../../components/feedback";
-import { CollegeLogo, DeadlinePill } from "../../components/data";
+import { CollegeLogo, DueIn, FocusStat, ScoreRange, StepsBar } from "../../components/data";
 import { CodeInput, type CodeState } from "../../components/code-input";
 import { cn } from "@/lib/utils";
 
@@ -389,7 +389,7 @@ function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode;
   return (
     <div className="flex flex-col items-center gap-2.5 text-center lg:items-start lg:text-left">
       {step && (
-        <motion.div variants={RISE} className="text-overline font-bold uppercase text-muted-foreground">
+        <motion.div variants={RISE} className="sr-only">
           {step}
         </motion.div>
       )}
@@ -766,12 +766,12 @@ const SETUP = [
   ["Build your list", 10, false],
 ] as const;
 
-// each school's own colour, for its monogram (sample data; the app takes it from the college record)
-const SCHOOL_COLOR: Record<string, string> = { "Brown University": "#4E3629", "University of Rochester": "#003B71", "Tufts University": "#3172AE" };
+// sample data, counted from the preview's "today" (Friday, October 23): every countdown matches its date
+// (the Why Brown essay, due Nov 1, is the Next step card, so the list leaves it out: no number shows twice)
 const DEADLINES = [
-  ["Brown University", "Why Brown essay", "ED", "Nov 1, 9:59 AM", 9],
-  ["University of Rochester", "CSS Profile", "EA", "Nov 15, 9:59 AM", 23],
-  ["Tufts University", "Recommendation letter", "ED II", "Jan 4, 9:59 AM", 2],
+  ["University of Rochester", "CSS Profile", "EA", "Nov 15", 23],
+  ["Brown University", "Send SAT scores", "ED", "Oct 25", 2],
+  ["Tufts University", "Recommendation letter", "ED II", "Jan 5", 74],
 ] as const;
 
 function Avatar() {
@@ -829,10 +829,6 @@ export function HomeScreen() {
       }
       footer={
         <div className="flex flex-col gap-3">
-          <div>
-            <div className="mb-1.5 flex justify-between font-medium"><span>Profile</span><span className="tabular-nums">60%</span></div>
-            <Progress value={60} aria-label="Profile 60% complete" className="h-1.5" />
-          </div>
           <div className="flex items-center gap-2.5 rounded-xl p-1.5 hover:bg-soft">
             <Avatar />
             <div className="min-w-0">
@@ -843,7 +839,7 @@ export function HomeScreen() {
         </div>
       }
     >
-      <PageHeader kicker="Sunday, December 14" title="Good afternoon, Priya" lede={mode === "new" ? "Let's set you up. It takes about ten minutes." : "One thing matters most today."} />
+      <PageHeader kicker="Friday, October 23" title="Good afternoon, Priya" lede={mode === "new" ? "Let's finish setting you up." : "One thing matters most today."} />
 
       <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-6 pt-8 max-lg:grid-cols-1 max-md:pt-6">
         <div className="flex flex-col gap-5">
@@ -857,29 +853,35 @@ export function HomeScreen() {
                 <div className="h-7 w-2/3 rounded-lg bg-white/12" />
               </Loading>
             ) : (
-              <div className="text-h3 font-bold leading-8 tracking-[-.015em]">{mode === "new" ? "Add your SAT score" : "Finish your Why Brown essay"}</div>
+              <div className="text-h3 font-semibold leading-8 tracking-[-.015em]">{mode === "new" ? "Add your activities" : "Finish your Why Brown essay"}</div>
             )}
-            <div className="flex flex-wrap items-center gap-3">
+            {mode === "filled" && (
+              <div className="grid grid-cols-2 gap-6 border-t border-white/12 pt-4 max-sm:gap-4">
+                <FocusStat dark label="Words" value="120" unit="of 250" progress={120 / 250} />
+                <FocusStat dark label="Due in" value="9" unit="days" line="Brown ED deadline" className="border-l border-white/12 pl-6 max-sm:pl-4" />
+              </div>
+            )}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <Button size="lg" className="bg-white text-ink shadow-none hover:bg-white/90">
-                {mode === "new" ? "Add score" : "Open essay"}
+                {mode === "new" ? "Add activities" : "Open essay"}
                 <ArrowRight />
               </Button>
-              <span className="text-sm text-white/70">{mode === "new" ? "5 min" : "120 of 250 words · due in 9 days"}</span>
+              {mode === "new" && <span className="text-sm text-white/70">About 10 minutes</span>}
             </div>
           </Card>
 
           {mode !== "loading" && mode === "new" && (
             <Card>
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold tracking-[-.01em]">Finish setting up</h2>
-                <span className="text-label font-medium tabular-nums text-muted-foreground">2 of 5</span>
+              <div className="flex flex-col gap-3">
+                <h2 className="text-lg font-semibold tracking-[-.01em]">Finish setting up</h2>
+                <StepsBar done={2} total={5} line="2 of 5 done" />
               </div>
               <div className="-mx-2 -my-2 flex flex-col">
-                {SETUP.map(([t, min, ok]) => (
+                {SETUP.map(([t, , ok]) => (
                   <ListRow key={t} className="cursor-pointer">
                     <span className={cn("grid size-6 place-items-center rounded-full", ok ? "bg-ink text-white" : "shadow-[inset_0_0_0_1.5px_var(--input)]")}>{ok && <Check className="size-3.5" bold />}</span>
                     <span className={cn("flex-1 text-sm font-semibold", ok && "text-muted-foreground line-through decoration-1")}>{t}</span>
-                    <span className="text-label tabular-nums text-muted-foreground">{min} min</span>
+                    {!ok && <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />}
                   </ListRow>
                 ))}
               </div>
@@ -888,7 +890,7 @@ export function HomeScreen() {
 
           <Card>
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold tracking-[-.01em]">Deadlines</h2>
+              <h2 className="text-lg font-semibold tracking-[-.01em]">Deadlines</h2>
               <Button variant="link" size="sm">See all</Button>
             </div>
             {mode === "loading" && (
@@ -910,15 +912,15 @@ export function HomeScreen() {
             {mode === "filled" && (
               <div className="-mx-2 -my-2 flex flex-col">
                 {[...DEADLINES].sort((a, b) => a[4] - b[4]).map(([college, what, round, date, days]) => (
-                  <ListRow key={what} className="cursor-pointer items-start">
-                    <CollegeLogo name={college} color={SCHOOL_COLOR[college]} />
-                    <div className="min-w-0 flex-1 pt-0.5">
+                  <ListRow key={what} className="cursor-pointer">
+                    <CollegeLogo name={college} size={36} />
+                    <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-semibold leading-5">{what}</div>
                       <div className="truncate text-label text-muted-foreground">
-                        {college.replace(/^University of /, "").replace(/ University$/, "")} · {round} · {date.split(",")[0]}
+                        {college.replace(/^University of /, "").replace(/ University$/, "")} · {round}
                       </div>
                     </div>
-                    <span className="pt-2"><DeadlinePill daysLeft={days} /></span>
+                    <DueIn days={days} date={date} />
                   </ListRow>
                 ))}
               </div>
@@ -927,8 +929,7 @@ export function HomeScreen() {
 
           <Card className="gap-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold tracking-[-.01em]">SAT today</h2>
-              <span className="text-label font-medium text-muted-foreground">Estimate 1310–1380</span>
+              <h2 className="text-lg font-semibold tracking-[-.01em]">SAT today</h2>
             </div>
             {mode === "loading" ? (
               <Loading label="Loading today's set"><Skeleton className="h-14 w-full rounded-xl" /></Loading>
@@ -936,12 +937,13 @@ export function HomeScreen() {
               <div className="flex items-center gap-4 rounded-2xl bg-tile p-4">
                 <PlayButton label="Practise today's set" />
                 <div className="min-w-0 flex-1">
-                  <div className="text-body font-semibold">12 questions · 15 min</div>
-                  <div className="text-label text-muted-foreground">Algebra and Transitions</div>
+                  <div className="truncate text-body font-semibold">Algebra and Transitions</div>
+                  <div className="text-label text-muted-foreground">12 questions · about 15 min</div>
                 </div>
                 <ConfirmButton variant="secondary" size="sm" label="Save for later" leadKind="bookmark" kind="bookmark" doneLabel="Saved" className="max-sm:hidden" />
               </div>
             )}
+            {mode === "filled" && <ScoreRange low={1310} high={1380} />}
           </Card>
         </div>
 
@@ -951,7 +953,7 @@ export function HomeScreen() {
             <div className="flex items-center gap-3">
               <CRing value={0.6} size={56} label title="Profile strength 60%" />
               <div>
-                <h2 className="text-base font-bold">Profile strength</h2>
+                <h2 className="text-base font-semibold">Profile strength</h2>
                 <p className="text-label text-muted-foreground">Top fix: add 2 activities</p>
               </div>
             </div>

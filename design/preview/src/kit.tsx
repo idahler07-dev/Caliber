@@ -12,7 +12,7 @@ import { CaliberAppIcon, CaliberLogo, CaliberMark } from "../../components/logo"
 import { LogoExplorations } from "./logo-explore";
 import { Dialog, Sheet, Tooltip } from "../../components/overlays";
 import { EmptyState, ErrorState, Loading, OfflineBanner, Skeleton, toast } from "../../components/feedback";
-import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, FactRow, MeterBar, SourceNote, StatGroup, TabPanel, Tabs } from "../../components/data";
+import { CategoryTag, CollegeHeader, CollegeLogo, DeadlinePill, DueIn, FactRow, FocusStat, MeterBar, ScoreRange, SourceNote, StatGroup, StepsBar, TabPanel, Tabs } from "../../components/data";
 import { CodeInput } from "../../components/code-input";
 import { PreviewBar } from "./preview-bar";
 
@@ -321,6 +321,23 @@ export function Kit() {
             <DeadlinePill daysLeft={-2} />
             <DeadlinePill daysLeft={4} done />
           </Demo>
+          <Demo label="Time left at the end of a row: a countdown within 14 days, the date after that; red only in the last 3 days">
+            <DueIn days={23} date="Nov 15" />
+            <DueIn days={9} date="Nov 1" />
+            <DueIn days={2} date="Oct 25" />
+            <DueIn days={1} date="Oct 24" />
+            <DueIn days={-2} date="Oct 21" />
+          </Demo>
+          <Demo label="Numbers in a focus card, a score range on its scale, and steps done" className="items-stretch">
+            <div className="grid w-full grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-4 max-lg:grid-cols-1">
+              <div className="grid grid-cols-2 gap-6 rounded-[20px] bg-ink p-5">
+                <FocusStat dark label="Words" value="120" unit="of 250" progress={0.48} line="130 to go" />
+                <FocusStat dark label="Due" value="9" unit="days" line="Brown ED · Nov 1" className="border-l border-white/12 pl-6" />
+              </div>
+              <div className="rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]"><ScoreRange low={1310} high={1380} /></div>
+              <div className="rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]"><StepsBar done={2} total={5} line="2 of 5 done · about 25 min left" /></div>
+            </div>
+          </Demo>
           <Demo label="Rings and bars">
             <CRing value={0} size={40} />
             <CRing value={0.35} size={40} label title="35% mastered" />
@@ -373,18 +390,18 @@ export function Kit() {
           </Demo>
           <Card className="gap-1 p-2">
             {[
-              ["Write 'Why Brown'", "250 words · Brown", 9],
-              ["Ask Ms. Karimova for a recommendation letter", "Recommendation · Rochester", 2],
-              ["Submit CSS Profile", "Aid form · Tufts", 31],
-              ["Pay the application fee", "Application · Tufts", -2],
-            ].map(([t, m, d]) => (
+              ["Write 'Why Brown'", "Essay · Brown ED", 9, "Nov 1"],
+              ["Ask Ms. Karimova for a recommendation letter", "Recommendation · Rochester EA", 2, "Oct 25"],
+              ["Submit CSS Profile", "Aid form · Tufts ED", 31, "Nov 23"],
+              ["Pay the application fee", "Application · Tufts ED", -2, "Oct 21"],
+            ].map(([t, m, d, date]) => (
               <ListRow key={t as string} className="items-start">
                 <div className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-tile text-ink-2"><Calendar className="size-[18px]" /></div>
                 <div className="min-w-0 flex-1 pt-px">
                   <div className="line-clamp-2 text-sm font-semibold leading-5">{t}</div>
                   <div className="truncate text-label leading-5 text-muted-foreground">{m}</div>
                 </div>
-                <DeadlinePill daysLeft={d as number} />
+                <DueIn days={d as number} date={date as string} className="pt-2" />
               </ListRow>
             ))}
           </Card>

@@ -32,6 +32,7 @@ export const AlertCircle = make(P.WarningCircle, "AlertCircle");
 export const CheckCircle = make(P.CheckCircle, "CheckCircle");
 export const HelpCircle = make(P.Question, "HelpCircle");
 export const Clock = make(P.Clock, "Clock");
+export const ChevronRight = make(P.CaretRight, "ChevronRight");
 export const GraduationCap = make(P.GraduationCap, "GraduationCap");
 export const Info = make(P.Info, "Info");
 export const ListPlus = make(P.ListPlus, "ListPlus");

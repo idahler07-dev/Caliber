@@ -97,7 +97,7 @@ export function CategoryTag({ category, className }: { category: keyof typeof CA
   );
 }
 
-/* Days left (PLAN 6.5): neutral from 14 days, amber under 14, red under 3, solid red once passed. The status dot, not an icon, carries the colour, like every tag. */
+/* Days left (PLAN 6.5; numbers plan, Dec 15): neutral until the last 3 days, then red; solid red once passed. Only one warning colour, so red always means "now". */
 export function DeadlinePill({ daysLeft, done }: { daysLeft: number; done?: boolean }) {
   if (done)
     return (
@@ -112,9 +112,9 @@ export function DeadlinePill({ daysLeft, done }: { daysLeft: number; done?: bool
       </Badge>
     );
   const text = daysLeft === 0 ? "Due today" : daysLeft === 1 ? "Due tomorrow" : `${daysLeft} days left`;
-  const variant = daysLeft < 3 ? "bad" : daysLeft < 14 ? "warn" : "muted";
+  const variant = daysLeft <= 3 ? "bad" : "muted";
   return (
-    <Badge variant={variant} dot={variant !== "muted"} className="tabular-nums">
+    <Badge variant={variant} dot={variant === "bad"} className="tabular-nums">
       {text}
     </Badge>
   );
@@ -159,8 +159,8 @@ export function CollegeLogo({
       ) : (
         <span
           aria-hidden="true"
-          className="grid size-full place-items-center font-semibold tracking-[-.01em] text-white"
-          style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.36 : 0.44)), background: color ?? "var(--ink)" }}
+          className={cn("grid size-full place-items-center font-semibold tracking-[-.01em]", color ? "text-white" : "bg-tile text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]")}
+          style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.36 : 0.44)), background: color }}
         >
           {initials || name[0]}
         </span>
@@ -230,3 +230,109 @@ export function Tabs({
 }
 
 export const TabPanel = TabsPrimitive.Content;
+
+
+/*
+ * Numbers plan (Dec 15). One look per kind of number, used everywhere:
+ * - DueIn: the single time value at the end of a row. Within 14 days a
+ *   countdown ("2 days"), further out the date alone ("Nov 15"); never both.
+ *   Red only in the last 3 days. Fixed width, right-aligned, tabular, so a
+ *   list of them reads as one column.
+ * - FocusStat: the big number in a focus card (Next step): number, small unit,
+ *   one line under it. Optional bar for progress toward a goal.
+ * - ScoreRange: a score range drawn on its scale (SAT 400-1600).
+ * - StepsBar: "2 of 5 done" as segments, with one total under it.
+ */
+export function DueIn({ days, date, className }: { days: number; date: string; className?: string }) {
+  const soon = days <= 3;
+  const label = days < 0 ? `${-days} ${-days === 1 ? "day" : "days"} late` : days === 0 ? "Today" : days === 1 ? "Tomorrow" : days <= 14 ? `${days} days` : date;
+  return (
+    <span
+      className={cn("inline-flex min-w-[68px] shrink-0 items-center justify-end gap-1.5 text-right text-sm font-semibold tabular-nums", soon || days < 0 ? "text-bad-dark" : "text-ink-2", className)}
+      aria-label={days < 0 ? label : days <= 14 ? `Due in ${days} days, ${date}` : `Due ${date}`}
+    >
+      {(soon || days < 0) && <span aria-hidden="true" className="size-1.5 rounded-full bg-bad-dot" />}
+      {label}
+    </span>
+  );
+}
+
+export function FocusStat({
+  label,
+  value,
+  unit,
+  line,
+  progress,
+  dark,
+  className,
+}: {
+  label: string;
+  value: React.ReactNode;
+  unit?: string;
+  line?: React.ReactNode;
+  progress?: number; // 0..1: draws a bar under the number
+  dark?: boolean; // on the ink card
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex min-w-0 flex-col", className)}>
+      <div className={cn("text-xs font-semibold", dark ? "text-white/60" : "text-muted-foreground")}>{label}</div>
+      <div className="mt-1 flex items-baseline gap-1.5 whitespace-nowrap tabular-nums">
+        <span className={cn("text-[28px] font-bold leading-8 tracking-[-.02em]", dark ? "text-white" : "text-ink")}>{value}</span>
+        {unit && <span className={cn("text-sm font-medium", dark ? "text-white/60" : "text-muted-foreground")}>{unit}</span>}
+      </div>
+      {progress != null && (
+        <div
+          role="progressbar"
+          aria-label={label}
+          aria-valuenow={Math.round(progress * 100)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className={cn("mt-2.5 h-1.5 w-full overflow-hidden rounded-full", dark ? "bg-white/15" : "bg-track")}
+        >
+          <motion.div
+            className={cn("h-full rounded-full", dark ? "bg-cal-line" : "bg-cal-strong")}
+            initial={{ width: 0 }}
+            animate={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+          />
+        </div>
+      )}
+      {line && <div className={cn("mt-1.5 text-label", dark ? "text-white/60" : "text-muted-foreground")}>{line}</div>}
+    </div>
+  );
+}
+
+export function ScoreRange({ low, high, min = 400, max = 1600, label = "Score estimate" }: { low: number; high: number; min?: number; max?: number; label?: string }) {
+  const at = (v: number) => ((v - min) / (max - min)) * 100;
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-label font-medium text-muted-foreground">{label}</span>
+        <span className="text-body font-semibold text-ink tabular-nums">
+          {low}–{high}
+        </span>
+      </div>
+      <div role="img" aria-label={`${label} ${low} to ${high}, on a scale of ${min} to ${max}`} className="relative h-2 rounded-full bg-track">
+        <div className="absolute inset-y-0 rounded-full bg-cal-strong" style={{ left: `${at(low)}%`, width: `${Math.max(4, at(high) - at(low))}%` }} />
+      </div>
+      <div className="flex justify-between text-caption text-muted-foreground tabular-nums" aria-hidden="true">
+        <span>{min}</span>
+        <span>{max}</span>
+      </div>
+    </div>
+  );
+}
+
+export function StepsBar({ done, total, line }: { done: number; total: number; line?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div role="progressbar" aria-label={`${done} of ${total} done`} aria-valuenow={done} aria-valuemin={0} aria-valuemax={total} className="flex gap-1">
+        {Array.from({ length: total }, (_, i) => (
+          <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < done ? "bg-cal-strong" : "bg-track")} />
+        ))}
+      </div>
+      {line && <div className="text-label text-muted-foreground">{line}</div>}
+    </div>
+  );
+}

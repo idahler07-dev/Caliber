@@ -426,3 +426,14 @@ Gemini (issue #42, PR #41, Dec 15) audited the live site, not the kit: the real 
 Existing kit parts (CRing, MeterBar, Badge, Motion), Phosphor icons, Plus Jakarta Sans tabular figures, Radix Colors for the urgency tones. Checked in headless Chromium at 1280 and 390.
 
 ## Log
+
+## Plan update (Dec 15, after "why does it look cheap" and "improve onboarding")
+
+Why it looks cheap, concretely: Cal is rendered as shiny glass (sharp white glint, rim glow, floor shadow) at large sizes; five accent colours (cyan, coral, amber, red, orange) plus saturated college tiles; extra-bold type on every heading; tinted boxes inside cards and drop shadows; numbers shown a different way on each card.
+
+Changes, all on this morning's design (Plus Jakarta Sans, ink and white, same layouts):
+- **Colour:** cyan only for Cal and progress; red only for "due in 3 days or less" and wrong answers; ink and greys for everything else. No amber, no orange, no coloured monogram tiles, no tinted tag backgrounds.
+- **Type:** page greeting stays bold; card titles and numbers semibold; labels medium. No spaced capitals except the one date line.
+- **Cal:** same shape, colour and moves. Satin finish instead of glass: softer gradient, no sharp glint, no rim glow, lighter floor shadow. A little smaller on onboarding (92 to 76 px). On Home he only lives in the Ask Cal button.
+- **Fewer boxes:** one dark card per screen (Next step); other rows sit straight in their card, no tinted inner boxes; shadows only on the dark card and floating things.
+- **Onboarding (from Daler's 1609 screens):** grade as a row of tiles with one line under it ("You'd apply in fall 2027"); country with real flag icons; SAT answers with a small icon and one line each; if "Yes", a tap-a-bar score picker like 1609's goal step; summary page as a simple timeline from today to applying, with the four answers as small chips. Progress bar at the top as now. Cal's tuned timing and the leap after the SAT question stay.
