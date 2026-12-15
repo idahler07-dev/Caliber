@@ -4,10 +4,6 @@
     "app": {
       "root": ".",
       "framework": "nextjs"
-    },
-    "preview": {
-      "root": "design/preview",
-      "framework": "vite"
     }
   },
   "rewrites": [
