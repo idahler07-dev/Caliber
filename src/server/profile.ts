@@ -56,8 +56,9 @@ export const activityCreateSchema = z.object({
   kind: z.literal("activity"),
   title: z.string().trim().min(1).max(80),
   type: z.string().trim().max(60).nullable().optional(),
-  role: z.string().trim().max(60).nullable().optional(),
-  organization: z.string().trim().max(80).nullable().optional(),
+  // Common App limits: position 50, organization 100, description 150 (issue #56)
+  role: z.string().trim().max(50).nullable().optional(),
+  organization: z.string().trim().max(100).nullable().optional(),
   description: z.string().trim().max(150).nullable().optional(),
   hoursPerWeek: z.number().int().min(1).max(80).nullable().optional(),
   weeksPerYear: z.number().int().min(1).max(52).nullable().optional(),

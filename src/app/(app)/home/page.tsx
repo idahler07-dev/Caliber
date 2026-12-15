@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatInTimeZone } from "date-fns-tz";
-import { ArrowRight, Calendar, Chalkboard, ChevronRight, GraduationCap, TrendUp, User } from "@/components/ui/icons";
+import { ArrowRight, Calendar, Chalkboard, Check, ChevronRight, GoalFlag, GraduationCap, TrendUp, User } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { CRing } from "@/components/ui/c-ring";
 import { Big, Columns, Grow, Tile } from "@/components/ui/bento";
@@ -8,11 +8,14 @@ import { CollegeLogo } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/layout";
 import { AffordabilityBadge, CategoryTag } from "@/components/ui/states";
+import { QuickListToggle } from "@/components/colleges/quick-list-toggle";
+import { buildAdmissionsRoadmap } from "@/lib/admissions/evaluation";
 import { computeProfileCompletion } from "@/lib/admissions/profile";
 import { evaluateCollegeFit, suggestColleges, type CollegeFitInput, type StudentFitInput } from "@/lib/admissions/suggestions";
 import { daysLeft } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
 import { cn } from "@/lib/utils";
+import { loadAdmissionsSignals, toEvaluationInput } from "@/server/admissions";
 import { listDeadlines } from "@/server/deadlines";
 import { latestEstimates, practiceQuota, reviewCounts } from "@/server/sat";
 import { requireCurrentUser } from "@/server/session";
@@ -60,7 +63,7 @@ function formatAdmitOneIn(rate: number | null | undefined): string {
 export default async function HomePage() {
   const user = await requireCurrentUser("/home");
   const weekAgo = new Date(Date.now() - 7 * 86_400_000);
-  const [colleges, deadlines, satQuota, satReview, satEst, tests, attempts] = await Promise.all([
+  const [colleges, deadlines, satQuota, satReview, satEst, tests, attempts, signals] = await Promise.all([
     prisma.college.findMany({ include: { aid: true }, orderBy: { name: "asc" } }),
     listDeadlines(user.id),
     practiceQuota(user.id),
@@ -73,7 +76,10 @@ export default async function HomePage() {
       select: { section: true, scoreEstimate: true, finishedAt: true, startedAt: true },
     }),
     prisma.satAttempt.findMany({ where: { userId: user.id, createdAt: { gte: weekAgo } }, select: { createdAt: true, timeMs: true } }),
+    loadAdmissionsSignals(user.id),
   ]);
+  const onList = new Set(signals.listIds);
+  const roadmap = buildAdmissionsRoadmap(toEvaluationInput(user, signals));
 
   const displayName = user.profile?.preferredName ?? user.name ?? "Student";
   const { greeting, dateLabel, tz } = getGreetingAndDate(user.timeZone);
@@ -345,6 +351,40 @@ export default async function HomePage() {
           )}
         </Tile>
 
+        {/* Admissions roadmap: the six stages in order, the next one as the link */}
+        <Tile icon={GoalFlag} title="Admissions roadmap">
+          <Big unit="of 6 stages">{roadmap.doneCount}</Big>
+          <ol className="flex flex-col gap-2" aria-label={`${roadmap.doneCount} of 6 stages done`}>
+            {roadmap.stages.map((stage) => {
+              const isNext = roadmap.next?.id === stage.id;
+              return (
+                <li key={stage.id} className="flex items-center gap-2.5 text-sm">
+                  {stage.done ? (
+                    <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                      <Check className="size-2.5" bold aria-hidden="true" />
+                    </span>
+                  ) : (
+                    <span aria-hidden="true" className={cn("size-4 shrink-0 rounded-full", isNext ? "shadow-[inset_0_0_0_1.5px_var(--ink)]" : "shadow-[inset_0_0_0_1.5px_var(--input)]")} />
+                  )}
+                  <span className={cn("min-w-0 flex-1 truncate", stage.done ? "text-ink-2" : isNext ? "font-medium text-ink" : "text-muted-foreground")}>{stage.title}</span>
+                  <span className="sr-only">{stage.done ? "Done" : isNext ? "Next" : "Not started"}</span>
+                </li>
+              );
+            })}
+          </ol>
+          {roadmap.next ? (
+            <Link href={roadmap.next.href} className="mt-auto flex items-center justify-between gap-3 border-t pt-4 text-sm text-ink no-underline hover:text-ink-2">
+              <span className="min-w-0">
+                <span className="block truncate">{roadmap.next.title}</span>
+                <span className="block truncate text-[13px] text-muted-foreground">{roadmap.next.line}</span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </Link>
+          ) : (
+            <div className="mt-auto border-t pt-4 text-[13px] text-muted-foreground">Every stage is under way. Keep your checklists moving.</div>
+          )}
+        </Tile>
+
         {/* Colleges for you: the matches as rows */}
         <Tile icon={GraduationCap} title="Colleges for you" className="sm:col-span-2 lg:col-span-3">
           {matches.length === 0 ? (
@@ -371,8 +411,8 @@ export default async function HomePage() {
                 {matches.map(({ college, fit }) => {
                   const full = evaluateCollegeFit(studentFit, college);
                   return (
-                    <li key={college.id}>
-                      <Link href={`/colleges/${college.slug}`} className="group flex items-center gap-4 py-3 text-ink no-underline last:pb-0">
+                    <li key={college.id} className="flex items-center gap-3">
+                      <Link href={`/colleges/${college.slug}`} className="group flex min-w-0 flex-1 items-center gap-4 py-3 text-ink no-underline">
                         <CollegeLogo name={college.name} size={36} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium text-ink group-hover:underline group-hover:underline-offset-4">{college.name}</span>
@@ -385,8 +425,9 @@ export default async function HomePage() {
                           <CategoryTag category={fit.category} />
                         </span>
                         <span className="w-12 shrink-0 text-right text-sm font-medium text-ink tabular-nums">{full.fitScore != null ? `${full.fitScore}%` : "—"}</span>
-                        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+                        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 max-sm:hidden" aria-hidden="true" />
                       </Link>
+                      <QuickListToggle collegeId={college.id} collegeName={college.name} initiallyAdded={onList.has(college.id)} className="shrink-0" />
                     </li>
                   );
                 })}

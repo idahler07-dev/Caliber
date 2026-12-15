@@ -23,6 +23,7 @@ export function AddRemoveButton({
   onRemove,
   size = "default",
   variant = "secondary",
+  itemName,
   className,
 }: {
   added: boolean;
@@ -34,6 +35,8 @@ export function AddRemoveButton({
   onRemove: () => Promise<void> | void;
   size?: "sm" | "default" | "lg";
   variant?: "default" | "secondary";
+  /** Names the thing in the accessible label when many buttons share a page ("Add Reed College to your list"). */
+  itemName?: string;
   className?: string;
 }) {
   const [justAdded, setJustAdded] = React.useState(false);
@@ -100,7 +103,15 @@ export function AddRemoveButton({
         setFocused(false);
         setArmedMobile(false);
       }}
-      aria-label={added ? `${addedLabel} — click to ${removeLabel.toLowerCase()}` : addLabel}
+      aria-label={
+        itemName
+          ? added
+            ? `${itemName} added to your list — click to ${removeLabel.toLowerCase()}`
+            : `${addLabel} ${itemName} to your list`
+          : added
+            ? `${addedLabel} — click to ${removeLabel.toLowerCase()}`
+            : addLabel
+      }
       className={cn(
         "min-h-11 transition-colors active:scale-[0.98]",
         showRemove && "text-bad-dark hover:bg-bad-bg/60",

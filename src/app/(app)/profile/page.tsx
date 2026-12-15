@@ -9,6 +9,9 @@ import {
 import { BUDGET_BAND_META } from "@/lib/admissions/countries";
 import { computeProfileCompletion } from "@/lib/admissions/profile";
 import { requireCurrentUser } from "@/server/session";
+import { loadAdmissionsSignals, toEvaluationInput } from "@/server/admissions";
+import { checkNarrativeCohesion, evaluateProfile } from "@/lib/admissions/evaluation";
+import { NarrativeCheckCard, ProfileEvaluationCard } from "@/components/profile/admissions-evaluation";
 import { en } from "@/messages/en";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +26,15 @@ export default async function ProfilePage() {
   const user = await requireCurrentUser("/profile");
   const profile = user.profile;
   const pref = user.preference;
+  const signals = await loadAdmissionsSignals(user.id);
+  const evalInput = toEvaluationInput(user, signals);
+  const evaluation = evaluateProfile(evalInput);
+  const narrative = checkNarrativeCohesion({
+    intendedMajor: evalInput.intendedMajor,
+    activities: evalInput.activities,
+    honors: evalInput.honors,
+    essayTitles: signals.essayTitles,
+  });
 
   const summary = computeProfileCompletion({
     ageConfirmedAt: user.ageConfirmedAt,
@@ -106,6 +118,11 @@ export default async function ProfilePage() {
           </div>
         }
       />
+
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <ProfileEvaluationCard evaluation={evaluation} />
+        <NarrativeCheckCard check={narrative} />
+      </div>
 
       <Card className="gap-4 p-6">
         <Overline className="mb-0">Stage 1 answers saved</Overline>
