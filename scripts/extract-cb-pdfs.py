@@ -20,11 +20,11 @@ DOMAIN_TO_SKILL = {
     "Information and Ideas": "info-ideas",
     "Craft and Structure": "craft-structure",
     "Expression of Ideas": "expression",
-    "Standard English Conventions": "conventions",
+    "Standard English": "conventions",
     "Algebra": "algebra",
     "Advanced Math": "advanced-math",
-    "Problem-Solving and Data Analysis": "data-analysis",
-    "Geometry and Trigonometry": "geometry",
+    "Problem-Solving": "data-analysis",
+    "Geometry and": "geometry",
 }
 
 DIFF_MAP = {"Easy": 1, "Medium": 2, "Hard": 3}
@@ -359,17 +359,18 @@ def parse_questions(pdf_path: Path, sig_map: dict[tuple, str] | None, is_math: b
         if not qid_m:
             continue
         qid = qid_m.group(1)
-        # Find Domain / Skill / Difficulty from header lines
+        # Find Domain / Skill / Difficulty from header lines (domains can wrap across lines)
+        head_flat = re.sub(r"\s+", " ", raw[:500])
         skill_slug = None
         for dom, slug in DOMAIN_TO_SKILL.items():
-            if dom in raw:
+            if dom in head_flat:
                 skill_slug = slug
                 break
         if not skill_slug:
             continue
         diff = 2
         for dname, dval in DIFF_MAP.items():
-            if re.search(rf"\b{dname}\b", raw[:400]):
+            if re.search(rf"\b{dname}\b", head_flat):
                 diff = dval
                 break
 
