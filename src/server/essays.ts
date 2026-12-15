@@ -35,7 +35,7 @@ export async function listEssays(userId: string) {
 
 export type CreateEssayInput =
   | { catalogKey: string }
-  | { title: string; prompt: string; wordLimit?: number | null; collegeId?: string | null; dueAt?: string | null };
+  | { title: string; prompt: string; wordLimit?: number | null; collegeId?: string | null; dueAt?: string | null; platform?: "COMMON_APP" | "COALITION" | "UC" | null };
 
 export async function createEssay(userId: string, input: CreateEssayInput) {
   return prisma.$transaction(async (tx) => {
@@ -89,7 +89,7 @@ export async function createEssay(userId: string, input: CreateEssayInput) {
       data: {
         userId,
         collegeId,
-        platform: collegeId ? "DIRECT" : "OTHER",
+        platform: input.platform ?? (collegeId ? "DIRECT" : "OTHER"),
         title: input.title,
         prompt: input.prompt,
         wordLimit: input.wordLimit ?? null,

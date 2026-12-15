@@ -144,8 +144,22 @@ test.describe("essays UI", () => {
     expect(row.wordLimit).toBe(100);
   });
 
+  test("a pasted prompt can be tagged with its application and shows that logo", async ({ page }) => {
+    await page.goto("/essays");
+    await page.getByRole("button", { name: "Coalition on Scoir", exact: true }).click();
+    await page.getByLabel("Title").fill("My Coalition draft");
+    await page.getByLabel("Prompt (paste the exact wording)").fill("A prompt my counselor gave me about community.");
+    await page.getByRole("button", { name: "Add essay" }).click();
+    await page.waitForURL(/\/essays\/.+/);
+    await expect(page.getByTestId("essay-platform")).toContainText("Coalition on Scoir");
+    await page.goto("/essays");
+    const card = page.getByTestId("essay-list").locator("li", { hasText: "My Coalition draft" });
+    await expect(card).toContainText("Coalition on Scoir");
+  });
+
   test("the free grader can score against an official prompt", async ({ page }) => {
     await page.goto("/tools/essay-grader");
+    await page.getByRole("button", { name: "University of California", exact: true }).click();
     await page.getByLabel("Prompt (optional)").selectOption("uc-6");
     await expect(page.getByTestId("grader-prompt-text")).toContainText("Think about an academic subject that inspires you.");
     await expect(page.getByLabel("Word limit")).toHaveValue("350");

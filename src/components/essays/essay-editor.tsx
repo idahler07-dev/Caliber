@@ -12,6 +12,7 @@ import { inferEssayType, type EssayType } from "@/lib/essays/feedback";
 import { countWords, limitState } from "@/lib/essays/text";
 import { essayTypeForPrompt, findLibraryPromptByText } from "@/lib/essays/library";
 import { RubricCard } from "./rubric-card";
+import { PlatformLogo, platformIdForStored } from "./platform-logo";
 
 type Status = "NOT_STARTED" | "DRAFTING" | "REVIEWING" | "FINAL";
 type Group = "Story" | "Structure" | "Voice" | "Polish";
@@ -22,6 +23,7 @@ export type EditorEssay = {
   id: string;
   title: string;
   prompt: string;
+  platform?: string;
   wordLimit: number | null;
   status: Status;
   content: string;
@@ -55,6 +57,8 @@ export function EssayEditor({
     () => essayTypeForPrompt(essay.prompt) ?? inferEssayType(essay.title, essay.prompt),
   );
   const libraryPrompt = React.useMemo(() => findLibraryPromptByText(essay.prompt), [essay.prompt]);
+  const logoId =
+    libraryPrompt?.group.kind === "platform" ? libraryPrompt.group.id : platformIdForStored(essay.platform ?? "");
   const lastSaved = React.useRef(essay.content);
 
   const words = countWords(content);
@@ -169,9 +173,10 @@ export function EssayEditor({
     <div className={focus ? "mx-auto max-w-2xl space-y-4" : "grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]"}>
       <div className="space-y-4">
         <Card className="gap-2 p-5">
-          {essay.collegeName || libraryPrompt ? (
-            <span className="text-label font-medium text-ink" data-testid="essay-platform">
-              {essay.collegeName ?? libraryPrompt?.group.name}
+          {essay.collegeName || libraryPrompt || logoId ? (
+            <span className="flex items-center gap-2 text-label font-medium text-ink" data-testid="essay-platform">
+              {logoId && !essay.collegeName ? <PlatformLogo id={logoId} size="sm" decorative /> : null}
+              {essay.collegeName ?? libraryPrompt?.group.name ?? (logoId === "UC" ? "University of California" : logoId === "COALITION" ? "Coalition on Scoir" : "Common App")}
             </span>
           ) : null}
           <p className="text-sm text-muted-foreground">{essay.prompt}</p>

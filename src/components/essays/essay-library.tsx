@@ -9,8 +9,11 @@ import { Badge, Card, Input, Label, Textarea, NativeSelect } from "@/components/
 import { MeterBar } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/states";
 import { FileText } from "@/components/ui/icons";
-import { platformLabel } from "@/lib/essays/library";
 import { PromptPicker } from "./prompt-picker";
+import { PLATFORM_NOT_AFFILIATED, PlatformLogo, PlatformLogoChoice, platformIdForStored } from "./platform-logo";
+import { findLibraryPromptByText, platformLabel } from "@/lib/essays/library";
+
+type CustomPlatform = "COMMON_APP" | "COALITION" | "UC";
 import { limitState } from "@/lib/essays/text";
 
 export type EssayRow = {
@@ -66,6 +69,7 @@ export function EssayLibrary({
   const [prompt, setPrompt] = React.useState("");
   const [limit, setLimit] = React.useState("");
   const [collegeId, setCollegeId] = React.useState("");
+  const [customPlatform, setCustomPlatform] = React.useState<CustomPlatform | null>(null);
 
   return (
     <div className="space-y-10">
@@ -92,7 +96,13 @@ export function EssayLibrary({
                 <li key={e.id}>
                   <Card className="gap-3 p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-label font-medium text-muted-foreground">
+                      <span className="flex min-w-0 items-center gap-2 text-label font-medium text-muted-foreground">
+                        {(() => {
+                          if (e.college) return null;
+                          const hit = findLibraryPromptByText(e.prompt);
+                          const id = hit?.group.kind === "platform" ? hit.group.id : platformIdForStored(e.platform);
+                          return id ? <PlatformLogo id={id} size="xs" decorative /> : null;
+                        })()}
                         {platformLabel(e.platform, e.prompt, e.college?.name)}
                       </span>
                       <Badge variant={STATUS_VARIANT[e.status]}>{STATUS_LABEL[e.status]}</Badge>
@@ -144,11 +154,26 @@ export function EssayLibrary({
                   prompt,
                   wordLimit: limit ? Number(limit) : null,
                   collegeId: collegeId || null,
+                  platform: collegeId ? null : customPlatform,
                 },
                 "custom",
               );
             }}
           >
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium text-ink">Application (optional)</p>
+              <PlatformLogoChoice<CustomPlatform>
+                label="Application this prompt is for"
+                value={customPlatform}
+                onChange={setCustomPlatform}
+                options={[
+                  { value: "COMMON_APP", platform: "COMMON_APP", text: "Common App" },
+                  { value: "COALITION", platform: "COALITION", text: "Coalition on Scoir" },
+                  { value: "UC", platform: "UC", text: "University of California" },
+                ]}
+              />
+              <p className="text-caption text-muted-foreground">{PLATFORM_NOT_AFFILIATED}</p>
+            </div>
             <div className="space-y-1.5">
               <Label htmlFor="e-title">Title</Label>
               <Input id="e-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} required />

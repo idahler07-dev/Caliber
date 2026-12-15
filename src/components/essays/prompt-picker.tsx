@@ -17,6 +17,7 @@ import {
   type Source,
 } from "@/lib/essays/library";
 import { cn } from "@/lib/utils";
+import { PLATFORM_NOT_AFFILIATED } from "./platform-logo";
 
 type Mode = "main" | "supplements";
 
@@ -214,7 +215,7 @@ export function PromptPicker({
       )}
 
       <p className="text-caption text-muted-foreground">
-        Logos belong to Common App, Coalition for College, the University of California and ApplyTexas. Caliber is not affiliated with them.
+        {PLATFORM_NOT_AFFILIATED}
       </p>
     </div>
   );

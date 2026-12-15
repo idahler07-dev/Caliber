@@ -11,6 +11,7 @@ const postSchema = z.union([
     wordLimit: z.number().int().min(1).max(5000).nullish(),
     collegeId: z.string().trim().min(1).max(64).nullish(),
     dueAt: z.string().datetime().nullish(),
+    platform: z.enum(["COMMON_APP", "COALITION", "UC"]).nullish(),
   }),
 ]);
 
