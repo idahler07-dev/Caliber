@@ -28,6 +28,11 @@ export function officialBankEnabled(env: Record<string, string | undefined> = pr
   return (env.OFFICIAL_BANK ?? "on").trim().toLowerCase() !== "off";
 }
 
+/** Kill switch for imported CB practice questions (`ref` starting with `cb-`). Set `CB_BANK=off` to hide them immediately. */
+export function cbBankEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return (env.CB_BANK ?? "on").trim().toLowerCase() !== "off";
+}
+
 export function officialCounts(): { slug: string; name: string; counts: Record<Difficulty, number>; total: number }[] {
   return SKILLS.map((s) => {
     const key = Object.keys(DOMAIN_TO_SKILL).find((k) => DOMAIN_TO_SKILL[k] === s.slug)!;

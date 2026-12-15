@@ -5,7 +5,7 @@ import { submitAnswer } from "@/server/sat";
 
 const schema = z.object({
   questionId: z.string().trim().min(1).max(64),
-  chosen: z.enum(["A", "B", "C", "D"]),
+  chosen: z.string().trim().min(1).max(40),
   timeMs: z.number().int().min(0).max(1_800_000).optional(),
   usedHint: z.boolean().optional(),
   mode: z.enum(["PRACTICE", "REVIEW"]).optional(),
