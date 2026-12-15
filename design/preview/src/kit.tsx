@@ -114,7 +114,7 @@ export function Kit() {
           </p>
         </header>
 
-        <Block id="brand" title="Brand" lede="The caliber wordmark with Cal's eyes in its c, the coral dot and the ruler; the c on its own as the mark and app icon; and Cal the tutor.">
+        <Block id="brand" title="Brand" lede="The caliber wordmark with Cal's blue C as its first letter, the coral dot and the ruler; the C on its own as the mark and app icon; and Cal the tutor.">
           <Demo label="Logo">
             <CaliberLogo className="h-8" />
             <CaliberMark className="h-9" />

@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
  * The markup comes from caliber-brand.ts (static artwork, no user input),
  * shared with the icon generator (brand/make-brand.mjs) so the app and the
  * files match. The full logo has three cuts by rendered height (see
- * logoCut). The logo is the word "caliber"; Cal's eyes sit in its c. Small
- * (under 28 px) is the plain word; medium adds the eyes and a ruler with 11
- * ticks; large a finer ruler with 21. The coral i-dot never moves; the eyes
+ * logoCut). The logo is the word "caliber" with Cal's blue C as its first
+ * letter. Small (under 28 px) shows the C without eyes; medium adds the eyes
+ * and a ruler with 11 ticks; large a finer ruler with 21. The coral i-dot never moves; the eyes
  * appearing is the logo's one motion.
  */
 
@@ -34,7 +34,7 @@ function Svg({ viewBox, className, title, html }: { viewBox: string; className?:
   );
 }
 
-/** The mark: the c of "caliber" with Cal's eyes, on its own. */
+/** Cal: the cyan C with ink eyes, on its own. */
 export function CaliberMark({ className, title, tone = "light" }: Props) {
   const id = useSvgId();
   return <Svg viewBox={MARK_VIEWBOX} className={cn("h-8 w-auto", className)} title={title} html={markInner(tone, id)} />;
@@ -59,7 +59,7 @@ function claimIntro() {
  * Full logo: Cal + "caliber" with the coral i-dot.
  * Pass `height` (px) where you can: it picks the cut on the server too. Without
  * it the logo measures itself (set its height with a class, as before).
- * The one motion: on the medium and large cuts, Cal's eyes pop into the c once
+ * The one motion: on the medium and large cuts, Cal's eyes pop into the C once
  * per visit, then blink now and then. `motion={false}` keeps it still; `replay`
  * changes replay the eyes appearing (kit only).
  */
@@ -96,7 +96,7 @@ export function CaliberLogo({ className, title = "Caliber", tone = "light", heig
 }
 
 /*
- * Cal's eyes in the c of "caliber". On first load they appear out of nothing:
+ * Cal's eyes in the C of the word. On first load they appear out of nothing:
  * each pops from zero to a hair past full size and settles (about 0.3 s),
  * the second 70 ms after the first. Afterwards a blink every 5 to 9 s while
  * the tab is visible. None of it with reduced motion: the eyes are just there.

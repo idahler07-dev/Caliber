@@ -1,6 +1,7 @@
 /*
- * The logo (Dec 15): just the word "caliber", with Cal's eyes in its c, ruler
- * ticks under the word and the still coral i-dot, in three cuts by size. Shows each cut, every size on light and dark,
+ * The logo (Dec 15): the word "caliber" with Cal's blue C, eyes and all, as
+ * its first letter, ruler ticks under the word and the still coral i-dot, in
+ * three cuts by size. Shows each cut, every size on light and dark,
  * and before and after. Everything here is the real CaliberLogo.
  */
 import * as React from "react";
@@ -35,7 +36,7 @@ export function WordmarkShowcase() {
     <div className="flex w-full flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-[62ch] text-label text-muted-foreground">
-          The logo is the word itself: no separate C. Cal's two eyes live in the c of "caliber". Three cuts by size: small (under {LOGO_CUTS.medium} px) is the plain word; medium ({LOGO_CUTS.medium} to {LOGO_CUTS.large - 1} px) adds the eyes and a ruler with 11 ticks; large ({LOGO_CUTS.large} px and up) has a finer ruler with 21. The one motion: on first load the eyes pop into the c, then blink now and then. The coral dot never moves. With reduced motion the eyes are simply there.
+          The logo is the word, with Cal's blue C as its first letter: the C sits on the baseline, a touch taller than the other letters, with his two eyes in it. Three cuts by size: small (under {LOGO_CUTS.medium} px) shows the blue C without eyes; medium ({LOGO_CUTS.medium} to {LOGO_CUTS.large - 1} px) adds the eyes and a ruler with 11 ticks; large ({LOGO_CUTS.large} px and up) has a finer ruler with 21. The one motion: on first load the eyes pop into the C, then blink now and then. The coral dot never moves. With reduced motion the eyes are simply there.
         </p>
         <ReplayButton onClick={again} />
       </div>
@@ -50,7 +51,7 @@ export function WordmarkShowcase() {
               <CaliberLogo height={h} replay={replay} />
             </div>
             <p className="text-label text-muted-foreground">
-              {h === 24 ? "Footer and small files: the plain word. No eyes, no ticks." : h === 32 ? "App header and sign-in. Eyes a touch bigger so they read; ruler with 11 ticks." : "Landing hero, emails, social image. Finer ruler, 21 ticks about one i-stem apart."}
+              {h === 24 ? "Footer and small files: blue C, no eyes, no ticks." : h === 32 ? "App header and sign-in. Eyes a touch bigger so they read; ruler with 11 ticks." : "Landing hero, emails, social image. Finer ruler, 21 ticks about one i-stem apart."}
             </p>
           </div>
         ))}
