@@ -7,6 +7,9 @@ export const publicPages = [
   { name: "terms", path: "/terms" },
   { name: "privacy", path: "/privacy" },
   { name: "explore", path: "/colleges/explore" },
+  { name: "english converter", path: "/tools/english-converter" },
+  { name: "round checker", path: "/tools/round-checker" },
+  { name: "essay grader", path: "/tools/essay-grader" },
 ];
 
 // Signed-in pages. The "signed in" setup project signs in a test student with

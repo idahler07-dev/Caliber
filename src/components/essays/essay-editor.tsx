@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
 import { MeterBar } from "@/components/ui/data";
 import { Check } from "@/components/ui/icons";
+import { inferEssayType, type EssayType } from "@/lib/essays/feedback";
 import { countWords, limitState } from "@/lib/essays/text";
+import { RubricCard } from "./rubric-card";
 
 type Status = "NOT_STARTED" | "DRAFTING" | "REVIEWING" | "FINAL";
 type Group = "Story" | "Structure" | "Voice" | "Polish";
@@ -46,6 +48,8 @@ export function EssayEditor({
   const [feedback, setFeedback] = React.useState<FeedbackRow | null>(essay.feedbacks[0] ?? null);
   const [left, setLeft] = React.useState(feedbackLeft);
   const [asking, setAsking] = React.useState(false);
+  // Essay type is a client choice, guessed from the title and prompt (no schema change).
+  const [essayType, setEssayType] = React.useState<EssayType>(() => inferEssayType(essay.title, essay.prompt));
   const lastSaved = React.useRef(essay.content);
 
   const words = countWords(content);
@@ -262,6 +266,13 @@ export function EssayEditor({
               </div>
             ) : null}
           </Card>
+
+          <RubricCard
+            content={content}
+            wordLimit={essay.wordLimit}
+            essayType={essayType}
+            onTypeChange={setEssayType}
+          />
 
           <Card>
             <h2 className="font-semibold">Versions</h2>

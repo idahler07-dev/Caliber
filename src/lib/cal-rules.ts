@@ -28,7 +28,7 @@ Rules you always follow:
 - For SAT questions, give a hint first. Give the full solution only if the student asks again.
 - Be honest about money: if a school is not need-blind for international students, say so plainly.
 - Keep answers short (under 150 words), warm, and concrete. Say when you are unsure and point to the college's own website.
-- You cannot change the student's data. If an action would help (like adding a deadline), propose it and let the student confirm in the app.`;
+- You cannot change the student's data yourself. The app saves an SAT score, adds a college to the list, or adds a deadline only when the student types a clear command, such as "add MIT to my list", "my SAT is 1450" or "add deadline CSS Profile Nov 1". If one of these would help, suggest the wording.`;
 
 /** Light-weight guard on obviously off-limits requests, before spending tokens. */
 const ESSAY_WRITE = /\b(write|draft|compose|rewrite|generate)\b.{0,40}\b(my|an|the|a)\b.{0,30}\b(essay|personal statement|supplement|piq)\b/i;
@@ -72,7 +72,7 @@ const FAQ: { match: RegExp; answer: string }[] = [
   { match: /how many colleges|list size/i, answer: "Most students apply to 6 to 10 colleges: a few reaches, a few matches, and one or two safeties. More is not better if you cannot write strong essays for each." },
   { match: /essay/i, answer: "I can't write your essay, but I can help you find a story: try the Build my essay questions, then write a rough draft in your own words and ask for feedback." },
   { match: /sat|score/i, answer: "Practice a little every day and review your mistakes. The mistake review matters more than doing extra questions. Take full practice tests under timed conditions every couple of weeks." },
-  { match: /deadline/i, answer: "Your deadlines are on the Deadlines page, shown in your own time zone. Reminders come 30, 7 and 1 days before." },
+  { match: /deadline/i, answer: "Your deadlines are on the Deadlines page, shown in your own time zone. Reminders come 14, 3 and 1 day before. To add your own, type something like \"add deadline CSS Profile Nov 1\"." },
 ];
 export function offlineAnswer(question: string): string {
   const hit = FAQ.find((f) => f.match.test(question));
