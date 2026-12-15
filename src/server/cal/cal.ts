@@ -18,9 +18,23 @@ export function monthlyBudgetMicro(): number {
   return Math.round((Number.isFinite(usd) ? usd : 100) * 1_000_000);
 }
 
+/** Per-user monthly AI spend ceiling in USD; guards against a single user exhausting the pool. */
+export function userMonthlyBudgetMicro(): number {
+  const usd = Number(process.env.CAL_USER_MONTHLY_BUDGET_USD ?? "5");
+  return Math.round((Number.isFinite(usd) ? usd : 5) * 1_000_000);
+}
+
 export async function monthSpendMicro(): Promise<number> {
   const agg = await prisma.calUsage.aggregate({
     where: { periodKey: monthKey() },
+    _sum: { costMicroUsd: true },
+  });
+  return agg._sum.costMicroUsd ?? 0;
+}
+
+export async function userMonthSpendMicro(userId: string): Promise<number> {
+  const agg = await prisma.calUsage.aggregate({
+    where: { userId, periodKey: monthKey() },
     _sum: { costMicroUsd: true },
   });
   return agg._sum.costMicroUsd ?? 0;
@@ -40,11 +54,12 @@ async function recordUsage(userId: string, model: string, inTok: number, outTok:
   });
 }
 
-/** Messages sent today, counted in the RateLimit table (atomic upsert). */
+/** Messages sent today, counted in the RateLimit table (atomic per key). */
 async function bumpDaily(userId: string, cap: number): Promise<{ ok: boolean; used: number }> {
   const key = `cal-day:${userId}:${dayKey()}`;
   const resetAt = new Date(`${dayKey()}T23:59:59.999Z`);
   return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`rl:${key}`}::text))`;
     const row = await tx.rateLimit.findUnique({ where: { key } });
     const used = row && row.resetAt > new Date() ? row.count : 0;
     if (used >= cap) return { ok: false, used };
@@ -69,6 +84,12 @@ export type CalReply =
   | { ok: true; reply: string; conversationId: string; mode: "ai" | "basic"; left: number }
   | { ok: false; error: "cap" | "empty"; left: number };
 
+function cleanHistory(raw: unknown): CalChatMessage[] {
+  return ((raw as CalChatMessage[] | undefined) ?? []).filter(
+    (m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string",
+  );
+}
+
 export async function chat(
   userId: string,
   input: { message: string; conversationId?: string | null; contextPath?: string | null },
@@ -82,19 +103,19 @@ export async function chat(
   if (!day.ok) return { ok: false, error: "cap", left: 0 };
   const left = Math.max(0, cap - day.used);
 
-  let convo = input.conversationId
+  const convo = input.conversationId
     ? await prisma.calConversation.findFirst({ where: { id: input.conversationId, userId } })
     : null;
-  const history = ((convo?.messagesJson as CalChatMessage[] | undefined) ?? []).filter(
-    (m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string",
-  );
+  const history = cleanHistory(convo?.messagesJson);
 
   let reply: string;
   let mode: "ai" | "basic" = "basic";
   if (isEssayWritingRequest(message)) {
     reply = ESSAY_REFUSAL;
   } else {
-    const overBudget = (await monthSpendMicro()) >= monthlyBudgetMicro();
+    const overBudget =
+      (await monthSpendMicro()) >= monthlyBudgetMicro() ||
+      (await userMonthSpendMicro(userId)) >= userMonthlyBudgetMicro();
     const result =
       calConfigured() && !overBudget
         ? await complete({
@@ -112,15 +133,31 @@ export async function chat(
     }
   }
 
-  const messages: CalChatMessage[] = [...history, { role: "user" as const, content: message }, { role: "assistant" as const, content: reply }].slice(-40);
-  if (convo) {
-    await prisma.calConversation.update({ where: { id: convo.id }, data: { messagesJson: messages } });
-  } else {
-    convo = await prisma.calConversation.create({
-      data: { userId, contextPath: input.contextPath?.slice(0, 120) ?? null, title: message.slice(0, 60), messagesJson: messages },
+  const convoId = convo?.id ?? null;
+  const saved = await prisma.$transaction(async (tx) => {
+    if (convoId) {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`cal-convo:${convoId}`}::text))`;
+      const fresh = await tx.calConversation.findFirst({ where: { id: convoId, userId } });
+      if (fresh) {
+        const nextMessages: CalChatMessage[] = [
+          ...cleanHistory(fresh.messagesJson),
+          { role: "user" as const, content: message },
+          { role: "assistant" as const, content: reply },
+        ].slice(-40);
+        return tx.calConversation.update({ where: { id: fresh.id }, data: { messagesJson: nextMessages }, select: { id: true } });
+      }
+    }
+    const initialMessages: CalChatMessage[] = [
+      { role: "user" as const, content: message },
+      { role: "assistant" as const, content: reply },
+    ];
+    return tx.calConversation.create({
+      data: { userId, contextPath: input.contextPath?.slice(0, 120) ?? null, title: message.slice(0, 60), messagesJson: initialMessages },
+      select: { id: true },
     });
-  }
-  return { ok: true, reply, conversationId: convo.id, mode, left };
+  });
+
+  return { ok: true, reply, conversationId: saved.id, mode, left };
 }
 
 export async function getConversation(userId: string, id: string) {

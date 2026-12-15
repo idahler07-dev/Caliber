@@ -211,17 +211,27 @@ export async function sendDueReminders(
       skipped += 1;
       continue;
     }
-    const tz = r.user.timeZone || "UTC";
-    const when = new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: tz,
-    }).format(r.deadline.dueAt);
+    let effectiveTz = r.user.timeZone || "UTC";
+    let when: string;
+    try {
+      when = new Intl.DateTimeFormat("en-US", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: effectiveTz,
+      }).format(r.deadline.dueAt);
+    } catch {
+      effectiveTz = "UTC";
+      when = new Intl.DateTimeFormat("en-US", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "UTC",
+      }).format(r.deadline.dueAt);
+    }
     try {
       await send(
         email,
         `Due in ${r.offsetDays} day${r.offsetDays === 1 ? "" : "s"}: ${r.deadline.title}`,
-        `${r.deadline.title} is due ${when} (${tz}).\n\nConfirm the exact time on the college's own site.\n\n— Caliber`,
+        `${r.deadline.title} is due ${when} (${effectiveTz}).\n\nConfirm the exact time on the college's own site.\n\n— Caliber`,
       );
       sent += 1;
     } catch {

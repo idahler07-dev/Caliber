@@ -5,12 +5,21 @@ import { localFeedback } from "@/lib/essays/feedback";
 import { getTier, limitsFor, monthKey } from "@/server/plans";
 import { calConfigured, complete } from "@/server/cal/provider";
 import { CAL_MODELS, costMicroUsd } from "@/lib/cal-rules";
-import { monthSpendMicro, monthlyBudgetMicro } from "@/server/cal/cal";
+import { monthSpendMicro, monthlyBudgetMicro, userMonthSpendMicro, userMonthlyBudgetMicro } from "@/server/cal/cal";
+import { resolveActiveTier } from "@/lib/tier";
 import type { FeedbackComment, FeedbackResult } from "@/lib/essays/feedback";
 import type { EssayStatus } from "@/generated/prisma/client";
 
 export const MAX_ESSAYS_PER_USER = 60;
 export const MAX_VERSIONS_PER_ESSAY = 30;
+
+function feedbackRateLimitKey(userId: string, d = new Date()): string {
+  return `essay-feedback:month:${userId}:${monthKey(d)}`;
+}
+
+function nextMonthStartUtc(d = new Date()): Date {
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1, 0, 0, 0, 0));
+}
 
 export async function listEssays(userId: string) {
   return prisma.essay.findMany({
@@ -29,44 +38,50 @@ export type CreateEssayInput =
   | { title: string; prompt: string; wordLimit?: number | null; collegeId?: string | null; dueAt?: string | null };
 
 export async function createEssay(userId: string, input: CreateEssayInput) {
-  const count = await prisma.essay.count({ where: { userId } });
-  if (count >= MAX_ESSAYS_PER_USER) return { ok: false as const, error: "limit_reached" as const };
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`essays-create:${userId}`}::text))`;
 
-  if ("catalogKey" in input) {
-    const p = findCatalogPrompt(input.catalogKey);
-    if (!p) return { ok: false as const, error: "unknown_prompt" as const };
-    // One essay per catalogue prompt per user.
-    const existing = await prisma.essay.findFirst({
-      where: { userId, platform: p.platform, title: p.title, collegeId: null },
-      select: { id: true },
-    });
-    if (existing) return { ok: true as const, id: existing.id, created: false };
-    const e = await prisma.essay.create({
-      data: { userId, platform: p.platform, title: p.title, prompt: p.prompt, wordLimit: p.wordLimit },
+    if ("catalogKey" in input) {
+      const p = findCatalogPrompt(input.catalogKey);
+      if (!p) return { ok: false as const, error: "unknown_prompt" as const };
+      // One essay per catalogue prompt per user.
+      const existing = await tx.essay.findFirst({
+        where: { userId, platform: p.platform, title: p.title, collegeId: null },
+        select: { id: true },
+      });
+      if (existing) return { ok: true as const, id: existing.id, created: false };
+      const count = await tx.essay.count({ where: { userId } });
+      if (count >= MAX_ESSAYS_PER_USER) return { ok: false as const, error: "limit_reached" as const };
+      const e = await tx.essay.create({
+        data: { userId, platform: p.platform, title: p.title, prompt: p.prompt, wordLimit: p.wordLimit },
+        select: { id: true },
+      });
+      return { ok: true as const, id: e.id, created: true };
+    }
+
+    const count = await tx.essay.count({ where: { userId } });
+    if (count >= MAX_ESSAYS_PER_USER) return { ok: false as const, error: "limit_reached" as const };
+
+    let collegeId: string | null = null;
+    if (input.collegeId) {
+      const c = await tx.college.findUnique({ where: { id: input.collegeId }, select: { id: true } });
+      if (!c) return { ok: false as const, error: "unknown_college" as const };
+      collegeId = c.id;
+    }
+    const e = await tx.essay.create({
+      data: {
+        userId,
+        collegeId,
+        platform: collegeId ? "DIRECT" : "OTHER",
+        title: input.title,
+        prompt: input.prompt,
+        wordLimit: input.wordLimit ?? null,
+        dueAt: input.dueAt ? new Date(input.dueAt) : null,
+      },
       select: { id: true },
     });
     return { ok: true as const, id: e.id, created: true };
-  }
-
-  let collegeId: string | null = null;
-  if (input.collegeId) {
-    const c = await prisma.college.findUnique({ where: { id: input.collegeId }, select: { id: true } });
-    if (!c) return { ok: false as const, error: "unknown_college" as const };
-    collegeId = c.id;
-  }
-  const e = await prisma.essay.create({
-    data: {
-      userId,
-      collegeId,
-      platform: collegeId ? "DIRECT" : "OTHER",
-      title: input.title,
-      prompt: input.prompt,
-      wordLimit: input.wordLimit ?? null,
-      dueAt: input.dueAt ? new Date(input.dueAt) : null,
-    },
-    select: { id: true },
   });
-  return { ok: true as const, id: e.id, created: true };
 }
 
 /** Always scoped to the owner: another user's id looks like "not found". */
@@ -89,22 +104,32 @@ export async function saveEssay(
   if (patch.content !== undefined && patch.content.length > ESSAY_MAX_CHARS) {
     return { ok: false as const, error: "too_long" as const };
   }
-  const data: Record<string, unknown> = {};
-  if (patch.content !== undefined) {
-    data.content = patch.content;
-    data.wordCount = countWords(patch.content);
-    // Typing moves an untouched essay to Drafting automatically.
-    if (patch.content.trim() && patch.status === undefined) data.status = "DRAFTING";
-  }
-  if (patch.status !== undefined) data.status = patch.status;
-  if (patch.title !== undefined) data.title = patch.title;
-  if (patch.wordLimit !== undefined) data.wordLimit = patch.wordLimit;
-  if (patch.dueAt !== undefined) data.dueAt = patch.dueAt ? new Date(patch.dueAt) : null;
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`essay:${id}`}::text))`;
+    const existing = await tx.essay.findFirst({ where: { id, userId }, select: { id: true, status: true } });
+    if (!existing) return { ok: false as const, error: "not_found" as const };
 
-  const res = await prisma.essay.updateMany({ where: { id, userId }, data });
-  if (res.count === 0) return { ok: false as const, error: "not_found" as const };
-  const e = await prisma.essay.findUnique({ where: { id }, select: { wordCount: true, status: true, updatedAt: true } });
-  return { ok: true as const, essay: e! };
+    const data: Record<string, unknown> = {};
+    if (patch.content !== undefined) {
+      data.content = patch.content;
+      data.wordCount = countWords(patch.content);
+      // Typing moves an untouched essay to Drafting automatically without demoting Reviewing/Final drafts.
+      if (patch.content.trim() && patch.status === undefined && existing.status === "NOT_STARTED") {
+        data.status = "DRAFTING";
+      }
+    }
+    if (patch.status !== undefined) data.status = patch.status;
+    if (patch.title !== undefined) data.title = patch.title;
+    if (patch.wordLimit !== undefined) data.wordLimit = patch.wordLimit;
+    if (patch.dueAt !== undefined) data.dueAt = patch.dueAt ? new Date(patch.dueAt) : null;
+
+    const e = await tx.essay.update({
+      where: { id },
+      data,
+      select: { wordCount: true, status: true, updatedAt: true },
+    });
+    return { ok: true as const, essay: e };
+  });
 }
 
 export async function deleteEssay(userId: string, id: string) {
@@ -113,15 +138,18 @@ export async function deleteEssay(userId: string, id: string) {
 }
 
 export async function createVersion(userId: string, id: string, label: string) {
-  const e = await prisma.essay.findFirst({ where: { id, userId }, select: { content: true, wordCount: true } });
-  if (!e) return { ok: false as const, error: "not_found" as const };
-  const n = await prisma.essayVersion.count({ where: { essayId: id } });
-  if (n >= MAX_VERSIONS_PER_ESSAY) return { ok: false as const, error: "limit_reached" as const };
-  const v = await prisma.essayVersion.create({
-    data: { essayId: id, label, content: e.content, wordCount: e.wordCount },
-    select: { id: true, label: true, wordCount: true, createdAt: true },
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`essay:${id}`}::text))`;
+    const e = await tx.essay.findFirst({ where: { id, userId }, select: { content: true, wordCount: true } });
+    if (!e) return { ok: false as const, error: "not_found" as const };
+    const n = await tx.essayVersion.count({ where: { essayId: id } });
+    if (n >= MAX_VERSIONS_PER_ESSAY) return { ok: false as const, error: "limit_reached" as const };
+    const v = await tx.essayVersion.create({
+      data: { essayId: id, label, content: e.content, wordCount: e.wordCount },
+      select: { id: true, label: true, wordCount: true, createdAt: true },
+    });
+    return { ok: true as const, version: v };
   });
-  return { ok: true as const, version: v };
 }
 
 export async function getVersion(userId: string, id: string, versionId: string) {
@@ -130,41 +158,97 @@ export async function getVersion(userId: string, id: string, versionId: string) 
 
 /** Restoring first snapshots the current text so nothing is ever lost. */
 export async function restoreVersion(userId: string, id: string, versionId: string) {
-  const v = await getVersion(userId, id, versionId);
-  if (!v) return { ok: false as const, error: "not_found" as const };
-  const cur = await prisma.essay.findFirst({ where: { id, userId } });
-  if (!cur) return { ok: false as const, error: "not_found" as const };
-  const n = await prisma.essayVersion.count({ where: { essayId: id } });
-  await prisma.$transaction([
-    ...(cur.content.trim() && n < MAX_VERSIONS_PER_ESSAY
-      ? [prisma.essayVersion.create({ data: { essayId: id, label: "Before restore", content: cur.content, wordCount: cur.wordCount } })]
-      : []),
-    prisma.essay.update({ where: { id }, data: { content: v.content, wordCount: v.wordCount } }),
-  ]);
-  return { ok: true as const, content: v.content, wordCount: v.wordCount };
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`essay:${id}`}::text))`;
+    const v = await tx.essayVersion.findFirst({ where: { id: versionId, essayId: id, essay: { userId } } });
+    if (!v) return { ok: false as const, error: "not_found" as const };
+    const cur = await tx.essay.findFirst({ where: { id, userId } });
+    if (!cur) return { ok: false as const, error: "not_found" as const };
+    const n = await tx.essayVersion.count({ where: { essayId: id } });
+    if (cur.content.trim() && n < MAX_VERSIONS_PER_ESSAY) {
+      await tx.essayVersion.create({
+        data: { essayId: id, label: "Before restore", content: cur.content, wordCount: cur.wordCount },
+      });
+    }
+    await tx.essay.update({ where: { id }, data: { content: v.content, wordCount: v.wordCount } });
+    return { ok: true as const, content: v.content, wordCount: v.wordCount };
+  });
 }
 
 export async function feedbackQuota(userId: string) {
-  const tier = await getTier(userId);
+  const now = new Date();
+  const key = feedbackRateLimitKey(userId, now);
+  const start = new Date(`${monthKey(now)}-01T00:00:00.000Z`);
+  const [tier, rowCount, rl] = await Promise.all([
+    getTier(userId),
+    prisma.essayFeedback.count({ where: { essay: { userId }, createdAt: { gte: start } } }),
+    prisma.rateLimit.findUnique({ where: { key } }),
+  ]);
   const limit = limitsFor(tier).essayFeedbackPerMonth;
-  const start = new Date(`${monthKey()}-01T00:00:00.000Z`);
-  const used = await prisma.essayFeedback.count({
-    where: { essay: { userId }, createdAt: { gte: start } },
-  });
+  const rlCount = rl && rl.resetAt > now ? rl.count : 0;
+  const used = Math.max(rowCount, rlCount);
   return { tier, limit, used, left: Math.max(0, limit - used) };
 }
 
 export async function requestFeedback(userId: string, id: string) {
-  const e = await prisma.essay.findFirst({ where: { id, userId } });
-  if (!e) return { ok: false as const, error: "not_found" as const };
-  const q = await feedbackQuota(userId);
-  if (q.left <= 0) return { ok: false as const, error: "quota" as const, quota: q };
-  const ai = await aiFeedback(userId, e.prompt, e.content, e.wordLimit);
-  const result = ai ?? localFeedback(e.content, { wordLimit: e.wordLimit });
-  const row = await prisma.essayFeedback.create({
-    data: { essayId: id, model: ai ? CAL_MODELS.deep : "local-checks", summary: result.summary, commentsJson: result.comments },
+  const now = new Date();
+  const key = feedbackRateLimitKey(userId, now);
+  const start = new Date(`${monthKey(now)}-01T00:00:00.000Z`);
+  const resetAt = nextMonthStartUtc(now);
+
+  const reserved = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`essay-fb:${userId}`}::text))`;
+    const e = await tx.essay.findFirst({
+      where: { id, userId },
+      select: { id: true, prompt: true, content: true, wordLimit: true },
+    });
+    if (!e) return { ok: false as const, error: "not_found" as const };
+    const [sub, rowCount, rl] = await Promise.all([
+      tx.subscription.findUnique({ where: { userId } }),
+      tx.essayFeedback.count({ where: { essay: { userId }, createdAt: { gte: start } } }),
+      tx.rateLimit.findUnique({ where: { key } }),
+    ]);
+    const tier = resolveActiveTier(sub);
+    const limit = limitsFor(tier).essayFeedbackPerMonth;
+    const rlCount = rl && rl.resetAt > now ? rl.count : 0;
+    const used = Math.max(rowCount, rlCount);
+    if (used >= limit) {
+      return { ok: false as const, error: "quota" as const, quota: { tier, limit, used, left: 0 } };
+    }
+    const nextUsed = used + 1;
+    await tx.rateLimit.upsert({
+      where: { key },
+      create: { key, count: nextUsed, resetAt },
+      update: { count: nextUsed, resetAt },
+    });
+    return {
+      ok: true as const,
+      essay: e,
+      quota: { tier, limit, used: nextUsed, left: Math.max(0, limit - nextUsed) },
+    };
   });
-  return { ok: true as const, feedback: row, quota: { ...q, used: q.used + 1, left: q.left - 1 } };
+
+  if (!reserved.ok) return reserved;
+
+  const ai = await aiFeedback(userId, reserved.essay.prompt, reserved.essay.content, reserved.essay.wordLimit);
+  const result = ai ?? localFeedback(reserved.essay.content, { wordLimit: reserved.essay.wordLimit });
+  try {
+    const row = await prisma.essayFeedback.create({
+      data: { essayId: id, model: ai ? CAL_MODELS.deep : "local-checks", summary: result.summary, commentsJson: result.comments },
+    });
+    return { ok: true as const, feedback: row, quota: reserved.quota };
+  } catch (err) {
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`essay-fb:${userId}`}::text))`;
+      const rl = await tx.rateLimit.findUnique({ where: { key } });
+      if (rl && rl.resetAt > new Date() && rl.count > 0) {
+        await tx.rateLimit.update({ where: { key }, data: { count: rl.count - 1 } });
+      }
+    }).catch(() => {});
+    const stillExists = await prisma.essay.findFirst({ where: { id, userId }, select: { id: true } });
+    if (!stillExists) return { ok: false as const, error: "not_found" as const };
+    throw err;
+  }
 }
 
 const FEEDBACK_SYSTEM = `You give feedback on a student's college application essay. Return ONLY JSON: {"summary": string, "comments": [{"group": "Story"|"Structure"|"Voice"|"Polish", "note": string}]}.
@@ -177,7 +261,12 @@ async function aiFeedback(
   wordLimit: number | null,
 ): Promise<FeedbackResult | null> {
   if (!calConfigured() || countWords(content) < 40) return null;
-  if ((await monthSpendMicro()) >= monthlyBudgetMicro()) return null;
+  if (
+    (await monthSpendMicro()) >= monthlyBudgetMicro() ||
+    (await userMonthSpendMicro(userId)) >= userMonthlyBudgetMicro()
+  ) {
+    return null;
+  }
   const r = await complete({
     model: CAL_MODELS.deep,
     system: FEEDBACK_SYSTEM,

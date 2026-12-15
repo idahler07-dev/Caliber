@@ -1,13 +1,14 @@
 import { normalizeListOrder } from "@/lib/admissions/list-order";
 import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { prisma } from "@/lib/db";
+import { resolveActiveTier } from "@/lib/tier";
 import { syncApplicationDeadlinesForUser } from "@/server/deadlines";
 
 export const FREE_LIST_LIMIT = 8;
 
 export async function addCollegeToList(userId: string, collegeId: string) {
   const result = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`list:${userId}`}::text))`;
 
     const [college, user, existing] = await Promise.all([
       tx.college.findUnique({
@@ -38,7 +39,7 @@ export async function addCollegeToList(userId: string, collegeId: string) {
       return { ok: true as const, alreadyOnList: true, entry: existing };
     }
 
-    const tier = user.subscription?.tier ?? "FREE";
+    const tier = resolveActiveTier(user.subscription);
     if (tier === "FREE" && user._count.listEntries >= FREE_LIST_LIMIT) {
       return {
         ok: false as const,

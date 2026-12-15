@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import nodemailer from "nodemailer";
+import { escapeHtml } from "@/lib/html";
 
 export type MailPayload = {
   to: string;
@@ -107,10 +108,10 @@ export async function sendOtpEmail({
       <h1 style="font-size:24px;line-height:1.25;margin:0 0 12px;">Your sign-in code</h1>
       <p style="font-size:15px;line-height:1.6;color:#3F4650;margin:0 0 20px;">Enter this 6-digit code in Caliber. It expires in 10 minutes.</p>
       <div style="font-size:32px;font-weight:800;letter-spacing:0.2em;background:#F0F0F3;color:#0B1B2B;padding:16px 20px;border-radius:12px;text-align:center;margin:0 0 24px;">
-        ${code}
+        ${escapeHtml(code)}
       </div>
       <p style="margin:0 0 24px;">
-        <a href="${signInUrl}" style="display:inline-block;background:#0B1B2B;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:10px;">
+        <a href="${escapeHtml(signInUrl)}" style="display:inline-block;background:#0B1B2B;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:10px;">
           Continue to Caliber
         </a>
       </p>

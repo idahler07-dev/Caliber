@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { resolveActiveTier } from "@/lib/tier";
 import {
   ERROR_CAUSES, REVIEW_DAYS, DAY_MS, estimateSectionScore, mastery, nextReview, routeModule2, shuffle,
   type ErrorCause,
@@ -6,6 +7,8 @@ import {
 import { SKILLS, SKILL_SLUGS, sectionOf, type Section } from "@/lib/sat/skills";
 import { SEED_QUESTIONS } from "@/lib/sat/bank-seed";
 import { dayKey, getTier, limitsFor } from "@/server/plans";
+
+type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
 /** What a student may see before answering: never the answer or explanation. */
 const PUBLIC_Q = {
@@ -20,15 +23,8 @@ function toPublic(q: { id: string; skill: string; difficulty: number; passage: s
   return { id: q.id, skill: q.skill, difficulty: q.difficulty, passage: q.passage, stem: q.stem, choices: q.choicesJson as string[] };
 }
 
-function startOfDayUtc(): Date {
-  return new Date(`${dayKey()}T00:00:00.000Z`);
-}
-
-export async function ensureBank() {
-  // Idempotent: guarantees the starter bank exists even if the seed was not run.
-  const n = await prisma.satQuestion.count();
-  if (n > 0) return;
-  await importQuestions(SEED_QUESTIONS);
+function startOfDayUtc(d = new Date()): Date {
+  return new Date(`${dayKey(d)}T00:00:00.000Z`);
 }
 
 export type ImportItem = {
@@ -36,23 +32,42 @@ export type ImportItem = {
   choices: string[]; answer: string; hint: string; explanation: string;
 };
 
-export async function importQuestions(items: ImportItem[]) {
+async function importQuestionsTx(tx: TxClient, items: ImportItem[]) {
   let created = 0, updated = 0;
   for (const q of items) {
     const data = {
       skill: q.skill, difficulty: q.difficulty, passage: q.passage ?? null, stem: q.stem,
       choicesJson: q.choices, answer: q.answer, hint: q.hint, explanation: q.explanation, active: true,
     };
-    const existing = await prisma.satQuestion.findUnique({ where: { ref: q.ref }, select: { id: true } });
+    const existing = await tx.satQuestion.findUnique({ where: { ref: q.ref }, select: { id: true } });
     if (existing) {
-      await prisma.satQuestion.update({ where: { ref: q.ref }, data });
+      await tx.satQuestion.update({ where: { ref: q.ref }, data });
       updated++;
     } else {
-      await prisma.satQuestion.create({ data: { ref: q.ref, ...data } });
+      await tx.satQuestion.create({ data: { ref: q.ref, ...data } });
       created++;
     }
   }
   return { created, updated };
+}
+
+export async function ensureBank() {
+  // Idempotent and concurrency-safe: guarantees the starter bank exists even on simultaneous cold starts.
+  const n = await prisma.satQuestion.count();
+  if (n > 0) return;
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('sat-bank-import'::text))`;
+    const count = await tx.satQuestion.count();
+    if (count > 0) return;
+    await importQuestionsTx(tx, SEED_QUESTIONS);
+  });
+}
+
+export async function importQuestions(items: ImportItem[]) {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('sat-bank-import'::text))`;
+    return importQuestionsTx(tx, items);
+  });
 }
 
 export async function practiceQuota(userId: string) {
@@ -95,36 +110,58 @@ export async function submitAnswer(
   userId: string,
   input: { questionId: string; chosen: string; timeMs?: number; usedHint?: boolean; mode?: "PRACTICE" | "REVIEW" },
 ): Promise<AnswerResult> {
-  const mode = input.mode ?? "PRACTICE";
+  const requestedMode = input.mode ?? "PRACTICE";
   if (!["A", "B", "C", "D"].includes(input.chosen)) return { ok: false, error: "bad_choice" };
-  const q = await prisma.satQuestion.findFirst({ where: { id: input.questionId, active: true } });
-  if (!q) return { ok: false, error: "not_found" };
 
-  let left = Infinity;
-  if (mode === "PRACTICE") {
-    const quota = await practiceQuota(userId);
-    if (quota.left <= 0) return { ok: false, error: "daily_limit", left: 0 };
-    left = quota.left - 1;
-  }
-  const correct = input.chosen === q.answer;
-  const now = new Date();
-  const attempt = await prisma.satAttempt.create({
-    data: {
-      userId, questionId: q.id, chosen: input.chosen, correct, mode,
-      timeMs: Math.max(0, Math.min(Math.round(input.timeMs ?? 0), 30 * 60_000)),
-      usedHint: Boolean(input.usedHint),
-    },
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sat-answer:${userId}`}::text))`;
+    const q = await tx.satQuestion.findFirst({ where: { id: input.questionId, active: true } });
+    if (!q) return { ok: false, error: "not_found" };
+
+    const now = new Date();
+    let effectiveMode: "PRACTICE" | "REVIEW" = "PRACTICE";
+    if (requestedMode === "REVIEW") {
+      const dueReview = await tx.satReviewItem.findUnique({
+        where: { userId_questionId: { userId, questionId: q.id } },
+        select: { doneAt: true, dueAt: true },
+      });
+      if (dueReview && !dueReview.doneAt && dueReview.dueAt <= now) {
+        effectiveMode = "REVIEW";
+      }
+    }
+
+    let left = Infinity;
+    if (effectiveMode === "PRACTICE") {
+      const [sub, used] = await Promise.all([
+        tx.subscription.findUnique({ where: { userId } }),
+        tx.satAttempt.count({
+          where: { userId, mode: "PRACTICE", createdAt: { gte: startOfDayUtc(now) } },
+        }),
+      ]);
+      const limit = limitsFor(resolveActiveTier(sub)).satQuestionsPerDay;
+      if (used >= limit) return { ok: false, error: "daily_limit", left: 0 };
+      left = limit - (used + 1);
+    }
+
+    const correct = input.chosen === q.answer;
+    const attempt = await tx.satAttempt.create({
+      data: {
+        userId, questionId: q.id, chosen: input.chosen, correct, mode: effectiveMode,
+        timeMs: Math.max(0, Math.min(Math.round(input.timeMs ?? 0), 30 * 60_000)),
+        usedHint: Boolean(input.usedHint),
+      },
+    });
+    await updateReviewTx(tx, userId, q.id, correct, now);
+    return { ok: true, correct, answer: q.answer, explanation: q.explanation, attemptId: attempt.id, left: Number.isFinite(left) ? left : 999 };
   });
-  await updateReview(userId, q.id, correct, now);
-  return { ok: true, correct, answer: q.answer, explanation: q.explanation, attemptId: attempt.id, left: Number.isFinite(left) ? left : 999 };
 }
 
 /** Wrong answers enter (or restart) the review queue. Right answers advance an existing item. */
-async function updateReview(userId: string, questionId: string, correct: boolean, now: Date) {
-  const item = await prisma.satReviewItem.findUnique({ where: { userId_questionId: { userId, questionId } } });
+async function updateReviewTx(tx: TxClient, userId: string, questionId: string, correct: boolean, now: Date) {
+  const item = await tx.satReviewItem.findUnique({ where: { userId_questionId: { userId, questionId } } });
   if (!item) {
     if (!correct) {
-      await prisma.satReviewItem.create({
+      await tx.satReviewItem.create({
         data: { userId, questionId, stage: 0, dueAt: new Date(now.getTime() + REVIEW_DAYS[0] * DAY_MS) },
       });
     }
@@ -133,7 +170,7 @@ async function updateReview(userId: string, questionId: string, correct: boolean
   // Only advance once the item is due; practising early does not skip a stage.
   if (correct && item.dueAt > now && !item.doneAt) return;
   const n = nextReview(item.stage, correct, now);
-  await prisma.satReviewItem.update({
+  await tx.satReviewItem.update({
     where: { id: item.id },
     data: { stage: n.stage, dueAt: n.dueAt, doneAt: n.done ? now : null },
   });
@@ -197,9 +234,9 @@ export async function progress(userId: string) {
 
 export const MODULE_SIZE = 4;
 
-async function pickQuestions(section: Section, difficulties: number[], exclude: string[], n: number) {
+async function pickQuestionsTx(tx: TxClient, section: Section, difficulties: number[], exclude: string[], n: number) {
   const skills = SKILL_SLUGS.filter((s) => sectionOf(s) === section);
-  const pool = await prisma.satQuestion.findMany({
+  const pool = await tx.satQuestion.findMany({
     where: { active: true, skill: { in: skills }, difficulty: { in: difficulties }, id: { notIn: exclude } },
     select: { id: true },
   });
@@ -208,16 +245,21 @@ async function pickQuestions(section: Section, difficulties: number[], exclude: 
 
 export async function startTest(userId: string, section: Section) {
   await ensureBank();
-  const open = await prisma.satTest.findFirst({ where: { userId, status: "IN_PROGRESS" } });
-  if (open) return { ok: true as const, id: open.id, resumed: true };
-  const tier = await getTier(userId);
-  const limit = limitsFor(tier).practiceTests;
-  const count = await prisma.satTest.count({ where: { userId } });
-  if (count >= limit) return { ok: false as const, error: "plan_limit" as const };
-  const m1 = await pickQuestions(section, [1, 2], [], MODULE_SIZE);
-  if (m1.length < MODULE_SIZE) return { ok: false as const, error: "not_enough_questions" as const };
-  const t = await prisma.satTest.create({ data: { userId, section, m1Json: m1 } });
-  return { ok: true as const, id: t.id, resumed: false };
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sat-test-start:${userId}`}::text))`;
+    const open = await tx.satTest.findFirst({ where: { userId, status: "IN_PROGRESS" } });
+    if (open) return { ok: true as const, id: open.id, resumed: true };
+    const [sub, count] = await Promise.all([
+      tx.subscription.findUnique({ where: { userId } }),
+      tx.satTest.count({ where: { userId } }),
+    ]);
+    const limit = limitsFor(resolveActiveTier(sub)).practiceTests;
+    if (count >= limit) return { ok: false as const, error: "plan_limit" as const };
+    const m1 = await pickQuestionsTx(tx, section, [1, 2], [], MODULE_SIZE);
+    if (m1.length < MODULE_SIZE) return { ok: false as const, error: "not_enough_questions" as const };
+    const t = await tx.satTest.create({ data: { userId, section, m1Json: m1 } });
+    return { ok: true as const, id: t.id, resumed: false };
+  });
 }
 
 export async function getTest(userId: string, id: string) {
@@ -249,49 +291,55 @@ export async function getTest(userId: string, id: string) {
 
 export async function answerTest(userId: string, id: string, questionId: string, chosen: string) {
   if (!["A", "B", "C", "D"].includes(chosen)) return { ok: false as const, error: "bad_choice" as const };
-  const t = await prisma.satTest.findFirst({ where: { id, userId, status: "IN_PROGRESS" } });
-  if (!t) return { ok: false as const, error: "not_found" as const };
-  const live = ((t.m2Json as string[] | null) ?? (t.m1Json as string[]));
-  if (!live.includes(questionId)) return { ok: false as const, error: "not_in_module" as const };
-  const answers = { ...(t.answersJson as Record<string, string>), [questionId]: chosen };
-  await prisma.satTest.update({ where: { id }, data: { answersJson: answers } });
-  return { ok: true as const };
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sat-test:${id}`}::text))`;
+    const t = await tx.satTest.findFirst({ where: { id, userId, status: "IN_PROGRESS" } });
+    if (!t) return { ok: false as const, error: "not_found" as const };
+    const live = ((t.m2Json as string[] | null) ?? (t.m1Json as string[]));
+    if (!live.includes(questionId)) return { ok: false as const, error: "not_in_module" as const };
+    const answers = { ...(t.answersJson as Record<string, string>), [questionId]: chosen };
+    await tx.satTest.update({ where: { id }, data: { answersJson: answers } });
+    return { ok: true as const };
+  });
 }
 
 export async function submitModule(userId: string, id: string) {
-  const t = await prisma.satTest.findFirst({ where: { id, userId, status: "IN_PROGRESS" } });
-  if (!t) return { ok: false as const, error: "not_found" as const };
-  const answers = t.answersJson as Record<string, string>;
-  const m1 = t.m1Json as string[];
-  const m2 = t.m2Json as string[] | null;
-  const key = async (ids: string[]) => {
-    const rows = await prisma.satQuestion.findMany({ where: { id: { in: ids } }, select: { id: true, answer: true } });
-    return new Map(rows.map((r) => [r.id, r.answer]));
-  };
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sat-test:${id}`}::text))`;
+    const t = await tx.satTest.findFirst({ where: { id, userId, status: "IN_PROGRESS" } });
+    if (!t) return { ok: false as const, error: "not_found" as const };
+    const answers = t.answersJson as Record<string, string>;
+    const m1 = t.m1Json as string[];
+    const m2 = t.m2Json as string[] | null;
+    const keyTx = async (ids: string[]) => {
+      const rows = await tx.satQuestion.findMany({ where: { id: { in: ids } }, select: { id: true, answer: true } });
+      return new Map(rows.map((r) => [r.id, r.answer]));
+    };
 
-  if (!m2) {
-    const k = await key(m1);
-    const correct = m1.filter((q) => answers[q] && answers[q] === k.get(q)).length;
-    const route = routeModule2(correct, m1.length);
-    const next = await pickQuestions(t.section as Section, route === "HARD" ? [3, 2] : [1, 2], m1, MODULE_SIZE);
-    if (next.length === 0) return { ok: false as const, error: "not_enough_questions" as const };
-    await prisma.satTest.update({ where: { id }, data: { m2Json: next, route } });
-    return { ok: true as const, done: false as const, route };
-  }
+    if (!m2) {
+      const k = await keyTx(m1);
+      const correct = m1.filter((q) => answers[q] && answers[q] === k.get(q)).length;
+      const route = routeModule2(correct, m1.length);
+      const next = await pickQuestionsTx(tx, t.section as Section, route === "HARD" ? [3, 2] : [1, 2], m1, MODULE_SIZE);
+      if (next.length === 0) return { ok: false as const, error: "not_enough_questions" as const };
+      await tx.satTest.update({ where: { id }, data: { m2Json: next, route } });
+      return { ok: true as const, done: false as const, route };
+    }
 
-  const all = [...m1, ...m2];
-  const k = await key(all);
-  const correctIds = all.filter((q) => answers[q] && answers[q] === k.get(q));
-  const score = estimateSectionScore(correctIds.length, all.length, (t.route as "HARD" | "EASY") ?? "EASY");
-  const now = new Date();
-  await prisma.satTest.update({ where: { id }, data: { status: "DONE", finishedAt: now, scoreEstimate: score } });
-  for (const q of all) {
-    const chosen = answers[q] ?? null;
-    const correct = chosen !== null && chosen === k.get(q);
-    await prisma.satAttempt.create({ data: { userId, questionId: q, chosen, correct, mode: "TEST", testId: id } });
-    await updateReview(userId, q, correct, now);
-  }
-  return { ok: true as const, done: true as const, scoreEstimate: score, correct: correctIds.length, total: all.length };
+    const all = [...m1, ...m2];
+    const k = await keyTx(all);
+    const correctIds = all.filter((q) => answers[q] && answers[q] === k.get(q));
+    const score = estimateSectionScore(correctIds.length, all.length, (t.route as "HARD" | "EASY") ?? "EASY");
+    const now = new Date();
+    await tx.satTest.update({ where: { id }, data: { status: "DONE", finishedAt: now, scoreEstimate: score } });
+    for (const q of all) {
+      const chosen = answers[q] ?? null;
+      const correct = chosen !== null && chosen === k.get(q);
+      await tx.satAttempt.create({ data: { userId, questionId: q, chosen, correct, mode: "TEST", testId: id } });
+      await updateReviewTx(tx, userId, q, correct, now);
+    }
+    return { ok: true as const, done: true as const, scoreEstimate: score, correct: correctIds.length, total: all.length };
+  });
 }
 
 export async function listTests(userId: string) {

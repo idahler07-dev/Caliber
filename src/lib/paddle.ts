@@ -11,21 +11,26 @@ export function verifyPaddleSignature(
   opts: { toleranceSeconds?: number; now?: number } = {},
 ): boolean {
   if (!header || !secret) return false;
-  const parts = Object.fromEntries(
-    header.split(";").map((kv) => {
-      const i = kv.indexOf("=");
-      return [kv.slice(0, i).trim(), kv.slice(i + 1).trim()];
-    }),
-  );
-  const ts = parts.ts;
-  const h1 = parts.h1;
-  if (!ts || !h1 || !/^\d+$/.test(ts) || !/^[0-9a-f]{64}$/i.test(h1)) return false;
+  let ts: string | undefined;
+  const h1s: string[] = [];
+  for (const kv of header.split(";")) {
+    const i = kv.indexOf("=");
+    if (i <= 0) continue;
+    const k = kv.slice(0, i).trim();
+    const v = kv.slice(i + 1).trim();
+    if (k === "ts") ts = v;
+    else if (k === "h1" && v) h1s.push(v);
+  }
+  if (!ts || h1s.length === 0 || !/^\d+$/.test(ts)) return false;
   const now = opts.now ?? Math.floor(Date.now() / 1000);
   const tol = opts.toleranceSeconds ?? 300;
   if (Math.abs(now - Number(ts)) > tol) return false;
   const expected = createHmac("sha256", secret).update(`${ts}:${rawBody}`).digest();
-  const given = Buffer.from(h1, "hex");
-  return given.length === expected.length && timingSafeEqual(given, expected);
+  return h1s.some((h1) => {
+    if (!/^[0-9a-f]{64}$/i.test(h1)) return false;
+    const given = Buffer.from(h1, "hex");
+    return given.length === expected.length && timingSafeEqual(given, expected);
+  });
 }
 
 export type PaddleEvent = {

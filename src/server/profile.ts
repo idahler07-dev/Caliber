@@ -286,28 +286,31 @@ export async function updatePreferences(
 }
 
 export async function addActivity(userId: string, input: ActivityCreateInput) {
-  const count = await prisma.activity.count({ where: { userId } });
-  if (count >= MAX_ACTIVITIES) {
-    return {
-      ok: false as const,
-      error: "limit_reached" as const,
-      limit: MAX_ACTIVITIES,
-    };
-  }
-  const activity = await prisma.activity.create({
-    data: {
-      userId,
-      title: input.title,
-      type: input.type || null,
-      role: input.role || null,
-      organization: input.organization || null,
-      description: input.description || null,
-      hoursPerWeek: input.hoursPerWeek ?? null,
-      weeksPerYear: input.weeksPerYear ?? null,
-      position: count,
-    },
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`profile-activity:${userId}`}::text))`;
+    const count = await tx.activity.count({ where: { userId } });
+    if (count >= MAX_ACTIVITIES) {
+      return {
+        ok: false as const,
+        error: "limit_reached" as const,
+        limit: MAX_ACTIVITIES,
+      };
+    }
+    const activity = await tx.activity.create({
+      data: {
+        userId,
+        title: input.title,
+        type: input.type || null,
+        role: input.role || null,
+        organization: input.organization || null,
+        description: input.description || null,
+        hoursPerWeek: input.hoursPerWeek ?? null,
+        weeksPerYear: input.weeksPerYear ?? null,
+        position: count,
+      },
+    });
+    return { ok: true as const, activity };
   });
-  return { ok: true as const, activity };
 }
 
 export async function deleteActivity(userId: string, id: string) {
@@ -318,24 +321,27 @@ export async function deleteActivity(userId: string, id: string) {
 }
 
 export async function addHonor(userId: string, input: HonorCreateInput) {
-  const count = await prisma.honor.count({ where: { userId } });
-  if (count >= MAX_HONORS) {
-    return {
-      ok: false as const,
-      error: "limit_reached" as const,
-      limit: MAX_HONORS,
-    };
-  }
-  const honor = await prisma.honor.create({
-    data: {
-      userId,
-      title: input.title,
-      level: input.level || null,
-      gradeLevel: input.gradeLevel || null,
-      position: count,
-    },
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`profile-honor:${userId}`}::text))`;
+    const count = await tx.honor.count({ where: { userId } });
+    if (count >= MAX_HONORS) {
+      return {
+        ok: false as const,
+        error: "limit_reached" as const,
+        limit: MAX_HONORS,
+      };
+    }
+    const honor = await tx.honor.create({
+      data: {
+        userId,
+        title: input.title,
+        level: input.level || null,
+        gradeLevel: input.gradeLevel || null,
+        position: count,
+      },
+    });
+    return { ok: true as const, honor };
   });
-  return { ok: true as const, honor };
 }
 
 export async function deleteHonor(userId: string, id: string) {
