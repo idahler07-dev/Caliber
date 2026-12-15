@@ -1,6 +1,7 @@
 import * as React from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import { ArrowLeft, ArrowRight, Book, Chat, Check, ChevronRight, File, GraduationCap, Grid, Home, Mail, MailOpen, User, Wallet } from "../../components/icons";
+import { ArrowLeft, ArrowRight, Book, Briefcase, CalendarCheck, Chat, ChartLine, Check, CheckCircle, ChevronRight, Clock, Code, Compass, Dna, File, Globe, GraduationCap, Grid, Home, Mail, MailOpen, User, Wallet } from "../../components/icons";
+import { BR, IN, NG, UZ, VN } from "country-flag-icons/react/3x2";
 import { Button } from "../../components/button";
 import { ConfirmButton, PlayButton } from "../../components/confirm-button";
 import { Card, FieldError, Input, Kbd, Label, ListRow, Overline, Progress, Segmented } from "../../components/controls";
@@ -304,7 +305,31 @@ const RISE: Variants = {
   exit: { opacity: 0, transition: { duration: 0.12 } },
 };
 
-function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; options: string[]; picked?: string; onPick: (v: string) => void; onLook?: (el: Element | null) => void }) {
+/*
+ * Answer visuals (onboarding plan, Dec 15, after Daler's 1609 screens): each
+ * question gets the picker that fits its answers, all built on the same
+ * radio-button behaviour (letter keys A, B, C... still answer):
+ * - grade: a row of tiles with the number large; the line under the row says
+ *   when that grade applies, for the tile you point at or focus.
+ * - country: real flags (country-flag-icons, 3:2 SVGs).
+ * - sat and major: an icon and, for sat, one short line each.
+ */
+const APPLY_YEAR: Record<string, string> = {
+  "Grade 9": "You'd apply in fall 2029",
+  "Grade 10": "You'd apply in fall 2028",
+  "Grade 11": "You'd apply in fall 2027",
+  "Grade 12": "You're applying this fall",
+  "Gap year": "You can apply this fall",
+};
+const FLAG: Record<string, React.ComponentType<React.SVGProps<SVGSVGElement> & { title?: string }>> = { India: IN, Uzbekistan: UZ, Nigeria: NG, Vietnam: VN, Brazil: BR };
+const SAT_META: Record<string, { icon: typeof Check; line: string }> = {
+  Yes: { icon: CheckCircle, line: "I have a score" },
+  "It's booked": { icon: CalendarCheck, line: "I have a test date" },
+  "Not yet": { icon: Clock, line: "We'll plan it together" },
+};
+const MAJOR_ICON: Record<string, typeof Check> = { "Computer science": Code, Business: Briefcase, Biology: Dna, Economics: ChartLine, "Not sure yet": Compass };
+
+function ChoiceList({ name, kind, options, picked, onPick, onLook }: { name: string; kind?: string; options: string[]; picked?: string; onPick: (v: string) => void; onLook?: (el: Element | null) => void }) {
   // letter keys: press A, B, C… to answer (not while typing in a field)
   React.useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -315,47 +340,89 @@ function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; o
     addEventListener("keydown", on);
     return () => removeEventListener("keydown", on);
   }, [options, onPick]);
+  const [hover, setHover] = React.useState<string>();
+  const look = (o: string | undefined, el: Element | null) => (setHover(o), onLook?.(el));
+  const tiles = kind === "grade";
+  const common = (o: string) => ({
+    key: o,
+    variants: RISE,
+    type: "button" as const,
+    role: "radio",
+    "aria-checked": picked === o,
+    "data-choice": o,
+    onClick: () => onPick(o),
+    onPointerEnter: (e: React.PointerEvent<HTMLButtonElement>) => look(o, e.currentTarget),
+    onPointerLeave: () => look(undefined, null),
+    onFocus: (e: React.FocusEvent<HTMLButtonElement>) => look(o, e.currentTarget),
+    onBlur: () => look(undefined, null),
+    whileTap: { scale: 0.985 },
+  });
+  const frame = (on: boolean) =>
+    cn(
+      "bg-white text-ink outline-none transition-[background-color,box-shadow,transform] duration-150",
+      "shadow-[0_0_0_1px_var(--border)] hover:-translate-y-px hover:shadow-[0_0_0_1px_var(--input),0_6px_16px_-10px_rgba(20,21,31,.3)] focus-visible:shadow-[0_0_0_2px_var(--brand),0_0_0_5px_var(--brand-bg)]",
+      on && "bg-brand-bg shadow-[0_0_0_2px_var(--brand)] hover:translate-y-0 hover:shadow-[0_0_0_2px_var(--brand)]",
+    );
+
+  if (tiles) {
+    const said = hover ?? picked;
+    return (
+      <div className="flex flex-col gap-3">
+        <div role="radiogroup" aria-label={name} className="grid grid-cols-5 gap-2.5 max-sm:gap-2">
+          {options.map((o) => {
+            const on = picked === o;
+            const gap = o === "Gap year";
+            return (
+              <motion.button {...common(o)} className={cn(frame(on), "flex h-[92px] flex-col items-center justify-center gap-1 rounded-[16px] max-sm:h-20")}>
+                <span className={cn("text-[28px] font-bold leading-none tracking-[-.02em] tabular-nums max-sm:text-[24px]", gap && "text-[20px] max-sm:text-[17px]", on && "text-brand-text")}>{gap ? "Gap" : o.replace("Grade ", "")}</span>
+                <span className="text-caption font-medium text-muted-foreground">{gap ? "year" : "Grade"}</span>
+              </motion.button>
+            );
+          })}
+        </div>
+        <motion.p variants={RISE} aria-live="polite" className="flex h-6 items-center justify-center gap-2 text-sm font-medium text-ink-2 lg:justify-start">
+          <CalendarCheck className="size-4 text-brand" aria-hidden="true" />
+          {said ? APPLY_YEAR[said] : "I'll plan your timeline from this"}
+        </motion.p>
+      </div>
+    );
+  }
+
   return (
-    <div role="radiogroup" aria-label={name} className="flex flex-col gap-2.5">
+    <div role="radiogroup" aria-label={name} className={cn("grid gap-2.5", kind === "country" && "grid-cols-2 max-sm:grid-cols-1")}>
       {options.map((o, n) => {
         const on = picked === o;
+        const Flag = kind === "country" ? FLAG[o] : undefined;
+        const meta = kind === "sat" ? SAT_META[o] : undefined;
+        const Icon = meta?.icon ?? (kind === "major" ? MAJOR_ICON[o] : kind === "country" && !Flag ? Globe : undefined);
         return (
           <motion.button
-            key={o}
-            variants={RISE}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            data-choice={o}
-            onClick={() => onPick(o)}
-            onPointerEnter={(e) => onLook?.(e.currentTarget)}
-            onPointerLeave={() => onLook?.(null)}
-            onFocus={(e) => onLook?.(e.currentTarget)}
-            onBlur={() => onLook?.(null)}
-            whileTap={{ scale: 0.985 }}
-            className={cn(
-              "group/opt flex h-[58px] items-center gap-3.5 rounded-[18px] bg-white pr-4 pl-3 text-left text-field font-semibold text-ink outline-none max-sm:h-14",
-              "shadow-[0_0_0_1px_var(--border),0_1px_2px_rgba(11,27,43,.05)] transition-[background-color,box-shadow,transform] duration-150",
-              "hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(11,27,43,.2),0_6px_16px_-8px_rgba(11,27,43,.25)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(11,27,43,.08)]",
-              on && "shadow-[0_0_0_2px_var(--cal-strong)] hover:translate-y-0 hover:shadow-[0_0_0_2px_var(--cal-strong)]",
-            )}
+            {...common(o)}
+            className={cn(frame(on), "group/opt flex items-center gap-3.5 rounded-[16px] pr-4 pl-3 text-left text-field font-semibold", meta ? "h-[68px]" : "h-[58px] max-sm:h-14")}
           >
-            <span
-              aria-hidden
-              className={cn(
-                "grid size-8 shrink-0 place-items-center rounded-[10px] text-label font-bold transition-colors duration-150",
-                on ? "bg-cal-strong text-white" : "bg-muted text-ink-2 group-hover/opt:bg-ink group-hover/opt:text-white",
-              )}
-            >
-              {String.fromCharCode(65 + n)}
+            {Flag ? (
+              <span aria-hidden className="grid size-8 shrink-0 place-items-center">
+                <Flag className="h-[18px] w-[27px] rounded-[3px] shadow-[0_0_0_1px_rgba(20,21,31,.12)]" />
+              </span>
+            ) : Icon ? (
+              <span aria-hidden className={cn("grid size-9 shrink-0 place-items-center rounded-[10px] transition-colors duration-150", on ? "bg-brand text-white" : "bg-tile text-ink-2 group-hover/opt:text-ink")}>
+                <Icon className="size-[18px]" />
+              </span>
+            ) : (
+              <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-[10px] text-label font-bold transition-colors duration-150", on ? "bg-brand text-white" : "bg-tile text-ink-2")}>
+                {String.fromCharCode(65 + n)}
+              </span>
+            )}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span>{o}</span>
+              {meta && <span className="text-label font-medium text-muted-foreground">{meta.line}</span>}
             </span>
-            <span className="flex-1">{o}</span>
             <motion.span
               aria-hidden
               initial={false}
               animate={{ scale: on ? 1 : 0.4, opacity: on ? 1 : 0 }}
               transition={{ type: "spring", stiffness: 600, damping: 28 }}
-              className="grid size-6 place-items-center rounded-full bg-cal-strong text-white"
+              className="grid size-6 place-items-center rounded-full bg-brand text-white"
             >
               <Check className="size-3.5" bold />
             </motion.span>
@@ -363,6 +430,61 @@ function ChoiceList({ name, options, picked, onPick, onLook }: { name: string; o
         );
       })}
     </div>
+  );
+}
+
+/*
+ * SAT score picker, shown under the answers once "Yes" is picked (like 1609's
+ * goal step): seven bars from 1000 to 1600, tap one; the chosen score shows
+ * large. Arrow keys move it. Continue answers "Yes", so Cal's leap plays as before.
+ */
+const SCORES = [1000, 1100, 1200, 1300, 1400, 1500, 1600];
+function ScorePicker({ value, onChange, onDone }: { value: number; onChange: (v: number) => void; onDone: () => void }) {
+  return (
+    <motion.div variants={RISE} initial="enter" animate="center" className="flex flex-col gap-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]">
+      <div className="flex items-baseline justify-between">
+        <span className="text-sm font-semibold text-ink">Your best score</span>
+        <span className="text-[28px] font-bold leading-none tracking-[-.02em] text-ink tabular-nums">{value}</span>
+      </div>
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-label="Your best SAT score"
+        aria-valuemin={400}
+        aria-valuemax={1600}
+        aria-valuenow={value}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowUp") (e.preventDefault(), onChange(Math.min(1600, value + 10)));
+          if (e.key === "ArrowLeft" || e.key === "ArrowDown") (e.preventDefault(), onChange(Math.max(400, value - 10)));
+          if (e.key === "Enter") onDone();
+        }}
+        className="flex h-24 items-end gap-2 rounded-lg outline-2 outline-offset-4 outline-transparent focus-visible:outline-brand"
+      >
+        {SCORES.map((sc, k) => {
+          const on = value >= sc && value < sc + 100;
+          const below = value >= sc + 100;
+          return (
+            <button
+              key={sc}
+              type="button"
+              tabIndex={-1}
+              aria-label={`${sc}`}
+              onClick={() => onChange(sc)}
+              className={cn("flex-1 cursor-pointer rounded-t-[6px] rounded-b-[3px] transition-colors duration-150", on ? "bg-brand" : below ? "bg-brand-line" : "bg-tile hover:bg-soft")}
+              style={{ height: `${34 + k * 11}%` }}
+            />
+          );
+        })}
+      </div>
+      <div className="flex justify-between text-caption text-muted-foreground tabular-nums" aria-hidden="true">
+        <span>1000</span>
+        <span>1600</span>
+      </div>
+      <Button size="lg" onClick={onDone}>
+        Continue
+        <ArrowRight />
+      </Button>
+    </motion.div>
   );
 }
 
@@ -393,7 +515,7 @@ function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode;
           {step}
         </motion.div>
       )}
-      <motion.h1 variants={RISE} ref={refEl} tabIndex={-1} className="max-w-[22ch] text-h2 font-extrabold tracking-[-0.02em] text-balance text-ink outline-none sm:text-[30px] sm:leading-[38px] lg:text-[34px] lg:leading-[42px]">
+      <motion.h1 variants={RISE} ref={refEl} tabIndex={-1} className="max-w-[22ch] text-h2 font-bold tracking-[-0.02em] text-balance text-ink outline-none sm:text-[30px] sm:leading-[38px] lg:text-[34px] lg:leading-[42px]">
         {children}
       </motion.h1>
       {hint && (
@@ -405,12 +527,62 @@ function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode;
   );
 }
 
+/*
+ * Summary (onboarding plan, Dec 15; after 1609's results step): your road from
+ * today to applying, five stops on one line, with the four answers as small
+ * chips under it. Dates come from the grade (the preview's today is Oct 2026).
+ */
+const APPLY_IN: Record<string, number> = { "Grade 9": 2029, "Grade 10": 2028, "Grade 11": 2027, "Grade 12": 2026, "Gap year": 2026 };
+function PlanTimeline({ grade, sat }: { grade?: string; sat?: string }) {
+  const y = APPLY_IN[grade ?? ""] ?? 2027;
+  const now = y === 2026;
+  const stops = [
+    { name: "Today", when: "Oct 2026", done: true },
+    { name: "SAT", when: sat === "Yes" ? "Done" : sat === "It's booked" ? "Booked" : now ? "Dec 2026" : `Mar ${y}`, done: sat === "Yes" },
+    { name: "College list", when: now ? "This month" : `Jun ${y}`, done: false },
+    { name: "Essays", when: now ? "Nov 2026" : `Aug ${y}`, done: false },
+    { name: "Apply", when: `Nov ${y}`, done: false, end: true },
+  ];
+  return (
+    <ol aria-label="Your plan" className="relative grid grid-cols-5 max-sm:grid-cols-1 max-sm:gap-3">
+      <span aria-hidden className="absolute top-[7px] right-[10%] left-[10%] h-0.5 rounded-full bg-track max-sm:top-2 max-sm:right-auto max-sm:bottom-2 max-sm:left-[7px] max-sm:h-auto max-sm:w-0.5" />
+      <motion.span
+        aria-hidden
+        className="absolute top-[7px] left-[10%] h-0.5 origin-left rounded-full bg-brand max-sm:hidden"
+        style={{ width: sat === "Yes" ? "20%" : "0%" }}
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: 0.6, delay: 0.3, ease: EO }}
+      />
+      {stops.map((st) => (
+        <li key={st.name} className="relative flex flex-col items-center gap-2 text-center max-sm:flex-row max-sm:gap-3 max-sm:text-left">
+          <span
+            aria-hidden
+            className={cn(
+              "relative grid size-4 shrink-0 place-items-center rounded-full",
+              st.done ? "bg-brand" : st.end ? "bg-white shadow-[inset_0_0_0_2px_var(--brand)]" : "bg-white shadow-[inset_0_0_0_2px_var(--input)]",
+            )}
+          >
+            {st.done && <Check className="size-2.5 text-white" bold />}
+          </span>
+          <span className="flex flex-col max-sm:flex-1 max-sm:flex-row max-sm:items-baseline max-sm:justify-between">
+            <span className={cn("text-sm font-semibold", st.end ? "text-brand-text" : "text-ink")}>{st.name}</span>
+            <span className="text-label text-muted-foreground tabular-nums">{st.when}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function OnboardingScreen() {
   const [answers, setAnswers] = React.useState<Record<string, string>>({});
   const [step, setStep] = React.useState<Step>(0);
   const [dir, setDir] = React.useState(1);
   const [draft, setDraft] = React.useState(QUESTIONS[0]!.typed?.prefill ?? "");
   const [picked, setPicked] = React.useState<string>();
+  const [score, setScore] = React.useState(1200); // SAT score, asked only after "Yes"
+  const [scoreOpen, setScoreOpen] = React.useState(false);
   const [small, setSmall] = React.useState(false);
   const heading = React.useRef<HTMLHeadingElement>(null);
   const cal = useCalStage(small ? 72 : 96);
@@ -430,6 +602,7 @@ export function OnboardingScreen() {
   const go = (to: Step, d: number) => {
     setDir(d);
     setPicked(undefined);
+    setScoreOpen(false);
     setStep(to);
     if (typeof to === "number") setDraft(answers[QUESTIONS[to]!.key] && !QUESTIONS[to]!.options ? answers[QUESTIONS[to]!.key]! : (QUESTIONS[to]!.typed?.prefill ?? ""));
   };
@@ -661,8 +834,20 @@ export function OnboardingScreen() {
             <motion.section key={"a" + String(step)} custom={dir} variants={PAGE} initial="enter" animate="center" exit="exit" className="mx-auto flex max-w-[520px] flex-col gap-3 lg:mx-0">
               {q?.options && (
                 <>
-                  <ChoiceList name={q.ask(answers)} options={q.options} picked={picked ?? answers[q.key]} onPick={answer} onLook={look} />
-                  <motion.p variants={RISE} className="mt-1 text-caption text-muted-foreground max-sm:hidden">
+                  <ChoiceList
+                    name={q.ask(answers)}
+                    kind={q.key}
+                    options={q.options}
+                    picked={picked ?? answers[q.key]}
+                    onPick={(v) => {
+                      // "Yes" to the SAT opens the score picker first; Continue there answers, so Cal's leap plays as before
+                      if (q.key === "sat" && v === "Yes") return void (setPicked("Yes"), setScoreOpen(true), poke());
+                      void answer(v);
+                    }}
+                    onLook={look}
+                  />
+                  {q.key === "sat" && scoreOpen && <ScorePicker value={score} onChange={(v) => (setScore(v), poke())} onDone={() => void answer("Yes")} />}
+                  <motion.p variants={RISE} className={cn("mt-1 text-caption text-muted-foreground max-sm:hidden", scoreOpen && "hidden")}>
                     Tip: press <Kbd>A</Kbd> to <Kbd>{String.fromCharCode(64 + q.options.length)}</Kbd> to answer.
                   </motion.p>
                 </>
@@ -702,14 +887,24 @@ export function OnboardingScreen() {
               )}
               {step === "recap" && (
                 <>
-                  <motion.dl data-recap variants={RISE} className="divide-y rounded-[22px] bg-white px-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
-                    {QUESTIONS.slice(1).map((qq) => (
-                      <div key={qq.key} className="flex items-center justify-between gap-4 py-3.5 text-body">
-                        <dt className="text-ink-2">{{ grade: "Grade", country: "Lives in", sat: "SAT", major: "Wants to study" }[qq.key]}</dt>
-                        <dd className={cn("text-right font-semibold", shown(qq.key) ? "text-ink" : "text-muted-foreground")}>{shown(qq.key) ?? "Not given"}</dd>
-                      </div>
-                    ))}
-                  </motion.dl>
+                  <motion.div data-recap variants={RISE} className="flex flex-col gap-5 rounded-[22px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]">
+                    <div className="text-sm font-semibold text-ink">Your road to applying</div>
+                    <PlanTimeline grade={shown("grade")} sat={shown("sat")} />
+                    <div className="flex flex-wrap gap-2 border-t pt-4">
+                      {QUESTIONS.slice(1).map((qq) => {
+                        const v = shown(qq.key);
+                        const Flag = qq.key === "country" && v ? FLAG[v] : undefined;
+                        const Icon = qq.key === "grade" ? GraduationCap : qq.key === "sat" ? Book : qq.key === "major" ? (v && MAJOR_ICON[v]) || Compass : Globe;
+                        const text = !v ? "Not given" : qq.key === "sat" ? (v === "Yes" ? `SAT ${score}` : v === "It's booked" ? "SAT booked" : "No SAT yet") : v;
+                        return (
+                          <span key={qq.key} className={cn("inline-flex h-8 items-center gap-2 rounded-full bg-tile pr-3 pl-2.5 text-label font-semibold", v ? "text-ink" : "text-muted-foreground")}>
+                            {Flag ? <Flag aria-hidden className="h-3 w-[18px] rounded-[2px]" /> : <Icon aria-hidden className="size-4 text-ink-2" />}
+                            {text}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
                   <motion.div variants={RISE} className="mt-2 flex flex-col gap-2">
                     <Button ref={cta} size="lg" onClick={() => (location.hash = "#home")}>
                       Show my colleges
@@ -845,9 +1040,7 @@ export function HomeScreen() {
         <div className="flex flex-col gap-5">
           {/* Next step: the one primary action of the page */}
           <Card className="gap-4 bg-ink p-6 text-white shadow-[var(--sh-md)] max-md:p-5">
-            <div className="text-xs font-semibold uppercase tracking-[.06em] text-white/70">
-              Next step
-            </div>
+            <div className="text-label font-semibold text-white/60">Next step</div>
             {mode === "loading" ? (
               <Loading label="Loading your next step">
                 <div className="h-7 w-2/3 rounded-lg bg-white/12" />
@@ -934,7 +1127,7 @@ export function HomeScreen() {
             {mode === "loading" ? (
               <Loading label="Loading today's set"><Skeleton className="h-14 w-full rounded-xl" /></Loading>
             ) : (
-              <div className="flex items-center gap-4 rounded-2xl bg-tile p-4">
+              <div className="flex items-center gap-4">
                 <PlayButton label="Practise today's set" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-body font-semibold">Algebra and Transitions</div>

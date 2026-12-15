@@ -2,8 +2,10 @@
  * Caliber design tokens, from the Caliber UI kit (first design page).
  * Tailwind CSS v4. Import once in the app's global stylesheet:
  *   @import "tailwindcss"; @import "./tokens.css";
- * Colours are Radix Colors steps: slate (neutrals), cyan (Cal, progress),
- * jade (correct), tomato (wrong, delete), orange (streak, once per screen).
+ * Colours are Radix Colors steps (colour plan, Dec 15): slate neutrals, a
+ * neutral near-black ink, one accent (iris: main buttons, links, focus,
+ * progress, Cal), green for right answers, red for wrong answers and "due
+ * within 3 days". No amber, no orange.
  * Light theme only.
  */
 
@@ -61,6 +63,12 @@
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-hover: var(--ink-hover);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-bg: var(--brand-bg);
+  --color-brand-line: var(--brand-line);
+  --color-brand-text: var(--brand-text);
   --color-subtle: var(--subtle);
   --color-tile: var(--tile);
   --color-soft: var(--soft);
@@ -116,27 +124,33 @@
   --radius: 0.75rem; /* 12px: buttons and choices */
 
   --background: #fff;
-  --foreground: #0b1b2b;
+  --foreground: #14151f;
   --card: #fff;
-  --card-foreground: #0b1b2b;
+  --card-foreground: #14151f;
   --popover: #fff;
-  --popover-foreground: #0b1b2b;
-  --primary: #0b1b2b;
+  --popover-foreground: #14151f;
+  --primary: #5b5bd6;
   --primary-foreground: #fff;
   --secondary: #fff;
-  --secondary-foreground: #0b1b2b;
+  --secondary-foreground: #14151f;
   --muted: #f0f0f3; /* slate 3 */
   --muted-foreground: #60646c; /* slate 11 */
   --accent: #e8e8ec;
-  --accent-foreground: #0b1b2b;
-  --destructive: #d13415;
+  --accent-foreground: #14151f;
+  --destructive: #ce2c31;
   --border: #e0e1e6; /* slate 5 */
   --input: #cdced6; /* slate 7 */
-  --ring: #0b1b2b;
+  --ring: #5b5bd6;
 
-  --ink: #0b1b2b; /* text, main button */
-  --ink-2: #3f4650; /* body copy */
-  --ink-hover: #1b2c3f;
+  --ink: #14151f; /* text, the one dark card; a neutral near-black, not navy */
+  --brand: #5b5bd6; /* iris 9: the one accent: main buttons, links, focus, progress, Cal (white text 4.9:1) */
+  --brand-hover: #5151cd; /* iris 10 */
+  --brand-dark: #3f3fae; /* the tactile lip, pressed */
+  --brand-bg: #f0f1fe; /* iris 3 */
+  --brand-line: #cbcdff; /* iris 6 */
+  --brand-text: #5753c6; /* iris 11: text on white and on brand-bg */
+  --ink-2: #3e404d; /* body copy */
+  --ink-hover: #262836;
   --subtle: #f9f9fb; /* slate 2: sidebar, hover rows */
   --tile: #f0f0f3; /* slate 3: tiles, inputs, table heads */
   --soft: #e8e8ec; /* slate 4: soft button */
@@ -144,42 +158,42 @@
   --soft-press: #d9d9e0;
   --dis: #8b8d98; /* slate 9: placeholders, disabled text */
 
-  --ok: #15803d; /* clear green: fills, borders, white text on top (5.0:1) */
-  --ok-dark: #166534; /* text on --ok-bg and white; the tactile lip */
-  --ok-hover: #12733a;
-  --ok-bg: #eaf7ee;
-  --ok-line: #a6dcb6;
-  --ok-dot: #22a352;
-  --ok-text: #14532d;
+  --ok: #18794e; /* Radix green 11: fills, borders, white text on top (5.6:1) */
+  --ok-dark: #145f3d; /* text on --ok-bg and white; the tactile lip */
+  --ok-hover: #156c45;
+  --ok-bg: #e9f6ec;
+  --ok-line: #adddc0;
+  --ok-dot: #30a46c;
+  --ok-text: #193b2d;
 
-  --bad: #d13415; /* tomato 11: fills, borders, text on white */
-  --bad-dark: #a82a10; /* text on --bad-bg (6.1:1) */
-  --bad-hover: #bc2e12;
-  --bad-bg: #feebe7; /* tomato 3 */
-  --bad-line: #fdbdaf; /* tomato 6 */
-  --bad-dot: #e54d2e; /* tomato 9 */
-  --bad-text: #5c271f;
+  --bad: #ce2c31; /* Radix red 11: wrong answers and due within 3 days only */
+  --bad-dark: #a8262b; /* text on --bad-bg (6.1:1) */
+  --bad-hover: #b8292e;
+  --bad-bg: #feebec; /* red 3 */
+  --bad-line: #fdbdbe; /* red 6 */
+  --bad-dot: #e5484d; /* red 9 */
+  --bad-text: #641723;
 
-  --warn: #a25f00; /* amber, "due soon": text on --warn-bg (4.6:1) */
-  --warn-bg: #fff7c2;
-  --warn-line: #f3d673; /* amber 6 */
-  --warn-dot: #ffb224; /* amber 9, a touch deeper */
+  --warn: #60646c; /* colour plan (Dec 15): no amber; "due soon" is neutral, only "due within 3 days" is red */
+  --warn-bg: #f0f0f3;
+  --warn-line: #d9d9e0;
+  --warn-dot: #8b8d98;
 
-  --streak: #ef5f00; /* orange 10, once per screen (3.3:1 on white) */
-  --streak-bg: #fff1e7;
-  --streak-text: #bc4800;
+  --streak: #5b5bd6; /* no orange: the streak takes the one accent */
+  --streak-bg: #f0f1fe;
+  --streak-text: #5753c6;
 
-  --cal: #0797b9; /* cyan 10: Cal, logo, progress rings only */
-  --cal-bg: #e6f5f8; /* cal at 10% on white */
-  --cal-line: #b6e3ee;
-  --cal-strong: #0789aa; /* rings and bars: 3.3:1 on the track, 4.1:1 on white */
-  --cal-text: #0a7792; /* text on --cal-bg (4.6:1) */
+  --cal: #5b5bd6; /* iris 9: Cal's family, progress rings (was cyan) */
+  --cal-bg: #f0f1fe; /* iris 3 */
+  --cal-line: #cbcdff; /* iris 6 */
+  --cal-strong: #5b5bd6; /* rings and bars: 4.0:1 on the track, 4.9:1 on white */
+  --cal-text: #5753c6; /* text on --cal-bg (5.6:1) */
   --track: #e8e8ec; /* slate 4: ring and bar track */
 
-  --sh-xs: 0 1px 2px #0b1b2b0f;
-  --sh-sm: 0 1px 3px #0b1b2b14, 0 1px 2px -1px #0b1b2b0f;
-  --sh-md: 0 6px 16px -4px #0b1b2b1a, 0 2px 4px -2px #0b1b2b0f;
-  --sh-lg: 0 20px 40px -12px #0b1b2b2e, 0 6px 12px -6px #0b1b2b14;
+  --sh-xs: 0 1px 2px #14151f0f;
+  --sh-sm: 0 1px 3px #14151f14, 0 1px 2px -1px #14151f0f;
+  --sh-md: 0 6px 16px -4px #14151f1a, 0 2px 4px -2px #14151f0f;
+  --sh-lg: 0 20px 40px -12px #14151f2e, 0 6px 12px -6px #14151f14;
 
   --eo: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
   --ein: cubic-bezier(0.7, 0, 0.84, 0); /* leave */
@@ -219,7 +233,7 @@
 /* Dotted canvas used behind demos and empty states. */
 .dots {
   background-color: var(--subtle);
-  background-image: radial-gradient(#0b1b2b17 1px, transparent 1px);
+  background-image: radial-gradient(#14151f17 1px, transparent 1px);
   background-position: -8px -8px;
   background-size: 16px 16px;
 }

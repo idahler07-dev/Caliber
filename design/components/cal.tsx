@@ -21,9 +21,24 @@ import * as React from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue, type Transition } from "motion/react";
 import { cn } from "@/lib/utils";
 
-const EYE = "#0A2742";
+const EYE = "#23255C"; // iris 12-ish: the eyes and the loader (colour plan, Dec 15)
 export type CalMood = "calm" | "thinking" | "wow" | "focused" | "oops" | "love" | "happy" | "giggle" | "content" | "wink" | "excited" | "sad";
 export type CalReaction = "right" | "wrong" | "dizzy" | null;
+
+/*
+ * Cal's finish (Dec 15, Daler: "his motion is good, the design is weird glossy cheap").
+ * Same shape, eyes, size and moves in every finish; only the surface changes.
+ * - glass: the original: gradient ball, sharp glint, rim glow.
+ * - cel: flat cyan with one hard-edged shade crescent and a short light arc, like a drawn character.
+ * - flat: one cyan, no shade or light at all; the most iconic.
+ * - soft: a gentle two-tone gradient, no glint or rim; a matte rubber ball.
+ * A provider sets it for a whole page, so the kit can show them side by side.
+ */
+export type CalFinish = "glass" | "cel" | "flat" | "soft";
+export const CalFinishContext = React.createContext<CalFinish>("cel");
+
+/* Cal's colours (colour plan, Dec 15): the site's one accent, iris, one step lighter so his dark eyes read. */
+const CAL = { body: "#8b8ef0", shade: "#6a6de0", light: "#c7c9ff", soft0: "#a2a5f6", soft1: "#6e71e2", flat: "#8285ee" } as const;
 
 /* The original artwork's geometry (160 box): ball at 80,80 radius 52; eyes at x 65.17 and 94.83. */
 const R = 52;
@@ -277,6 +292,7 @@ export function Cal({
   dizzy,
   eyeSize,
   bounce,
+  finish: finishProp,
   className,
   title,
   /* older call sites */
@@ -296,12 +312,16 @@ export function Cal({
   dizzy?: MotionValue<number>; // 0..1: blends the eyes into turning spirals
   eyeSize?: { s: MotionValue<number>; y: MotionValue<number> }; // eye scale and extra squash from a move
   bounce?: MotionValue<number>; // the light bounced up from the ground onto his underside; off when he is behind a card
+  finish?: CalFinish; // surface only; defaults to the page's CalFinishContext
   className?: string;
   title?: string;
   happy?: boolean;
   down?: boolean;
 }) {
   const uid = "cal" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
+  const pageFinish = React.useContext(CalFinishContext);
+  const finish = finishProp ?? pageFinish;
+  const glass = finish === "glass";
   const still = useReducedMotion();
   const live = (alive ?? size >= 40) && !still;
   const reaction: CalReaction = react ?? (happy ? "right" : down ? "wrong" : null);
@@ -446,6 +466,10 @@ export function Cal({
           <stop offset="0" stopColor="#056A87" stopOpacity=".55" />
           <stop offset="1" stopColor="#056A87" stopOpacity="0" />
         </radialGradient>
+        <radialGradient id={id("s")} cx="40%" cy="34%" r="72%">
+          <stop offset="0" stopColor={CAL.soft0} />
+          <stop offset="1" stopColor={CAL.soft1} />
+        </radialGradient>
         <radialGradient id={id("g")}>
           <stop offset="0" stopColor="#0A2742" stopOpacity=".22" />
           <stop offset="1" stopColor="#0A2742" stopOpacity="0" />
@@ -483,19 +507,23 @@ export function Cal({
         </radialGradient>
       </defs>
 
-      {ground && <ellipse cx="80" cy="141" rx="36" ry="6.5" fill={`url(#${id("g")})`} />}
+      {ground && <ellipse cx="80" cy="141" rx="36" ry="6.5" fill={`url(#${id("g")})`} opacity={glass ? 1 : 0.6} />}
 
       <TrackedG t={body}>
         {/* the ball */}
-        <circle cx="80" cy="80" r={R} fill={`url(#${id("b")})`} />
+        <circle cx="80" cy="80" r={R} fill={glass ? `url(#${id("b")})` : finish === "soft" ? `url(#${id("s")})` : finish === "cel" ? CAL.body : CAL.flat} />
         <g clipPath={`url(#${id("c")})`}>
-          <ellipse cx="80" cy="128" rx="60" ry="34" fill={`url(#${id("a")})`} />
+          {glass && <ellipse cx="80" cy="128" rx="60" ry="34" fill={`url(#${id("a")})`} />}
+          {finish === "cel" && (
+            // the shade: the ball minus a slightly smaller ball nudged up-left, so a crisp crescent sits low on the right
+            <path fillRule="evenodd" fill={CAL.shade} d={`M${80 - R} 80a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0z M${72 - 48} 71a48 48 0 1 0 96 0a48 48 0 1 0 -96 0z`} />
+          )}
 
           {/* the face: one rigid piece, inside the glass */}
           {(loading || closing) && <Loader still={!!still} closing={closing} onClosed={() => setClosing(false)} />}
           <TrackedG t={face} opacity={loading || closing ? 0 : 1}>
             {([-1, 1] as const).map((side) => (
-              <TrackedG key={side} t={side < 0 ? eyeL : eyeR} color={(side < 0 ? inkL : inkR).get()} colorFrom={side < 0 ? inkL : inkR}>
+              <TrackedG key={side} t={side < 0 ? eyeL : eyeR} color={glass ? (side < 0 ? inkL : inkR).get() : EYE} colorFrom={glass ? (side < 0 ? inkL : inkR) : undefined}>
                 <TrackedG t={lids}>
                   {dizzy ? (
                     <>
@@ -516,15 +544,21 @@ export function Cal({
 
         </g>
 
-        {/* the glass: light stays put while the face moves under it */}
-        <ellipse cx="64" cy="54" rx="20" ry="13" transform="rotate(-34 64 54)" fill="#fff" opacity=".22" filter={`url(#${id("f5")})`} />
-        <g filter={`url(#${id("f07")})`}>
-          <rect width="160" height="160" fill={`url(#${id("l1")})`} mask={`url(#${id("m1")})`} />
-        </g>
-        <motion.rect width="160" height="160" fill={`url(#${id("l2")})`} mask={`url(#${id("m2")})`} style={{ opacity: bounce ?? 1 }} />
-        <ellipse cx="59" cy="47" rx="9" ry="6" transform="rotate(-38 59 47)" fill={`url(#${id("sp")})`} />
-        <ellipse cx="58.6" cy="46.6" rx="3.6" ry="2.3" transform="rotate(-38 58.6 46.6)" fill="#fff" />
-        <ellipse cx="107" cy="58" rx="4" ry="2.2" transform="rotate(48 107 58)" fill="#fff" opacity=".45" filter={`url(#${id("f07")})`} />
+        {/* the light stays put while the face moves under it */}
+        {glass && (
+          <>
+            <ellipse cx="64" cy="54" rx="20" ry="13" transform="rotate(-34 64 54)" fill="#fff" opacity=".22" filter={`url(#${id("f5")})`} />
+            <g filter={`url(#${id("f07")})`}>
+              <rect width="160" height="160" fill={`url(#${id("l1")})`} mask={`url(#${id("m1")})`} />
+            </g>
+            <motion.rect width="160" height="160" fill={`url(#${id("l2")})`} mask={`url(#${id("m2")})`} style={{ opacity: bounce ?? 1 }} />
+            <ellipse cx="59" cy="47" rx="9" ry="6" transform="rotate(-38 59 47)" fill={`url(#${id("sp")})`} />
+            <ellipse cx="58.6" cy="46.6" rx="3.6" ry="2.3" transform="rotate(-38 58.6 46.6)" fill="#fff" />
+            <ellipse cx="107" cy="58" rx="4" ry="2.2" transform="rotate(48 107 58)" fill="#fff" opacity=".45" filter={`url(#${id("f07")})`} />
+          </>
+        )}
+        {finish === "cel" && <path d="M47.5 66.5a36 36 0 0 1 21-24" fill="none" stroke={CAL.light} strokeWidth="5.5" strokeLinecap="round" />}
+        {finish === "soft" && <ellipse cx="62" cy="52" rx="22" ry="14" transform="rotate(-34 62 52)" fill="#fff" opacity=".16" filter={`url(#${id("f5")})`} />}
       </TrackedG>
 
       {reaction === "right" && !still && (

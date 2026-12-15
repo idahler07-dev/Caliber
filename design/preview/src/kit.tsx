@@ -380,12 +380,12 @@ export function Kit() {
               ))}
             </Tabs>
           </Card>
-          <Demo label="College logos: official logo in a tile, or a monogram when there is none">
-            <CollegeLogo name="Brown University" color="#4E3629" size={48} />
-            <CollegeLogo name="University of Rochester" color="#003B71" size={48} />
-            <CollegeLogo name="Tufts University" color="#3172AE" size={48} />
-            <CollegeLogo name="Massachusetts Institute of Technology" color="#A31F34" size={40} />
-            <CollegeLogo name="New York University" color="#57068C" size={32} />
+          <Demo label="College logos: official logo in a tile, or a quiet grey monogram when there is none">
+            <CollegeLogo name="Brown University" size={48} />
+            <CollegeLogo name="University of Rochester" size={48} />
+            <CollegeLogo name="Tufts University" size={48} />
+            <CollegeLogo name="Massachusetts Institute of Technology" size={40} />
+            <CollegeLogo name="New York University" size={32} />
             <span className="text-label text-muted-foreground">Official logos show here once their source is chosen.</span>
           </Demo>
           <Card className="gap-1 p-2">

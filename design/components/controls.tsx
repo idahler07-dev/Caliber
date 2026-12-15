@@ -264,7 +264,7 @@ const TAG = {
   warn: "text-warn shadow-[inset_0_0_0_1.5px_var(--warn-line)] [--dot:var(--warn-dot)]",
   cal: "text-cal-text shadow-[inset_0_0_0_1.5px_var(--cal-line)] [--dot:var(--cal)]",
   muted: "text-ink-2 shadow-[inset_0_0_0_1.5px_var(--input)] [--dot:var(--dis)]",
-  streak: "text-streak-text shadow-[inset_0_0_0_1.5px_#ffcca7] [--dot:var(--streak)]",
+  streak: "text-streak-text shadow-[inset_0_0_0_1.5px_var(--brand-line)] [--dot:var(--streak)]",
   solid: "bg-bad! text-white shadow-[inset_0_0_0_1px_var(--bad-dark)] [--dot:#fff]",
 } as const;
 const DOTTED = new Set<keyof typeof TAG>(["ok", "bad", "warn", "cal", "streak"]);
@@ -306,9 +306,9 @@ export function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
 }
 
 /* ---------- Cards and tiles ---------- */
-/* Card at rest: 20px corners, hairline + small shadow. */
+/* Card at rest: 20px corners and a hairline; no shadow (only the one dark card and floating things cast one). */
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card" className={cn("flex flex-col gap-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]", className)} {...props} />;
+  return <div data-slot="card" className={cn("flex flex-col gap-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]", className)} {...props} />;
 }
 
 /* Grey tile that lifts to white on hover. */
@@ -324,9 +324,9 @@ export function Tile({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-/* Small uppercase heading over a group. */
+/* Small heading over a group (sentence case since Dec 15: no spaced capitals). */
 export function Overline({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("mb-3 text-overline font-semibold uppercase tracking-[.06em] text-muted-foreground", className)} {...props} />;
+  return <div className={cn("mb-3 text-label font-medium text-muted-foreground", className)} {...props} />;
 }
 
 /* Row inside a card list: icon/ring, title + meta, optional trailing control. */

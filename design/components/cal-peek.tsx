@@ -42,11 +42,11 @@ export function CalHand({ id, w = 20, finger, grip }: { id: string; w?: number; 
     <svg viewBox="0 0 20 14" width={w} height={(w * 14) / 20} aria-hidden="true" className="block overflow-visible">
       <defs>
         <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="0" y2="13">
-          <stop offset="0" stopColor="#5AD2EC" />
-          <stop offset="1" stopColor="#16A9CF" />
+          <stop offset="0" stopColor="#9a9df3" />
+          <stop offset="1" stopColor="#7477e6" />
         </linearGradient>
       </defs>
-      <motion.ellipse cx="10" cy="12.9" rx="7.6" ry="1.2" fill="#0A2742" style={{ opacity: shade }} />
+      <motion.ellipse cx="10" cy="12.9" rx="7.6" ry="1.2" fill="#23255C" style={{ opacity: shade }} />
       {finger && <motion.rect x="9" y="2.4" width="16" height="5.8" rx="2.9" fill={`url(#${id})`} style={{ scaleX: f, originX: 0, transformBox: "fill-box" }} />}
       <motion.rect x={px} y={py} width={pw} height={ph} rx={pr} fill={`url(#${id})`} />
     </svg>

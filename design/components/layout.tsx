@@ -2,7 +2,7 @@
 /*
  * App frame, from the UI kit and PLAN.md 3.2.
  * Desktop (1024px+): 248px sidebar (slate 2, hairline on the right): logo block,
- *   grouped links with an icon and an uppercase overline per group, a white pill
+ *   grouped links with an icon and a small sentence-case label per group, a white pill
  *   that slides to the current link, footer pinned to the bottom.
  * Tablet (768-1023px): the sidebar shrinks to a 64px icon rail; labels become tooltips.
  * Phone (under 768px): 56px top bar (white 92% + blur) with the logo or a back
@@ -30,7 +30,7 @@ export function SideNav({ groups, current, rail = false }: { groups: NavGroup[];
             (rail ? (
               <div className="mx-auto my-1.5 h-px w-6 bg-border" aria-hidden="true" />
             ) : (
-              <div className="px-2.5 py-1.5 text-overline font-semibold uppercase tracking-[.06em] text-muted-foreground">{g.title}</div>
+              <div className="px-2.5 py-1.5 text-label font-medium text-muted-foreground">{g.title}</div>
             ))}
           {g.links.map((l) => {
             const on = current === l.href;

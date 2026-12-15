@@ -204,7 +204,8 @@ export function AskCal({
         onPointerEnter={() => setLook(true)}
         onPointerLeave={() => setLook(false)}
         onClick={open}
-        className="relative pr-5 shadow-[inset_0_1px_0_rgba(255,255,255,.14),inset_0_0_0_1px_rgba(255,255,255,.06),0_0_0_1px_var(--ink),0_1px_2px_rgba(11,27,43,.3),0_6px_16px_-6px_rgba(11,27,43,.4)]"
+        variant="secondary"
+        className="relative pr-5"
         style={{ paddingLeft: h + 2 }}
       >
         <motion.span ref={label} style={{ clipPath: rolling ? wipe : "none" }}>
