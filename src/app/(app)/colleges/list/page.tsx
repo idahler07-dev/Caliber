@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass, GraduationCap } from "@/components/ui/icons";
+import { Compass } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
 import { EmptyState } from "@/components/ui/states";
@@ -51,7 +51,7 @@ export default async function MyCollegeListPage() {
       />
       {items.length === 0 ? (
         <EmptyState
-          icon={<GraduationCap className="size-5" aria-hidden="true" />}
+          art="saved"
           title="Your college list is empty"
           description="Explore the seeded US colleges and add 2 to 4 Reach, Match, and Safety schools (up to 8 free)."
           action={

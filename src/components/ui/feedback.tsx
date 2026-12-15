@@ -4,13 +4,14 @@
  * offline, plus the toast. Copy follows PLAN 12: say what happened and what
  * to do next, never blame the student.
  * - Skeleton: shaped like the content it replaces; a soft sheen, still for reduced motion.
- * - EmptyState: icon tile, title, one line, one button (never a cartoon).
+ * - EmptyState: icon tile or a grey spot illustration (`art`), title, one line, one button (never a cartoon).
  * - Toast: Sonner, bottom right on desktop and above the tabs on phone; "Undo" where it can be undone.
  */
 import * as React from "react";
 import { Toaster as Sonner, toast } from "sonner";
 import { Offline, Undo, type Icon } from "./icons";
 import { Button } from "./button";
+import { Illustration, type IllustrationName } from "./illustration";
 import { cn } from "@/lib/utils";
 
 export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
@@ -39,12 +40,17 @@ export function Loading({ label = "Loading", children }: { label?: string; child
 
 export function EmptyState({
   icon: Icon,
+  art,
+  artSize = "md",
   title,
   line,
   action,
   className,
 }: {
-  icon: Icon;
+  icon?: Icon;
+  /** A spot illustration in place of the icon tile (design/illustrations). */
+  art?: IllustrationName;
+  artSize?: "sm" | "md";
   title: string;
   line: string;
   action?: React.ReactNode;
@@ -52,9 +58,13 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("flex flex-col items-center px-6 py-10 text-center", className)}>
-      <div className="grid size-12 place-items-center rounded-[14px] bg-tile text-ink-2 shadow-[inset_0_0_0_1px_rgba(23,23,23,.04)]">
-        <Icon className="size-[22px]" aria-hidden="true" />
-      </div>
+      {art ? (
+        <Illustration name={art} size={artSize} className="-mb-1" />
+      ) : Icon ? (
+        <div className="grid size-12 place-items-center rounded-[14px] bg-tile text-ink-2 shadow-[inset_0_0_0_1px_rgba(23,23,23,.04)]">
+          <Icon className="size-[22px]" aria-hidden="true" />
+        </div>
+      ) : null}
       <h3 className="mt-4 text-base font-semibold leading-6 tracking-[-.01em] text-ink">{title}</h3>
       <p className="mt-1 max-w-[36ch] text-sm leading-[22px] text-muted-foreground">{line}</p>
       {action && <div className="mt-5">{action}</div>}
@@ -62,9 +72,18 @@ export function EmptyState({
   );
 }
 
-export function ErrorState({ onRetry, line = "We couldn't load this. Your work is safe." }: { onRetry?: () => void; line?: string }) {
+export function ErrorState({
+  onRetry,
+  line = "We couldn't load this. Your work is safe.",
+  art = true,
+}: {
+  onRetry?: () => void;
+  line?: string;
+  art?: boolean;
+}) {
   return (
     <div role="alert" className="flex flex-col items-center px-6 py-10 text-center">
+      {art && <Illustration name="error" size="sm" className="mb-3" />}
       <h3 className="text-base font-semibold leading-6 text-ink">Something went wrong</h3>
       <p className="mt-1 max-w-[40ch] text-sm leading-[22px] text-muted-foreground">{line}</p>
       {onRetry && (

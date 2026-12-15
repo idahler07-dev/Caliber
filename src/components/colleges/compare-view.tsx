@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Compass, Layers, Plus, X } from "@/components/ui/icons";
+import { Compass, Plus, X } from "@/components/ui/icons";
 import type {
   AffordabilityRisk,
   ApplicationPlatform,
@@ -345,7 +345,7 @@ export function CompareView({
 
       {colleges.length === 0 ? (
         <EmptyState
-          icon={<Layers className="size-5" aria-hidden="true" />}
+          art="compare"
           title="Pick colleges to compare"
           description="Select up to 4 colleges above or explore US schools to add them side by side."
           action={

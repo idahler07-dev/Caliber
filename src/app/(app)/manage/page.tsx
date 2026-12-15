@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldAlert } from "@/components/ui/icons";
+
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
 import { EmptyState } from "@/components/ui/states";
@@ -27,7 +27,7 @@ export default async function ManagePage() {
           lede="Restricted to Caliber administrators."
         />
         <EmptyState
-          icon={<ShieldAlert className="size-5" aria-hidden="true" />}
+          art="private"
           title="Admin access required"
           description="Your account does not have administrator access. Promote an account locally with pnpm db:make-admin."
           action={
