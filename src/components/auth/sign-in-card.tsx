@@ -1,14 +1,56 @@
 "use client";
 
+/*
+ * Sign-in (PLAN 5.1), drawn exactly as the kit's sign-in screen (design/preview, SignInScreen):
+ * one card on the dotted canvas, Cal peeking over its top edge, the logo inside the card,
+ * "Continue with Google", "or", the email field, then "Check your inbox" with the six-box code,
+ * a shortcut to the mailbox and "Resend in 0:30". Cal reads along as you type the email,
+ * looks away while you type the code, and reacts to the result.
+ */
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { ArrowLeft, Mail, ShieldCheck } from "@/components/ui/icons";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowLeft, Check, Mail, MailOpen } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/c-ring";
 import { Card, FieldError, Input, Label } from "@/components/ui/controls";
+import { CodeInput, type CodeState } from "@/components/ui/code-input";
+import { CalStage, useCalStage } from "@/components/ui/cal-stage";
+import { CalPeek } from "@/components/ui/cal-peek";
+import { CaliberLogo } from "@/components/ui/logo";
+import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
+
+const EO = [0.16, 1, 0.3, 1] as const;
+
+const MAILBOX: [RegExp, string, string][] = [
+  [/@(gmail|googlemail)\.com$/i, "Open Gmail", "https://mail.google.com/"],
+  [/@(outlook|hotmail|live|msn)\./i, "Open Outlook", "https://outlook.live.com/mail/"],
+  [/@(yahoo|ymail)\./i, "Open Yahoo Mail", "https://mail.yahoo.com/"],
+];
+
+function GoogleG() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-[18px]" aria-hidden="true">
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z" />
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z" />
+      <path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.77.42 3.45 1.18 4.94l3.66-2.84z" />
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.9 10.9 0 0 0 12 1 11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38z" />
+    </svg>
+  );
+}
+
+function Divider() {
+  return (
+    <div className="my-5 flex items-center gap-3 text-xs font-medium text-muted-foreground" aria-hidden="true">
+      <span className="h-px flex-1 bg-border" />
+      or
+      <span className="h-px flex-1 bg-border" />
+    </div>
+  );
+}
 
 type SignInCardProps = {
   nextPath: string;
@@ -17,43 +59,70 @@ type SignInCardProps = {
   initialEmail?: string;
 };
 
-export function SignInCard({
-  nextPath,
-  googleEnabled,
-  demoEnabled,
-  initialEmail = "",
-}: SignInCardProps) {
+export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail = "" }: SignInCardProps) {
   const router = useRouter();
   const postLoginUrl = `/api/post-login?next=${encodeURIComponent(nextPath)}`;
-
-  const [step, setStep] = React.useState<"method" | "code">(
-    initialEmail && initialEmail.includes("@") ? "code" : "method",
-  );
+  const [step, setStep] = React.useState<"start" | "code">(initialEmail.includes("@") ? "code" : "start");
   const [email, setEmail] = React.useState(initialEmail);
-  const [digits, setDigits] = React.useState<string[]>(["", "", "", "", "", ""]);
-  const [busy, setBusy] = React.useState<null | "email" | "verify" | "google" | "demo">(null);
-  const [errorMsg, setErrorMsg] = React.useState<string>("");
-  const [cooldown, setCooldown] = React.useState<number>(0);
-
-  const digitRefs = React.useRef<Array<HTMLInputElement | null>>([]);
+  const [touched, setTouched] = React.useState(false);
+  const [sendError, setSendError] = React.useState("");
+  const [busy, setBusy] = React.useState<null | "email" | "google" | "demo">(null);
+  const [code, setCode] = React.useState("");
+  const [state, setState] = React.useState<CodeState>("idle");
+  const [codeError, setCodeError] = React.useState("");
+  const [wait, setWait] = React.useState(0);
 
   React.useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = window.setInterval(() => {
-      setCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [cooldown]);
+    if (wait <= 0) return;
+    const t = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  const trimmed = email.trim().toLowerCase();
+  const valid = /^\S+@\S+\.\S+$/.test(trimmed);
+  const mailbox = MAILBOX.find(([re]) => re.test(trimmed));
+  const emailMsg = sendError || (touched && !valid ? (email ? "Enter a valid email address." : "Enter your email address.") : undefined);
+
+  // Cal peeks over the card: reads along as you type, looks away from your code, reacts to the result
+  const cal = useCalStage(60);
+  const followText = (el: HTMLInputElement | null) => {
+    if (!el) return;
+    const b = el.getBoundingClientRect();
+    const typed = Math.min(b.width - 24, 12 + el.value.length * 8.4);
+    cal.lookAt(null, { x: b.left + typed, y: b.top + b.height / 2 });
+  };
+  React.useEffect(() => {
+    if (step === "code" && state === "idle") {
+      cal.setMood("content");
+      cal.gaze(0.42, 0.14);
+    }
+    if (state === "checking") {
+      cal.setMood("thinking");
+      cal.gaze(0, 0);
+    }
+    if (state === "error") {
+      cal.setMood("calm");
+      void cal.play("oops");
+    }
+    if (state === "success") {
+      cal.setMood("excited");
+      void cal.play("cheer");
+    }
+    if (step === "start") {
+      cal.setMood("calm");
+      cal.gaze(0, 0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, state]);
 
   const requestCode = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    setErrorMsg("");
-    const trimmed = email.trim().toLowerCase();
-    if (!trimmed || !trimmed.includes("@")) {
-      setErrorMsg("Enter a valid email address.");
+    setTouched(true);
+    setSendError("");
+    if (!valid) {
+      void cal.play("oops");
       return;
     }
-
     setBusy("email");
     try {
       const res = await fetch("/api/auth/otp/request", {
@@ -61,166 +130,61 @@ export function SignInCard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: trimmed, next: nextPath }),
       });
-      const data = (await res.json().catch(() => ({}))) as {
-        error?: string;
-        message?: string;
-        retryAfterSeconds?: number;
-        resendAfterSeconds?: number;
-      };
-
+      const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string; retryAfterSeconds?: number; resendAfterSeconds?: number };
       if (!res.ok) {
-        if (data.error === "disposable_email") {
-          setErrorMsg(en.auth.disposableEmail);
-        } else if (data.error === "cooldown") {
-          setCooldown(data.retryAfterSeconds ?? 30);
+        if (data.error === "disposable_email") setSendError(en.auth.disposableEmail);
+        else if (data.error === "cooldown") {
+          setWait(data.retryAfterSeconds ?? 30);
           setStep("code");
-        } else if (data.error === "rate_limited") {
-          setErrorMsg(en.auth.tooManyTries);
-        } else {
-          setErrorMsg(data.message ?? "Could not send a sign-in code. Try again.");
-        }
+        } else if (data.error === "rate_limited") setSendError(en.auth.tooManyTries);
+        else setSendError(data.message ?? "We couldn't send a code. Try again.");
+        if (data.error !== "cooldown") void cal.play("oops");
         return;
       }
-
+      void cal.play("nod");
       setEmail(trimmed);
       setStep("code");
-      setDigits(["", "", "", "", "", ""]);
-      setCooldown(data.resendAfterSeconds ?? 30);
-      window.setTimeout(() => digitRefs.current[0]?.focus(), 50);
+      setCode("");
+      setState("idle");
+      setCodeError("");
+      setWait(data.resendAfterSeconds ?? 30);
     } finally {
       setBusy(null);
     }
   };
 
-  const verifyCode = React.useCallback(
-    async (fullCode: string) => {
-      if (!/^\d{6}$/.test(fullCode)) {
-        setErrorMsg("Enter all 6 digits from your email.");
+  const check = React.useCallback(
+    async (v: string) => {
+      if (!/^\d{6}$/.test(v)) return;
+      setState("checking");
+      setCodeError("");
+      const res = await signIn("email", { redirect: false, email: trimmed, code: v, redirectTo: postLoginUrl });
+      if (res?.error) {
+        setState("error");
+        setCodeError(res.code === "expired" ? en.auth.expiredCode : res.code === "rate_limited" ? en.auth.tooManyTries : en.auth.wrongCode);
         return;
       }
-
-      setErrorMsg("");
-      setBusy("verify");
-      try {
-        const res = await signIn("email", {
-          redirect: false,
-          email: email.trim().toLowerCase(),
-          code: fullCode,
-          redirectTo: postLoginUrl,
-        });
-
-        if (res?.error) {
-          if (res.code === "expired") {
-            setErrorMsg(en.auth.expiredCode);
-          } else if (res.code === "rate_limited") {
-            setErrorMsg(en.auth.tooManyTries);
-          } else {
-            setErrorMsg(en.auth.wrongCode);
-          }
-          return;
-        }
-
-        router.push(postLoginUrl);
-        router.refresh();
-      } finally {
-        setBusy(null);
-      }
+      setState("success");
+      router.push(postLoginUrl);
+      router.refresh();
     },
-    [email, postLoginUrl, router],
+    [trimmed, postLoginUrl, router],
   );
 
-  const handleDigitChange = (index: number, raw: string) => {
-    setErrorMsg("");
-    const cleaned = raw.replace(/\D/g, "");
-    if (!cleaned) {
-      setDigits((prev) => {
-        const next = [...prev];
-        next[index] = "";
-        return next;
-      });
-      return;
-    }
-
-    // Handle multi-digit paste or fast typing inside a single box
-    if (cleaned.length > 1) {
-      const chars = cleaned.slice(0, 6).split("");
-      const next = ["", "", "", "", "", ""];
-      chars.forEach((ch, i) => {
-        next[i] = ch;
-      });
-      setDigits(next);
-      const focusIdx = Math.min(chars.length, 5);
-      digitRefs.current[focusIdx]?.focus();
-      if (chars.length === 6) {
-        void verifyCode(next.join(""));
-      }
-      return;
-    }
-
-    const next = [...digits];
-    next[index] = cleaned;
-    setDigits(next);
-
-    if (index < 5) {
-      digitRefs.current[index + 1]?.focus();
-    } else if (next.every((d) => d.length === 1)) {
-      void verifyCode(next.join(""));
-    }
-  };
-
-  const handleDigitKeyDown = (
-    index: number,
-    e: React.KeyboardEvent<HTMLInputElement>,
-  ) => {
-    if (e.key === "Backspace" && !digits[index] && index > 0) {
-      e.preventDefault();
-      digitRefs.current[index - 1]?.focus();
-    }
-    if (e.key === "ArrowLeft" && index > 0) {
-      e.preventDefault();
-      digitRefs.current[index - 1]?.focus();
-    }
-    if (e.key === "ArrowRight" && index < 5) {
-      e.preventDefault();
-      digitRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleDigitPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    if (!pasted) return;
-    e.preventDefault();
-    const next = ["", "", "", "", "", ""];
-    pasted.split("").forEach((ch, i) => {
-      next[i] = ch;
-    });
-    setDigits(next);
-    setErrorMsg("");
-    const focusIdx = Math.min(pasted.length, 5);
-    digitRefs.current[focusIdx]?.focus();
-    if (pasted.length === 6) {
-      void verifyCode(next.join(""));
-    }
-  };
-
-  const handleGoogle = async () => {
+  const google = async () => {
     if (!googleEnabled) return;
+    void cal.play("nod");
     setBusy("google");
     await signIn("google", { redirectTo: postLoginUrl });
   };
 
-  const handleDemo = async () => {
+  const demo = async () => {
     if (!demoEnabled) return;
-    setErrorMsg("");
     setBusy("demo");
     try {
-      const res = await signIn("demo", {
-        redirect: false,
-        email: "demo@caliber.example",
-        redirectTo: postLoginUrl,
-      });
+      const res = await signIn("demo", { redirect: false, email: "demo@caliber.example", redirectTo: postLoginUrl });
       if (res?.error) {
-        setErrorMsg("Demo sign-in failed.");
+        setSendError("Demo sign-in failed.");
         return;
       }
       router.push(postLoginUrl);
@@ -231,202 +195,178 @@ export function SignInCard({
   };
 
   return (
-    <Card className="w-full max-w-[440px] gap-6 p-6 sm:p-8">
-      <div className="space-y-1.5">
-        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-ink">
-          {step === "method" ? en.auth.heading : "Check your email"}
-        </h1>
-        <p className="text-sm text-ink-2">
-          {step === "method"
-            ? en.auth.subheading
-            : `We sent a 6-digit code to ${email}. It expires in 10 minutes.`}
-        </p>
-      </div>
-
-      {step === "method" ? (
-        <div className="space-y-4">
-          <div className="space-y-1.5">
-            <Button
-              type="button"
-              variant="secondary"
-              size="lg"
-              className="w-full"
-              disabled={!googleEnabled || busy !== null}
-              onClick={handleGoogle}
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }} className="w-full max-w-[420px]">
+      {/* Cal peeks over the card's top edge, holding on: never on the form itself */}
+      <CalPeek size={60} cal={<CalStage stage={cal} follow={false} behind />}>
+        <Card className="relative gap-0 rounded-[24px] p-8 max-sm:p-6">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EO } }}
+              exit={{ opacity: 0, x: -16, transition: { duration: 0.15 } }}
             >
-              {busy === "google" ? <Spinner /> : null}
-              {en.auth.googleButton}
-            </Button>
-            {!googleEnabled ? (
-              <p className="text-xs text-muted-foreground">
-                Google sign-in is not enabled yet — use your email code below.
-              </p>
-            ) : null}
-          </div>
-
-          <div className="relative flex items-center py-1">
-            <div className="grow border-t" />
-            <span className="px-3 text-label font-medium text-muted-foreground">
-              or
-            </span>
-            <div className="grow border-t" />
-          </div>
-
-          <form onSubmit={requestCode} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="signin-email">Email address</Label>
-              <Input
-                id="signin-email"
-                type="email"
-                autoComplete="email"
-                placeholder={en.auth.emailPlaceholder}
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (errorMsg) setErrorMsg("");
-                }}
-                aria-invalid={Boolean(errorMsg) || undefined}
-                disabled={busy !== null}
-              />
-              <FieldError msg={errorMsg} />
-            </div>
-
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full"
-              disabled={busy !== null}
-            >
-              {busy === "email" ? (
+              {step === "start" ? (
                 <>
-                  <Spinner />
-                  Sending code...
+                  <Link href="/" aria-label="Caliber home" className="inline-flex">
+                    <CaliberLogo className="h-7" />
+                  </Link>
+                  <h1 className="mt-8 text-[28px] leading-9 font-semibold tracking-[-.025em]">{en.auth.heading}</h1>
+                  <p className="mt-1.5 text-body leading-6 text-ink-2">New here? Signing in creates your account.</p>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    className="mt-7 w-full"
+                    disabled={!googleEnabled || busy !== null}
+                    aria-busy={busy === "google" || undefined}
+                    onPointerEnter={(e) => cal.lookAt(e.currentTarget)}
+                    onPointerLeave={() => cal.lookAt(null)}
+                    onClick={google}
+                  >
+                    {busy === "google" ? <Spinner /> : <GoogleG />}
+                    {en.auth.googleButton}
+                  </Button>
+                  {!googleEnabled && <p className="mt-2 text-center text-caption text-muted-foreground">Google sign-in isn&apos;t on yet. Use your email.</p>}
+                  <Divider />
+                  <form onSubmit={requestCode} noValidate>
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="signin-email">Email address</Label>
+                      <Input
+                        id="signin-email"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        value={email}
+                        disabled={busy !== null}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          setSendError("");
+                          followText(e.currentTarget);
+                        }}
+                        onFocus={(e) => followText(e.currentTarget)}
+                        onBlur={() => {
+                          if (email) setTouched(true);
+                          cal.lookAt(null);
+                        }}
+                        aria-invalid={Boolean(emailMsg) || undefined}
+                        aria-describedby="signin-email-err"
+                        placeholder="name@example.com"
+                        className="h-12"
+                      />
+                      <FieldError id="signin-email-err" msg={emailMsg} />
+                    </div>
+                    <Button size="lg" className="mt-3 w-full" type="submit" disabled={busy !== null && busy !== "email"} aria-busy={busy === "email" || undefined}>
+                      {busy === "email" ? (
+                        <>
+                          <Spinner />
+                          <span className="sr-only">Sending code</span>
+                        </>
+                      ) : (
+                        en.auth.emailButton
+                      )}
+                    </Button>
+                  </form>
+                  {demoEnabled && (
+                    <Button variant="ghost" size="lg" className="mt-2 w-full" disabled={busy !== null} onClick={demo}>
+                      {busy === "demo" && <Spinner />}
+                      Sign in as demo student
+                    </Button>
+                  )}
                 </>
               ) : (
                 <>
-                  <Mail className="size-4" aria-hidden="true" />
-                  {en.auth.emailButton}
-                </>
-              )}
-            </Button>
-          </form>
-
-          {demoEnabled ? (
-            <div className="rounded-xl border border-dashed bg-subtle p-3">
-              <p className="mb-2 text-xs font-semibold text-ink-2">
-                Local development shortcut
-              </p>
-              <Button
-                type="button"
-                variant="soft"
-                size="lg"
-                className="w-full"
-                disabled={busy !== null}
-                onClick={handleDemo}
-              >
-                {busy === "demo" ? <Spinner /> : null}
-                Sign in as demo student
-              </Button>
-            </div>
-          ) : null}
-        </div>
-      ) : (
-        <div className="space-y-5">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void verifyCode(digits.join(""));
-            }}
-            className="space-y-4"
-          >
-            <div className="space-y-2">
-              <Label htmlFor="otp-digit-0">6-digit sign-in code</Label>
-              <div className="grid grid-cols-6 gap-2" role="group" aria-label="6-digit verification code">
-                {digits.map((digit, index) => (
-                  <input
-                    key={index}
-                    id={`otp-digit-${index}`}
-                    ref={(el) => {
-                      digitRefs.current[index] = el;
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="-ml-2"
+                    onClick={() => {
+                      void cal.play("rollBack");
+                      setStep("start");
+                      setState("idle");
+                      setCodeError("");
                     }}
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete={index === 0 ? "one-time-code" : "off"}
-                    maxLength={6}
-                    aria-label={`Digit ${index + 1}`}
-                    value={digit}
-                    disabled={busy !== null}
-                    onChange={(e) => handleDigitChange(index, e.target.value)}
-                    onKeyDown={(e) => handleDigitKeyDown(index, e)}
-                    onPaste={handleDigitPaste}
-                    className="h-12 w-full rounded-[10px] bg-white text-center text-lg font-semibold text-ink tabular-nums shadow-[0_0_0_1px_var(--input),var(--sh-xs)] outline-none transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)] disabled:bg-muted disabled:text-dis"
-                  />
-                ))}
-              </div>
-              <FieldError msg={errorMsg} />
-            </div>
-
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full"
-              disabled={busy !== null || digits.some((d) => !d)}
-            >
-              {busy === "verify" ? (
-                <>
-                  <Spinner />
-                  Verifying...
+                  >
+                    <ArrowLeft />
+                    Back
+                  </Button>
+                  <MailOpen className="mt-6 size-8 text-ink" aria-hidden="true" />
+                  <h1 className="mt-4 text-[28px] leading-9 font-semibold tracking-[-.025em]">Check your inbox</h1>
+                  <p className="mt-1.5 text-body leading-6 text-ink-2">
+                    Enter the code we sent to <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>.
+                  </p>
+                  <div className="mt-6">
+                    <CodeInput
+                      value={code}
+                      state={state}
+                      autoFocus
+                      aria-describedby="signin-code-msg"
+                      onChange={(v) => {
+                        setCode(v);
+                        if (state === "error") {
+                          setState("idle");
+                          setCodeError("");
+                        }
+                      }}
+                      onComplete={(v) => void check(v)}
+                    />
+                    <p
+                      id="signin-code-msg"
+                      role="status"
+                      className={cn(
+                        "mt-3 flex min-h-5 items-center gap-1.5 text-label leading-5",
+                        state === "error" ? "font-medium text-bad" : state === "success" ? "font-medium text-ok-dark" : "text-muted-foreground",
+                      )}
+                    >
+                      {state === "checking" && (
+                        <>
+                          <Spinner className="size-3.5" />
+                          Verifying…
+                        </>
+                      )}
+                      {state === "error" && codeError}
+                      {state === "success" && (
+                        <>
+                          <Check className="size-3.5" bold />
+                          You&apos;re signed in.
+                        </>
+                      )}
+                      {state === "idle" && "The code expires in 10 minutes."}
+                    </p>
+                  </div>
+                  {mailbox && (
+                    <Button asChild variant="secondary" className="mt-5 w-full">
+                      <a href={mailbox[2]} target="_blank" rel="noreferrer">
+                        <Mail />
+                        {mailbox[1]}
+                      </a>
+                    </Button>
+                  )}
+                  <div className="mt-4 flex justify-center text-label">
+                    {wait > 0 ? (
+                      <span className="font-medium text-muted-foreground tabular-nums">Resend in 0:{String(wait).padStart(2, "0")}</span>
+                    ) : (
+                      <Button variant="link" size="sm" disabled={busy !== null} onClick={() => void requestCode()}>
+                        Resend code
+                      </Button>
+                    )}
+                  </div>
                 </>
-              ) : (
-                "Verify and continue"
               )}
-            </Button>
-          </form>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <Button
-              type="button"
-              variant="ghost"
-              className="min-h-11 px-3"
-              onClick={() => {
-                setStep("method");
-                setErrorMsg("");
-              }}
-            >
-              <ArrowLeft className="size-3.5" aria-hidden="true" />
-              Use another email
-            </Button>
-
-            <Button
-              type="button"
-              variant="secondary"
-              className="min-h-11 px-4"
-              disabled={cooldown > 0 || busy !== null}
-              onClick={() => void requestCode()}
-            >
-              {cooldown > 0 ? en.auth.resendIn(cooldown) : en.auth.resendReady}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      <div className="space-y-1.5 border-t pt-4 text-xs leading-relaxed text-muted-foreground">
-        <p>
-          By continuing you agree to the{" "}
-          <Link href="/terms" className="text-ink underline underline-offset-4">
-            Terms
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" className="text-ink underline underline-offset-4">
-            Privacy Policy
-          </Link>
-          .
-        </p>
-        <p className="flex items-center gap-1.5 font-medium text-ink-2">
-          <ShieldCheck className="size-3.5 text-cal" aria-hidden="true" />
-          {en.auth.ageLine}
-        </p>
-      </div>
-    </Card>
+            </motion.div>
+          </AnimatePresence>
+          <p className="mt-7 border-t pt-5 text-[12.5px] leading-5 text-muted-foreground">
+            By continuing, you agree to the{" "}
+            <Link href="/terms" className="font-medium text-ink-2 underline decoration-ink/25 underline-offset-2 hover:decoration-current">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="font-medium text-ink-2 underline decoration-ink/25 underline-offset-2 hover:decoration-current">
+              Privacy Policy
+            </Link>
+            . For students 13 and older.
+          </p>
+        </Card>
+      </CalPeek>
+    </motion.div>
   );
 }

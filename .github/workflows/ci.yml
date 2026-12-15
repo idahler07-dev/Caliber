@@ -140,6 +140,14 @@ jobs:
       - name: Page tests
         if: steps.app.outputs.present == 'true'
         run: pnpm exec playwright test
+      - name: Keep the screenshots
+        if: always() && steps.app.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: screens/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Keep the report
         if: failure() && steps.app.outputs.present == 'true'
         uses: actions/upload-artifact@v4
