@@ -74,6 +74,10 @@
   --color-ok-text: var(--ok-text);
   --color-ok-hover: var(--ok-hover);
   --color-ok-dot: var(--ok-dot);
+  --color-ok-fill: var(--ok-fill);
+  --color-ok-fill-hover: var(--ok-fill-hover);
+  --color-ok-lip: var(--ok-lip);
+  --color-ok-ink: var(--ok-ink);
   --color-bad: var(--bad);
   --color-bad-dark: var(--bad-dark);
   --color-bad-bg: var(--bad-bg);
@@ -81,7 +85,15 @@
   --color-bad-text: var(--bad-text);
   --color-bad-hover: var(--bad-hover);
   --color-bad-dot: var(--bad-dot);
+  --color-bad-fill: var(--bad-fill);
+  --color-bad-fill-hover: var(--bad-fill-hover);
+  --color-bad-lip: var(--bad-lip);
+  --color-bad-ink: var(--bad-ink);
   --color-warn-dot: var(--warn-dot);
+  --color-warn-fill: var(--warn-fill);
+  --color-warn-fill-hover: var(--warn-fill-hover);
+  --color-warn-lip: var(--warn-lip);
+  --color-warn-ink: var(--warn-ink);
   --color-warn: var(--warn);
   --color-warn-bg: var(--warn-bg);
   --color-warn-line: var(--warn-line);
@@ -129,7 +141,7 @@
   --muted-foreground: #636361; /* gray 11 */
   --accent: #ebebea;
   --accent-foreground: #171717;
-  --destructive: #d13415;
+  --destructive: #c8312a;
   --border: #e4e4e2; /* gray 5 */
   --input: #d0d0cd; /* gray 7 */
   --ring: #171717;
@@ -144,26 +156,43 @@
   --soft-press: #d9d9d6;
   --dis: #8d8d8a; /* gray 9: placeholders, disabled text */
 
-  --ok: #15803d; /* clear green: fills, borders, white text on top (5.0:1) */
-  --ok-dark: #166534; /* text on --ok-bg and white; the tactile lip */
-  --ok-hover: #12733a;
-  --ok-bg: #eaf7ee;
-  --ok-line: #a6dcb6;
-  --ok-dot: #28c840; /* macOS window green, exact: status dots only, never text */
-  --ok-text: #14532d;
+  /* Status colours follow the macOS window buttons. The exact Apple colours
+   * (--*-dot, --*-fill) are the bright fills: dots, answer badges, the
+   * check/continue buttons. They carry dark Apple-style glyphs (--*-ink),
+   * never white text. The darker shades of the same hues are for text,
+   * borders and white-label buttons, so everything still passes WCAG AA. */
+  --ok: #18822a; /* Apple green, darkened: borders, white text on top (4.9:1) */
+  --ok-dark: #116020; /* text on --ok-bg and white */
+  --ok-hover: #157424;
+  --ok-bg: #e9f9ec;
+  --ok-line: #9fe3ab;
+  --ok-dot: #28c840; /* macOS window green, exact */
+  --ok-fill: #28c840; /* exact: right answer, Continue after a right answer */
+  --ok-fill-hover: #3dd655;
+  --ok-lip: #1aab29; /* Apple's own edge for the green button */
+  --ok-ink: #003a0c; /* glyphs and labels on --ok-fill (5.9:1) */
+  --ok-text: #0f4d1b;
 
-  --bad: #d13415; /* tomato 11: fills, borders, text on white */
-  --bad-dark: #a82a10; /* text on --bad-bg (6.1:1) */
-  --bad-hover: #bc2e12;
-  --bad-bg: #feebe7; /* tomato 3 */
-  --bad-line: #fdbdaf; /* tomato 6 */
+  --bad: #c8312a; /* Apple red, darkened: borders, text on white */
+  --bad-dark: #a1241e; /* text on --bad-bg */
+  --bad-hover: #b02a24;
+  --bad-bg: #ffece9;
+  --bad-line: #ffbdb8;
   --bad-dot: #ff5f57; /* macOS window red, exact */
-  --bad-text: #5c271f;
+  --bad-fill: #ff5f57; /* exact: wrong answer, Got it after a wrong answer */
+  --bad-fill-hover: #ff7570;
+  --bad-lip: #e0443e; /* Apple's own edge for the red button */
+  --bad-ink: #4d0000; /* Apple's close-glyph colour, on --bad-fill (5.3:1) */
+  --bad-text: #5e1712;
 
   --warn: #a25f00; /* amber, "due soon": text on --warn-bg (4.6:1) */
   --warn-bg: #fff7c2;
   --warn-line: #f3d673; /* amber 6 */
   --warn-dot: #febc2e; /* macOS window yellow, exact */
+  --warn-fill: #febc2e; /* exact: hint and "almost" states */
+  --warn-fill-hover: #ffc94d;
+  --warn-lip: #dea123; /* Apple's own edge for the yellow button */
+  --warn-ink: #5c3b00; /* on --warn-fill (6.0:1) */
 
   --streak: #171717; /* streak flame in ink, so tangerine stays Cal's */
   --streak-bg: #f3f3f2;

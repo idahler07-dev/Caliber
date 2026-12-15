@@ -53,13 +53,13 @@ const buttonVariants = cva(
           "disabled:translate-y-0 disabled:bg-muted disabled:text-dis disabled:shadow-[0_var(--lip)_0_var(--input)]",
         ],
         "tactile-ok": [
-          "[--lip:4px] bg-ok text-white hover:bg-ok-hover",
-          "shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_var(--lip)_0_var(--ok-dark),0_calc(var(--lip)+3px)_10px_-3px_rgba(23,23,23,.22)]",
+          "[--lip:4px] bg-ok-fill text-ok-ink hover:bg-ok-fill-hover focus-visible:outline-ok",
+          "shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_var(--lip)_0_var(--ok-lip),0_calc(var(--lip)+3px)_10px_-3px_rgba(23,23,23,.2)]",
           "mb-[var(--lip)] duration-300 ease-spring active:scale-100 active:translate-y-(--lip) active:shadow-none active:duration-[34ms]",
         ],
         "tactile-bad": [
-          "[--lip:4px] bg-bad text-white hover:bg-bad-hover focus-visible:outline-bad",
-          "shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_var(--lip)_0_var(--bad-dark),0_calc(var(--lip)+3px)_10px_-3px_rgba(23,23,23,.22)]",
+          "[--lip:4px] bg-bad-fill text-bad-ink hover:bg-bad-fill-hover focus-visible:outline-bad",
+          "shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_var(--lip)_0_var(--bad-lip),0_calc(var(--lip)+3px)_10px_-3px_rgba(23,23,23,.2)]",
           "mb-[var(--lip)] duration-300 ease-spring active:scale-100 active:translate-y-(--lip) active:shadow-none active:duration-[34ms]",
         ],
       },

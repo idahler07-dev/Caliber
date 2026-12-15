@@ -134,11 +134,12 @@ export function ConfirmButton({
       data-state={state}
       onClick={handle}
       className={cn(
-        isCheck && props.variant !== "soft" && "data-[state=done]:bg-ok! data-[state=done]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_0_0_1px_var(--ok-dark),0_1px_2px_rgba(23,23,23,.25)]!",
-        isCheck && props.variant === "tactile" && "data-[state=done]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_var(--lip)_0_var(--ok-dark)]!",
-        isCheck && props.variant === "soft" && "data-[state=done]:bg-ok-bg! data-[state=done]:text-ok!",
-        isCheck && "data-[state=wrong]:bg-bad! data-[state=wrong]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_0_0_1px_var(--bad-dark),0_1px_2px_rgba(23,23,23,.25)]!",
-        isCheck && props.variant === "tactile" && "data-[state=wrong]:shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_var(--lip)_0_var(--bad-dark)]!",
+        // Right and wrong use the exact macOS green and red with Apple's dark glyph colours.
+        isCheck && props.variant !== "soft" && "data-[state=done]:bg-ok-fill! data-[state=done]:text-ok-ink! data-[state=done]:shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_0_0_1px_var(--ok-lip),0_1px_2px_rgba(23,23,23,.2)]!",
+        isCheck && props.variant === "tactile" && "data-[state=done]:shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_var(--lip)_0_var(--ok-lip)]!",
+        isCheck && props.variant === "soft" && "data-[state=done]:bg-ok-bg! data-[state=done]:text-ok-dark!",
+        isCheck && "data-[state=wrong]:bg-bad-fill! data-[state=wrong]:text-bad-ink! data-[state=wrong]:shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_0_0_1px_var(--bad-lip),0_1px_2px_rgba(23,23,23,.2)]!",
+        isCheck && props.variant === "tactile" && "data-[state=wrong]:shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_var(--lip)_0_var(--bad-lip)]!",
         loads && "[&_.trail]:transition-transform [&_.trail]:duration-200 hover:[&_.trail]:translate-x-0.5",
         className,
       )}
