@@ -2755,6 +2755,19 @@ async function main() {
               aidDeadlineNote:
                 "Public US university — federal and state need-based aid is not available to non-resident international undergraduates.",
             };
+          } else if (!aidPayload) {
+            aidPayload = {
+              intlAidPolicy: "UNKNOWN",
+              meetsFullNeedIntl: false,
+              meritAidIntl: false,
+              isfaaAccepted: false,
+              cssProfileRequired: false,
+              cssFeeWaiverAvailable: false,
+              avgIntlAwardUsd: cds?.avgIntlAwardUsd ?? undefined,
+              intlRecipientsCount: cds?.intlRecipientsCount ?? undefined,
+              aidDeadlineNote:
+                "International aid policy not yet verified — check the college's international financial aid page.",
+            };
           }
 
           if (aidPayload) {
