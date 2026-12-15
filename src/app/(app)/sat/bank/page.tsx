@@ -84,14 +84,20 @@ export default async function SatBankPage({
         title="Question bank"
         lede="Pick a skill and practise it, by level or only what you haven't seen."
         aside={
-          <>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/sat/practice?excludeBluebook=1">Exclude Bluebook</Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/sat/vocab">Vocab flashcards</Link>
+            </Button>
             <Button asChild variant="ghost" size="sm">
               <Link href="/sat/official">Official codes</Link>
             </Button>
             <Button asChild variant="secondary" size="sm">
               <Link href="/sat/tests">Practice tests</Link>
             </Button>
-          </>
+          </div>
         }
       />
 

@@ -5,7 +5,7 @@ import {
   type ErrorCause,
 } from "@/lib/sat/engine";
 import { cbBankEnabled } from "@/lib/sat/official";
-import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
+import { isActiveBluebookRef, type BankSource, type BankStatus } from "@/lib/sat/qb-structure";
 import { SKILLS, SKILL_SLUGS, sectionOf, type Section } from "@/lib/sat/skills";
 import { SEED_QUESTIONS } from "@/lib/sat/bank-seed";
 import { dayKey, getTier, limitsFor } from "@/server/plans";
@@ -133,19 +133,21 @@ export async function nextQuestions(
   userId: string,
   skill: string | null,
   count: number,
-  opts: { source?: BankSource; difficulty?: number | null; status?: BankStatus } = {},
+  opts: { source?: BankSource; difficulty?: number | null; status?: BankStatus; excludeBluebook?: boolean } = {},
 ) {
   await ensureBank();
   const source = opts.source ?? "all";
   const status = opts.status ?? "all";
   const difficulty = opts.difficulty ?? null;
+  const excludeBluebook = opts.excludeBluebook ?? false;
   const where = {
     active: true,
     ...cbFilter(source),
     ...(skill ? { skill } : {}),
     ...(difficulty ? { difficulty } : {}),
   };
-  const all = await prisma.satQuestion.findMany({ where, select: { ...PUBLIC_Q } });
+  const raw = await prisma.satQuestion.findMany({ where, select: { ...PUBLIC_Q, ref: true } });
+  const all = excludeBluebook ? raw.filter((q) => !isActiveBluebookRef(q.ref)) : raw;
   const seen = await prisma.satAttempt.findMany({
     where: { userId, questionId: { in: all.map((q) => q.id) } },
     orderBy: { createdAt: "desc" },
@@ -302,6 +304,8 @@ export async function progress(userId: string) {
 /* ---------------- Practice tests: two adaptive modules per section ---------------- */
 
 export const MODULE_SIZE = 4;
+export type TestLength = "short" | "full";
+export const FULL_MODULE_SIZE = { RW: 27, MATH: 22 } as const;
 
 async function pickQuestionsTx(tx: TxClient, section: Section, difficulties: number[], exclude: string[], n: number) {
   const skills = SKILL_SLUGS.filter((s) => sectionOf(s) === section);
@@ -313,7 +317,7 @@ async function pickQuestionsTx(tx: TxClient, section: Section, difficulties: num
   return shuffle(mcq).slice(0, n).map((q) => q.id);
 }
 
-export async function startTest(userId: string, section: Section) {
+export async function startTest(userId: string, section: Section, length: TestLength = "short") {
   await ensureBank();
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sat-test-start:${userId}`}::text))`;
@@ -325,8 +329,27 @@ export async function startTest(userId: string, section: Section) {
     ]);
     const limit = limitsFor(resolveActiveTier(sub)).practiceTests;
     if (count >= limit) return { ok: false as const, error: "plan_limit" as const };
-    const m1 = await pickQuestionsTx(tx, section, [1, 2], [], MODULE_SIZE);
-    if (m1.length < MODULE_SIZE) return { ok: false as const, error: "not_enough_questions" as const };
+
+    let m1: string[];
+    if (length === "full") {
+      const skills = SKILL_SLUGS.filter((s) => sectionOf(s) === section);
+      const sectionPool = await tx.satQuestion.findMany({
+        where: { active: true, ...cbFilter(), skill: { in: skills } },
+        select: { id: true, choicesJson: true },
+      });
+      const totalMcq = sectionPool.filter((q) => Array.isArray(q.choicesJson) && q.choicesJson.length === 4).length;
+      const target = Math.min(FULL_MODULE_SIZE[section], Math.floor(totalMcq / 2));
+      if (target < MODULE_SIZE) return { ok: false as const, error: "not_enough_questions" as const };
+      m1 = await pickQuestionsTx(tx, section, [1, 2], [], target);
+      if (m1.length < target) {
+        const extra = await pickQuestionsTx(tx, section, [3], m1, target - m1.length);
+        m1 = [...m1, ...extra];
+      }
+      if (m1.length < MODULE_SIZE) return { ok: false as const, error: "not_enough_questions" as const };
+    } else {
+      m1 = await pickQuestionsTx(tx, section, [1, 2], [], MODULE_SIZE);
+      if (m1.length < MODULE_SIZE) return { ok: false as const, error: "not_enough_questions" as const };
+    }
     const t = await tx.satTest.create({ data: { userId, section, m1Json: m1 } });
     return { ok: true as const, id: t.id, resumed: false };
   });
@@ -347,7 +370,12 @@ export async function getTest(userId: string, id: string) {
   const byId = new Map(qs.map((q) => [q.id, q]));
   const ordered = ids.map((qid) => byId.get(qid)).filter((q): q is NonNullable<typeof q> => Boolean(q));
   return {
-    id: t.id, status: t.status, section: t.section as Section, module: moduleNo, route: t.route,
+    id: t.id,
+    status: t.status,
+    section: t.section as Section,
+    module: moduleNo,
+    length: (m1.length > MODULE_SIZE ? "full" : "short") as TestLength,
+    route: t.route,
     scoreEstimate: t.scoreEstimate,
     questions: ordered.map((q) => ({
       ...toPublic(q),
@@ -390,7 +418,12 @@ export async function submitModule(userId: string, id: string) {
       const k = await keyTx(m1);
       const correct = m1.filter((q) => answers[q] && answers[q] === k.get(q)).length;
       const route = routeModule2(correct, m1.length);
-      const next = await pickQuestionsTx(tx, t.section as Section, route === "HARD" ? [3, 2] : [1, 2], m1, MODULE_SIZE);
+      const target = Math.max(MODULE_SIZE, m1.length);
+      let next = await pickQuestionsTx(tx, t.section as Section, route === "HARD" ? [3, 2] : [1, 2], m1, target);
+      if (next.length < target) {
+        const extra = await pickQuestionsTx(tx, t.section as Section, [1, 2, 3], [...m1, ...next], target - next.length);
+        next = [...next, ...extra];
+      }
       if (next.length === 0) return { ok: false as const, error: "not_enough_questions" as const };
       await tx.satTest.update({ where: { id }, data: { m2Json: next, route } });
       return { ok: true as const, done: false as const, route };
