@@ -26,19 +26,19 @@ function Svg({ viewBox, className, title, html }: { viewBox: string; className?:
   );
 }
 
-/** Cal: the cyan C with ink eyes. */
+/** Cal: the iris C with deep-iris eyes. */
 export function CaliberMark({ className, title, tone = "light" }: Props) {
   const id = useSvgId();
   return <Svg viewBox={MARK_VIEWBOX} className={cn("h-8 w-auto", className)} title={title} html={markInner(tone, id)} />;
 }
 
-/** Full logo: Cal + "caliber" with the coral i-dot. */
+/** Full logo: Cal + "caliber" with the iris i-dot. */
 export function CaliberLogo({ className, title = "Caliber", tone = "light" }: Props) {
   const id = useSvgId();
   return <Svg viewBox={LOGO_VIEWBOX} className={cn("h-7 w-auto", className)} title={title} html={logoInner(tone, id)} />;
 }
 
-/** The app icon tile (cyan squircle, white C). */
+/** The app icon tile (iris squircle, white C). */
 export function CaliberAppIcon({ className, title }: { className?: string; title?: string }) {
   const id = useSvgId();
   return <Svg viewBox="0 0 120 120" className={cn("size-10", className)} title={title} html={appIconInner(id)} />;

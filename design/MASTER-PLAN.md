@@ -381,3 +381,7 @@ Wordmark directions log
 - Round 1 review: Cal's eyes in the dot were too small to read and the bigger dot ran into the i's stem; the rise (10% of the x-height) was invisible; the softened corners made the letters heavier; the l–i link read as a u.
 - Round 2: the Cal dot is 1.5× the plain dot, sits closer to the stem and stays inside the logo's height, with bigger eyes (shown from 40 px); the rise is 18% of the x-height; corner softening halved; the l–i link is a low foot.
 - Recommendation: 1 + 2 together on screen (Cal drops onto his i, then blinks and watches), with the plain coral dot in the files and at small sizes, where it is the same logo. 3 works as a calmer variant for print and reports. 4 reads like a printing error at small sizes, and 5 costs legibility for little gain.
+
+## Logo colours follow the iris palette (Dec 15, after Daler's "change all colors even cals")
+
+The logo keeps this morning's shape (Cal's C with eyes, the word, the round i-dot). Colours move to the site's new palette: Cal's C and the i-dot in Radix iris 9 (#5B5BD6), Cal's eyes in his deep iris (#23255C), the word in the neutral near-black ink (#14151F); on dark, the C and dot in Cal's lighter iris (#8B8EF0) with white word and eyes. App icon and favicon: white C with deep-iris eyes on an iris tile. No cyan or coral left in the brand files.

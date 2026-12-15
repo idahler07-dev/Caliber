@@ -83,7 +83,7 @@ out("app-icon.svg", svg(B.appIconInner("i"), "0 0 120 120", 120, 120));
 
 // icons: rounded app icon; full-bleed squares where the platform rounds them itself
 const square = svg(B.appIconInner("s", { rounded: false }), "0 0 120 120", 120, 120);
-const maskable = svg(`<rect width="120" height="120" fill="${B.BRAND.cyan}"/><g transform="translate(12 12) scale(.8)">${B.appIconInner("k", { rounded: false })}</g>`, "0 0 120 120", 120, 120); // mark inside the 80% safe zone
+const maskable = svg(`<rect width="120" height="120" fill="${B.BRAND.accent}"/><g transform="translate(12 12) scale(.8)">${B.appIconInner("k", { rounded: false })}</g>`, "0 0 120 120", 120, 120); // mark inside the 80% safe zone
 for (const n of [16, 32, 48]) out(`favicon-${n}.png`, png(svg(B.faviconInner(), "0 0 120 120", 120, 120), n));
 out("icon-192.png", png(svg(B.appIconInner("a"), "0 0 120 120", 120, 120), 192));
 out("icon-512.png", png(svg(B.appIconInner("a"), "0 0 120 120", 120, 120), 512));
