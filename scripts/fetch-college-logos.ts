@@ -73,9 +73,8 @@ async function fetchWithRetry(url: string, init: RequestInit = {}, tries = 5): P
   throw last instanceof Error ? last : new Error(String(last));
 }
 
-async function loadScorecardApi(): Promise<College[]> {
+async function loadScorecardApi(out: College[]): Promise<College[]> {
   const key = process.env.COLLEGE_SCORECARD_API_KEY || "DEMO_KEY";
-  const out: College[] = [];
   for (let page = 0; ; page++) {
     const params = new URLSearchParams({
       api_key: key,
@@ -137,12 +136,26 @@ async function loadIpedsDirectory(): Promise<College[]> {
   throw new Error("No college list: Scorecard and the IPEDS directory both failed");
 }
 
-async function loadScorecard(): Promise<College[]> {
+/** The college list, and the IPEDS IDs Scorecard confirmed (Caliber's own colleges, fetched first). */
+async function loadScorecard(): Promise<{ colleges: College[]; caliber: Set<string> }> {
+  const partial: College[] = [];
   try {
-    return await loadScorecardApi();
+    const colleges = await loadScorecardApi(partial);
+    return { colleges, caliber: new Set(colleges.map((c) => c.ipeds)) };
   } catch (err) {
-    console.warn(`Scorecard API failed (${err instanceof Error ? err.message : String(err)}); using the IPEDS directory.`);
-    return loadIpedsDirectory();
+    console.warn(`Scorecard API failed after ${partial.length} colleges (${err instanceof Error ? err.message : String(err)}); using the IPEDS directory.`);
+    return { colleges: await loadIpedsDirectory(), caliber: new Set(partial.map((c) => c.ipeds)) };
+  }
+}
+
+type SourceEntry = { name: string; ipeds: string; wikidata: string; kind: string; file: string; page: string; license: string | null; author: string | null };
+
+function loadPreviousSources(): Record<string, SourceEntry> {
+  try {
+    const prev = JSON.parse(fs.readFileSync(SOURCES_FILE, "utf8")) as { logos?: Record<string, SourceEntry> };
+    return prev.logos ?? {};
+  } catch {
+    return {};
   }
 }
 
@@ -256,7 +269,8 @@ async function pool<T>(items: T[], size: number, fn: (item: T) => Promise<void>)
 }
 
 async function main() {
-  const all = await loadScorecard();
+  const { colleges: all, caliber } = await loadScorecard();
+  const previous = loadPreviousSources();
   const { unique, ambiguous } = uniqueBySlug(all);
   console.log(`Scorecard: ${all.length} colleges, ${ambiguous.length} shared names skipped.`);
 
@@ -268,8 +282,9 @@ async function main() {
   const info = await loadCommonsInfo([...allFiles]);
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  const sources: Record<string, object> = {};
+  const sources: Record<string, SourceEntry> = {};
   const missing: string[] = [];
+  const tooWide: string[] = [];
   const failed: string[] = [];
 
   const jobs = unique.flatMap((c) => {
@@ -283,13 +298,28 @@ async function main() {
     }
     const pick = pickLogo(candidates);
     if (!w || !pick) {
-      missing.push(c.name);
+      (candidates.length > 0 ? tooWide : missing).push(c.name);
       return [];
     }
     return [{ college: c, item: w.item, pick, fi: info.get(pick.file)! }];
   });
 
-  console.log(`Downloading ${jobs.length} logos...`);
+  // Caliber's own colleges first, so a run cut short by rate limits covers them.
+  jobs.sort((a, b) => Number(caliber.has(b.college.ipeds)) - Number(caliber.has(a.college.ipeds)));
+  // Keep logos an earlier run already saved for the same file.
+  let kept = 0;
+  const toFetch = jobs.filter(({ college, pick }) => {
+    const prev = previous[college.slug];
+    if (prev && prev.file === pick.file && fs.existsSync(path.join(OUT_DIR, `${college.slug}.png`))) {
+      sources[college.slug] = prev;
+      kept++;
+      return false;
+    }
+    return true;
+  });
+  console.log(`Kept ${kept} logos from earlier runs. Downloading ${toFetch.length} logos...`);
+  jobs.length = 0;
+  jobs.push(...toFetch);
   let done = 0;
   await pool(jobs, 2, async ({ college, item, pick, fi }) => {
     if (++done % 100 === 0) console.log(`  ${done}/${jobs.length}`);
@@ -336,9 +366,10 @@ async function main() {
         generatedAt,
         notice:
           "College logos, seals and crests are the property of each college and are used only to identify it. Caliber is not affiliated with these colleges. Files come from Wikimedia Commons; each entry links its file page with licence and author.",
-        counts: { colleges: all.length, withLogo: slugs.length, noLogo: missing.length, sharedNameSkipped: ambiguous.length, failed: failed.length },
+        counts: { colleges: all.length, withLogo: slugs.length, noLogo: missing.length, onlyWideWordmarks: tooWide.length, sharedNameSkipped: ambiguous.length, failed: failed.length },
         logos: sorted,
         noLogo: missing.sort(),
+        onlyWideWordmarks: tooWide.sort(),
         sharedNameSkipped: ambiguous,
         failed: failed.sort(),
       },
