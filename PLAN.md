@@ -456,7 +456,7 @@ English only; the audience is global. Text still lives in message files, so addi
 ## 13. Assets
 - **Logo:** mark and wordmark in light and dark, favicons, app icons, social image (all in `design/brand`, copied to `public/brand/`). **Trademark clearance note:** clear Caliber name & mark against `calibertutors.com` before launch (**Needs Daler**).
 - **Cal:** small interactive Cal and the animated hero (in the kit); moods for counselor answers; loading state. **Single-Cal rule:** never render two `<Cal>` / `<CalHero>` instances visible at the same time. **Cal/Logo eye-cohesion polish note:** during Phase 0/1 polish, align eye geometry, aspect ratio, and specular highlights between `<Cal />` and `<CaliberLogo />` (`claude-a` design pass).
-- **College logos:** from official sources with the source stored; initials in a circle when missing. **Needs Daler**: logo approach.
+- **College logos:** each college's logo, crest or seal from Wikimedia Commons, found on Wikidata by IPEDS ID (`pnpm colleges:logos`, Daler approved Dec 15), with file page, licence and author stored in `public/college-logos/sources.json`; grey initials when missing; "not affiliated" note on the landing ribbon area and the college page.
 - **Icons:** Lucide only, 2px stroke.
 - **Illustrations:** none besides Cal; empty states use an icon tile.
 - **Landing previews:** built from real components with sample data, not screenshots.
