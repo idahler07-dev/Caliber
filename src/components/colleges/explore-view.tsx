@@ -88,7 +88,9 @@ export function ExploreView({
   const ordered = React.useMemo(() => {
     const weight = (c: ExploreCollegeRow) =>
       (c.aidPolicy !== "UNKNOWN" ? 4 : 0) + (c.meetsFullNeedIntl ? 2 : 0) + (c.sat25 !== null ? 1 : 0) + (c.admitRate !== null ? 1 : 0);
-    return [...colleges].sort(
+    // seeded sample colleges stay out when the imported college of the same name is here
+    const real = new Set(colleges.filter((c) => !c.slug.startsWith("sample-")).map((c) => c.name));
+    return colleges.filter((c) => !c.slug.startsWith("sample-") || !real.has(c.name)).sort(
       (a, b) => weight(b) - weight(a) || (b.undergradCount ?? 0) - (a.undergradCount ?? 0) || a.name.localeCompare(b.name),
     );
   }, [colleges]);

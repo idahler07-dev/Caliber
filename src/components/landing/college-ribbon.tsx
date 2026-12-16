@@ -31,18 +31,22 @@ const COLLEGES: [name: string, short: string][] = [
   ["Georgia Institute of Technology-Main Campus", "Georgia Tech"],
 ];
 
-function Mark({ name, short }: { name: string; short: string }) {
+function Mark({ name, short, logo }: { name: string; short: string; logo: boolean }) {
   return (
     <li className="flex shrink-0 items-center gap-3 px-6 sm:px-8">
-      <CollegeLogo name={name} size={36} className="shadow-none!" />
-      <span className="text-[17px] font-semibold tracking-[-0.01em] whitespace-nowrap text-ink-2">{short}</span>
+      {logo ? <CollegeLogo name={name} size={40} className="shadow-none!" /> : null}
+      <span className={logo ? "text-lg font-semibold tracking-[-0.01em] whitespace-nowrap text-ink-2" : "text-[22px] font-semibold tracking-[-0.03em] whitespace-nowrap text-muted-foreground"}>
+        {short}
+      </span>
     </li>
   );
 }
 
 export function CollegeRibbon({ count }: { count: string }) {
+  // with enough real logo files, crests and names; until then the names alone, set large like wordmarks (never initials)
   const marks = COLLEGES.filter(([name]) => collegeLogoPath(name));
-  const shown = marks.length >= 6 ? marks : COLLEGES;
+  const logo = marks.length >= 6;
+  const shown = logo ? marks : COLLEGES;
   return (
     <section aria-labelledby="ribbon-title" className="border-y bg-subtle py-10 sm:py-12">
       <h2 id="ribbon-title" className="sr-only">
@@ -53,12 +57,12 @@ export function CollegeRibbon({ count }: { count: string }) {
         <div className="ribbon-track flex w-max">
           <ul className="flex">
             {shown.map(([name, short]) => (
-              <Mark key={name} name={name} short={short} />
+              <Mark key={name} name={name} short={short} logo={logo} />
             ))}
           </ul>
           <ul className="flex" aria-hidden="true">
             {shown.map(([name, short]) => (
-              <Mark key={name} name={name} short={short} />
+              <Mark key={name} name={name} short={short} logo={logo} />
             ))}
           </ul>
         </div>

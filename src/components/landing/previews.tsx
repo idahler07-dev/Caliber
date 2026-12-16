@@ -1,6 +1,5 @@
 import { Badge } from "@/components/ui/controls";
 import { CollegeLogo } from "@/components/ui/data";
-import { CRing } from "@/components/ui/c-ring";
 import { AffordabilityBadge, CategoryTag } from "@/components/ui/states";
 import { Check, Clock } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
@@ -232,26 +231,29 @@ export function ScorePreview() {
   );
 }
 
-/* Fit ring with its parts, for one college. */
+/* Fit score with its parts, for one college. */
 export function FitPreview() {
   return (
     <div className="rounded-[16px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
       <div className="flex items-center gap-3">
         <CollegeLogo name="University of Rochester" size={36} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold text-ink">University of Rochester</div>
+          <div className="truncate text-sm font-semibold text-ink">Rochester</div>
           <CategoryTag category="MATCH" />
         </div>
-        <CRing value={0.78} size={40} title="Fit 78 of 100" />
+        <div className="text-right">
+          <div className="text-[24px] leading-8 font-semibold tracking-[-0.03em] text-ink tabular-nums">78</div>
+          <div className="text-caption text-muted-foreground">Fit</div>
+        </div>
       </div>
-      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t pt-3 text-label">
+      <dl className="mt-4 space-y-2 border-t pt-3 text-label">
         {[
           ["SAT", "In range"],
-          ["Grades", "Above avg"],
+          ["Grades", "Above average"],
           ["Aid", "Need-aware"],
-          ["Cost", "$21k a year"],
+          ["You pay", "$21,000 a year"],
         ].map(([k, v]) => (
-          <div key={k} className="flex justify-between gap-2">
+          <div key={k} className="flex justify-between gap-3">
             <dt className="text-muted-foreground">{k}</dt>
             <dd className="font-medium text-ink">{v}</dd>
           </div>
