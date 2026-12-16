@@ -50,7 +50,8 @@ export type C7Row = {
   year: string;
   /** The college's own CDS file. */
   sourceUrl: string;
-  factors: Record<C7FactorId, C7Level>;
+  /** A factor the college left unmarked in its own file is null, and the page says so. */
+  factors: Record<C7FactorId, C7Level | null>;
 };
 
 /*
@@ -128,9 +129,9 @@ export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
   },
   "duke-university": {
     names: ["Duke University"],
-    year: "2024-2025",
-    sourceUrl: "https://ir.provost.duke.edu/sites/default/files/CDS-2024-25-Final-2.pdf",
-    factors: { rigor: VI, classRank: I, gpa: VI, testScores: C, essay: C, recommendations: VI, interview: C, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: C },
+    year: "2025-2026",
+    sourceUrl: "https://ir.provost.duke.edu/sites/default/files/CDS_PDF_2025-2026-20260622-website-published-version.pdf",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: C, essay: I, recommendations: VI, interview: C, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: C },
   },
   "northwestern-university": {
     names: ["Northwestern University"],
@@ -180,21 +181,56 @@ export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
     sourceUrl: "https://oira.jhu.edu/wp-content/uploads/2025-2026-CDS-Johns-Hopkins-University-v2.pdf",
     factors: { rigor: VI, classRank: VI, gpa: VI, testScores: VI, essay: VI, recommendations: VI, interview: NC, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: NC, religion: NC, volunteer: I, work: I, interest: NC },
   },
+  "washington-university-in-st-louis": {
+    names: ["Washington University in St Louis", "Washington University in St. Louis"],
+    year: "2025-2026",
+    sourceUrl: "https://washu.edu/app/uploads/2026/06/2025-2026-WashU-CDS.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: VI, essay: VI, recommendations: VI, interview: null, extracurriculars: I, talent: VI, character: VI, firstGeneration: I, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "emory-university": {
+    names: ["Emory University"],
+    year: "2025-2026",
+    sourceUrl: "https://provost.emory.edu/planning-administration/_includes/documents/sections/institutional-data/emory-common-date-set-2025-2026.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: VI, essay: I, recommendations: I, interview: C, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: I, work: C, interest: NC },
+  },
+  "case-western-reserve-university": {
+    names: ["Case Western Reserve University"],
+    year: "2025-2026",
+    sourceUrl: "https://case.edu/ir/sites/default/files/2026-02/CDS%202025-26%20Adjusted%20Final.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: I, recommendations: I, interview: I, extracurriculars: VI, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: NC, stateResidency: NC, religion: NC, volunteer: I, work: C, interest: C },
+  },
+  "university-of-georgia": {
+    names: ["University of Georgia"],
+    year: "2024-2025",
+    sourceUrl: "https://oir.uga.edu/wp-content/uploads/UGA_CDS_2024-2025.pdf",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: I, essay: C, recommendations: C, interview: NC, extracurriculars: C, talent: C, character: C, firstGeneration: C, alumniRelation: NC, geography: NC, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
+  },
 };
 
 export type C7Weighting = C7Row & {
   /** Factors grouped by level, highest first, for a compact display. */
   byLevel: { level: C7Level; label: string; factors: { id: C7FactorId; label: string }[] }[];
+  /** Factors the college left unmarked in its file. */
+  blank: { id: C7FactorId; label: string }[];
 };
 
-/** Checks a row: every one of the 18 factors marked with a known level, a year and an https source. */
+/**
+ * Checks a row: a year, an https source, and all 18 factors present, each with a known level or null
+ * where the college left it blank in its own file (at most 2 blanks).
+ */
 export function isCompleteC7Row(row: unknown): row is C7Row {
   if (!row || typeof row !== "object") return false;
   const r = row as Partial<C7Row>;
   if (typeof r.year !== "string" || !/^\d{4}-\d{4}$/.test(r.year)) return false;
   if (typeof r.sourceUrl !== "string" || !r.sourceUrl.startsWith("https://")) return false;
   if (!r.factors || typeof r.factors !== "object") return false;
-  return C7_FACTORS.every((f) => (C7_LEVELS as readonly string[]).includes((r.factors as Record<string, string>)[f.id]));
+  const factors = r.factors as Record<string, unknown>;
+  const allKnown = C7_FACTORS.every(
+    (f) => factors[f.id] === null || (C7_LEVELS as readonly unknown[]).includes(factors[f.id]),
+  );
+  // Every factor present (a level, or null where the college left it blank), and at most 2 blank.
+  const blanks = C7_FACTORS.filter((f) => factors[f.id] === null).length;
+  return allKnown && blanks <= 2;
 }
 
 export function groupC7(row: C7Row): C7Weighting {
@@ -205,6 +241,7 @@ export function groupC7(row: C7Row): C7Weighting {
       label: C7_LEVEL_LABEL[level],
       factors: C7_FACTORS.filter((f) => row.factors[f.id] === level).map((f) => ({ id: f.id, label: f.label })),
     })),
+    blank: C7_FACTORS.filter((f) => row.factors[f.id] === null).map((f) => ({ id: f.id, label: f.label })),
   };
 }
 

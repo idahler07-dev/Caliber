@@ -59,7 +59,11 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
             <a href={c7.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
               Common Data Set {c7.year}
             </a>
-            . How a college weighs a factor is not a chance of admission.
+            .{" "}
+            {c7.blank.length
+              ? `The college left ${c7.blank.map((f) => f.label.toLowerCase()).join(" and ")} unmarked. `
+              : null}
+            How a college weighs a factor is not a chance of admission.
           </SourceNote>
         </>
       )}
