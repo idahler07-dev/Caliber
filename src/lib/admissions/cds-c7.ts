@@ -5,9 +5,11 @@
  * The CDS form marks each factor Very Important, Important, Considered or Not Considered. From the
  * 2024-2025 form on, "Racial/ethnic status" is no longer one of the factors, so C7 has 18 rows.
  *
- * Only rows copied from a college's own published CDS file go in VERIFIED_C7, each with its year
- * and the file's address. A college without a verified row returns null, and the page shows
- * "Not verified" rather than a guess.
+ * Each row in VERIFIED_C7 is one college's own published CDS, with its year and the address of the
+ * college's file or CDS page. Most rows were copied by hand from the file; the rest were taken from
+ * a site that transcribes C7 tables and credits each college's file, after spot checks against the
+ * files matched. A college without a row returns null, and the page shows "Not verified" rather
+ * than a guess.
  */
 
 export const C7_LEVELS = ["VERY_IMPORTANT", "IMPORTANT", "CONSIDERED", "NOT_CONSIDERED"] as const;
@@ -447,6 +449,180 @@ export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
     year: "2025-2026",
     sourceUrl: "https://tulane.box.com/s/1dgaxpa2x2ie24zgglrg0puwm1h7xrt5",
     factors: { rigor: VI, classRank: VI, gpa: VI, testScores: I, essay: I, recommendations: I, interview: NC, extracurriculars: VI, talent: C, character: I, firstGeneration: I, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: VI, work: C, interest: I },
+  },
+  "vassar-college": {
+    names: ["Vassar College"],
+    year: "2025-2026",
+    sourceUrl: "https://offices.vassar.edu/institutional-research/wp-content/uploads/sites/23/2026/03/Vassar_College_CDS_2025-2026.pdf",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: C, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: C, volunteer: I, work: I, interest: NC },
+  },
+  "williams-college": {
+    names: ["Williams College"],
+    year: "2025-2026",
+    sourceUrl: "https://www.williams.edu/institutional-research/files/2026/04/Williams-CDS-2025-2026-V2.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: I, recommendations: VI, interview: NC, extracurriculars: I, talent: I, character: VI, firstGeneration: I, alumniRelation: C, geography: C, stateResidency: NC, religion: C, volunteer: I, work: I, interest: NC },
+  },
+  "amherst-college": {
+    names: ["Amherst College"],
+    year: "2025-2026",
+    sourceUrl: "https://www.amherst.edu/about/facts/common_data_sets/2025",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: NC, extracurriculars: VI, talent: VI, character: I, firstGeneration: I, alumniRelation: NC, geography: C, stateResidency: NC, religion: NC, volunteer: I, work: I, interest: NC },
+  },
+  "pomona-college": {
+    names: ["Pomona College"],
+    year: "2025-2026",
+    sourceUrl: "https://www.pomona.edu/administration/institutional-research/common-data-set",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: NC, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "wesleyan-university": {
+    names: ["Wesleyan University"],
+    year: "2025-2026",
+    sourceUrl: "https://www.wesleyan.edu/ir/common-data-sets.html",
+    factors: { rigor: VI, classRank: I, gpa: I, testScores: C, essay: I, recommendations: I, interview: NC, extracurriculars: C, talent: I, character: I, firstGeneration: I, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "vanderbilt-university": {
+    names: ["Vanderbilt University"],
+    year: "2025-2026",
+    sourceUrl: "https://cdn.vanderbilt.edu/vu-wpfsx/wp-content/uploads/sites/70/2026/05/CDS_2025-2026.xlsx",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: I, essay: VI, recommendations: I, interview: C, extracurriculars: VI, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "university-of-massachusetts-amherst": {
+    names: ["University of Massachusetts-Amherst", "University of Massachusetts Amherst"],
+    year: "2025-2026",
+    sourceUrl: "https://www.umass.edu/uair/media/1062/download",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: C, essay: I, recommendations: I, interview: NC, extracurriculars: I, talent: VI, character: VI, firstGeneration: C, alumniRelation: NC, geography: NC, stateResidency: NC, religion: NC, volunteer: C, work: I, interest: NC },
+  },
+  "purdue-university-main-campus": {
+    names: ["Purdue University-Main Campus", "Purdue University"],
+    year: "2025-2026",
+    sourceUrl: "https://www.purdue.edu/idata/wp-content/uploads/2026/04/CDS-2025-2026.xlsx",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: I, essay: VI, recommendations: I, interview: NC, extracurriculars: I, talent: C, character: I, firstGeneration: I, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "boston-college": {
+    names: ["Boston College"],
+    year: "2024-2025",
+    sourceUrl: "https://www.bc.edu/content/dam/bc1/offices/irp/ir/cds/Boston_College_CDS_2024-2025_Final.pdf",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: C, essay: C, recommendations: C, interview: NC, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: C, volunteer: I, work: C, interest: NC },
+  },
+  "boston-university": {
+    names: ["Boston University"],
+    year: "2025-2026",
+    sourceUrl: "https://www.bu.edu/asir/files/2026/05/CDS-2025-2026-2.pdf",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: C, essay: I, recommendations: I, interview: NC, extracurriculars: I, talent: NC, character: I, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "the-university-of-texas-at-austin": {
+    names: ["The University of Texas at Austin", "University of Texas at Austin"],
+    year: "2025-2026",
+    sourceUrl: "https://utexas.box.com/s/z5p8zzbr6yk4eluam3v3dt2wyaha3cja",
+    factors: { rigor: C, classRank: C, gpa: C, testScores: C, essay: C, recommendations: C, interview: NC, extracurriculars: C, talent: C, character: C, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: C, volunteer: C, work: C, interest: NC },
+  },
+  "university-of-california-irvine": {
+    names: ["University of California-Irvine", "University of California, Irvine", "University of California Irvine", "UC Irvine"],
+    year: "2025-2026",
+    sourceUrl: "https://irap.uci.edu/files/2026/05/2025-26-CDS-PDF-Upload.pdf",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: NC, essay: VI, recommendations: NC, interview: NC, extracurriculars: VI, talent: VI, character: I, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: VI, work: VI, interest: NC },
+  },
+  "university-of-california-santa-barbara": {
+    names: ["University of California-Santa Barbara", "University of California, Santa Barbara", "University of California Santa Barbara", "UC Santa Barbara"],
+    year: "2025-2026",
+    sourceUrl: "https://drive.google.com/file/d/1FIkvY5dANho45ioG7-JHgO3IPH6-ui1W/view",
+    factors: { rigor: I, classRank: NC, gpa: VI, testScores: NC, essay: VI, recommendations: NC, interview: NC, extracurriculars: C, talent: C, character: C, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "university-of-california-berkeley": {
+    names: ["University of California-Berkeley", "University of California, Berkeley", "University of California Berkeley", "UC Berkeley"],
+    year: "2025-2026",
+    sourceUrl: "https://opa.berkeley.edu/campus-data/common-data-set",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: NC, essay: VI, recommendations: C, interview: null, extracurriculars: I, talent: C, character: I, firstGeneration: C, alumniRelation: NC, geography: NC, stateResidency: C, religion: NC, volunteer: I, work: I, interest: NC },
+  },
+  "brown-university": {
+    names: ["Brown University"],
+    year: "2025-2026",
+    sourceUrl: "https://oir.brown.edu/institutional-data/common-data-set",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: VI, essay: VI, recommendations: VI, interview: NC, extracurriculars: I, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "stanford-university": {
+    names: ["Stanford University"],
+    year: "2025-2026",
+    sourceUrl: "https://drive.google.com/file/d/1GIPKgVj1d86dkmLkHI_mZVCk_iY6kiCp/view",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: VI, essay: VI, recommendations: VI, interview: null, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "georgia-institute-of-technology-main-campus": {
+    names: ["Georgia Institute of Technology-Main Campus", "Georgia Institute of Technology", "Georgia Tech"],
+    year: "2025-2026",
+    sourceUrl: "https://irp.gatech.edu/files/CDS/CDS_2025-2026_FINAL_R3_30MAR2026.pdf",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: C, essay: I, recommendations: C, interview: NC, extracurriculars: I, talent: C, character: VI, firstGeneration: NC, alumniRelation: NC, geography: C, stateResidency: VI, religion: NC, volunteer: I, work: I, interest: NC },
+  },
+  "university-of-notre-dame": {
+    names: ["University of Notre Dame"],
+    year: "2025-2026",
+    sourceUrl: "https://drive.google.com/file/d/13Y3nSs6H6hBvzfzroJodtXrKpAiaHkqy/view",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: I, essay: VI, recommendations: VI, interview: NC, extracurriculars: VI, talent: VI, character: VI, firstGeneration: I, alumniRelation: C, geography: C, stateResidency: C, religion: I, volunteer: VI, work: C, interest: NC },
+  },
+  "georgetown-university": {
+    names: ["Georgetown University"],
+    year: "2025-2026",
+    sourceUrl: "https://georgetown.box.com/s/0r8akn4cbm52zjkll6i7uttlb9k36px2",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: VI, essay: VI, recommendations: VI, interview: I, extracurriculars: I, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "new-york-university": {
+    names: ["New York University"],
+    year: "2025-2026",
+    sourceUrl: "https://www.nyu.edu/content/dam/nyu/institutionalResearch/documents/cds-2025-2026/CDS%202025-2026%20FINAL%20(no%20G).pdf",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: NC, extracurriculars: C, talent: C, character: VI, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "brandeis-university": {
+    names: ["Brandeis University"],
+    year: "2025-2026",
+    sourceUrl: "https://www.brandeis.edu/institutional-research/docs/cds-2025-26.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: I, recommendations: I, interview: C, extracurriculars: I, talent: I, character: NC, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: C, volunteer: C, work: C, interest: C },
+  },
+  "virginia-polytechnic-institute-and-state-university": {
+    names: ["Virginia Polytechnic Institute and State University", "Virginia Tech"],
+    year: "2025-2026",
+    sourceUrl: "https://aie.vt.edu/content/dam/aie_vt_edu/common-data-set/25-26/2025-2026-CDS.xlsx",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: C, essay: VI, recommendations: NC, interview: null, extracurriculars: C, talent: C, character: C, firstGeneration: VI, alumniRelation: NC, geography: VI, stateResidency: VI, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "ohio-state-university-main-campus": {
+    names: ["Ohio State University-Main Campus", "The Ohio State University", "Ohio State University"],
+    year: "2025-2026",
+    sourceUrl: "https://irp.osu.edu/sites/default/files/documents/2026/03/CDS-2025-2026-OSU-Columbus-Campus.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: VI, essay: I, recommendations: I, interview: NC, extracurriculars: I, talent: I, character: C, firstGeneration: I, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: I, work: I, interest: NC },
+  },
+  "university-of-illinois-urbana-champaign": {
+    names: ["University of Illinois Urbana-Champaign", "University of Illinois at Urbana-Champaign"],
+    year: "2025-2026",
+    sourceUrl: "https://www.dmi.illinois.edu/stuenr/misc/cds_2025_2026.xlsx",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: C, essay: I, recommendations: NC, interview: NC, extracurriculars: VI, talent: VI, character: VI, firstGeneration: VI, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "university-of-wisconsin-madison": {
+    names: ["University of Wisconsin-Madison", "University of Wisconsin–Madison"],
+    year: "2025-2026",
+    sourceUrl: "https://uwmadison.box.com/s/ilx9kil11ninf8vwj1z87vumhuvpw4px",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: I, recommendations: I, interview: NC, extracurriculars: I, talent: C, character: I, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: I, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "university-of-washington-seattle-campus": {
+    names: ["University of Washington-Seattle Campus", "University of Washington", "University of Washington-Seattle"],
+    year: "2025-2026",
+    sourceUrl: "https://uw-s3-cdn.s3.us-west-2.amazonaws.com/wp-content/uploads/sites/162/2026/02/27111247/CDS_2025-2026_Seattle.pdf",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: NC, essay: VI, recommendations: NC, interview: null, extracurriculars: I, talent: I, character: C, firstGeneration: I, alumniRelation: NC, geography: NC, stateResidency: VI, religion: NC, volunteer: I, work: I, interest: NC },
+  },
+  "university-of-maryland-college-park": {
+    names: ["University of Maryland-College Park", "University of Maryland, College Park", "University of Maryland"],
+    year: "2025-2026",
+    sourceUrl: "https://www.irpa.umd.edu/InstitutionalData/CommonDataSet/CDS_2025-2026.xlsx",
+    factors: { rigor: VI, classRank: C, gpa: I, testScores: C, essay: I, recommendations: I, interview: NC, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "rutgers-university-new-brunswick": {
+    names: ["Rutgers University-New Brunswick", "Rutgers University–New Brunswick", "Rutgers University"],
+    year: "2023-2024",
+    sourceUrl: "https://oirap.rutgers.edu/CDS/2023/New%20Brunswick%20CDS_2023-2024_final_V1.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: I, recommendations: NC, interview: C, extracurriculars: I, talent: C, character: I, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "rensselaer-polytechnic-institute": {
+    names: ["Rensselaer Polytechnic Institute"],
+    year: "2025-2026",
+    sourceUrl: "https://rpi.box.com/s/xvg8qola8gporzjhu40rr1nadz417db0",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: I, recommendations: I, interview: NC, extracurriculars: I, talent: C, character: I, firstGeneration: C, alumniRelation: C, geography: NC, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
   },
 };
 
