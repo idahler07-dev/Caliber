@@ -724,7 +724,7 @@ export function CollegeDetailView({
                 ) : null}
               </Card>
 
-              <WeighingCard slug={college.slug} />
+              <WeighingCard slug={college.slug} name={college.name} />
             </div>
           ) : null}
 

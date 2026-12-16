@@ -8,8 +8,8 @@ import { en } from "@/messages/en";
  * "How applications are weighed": the college's own Common Data Set, Section C7 (issue #56, A3).
  * Factors grouped by how much they count, highest first. Without a verified row it says so.
  */
-export function WeighingCard({ slug }: { slug: string }) {
-  const c7 = getC7Weighting(slug);
+export function WeighingCard({ slug, name }: { slug: string; name?: string | null }) {
+  const c7 = getC7Weighting(slug, undefined, name);
   return (
     <Card className="gap-4 p-6">
       <div>
@@ -59,7 +59,11 @@ export function WeighingCard({ slug }: { slug: string }) {
             <a href={c7.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
               Common Data Set {c7.year}
             </a>
-            . How a college weighs a factor is not a chance of admission.
+            .{" "}
+            {c7.blank.length
+              ? `The college's file gives no single level for ${c7.blank.map((f) => f.label.toLowerCase()).join(" or ")}. `
+              : null}
+            How a college weighs a factor is not a chance of admission.
           </SourceNote>
         </>
       )}

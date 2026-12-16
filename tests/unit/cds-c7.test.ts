@@ -50,6 +50,33 @@ describe("CDS Section C7", () => {
   });
 
   it("only ships complete, sourced rows", () => {
+    expect(Object.keys(VERIFIED_C7).length).toBeGreaterThan(0);
     for (const row of Object.values(VERIFIED_C7)) expect(isCompleteC7Row(row)).toBe(true);
+  });
+
+  it("finds a row by slug, or by the college's exact name when the slug differs", () => {
+    expect(getC7Weighting("grinnell-college")?.year).toBe("2024-2025");
+    expect(getC7Weighting("sample-grinnell", undefined, "Grinnell College")?.sourceUrl).toBe(
+      VERIFIED_C7["grinnell-college"].sourceUrl,
+    );
+    expect(getC7Weighting("sample-umich", undefined, "University of Michigan-Ann Arbor")).not.toBeNull();
+    expect(getC7Weighting("x", undefined, "University of Michigan-Dearborn")).toBeNull();
+    expect(getC7Weighting("sample-berea", undefined, "Berea College")).toBeNull();
+  });
+
+  it("shows a factor the college left blank as unmarked, and refuses rows with more than 2 blanks", () => {
+    const w = getC7Weighting("washington-university-in-st-louis")!;
+    expect(w.blank.map((f) => f.id)).toEqual(["interview"]);
+    expect(getC7Weighting("claremont-mckenna-college")!.blank.map((f) => f.id)).toEqual(["alumniRelation"]);
+    expect(w.byLevel.reduce((n, g) => n + g.factors.length, 0)).toBe(17);
+    const threeBlank = { ...sample, factors: { ...sample.factors, interview: null, work: null, volunteer: null } };
+    expect(isCompleteC7Row(threeBlank)).toBe(false);
+  });
+
+  it("keeps the copied marks for a spot-checked college", () => {
+    const d = VERIFIED_C7["dartmouth-college"].factors;
+    expect([d.rigor, d.essay, d.extracurriculars, d.character]).toEqual(Array(4).fill("VERY_IMPORTANT"));
+    expect([d.stateResidency, d.religion]).toEqual(["NOT_CONSIDERED", "NOT_CONSIDERED"]);
+    expect(VERIFIED_C7["reed-college"].factors.testScores).toBe("NOT_CONSIDERED");
   });
 });
