@@ -17,6 +17,7 @@ export default async function EssayPage({ params }: { params: Promise<{ id: stri
     id: e.id,
     title: e.title,
     prompt: e.prompt,
+    platform: e.platform,
     wordLimit: e.wordLimit,
     status: e.status,
     content: e.content,
