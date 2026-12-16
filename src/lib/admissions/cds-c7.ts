@@ -358,6 +358,96 @@ export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
     sourceUrl: "https://www.oberlin.edu/media/37695/download?inline",
     factors: { rigor: VI, classRank: VI, gpa: VI, testScores: null, essay: I, recommendations: I, interview: C, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: NC, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
   },
+  "rice-university": {
+    names: ["Rice University"],
+    year: "2025-2026",
+    sourceUrl: "https://ideas.rice.edu/wp-content/uploads/2026/09/CDS_2025-26_WEBSITE_Updated_9-28-2026.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: VI, essay: VI, recommendations: VI, interview: C, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "wake-forest-university": {
+    names: ["Wake Forest University"],
+    year: "2025-2026",
+    sourceUrl: "https://prod.wp.cdn.aws.wfu.edu/sites/202/2026/06/CDS_2025-2026-PDF_Template_WFU.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: VI, recommendations: I, interview: I, extracurriculars: I, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: C, volunteer: C, work: C, interest: C },
+  },
+  "university-of-north-carolina-at-chapel-hill": {
+    names: ["University of North Carolina at Chapel Hill"],
+    year: "2024-2025",
+    sourceUrl: "https://oira.unc.edu/wp-content/uploads/sites/297/2025/08/CDS_UNCCH_2024-25_20250829.pdf",
+    factors: { rigor: VI, classRank: I, gpa: I, testScores: C, essay: I, recommendations: I, interview: NC, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: NC, stateResidency: I, religion: NC, volunteer: I, work: I, interest: NC },
+  },
+  "university-of-virginia": {
+    names: ["University of Virginia-Main Campus", "University of Virginia"],
+    year: "2024-2025",
+    sourceUrl: "https://ira.virginia.edu/sites/ira/files/2025-03/CDS_2024-2025_508.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: I, recommendations: I, interview: NC, extracurriculars: I, talent: I, character: VI, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: VI, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "university-of-florida": {
+    names: ["University of Florida"],
+    year: "2024-2025",
+    sourceUrl: "https://data-apps.ir.aa.ufl.edu/public/cds/CDS_2024-2025_UFMAIN_Post_v4_ADA5.pdf",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: I, essay: I, recommendations: NC, interview: NC, extracurriculars: VI, talent: VI, character: I, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: I, work: I, interest: NC },
+  },
+  "columbia-university-in-the-city-of-new-york": {
+    names: ["Columbia University in the City of New York", "Columbia University"],
+    year: "2024-2025",
+    sourceUrl: "https://opir.columbia.edu/sites/opir.columbia.edu/files/content/Common%20Data%20Set/2024-25_Columbia_College_and_Columbia_Engineering_CDS.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: NC, extracurriculars: VI, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "california-institute-of-technology": {
+    names: ["California Institute of Technology", "Caltech"],
+    year: "2025-2026",
+    sourceUrl: "https://iro.caltech.edu/documents/35129/Caltech_CDS_2025-26_August_2026.pdf",
+    factors: { rigor: VI, classRank: I, gpa: I, testScores: VI, essay: VI, recommendations: VI, interview: NC, extracurriculars: I, talent: C, character: VI, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "harvard-university": {
+    names: ["Harvard University"],
+    year: "2025-2026",
+    sourceUrl: "https://oira.harvard.edu/files/2026/07/CDS_2025-2026.pdf",
+    factors: { rigor: C, classRank: NC, gpa: C, testScores: C, essay: C, recommendations: C, interview: C, extracurriculars: C, talent: C, character: C, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "davidson-college": {
+    names: ["Davidson College"],
+    year: "2025-2026",
+    sourceUrl: "https://www.davidson.edu/media/9718/download?inline",
+    factors: { rigor: VI, classRank: C, gpa: C, testScores: C, essay: I, recommendations: VI, interview: NC, extracurriculars: C, talent: C, character: VI, firstGeneration: null, alumniRelation: NC, geography: NC, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "villanova-university": {
+    names: ["Villanova University"],
+    year: "2024-2025",
+    sourceUrl: "https://www.villanova.edu/content/dam/villanova/provost/decision_support/2024-2025-CDS_v2.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: VI, recommendations: I, interview: NC, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: I, work: C, interest: NC },
+  },
+  "university-of-california-davis": {
+    names: ["University of California-Davis", "UC Davis"],
+    year: "2025-2026",
+    sourceUrl: "https://aggiedata.ucdavis.edu/sites/g/files/dgvnsk1841/files/media/documents/CDS_UCD_0.pdf",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: NC, essay: I, recommendations: NC, interview: NC, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: I, work: C, interest: NC },
+  },
+  "trinity-college": {
+    names: ["Trinity College"],
+    year: "2024-2025",
+    sourceUrl: "https://www.trincoll.edu/asic/wp-content/uploads/sites/125/2025/12/CDS-2024-2025-Trinity-College.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: I, recommendations: I, interview: C, extracurriculars: I, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: I },
+  },
+  "scripps-college": {
+    names: ["Scripps College"],
+    year: "2024-2025",
+    sourceUrl: "https://www.scrippscollege.edu/assessir/wp-content/uploads/sites/30/2024-25-CDS_FINAL.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: VI, recommendations: I, interview: C, extracurriculars: C, talent: C, character: VI, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "university-of-pennsylvania": {
+    names: ["University of Pennsylvania"],
+    year: "2025-2026",
+    sourceUrl: "https://upenn.box.com/s/woo7d85yxpol6j9e2o121aucjc6dc1k5",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: NC, extracurriculars: I, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: I, work: I, interest: NC },
+  },
+  "tulane-university": {
+    names: ["Tulane University of Louisiana", "Tulane University"],
+    year: "2025-2026",
+    sourceUrl: "https://tulane.box.com/s/1dgaxpa2x2ie24zgglrg0puwm1h7xrt5",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: I, essay: I, recommendations: I, interview: NC, extracurriculars: VI, talent: C, character: I, firstGeneration: I, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: VI, work: C, interest: I },
+  },
 };
 
 export type C7Weighting = C7Row & {
