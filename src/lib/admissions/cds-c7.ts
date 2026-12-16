@@ -436,6 +436,18 @@ export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
     sourceUrl: "https://www.scrippscollege.edu/assessir/wp-content/uploads/sites/30/2024-25-CDS_FINAL.pdf",
     factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: VI, recommendations: I, interview: C, extracurriculars: C, talent: C, character: VI, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
   },
+  "university-of-pennsylvania": {
+    names: ["University of Pennsylvania"],
+    year: "2025-2026",
+    sourceUrl: "https://upenn.box.com/s/woo7d85yxpol6j9e2o121aucjc6dc1k5",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: NC, extracurriculars: I, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: I, work: I, interest: NC },
+  },
+  "tulane-university": {
+    names: ["Tulane University of Louisiana", "Tulane University"],
+    year: "2025-2026",
+    sourceUrl: "https://tulane.box.com/s/1dgaxpa2x2ie24zgglrg0puwm1h7xrt5",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: I, essay: I, recommendations: I, interview: NC, extracurriculars: VI, talent: C, character: I, firstGeneration: I, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: VI, work: C, interest: I },
+  },
 };
 
 export type C7Weighting = C7Row & {
