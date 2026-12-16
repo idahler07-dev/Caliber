@@ -3,11 +3,11 @@
   "notice": "College logos, seals and crests are the property of each college and are used only to identify it. Caliber is not affiliated with these colleges. Files come from Wikimedia Commons; each entry links its file page with licence and author.",
   "counts": {
     "colleges": 4182,
-    "withLogo": 684,
+    "withLogo": 696,
     "noLogo": 2870,
     "onlyWideWordmarks": 391,
     "sharedNameSkipped": 38,
-    "failed": 151
+    "failed": 139
   },
   "logos": {
     "abilene-christian-university": {
@@ -229,6 +229,16 @@
       "page": "https://commons.wikimedia.org/wiki/File:Augusta_univ_simplelogo.png",
       "license": "Public domain",
       "author": "Unknown author Unknown author"
+    },
+    "augustana-university": {
+      "name": "Augustana University",
+      "ipeds": "219000",
+      "wikidata": "https://www.wikidata.org/entity/Q3298397",
+      "kind": "logo",
+      "file": "Augustana College Logo.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Augustana_College_Logo.png",
+      "license": "Public domain",
+      "author": "Augustana College"
     },
     "aurora-university": {
       "name": "Aurora University",
@@ -1240,6 +1250,16 @@
       "license": "Public domain",
       "author": "Cuyahoga Community College"
     },
+    "daemen-university": {
+      "name": "Daemen University",
+      "ipeds": "190725",
+      "wikidata": "https://www.wikidata.org/entity/Q5208240",
+      "kind": "logo",
+      "file": "DaemenCollege-nameplate.png",
+      "page": "https://commons.wikimedia.org/wiki/File:DaemenCollege-nameplate.png",
+      "license": "CC BY-SA 3.0",
+      "author": "Tomwoj"
+    },
     "dakota-state-university": {
       "name": "Dakota State University",
       "ipeds": "219082",
@@ -1397,6 +1417,16 @@
       "kind": "logo",
       "file": "East carolina univ simplelogo.png",
       "page": "https://commons.wikimedia.org/wiki/File:East_carolina_univ_simplelogo.png",
+      "license": "Public domain",
+      "author": "Unknown author Unknown author"
+    },
+    "east-central-university": {
+      "name": "East Central University",
+      "ipeds": "207041",
+      "wikidata": "https://www.wikidata.org/entity/Q5328060",
+      "kind": "logo",
+      "file": "East central univ logo.png",
+      "page": "https://commons.wikimedia.org/wiki/File:East_central_univ_logo.png",
       "license": "Public domain",
       "author": "Unknown author Unknown author"
     },
@@ -1859,6 +1889,16 @@
       "page": "https://commons.wikimedia.org/wiki/File:Goldey_beacom_college_logo.png",
       "license": "Public domain",
       "author": "Unknown author Unknown author"
+    },
+    "goucher-college": {
+      "name": "Goucher College",
+      "ipeds": "162654",
+      "wikidata": "https://www.wikidata.org/entity/Q4134258",
+      "kind": "logo",
+      "file": "GoucherCollege-Logo-2c-Stacked.png",
+      "page": "https://commons.wikimedia.org/wiki/File:GoucherCollege-Logo-2c-Stacked.png",
+      "license": "Public domain",
+      "author": "Goucher College"
     },
     "graceland-university-lamoni": {
       "name": "Graceland University-Lamoni",
@@ -2760,6 +2800,16 @@
       "license": "Public domain",
       "author": "Maryville University"
     },
+    "marywood-university": {
+      "name": "Marywood University",
+      "ipeds": "213826",
+      "wikidata": "https://www.wikidata.org/entity/Q6781819",
+      "kind": "logo",
+      "file": "Marywood University logo.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Marywood_University_logo.png",
+      "license": "Public domain",
+      "author": "Marywood University"
+    },
     "massachusetts-institute-of-technology": {
       "name": "Massachusetts Institute of Technology",
       "ipeds": "166683",
@@ -2839,6 +2889,16 @@
       "page": "https://commons.wikimedia.org/wiki/File:Msu_denver_text_logo.png",
       "license": "Public domain",
       "author": "Unknown author Unknown author"
+    },
+    "miami-university-oxford": {
+      "name": "Miami University-Oxford",
+      "ipeds": "204024",
+      "wikidata": "https://www.wikidata.org/entity/Q590643",
+      "kind": "seal",
+      "file": "Miami University seal.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Miami_University_seal.png",
+      "license": "CC BY-SA 4.0",
+      "author": "Mazamin"
     },
     "michigan-technological-university": {
       "name": "Michigan Technological University",
@@ -3197,6 +3257,16 @@
       "kind": "logo",
       "file": "Newengland colelge full logo.png",
       "page": "https://commons.wikimedia.org/wiki/File:Newengland_colelge_full_logo.png",
+      "license": "Public domain",
+      "author": "Unknown author Unknown author"
+    },
+    "new-jersey-city-university": {
+      "name": "New Jersey City University",
+      "ipeds": "185129",
+      "wikidata": "https://www.wikidata.org/entity/Q11991254",
+      "kind": "logo",
+      "file": "Njersey city univ logo.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Njersey_city_univ_logo.png",
       "license": "Public domain",
       "author": "Unknown author Unknown author"
     },
@@ -3820,6 +3890,16 @@
       "license": "Public domain",
       "author": "Queens University of Charlotte"
     },
+    "quincy-university": {
+      "name": "Quincy University",
+      "ipeds": "148131",
+      "wikidata": "https://www.wikidata.org/entity/Q7272195",
+      "kind": "logo",
+      "file": "Quince univ logo text.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Quince_univ_logo_text.png",
+      "license": "Public domain",
+      "author": "Unknown author Unknown author"
+    },
     "quinnipiac-university": {
       "name": "Quinnipiac University",
       "ipeds": "130226",
@@ -4140,6 +4220,16 @@
       "license": "Public domain",
       "author": "Unknown author Unknown author"
     },
+    "saint-paul-college": {
+      "name": "Saint Paul College",
+      "ipeds": "175041",
+      "wikidata": "https://www.wikidata.org/entity/Q7402041",
+      "kind": "logo",
+      "file": "Saint Paul College logo.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Saint_Paul_College_logo.jpg",
+      "license": "CC BY-SA 3.0",
+      "author": "Saint Paul College"
+    },
     "salem-college": {
       "name": "Salem College",
       "ipeds": "199607",
@@ -4189,6 +4279,16 @@
       "page": "https://commons.wikimedia.org/wiki/File:CityLogo.png",
       "license": "Public domain",
       "author": "San Diego City College"
+    },
+    "san-diego-mesa-college": {
+      "name": "San Diego Mesa College",
+      "ipeds": "122375",
+      "wikidata": "https://www.wikidata.org/entity/Q7413692",
+      "kind": "logo",
+      "file": "Mesa College logo.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Mesa_College_logo.png",
+      "license": "CC BY-SA 3.0",
+      "author": "The infamousx"
     },
     "san-diego-state-university": {
       "name": "San Diego State University",
@@ -4579,6 +4679,16 @@
       "page": "https://commons.wikimedia.org/wiki/File:Seal_of_Leland_Stanford_Junior_University.svg",
       "license": "Public domain",
       "author": "Arthur Bridgeman Clark"
+    },
+    "stark-state-college": {
+      "name": "Stark State College",
+      "ipeds": "205841",
+      "wikidata": "https://www.wikidata.org/entity/Q7601976",
+      "kind": "seal",
+      "file": "StarkState seal.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:StarkState_seal.jpg",
+      "license": "Public domain",
+      "author": "Ohio House GOP Official Blog."
     },
     "state-university-of-new-york-at-cortland": {
       "name": "State University of New York at Cortland",
@@ -6839,6 +6949,16 @@
       "page": "https://commons.wikimedia.org/wiki/File:York_univ_nebraska_logo.png",
       "license": "Public domain",
       "author": "Unknown author Unknown author"
+    },
+    "youngstown-state-university": {
+      "name": "Youngstown State University",
+      "ipeds": "206695",
+      "wikidata": "https://www.wikidata.org/entity/Q1783191",
+      "kind": "seal",
+      "file": "Youngstown State University Seal.gif",
+      "page": "https://commons.wikimedia.org/wiki/File:Youngstown_State_University_Seal.gif",
+      "license": "FAL",
+      "author": "Youngstown State University"
     },
     "zane-state-college": {
       "name": "Zane State College",
@@ -10166,7 +10286,6 @@
     "Antioch University-Los Angeles: out of time this run",
     "Arizona Board of Regents: out of time this run",
     "Arkansas State University-Newport: out of time this run",
-    "Augustana University: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/0/0e/Augustana_College_Logo.png?utm_source=commons.wikimedia.org&utm_camp",
     "Averett University: out of time this run",
     "Bastyr University: out of time this run",
     "Baton Rouge Community College: out of time this run",
@@ -10189,14 +10308,12 @@
     "Chatham University: out of time this run",
     "Chestnut Hill College: out of time this run",
     "Community Care College: out of time this run",
-    "Community College of Allegheny County: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/9/97/CCAC_Red187a.png?utm_source=commons.wikimedia.org&utm_campaign=image",
+    "Community College of Allegheny County: out of time this run",
     "Curtis Institute of Music: out of time this run",
-    "Daemen University: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/2/27/DaemenCollege-nameplate.png?utm_source=commons.wikimedia.org&utm_cam",
     "Dallas College: out of time this run",
     "Dallas Theological Seminary: out of time this run",
     "Delaware County Community College: out of time this run",
     "DigiPen Institute of Technology: out of time this run",
-    "East Central University: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/b/b6/East_central_univ_logo.png?utm_source=commons.wikimedia.org&utm_camp",
     "East Texas Baptist University: out of time this run",
     "Eastern Florida State College: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/3/3a/EFSC_Seal.png?utm_source=commons.wikimedia.org&utm_campaign=imageinf",
     "Eastern Mennonite University: out of time this run",
@@ -10213,7 +10330,6 @@
     "Geneva College: out of time this run",
     "Georgia Military College: out of time this run",
     "Goddard College: out of time this run",
-    "Goucher College: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/d/d8/GoucherCollege-Logo-2c-Stacked.png?utm_source=commons.wikimedia.org&",
     "Guam Community College: out of time this run",
     "Hardin-Simmons University: out of time this run",
     "Horry-Georgetown Technical College: out of time this run",
@@ -10230,9 +10346,7 @@
     "Lubbock Christian University: out of time this run",
     "Lycoming College: out of time this run",
     "Maryville College: out of time this run",
-    "Marywood University: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/0/02/Marywood_University_logo.png?utm_source=commons.wikimedia.org&utm_ca",
     "McLennan Community College: out of time this run",
-    "Miami University-Oxford: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/8/80/Miami_University_seal.png?utm_source=commons.wikimedia.org&utm_campa",
     "Midland College: out of time this run",
     "Midlands Technical College: out of time this run",
     "Millennia Atlantic University: out of time this run",
@@ -10244,7 +10358,6 @@
     "Neumann University: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/f/f0/Neumann_univ_logo.png?utm_source=commons.wikimedia.org&utm_campaign=",
     "Nevada Career Institute: out of time this run",
     "New College of Florida: out of time this run",
-    "New Jersey City University: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/d/de/Njersey_city_univ_logo.png?utm_source=commons.wikimedia.org&utm_camp",
     "New York Film Academy: out of time this run",
     "Northeast State Community College: out of time this run",
     "Northeastern Technical College: out of time this run",
@@ -10257,15 +10370,12 @@
     "Pennsylvania State University-Penn State Brandywine: out of time this run",
     "Piedmont Virginia Community College: out of time this run",
     "Puerto Rico Conservatory of Music: out of time this run",
-    "Quincy University: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/6/6e/Quince_univ_logo_text.png?utm_source=commons.wikimedia.org&utm_campa",
     "Reconstructionist Rabbinical College: out of time this run",
     "Rice University: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/3/34/Rice_University_Logo.png?utm_source=commons.wikimedia.org&utm_campai",
     "Rosemont College: out of time this run",
     "Saint Martin's University: out of time this run",
     "Saint Michael's College: out of time this run",
-    "Saint Paul College: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/4/4d/Saint_Paul_College_logo.jpg?utm_source=commons.wikimedia.org&utm_cam",
     "Salem University: out of time this run",
-    "San Diego Mesa College: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/4/4e/Mesa_College_logo.png?utm_source=commons.wikimedia.org&utm_campaign=",
     "Schiller International University: out of time this run",
     "Schreiner University: out of time this run",
     "Simmons College of Kentucky: out of time this run",
@@ -10274,7 +10384,6 @@
     "Southern Virginia University: out of time this run",
     "Southern Wesleyan University: out of time this run",
     "Southwest Tennessee Community College: out of time this run",
-    "Stark State College: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/c/c3/StarkState_seal.jpg?utm_source=commons.wikimedia.org&utm_campaign=im",
     "Sweet Briar College: out of time this run",
     "Taylor Business Institute: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/c/c1/Taylorbusinesinstitutechicago.png?utm_source=commons.wikimedia.org&u",
     "Terra State Community College: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/f/fd/Terra_2.5inLogo_BlueWeb.png?utm_source=commons.wikimedia.org&utm_cam",
@@ -10306,7 +10415,6 @@
     "Westmoreland County Community College: out of time this run",
     "Wharton County Junior College: out of time this run",
     "Wheeling University: out of time this run",
-    "Williamson Christian College: out of time this run",
-    "Youngstown State University: HTTP 429 for https://upload.wikimedia.org/wikipedia/commons/0/0f/Youngstown_State_University_Seal.gif?utm_source=commons.wikimedia.or"
+    "Williamson Christian College: out of time this run"
   ]
 }
