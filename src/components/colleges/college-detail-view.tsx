@@ -31,6 +31,7 @@ import { WeighingCard } from "./weighing-card";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Overline } from "@/components/ui/controls";
 import { CollegeLogo, MeterBar } from "@/components/ui/data";
+import { COLLEGE_LOGO_SOURCE_LABEL, collegeLogoPath } from "@/lib/college-logos";
 import { AffordabilityBadge } from "@/components/ui/states";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
@@ -1060,6 +1061,11 @@ export function CollegeDetailView({
                 </div>
               ))
             )}
+            {collegeLogoPath(college.name) ? (
+              <p className="text-xs text-muted-foreground">
+                Logo from {COLLEGE_LOGO_SOURCE_LABEL}, shown only to identify the college. Caliber is not affiliated with {college.name}.
+              </p>
+            ) : null}
           </div>
         </details>
 
