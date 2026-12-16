@@ -167,7 +167,7 @@ export function ExploreView({
       />
 
       {/* summary strip: the figures for what's shown */}
-      <div className="grid grid-cols-1 gap-3 pt-6 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-3">
         <Tile title="Colleges" icon={GraduationCap}>
           <Big unit={filtered.length === colleges.length ? "in Caliber" : `of ${colleges.length.toLocaleString("en-US")}`}>{filtered.length.toLocaleString("en-US")}</Big>
         </Tile>

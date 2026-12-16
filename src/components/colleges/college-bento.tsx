@@ -356,7 +356,7 @@ function StudentsTile({ college }: { college: CollegeDetailProp }) {
 
 export function CollegeBento({ college, fit, studentSat, studentMajor, signInUrl }: { college: CollegeDetailProp; fit: CollegeDetailFitProp; studentSat: number | null; studentMajor: string | null; signInUrl: string }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-flow-row-dense sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-flow-row-dense sm:grid-cols-2 lg:grid-cols-3">
       <FitTile college={college} fit={fit} studentSat={studentSat} signInUrl={signInUrl} />
       <CostTile college={college} />
       <AdmitTile college={college} />

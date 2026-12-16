@@ -111,7 +111,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
   ] as const;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {/* balance: Reach, Match and Safety as one true-scale bar, the counts under it */}
       <Tile title={`Your list · ${items.length} ${items.length === 1 ? "college" : "colleges"}`} icon={Scales}>
         <div role="img" aria-label={`Reach ${counts.REACH}, match ${counts.MATCH}, safety ${counts.SAFETY}`} className="flex h-3 gap-[2px] overflow-hidden rounded-full bg-track">

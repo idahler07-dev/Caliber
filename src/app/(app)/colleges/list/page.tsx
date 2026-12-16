@@ -42,7 +42,7 @@ export default async function MyCollegeListPage() {
       <PageHeader
         kicker="Colleges"
         title="My college list"
-        lede="Balance Reach, Match, and Safety choices with international aid and round conflict checks."
+        lede="Reach, Match and Safety colleges, with aid and early round checks."
         aside={
           <Button asChild>
             <Link href="/colleges/explore">Explore colleges</Link>
@@ -53,7 +53,7 @@ export default async function MyCollegeListPage() {
         <EmptyState
           art="saved"
           title="Your college list is empty"
-          description="Explore the seeded US colleges and add 2 to 4 Reach, Match, and Safety schools (up to 8 free)."
+          description="Add two to four Reach, Match and Safety colleges from Explore. The free plan holds up to 8."
           action={
             <Button asChild variant="secondary">
               <Link href="/colleges/explore">

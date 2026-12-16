@@ -112,7 +112,7 @@ export default async function SatBankPage({
         })}
       </nav>
 
-      <div className="grid grid-cols-1 gap-3 pt-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2 lg:grid-cols-3">
         {activeSource === "cb" && !summary.cbEnabled ? (
           <Tile title="Official bank is off" icon={Info} className="sm:col-span-2 lg:col-span-3">
             <p className="text-sm text-ink-2">
