@@ -49,11 +49,11 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
   return (
     <div className="space-y-8 py-6">
       <PageHeader
-        kicker="Free admissions tool"
+        kicker="Free tool"
         title="English test score converter"
         lede="See how a TOEFL iBT, IELTS or Duolingo English Test score compares across tests and the CEFR."
         aside={
-          <Button asChild className="min-h-11 px-4">
+          <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/profile" : "/sign-in?next=%2Fprofile"}>
               Save to my profile
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -182,7 +182,7 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
         )}
         <p className="border-t pt-3 text-xs text-muted-foreground">
           Minimums change. Confirm each one on the college&apos;s own admissions page. Meeting a minimum doesn&apos;t
-          make a score competitive. {en.brand.nonAdmissionDisclaimer}
+          make a score competitive.
         </p>
       </Card>
     </div>

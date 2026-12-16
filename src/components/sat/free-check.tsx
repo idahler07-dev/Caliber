@@ -199,7 +199,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
             {saved ? <Button size="lg" variant="ghost" onClick={restart}>Start over</Button> : null}
           </div>
           <p className="text-caption text-muted-foreground">
-            A short check gives a wide range, not a score. A full practice test inside Caliber narrows it. SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, Caliber.
+            A short check gives a wide range, not a score. A full practice test inside Caliber narrows it.
           </p>
         </Card>
       </div>

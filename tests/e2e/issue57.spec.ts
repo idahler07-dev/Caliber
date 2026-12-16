@@ -67,12 +67,14 @@ test.describe("free tools", () => {
     for (const p of ["/tools/english-converter", "/tools/round-checker", "/tools/essay-grader"]) expect(xml).toContain(p);
   });
 
-  test("landing keeps one Cal and shows the three sample cards", async ({ page }) => {
+  test("landing shows the product cards, the college ribbon and one footer note", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Digital SAT player" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "International aid and fit" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Essay rubric and tracker" })).toBeVisible();
-    await expect(page.getByText("Caliber is not affiliated with these colleges.")).toBeVisible();
+    for (const name of ["College list and aid", "SAT prep", "Essays"]) {
+      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+    }
+    await expect(page.getByRole("region", { name: "Colleges in Caliber" })).toBeVisible();
+    await expect(page.locator("footer")).toContainText("not affiliated with Caliber");
+    await expect(page.getByText("Caliber is not affiliated with these colleges.")).toHaveCount(0);
   });
 });
 

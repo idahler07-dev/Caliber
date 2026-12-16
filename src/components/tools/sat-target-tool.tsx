@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label, Overline } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";
 import { CategoryTag } from "@/components/ui/states";
+import { CollegeLogo } from "@/components/ui/data";
+import { CalPeek } from "@/components/ui/cal-peek";
 import type { ToolCollegeRow } from "@/components/tools/gpa-converter-tool";
 import {
   computeSatTargetForCollege,
@@ -68,16 +70,14 @@ export function SatTargetTool({
     const q = collegeSearch.trim().toLowerCase();
     return colleges
       .filter((c) => !selectedIds.includes(c.id))
-      .filter((c) => {
-        if (!q) return true;
-        return `${c.name} ${c.city} ${c.state}`.toLowerCase().includes(q);
-      })
-      .slice(0, 8);
+      .filter((c) => q.length > 0 && `${c.name} ${c.shortName ?? ""} ${c.city} ${c.state}`.toLowerCase().includes(q))
+      .slice(0, 6);
   }, [colleges, selectedIds, collegeSearch]);
 
   const toggleAdd = (id: string) => {
     if (selectedIds.includes(id) || selectedIds.length >= 4) return;
     setSelectedIds((prev) => [...prev, id]);
+    setCollegeSearch("");
   };
 
   const removeCollege = (id: string) => {
@@ -123,11 +123,11 @@ export function SatTargetTool({
   return (
     <div className="space-y-8 py-6">
       <PageHeader
-        kicker="Free SAT planning tool"
+        kicker="Free tool"
         title="SAT target score calculator"
-        lede="See how your SAT score affects Reach, Match, and Safety across your US colleges and plan weekly study time."
+        lede="The SAT score each of your colleges asks for, and how much to study each week to get there."
         aside={
-          <Button asChild className="min-h-11 px-4">
+          <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/sat" : "/sat-prep"}>
               Practice SAT free
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -195,8 +195,9 @@ export function SatTargetTool({
                       type="button"
                       onClick={() => removeCollege(c.id)}
                       aria-label={`Remove ${c.shortName || c.name}`}
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[12px] bg-white px-3 text-sm font-medium text-ink shadow-[0_0_0_1.5px_var(--ink)] transition-[box-shadow] hover:shadow-[0_0_0_1.5px_var(--ink-2)]"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[12px] bg-white pr-3 pl-1.5 text-sm font-medium text-ink shadow-[0_0_0_1px_var(--border)] transition-[box-shadow] hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)]"
                     >
+                      <CollegeLogo name={c.name} size={28} />
                       <span>{c.shortName || c.name}</span>
                       <X className="size-3.5" aria-hidden="true" />
                     </button>
@@ -213,26 +214,40 @@ export function SatTargetTool({
                   id="sat-college-search"
                   value={collegeSearch}
                   onChange={(e) => setCollegeSearch(e.target.value)}
-                  placeholder="Add another US college (max 4)..."
+                  placeholder="Search for a US college to add"
                   className="pl-9"
                   disabled={selectedIds.length >= 4}
                 />
               </div>
 
-              {selectedIds.length < 4 && availableColleges.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {availableColleges.map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => toggleAdd(c.id)}
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-[12px] bg-white px-3 text-sm font-medium text-ink shadow-[0_0_0_1px_var(--border)] transition-[box-shadow] hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)]"
-                    >
-                      <Plus className="size-3.5" aria-hidden="true" />
-                      {c.shortName || c.name}
-                    </button>
-                  ))}
-                </div>
+              {selectedIds.length < 4 && collegeSearch.trim() ? (
+                availableColleges.length > 0 ? (
+                  <ul aria-label="Matching colleges" className="divide-y overflow-hidden rounded-[14px] shadow-[0_0_0_1px_var(--border)]">
+                    {availableColleges.map((c) => (
+                      <li key={c.id}>
+                        <button
+                          type="button"
+                          onClick={() => toggleAdd(c.id)}
+                          className="flex min-h-14 w-full cursor-pointer items-center gap-3 px-3 text-left outline-none hover:bg-subtle focus-visible:bg-subtle"
+                        >
+                          <CollegeLogo name={c.name} size={32} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-medium text-ink">{c.name}</span>
+                            <span className="block text-label text-muted-foreground">
+                              {c.city}, {c.state}
+                            </span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-label font-semibold text-ink">
+                            <Plus className="size-3.5" aria-hidden="true" />
+                            Add
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No US college matches “{collegeSearch.trim()}”.</p>
+                )
               ) : null}
             </div>
           </Card>
@@ -266,6 +281,7 @@ export function SatTargetTool({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
+                          <CollegeLogo name={college.name} size={32} />
                           <Link
                             href={`/colleges/${college.slug}`}
                             className="text-base font-semibold text-ink underline-offset-4 hover:underline"
@@ -284,12 +300,12 @@ export function SatTargetTool({
                           </Badge>
                         </div>
                         {result.recommendedTarget !== null ? (
-                          <span className="text-xs font-semibold text-ink tabular-nums">
-                            75th target: {result.recommendedTarget}
+                          <span className="text-sm text-muted-foreground tabular-nums">
+                            Aim for <span className="font-semibold text-ink">{result.recommendedTarget}</span>
                           </span>
                         ) : null}
                       </div>
-                      <p className="text-sm text-ink-2">{result.impactNote}</p>
+                      <p className="text-sm text-ink-2 sm:pl-10">{result.impactNote}</p>
                     </div>
                   );
                 })}
@@ -299,6 +315,7 @@ export function SatTargetTool({
         </div>
 
         {/* Summary & study pace rail */}
+        <CalPeek size={52} className="lg:sticky lg:top-28">
         <Card className="gap-4 p-6">
           <div className="flex items-center gap-3">
             <div className="grid size-11 place-items-center rounded-xl bg-tile text-ink-2">
@@ -351,11 +368,9 @@ export function SatTargetTool({
             </Link>
           </Button>
         </Card>
+        </CalPeek>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        {en.brand.collegeBoardDisclaimer}
-      </p>
     </div>
   );
 }

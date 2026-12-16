@@ -83,9 +83,19 @@ export function ExploreView({
   const [testOptional, setTestOptional] = React.useState(false);
   const [visibleCount, setVisibleCount] = React.useState(50);
 
+  /* Colleges with the most verified facts first (aid policy, SAT range), then the larger ones, so the list
+     never opens on obscure names that happen to start with A. */
+  const ordered = React.useMemo(() => {
+    const weight = (c: ExploreCollegeRow) =>
+      (c.aidPolicy !== "UNKNOWN" ? 4 : 0) + (c.meetsFullNeedIntl ? 2 : 0) + (c.sat25 !== null ? 1 : 0) + (c.admitRate !== null ? 1 : 0);
+    return [...colleges].sort(
+      (a, b) => weight(b) - weight(a) || (b.undergradCount ?? 0) - (a.undergradCount ?? 0) || a.name.localeCompare(b.name),
+    );
+  }, [colleges]);
+
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase();
-    return colleges.filter((c) => {
+    return ordered.filter((c) => {
       if (q) {
         const haystack = [c.name, c.city, c.state, ...c.popularMajors]
           .join(" ")
@@ -106,7 +116,7 @@ export function ExploreView({
       return true;
     });
   }, [
-    colleges,
+    ordered,
     search,
     needBlind,
     meetsFullNeed,
@@ -144,7 +154,7 @@ export function ExploreView({
       <PageHeader
         kicker="Colleges"
         title="Explore US colleges"
-        lede="Aid for international students, fee waivers and SAT ranges, from each college's own pages."
+        lede="Aid for international students, SAT ranges and costs, from each college's own pages."
         aside={
           !isSignedIn ? (
             <Button asChild>
@@ -308,7 +318,7 @@ export function ExploreView({
       </div>
 
       <p className="pt-4 text-[13px] text-muted-foreground">
-        Sources: US College Scorecard, Common Data Sets and each college&apos;s own admissions and aid pages. {en.brand.nonAdmissionDisclaimer}
+        Sources: US College Scorecard, Common Data Sets and each college&apos;s own admissions and aid pages.
       </p>
     </div>
   );
