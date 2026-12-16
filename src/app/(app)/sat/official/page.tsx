@@ -40,7 +40,7 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
           </Button>
         }
       />
-      <div className="grid grid-cols-1 gap-3 pt-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 pt-6 lg:grid-cols-3">
         <Tile title="How it works" icon={Info} className="lg:col-span-3">
           <OrgLogo id="college-board" size="sm" className="mb-1" />
           <p className="text-sm text-ink-2" data-testid="official-note">

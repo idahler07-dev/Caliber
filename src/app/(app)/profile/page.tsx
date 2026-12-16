@@ -119,7 +119,7 @@ export default async function ProfilePage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <ProfileEvaluationCard evaluation={evaluation} />
         <NarrativeCheckCard check={narrative} />
       </div>

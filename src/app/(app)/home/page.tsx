@@ -7,6 +7,7 @@ import { Big, Columns, Grow, Tile } from "@/components/ui/bento";
 import { CollegeLogo } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/layout";
+import { Cal } from "@/components/ui/cal";
 import { AffordabilityBadge, CategoryTag } from "@/components/ui/states";
 import { QuickListToggle } from "@/components/colleges/quick-list-toggle";
 import { buildAdmissionsRoadmap } from "@/lib/admissions/evaluation";
@@ -186,9 +187,9 @@ export default async function HomePage() {
 
   return (
     <div className="pb-14">
-      <PageHeader kicker={dateLabel} title={`${greeting}, ${displayName}`} lede={nextItem ? "Let's finish setting you up." : undefined} />
+      <PageHeader kicker={dateLabel} title={`${greeting}, ${displayName}`} lede={nextItem ? "Let's finish setting you up." : undefined} aside={<Cal size={56} follow alive title="Cal, your Caliber counselor and tutor" className="max-md:hidden" />} />
 
-      <div className="grid grid-cols-1 gap-3 pt-8 max-md:pt-5 sm:grid-flow-row-dense sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 pt-8 max-md:pt-5 sm:grid-flow-row-dense sm:grid-cols-2 lg:grid-cols-3">
         {/* Next step: the one dark tile, the one main action */}
         <section aria-label="Next step" className="flex min-w-0 flex-col gap-5 rounded-[20px] bg-ink p-6 text-white max-sm:p-5 sm:col-span-2">
           <div className="flex items-baseline justify-between gap-3">

@@ -104,7 +104,7 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
   const formsLeft = applications.reduce((n, a) => n + a.aidForms.filter((f) => !f.done).length, 0);
   return (
     <section aria-labelledby="tracker-title" className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Tile title="Submitted" icon={Clipboard}>
           <Big unit={`of ${applications.length}`}>{submitted}</Big>
         </Tile>
