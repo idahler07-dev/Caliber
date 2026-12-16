@@ -205,6 +205,24 @@ export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
     sourceUrl: "https://oir.uga.edu/wp-content/uploads/UGA_CDS_2024-2025.pdf",
     factors: { rigor: VI, classRank: NC, gpa: VI, testScores: I, essay: C, recommendations: C, interview: NC, extracurriculars: C, talent: C, character: C, firstGeneration: C, alumniRelation: NC, geography: NC, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
   },
+  "university-of-richmond": {
+    names: ["University of Richmond"],
+    year: "2024-2025",
+    sourceUrl: "https://ifx.richmond.edu/pdfs/CDS2024-25.pdf",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: I, essay: I, recommendations: I, interview: NC, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "washington-and-lee-university": {
+    names: ["Washington and Lee University"],
+    year: "2025-2026",
+    sourceUrl: "https://my.wlu.edu/document/2025-common-data-set",
+    factors: { rigor: VI, classRank: C, gpa: C, testScores: C, essay: C, recommendations: VI, interview: C, extracurriculars: VI, talent: C, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "university-of-california-los-angeles": {
+    names: ["University of California-Los Angeles", "University of California, Los Angeles", "UCLA"],
+    year: "2026-2027",
+    sourceUrl: "https://apb.ucla.edu/file/c4b5eb8d-4e2a-47d3-b381-8d3eed6e1b43",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: NC, essay: VI, recommendations: NC, interview: NC, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: VI, work: VI, interest: NC },
+  },
 };
 
 export type C7Weighting = C7Row & {
