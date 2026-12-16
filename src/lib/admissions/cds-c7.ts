@@ -274,6 +274,66 @@ export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
     sourceUrl: "https://www.middlebury.edu/sites/default/files/2026-11/Fall%202025%20CDS%20FINAL.pdf",
     factors: { rigor: VI, classRank: VI, gpa: VI, testScores: I, essay: I, recommendations: I, interview: NC, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
   },
+  "pitzer-college": {
+    names: ["Pitzer College"],
+    year: "2024-2025",
+    sourceUrl: "https://www.pitzer.edu/documents/cds-2024-2025-final",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: NC, essay: VI, recommendations: I, interview: C, extracurriculars: I, talent: I, character: VI, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: I, work: C, interest: I },
+  },
+  "northeastern-university": {
+    names: ["Northeastern University"],
+    year: "2024-2025",
+    sourceUrl: "https://uds.northeastern.edu/wp-content/uploads/2026/03/CDS-2024-25.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: VI, essay: C, recommendations: VI, interview: NC, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: NC, religion: NC, volunteer: I, work: I, interest: C },
+  },
+  "bucknell-university": {
+    names: ["Bucknell University"],
+    year: "2024-2025",
+    sourceUrl: "https://www.bucknell.edu/sites/default/files/institutional-research/common_data_set_2024-25.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: VI, recommendations: I, interview: NC, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: C, volunteer: I, work: I, interest: C },
+  },
+  "franklin-and-marshall-college": {
+    names: ["Franklin and Marshall College", "Franklin & Marshall College"],
+    year: "2024-2025",
+    sourceUrl: "https://www.fandm.edu/_resources/pdfs/IR_CDS%202024-25.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: I, essay: I, recommendations: I, interview: I, extracurriculars: I, talent: I, character: VI, firstGeneration: NC, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: I, work: C, interest: C },
+  },
+  "harvey-mudd-college": {
+    names: ["Harvey Mudd College"],
+    year: "2025-2026",
+    sourceUrl: "https://www.hmc.edu/institutional-research/wp-content/uploads/sites/42/2026/03/CDS-HMC-2025.2026_shared.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: I, recommendations: VI, interview: C, extracurriculars: I, talent: C, character: I, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "wellesley-college": {
+    names: ["Wellesley College"],
+    year: "2025-2026",
+    sourceUrl: "https://wellesley-college.files.svdcdn.com/production/administrative-departments/OIR/CDS_2025-2026-FINAL.pdf?dm=1773253066",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: C, essay: I, recommendations: VI, interview: NC, extracurriculars: I, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "bowdoin-college": {
+    names: ["Bowdoin College"],
+    year: "2025-2026",
+    sourceUrl: "https://www.bowdoin.edu/ir/pdf/bowdoin-cds_2025-2026.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: C, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "barnard-college": {
+    names: ["Barnard College"],
+    year: "2025-2026",
+    sourceUrl: "https://barnard.edu/sites/default/files/2026-10/Barnard_CDS_2025-2026II.pdf",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: NC, extracurriculars: I, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: I, work: I, interest: NC },
+  },
+  "smith-college": {
+    names: ["Smith College"],
+    year: "2024-2025",
+    sourceUrl: "https://smith.edu/sites/default/files/2025-02/2024-2025-CDS-Smith-PUB19Dec24%20v2.pdf",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: I, extracurriculars: I, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "kenyon-college": {
+    names: ["Kenyon College"],
+    year: "2024-2025",
+    sourceUrl: "https://www.kenyon.edu/files/resources/kenyon-cds-202425.pdf",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: I, essay: VI, recommendations: VI, interview: I, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: I },
+  },
 };
 
 export type C7Weighting = C7Row & {
