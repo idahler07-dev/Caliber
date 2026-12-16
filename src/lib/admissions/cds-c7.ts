@@ -406,6 +406,36 @@ export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
     sourceUrl: "https://oira.harvard.edu/files/2026/07/CDS_2025-2026.pdf",
     factors: { rigor: C, classRank: NC, gpa: C, testScores: C, essay: C, recommendations: C, interview: C, extracurriculars: C, talent: C, character: C, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
   },
+  "davidson-college": {
+    names: ["Davidson College"],
+    year: "2025-2026",
+    sourceUrl: "https://www.davidson.edu/media/9718/download?inline",
+    factors: { rigor: VI, classRank: C, gpa: C, testScores: C, essay: I, recommendations: VI, interview: NC, extracurriculars: C, talent: C, character: VI, firstGeneration: null, alumniRelation: NC, geography: NC, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "villanova-university": {
+    names: ["Villanova University"],
+    year: "2024-2025",
+    sourceUrl: "https://www.villanova.edu/content/dam/villanova/provost/decision_support/2024-2025-CDS_v2.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: VI, recommendations: I, interview: NC, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: I, work: C, interest: NC },
+  },
+  "university-of-california-davis": {
+    names: ["University of California-Davis", "UC Davis"],
+    year: "2025-2026",
+    sourceUrl: "https://aggiedata.ucdavis.edu/sites/g/files/dgvnsk1841/files/media/documents/CDS_UCD_0.pdf",
+    factors: { rigor: VI, classRank: NC, gpa: VI, testScores: NC, essay: I, recommendations: NC, interview: NC, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: I, work: C, interest: NC },
+  },
+  "trinity-college": {
+    names: ["Trinity College"],
+    year: "2024-2025",
+    sourceUrl: "https://www.trincoll.edu/asic/wp-content/uploads/sites/125/2025/12/CDS-2024-2025-Trinity-College.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: I, recommendations: I, interview: C, extracurriculars: I, talent: I, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: I },
+  },
+  "scripps-college": {
+    names: ["Scripps College"],
+    year: "2024-2025",
+    sourceUrl: "https://www.scrippscollege.edu/assessir/wp-content/uploads/sites/30/2024-25-CDS_FINAL.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: VI, recommendations: I, interview: C, extracurriculars: C, talent: C, character: VI, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
+  },
 };
 
 export type C7Weighting = C7Row & {
