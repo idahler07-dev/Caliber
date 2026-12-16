@@ -250,6 +250,30 @@ export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
     sourceUrl: "https://www.cmc.edu/sites/default/files/CDS_2025-26.pdf",
     factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: I, extracurriculars: VI, talent: I, character: VI, firstGeneration: C, alumniRelation: null, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
   },
+  "colgate-university": {
+    names: ["Colgate University"],
+    year: "2024-2025",
+    sourceUrl: "https://www.colgate.edu/sites/default/files/2025-07/Colgate%202024-25%20CDS%20for%20Website.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: I, essay: I, recommendations: I, interview: NC, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "hamilton-college": {
+    names: ["Hamilton College"],
+    year: "2024-2025",
+    sourceUrl: "https://hamilton.edu/documents/CDS_2024-2025.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: I, recommendations: I, interview: C, extracurriculars: C, talent: C, character: I, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "carleton-college": {
+    names: ["Carleton College"],
+    year: "2025-2026",
+    sourceUrl: "https://carleton-wp-production.s3.amazonaws.com/uploads/sites/292/2026/06/CDS-PDF-2025-2026_PDF_Carleton_06242026.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: C, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
+  },
+  "middlebury-college": {
+    names: ["Middlebury College"],
+    year: "2025-2026",
+    sourceUrl: "https://www.middlebury.edu/sites/default/files/2026-11/Fall%202025%20CDS%20FINAL.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: I, essay: I, recommendations: I, interview: NC, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
+  },
 };
 
 export type C7Weighting = C7Row & {
