@@ -85,7 +85,7 @@ export default async function SatTargetPage() {
   return (
     <div className="min-h-screen bg-background text-ink">
       <PublicHeader />
-      <main className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
         <SatTargetTool
           colleges={colleges}
           isSignedIn={Boolean(user)}

@@ -32,8 +32,8 @@ function SectionHead({ kicker, title, lede }: { kicker?: string; title: string; 
   return (
     <div className="mx-auto max-w-2xl text-center">
       {kicker && <div className="mb-3 text-label font-medium text-cal-text">{kicker}</div>}
-      <h2 className="text-[30px] leading-9 font-semibold tracking-[-0.03em] text-ink sm:text-[40px] sm:leading-[46px]">{title}</h2>
-      {lede && <p className="mt-4 text-lead text-ink-2">{lede}</p>}
+      <h2 className="text-[30px] leading-9 font-semibold tracking-[-0.03em] text-balance text-ink sm:text-[40px] sm:leading-[46px]">{title}</h2>
+      {lede && <p className="mt-4 text-lead text-balance text-ink-2">{lede}</p>}
     </div>
   );
 }
@@ -153,7 +153,7 @@ export default function LandingPage() {
             <h2 id="products-title" className="sr-only">
               What Caliber does
             </h2>
-            <SectionHead title="Every part of your application, in one place." />
+            <SectionHead title="Your whole application, in one place." />
             <div className="mt-12 grid overflow-hidden rounded-[24px] bg-white shadow-[0_0_0_1px_var(--border)] md:grid-cols-3 md:divide-x max-md:divide-y">
               <ProductCard title="College list and aid" line="Fit, cost and aid for every college." href="/colleges/explore" cta="Explore colleges">
                 <FitPreview />

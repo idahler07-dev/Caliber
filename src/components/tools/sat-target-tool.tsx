@@ -139,7 +139,7 @@ export function SatTargetTool({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="space-y-6">
           <Card className="gap-5 p-6">
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto]">
               <div className="space-y-2">
                 <Label htmlFor="sat-current-input">Your current SAT (400–1600)</Label>
                 <Input
@@ -161,7 +161,7 @@ export function SatTargetTool({
 
               <div className="space-y-2">
                 <Label>Weeks until test day</Label>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex gap-1.5">
                   {WEEK_OPTIONS.map((w) => (
                     <button
                       key={w}
