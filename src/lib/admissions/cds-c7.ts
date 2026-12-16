@@ -334,6 +334,30 @@ export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
     sourceUrl: "https://www.kenyon.edu/files/resources/kenyon-cds-202425.pdf",
     factors: { rigor: VI, classRank: I, gpa: VI, testScores: I, essay: VI, recommendations: VI, interview: I, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: I },
   },
+  "lafayette-college": {
+    names: ["Lafayette College"],
+    year: "2024-2025",
+    sourceUrl: "https://oir.lafayette.edu/wp-content/uploads/sites/196/2025/10/CDS2024-2025.pdf",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: I, essay: I, recommendations: I, interview: I, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
+  },
+  "lehigh-university": {
+    names: ["Lehigh University"],
+    year: "2024-2025",
+    sourceUrl: "https://data.lehigh.edu/sites/data.lehigh.edu/files/6.20.2025_CDS-2024-2025_FINAL_REVISED.pdf",
+    factors: { rigor: VI, classRank: I, gpa: VI, testScores: I, essay: I, recommendations: I, interview: C, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: I, work: C, interest: I },
+  },
+  "macalester-college": {
+    names: ["Macalester College"],
+    year: "2025-2026",
+    sourceUrl: "https://www.macalester.edu/institutional-research/wp-content/uploads/sites/515/CDS_2025-2026_Macalester-College_completed-1.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: I, recommendations: I, interview: C, extracurriculars: I, talent: C, character: I, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: NC, volunteer: C, work: C, interest: null },
+  },
+  "oberlin-college": {
+    names: ["Oberlin College"],
+    year: "2025-2026",
+    sourceUrl: "https://www.oberlin.edu/media/37695/download?inline",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: null, essay: I, recommendations: I, interview: C, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: C, geography: NC, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: C },
+  },
 };
 
 export type C7Weighting = C7Row & {
