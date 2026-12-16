@@ -61,7 +61,7 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
             </a>
             .{" "}
             {c7.blank.length
-              ? `The college left ${c7.blank.map((f) => f.label.toLowerCase()).join(" and ")} unmarked. `
+              ? `The college's file gives no single level for ${c7.blank.map((f) => f.label.toLowerCase()).join(" or ")}. `
               : null}
             How a college weighs a factor is not a chance of admission.
           </SourceNote>

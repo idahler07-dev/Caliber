@@ -67,6 +67,7 @@ describe("CDS Section C7", () => {
   it("shows a factor the college left blank as unmarked, and refuses rows with more than 2 blanks", () => {
     const w = getC7Weighting("washington-university-in-st-louis")!;
     expect(w.blank.map((f) => f.id)).toEqual(["interview"]);
+    expect(getC7Weighting("claremont-mckenna-college")!.blank.map((f) => f.id)).toEqual(["alumniRelation"]);
     expect(w.byLevel.reduce((n, g) => n + g.factors.length, 0)).toBe(17);
     const threeBlank = { ...sample, factors: { ...sample.factors, interview: null, work: null, volunteer: null } };
     expect(isCompleteC7Row(threeBlank)).toBe(false);

@@ -50,7 +50,10 @@ export type C7Row = {
   year: string;
   /** The college's own CDS file. */
   sourceUrl: string;
-  /** A factor the college left unmarked in its own file is null, and the page says so. */
+  /**
+   * A factor the college's own file gives no single level for (left blank, or a note instead of a
+   * mark) is null, and the page says so.
+   */
   factors: Record<C7FactorId, C7Level | null>;
 };
 
@@ -223,12 +226,36 @@ export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
     sourceUrl: "https://apb.ucla.edu/file/c4b5eb8d-4e2a-47d3-b381-8d3eed6e1b43",
     factors: { rigor: VI, classRank: NC, gpa: VI, testScores: NC, essay: VI, recommendations: NC, interview: NC, extracurriculars: VI, talent: VI, character: VI, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: C, religion: NC, volunteer: VI, work: VI, interest: NC },
   },
+  "bates-college": {
+    names: ["Bates College"],
+    year: "2024-2025",
+    sourceUrl: "https://www.bates.edu/research/files/2026/03/CDS_2024-2025.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: C, extracurriculars: VI, talent: VI, character: VI, firstGeneration: I, alumniRelation: C, geography: I, stateResidency: I, religion: NC, volunteer: C, work: C, interest: I },
+  },
+  "colorado-college": {
+    names: ["Colorado College"],
+    year: "2024-2025",
+    sourceUrl: "https://www.coloradocollege.edu/offices/ipe/documents/CDS_2024-2025.pdf",
+    factors: { rigor: I, classRank: C, gpa: I, testScores: C, essay: I, recommendations: I, interview: C, extracurriculars: I, talent: C, character: C, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: C, volunteer: C, work: C, interest: C },
+  },
+  "swarthmore-college": {
+    names: ["Swarthmore College"],
+    year: "2025-2026",
+    sourceUrl: "https://www.swarthmore.edu/sites/default/files/assets/documents/institutional-effectiveness-research-assessment/Swarthmore-CDS-2025-26.pdf",
+    factors: { rigor: VI, classRank: VI, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: C, extracurriculars: C, talent: C, character: VI, firstGeneration: C, alumniRelation: C, geography: C, stateResidency: C, religion: C, volunteer: C, work: C, interest: NC },
+  },
+  "claremont-mckenna-college": {
+    names: ["Claremont McKenna College"],
+    year: "2025-2026",
+    sourceUrl: "https://www.cmc.edu/sites/default/files/CDS_2025-26.pdf",
+    factors: { rigor: VI, classRank: C, gpa: VI, testScores: C, essay: VI, recommendations: VI, interview: I, extracurriculars: VI, talent: I, character: VI, firstGeneration: C, alumniRelation: null, geography: C, stateResidency: NC, religion: NC, volunteer: C, work: C, interest: NC },
+  },
 };
 
 export type C7Weighting = C7Row & {
   /** Factors grouped by level, highest first, for a compact display. */
   byLevel: { level: C7Level; label: string; factors: { id: C7FactorId; label: string }[] }[];
-  /** Factors the college left unmarked in its file. */
+  /** Factors the college's file gives no single level for. */
   blank: { id: C7FactorId; label: string }[];
 };
 
