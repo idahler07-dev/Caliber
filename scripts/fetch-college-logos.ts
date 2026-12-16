@@ -321,7 +321,7 @@ async function main() {
   jobs.length = 0;
   jobs.push(...toFetch);
   let done = 0;
-  await pool(jobs, 2, async ({ college, item, pick, fi }) => {
+  await pool(jobs, 1, async ({ college, item, pick, fi }) => {
     if (++done % 100 === 0) console.log(`  ${done}/${jobs.length}`);
     if (Date.now() - STARTED > DEADLINE_MS) {
       failed.push(`${college.name}: out of time this run`);
@@ -348,7 +348,7 @@ async function main() {
     } catch (err) {
       failed.push(`${college.name}: ${err instanceof Error ? err.message : String(err)}`);
     }
-    await sleep(400);
+    await sleep(1200);
   });
 
   // Drop files from earlier runs that no longer have a logo.
