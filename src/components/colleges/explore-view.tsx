@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Bank, Clipboard, Compass, GraduationCap, RotateCcw, Search } from "@/components/ui/icons";
+import { Bank, Clipboard, GraduationCap, RotateCcw, Search } from "@/components/ui/icons";
 import { Big, Tile } from "@/components/ui/bento";
 import type {
   AffordabilityRisk,
@@ -20,6 +20,7 @@ import {
   EmptyState,
 } from "@/components/ui/states";
 import { en } from "@/messages/en";
+import { QuickListToggle } from "./quick-list-toggle";
 
 function formatAdmitOneIn(rate: number | null): string {
   if (rate == null || rate <= 0) return en.brand.notVerified;
@@ -66,10 +67,14 @@ function formatAidPolicy(policy: IntlAidPolicy, meetsFull: boolean): string {
 export function ExploreView({
   colleges,
   isSignedIn,
+  initialListIds = [],
 }: {
   colleges: ExploreCollegeRow[];
   isSignedIn: boolean;
+  /** Colleges already on the signed-in student's list. */
+  initialListIds?: string[];
 }) {
+  const onList = React.useMemo(() => new Set(initialListIds), [initialListIds]);
   const [search, setSearch] = React.useState("");
   const [needBlind, setNeedBlind] = React.useState(false);
   const [meetsFullNeed, setMeetsFullNeed] = React.useState(false);
@@ -78,9 +83,21 @@ export function ExploreView({
   const [testOptional, setTestOptional] = React.useState(false);
   const [visibleCount, setVisibleCount] = React.useState(50);
 
+  /* Colleges with the most verified facts first (aid policy, SAT range), then the larger ones, so the list
+     never opens on obscure names that happen to start with A. */
+  const ordered = React.useMemo(() => {
+    const weight = (c: ExploreCollegeRow) =>
+      (c.aidPolicy !== "UNKNOWN" ? 4 : 0) + (c.meetsFullNeedIntl ? 2 : 0) + (c.sat25 !== null ? 1 : 0) + (c.admitRate !== null ? 1 : 0);
+    // seeded sample colleges stay out when the imported college of the same name is here
+    const real = new Set(colleges.filter((c) => !c.slug.startsWith("sample-")).map((c) => c.name));
+    return colleges.filter((c) => !c.slug.startsWith("sample-") || !real.has(c.name)).sort(
+      (a, b) => weight(b) - weight(a) || (b.undergradCount ?? 0) - (a.undergradCount ?? 0) || a.name.localeCompare(b.name),
+    );
+  }, [colleges]);
+
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase();
-    return colleges.filter((c) => {
+    return ordered.filter((c) => {
       if (q) {
         const haystack = [c.name, c.city, c.state, ...c.popularMajors]
           .join(" ")
@@ -101,7 +118,7 @@ export function ExploreView({
       return true;
     });
   }, [
-    colleges,
+    ordered,
     search,
     needBlind,
     meetsFullNeed,
@@ -139,7 +156,7 @@ export function ExploreView({
       <PageHeader
         kicker="Colleges"
         title="Explore US colleges"
-        lede="Aid for international students, fee waivers and SAT ranges, from each college's own pages."
+        lede="Aid for international students, SAT ranges and costs, from each college's own pages."
         aside={
           !isSignedIn ? (
             <Button asChild>
@@ -189,7 +206,7 @@ export function ExploreView({
       <div className="pt-4">
         {filtered.length === 0 ? (
           <EmptyState
-            icon={<Compass className="size-5" aria-hidden="true" />}
+            art="search"
             title="No colleges match those filters"
             description="Clear a filter or search for something broader."
             action={
@@ -210,7 +227,12 @@ export function ExploreView({
                   <th className="px-4 py-3 text-right font-medium">SAT middle 50%</th>
                   <th className="px-4 py-3 text-right font-medium">Cost a year</th>
                   <th className="px-4 py-3 font-medium">Aid for internationals</th>
-                  {isSignedIn ? <th className="px-5 py-3 font-medium">Your fit</th> : null}
+                  {isSignedIn ? <th className="px-4 py-3 font-medium">Your fit</th> : null}
+                  {isSignedIn ? (
+                    <th className="px-5 py-3 text-right font-medium">
+                      <span className="sr-only">Your list</span>
+                    </th>
+                  ) : null}
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -239,11 +261,16 @@ export function ExploreView({
                       </div>
                     </td>
                     {isSignedIn ? (
-                      <td className="px-5 py-3">
+                      <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-x-3 gap-y-1">
                           {c.fitCategory ? <CategoryTag category={c.fitCategory} /> : null}
                           {c.affordabilityRisk ? <AffordabilityBadge risk={c.affordabilityRisk} /> : null}
                         </div>
+                      </td>
+                    ) : null}
+                    {isSignedIn ? (
+                      <td className="px-5 py-3 text-right">
+                        <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} />
                       </td>
                     ) : null}
                   </tr>
@@ -254,8 +281,8 @@ export function ExploreView({
             {/* phone: stacked rows */}
             <ul className="divide-y md:hidden">
               {visibleColleges.map((c) => (
-                <li key={c.id}>
-                  <Link href={`/colleges/${c.slug}`} className="flex items-start gap-3 px-4 py-3.5 text-ink no-underline active:bg-subtle">
+                <li key={c.id} className="flex items-start gap-1 pr-3">
+                  <Link href={`/colleges/${c.slug}`} className="flex min-w-0 flex-1 items-start gap-3 py-3.5 pl-4 text-ink no-underline active:bg-subtle">
                     <CollegeLogo name={c.name} size={40} className="mt-0.5" />
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="truncate text-sm font-medium text-ink">{c.name}</span>
@@ -267,8 +294,13 @@ export function ExploreView({
                         <Badge variant={c.meetsFullNeedIntl ? "ok" : "muted"}>{formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}</Badge>
                       </span>
                     </span>
-                    <span className="shrink-0 pt-0.5 text-[13px] text-ink tabular-nums">{sat(c) ?? ""}</span>
+                    {isSignedIn ? null : <span className="shrink-0 pt-0.5 text-[13px] text-ink tabular-nums">{sat(c) ?? ""}</span>}
                   </Link>
+                  {isSignedIn ? (
+                    <div className="shrink-0 pt-2.5">
+                      <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} />
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -288,7 +320,7 @@ export function ExploreView({
       </div>
 
       <p className="pt-4 text-[13px] text-muted-foreground">
-        Sources: US College Scorecard, Common Data Sets and each college&apos;s own admissions and aid pages. {en.brand.nonAdmissionDisclaimer}
+        Sources: US College Scorecard, Common Data Sets and each college&apos;s own admissions and aid pages.
       </p>
     </div>
   );

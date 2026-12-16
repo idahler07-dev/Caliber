@@ -5,11 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Input, Label, Overline, Textarea, NativeSelect } from "@/components/ui/controls";
+import { Badge, Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
 import { MeterBar } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/states";
 import { FileText } from "@/components/ui/icons";
-import { PROMPT_CATALOG, similarPrompts } from "@/lib/essays/prompts";
+import { PromptPicker } from "./prompt-picker";
+import { PLATFORM_NOT_AFFILIATED, PlatformLogo, PlatformLogoChoice, platformIdForStored } from "./platform-logo";
+import { findLibraryPromptByText, platformLabel } from "@/lib/essays/library";
+
+type CustomPlatform = "COMMON_APP" | "COALITION" | "UC";
 import { limitState } from "@/lib/essays/text";
 
 export type EssayRow = {
@@ -65,6 +69,7 @@ export function EssayLibrary({
   const [prompt, setPrompt] = React.useState("");
   const [limit, setLimit] = React.useState("");
   const [collegeId, setCollegeId] = React.useState("");
+  const [customPlatform, setCustomPlatform] = React.useState<CustomPlatform | null>(null);
 
   return (
     <div className="space-y-10">
@@ -76,7 +81,7 @@ export function EssayLibrary({
           <EmptyState
             icon={<FileText className="size-5" aria-hidden="true" />}
             title="No essays yet"
-            description="Pick a prompt below to start. You can also build your essay from your own memories first."
+            description="Pick an official prompt below to start. You can also build your essay from your own memories first."
             action={
               <Button asChild variant="secondary">
                 <Link href="/essays/build">Build my essay</Link>
@@ -91,8 +96,14 @@ export function EssayLibrary({
                 <li key={e.id}>
                   <Card className="gap-3 p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-label font-medium text-muted-foreground">
-                        {e.college ? e.college.name : e.platform === "UC" ? "UC" : "Common App"}
+                      <span className="flex min-w-0 items-center gap-2 text-label font-medium text-muted-foreground">
+                        {(() => {
+                          if (e.college) return null;
+                          const hit = findLibraryPromptByText(e.prompt);
+                          const id = hit?.group.kind === "platform" ? hit.group.id : platformIdForStored(e.platform);
+                          return id ? <PlatformLogo id={id} size="xs" decorative /> : null;
+                        })()}
+                        {platformLabel(e.platform, e.prompt, e.college?.name)}
                       </span>
                       <Badge variant={STATUS_VARIANT[e.status]}>{STATUS_LABEL[e.status]}</Badge>
                     </div>
@@ -121,45 +132,16 @@ export function EssayLibrary({
         <h2 id="start" className="text-body font-semibold tracking-[-.01em] text-ink">
           Start from a prompt
         </h2>
-        <p className="text-sm text-muted-foreground">
-          Paraphrased prompts. Always confirm the exact wording on the application portal.
-        </p>
-        {(["COMMON_APP", "UC"] as const).map((platform) => (
-          <div key={platform}>
-            <Overline>{platform === "UC" ? "UC personal insight questions" : "Common App"}</Overline>
-            <ul className="space-y-2">
-              {PROMPT_CATALOG.filter((p) => p.platform === platform).map((p) => {
-                const similar = similarPrompts(p.theme, p.key).filter((s) => s.platform !== p.platform);
-                return (
-                  <li key={p.key}>
-                    <Card className="flex-row items-center gap-4 py-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium">{p.title}</p>
-                        <p className="text-sm text-muted-foreground">
-                          Up to {p.wordLimit} words
-                          {similar.length ? ` · similar to ${similar.map((s) => s.title).join(", ")}` : ""}
-                        </p>
-                      </div>
-                      <Button
-                        variant="secondary"
-                        disabled={busy === p.key}
-                        onClick={() => post({ catalogKey: p.key }, p.key)}
-                        aria-label={`Start essay: ${p.title}`}
-                      >
-                        Start
-                      </Button>
-                    </Card>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+        <PromptPicker
+          listCollegeNames={listColleges.map((c) => c.name)}
+          busyKey={busy}
+          onStart={(key) => void post({ catalogKey: key }, key)}
+        />
       </section>
 
       <section aria-labelledby="custom" className="space-y-3">
         <h2 id="custom" className="text-body font-semibold tracking-[-.01em] text-ink">
-          Add a college supplement
+          Add another prompt
         </h2>
         <Card>
           <form
@@ -172,17 +154,32 @@ export function EssayLibrary({
                   prompt,
                   wordLimit: limit ? Number(limit) : null,
                   collegeId: collegeId || null,
+                  platform: collegeId ? null : customPlatform,
                 },
                 "custom",
               );
             }}
           >
             <div className="space-y-1.5">
+              <p className="text-sm font-medium text-ink">Application (optional)</p>
+              <PlatformLogoChoice<CustomPlatform>
+                label="Application this prompt is for"
+                value={customPlatform}
+                onChange={setCustomPlatform}
+                options={[
+                  { value: "COMMON_APP", platform: "COMMON_APP", text: "Common App" },
+                  { value: "COALITION", platform: "COALITION", text: "Coalition on Scoir" },
+                  { value: "UC", platform: "UC", text: "University of California" },
+                ]}
+              />
+              <p className="text-caption text-muted-foreground">{PLATFORM_NOT_AFFILIATED}</p>
+            </div>
+            <div className="space-y-1.5">
               <Label htmlFor="e-title">Title</Label>
               <Input id="e-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} required />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="e-prompt">Prompt (paste from the college)</Label>
+              <Label htmlFor="e-prompt">Prompt (paste the exact wording)</Label>
               <Textarea id="e-prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={2000} required />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">

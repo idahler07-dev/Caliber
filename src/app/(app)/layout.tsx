@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { ClaimFreeCheck } from "@/components/sat/claim-free-check";
 import { computeProfileCompletion } from "@/lib/admissions/profile";
 import { requireCurrentUser } from "@/server/session";
 
@@ -49,6 +50,7 @@ export default async function AuthenticatedAppLayout({
         profilePercent: profileSummary.percent,
       }}
     >
+      <ClaimFreeCheck />
       {children}
     </AppShell>
   );

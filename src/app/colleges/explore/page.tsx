@@ -98,6 +98,9 @@ export default async function ExploreCollegesPage() {
   });
 
   if (isSignedInOnboarded && user) {
+    const initialListIds = (
+      await prisma.listEntry.findMany({ where: { userId: user.id }, select: { collegeId: true } })
+    ).map((e) => e.collegeId);
     const profileSummary = computeProfileCompletion({
       ageConfirmedAt: user.ageConfirmedAt,
       preferredName: user.profile?.preferredName ?? user.name,
@@ -127,7 +130,7 @@ export default async function ExploreCollegesPage() {
           profilePercent: profileSummary.percent,
         }}
       >
-        <ExploreView colleges={rows} isSignedIn />
+        <ExploreView colleges={rows} isSignedIn initialListIds={initialListIds} />
       </AppShell>
     );
   }

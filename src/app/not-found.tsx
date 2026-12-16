@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Compass } from "@/components/ui/icons";
+import { ArrowLeft } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { CaliberLogo } from "@/components/ui/logo";
 import { EmptyState } from "@/components/ui/states";
@@ -12,7 +12,7 @@ export default function NotFound() {
       </Link>
       <div className="w-full max-w-md">
         <EmptyState
-          icon={<Compass className="size-5" aria-hidden="true" />}
+          art="search"
           title="Page not found"
           description="That page may have moved or doesn't exist yet."
           action={

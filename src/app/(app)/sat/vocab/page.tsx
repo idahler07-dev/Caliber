@@ -11,14 +11,14 @@ export default async function SatVocabPage() {
   await requireCurrentUser("/sat/vocab");
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 pb-14">
       <PageHeader
         kicker="Prepare · SAT"
         title="Vocab flashcards"
-        lede="60 high-frequency Digital SAT Words-in-Context terms with academic sentences."
+        lede="60 words that show up in Words in Context questions, each in a real sentence."
         aside={
           <Button asChild variant="secondary" size="sm">
-            <Link href="/sat/practice?skill=craft-structure">Practice Craft &amp; Structure</Link>
+            <Link href="/sat/practice?skill=craft-structure">Practise Craft and Structure</Link>
           </Button>
         }
       />

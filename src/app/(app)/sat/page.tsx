@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { officialBankEnabled } from "@/lib/sat/official";
-import { Clock, Play, Target, TrendUp } from "@/components/ui/icons";
+import { Cards, Clock, Exam, FileSearch, Layers, Play, Target, TrendUp } from "@/components/ui/icons";
+import { MoreWays } from "@/components/sat/more-ways";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/controls";
 import { CardTitle, FocusStat, MeterBar } from "@/components/ui/data";
 import { PageHeader } from "@/components/ui/layout";
-import { studyPlan } from "@/lib/sat/engine";
-import { progress, latestEstimates, practiceQuota, reviewCounts } from "@/server/sat";
+import { REST_DAYS, SESSIONS_PER_WEEK, studyPlan } from "@/lib/sat/engine";
+import { progress, latestRanges, practiceQuota, reviewCounts, weekPlan } from "@/server/sat";
+import { WeekPlan } from "@/components/sat/week-plan";
 import { ScoreImport } from "@/components/sat/score-import";
 import { requireCurrentUser } from "@/server/session";
 import { en } from "@/messages/en";
@@ -16,12 +18,15 @@ export const metadata = { title: "SAT" };
 
 export default async function SatOverviewPage() {
   const user = await requireCurrentUser("/sat");
-  const [quota, review, prog, est] = await Promise.all([
-    practiceQuota(user.id), reviewCounts(user.id), progress(user.id), latestEstimates(user.id),
+  const [quota, review, prog, ranges] = await Promise.all([
+    practiceQuota(user.id), reviewCounts(user.id), progress(user.id), latestRanges(user.id),
   ]);
   const p = user.profile;
-  const current = est.RW != null && est.MATH != null ? est.RW + est.MATH : (p?.satTakenScore ?? null);
+  // The total comes from practice as a range; an official score the student entered is exact.
+  const current = ranges.total?.mid ?? (p?.satTakenScore ?? null);
+  const currentLabel = ranges.total ? `${ranges.total.low}\u2013${ranges.total.high}` : p?.satTakenScore != null ? String(p.satTakenScore) : null;
   const plan = studyPlan({ currentScore: current, targetScore: p?.satTargetScore ?? null, testDate: p?.satTestDate ?? null });
+  const week = await weekPlan(user.id, { targetScore: p?.satTargetScore ?? null, testDate: p?.satTestDate ?? null, currentScore: current, reviewDue: review.due });
   const official = user.testScores.filter((t) => t.testType === "SAT" && t.isOfficial).sort((a, b) => (b.takenAt?.getTime() ?? 0) - (a.takenAt?.getTime() ?? 0));
   return (
     <div className="space-y-8">
@@ -40,7 +45,7 @@ export default async function SatOverviewPage() {
           <CardTitle
             icon={Target}
             title="Today"
-            aside={<Badge variant={prog.streak > 0 ? "ok" : "muted"}>{prog.streak} day streak</Badge>}
+            aside={<Badge variant={week.doneCount >= SESSIONS_PER_WEEK ? "ok" : "muted"}>{week.doneCount} of {SESSIONS_PER_WEEK} this week</Badge>}
           />
           <FocusStat
             label="Daily allowance"
@@ -68,9 +73,9 @@ export default async function SatOverviewPage() {
         <Card className="gap-4 p-5">
           <CardTitle icon={TrendUp} title="Plan" />
           <FocusStat
-            label="Current estimate"
-            value={current ?? "—"}
-            unit={current != null ? "/ 1600" : undefined}
+            label={ranges.total ? (ranges.fromCheck ? "Current estimate, from your free check" : "Current estimate") : "Current score"}
+            value={currentLabel ?? "—"}
+            unit={currentLabel != null ? "/ 1600" : undefined}
             line={
               <span data-testid="plan-message">
                 {plan.message}
@@ -80,6 +85,13 @@ export default async function SatOverviewPage() {
           />
         </Card>
       </div>
+      <WeekPlan
+        sessions={week.sessions.map((x) => ({ key: x.key, title: x.title, detail: x.detail, href: x.href, done: x.done, progress: x.progress, questions: x.questions }))}
+        done={week.doneCount}
+        perWeek={SESSIONS_PER_WEEK}
+        restDays={REST_DAYS}
+        hasTarget={Boolean(p?.satTargetScore && p?.satTestDate)}
+      />
       <section aria-labelledby="skills" className="space-y-3">
         <h2 id="skills" className="text-body font-semibold tracking-[-.01em] text-ink">Skills</h2>
         <ul className="grid gap-3 md:grid-cols-2" data-testid="skills">
@@ -101,12 +113,15 @@ export default async function SatOverviewPage() {
         </ul>
       </section>
       <ScoreImport scores={official.map((t) => ({ id: t.id, score: t.score, ebrw: t.ebrw, math: t.math, takenAt: t.takenAt?.toISOString() ?? null }))} />
-      <div className="flex flex-wrap gap-3">
-        <Button asChild variant="secondary"><Link href="/sat/tests">Practice tests</Link></Button>
-        <Button asChild variant="secondary"><Link href="/sat/vocab">Vocab flashcards</Link></Button>
-        <Button asChild variant="secondary"><Link href="/sat/progress">Progress</Link></Button>
-        {officialBankEnabled() ? <Button asChild variant="secondary"><Link href="/sat/official">Official questions</Link></Button> : null}
-      </div>
+      <MoreWays
+        ways={[
+          { href: "/sat/tests", title: "Practice tests", line: "Timed and adaptive, like test day", icon: Exam },
+          { href: "/sat/vocab", title: "Vocab flashcards", line: "60 Words in Context terms", icon: Cards },
+          { href: "/sat/bank", title: "Question bank", line: "Every skill, by level", icon: Layers },
+          { href: "/sat/progress", title: "Progress", line: "Skills and why you miss questions", icon: TrendUp },
+          ...(officialBankEnabled() ? [{ href: "/sat/official", title: "Official question codes", line: "Find them on the College Board bank", icon: FileSearch }] : []),
+        ]}
+      />
       <Card className="bg-subtle/60 p-4 text-xs text-muted-foreground shadow-none">{en.brand.collegeBoardDisclaimer}</Card>
     </div>
   );

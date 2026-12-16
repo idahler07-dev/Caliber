@@ -3,6 +3,7 @@ import { CaliberLogo } from "@/components/ui/logo";
 import { en } from "@/messages/en";
 
 const FREE_TOOLS = [
+  { href: "/free-sat-test", label: "Free SAT check" },
   { href: "/tools/gpa-converter", label: "GPA converter" },
   { href: "/tools/sat-target", label: "SAT target calculator" },
   { href: "/tools/english-converter", label: "English score converter" },
@@ -12,7 +13,7 @@ const FREE_TOOLS = [
 
 export function PublicFooter() {
   return (
-    <footer className="border-t bg-subtle/60">
+    <footer className="border-t bg-white">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
           <div className="space-y-3">
@@ -79,11 +80,10 @@ export function PublicFooter() {
           </div>
         </div>
 
-        <div className="mt-10 space-y-2 border-t pt-6 text-xs text-muted-foreground">
-          <p>{en.brand.collegeBoardDisclaimer}</p>
-          <p>{en.brand.nonAdmissionDisclaimer}</p>
-          <p>© {new Date().getFullYear()} {en.brand.name}.</p>
-        </div>
+        <p className="mt-10 border-t pt-6 text-caption leading-5 text-muted-foreground">
+          {en.brand.collegeBoardDisclaimer} College and test names and logos belong to their owners, who are not affiliated with Caliber.{" "}
+          {en.brand.nonAdmissionDisclaimer} © {new Date().getFullYear()} {en.brand.name}.
+        </p>
       </div>
     </footer>
   );

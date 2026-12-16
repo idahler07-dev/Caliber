@@ -16,6 +16,8 @@ import {
 import { en } from "@/messages/en";
 import type { EnglishMinimumRow } from "@/server/tools";
 import { ChoiceButton } from "./choice-button";
+import { OrgLogo } from "@/components/ui/org-logo";
+import { orgNotAffiliated, type OrgId } from "@/lib/org-logos";
 
 const STATUS = {
   meets: { variant: "ok", text: "Meets the minimum" },
@@ -23,6 +25,15 @@ const STATUS = {
   unclear: { variant: "muted", text: "Close to the minimum" },
   none: { variant: "muted", text: "No minimum for this test" },
 } as const;
+
+/** The test maker whose logo sits beside each test. */
+const TEST_ORG: Record<EnglishTest, OrgId> = {
+  TOEFL_BAND: "toefl",
+  TOEFL_LEGACY: "toefl",
+  IELTS: "ielts",
+  DET: "duolingo-english-test",
+};
+const TEST_ORGS: OrgId[] = ["toefl", "ielts", "duolingo-english-test"];
 
 const fmtIelts = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
@@ -38,11 +49,11 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
   return (
     <div className="space-y-8 py-6">
       <PageHeader
-        kicker="Free admissions tool"
+        kicker="Free tool"
         title="English test score converter"
         lede="See how a TOEFL iBT, IELTS or Duolingo English Test score compares across tests and the CEFR."
         aside={
-          <Button asChild className="min-h-11 px-4">
+          <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/profile" : "/sign-in?next=%2Fprofile"}>
               Save to my profile
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -64,8 +75,10 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
                     setTest(t.id);
                     setRaw(t.example);
                   }}
+                  className="flex flex-col items-start gap-1.5 py-2.5"
                 >
-                  {t.label}
+                  <OrgLogo id={TEST_ORG[t.id]} size="xs" decorative />
+                  <span>{t.label}</span>
                 </ChoiceButton>
               ))}
             </div>
@@ -97,6 +110,9 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
               official equivalence.
             </p>
           </div>
+          <p className="-mt-2 text-caption text-muted-foreground" data-testid="org-not-affiliated">
+            {orgNotAffiliated(TEST_ORGS)}
+          </p>
         </Card>
 
         <Card className="gap-4 p-6" aria-live="polite" data-testid="english-result">
@@ -117,7 +133,10 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
               {result.equivalents.map((e) => (
                 <div key={e.test} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
                   <dt className="min-w-0">
-                    <span className="block text-sm text-ink-2">{e.label}</span>
+                    <span className="flex items-center gap-2 text-sm text-ink-2">
+                      {e.test in TEST_ORG ? <OrgLogo id={TEST_ORG[e.test as EnglishTest]} size="xs" decorative /> : null}
+                      {e.label}
+                    </span>
                     <span className="block text-caption text-muted-foreground">{e.source}</span>
                   </dt>
                   <dd className="shrink-0 text-right text-sm font-semibold text-ink tabular-nums">{e.value}</dd>
@@ -163,7 +182,7 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
         )}
         <p className="border-t pt-3 text-xs text-muted-foreground">
           Minimums change. Confirm each one on the college&apos;s own admissions page. Meeting a minimum doesn&apos;t
-          make a score competitive. {en.brand.nonAdmissionDisclaimer}
+          make a score competitive.
         </p>
       </Card>
     </div>

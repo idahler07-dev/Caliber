@@ -4,13 +4,14 @@ import { auth } from "@/lib/auth";
 import { createEssay, listEssays } from "@/server/essays";
 
 const postSchema = z.union([
-  z.object({ catalogKey: z.string().trim().min(1).max(20) }),
+  z.object({ catalogKey: z.string().trim().min(1).max(40) }),
   z.object({
     title: z.string().trim().min(1).max(120),
     prompt: z.string().trim().min(1).max(2000),
     wordLimit: z.number().int().min(1).max(5000).nullish(),
     collegeId: z.string().trim().min(1).max(64).nullish(),
     dueAt: z.string().datetime().nullish(),
+    platform: z.enum(["COMMON_APP", "COALITION", "UC"]).nullish(),
   }),
 ]);
 

@@ -101,6 +101,14 @@ Each phase merges only when its own gates pass, on top of "Every page" above.
 
 **Also:** profile pages and strength score; explore, college page tabs with sources, my list (8 colleges on Free); add to list end to end.
 
+**College tracker, profile evaluation and roadmap (#56)** (`tests/unit/evaluation.test.ts`, `cds-c7.test.ts`, `tests/e2e/tracker.spec.ts`):
+- Profile evaluation: four parts of 25 (Academics, Testing, Activities & Honors, Application Readiness), total out of 100, the not-admission-odds line, the same answer for the same input.
+- Activity checker: Common App limits position 50, organization 100, description 150, with live counters; a description is strong when it starts with an action and shows a number.
+- Roadmap: six stages in order, each with a link; Home shows it as a tile.
+- Explore and Home: one-click Add, then Added, then Remove; signed-out Explore shows no Add and makes no list calls.
+- Applications: the College Tracker table (laptop) or stacked rows (phone) above the checklists; round, deadline with due-soon dot, status, checklist and essays, ISFAA and CSS.
+- College page, Applying tab: CDS C7 weighting only from a verified, sourced row; otherwise "Not verified".
+
 ### Phase 2: essays and Cal
 **Status: built and covered by `tests/e2e/essays.spec.ts`, `cal.spec.ts`, `tests/unit/essays.test.ts`, `cal.test.ts`.**
 - Essay save end to end: autosave, named versions, word count against the limit, nothing lost on reload.

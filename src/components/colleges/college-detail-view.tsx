@@ -27,6 +27,7 @@ import type {
 } from "@/generated/prisma/client";
 import { AddRemoveButton } from "@/components/ui/add-remove-button";
 import { CollegeBento } from "./college-bento";
+import { WeighingCard } from "./weighing-card";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Overline } from "@/components/ui/controls";
 import { CollegeLogo, MeterBar } from "@/components/ui/data";
@@ -362,16 +363,16 @@ export function CollegeDetailView({
       </div>
 
       {/* Header: the college, then the kit's bento of visual tiles */}
-      <header className="flex flex-wrap items-center gap-3.5">
-        <CollegeLogo name={college.name} size={44} />
+      <header className="flex flex-wrap items-center gap-4">
+        <CollegeLogo name={college.name} size={56} />
         <div className="min-w-0 flex-1">
-          <h1 className="text-[20px] leading-7 font-semibold tracking-[-.02em] text-ink">{college.name}</h1>
-          <p className="text-label leading-5 text-muted-foreground">
+          <h1 className="text-[32px] leading-10 font-semibold tracking-[-.025em] text-ink max-md:text-[24px] max-md:leading-8">{college.name}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             {college.city}, {college.state} · {college.control === "PRIVATE" ? "Private" : "Public"}
             {college.undergradCount !== null ? ` · ${college.undergradCount.toLocaleString("en-US")} students` : ""}
           </p>
         </div>
-        <div className="hidden shrink-0 items-center gap-2.5 md:flex">
+        <div className="hidden shrink-0 items-center gap-2 md:flex">
           {listButton}
           {applyButton}
         </div>
@@ -723,6 +724,8 @@ export function CollegeDetailView({
                   </p>
                 ) : null}
               </Card>
+
+              <WeighingCard slug={college.slug} name={college.name} />
             </div>
           ) : null}
 
