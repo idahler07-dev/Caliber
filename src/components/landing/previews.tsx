@@ -600,6 +600,10 @@ export function ScorePreview() {
 export function AimPreview() {
   return (
     <div className="rounded-[16px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
+      <div className="flex items-center justify-between border-b px-4 py-2.5">
+        <span className="text-label font-semibold text-ink">Your colleges</span>
+        <Example />
+      </div>
       <ul className="divide-y">
         {[
           ["Williams College", "Williams", 1540],
