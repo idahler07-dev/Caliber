@@ -75,19 +75,25 @@ async function listCandidates() {
       .filter((p) => p.imagerepository === "shared" && p.imageinfo?.[0])
       .filter((p) => /seal|shield|arms|crest|logo|emblem|mark|insignia/i.test(p.title))
       .map((p) => `    ${p.title.replace(/^File:/, "")}  ${p.imageinfo![0].width}x${p.imageinfo![0].height}`);
-    const search = new URLSearchParams({
-      action: "query",
-      format: "json",
-      formatversion: "2",
-      list: "search",
-      srnamespace: "6",
-      srlimit: "15",
-      srsearch: `${o.article} seal OR shield OR crest OR "coat of arms" OR emblem`,
-    });
-    const found = (await (await fetchWithRetry(`https://commons.wikimedia.org/w/api.php?${search}`)).json()) as {
-      query?: { search: { title: string }[] };
-    };
-    const hits = (found.query?.search ?? []).map((h) => `    ? ${h.title.replace(/^File:/, "")}`);
+    const phrase = o.article.replace(/ University$| College$/, "");
+    const titles = new Set<string>();
+    for (const word of ["seal", "shield", "crest", "arms", "logo", "emblem"]) {
+      const search = new URLSearchParams({
+        action: "query",
+        format: "json",
+        formatversion: "2",
+        list: "search",
+        srnamespace: "6",
+        srlimit: "8",
+        srsearch: `intitle:"${phrase}" intitle:${word}`,
+      });
+      const found = (await (await fetchWithRetry(`https://commons.wikimedia.org/w/api.php?${search}`)).json()) as {
+        query?: { search: { title: string }[] };
+      };
+      for (const h of found.query?.search ?? []) titles.add(h.title.replace(/^File:/, ""));
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    const hits = [...titles].map((t) => `    ? ${t}`);
     console.log(`${o.name} (${o.article}):\n${rows.join("\n") || "    (none on the article)"}\n${hits.join("\n")}`);
     await new Promise((r) => setTimeout(r, 800));
   }
