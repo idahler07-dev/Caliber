@@ -26,7 +26,6 @@ const COLLEGES: [name: string, short: string][] = [
   ["Amherst College", "Amherst"],
   ["Williams College", "Williams"],
   ["Grinnell College", "Grinnell"],
-  ["University of Rochester", "Rochester"],
   ["Purdue University-Main Campus", "Purdue"],
   ["Georgia Institute of Technology-Main Campus", "Georgia Tech"],
 ];
