@@ -36,18 +36,19 @@ const STARTED = Date.now();
 /* Stop downloading after this long and write what we have, inside the job timeout. */
 const DEADLINE_MS = 70 * 60_000;
 const ROOT = path.resolve(__dirname, "..");
-const OUT_DIR = path.join(ROOT, "public/college-logos");
-const INDEX_FILE = path.join(ROOT, "src/lib/college-logo-index.ts");
-const SOURCES_FILE = path.join(OUT_DIR, "sources.json");
-const BOX = 96;
+export const OUT_DIR = path.join(ROOT, "public/college-logos");
+export const INDEX_FILE = path.join(ROOT, "src/lib/college-logo-index.ts");
+export const SOURCES_FILE = path.join(OUT_DIR, "sources.json");
+export const BOX = 96;
 
 type College = { ipeds: string; name: string; state: string; slug: string };
 
+const collegeSlug = (name: string) => slugifyCollegeName(name);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const MAX_WAIT_MS = 60_000;
 
-async function fetchWithRetry(url: string, init: RequestInit = {}, tries = 5): Promise<Response> {
+export async function fetchWithRetry(url: string, init: RequestInit = {}, tries = 5): Promise<Response> {
   let last: unknown;
   for (let attempt = 1; attempt <= tries; attempt++) {
     try {
@@ -148,7 +149,7 @@ async function loadScorecard(): Promise<{ colleges: College[]; caliber: Set<stri
   }
 }
 
-type SourceEntry = { name: string; ipeds: string; wikidata: string; kind: string; file: string; page: string; license: string | null; author: string | null };
+export type SourceEntry = { name: string; ipeds: string; wikidata: string; kind: string; file: string; page: string; license: string | null; author: string | null };
 
 function loadPreviousSources(): Record<string, SourceEntry> {
   try {
@@ -198,7 +199,7 @@ async function loadWikidata(ipedsIds: string[]): Promise<Map<string, { item: str
 
 type FileInfo = { width: number; height: number; thumb: string; page: string; license?: string; author?: string };
 
-async function loadCommonsInfo(files: string[]): Promise<Map<string, FileInfo>> {
+export async function loadCommonsInfo(files: string[], thumbWidth = 256): Promise<Map<string, FileInfo>> {
   const out = new Map<string, FileInfo>();
   for (let i = 0; i < files.length; i += 50) {
     const batch = files.slice(i, i + 50);
@@ -208,7 +209,7 @@ async function loadCommonsInfo(files: string[]): Promise<Map<string, FileInfo>> 
       formatversion: "2",
       prop: "imageinfo",
       iiprop: "size|url|extmetadata",
-      iiurlwidth: "256",
+      iiurlwidth: String(thumbWidth),
       iiextmetadatafilter: "LicenseShortName|Artist",
       titles: batch.map((f) => `File:${f}`).join("|"),
     });
@@ -310,6 +311,7 @@ async function main() {
   let kept = 0;
   const toFetch = jobs.filter(({ college, pick }) => {
     const prev = previous[college.slug];
+    if (prev?.kind === "override") return false;
     if (prev && prev.file === pick.file && fs.existsSync(path.join(OUT_DIR, `${college.slug}.png`))) {
       sources[college.slug] = prev;
       kept++;
@@ -351,6 +353,11 @@ async function main() {
     await sleep(1200);
   });
 
+  // Hand-picked files (scripts/college-logo-overrides.ts) win over the Wikidata pick.
+  for (const [slug, prev] of Object.entries(previous)) {
+    if (prev.kind === "override" && fs.existsSync(path.join(OUT_DIR, `${slug}.png`))) sources[slug] = prev;
+  }
+
   // Drop files from earlier runs that no longer have a logo.
   for (const f of fs.readdirSync(OUT_DIR)) {
     if (f.endsWith(".png") && !sources[f.slice(0, -4)]) fs.unlinkSync(path.join(OUT_DIR, f));
@@ -368,8 +375,8 @@ async function main() {
           "College logos, seals and crests are the property of each college and are used only to identify it. Caliber is not affiliated with these colleges. Files come from Wikimedia Commons; each entry links its file page with licence and author.",
         counts: { colleges: all.length, withLogo: slugs.length, noLogo: missing.length, onlyWideWordmarks: tooWide.length, sharedNameSkipped: ambiguous.length, failed: failed.length },
         logos: sorted,
-        noLogo: missing.sort(),
-        onlyWideWordmarks: tooWide.sort(),
+        noLogo: missing.filter((n) => !sources[collegeSlug(n)]).sort(),
+        onlyWideWordmarks: tooWide.filter((n) => !sources[collegeSlug(n)]).sort(),
         sharedNameSkipped: ambiguous,
         failed: failed.sort(),
       },
@@ -394,7 +401,9 @@ async function main() {
   if (slugs.length === 0) process.exit(1);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
