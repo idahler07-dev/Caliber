@@ -98,6 +98,9 @@ test("practice test: one question at a time, check page, then results", async ({
   await expect(page).toHaveURL(/\/sat\/tests\/[^/]+$/);
   const run = page.getByTestId("test-run");
   await expect(run).toBeVisible();
+  // directions first; the timer starts on Start
+  await shoot(page, "test-directions");
+  await run.getByRole("button", { name: "Start module 1" }).click();
   await run.getByRole("radio").first().click();
   await shoot(page, "test-question");
   for (let k = 0; k < 3; k++) await page.getByRole("button", { name: "Next", exact: true }).click();
@@ -107,6 +110,7 @@ test("practice test: one question at a time, check page, then results", async ({
   await page.getByRole("button", { name: "Submit with blanks" }).click();
   // second module: open the navigator and go to the check page
   await expect(page.getByText("Module 2 of 2")).toBeVisible();
+  await page.getByRole("button", { name: "Start module 2" }).click();
   await page.getByRole("button", { name: /Question 1 of \d+/ }).click();
   await page.getByRole("button", { name: "Check your work" }).click();
   await page.getByRole("button", { name: "Submit with blanks" }).click();
