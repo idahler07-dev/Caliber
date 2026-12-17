@@ -83,7 +83,7 @@ export function HeroShowcase() {
             <span className="size-2.5 rounded-full bg-ok-dot" />
           </div>
           <span className="truncate text-label font-medium text-muted-foreground">caliber · My colleges</span>
-          <Example />
+          <span className="w-[42px]" aria-hidden="true" />
         </div>
 
         <div className="flex">
@@ -119,6 +119,7 @@ export function HeroShowcase() {
                 <div className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink">My colleges</div>
                 <div className="mt-0.5 text-label text-muted-foreground">Fit, aid, cost and deadlines in one list</div>
               </div>
+              <span className="rounded-full bg-tile px-2.5 py-1 text-caption font-medium text-muted-foreground">Example</span>
             </div>
 
             <dl className="mt-4 grid grid-cols-3 overflow-hidden rounded-[14px] shadow-[0_0_0_1px_var(--border)]">
@@ -599,6 +600,10 @@ export function ScorePreview() {
 export function AimPreview() {
   return (
     <div className="rounded-[16px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
+      <div className="flex items-center justify-between border-b px-4 py-2.5">
+        <span className="text-label font-semibold text-ink">Your colleges</span>
+        <Example />
+      </div>
       <ul className="divide-y">
         {[
           ["Williams College", "Williams", 1540],
