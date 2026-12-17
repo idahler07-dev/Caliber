@@ -143,3 +143,134 @@ Wikimedia Commons via `src/lib/college-logos.ts`, Cal and CalPeek from the kit.
 Laptop 1440 and phone 390 screenshots of each page on the Vercel preview,
 compared with the references; at least two fix rounds. Page tests updated
 and green.
+
+---
+
+# Round 3 (Dec 17): showcase, wording, colour, full exam
+
+Daler, Dec 17: our pages look cheap; random text, weak wording, odd structure,
+no showcase. Then: drop the SAT planner bits (a proper planner comes later for
+Pro), no long lists, rewrite the essay grader and every UI and error message,
+fix the colours, and make the SAT mock a full exam in a Bluebook-style window.
+
+References studied (his 20 screenshots, Dec 17): LumiSource landing (laptop and
+phone), its signed-in Essays page; 1609plus landing, its Academics page;
+OnePrep vocabulary; and our own landing, SAT prep and five tool pages.
+
+## What the references do, page by page
+
+- **Hero = the product.** LumiSource puts a working essay review form in the
+  hero; 1609plus shows a profile score card. The first screen proves the
+  product, it doesn't describe it.
+- **One promise, short.** "Your edge for getting into your dream college."
+  One line under it, one button.
+- **Ribbon + one proof line.** Big, well-known marks in one style, then one
+  sentence of proof. (We keep ours to facts we can stand behind.)
+- **Overview row.** Three product cards, each a title, a 3-word line, a rich
+  mock on a tinted canvas and one link.
+- **One block per product area.** Kicker, headline, one line, a button, then
+  2 to 4 wide panels. Each panel: a plain verb headline ("Review your essays",
+  "Manage your college list"), one line, one large mock, one link at the
+  bottom right. Panels sit on light tints (blue, peach, mint), not grey.
+- **Colour that means something.** Bars are coloured by state (green high,
+  blue mid, amber low), a single accent blue for buttons and links.
+- **Copy.** Short, confident verbs. No hedging sentences, no fine print on
+  the page body; legal text lives in the footer.
+- **App pages.** A stat strip on top (GPA, SAT, English…), then cards with a
+  title and rows; empty states with one action.
+
+## Colour (replaces the all-grey look)
+
+Graphite ink stays for text and the main button; tangerine stays Cal's and the
+logo's. New, from Radix Colors light steps, for product areas and data only:
+
+| Token | Value | Use |
+|---|---|---|
+| `--sky` / `--sky-bg` / `--sky-line` / `--sky-text` | #3e63dd / #f0f4ff / #c6d4f9 / #2f4eb8 | SAT area, links in mocks, mid-range bars |
+| `--mint-bg` / `--mint-line` | #eaf8ef / #b6e5c6 | Essays area; high bars use `--ok` |
+| `--peach-bg` / `--peach-line` | #fff3ea / #fdd5b6 | Colleges area |
+| `--amber-bar` | #e8a317 | low bars |
+
+Panels: tint background + a 1px line of the same hue. White cards inside
+them keep the hairline and `--sh-md`. Never more than one tint per section.
+
+## Landing, top to bottom
+
+1. **Hero.** Pill "For students applying from outside the US". H1 "Get into
+   the right US college." Lede: "Build your college list, see what each
+   college would cost you after aid, and raise your SAT." Buttons: Start free,
+   Explore colleges. Then the **showcase**: a wide app window (max 1040px)
+   with a sidebar (laptop) and "My colleges": a stat strip (colleges, next
+   deadline, lowest cost after aid) and 4 rows with real crests (Amherst,
+   Williams, Grinnell, Purdue): fit tag, aid policy, cost a year, deadline.
+   Two floating cards on laptop: "Essay review 82/100" and "SAT goal". Cal
+   peeks over the window. The window header says "Example".
+2. **Ribbon** (crests, PR 76) + "Aid rules, SAT ranges and deadlines for
+   1,500+ US colleges, from each college's own pages."
+3. **Overview**: "Everything for your application." College list and aid /
+   SAT prep / Essays, each on its own tint with a richer mock (SAT: score
+   trend bars).
+4. **Colleges block** (peach): "Build a list you can get into and afford."
+   Panels: "See which colleges fund international students", "Know what a
+   year really costs", "Every deadline in your time zone".
+5. **SAT block** (sky): "Raise your SAT, skill by skill." Button: Take the
+   free SAT check. Mocks: Current to goal score card, and skill bars.
+6. **Essays block** (mint): "Essays that sound like you." Mock: essay review
+   with four coloured part bars and one question to answer; supplements
+   tracker.
+7. **Free tools** grid, then the dark closing band.
+
+## SAT prep page
+
+Keep the hero (player + score). "How it works" becomes three cards each with
+a mini mock (check → score range, practise → skill bars, colleges → aim
+scores). "Everything test day has" becomes three tinted cards with mini mocks
+(module timer, mistake review days, calculator and reference sheet).
+
+## Free tools: one frame for all six
+
+- **ToolHero**: pill "Free tool · No sign-in", H1, one line, then 3 facts as
+  chips (for example "24 questions · About 25 minutes · All 8 skills").
+- **Two columns on laptop**: inputs left, the result right and sticky. On
+  phone the result comes straight after the inputs.
+- **Result card first in weight**: the big number, one line on what it means,
+  one button. At most one caption line; no info boxes.
+- **No long lists**: three rows at most, then a link ("See all in Explore").
+- **No planner**: SAT target loses weeks, hours a week and questions a day.
+  It shows the score each college asks for, and the one score that covers
+  them all.
+- Per tool: SAT check intro gets an example result beside the start card;
+  GPA shows 3 colleges near your GPA; essay grader shows a clean empty state
+  (the six parts and their points, one line to paste a draft) instead of the
+  same tip six times; round checker keeps its plan and result side by side.
+
+## Wording rules (every page, every error)
+
+- Verb first, specific: "Check your score", "Add a college", "Save my result".
+- Say the fact, not the hedge. One disclaimer per page, in one short line.
+- Numbers in full words a student uses: "23 questions a day", never "23 q's".
+- Errors say what happened and what to do: "That score isn't on the SAT
+  scale. Enter a number from 400 to 1600."
+- No internal words: "benchmark", "normalized", "impact", "fit transitions".
+
+## SAT mock: full exam (second PR, signed-in app)
+
+After Bluebook's layout, our own look:
+- Takes the whole window: no app sidebar or tabs while a test runs.
+- **Top bar**: section and module on the left; the timer in the middle with
+  Hide; Annotate-style tools on the right (calculator and reference sheet on
+  Math, Mark for review on every question).
+- **Body**: Reading and Writing as two panes (passage left, question right)
+  with a draggable divider; Math as one column.
+- **Bottom bar**: student name, "Question 4 of 27" opening the navigator,
+  Back and Next.
+- **Flow**: directions screen → Module 1 → review screen (answered,
+  unanswered, marked) → Module 2 → 10-minute break between sections with a
+  countdown → Math modules → "You're done" → score report.
+- Real timings: R&W 2 × 32 min, 27 questions each; Math 2 × 35 min, 22
+  questions each.
+
+## Checks for this round
+
+Laptop 1440 and phone 500 screenshots of the landing, SAT prep and all six
+tools on production after each merge; two rounds at least.

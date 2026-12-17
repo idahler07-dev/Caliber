@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { AnswerChoice, AnswerGroup, Card } from "@/components/ui/controls";
-import { ArrowLeft, ArrowRight, Clock, Target } from "@/components/ui/icons";
+import { ArrowLeft, ArrowRight, Check } from "@/components/ui/icons";
+import { ToolHero } from "@/components/tools/tool-hero";
+import { ScorePreview, SkillsPreview } from "@/components/landing/previews";
 import { PageHeader } from "@/components/ui/layout";
 import { ErrorState } from "@/components/ui/states";
 import { Spinner } from "@/components/ui/c-ring";
@@ -30,9 +32,9 @@ const PROGRESS_KEY = "caliber:free-check";
 const LETTERS = ["A", "B", "C", "D"];
 
 const errorText: Record<string, string> = {
-  rate_limited: "Too many checks from this connection in the last hour. Try again a little later.",
-  expired: "This check timed out after two hours. Start a new one.",
-  not_enough_questions: "The question bank isn't ready yet. Try again later.",
+  rate_limited: "This connection has started too many checks in the last hour. Try again in a little while.",
+  expired: "This check was open for more than two hours, so it closed. Start a new one.",
+  not_enough_questions: "The questions aren't ready yet. Try again in a few minutes.",
 };
 
 export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; count: number; minutes: number }) {
@@ -175,33 +177,49 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
     router.push("/sat");
   }
 
-  const header = (
-    <PageHeader
-      kicker="Free SAT check"
-      title="See where your SAT score stands"
-      lede={`${count} questions across all eight SAT domains, about ${minutes} minutes, no sign-in. You get a score range and the domains to work on first.`}
-    />
-  );
-
   if (stage === "intro") {
     return (
-      <div className="space-y-8" data-testid="free-check">
-        {header}
-        <Card className="gap-5 p-6 md:max-w-2xl">
-          <ul className="space-y-3 text-sm text-ink-2">
-            <li className="flex gap-3"><Target className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden="true" />Three questions from each domain, easy to hard.</li>
-            <li className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden="true" />No timer. Skip anything you&apos;d rather not guess.</li>
-            <li className="flex gap-3"><ArrowRight className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden="true" />Your answers stay in this browser unless you choose to save the result to an account.</li>
-          </ul>
-          {error ? <p role="alert" className="text-sm text-bad-dark">{errorText[error] ?? "Something went wrong. Try again."}</p> : null}
-          <div className="flex flex-wrap gap-3">
-            <Button size="lg" onClick={start}>{saved ? "Continue your check" : "Start the free check"}</Button>
-            {saved ? <Button size="lg" variant="ghost" onClick={restart}>Start over</Button> : null}
+      <div className="space-y-8 pb-6" data-testid="free-check">
+        <ToolHero
+          signedIn={signedIn}
+          title="Free SAT check"
+          lede="Answer a short set of Digital SAT questions and see your score range and the skills to practise first."
+          facts={[`${count} questions`, `About ${minutes} minutes`, "All 8 skill areas"]}
+        />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+          <Card className="gap-5 p-6 sm:p-8">
+            <h2 className="text-title font-semibold tracking-[-.01em] text-ink">What you get</h2>
+            <ul className="space-y-3 text-body text-ink-2">
+              {[
+                "A score range for Reading and Writing and for Math",
+                "The skill areas where practice pays off first",
+                "Three questions from each area, easy to hard",
+                "No timer, and you can skip any question",
+              ].map((t) => (
+                <li key={t} className="flex gap-3">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-ok-bg text-ok-dark">
+                    <Check className="size-3" bold aria-hidden="true" />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+            {error ? <p role="alert" className="text-sm text-bad-dark">{errorText[error] ?? "The check didn't start. Check your connection and try again."}</p> : null}
+            <div className="flex flex-wrap gap-3 border-t pt-5">
+              <Button size="lg" onClick={start}>
+                {saved ? "Continue your check" : "Start the free check"}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Button>
+              {saved ? <Button size="lg" variant="ghost" onClick={restart}>Start over</Button> : null}
+            </div>
+            <p className="text-caption text-muted-foreground">Your answers stay in this browser until you choose to save the result.</p>
+          </Card>
+          <div className="dots space-y-4 rounded-[24px] p-4 shadow-[0_0_0_1px_var(--border)] sm:p-8" role="group" aria-label="Example result">
+            <ScorePreview />
+            <SkillsPreview />
+            <p className="text-center text-caption text-muted-foreground">A short check gives a range, not an official score.</p>
           </div>
-          <p className="text-caption text-muted-foreground">
-            A short check gives a wide range, not a score. A full practice test inside Caliber narrows it.
-          </p>
-        </Card>
+        </div>
       </div>
     );
   }

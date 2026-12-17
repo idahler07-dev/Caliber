@@ -103,6 +103,15 @@
   --color-cal-text: var(--cal-text);
   --color-cal-strong: var(--cal-strong);
   --color-track: var(--track);
+  --color-sky: var(--sky);
+  --color-sky-bg: var(--sky-bg);
+  --color-sky-line: var(--sky-line);
+  --color-sky-text: var(--sky-text);
+  --color-mint-bg: var(--mint-bg);
+  --color-mint-line: var(--mint-line);
+  --color-peach-bg: var(--peach-bg);
+  --color-peach-line: var(--peach-line);
+  --color-amber-bar: var(--amber-bar);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -198,6 +207,19 @@
   --cal-strong: #171717; /* progress, rings and charts stay graphite */
   --cal-text: #a84300; /* tangerine text on white and --cal-bg */
   --track: #ebebea; /* gray 4: ring and bar track */
+
+  /* Product-area tints and data colours (design/PUBLIC-PAGES-PLAN.md, round 3).
+   * Radix indigo, grass and orange light steps. Tints fill section panels only;
+   * --sky marks SAT and mid-range bars, --ok high bars, --amber-bar low bars. */
+  --sky: #3e63dd; /* indigo 9 */
+  --sky-bg: #f0f4ff; /* indigo 2 */
+  --sky-line: #c6d4f9; /* indigo 6 */
+  --sky-text: #2f4eb8; /* indigo 11: text on white and --sky-bg (6.6:1) */
+  --mint-bg: #eaf8ef; /* grass 2 */
+  --mint-line: #b6e5c6; /* grass 6 */
+  --peach-bg: #fff3ea; /* orange 2 */
+  --peach-line: #fdd5b6; /* orange 6 */
+  --amber-bar: #e8a317; /* amber 9 */
 
   --sh-xs: 0 1px 2px #1717170f;
   --sh-sm: 0 1px 3px #17171714, 0 1px 2px -1px #1717170f;

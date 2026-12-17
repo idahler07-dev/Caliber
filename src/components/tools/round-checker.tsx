@@ -3,11 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, CalendarClock, CheckCircle, Plus, Trash } from "@/components/ui/icons";
+import { ArrowRight, CheckCircle, Plus, Trash } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Checkbox, Input, Label, NativeSelect, Overline } from "@/components/ui/controls";
-import { CardTitle } from "@/components/ui/data";
-import { PageHeader } from "@/components/ui/layout";
+import { Badge, Card, Checkbox, Input, Label, NativeSelect } from "@/components/ui/controls";
+import { ToolHero } from "@/components/tools/tool-hero";
 import { checkRoundConflicts, type RoundType } from "@/lib/admissions/round-conflicts";
 
 const ROUNDS: { id: RoundType; label: string }[] = [
@@ -18,7 +17,7 @@ const ROUNDS: { id: RoundType; label: string }[] = [
   { id: "SCEA", label: "Single-Choice Early Action (SCEA)" },
   { id: "RD", label: "Regular Decision (RD)" },
   { id: "ROLLING", label: "Rolling" },
-  { id: "PRIORITY", label: "Priority" },
+  { id: "PRIORITY", label: "Priority deadline" },
 ];
 
 const SEVERITY = {
@@ -56,15 +55,16 @@ export function RoundChecker({ isSignedIn }: { isSignedIn: boolean }) {
   const update = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
   return (
-    <div className="space-y-8 py-6">
-      <PageHeader
-        kicker="Free tool"
-        title="Early round conflict checker"
-        lede="List where you plan to apply and in which round. See which early plans can't go together."
+    <div className="space-y-8 pb-6">
+      <ToolHero
+        signedIn={isSignedIn}
+        title="Early round checker"
+        lede="List your colleges and the round you plan for each. See which early plans can go together."
+        facts={["Up to 12 colleges", "Early Decision and Early Action rules", "Instant result"]}
         aside={
           <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/applications" : "/sign-in?next=%2Fapplications"}>
-              Track my rounds
+              Track my deadlines
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </Button>
@@ -73,7 +73,10 @@ export function RoundChecker({ isSignedIn }: { isSignedIn: boolean }) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <Card className="gap-4 p-6">
-          <CardTitle icon={CalendarClock} title="Your plan" aside={<span className="text-label text-muted-foreground tabular-nums">{rows.length} of {MAX_ROWS}</span>} />
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Your plan</h2>
+            <span className="text-label text-muted-foreground tabular-nums">{rows.length} of {MAX_ROWS} colleges</span>
+          </div>
           <ul className="space-y-4">
             <AnimatePresence initial={false}>
               {rows.map((r, i) => (
@@ -92,7 +95,7 @@ export function RoundChecker({ isSignedIn }: { isSignedIn: boolean }) {
                       id={`college-${r.key}`}
                       value={r.name}
                       maxLength={80}
-                      placeholder="College name"
+                      placeholder="For example Amherst College"
                       onChange={(e) => update(r.key, { name: e.target.value })}
                     />
                   </div>
@@ -128,7 +131,7 @@ export function RoundChecker({ isSignedIn }: { isSignedIn: boolean }) {
                         onCheckedChange={(v) => update(r.key, { restrictive: v === true })}
                       />
                       <Label htmlFor={`restrictive-${r.key}`} className="font-medium text-ink-2">
-                        This college says its Early Action limits other early applications
+                        Its Early Action limits other early plans
                       </Label>
                     </div>
                   ) : null}
@@ -147,10 +150,10 @@ export function RoundChecker({ isSignedIn }: { isSignedIn: boolean }) {
           </Button>
         </Card>
 
-        <Card className="gap-4 p-6" aria-live="polite" data-testid="round-result">
+        <Card className="gap-4 p-6 lg:sticky lg:top-28" aria-live="polite" data-testid="round-result">
           <div>
-            <Overline className="mb-0.5">Result</Overline>
-            <div className="text-2xl font-semibold tracking-[-0.02em] text-ink tabular-nums">
+            <div className="text-label font-medium text-muted-foreground">Result</div>
+            <div className={errors === 0 ? "mt-1 text-[32px] leading-10 font-semibold tracking-[-0.03em] text-ok-dark tabular-nums" : "mt-1 text-[32px] leading-10 font-semibold tracking-[-0.03em] text-bad tabular-nums"}>
               {errors === 0 ? "No conflicts" : `${errors} conflict${errors === 1 ? "" : "s"}`}
             </div>
           </div>
@@ -169,10 +172,7 @@ export function RoundChecker({ isSignedIn }: { isSignedIn: boolean }) {
               ))}
             </ul>
           )}
-          <p className="border-t pt-3 text-xs text-muted-foreground">
-            General rules only. Each college&apos;s own early policy is the final word, so check it before you apply.{" "}
-           
-          </p>
+          <p className="border-t pt-3 text-caption text-muted-foreground">Each college&apos;s own rules come first. Check them before you apply.</p>
         </Card>
       </div>
     </div>

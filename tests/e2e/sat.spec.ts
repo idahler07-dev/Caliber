@@ -156,7 +156,7 @@ test.describe("SAT", () => {
 
     await page.goto("/sat");
     await expect(page.getByText("Current estimate, from your free check")).toBeVisible();
-    await expect(page.getByTestId("week-plan")).toBeVisible();
+    await expect(page.getByTestId("week-plan")).toHaveCount(0);
     // the free check never uses up the Free plan's practice test
     expect((await request.post("/api/sat/tests", { data: { section: "MATH" } })).status()).toBe(201);
   });

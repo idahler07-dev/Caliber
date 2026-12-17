@@ -2,22 +2,16 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Plus, Search, Target, X } from "@/components/ui/icons";
+import { ArrowRight, Plus, Search, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, FieldError, Input, Label, Overline } from "@/components/ui/controls";
-import { PageHeader } from "@/components/ui/layout";
+import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
+import { ToolHero } from "@/components/tools/tool-hero";
 import { CategoryTag } from "@/components/ui/states";
 import { CollegeLogo } from "@/components/ui/data";
 import { CalPeek } from "@/components/ui/cal-peek";
 import type { ToolCollegeRow } from "@/components/tools/gpa-converter-tool";
-import {
-  computeSatTargetForCollege,
-  computeStudyPace,
-} from "@/lib/admissions/sat-target";
-import { cn } from "@/lib/utils";
+import { computeSatTargetForCollege } from "@/lib/admissions/sat-target";
 import { en } from "@/messages/en";
-
-const WEEK_OPTIONS = [4, 8, 12, 16, 24] as const;
 
 export function SatTargetTool({
   colleges,
@@ -47,7 +41,6 @@ export function SatTargetTool({
   const [currentSatRaw, setCurrentSatRaw] = React.useState(
     initialSatScore !== null ? String(initialSatScore) : "1320",
   );
-  const [weeks, setWeeks] = React.useState<number>(12);
 
   const parsedSat = Number(currentSatRaw);
   const satValid =
@@ -111,73 +104,37 @@ export function SatTargetTool({
   const overallTargetSat =
     numericTargets.length > 0 ? Math.max(...numericTargets) : null;
 
-  const pace =
-    overallTargetSat !== null && effectiveSat !== null
-      ? computeStudyPace({
-          currentSat: effectiveSat,
-          targetSat: overallTargetSat,
-          weeksUntilTest: weeks,
-        })
-      : null;
-
   return (
-    <div className="space-y-8 py-6">
-      <PageHeader
-        kicker="Free tool"
-        title="SAT target score calculator"
-        lede="The SAT score each of your colleges asks for, and how much to study each week to get there."
+    <div className="space-y-8 pb-6">
+      <ToolHero
+        signedIn={isSignedIn}
+        title="SAT target score"
+        lede="Pick up to four colleges and see the SAT score each one looks for."
+        facts={["Up to 4 colleges", "Each college's middle range", "One score that covers them all"]}
         aside={
           <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/sat" : "/sat-prep"}>
-              Practice SAT free
+              Practise for the SAT
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </Button>
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="space-y-6">
           <Card className="gap-5 p-6">
-            <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <div className="space-y-2">
-                <Label htmlFor="sat-current-input">Your current SAT (400–1600)</Label>
-                <Input
-                  id="sat-current-input"
-                  inputMode="numeric"
-                  value={currentSatRaw}
-                  onChange={(e) => setCurrentSatRaw(e.target.value)}
-                  placeholder="e.g. 1320"
-                  aria-invalid={satInvalid || undefined}
-                />
-                <FieldError
-                  msg={
-                    satInvalid
-                      ? "Enter a whole score between 400 and 1600."
-                      : undefined
-                  }
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label>Weeks until test day</Label>
-                <div className="flex gap-1.5">
-                  {WEEK_OPTIONS.map((w) => (
-                    <button
-                      key={w}
-                      type="button"
-                      onClick={() => setWeeks(w)}
-                      aria-pressed={weeks === w}
-                      className={cn(
-                        "min-h-11 min-w-11 cursor-pointer rounded-[12px] bg-white px-3 text-sm font-medium text-ink tabular-nums outline-none transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
-                        weeks === w ? "font-semibold shadow-[0_0_0_1.5px_var(--ink)]" : "shadow-[0_0_0_1px_var(--border)] hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)]",
-                      )}
-                    >
-                      {w}w
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <div className="space-y-2 sm:max-w-xs">
+              <Label htmlFor="sat-current-input">Your SAT score now</Label>
+              <Input
+                id="sat-current-input"
+                inputMode="numeric"
+                value={currentSatRaw}
+                onChange={(e) => setCurrentSatRaw(e.target.value)}
+                placeholder="For example 1320"
+                aria-invalid={satInvalid || undefined}
+              />
+              <FieldError msg={satInvalid ? "That score isn't on the SAT scale. Enter a number from 400 to 1600." : undefined} />
             </div>
 
             <div className="space-y-3 border-t pt-4">
@@ -214,7 +171,7 @@ export function SatTargetTool({
                   id="sat-college-search"
                   value={collegeSearch}
                   onChange={(e) => setCollegeSearch(e.target.value)}
-                  placeholder="Search for a US college to add"
+                  placeholder={selectedIds.length >= 4 ? "Remove a college to add another" : "Search US colleges by name or city"}
                   className="pl-9"
                   disabled={selectedIds.length >= 4}
                 />
@@ -246,7 +203,7 @@ export function SatTargetTool({
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-muted-foreground">No US college matches “{collegeSearch.trim()}”.</p>
+                  <p className="text-sm text-muted-foreground">No college matches “{collegeSearch.trim()}”. Try its full name or its city.</p>
                 )
               ) : null}
             </div>
@@ -255,16 +212,11 @@ export function SatTargetTool({
           {/* Per-college target breakdown */}
           <Card className="gap-4 p-6">
             <div>
-              <Overline className="mb-1">Score-to-list impact</Overline>
-              <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
-                Where your SAT places you
-              </h2>
+              <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Where your score stands</h2>
             </div>
 
             {assessments.length === 0 ? (
-              <p className="text-sm text-ink-2">
-                Select at least one college above to view SAT benchmarks and fit transitions.
-              </p>
+              <p className="text-sm text-ink-2">Add a college above to see the score it looks for.</p>
             ) : (
               <div className="divide-y">
                 {assessments.map(({ college, result }) => {
@@ -295,7 +247,7 @@ export function SatTargetTool({
                             {college.testPolicy === "TEST_BLIND"
                               ? "Test-blind"
                               : college.sat25 !== null && college.sat75 !== null
-                                ? `Mid-50%: ${college.sat25}–${college.sat75}`
+                                ? `Middle range ${college.sat25}–${college.sat75}`
                                 : en.brand.notVerified}
                           </Badge>
                         </div>
@@ -314,59 +266,31 @@ export function SatTargetTool({
           </Card>
         </div>
 
-        {/* Summary & study pace rail */}
+        {/* The result */}
         <CalPeek size={52} className="lg:sticky lg:top-28">
-        <Card className="gap-4 p-6">
-          <div className="flex items-center gap-3">
-            <div className="grid size-11 place-items-center rounded-xl bg-tile text-ink-2">
-              <Target className="size-5" aria-hidden="true" />
-            </div>
-            <div>
-              <Overline className="mb-0.5">Recommended SAT target</Overline>
-              <div className="text-xs text-muted-foreground">
-                Top 75th-percentile benchmark across selected colleges
-              </div>
-            </div>
-          </div>
-
-          <div className="text-4xl font-semibold tracking-[-0.03em] text-ink tabular-nums">
+        <Card className="gap-4 p-6" data-testid="sat-target-result">
+          <div className="text-label font-medium text-muted-foreground">Your SAT target</div>
+          <div className="text-[48px] leading-[52px] font-semibold tracking-[-0.03em] text-ink tabular-nums">
             {overallTargetSat !== null ? overallTargetSat : "—"}
           </div>
-
-          {pace ? (
-            <div className="space-y-3 border-t pt-4">
-              <div className="grid grid-cols-2 gap-3 rounded-xl bg-subtle p-3.5 text-center tabular-nums">
-                <div>
-                  <div className="text-xs font-medium text-muted-foreground">
-                    Study / week
-                  </div>
-                  <div className="text-lg font-semibold text-ink">
-                    {pace.hoursPerWeek} hrs
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-muted-foreground">
-                    Practice / day
-                  </div>
-                  <div className="text-lg font-semibold text-ink">
-                    {pace.questionsPerDay} q&apos;s
-                  </div>
-                </div>
-              </div>
-              <p className="text-xs leading-relaxed text-ink-2">{pace.summary}</p>
-              <p className="text-xs text-muted-foreground">{pace.disclaimer}</p>
-            </div>
-          ) : (
-            <p className="text-xs leading-relaxed text-ink-2">
-              Enter your current SAT score and pick test-considering colleges to calculate a realistic study schedule.
-            </p>
-          )}
-
-          <Button asChild variant="secondary" className="min-h-11 w-full">
-            <Link href={isSignedIn ? "/profile" : "/sign-in?next=%2Fsat"}>
-              Save SAT target to Caliber
-            </Link>
-          </Button>
+          <p className="text-sm text-ink-2">
+            {overallTargetSat === null
+              ? "Add a college that looks at SAT scores to see your target."
+              : effectiveSat !== null && overallTargetSat > effectiveSat
+                ? `${overallTargetSat - effectiveSat} points above your ${effectiveSat}. This score puts you in the top quarter at every college you picked.`
+                : "This score puts you in the top quarter at every college you picked, and you're already there."}
+          </p>
+          <div className="flex flex-col gap-2 border-t pt-4">
+            <Button asChild className="min-h-11 w-full">
+              <Link href={isSignedIn ? "/sat" : "/free-sat-test"}>
+                {isSignedIn ? "Practise for this score" : "Check where you are now"}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" className="min-h-11 w-full">
+              <Link href={isSignedIn ? "/profile" : "/sign-in?next=%2Fsat"}>Save my target</Link>
+            </Button>
+          </div>
         </Card>
         </CalPeek>
       </div>

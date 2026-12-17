@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Globe, Info } from "@/components/ui/icons";
+import { ArrowRight } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, FieldError, Input, Label, Overline } from "@/components/ui/controls";
-import { CardTitle } from "@/components/ui/data";
-import { PageHeader } from "@/components/ui/layout";
+import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
+import { CollegeLogo } from "@/components/ui/data";
+import { ToolHero } from "@/components/tools/tool-hero";
 import {
   ENGLISH_TESTS,
   checkMinimum,
@@ -22,8 +22,8 @@ import { orgNotAffiliated, type OrgId } from "@/lib/org-logos";
 const STATUS = {
   meets: { variant: "ok", text: "Meets the minimum" },
   below: { variant: "warn", text: "Below the minimum" },
-  unclear: { variant: "muted", text: "Close to the minimum" },
-  none: { variant: "muted", text: "No minimum for this test" },
+  unclear: { variant: "muted", text: "Right at the minimum" },
+  none: { variant: "muted", text: "No minimum set" },
 } as const;
 
 /** The test maker whose logo sits beside each test. */
@@ -47,25 +47,26 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
   const withMins = colleges.filter((c) => c.ielts != null || c.toefl != null || c.det != null);
 
   return (
-    <div className="space-y-8 py-6">
-      <PageHeader
-        kicker="Free tool"
-        title="English test score converter"
-        lede="See how a TOEFL iBT, IELTS or Duolingo English Test score compares across tests and the CEFR."
+    <div className="space-y-8 pb-6">
+      <ToolHero
+        signedIn={isSignedIn}
+        title="English score converter"
+        lede="Compare a TOEFL, IELTS or Duolingo English Test score across all three, and see your CEFR level."
+        facts={["TOEFL, IELTS and Duolingo", "CEFR level", "College minimums"]}
         aside={
           <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/profile" : "/sign-in?next=%2Fprofile"}>
-              Save to my profile
+              Save my score
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </Button>
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-stretch">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <Card className="gap-5 p-6">
           <div className="space-y-2.5">
-            <Label id="english-test-label">1. Choose your test</Label>
+            <Label id="english-test-label">1. Your test</Label>
             <div role="group" aria-labelledby="english-test-label" className="grid gap-2 sm:grid-cols-2">
               {ENGLISH_TESTS.map((t) => (
                 <ChoiceButton
@@ -91,41 +92,25 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
               inputMode="decimal"
               value={raw}
               onChange={(e) => setRaw(e.target.value)}
-              placeholder={`e.g. ${meta.example}`}
+              placeholder={`For example ${meta.example}`}
               aria-invalid={invalid || undefined}
               aria-describedby="english-score-help"
               className="max-w-xs tabular-nums"
             />
-            <p id="english-score-help" className="text-xs text-muted-foreground">
+            <p id="english-score-help" className="text-label text-muted-foreground">
               From {meta.min} to {meta.max}, in steps of {meta.step}.
             </p>
             <FieldError msg={invalid ? `Enter a ${meta.short} score from ${meta.min} to ${meta.max}, in steps of ${meta.step}.` : undefined} />
           </div>
 
-          <div className="flex items-start gap-2 rounded-xl bg-subtle p-3.5 text-xs leading-relaxed text-ink-2">
-            <Info className="mt-0.5 size-4 shrink-0 text-cal" aria-hidden="true" />
-            <p>
-              TOEFL iBT tests taken from January 21, 2026 report a 1 to 6 band. Colleges may still list minimums on the
-              old 0 to 120 scale, so both are shown. These comparisons come from each test maker and are a guide, not an
-              official equivalence.
-            </p>
-          </div>
-          <p className="-mt-2 text-caption text-muted-foreground" data-testid="org-not-affiliated">
+          <p className="border-t pt-4 text-caption text-muted-foreground" data-testid="org-not-affiliated">
             {orgNotAffiliated(TEST_ORGS)}
           </p>
         </Card>
 
         <Card className="gap-4 p-6" aria-live="polite" data-testid="english-result">
-          <div className="flex items-center gap-3">
-            <div className="grid size-11 place-items-center rounded-xl bg-subtle text-ink">
-              <Globe className="size-5 text-cal" aria-hidden="true" />
-            </div>
-            <div>
-              <Overline className="mb-0.5">CEFR level</Overline>
-              <div className="text-xs text-muted-foreground">{result ? result.cefr.source : "Common European scale"}</div>
-            </div>
-          </div>
-          <div className="text-4xl font-semibold tracking-[-0.03em] text-ink tabular-nums" data-testid="english-cefr">
+          <div className="text-label font-medium text-muted-foreground">Your CEFR level</div>
+          <div className="text-[48px] leading-[52px] font-semibold tracking-[-0.03em] text-ink tabular-nums" data-testid="english-cefr">
             {result ? result.cefr.value : "—"}
           </div>
           {result ? (
@@ -144,35 +129,47 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
               ))}
             </dl>
           ) : (
-            <p className="text-xs text-ink-2">Enter a score on the left to compare it.</p>
+            <p className="text-sm text-ink-2">Enter your score to compare it.</p>
           )}
+          <p className="border-t pt-3 text-caption text-muted-foreground">
+            TOEFL tests from January 21, 2026 report a 1 to 6 band, so both TOEFL scales are shown. Each test maker publishes these comparisons.
+          </p>
         </Card>
       </div>
 
       <Card className="gap-4 p-6">
-        <CardTitle icon={Globe} title="Published minimums at colleges in Caliber" />
-        <p className="text-sm text-ink-2">
-          {result
-            ? `Your ${meta.short} ${raw.trim()} against each college's own minimum for that test.`
-            : "Each college's minimum for each test."}
-        </p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-title font-semibold tracking-[-.01em] text-ink">College minimums</h2>
+            <p className="text-sm text-ink-2">
+              {result ? `Your ${meta.short} ${raw.trim()} against each college's own minimum.` : "The lowest score each college accepts."}
+            </p>
+          </div>
+          <Link href="/colleges/explore" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline-offset-4 hover:underline">
+            Explore all colleges
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
         {withMins.length === 0 ? (
           <p className="text-sm text-muted-foreground">{en.brand.notVerified}</p>
         ) : (
           <ul className="divide-y">
-            {withMins.map((c) => {
+            {withMins.slice(0, 3).map((c) => {
               const status = result ? STATUS[checkMinimum(test, result.score, c)] : null;
               return (
                 <li key={c.slug} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-3">
+                  <CollegeLogo name={c.name} size={40} />
                   <div className="min-w-0 space-y-0.5">
                     <Link href={`/colleges/${c.slug}`} className="text-sm font-semibold text-ink underline-offset-4 hover:underline">
                       {c.name}
                     </Link>
-                    <div className="text-xs text-muted-foreground tabular-nums">
+                    <div className="text-label text-muted-foreground tabular-nums">
                       IELTS {c.ielts != null ? fmtIelts(c.ielts) : en.brand.notVerified} · TOEFL {c.toefl ?? en.brand.notVerified} · Duolingo{" "}
                       {c.det ?? en.brand.notVerified}
                       {c.waiver ? " · Waiver possible" : ""}
                     </div>
+                  </div>
                   </div>
                   {status ? <Badge variant={status.variant}>{status.text}</Badge> : null}
                 </li>
@@ -180,10 +177,7 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
             })}
           </ul>
         )}
-        <p className="border-t pt-3 text-xs text-muted-foreground">
-          Minimums change. Confirm each one on the college&apos;s own admissions page. Meeting a minimum doesn&apos;t
-          make a score competitive.
-        </p>
+        <p className="border-t pt-3 text-caption text-muted-foreground">Minimums change, so confirm each one on the college&apos;s admissions page.</p>
       </Card>
     </div>
   );

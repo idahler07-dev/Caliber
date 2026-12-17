@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Info } from "@/components/ui/icons";
+import { ArrowRight } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card, Input, Label, NativeSelect, Textarea } from "@/components/ui/controls";
-import { PageHeader } from "@/components/ui/layout";
+import { ToolHero } from "@/components/tools/tool-hero";
 import { RubricCard } from "@/components/essays/rubric-card";
 import type { EssayType } from "@/lib/essays/feedback";
 import { countWords } from "@/lib/essays/text";
@@ -35,11 +35,12 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
   }
 
   return (
-    <div className="space-y-8 py-6">
-      <PageHeader
-        kicker="Free tool"
-        title="College essay rubric grader"
-        lede="Paste a draft to see a 0 to 100 score in six parts and what to work on next."
+    <div className="space-y-8 pb-6">
+      <ToolHero
+        signedIn={isSignedIn}
+        title="Essay grader"
+        lede="Paste a draft and get a score out of 100 in six parts, with a question for each part to work on."
+        facts={["Score out of 100", "Common App and college prompts", "Your draft stays in this browser"]}
         aside={
           <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/essays" : "/sign-in?next=%2Fessays"}>
@@ -65,9 +66,9 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
                 { value: "COLLEGES" as Source, text: "College supplements" },
               ]}
             />
-            <Label htmlFor="grader-prompt" className="pt-1">Prompt (optional)</Label>
+            <Label htmlFor="grader-prompt" className="pt-1">Prompt</Label>
             <NativeSelect id="grader-prompt" value={promptKey} onChange={(e) => pickPrompt(e.target.value)}>
-              <option value="">No prompt picked</option>
+              <option value="">Pick a prompt (optional)</option>
               {groups.map((g) => (
                 <optgroup key={g.id} label={g.name}>
                   {g.prompts.map((p) => (
@@ -107,7 +108,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
               spellCheck
               onChange={(e) => setContent(e.target.value)}
               className="min-h-[320px] resize-y text-base leading-relaxed"
-              placeholder="Paste or type your essay in your own words."
+              placeholder="Paste your draft here. 40 words or more gives a score."
             />
           </div>
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -127,14 +128,9 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
               {limit ? ` / ${limit}` : ""} words
             </p>
           </div>
-          <div className="flex items-start gap-2 rounded-xl bg-subtle p-3.5 text-xs leading-relaxed text-ink-2">
-            <Info className="mt-0.5 size-4 shrink-0 text-cal" aria-hidden="true" />
-            <p>
-              Feedback only. This grader scores and asks questions; it never writes or rewrites any part of your essay.
-              Your text stays in this browser and is not saved or sent anywhere. The score is a guide from automatic
-              checks, not how a college will read it.
-            </p>
-          </div>
+          <p className="border-t pt-4 text-caption text-muted-foreground">
+            Feedback only. Caliber never writes or rewrites your essay, and your draft stays in this browser.
+          </p>
         </Card>
 
         <RubricCard
@@ -144,6 +140,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
           onTypeChange={setType}
           defaultOpen
           idPrefix="grader"
+          className="lg:sticky lg:top-28"
         />
       </div>
     </div>
