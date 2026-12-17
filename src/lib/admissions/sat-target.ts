@@ -122,7 +122,7 @@ export function computeSatTargetForCollege({
     college.admitRate > 0.5 &&
     atSat75Category === "safety"
   ) {
-    impactNote = `${above75 - validCurrent} more points (${above75}) moves it from ${currentCategory ? LABEL[currentCategory] : "Match"} to Safety.`;
+    impactNote = `Score above ${college.sat75}, about ${above75 - validCurrent} more points, and it moves from ${currentCategory ? LABEL[currentCategory] : "Match"} to Safety.`;
   } else if (validCurrent >= college.sat75) {
     impactNote = `Your ${validCurrent} is already in the top quarter of its students.`;
   } else {

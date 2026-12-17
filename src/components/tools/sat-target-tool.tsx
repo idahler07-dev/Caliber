@@ -25,8 +25,8 @@ export function SatTargetTool({
   const [selectedIds, setSelectedIds] = React.useState<string[]>(() => {
     const preferredGroups = [
       ["amherst-college", "sample-amherst"],
-      ["university-of-rochester", "sample-rochester"],
-      ["depauw-university", "sample-depauw"],
+      ["grinnell-college", "university-of-rochester", "sample-rochester"],
+      ["purdue-university-main-campus", "depauw-university", "sample-depauw"],
     ];
     const found = preferredGroups
       .map((group) =>
