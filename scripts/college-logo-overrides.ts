@@ -37,11 +37,11 @@ export const OVERRIDES: Override[] = [
   { name: "Princeton University", article: "Princeton University", file: "Princeton seal.svg" },
   { name: "Columbia University in the City of New York", article: "Columbia University", file: "Coat of Arms of Columbia University.svg" },
   { name: "University of Pennsylvania", article: "University of Pennsylvania", file: "Shield of the University of Pennsylvania.svg" },
-  { name: "Duke University", article: "Duke University" },
+  { name: "Duke University", article: "Duke University", file: "Duke University Seal.png" },
   { name: "Brown University", article: "Brown University", file: "Brown seal.svg" },
   { name: "Cornell University", article: "Cornell University", file: "Cornell University No White Background Logo.svg" },
   { name: "Johns Hopkins University", article: "Johns Hopkins University", file: "185px-JHU seal.png" },
-  { name: "Northwestern University", article: "Northwestern University", file: "Northwestern University.png" },
+  { name: "Northwestern University", article: "Northwestern University", file: "Northwestern University seal.svg" },
   { name: "University of Chicago", article: "University of Chicago" },
   { name: "University of Rochester", article: "University of Rochester" },
   { name: "Georgia Institute of Technology-Main Campus", article: "Georgia Tech", file: "Georgia Tech seal.svg" },
@@ -56,7 +56,7 @@ export const OVERRIDES: Override[] = [
 const BIG_BOX = 192;
 
 async function listCandidates() {
-  for (const o of OVERRIDES) {
+  for (const o of OVERRIDES.filter((x) => !x.file)) {
     const params = new URLSearchParams({
       action: "query",
       format: "json",
@@ -75,7 +75,20 @@ async function listCandidates() {
       .filter((p) => p.imagerepository === "shared" && p.imageinfo?.[0])
       .filter((p) => /seal|shield|arms|crest|logo|emblem|mark|insignia/i.test(p.title))
       .map((p) => `    ${p.title.replace(/^File:/, "")}  ${p.imageinfo![0].width}x${p.imageinfo![0].height}`);
-    console.log(`${o.name} (${o.article}):\n${rows.join("\n") || "    (none on Commons)"}`);
+    const search = new URLSearchParams({
+      action: "query",
+      format: "json",
+      formatversion: "2",
+      list: "search",
+      srnamespace: "6",
+      srlimit: "15",
+      srsearch: `${o.article} seal OR shield OR crest OR "coat of arms" OR emblem`,
+    });
+    const found = (await (await fetchWithRetry(`https://commons.wikimedia.org/w/api.php?${search}`)).json()) as {
+      query?: { search: { title: string }[] };
+    };
+    const hits = (found.query?.search ?? []).map((h) => `    ? ${h.title.replace(/^File:/, "")}`);
+    console.log(`${o.name} (${o.article}):\n${rows.join("\n") || "    (none on the article)"}\n${hits.join("\n")}`);
     await new Promise((r) => setTimeout(r, 800));
   }
 }

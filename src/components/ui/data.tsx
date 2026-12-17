@@ -166,7 +166,7 @@ export function CollegeLogo({
       style={{ width: size, height: size, borderRadius: radius }}
     >
       {show ? (
-        <img src={file} alt={`${name} logo`} loading="lazy" decoding="async" className="size-full object-contain p-[12%]" onError={() => setBroken(true)} />
+        <img src={file} alt={`${name} logo`} loading="lazy" decoding="async" className="absolute inset-0 size-full object-contain p-[12%]" onError={() => setBroken(true)} />
       ) : (
         <span
           aria-hidden="true"
