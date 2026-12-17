@@ -19,7 +19,8 @@
     "cb:import": "tsx scripts/cb-import.ts",
     "cb:remove": "tsx scripts/cb-remove.ts",
     "colleges:import": "tsx scripts/import-scorecard.ts",
-    "colleges:logos": "tsx scripts/fetch-college-logos.ts"
+    "colleges:logos": "tsx scripts/fetch-college-logos.ts",
+    "colleges:logo-overrides": "tsx scripts/college-logo-overrides.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "2.11.3",

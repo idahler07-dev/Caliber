@@ -1,9 +1,9 @@
-import { CollegeLogo } from "@/components/ui/data";
-import { collegeLogoPath } from "@/lib/college-logos";
+import { COLLEGE_LOGO_SOURCE_LABEL, collegeLogoPath } from "@/lib/college-logos";
 
 /*
  * Ribbon of college marks under the landing hero (design/PUBLIC-PAGES-PLAN.md):
- * each college's own logo file and its name, in one row that drifts left and
+ * each college's own crest, seal or logo alone (no name beside it, Daler Dec 17),
+ * shown whole and large, in one row that drifts left and
  * stops on hover, focus or reduced motion. Only colleges that have a real logo
  * file are shown, never initials as decoration. Names are Scorecard names, so
  * they match the logo files.
@@ -26,18 +26,27 @@ const COLLEGES: [name: string, short: string][] = [
   ["Amherst College", "Amherst"],
   ["Williams College", "Williams"],
   ["Grinnell College", "Grinnell"],
-  ["University of Rochester", "Rochester"],
   ["Purdue University-Main Campus", "Purdue"],
   ["Georgia Institute of Technology-Main Campus", "Georgia Tech"],
 ];
 
 function Mark({ name, short, logo }: { name: string; short: string; logo: boolean }) {
+  const src = logo ? collegeLogoPath(name) : undefined;
   return (
-    <li className="flex shrink-0 items-center gap-3 px-6 sm:px-8">
-      {logo ? <CollegeLogo name={name} size={40} className="shadow-none!" /> : null}
-      <span className={logo ? "text-lg font-semibold tracking-[-0.01em] whitespace-nowrap text-ink-2" : "text-[22px] font-semibold tracking-[-0.03em] whitespace-nowrap text-muted-foreground"}>
-        {short}
-      </span>
+    <li className="flex shrink-0 items-center px-6 sm:px-10">
+      {src ? (
+        // the college's own mark alone, no name beside it; whole file shown, never cropped
+        <img
+          src={src}
+          alt={name}
+          title={`${name} logo · ${COLLEGE_LOGO_SOURCE_LABEL}`}
+          loading="lazy"
+          decoding="async"
+          className="h-12 w-auto max-w-24 object-contain sm:h-16 sm:max-w-32"
+        />
+      ) : (
+        <span className="text-[22px] font-semibold tracking-[-0.03em] whitespace-nowrap text-muted-foreground">{short}</span>
+      )}
     </li>
   );
 }
