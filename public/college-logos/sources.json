@@ -1384,11 +1384,11 @@
       "name": "Duke University",
       "ipeds": "198419",
       "wikidata": "https://www.wikidata.org/entity/Q168751",
-      "kind": "logo",
-      "file": "Duke University logo.svg",
-      "page": "https://commons.wikimedia.org/wiki/File:Duke_University_logo.svg",
+      "kind": "override",
+      "file": "Duke University Seal.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Duke_University_Seal.png",
       "license": "Public domain",
-      "author": "Duke University, Shep"
+      "author": "Trinity College (now Duke University)"
     },
     "durham-technical-community-college": {
       "name": "Durham Technical Community College",
@@ -3435,8 +3435,8 @@
       "ipeds": "147767",
       "wikidata": "https://www.wikidata.org/entity/Q309350",
       "kind": "override",
-      "file": "Northwestern University.png",
-      "page": "https://commons.wikimedia.org/wiki/File:Northwestern_University.png",
+      "file": "Northwestern University seal.svg",
+      "page": "https://commons.wikimedia.org/wiki/File:Northwestern_University_seal.svg",
       "license": "Public domain",
       "author": "Northwestern University"
     },
