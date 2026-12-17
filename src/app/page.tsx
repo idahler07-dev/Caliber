@@ -147,7 +147,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="mx-auto mt-20 max-w-5xl">
+            <div className="mx-auto mt-14 max-w-5xl sm:mt-20">
               <HeroShowcase />
             </div>
           </div>
