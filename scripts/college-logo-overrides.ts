@@ -45,7 +45,7 @@ export const OVERRIDES: Override[] = [
   { name: "University of Chicago", article: "University of Chicago", file: "University of Chicago Coat of arms.png" },
   { name: "University of Rochester", article: "University of Rochester" },
   { name: "Georgia Institute of Technology-Main Campus", article: "Georgia Tech", file: "Georgia Tech seal.svg" },
-  { name: "Dartmouth College", article: "Dartmouth College", file: "The Dartmouth seal.jpg" },
+  { name: "Dartmouth College", article: "Dartmouth College", file: "Dartmouth College Big Green logo.svg" },
   { name: "Amherst College", article: "Amherst College", file: "Amherst Mammoths Logo.png" },
   { name: "Williams College", article: "Williams College", file: "Seal Williams College.png" },
   { name: "Grinnell College", article: "Grinnell College", file: "Grinnell logo from NCAA.svg" },
