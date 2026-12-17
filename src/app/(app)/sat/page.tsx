@@ -6,9 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/controls";
 import { CardTitle, FocusStat, MeterBar } from "@/components/ui/data";
 import { PageHeader } from "@/components/ui/layout";
-import { REST_DAYS, SESSIONS_PER_WEEK, studyPlan } from "@/lib/sat/engine";
-import { progress, latestRanges, practiceQuota, reviewCounts, weekPlan } from "@/server/sat";
-import { WeekPlan } from "@/components/sat/week-plan";
+import { progress, latestRanges, practiceQuota, reviewCounts } from "@/server/sat";
 import { ScoreImport } from "@/components/sat/score-import";
 import { requireCurrentUser } from "@/server/session";
 import { en } from "@/messages/en";
@@ -23,10 +21,7 @@ export default async function SatOverviewPage() {
   ]);
   const p = user.profile;
   // The total comes from practice as a range; an official score the student entered is exact.
-  const current = ranges.total?.mid ?? (p?.satTakenScore ?? null);
   const currentLabel = ranges.total ? `${ranges.total.low}\u2013${ranges.total.high}` : p?.satTakenScore != null ? String(p.satTakenScore) : null;
-  const plan = studyPlan({ currentScore: current, targetScore: p?.satTargetScore ?? null, testDate: p?.satTestDate ?? null });
-  const week = await weekPlan(user.id, { targetScore: p?.satTargetScore ?? null, testDate: p?.satTestDate ?? null, currentScore: current, reviewDue: review.due });
   const official = user.testScores.filter((t) => t.testType === "SAT" && t.isOfficial).sort((a, b) => (b.takenAt?.getTime() ?? 0) - (a.takenAt?.getTime() ?? 0));
   return (
     <div className="space-y-8">
@@ -42,13 +37,9 @@ export default async function SatOverviewPage() {
       />
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="gap-4 p-5">
-          <CardTitle
-            icon={Target}
-            title="Today"
-            aside={<Badge variant={week.doneCount >= SESSIONS_PER_WEEK ? "ok" : "muted"}>{week.doneCount} of {SESSIONS_PER_WEEK} this week</Badge>}
-          />
+          <CardTitle icon={Target} title="Today" />
           <FocusStat
-            label="Daily allowance"
+            label="Questions today"
             value={Number.isFinite(quota.limit) ? quota.left : quota.used}
             unit={Number.isFinite(quota.limit) ? `of ${quota.limit} left` : "answered"}
             line={
@@ -71,27 +62,19 @@ export default async function SatOverviewPage() {
           </div>
         </Card>
         <Card className="gap-4 p-5">
-          <CardTitle icon={TrendUp} title="Plan" />
+          <CardTitle icon={TrendUp} title="Your score" />
           <FocusStat
             label={ranges.total ? (ranges.fromCheck ? "Current estimate, from your free check" : "Current estimate") : "Current score"}
             value={currentLabel ?? "—"}
             unit={currentLabel != null ? "/ 1600" : undefined}
             line={
               <span data-testid="plan-message">
-                {plan.message}
-                {current != null && p?.satTargetScore ? ` · Target ${p.satTargetScore}` : ""}
+                {p?.satTargetScore ? `Your target: ${p.satTargetScore}` : "Take a practice test to narrow your range."}
               </span>
             }
           />
         </Card>
       </div>
-      <WeekPlan
-        sessions={week.sessions.map((x) => ({ key: x.key, title: x.title, detail: x.detail, href: x.href, done: x.done, progress: x.progress, questions: x.questions }))}
-        done={week.doneCount}
-        perWeek={SESSIONS_PER_WEEK}
-        restDays={REST_DAYS}
-        hasTarget={Boolean(p?.satTargetScore && p?.satTestDate)}
-      />
       <section aria-labelledby="skills" className="space-y-3">
         <h2 id="skills" className="text-body font-semibold tracking-[-.01em] text-ink">Skills</h2>
         <ul className="grid gap-3 md:grid-cols-2" data-testid="skills">

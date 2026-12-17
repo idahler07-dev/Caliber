@@ -50,7 +50,7 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
     out.push({
       severity: "error",
       code: "MULTIPLE_ED",
-      message: `You can only apply Early Decision to one college (${names(ed)}). ED is binding.`,
+      message: `Early Decision is binding, so it goes to one college only. You have ${names(ed)}.`,
       collegeIds: ed.map((r) => r.collegeId),
     });
   }
@@ -59,7 +59,7 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
     out.push({
       severity: "error",
       code: "ED_WITH_REA",
-      message: `Restrictive early action (${names(restrictive)}) generally does not allow a binding early plan at another college (${names(ed)}). Confirm each college's policy.`,
+      message: `${names(restrictive)} uses Restrictive Early Action, which usually rules out Early Decision at ${names(ed)}. Check both colleges' rules.`,
       collegeIds: [...ed, ...restrictive].map((r) => r.collegeId),
     });
   }
@@ -68,7 +68,7 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
     out.push({
       severity: "error",
       code: "MULTIPLE_REA",
-      message: `Restrictive early action usually limits you to one college (${names(restrictive)}).`,
+      message: `Restrictive Early Action usually allows one college only. You have ${names(restrictive)}.`,
       collegeIds: restrictive.map((r) => r.collegeId),
     });
   }
@@ -77,7 +77,7 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
     out.push({
       severity: "warning",
       code: "ED_AND_ED2",
-      message: `ED2 only makes sense if you are not admitted in your ED round. If admitted to ${names(ed)}, you must withdraw ${names(ed2)}.`,
+      message: `If ${names(ed)} admits you in Early Decision, you withdraw from ${names(ed2)}. Early Decision II only matters if the first round says no.`,
       collegeIds: [...ed, ...ed2].map((r) => r.collegeId),
     });
   }
@@ -86,7 +86,7 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
     out.push({
       severity: "info",
       code: "BINDING_WITHDRAW",
-      message: `If you are admitted through a binding round (${names(binding)}), you must withdraw all other applications. Compare aid first: international students should check full-need policy before committing.`,
+      message: `If ${names(binding)} admits you, you'll withdraw every other application. Check that it meets full need for international students before you apply.`,
       collegeIds: binding.map((r) => r.collegeId),
     });
   }
@@ -96,7 +96,7 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
     out.push({
       severity: "warning",
       code: "RESTRICTIVE_EARLY_LIMIT",
-      message: `These Early Action rounds are marked restrictive (${names(flagged)}). Check whether you can apply to more than one.`,
+      message: `You marked ${names(flagged)} as limiting other early plans. Check its rules before adding more.`,
       collegeIds: flagged.map((r) => r.collegeId),
     });
   }

@@ -62,7 +62,7 @@ describe("SAT target planner", () => {
       currentSat: 1580,
     });
     expect(selective.currentCategory).toBe("reach");
-    expect(selective.impactNote).toContain("Under-15% admit rate");
+    expect(selective.impactNote).toContain("Admits under 15%");
   });
 
   it("handles test-blind colleges honestly", () => {

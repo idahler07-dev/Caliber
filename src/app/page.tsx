@@ -15,34 +15,58 @@ import {
   CostPreview,
   DeadlinePreview,
   EssayPreview,
+  EssayReviewPreview,
   FitPreview,
-  ListPreview,
-  SatPreview,
+  GoalPreview,
+  HeroShowcase,
+  SkillsPreview,
+  SupplementsPreview,
+  TrendPreview,
 } from "@/components/landing/previews";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { Button } from "@/components/ui/button";
 import { Cal } from "@/components/ui/cal";
-import { CalPeek } from "@/components/ui/cal-peek";
+import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
 
-/* Landing page. Layout plan: design/PUBLIC-PAGES-PLAN.md. */
+/* Landing page. Layout plan: design/PUBLIC-PAGES-PLAN.md, round 3. */
 
-function SectionHead({ kicker, title, lede }: { kicker?: string; title: string; lede?: string }) {
+type Tint = "peach" | "sky" | "mint";
+const TINT: Record<Tint, { panel: string; kicker: string }> = {
+  peach: { panel: "bg-peach-bg shadow-[0_0_0_1px_var(--peach-line)]", kicker: "text-cal-text" },
+  sky: { panel: "bg-sky-bg shadow-[0_0_0_1px_var(--sky-line)]", kicker: "text-sky-text" },
+  mint: { panel: "bg-mint-bg shadow-[0_0_0_1px_var(--mint-line)]", kicker: "text-ok-dark" },
+};
+
+function SectionHead({ id, kicker, tint, title, lede, cta }: { id: string; kicker?: string; tint?: Tint; title: string; lede?: string; cta?: { href: string; label: string } }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      {kicker && <div className="mb-3 text-label font-medium text-cal-text">{kicker}</div>}
-      <h2 className="text-[30px] leading-9 font-semibold tracking-[-0.03em] text-balance text-ink sm:text-[40px] sm:leading-[46px]">{title}</h2>
+      {kicker && <div className={cn("mb-3 text-label font-semibold", tint ? TINT[tint].kicker : "text-cal-text")}>{kicker}</div>}
+      <h2 id={id} className="text-[30px] leading-9 font-semibold tracking-[-0.03em] text-balance text-ink sm:text-[42px] sm:leading-[48px]">
+        {title}
+      </h2>
       {lede && <p className="mt-4 text-lead text-balance text-ink-2">{lede}</p>}
+      {cta && (
+        <Button asChild size="lg" className="mt-8">
+          <Link href={cta.href}>
+            {cta.label}
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
+      )}
     </div>
   );
 }
 
-function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
+function TextLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
   return (
     <Link
       href={href}
-      className="group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline-offset-4 outline-2 outline-offset-2 outline-transparent hover:underline focus-visible:outline-ring"
+      className={cn(
+        "group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline-offset-4 outline-2 outline-offset-2 outline-transparent hover:underline focus-visible:outline-ring",
+        className,
+      )}
     >
       {children}
       <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -50,13 +74,13 @@ function TextLink({ href, children }: { href: string; children: React.ReactNode 
   );
 }
 
-/* One product: title, one line, a small preview on the dotted canvas, a link. */
-function ProductCard({ title, line, href, cta, children }: { title: string; line: string; href: string; cta: string; children: React.ReactNode }) {
+/* Overview: one product, a three-word line, a mock on its tint, a link. */
+function ProductCard({ title, line, tint, href, cta, children }: { title: string; line: string; tint: Tint; href: string; cta: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col p-6 sm:p-8">
       <h3 className="text-title font-semibold tracking-[-0.01em] text-ink">{title}</h3>
       <p className="mt-1 text-body-sm text-muted-foreground">{line}</p>
-      <div className="dots mt-4 flex flex-1 items-center rounded-[16px] p-4 sm:p-6">
+      <div className={cn("mt-5 flex flex-1 items-center rounded-[18px] p-4 sm:p-5", TINT[tint].panel)}>
         <div className="w-full">{children}</div>
       </div>
       <div className="mt-4">
@@ -66,27 +90,13 @@ function ProductCard({ title, line, href, cta, children }: { title: string; line
   );
 }
 
-/* One job, on its own soft panel: text on one side, the preview on the other. */
-function FeaturePanel({
-  title,
-  body,
-  href,
-  cta,
-  flip,
-  children,
-}: {
-  title: string;
-  body: string;
-  href: string;
-  cta: string;
-  flip?: boolean;
-  children: React.ReactNode;
-}) {
+/* One job inside a product block: headline, one line, the mock, a link. */
+function FeaturePanel({ title, body, href, cta, tint, flip, children }: { title: string; body: string; href: string; cta: string; tint: Tint; flip?: boolean; children: React.ReactNode }) {
   return (
-    <div className="grid items-center gap-8 rounded-[28px] bg-subtle p-6 shadow-[0_0_0_1px_var(--border)] sm:p-12 lg:grid-cols-2 lg:gap-16 lg:p-16">
+    <div className={cn("grid items-center gap-8 rounded-[28px] p-6 sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-14", TINT[tint].panel)}>
       <div className={flip ? "lg:order-2" : undefined}>
         <h3 className="text-[26px] leading-8 font-semibold tracking-[-0.025em] text-ink sm:text-[32px] sm:leading-[38px]">{title}</h3>
-        <p className="mt-3 max-w-[44ch] text-lead text-ink-2">{body}</p>
+        <p className="mt-3 max-w-[42ch] text-lead text-ink-2">{body}</p>
         <div className="mt-4">
           <TextLink href={href}>{cta}</TextLink>
         </div>
@@ -97,12 +107,12 @@ function FeaturePanel({
 }
 
 const TOOLS: { href: string; title: string; line: string; icon: Icon }[] = [
-  { href: "/free-sat-test", title: "Free SAT check", line: "A short timed check and a score range.", icon: Chalkboard },
-  { href: "/tools/sat-target", title: "SAT target", line: "The score each of your colleges asks for.", icon: Target },
-  { href: "/tools/gpa-converter", title: "GPA converter", line: "Your grades on the US 4.0 scale.", icon: Calculator },
-  { href: "/tools/english-converter", title: "English score converter", line: "IELTS, TOEFL and Duolingo side by side.", icon: Globe },
-  { href: "/tools/round-checker", title: "Early round checker", line: "Which ED and EA picks can go together.", icon: CalendarClock },
-  { href: "/tools/essay-grader", title: "Essay grader", line: "A 0 to 100 score in six parts.", icon: FileText },
+  { href: "/free-sat-test", title: "Free SAT check", line: "24 questions, a score range in 25 minutes.", icon: Chalkboard },
+  { href: "/tools/sat-target", title: "SAT target", line: "The score each of your colleges looks for.", icon: Target },
+  { href: "/tools/gpa-converter", title: "GPA converter", line: "Your school's grades on the US 4.0 scale.", icon: Calculator },
+  { href: "/tools/english-converter", title: "English score converter", line: "IELTS, TOEFL and Duolingo, side by side.", icon: Globe },
+  { href: "/tools/round-checker", title: "Early round checker", line: "Which Early Decision and Early Action plans mix.", icon: CalendarClock },
+  { href: "/tools/essay-grader", title: "Essay grader", line: "A score out of 100 in six parts.", icon: FileText },
 ];
 
 export default function LandingPage() {
@@ -111,19 +121,19 @@ export default function LandingPage() {
       <PublicHeader />
 
       <main>
-        {/* Hero: one message, one button, then the product itself */}
+        {/* Hero: one promise, two buttons, then the product itself */}
         <section className="relative overflow-hidden">
           <div aria-hidden="true" className="hero-dots pointer-events-none absolute inset-0" />
-          <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-16 sm:px-6 sm:pt-24 lg:px-8 lg:pb-24">
+          <div className="relative mx-auto max-w-6xl px-4 pt-14 pb-20 sm:px-6 sm:pt-20 lg:px-8 lg:pb-28">
             <div className="mx-auto max-w-3xl text-center">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-label font-medium text-ink-2 shadow-[0_0_0_1px_var(--border),var(--sh-xs)]">
                 <Globe className="size-4 text-cal" aria-hidden="true" />
                 For students applying from outside the US
               </div>
-              <h1 className="text-[40px] leading-[44px] font-semibold tracking-[-0.04em] text-ink sm:text-[60px] sm:leading-[64px]">
+              <h1 className="text-[40px] leading-[44px] font-semibold tracking-[-0.04em] text-balance text-ink sm:text-[64px] sm:leading-[68px]">
                 {en.brand.tagline}
               </h1>
-              <p className="mx-auto mt-4 max-w-[52ch] text-lead text-ink-2 sm:text-[19px] sm:leading-[30px]">{en.brand.subtitle}</p>
+              <p className="mx-auto mt-5 max-w-[46ch] text-lead text-balance text-ink-2 sm:text-[19px] sm:leading-[30px]">{en.brand.subtitle}</p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button asChild size="lg" className="w-full sm:w-auto">
                   <Link href="/sign-in">
@@ -137,70 +147,68 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="mx-auto mt-16 max-w-3xl sm:mt-16">
-              <CalPeek size={64}>
-                <ListPreview />
-              </CalPeek>
+            <div className="mx-auto mt-20 max-w-5xl">
+              <HeroShowcase />
             </div>
           </div>
         </section>
 
         <CollegeRibbon count="1,500+" />
 
-        {/* The three products */}
+        {/* Overview: the three products */}
         <section aria-labelledby="products-title" className="py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <h2 id="products-title" className="sr-only">
-              What Caliber does
-            </h2>
-            <SectionHead title="Your whole application, in one place." />
-            <div className="mt-12 grid overflow-hidden rounded-[24px] bg-white shadow-[0_0_0_1px_var(--border)] md:grid-cols-3 md:divide-x max-md:divide-y">
-              <ProductCard title="College list and aid" line="Fit, cost and aid for every college." href="/colleges/explore" cta="Explore colleges">
+            <SectionHead id="products-title" title="Everything your application needs." />
+            <div className="mt-12 grid overflow-hidden rounded-[24px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)] md:grid-cols-3 md:divide-x max-md:divide-y">
+              <ProductCard title="College list and aid" line="Fit, cost and aid for every college." tint="peach" href="/colleges/explore" cta="Explore colleges">
                 <FitPreview />
               </ProductCard>
-              <ProductCard title="SAT prep" line="Practice in the real test's layout." href="/sat-prep" cta="See SAT prep">
-                <SatPreview compact />
+              <ProductCard title="SAT prep" line="Practice that tracks your score." tint="sky" href="/sat-prep" cta="See SAT prep">
+                <TrendPreview />
               </ProductCard>
-              <ProductCard title="Essays" line="A rubric score, never a rewrite." href="/tools/essay-grader" cta="Try the essay grader">
+              <ProductCard title="Essays" line="A clear score. Your own words." tint="mint" href="/tools/essay-grader" cta="Try the essay grader">
                 <EssayPreview />
               </ProductCard>
             </div>
           </div>
         </section>
 
-        {/* One panel per job */}
-        <section aria-labelledby="admissions-title" className="pb-16 sm:pb-24">
+        {/* Colleges */}
+        <section aria-labelledby="colleges-title" className="pb-16 sm:pb-24">
           <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
             <div className="pb-6">
-              <h2 id="admissions-title" className="sr-only">
-                College admissions
-              </h2>
               <SectionHead
-                kicker="College admissions"
-                title="Apply with the facts that matter abroad."
-                lede="Aid rules, real costs and deadlines in your own time zone, for every college on your list."
+                id="colleges-title"
+                kicker="Colleges"
+                tint="peach"
+                title="Build a list you can get into and afford."
+                lede="Aid rules, the real cost of a year and every deadline, for each college on your list."
+                cta={{ href: "/sign-in", label: "Start your list" }}
               />
             </div>
             <FeaturePanel
-              title="Know which colleges give aid"
-              body="Need-blind or need-aware, full need or not, which forms each college takes. Every fact links to where it came from."
+              tint="peach"
+              title="See which colleges fund international students"
+              body="Need-blind or need-aware, full need or not, and the forms each college asks for. Every fact links to its source."
               href="/colleges/explore"
               cta="Browse colleges"
             >
               <AidPreview />
             </FeaturePanel>
             <FeaturePanel
+              tint="peach"
               flip
-              title="See what you would really pay"
-              body="The full cost of a year, what aid could cover and the part left for your family."
+              title="Know what a year really costs"
+              body="The full price, what the college would cover and the part your family pays."
               href="/sign-in"
-              cta="Build your list"
+              cta="See your costs"
             >
               <CostPreview />
             </FeaturePanel>
             <FeaturePanel
-              title="Every deadline, in your time"
-              body="Early and regular rounds for each college, converted to where you live, with reminders before each one."
+              tint="peach"
+              title="Every deadline in your time zone"
+              body="Early and regular rounds for each college, shown in your local time, with a reminder before each one."
               href="/tools/round-checker"
               cta="Check your early rounds"
             >
@@ -209,21 +217,57 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* SAT */}
+        <section aria-labelledby="sat-title" className="border-y border-sky-line bg-sky-bg py-16 sm:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <SectionHead
+              id="sat-title"
+              kicker="SAT prep"
+              tint="sky"
+              title="Raise your SAT, skill by skill."
+              lede="Practise in the Digital SAT's own layout and spend your time on the questions you miss."
+              cta={{ href: "/free-sat-test", label: "Take the free SAT check" }}
+            />
+            <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
+              <GoalPreview />
+              <SkillsPreview />
+            </div>
+            <div className="mt-6 text-center">
+              <TextLink href="/sat-prep">See how SAT prep works</TextLink>
+            </div>
+          </div>
+        </section>
+
+        {/* Essays */}
+        <section aria-labelledby="essays-title" className="py-16 sm:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <SectionHead
+              id="essays-title"
+              kicker="Essays"
+              tint="mint"
+              title="Essays that sound like you."
+              lede="A score in six parts and questions that sharpen your draft. Caliber never writes a word of it."
+              cta={{ href: "/tools/essay-grader", label: "Review an essay" }}
+            />
+            <div className={cn("mt-12 grid items-start gap-6 rounded-[28px] p-6 sm:p-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:p-14", TINT.mint.panel)}>
+              <EssayReviewPreview />
+              <SupplementsPreview />
+            </div>
+          </div>
+        </section>
+
         {/* Free tools */}
         <section aria-labelledby="tools-title" className="border-t bg-subtle py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <SectionHead kicker="Free tools" title="Start without an account." />
-            <h2 id="tools-title" className="sr-only">
-              Free tools
-            </h2>
-            <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <SectionHead id="tools-title" kicker="Free tools" title="Try it without an account." />
+            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {TOOLS.map((t) => {
                 const I = t.icon;
                 return (
                   <li key={t.href}>
                     <Link
                       href={t.href}
-                      className="group flex h-full items-center gap-4 rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-md)] focus-visible:outline-ring"
+                      className="group flex h-full items-center gap-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-md)] focus-visible:outline-ring sm:p-6"
                     >
                       <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-tile text-ink">
                         <I className="size-5" />
@@ -243,11 +287,9 @@ export default function LandingPage() {
 
         {/* Closing call to action */}
         <section className="px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-          <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[28px] bg-ink px-6 py-16 text-center sm:py-16">
+          <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[28px] bg-ink px-6 py-16 text-center">
             <Cal size={72} follow={false} alive title="Cal, your Caliber counselor and tutor" />
-            <h2 className="mt-6 text-[30px] leading-9 font-semibold tracking-[-0.03em] text-white sm:text-[40px] sm:leading-[46px]">
-              Start your college list today.
-            </h2>
+            <h2 className="mt-6 text-[30px] leading-9 font-semibold tracking-[-0.03em] text-white sm:text-[40px] sm:leading-[46px]">Start your college list today.</h2>
             <p className="mt-3 text-lead text-white/70">Free to start. Cal helps at every step.</p>
             <Button asChild variant="secondary" size="lg" className="mt-8">
               <Link href="/sign-in">
@@ -263,4 +305,3 @@ export default function LandingPage() {
     </div>
   );
 }
-

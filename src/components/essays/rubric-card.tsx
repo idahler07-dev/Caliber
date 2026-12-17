@@ -5,12 +5,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { Card, Label, NativeSelect } from "@/components/ui/controls";
 import { ChevronDown } from "@/components/ui/icons";
 import { ESSAY_TYPES, gradeEssayRubric, type EssayType } from "@/lib/essays/feedback";
+import { countWords } from "@/lib/essays/text";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** One rubric part: name, figure, a bar drawn to scale, and the question to think about. */
-function DimensionRow({ name, score, max, tip }: { name: string; score: number; max: number; tip: string }) {
+function DimensionRow({ name, score, max, tip }: { name: string; score: number; max: number; tip?: string }) {
+  const pct = Math.round((score / max) * 100);
   return (
     <li className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -21,13 +23,13 @@ function DimensionRow({ name, score, max, tip }: { name: string; score: number; 
       </div>
       <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-track">
         <motion.div
-          className="h-full rounded-full bg-cal-strong"
+          className={cn("h-full rounded-full", pct >= 80 ? "bg-ok" : pct >= 60 ? "bg-sky" : "bg-amber-bar")}
           initial={false}
-          animate={{ width: `${Math.round((score / max) * 100)}%` }}
+          animate={{ width: `${pct}%` }}
           transition={{ duration: 0.4, ease: EASE }}
         />
       </div>
-      <p className="text-label leading-5 text-muted-foreground">{tip}</p>
+      {tip ? <p className="text-label leading-5 text-muted-foreground">{tip}</p> : null}
     </li>
   );
 }
@@ -55,14 +57,16 @@ export function RubricCard({
 }) {
   const [open, setOpen] = React.useState(defaultOpen);
   const result = React.useMemo(() => gradeEssayRubric(content, essayType, wordLimit), [content, essayType, wordLimit]);
+  const words = countWords(content);
+  const empty = words < 40;
   const panelId = `${idPrefix}-parts`;
 
   return (
     <Card className={cn("gap-4 p-5", className)} data-testid="rubric">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-semibold text-ink">Rubric score</h2>
-          <p className="text-sm text-muted-foreground">A guide from automatic checks. It never rewrites your essay.</p>
+          <h2 className="font-semibold text-ink">Your score</h2>
+          <p className="text-sm text-muted-foreground">Six parts, scored as you write.</p>
         </div>
         <p className="shrink-0 whitespace-nowrap text-right tabular-nums">
           <span data-testid="rubric-total" className="text-[28px] font-semibold leading-8 tracking-[-.02em] text-ink">
@@ -88,7 +92,11 @@ export function RubricCard({
         </NativeSelect>
       </div>
 
-      {result.priorities.length > 0 ? (
+      {empty ? (
+        <p className="rounded-[12px] bg-subtle px-4 py-3 text-sm text-ink-2" data-testid="rubric-empty">
+          {words === 0 ? "Paste a draft of 40 words or more to see your score." : `${40 - words} more words and your score appears.`}
+        </p>
+      ) : result.priorities.length > 0 ? (
         <div className="space-y-1.5">
           <p className="text-label font-medium text-muted-foreground">Work on next</p>
           <ul className="list-disc space-y-1 pl-5 text-sm text-ink-2">
@@ -125,7 +133,7 @@ export function RubricCard({
           >
             <ul className="space-y-4 pt-1" data-testid="rubric-parts">
               {result.dimensions.map((d) => (
-                <DimensionRow key={d.name} {...d} />
+                <DimensionRow key={d.name} name={d.name} score={d.score} max={d.max} tip={empty ? undefined : d.tip} />
               ))}
             </ul>
           </motion.div>

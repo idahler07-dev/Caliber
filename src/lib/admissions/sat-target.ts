@@ -63,7 +63,7 @@ export function computeSatTargetForCollege({
       recommendedTarget: null,
       pointsToSat25: null,
       pointsToSat75: null,
-      impactNote: "Test-blind admissions — SAT scores are not factored in.",
+      impactNote: "Test-blind: this college doesn't look at SAT scores.",
     };
   }
 
@@ -83,7 +83,7 @@ export function computeSatTargetForCollege({
       recommendedTarget: null,
       pointsToSat25: null,
       pointsToSat75: null,
-      impactNote: "SAT middle 50% range is not verified for this college.",
+      impactNote: "We haven't verified this college's SAT range yet.",
     };
   }
 
@@ -111,22 +111,22 @@ export function computeSatTargetForCollege({
 
   let impactNote: string;
   if (college.admitRate != null && college.admitRate < 0.15) {
-    impactNote = `Under-15% admit rate stays Reach; ${college.sat75} puts you in the top quartile of enrolled scores.`;
+    impactNote = `Admits under 15%, so it stays a Reach for everyone. ${college.sat75} puts you in the top quarter of its students.`;
   } else if (validCurrent === null) {
-    impactNote = `Enter your current score to see the gap; ${college.sat25} places you in the middle 50%.`;
+    impactNote = `Enter your score to see the gap. ${college.sat25} puts you in its middle range.`;
   } else if (validCurrent < college.sat25 && atSat25Category && currentCategory && atSat25Category !== currentCategory) {
-    impactNote = `Reaching ${college.sat25} (+${college.sat25 - validCurrent} pts) moves your fit from ${LABEL[currentCategory]} to ${LABEL[atSat25Category]}.`;
+    impactNote = `${college.sat25 - validCurrent} more points (${college.sat25}) moves it from ${LABEL[currentCategory]} to ${LABEL[atSat25Category]}.`;
   } else if (
     validCurrent <= college.sat75 &&
     college.admitRate != null &&
     college.admitRate > 0.5 &&
     atSat75Category === "safety"
   ) {
-    impactNote = `Scoring above ${college.sat75} (+${above75 - validCurrent} pts) shifts this from ${currentCategory ? LABEL[currentCategory] : "Match"} to Safety.`;
+    impactNote = `${above75 - validCurrent} more points (${above75}) moves it from ${currentCategory ? LABEL[currentCategory] : "Match"} to Safety.`;
   } else if (validCurrent >= college.sat75) {
-    impactNote = `Your ${validCurrent} already meets or exceeds the 75th percentile (${college.sat75}).`;
+    impactNote = `Your ${validCurrent} is already in the top quarter of its students.`;
   } else {
-    impactNote = `Scoring ${college.sat75} (+${college.sat75 - validCurrent} pts) puts you at the 75th percentile.`;
+    impactNote = `${college.sat75 - validCurrent} more points (${college.sat75}) puts you in the top quarter of its students.`;
   }
 
   return {
