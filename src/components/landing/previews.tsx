@@ -1,7 +1,7 @@
 import { CollegeLogo } from "@/components/ui/data";
 import { CategoryTag } from "@/components/ui/states";
 import { CaliberMark } from "@/components/ui/logo";
-import { CalPeek } from "@/components/ui/cal-peek";
+import { CalSeat } from "@/components/ui/cal-seat";
 import {
   Calculator,
   Chalkboard,
@@ -73,7 +73,7 @@ const NAV = [
 export function HeroShowcase() {
   return (
     <div className="relative">
-      <CalPeek size={64} side="left">
+      <CalSeat size={72} side="left" inset={64}>
       <div className="overflow-hidden rounded-[24px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-lg)]">
         {/* window bar */}
         <div className="flex items-center justify-between gap-3 border-b bg-subtle px-4 py-3">
@@ -173,7 +173,7 @@ export function HeroShowcase() {
           </div>
         </div>
       </div>
-      </CalPeek>
+      </CalSeat>
 
       {/* floating cards, laptop only */}
       <div className="absolute -bottom-10 -left-10 z-10 hidden w-64 rounded-[18px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] xl:block">
@@ -200,7 +200,7 @@ export function HeroShowcase() {
           ))}
         </div>
       </div>
-      <div className="absolute -top-8 -right-10 z-10 hidden w-56 rounded-[18px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] xl:block">
+      <div className="absolute top-8 -right-10 z-10 hidden w-56 rounded-[18px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] xl:block">
         <div className="text-label font-medium text-muted-foreground">SAT goal</div>
         <div className="mt-1 flex items-baseline gap-2 tabular-nums">
           <span className="text-[26px] leading-8 font-semibold tracking-[-0.03em] text-ink">1320</span>
@@ -596,29 +596,33 @@ export function ScorePreview() {
   );
 }
 
-/* SAT prep: the score each college on the list asks for. */
-export function AimPreview() {
+/* SAT prep: a full practice test, both sections and the break. */
+export function FullTestPreview() {
   return (
     <div className="rounded-[16px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
       <div className="flex items-center justify-between border-b px-4 py-2.5">
-        <span className="text-label font-semibold text-ink">Your colleges</span>
+        <span className="text-label font-semibold text-ink">Full practice test</span>
         <Example />
       </div>
       <ul className="divide-y">
         {[
-          ["Williams College", "Williams", 1540],
-          ["Grinnell College", "Grinnell", 1480],
-          ["Purdue University-Main Campus", "Purdue", 1430],
-        ].map(([name, label, aim]) => (
-          <li key={name as string} className="flex items-center gap-3 px-4 py-3">
-            <CollegeLogo name={name as string} size={28} />
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{label}</span>
-            <span className="text-label text-muted-foreground tabular-nums">
-              Aim <span className="font-semibold text-ink">{aim}</span>
+          ["Reading and Writing", "2 modules · 64 min", "640"],
+          ["Break", "10 min", ""],
+          ["Math", "2 modules · 70 min", "720"],
+        ].map(([part, time, score]) => (
+          <li key={part} className="flex items-center gap-3 px-4 py-2.5">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-ink">{part}</span>
+              <span className="block text-caption text-muted-foreground">{time}</span>
             </span>
+            {score ? <span className="text-sm font-semibold text-ink tabular-nums">{score}</span> : null}
           </li>
         ))}
       </ul>
+      <div className="flex items-baseline justify-between border-t px-4 py-2.5">
+        <span className="text-label text-muted-foreground">Total</span>
+        <span className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-sky-text tabular-nums">1360</span>
+      </div>
     </div>
   );
 }

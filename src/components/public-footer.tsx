@@ -5,7 +5,6 @@ import { en } from "@/messages/en";
 const FREE_TOOLS = [
   { href: "/free-sat-test", label: "Free SAT check" },
   { href: "/tools/gpa-converter", label: "GPA converter" },
-  { href: "/tools/sat-target", label: "SAT target calculator" },
   { href: "/tools/english-converter", label: "English score converter" },
   { href: "/tools/round-checker", label: "Early round checker" },
   { href: "/tools/essay-grader", label: "Essay rubric grader" },
@@ -19,7 +18,7 @@ export function PublicFooter() {
           <div className="space-y-3">
             <CaliberLogo className="h-6" />
             <p className="max-w-xs text-sm text-ink-2">
-              US college admissions, international aid clarity, and SAT prep built for students outside the US.
+              College lists, financial aid and SAT prep for students applying to the US from abroad.
             </p>
           </div>
 

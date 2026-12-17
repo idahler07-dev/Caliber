@@ -42,8 +42,8 @@ export function CalHand({ id, w = 20, finger, grip }: { id: string; w?: number; 
     <svg viewBox="0 0 20 14" width={w} height={(w * 14) / 20} aria-hidden="true" className="block overflow-visible">
       <defs>
         <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="0" y2="13">
-          <stop offset="0" stopColor="#5AD2EC" />
-          <stop offset="1" stopColor="#16A9CF" />
+          <stop offset="0" stopColor="#FF9A4D" />
+          <stop offset="1" stopColor="#EE6A0E" />
         </linearGradient>
       </defs>
       <motion.ellipse cx="10" cy="12.9" rx="7.6" ry="1.2" fill="#2B1203" style={{ opacity: shade }} />

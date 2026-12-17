@@ -6,7 +6,6 @@ import {
   Chalkboard,
   FileText,
   Globe,
-  Target,
   type Icon,
 } from "@/components/ui/icons";
 import { CollegeRibbon } from "@/components/landing/college-ribbon";
@@ -26,7 +25,7 @@ import {
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { Button } from "@/components/ui/button";
-import { Cal } from "@/components/ui/cal";
+import { CalSeat } from "@/components/ui/cal-seat";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
 
@@ -107,8 +106,7 @@ function FeaturePanel({ title, body, href, cta, tint, flip, children }: { title:
 }
 
 const TOOLS: { href: string; title: string; line: string; icon: Icon }[] = [
-  { href: "/free-sat-test", title: "Free SAT check", line: "24 questions, a score range in 25 minutes.", icon: Chalkboard },
-  { href: "/tools/sat-target", title: "SAT target", line: "The score each of your colleges looks for.", icon: Target },
+  { href: "/free-sat-test", title: "Free SAT check", line: "24 questions and a score range in about 25 minutes.", icon: Chalkboard },
   { href: "/tools/gpa-converter", title: "GPA converter", line: "Your school's grades on the US 4.0 scale.", icon: Calculator },
   { href: "/tools/english-converter", title: "English score converter", line: "IELTS, TOEFL and Duolingo, side by side.", icon: Globe },
   { href: "/tools/round-checker", title: "Early round checker", line: "Which Early Decision and Early Action plans mix.", icon: CalendarClock },
@@ -147,7 +145,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="mx-auto mt-14 max-w-5xl sm:mt-20">
+            <div className="mx-auto mt-8 max-w-5xl sm:mt-12">
               <HeroShowcase />
             </div>
           </div>
@@ -166,7 +164,7 @@ export default function LandingPage() {
               <ProductCard title="SAT prep" line="Practice that tracks your score." tint="sky" href="/sat-prep" cta="See SAT prep">
                 <TrendPreview />
               </ProductCard>
-              <ProductCard title="Essays" line="A clear score. Your own words." tint="mint" href="/tools/essay-grader" cta="Try the essay grader">
+              <ProductCard title="Essays" line="Scored feedback. Your own words." tint="mint" href="/tools/essay-grader" cta="Try the essay grader">
                 <EssayPreview />
               </ProductCard>
             </div>
@@ -182,14 +180,14 @@ export default function LandingPage() {
                 kicker="Colleges"
                 tint="peach"
                 title="Build a list you can get into and afford."
-                lede="Aid rules, the real cost of a year and every deadline, for each college on your list."
+                lede="Aid rules, yearly cost and deadlines for every college on your list."
                 cta={{ href: "/sign-in", label: "Start your list" }}
               />
             </div>
             <FeaturePanel
               tint="peach"
               title="See which colleges fund international students"
-              body="Need-blind or need-aware, full need or not, and the forms each college asks for. Every fact links to its source."
+              body="Need-blind or need-aware, full need or not, and the forms each college requires. Every fact links to its source."
               href="/colleges/explore"
               cta="Browse colleges"
             >
@@ -199,7 +197,7 @@ export default function LandingPage() {
               tint="peach"
               flip
               title="Know what a year really costs"
-              body="The full price, what the college would cover and the part your family pays."
+              body="The full price, the college's grant and what your family pays."
               href="/sign-in"
               cta="See your costs"
             >
@@ -208,7 +206,7 @@ export default function LandingPage() {
             <FeaturePanel
               tint="peach"
               title="Every deadline in your time zone"
-              body="Early and regular rounds for each college, shown in your local time, with a reminder before each one."
+              body="Early and regular rounds in your local time, with a reminder before each."
               href="/tools/round-checker"
               cta="Check your early rounds"
             >
@@ -225,7 +223,7 @@ export default function LandingPage() {
               kicker="SAT prep"
               tint="sky"
               title="Raise your SAT, skill by skill."
-              lede="Practise in the Digital SAT's own layout and spend your time on the questions you miss."
+              lede="Practise in the Digital SAT layout and focus on the questions you miss."
               cta={{ href: "/free-sat-test", label: "Take the free SAT check" }}
             />
             <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
@@ -246,7 +244,7 @@ export default function LandingPage() {
               kicker="Essays"
               tint="mint"
               title="Essays that sound like you."
-              lede="A score in six parts and questions that sharpen your draft. Caliber never writes a word of it."
+              lede="A six-part score and questions that sharpen your draft. Caliber never writes it for you."
               cta={{ href: "/tools/essay-grader", label: "Review an essay" }}
             />
             <div className={cn("mt-12 grid items-start gap-6 rounded-[28px] p-6 sm:p-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:p-14", TINT.mint.panel)}>
@@ -261,22 +259,33 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <SectionHead id="tools-title" kicker="Free tools" title="Try it without an account." />
             <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {TOOLS.map((t) => {
+              {TOOLS.map((t, i) => {
                 const I = t.icon;
+                const lead = i === 0; // the free SAT check leads: a tall card beside the other four
                 return (
-                  <li key={t.href}>
+                  <li key={t.href} className={lead ? "sm:col-span-2 lg:col-span-1 lg:row-span-2" : undefined}>
                     <Link
                       href={t.href}
-                      className="group flex h-full items-center gap-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-md)] focus-visible:outline-ring sm:p-6"
+                      className={cn(
+                        "group flex h-full gap-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-md)] focus-visible:outline-ring sm:p-6",
+                        lead ? "flex-col bg-sky-bg shadow-[0_0_0_1px_var(--sky-line)]" : "items-center",
+                      )}
                     >
-                      <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-tile text-ink">
+                      <span aria-hidden="true" className={cn("grid size-11 shrink-0 place-items-center rounded-[12px] text-ink", lead ? "bg-white text-sky-text" : "bg-tile")}>
                         <I className="size-5" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-body font-semibold text-ink">{t.title}</span>
-                        <span className="block text-label text-muted-foreground">{t.line}</span>
+                        <span className={cn("block font-semibold text-ink", lead ? "text-title" : "text-body")}>{t.title}</span>
+                        <span className={cn("block text-muted-foreground", lead ? "mt-1 text-body" : "text-label")}>{t.line}</span>
                       </span>
-                      <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
+                      {lead ? (
+                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
+                          Start the check
+                          <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+                        </span>
+                      ) : (
+                        <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
+                      )}
                     </Link>
                   </li>
                 );
@@ -287,10 +296,10 @@ export default function LandingPage() {
 
         {/* Closing call to action */}
         <section className="px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-          <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[28px] bg-ink px-6 py-16 text-center">
-            <Cal size={72} follow={false} alive title="Cal, your Caliber counselor and tutor" />
-            <h2 className="mt-6 text-[30px] leading-9 font-semibold tracking-[-0.03em] text-white sm:text-[40px] sm:leading-[46px]">Start your college list today.</h2>
-            <p className="mt-3 text-lead text-white/70">Free to start. Cal helps at every step.</p>
+          <CalSeat size={80} side="center" className="mx-auto max-w-4xl">
+          <div className="flex flex-col items-center rounded-[28px] bg-ink px-6 py-16 text-center">
+            <h2 className="text-[30px] leading-9 font-semibold tracking-[-0.03em] text-white sm:text-[40px] sm:leading-[46px]">Start your college list today.</h2>
+            <p className="mt-3 text-lead text-white/70">Free to start, with Cal at every step.</p>
             <Button asChild variant="secondary" size="lg" className="mt-8">
               <Link href="/sign-in">
                 Start free
@@ -298,6 +307,7 @@ export default function LandingPage() {
               </Link>
             </Button>
           </div>
+          </CalSeat>
         </section>
       </main>
 

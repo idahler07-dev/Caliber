@@ -540,7 +540,7 @@ export function CollegeDetailView({
                       <Link href={signInReturnUrl}>Sign in to check your fit</Link>
                     </Button>
                     <Button asChild variant="secondary">
-                      <Link href="/tools/sat-target">Estimate with SAT Target tool</Link>
+                      <Link href="/free-sat-test">Take the free SAT check</Link>
                     </Button>
                   </div>
                 </Card>

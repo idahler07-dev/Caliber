@@ -274,3 +274,24 @@ After Bluebook's layout, our own look:
 
 Laptop 1440 and phone 500 screenshots of the landing, SAT prep and all six
 tools on production after each merge; two rounds at least.
+
+## Round 4 (Dec 17, evening)
+
+- **SAT target tool retired.** Page, component, maths and tests removed;
+  /tools/sat-target redirects to /sat-prep. SAT prep step 3 is now "Take full
+  tests" (FullTestPreview) instead of per-college targets.
+- **Cal sits, not peeks.** New CalSeat (src/components/ui/cal-seat.tsx): the
+  whole of Cal rests on a card's top edge with a contact shadow and his hands
+  on the ledge; drops in once, eyes follow the pointer, a tap makes him hop.
+  Used on the hero app window (top left), the closing CTA (centre of the dark
+  panel), SAT prep's player card and the GPA result. CalPeek stays for sign-in.
+- **Hands in Cal's tangerine.** CalHand's gradient was cyan (#5AD2EC to
+  #16A9CF); now #FF9A4D to #EE6A0E, the lower half of his ball.
+- **Essay grader prompt picker.** Visible "Prompt · Optional" label, a
+  segmented control (Common App, Coalition, UC, ApplyTexas, Colleges) that
+  starts on Common App so the list holds one platform's prompts, and the
+  picked prompt shown with its logo; the logo note shows only with a logo.
+- **Free tools grid.** Five tools: the free SAT check leads as a tall card
+  beside a 2 x 2 of the rest.
+- **Wording.** Shorter ledes and errors; no repeated facts between a hero
+  and the page below it.

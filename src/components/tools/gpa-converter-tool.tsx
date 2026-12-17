@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
 import { CollegeLogo } from "@/components/ui/data";
-import { CalPeek } from "@/components/ui/cal-peek";
+import { CalSeat } from "@/components/ui/cal-seat";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
@@ -158,7 +158,7 @@ export function GpaConverterTool({
           </div>
         </Card>
 
-        <CalPeek size={52} className="lg:sticky lg:top-28">
+        <CalSeat size={52} className="lg:sticky lg:top-28">
         <Card className="gap-4 p-6" data-testid="gpa-result">
           <div className="text-label font-medium text-muted-foreground">Your US GPA</div>
           <div className="tabular-nums">
@@ -171,7 +171,7 @@ export function GpaConverterTool({
                 ? "In the range of the most selective US colleges."
                 : converted >= 3.5
                   ? "In range for many selective US colleges."
-                  : "In range for many US colleges. Aim for those where you sit near their average."
+                  : "In range for many US colleges."
               : "Enter your grades to see your US GPA."}
           </p>
           <Button asChild className="min-h-11 w-full">
@@ -180,9 +180,9 @@ export function GpaConverterTool({
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </Button>
-          <p className="border-t pt-3 text-caption text-muted-foreground">Colleges read your grades on your own country&apos;s scale. Use this to compare.</p>
+          <p className="border-t pt-3 text-caption text-muted-foreground">An estimate for comparison. Colleges read your grades on your own scale.</p>
         </Card>
-        </CalPeek>
+        </CalSeat>
       </div>
 
       {/* Three colleges near this GPA */}
