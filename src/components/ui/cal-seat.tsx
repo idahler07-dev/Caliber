@@ -96,7 +96,7 @@ export function CalSeat({
           <Cal size={size} shadow={false} alive follow mood={mood} />
         </motion.button>
         {/* hands resting on the ledge at his sides */}
-        <motion.div aria-hidden="true" className="absolute flex justify-between" style={{ top: room - hand * 0.42, left: -hand * 0.55, right: -hand * 0.55, opacity: handsOp }}>
+        <motion.div aria-hidden="true" className="absolute flex justify-between" style={{ top: room - hand * 0.42, left: hand * 0.15, right: hand * 0.15, opacity: handsOp }}>
           <CalHand id={uid + "l"} w={hand} />
           <CalHand id={uid + "r"} w={hand} />
         </motion.div>
