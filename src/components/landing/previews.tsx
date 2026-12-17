@@ -175,7 +175,7 @@ export function HeroShowcase() {
       </CalPeek>
 
       {/* floating cards, laptop only */}
-      <div className="absolute -bottom-10 -left-10 hidden w-64 rounded-[18px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] xl:block">
+      <div className="absolute -bottom-10 -left-10 z-10 hidden w-64 rounded-[18px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] xl:block">
         <div className="flex items-baseline justify-between">
           <span className="text-label font-medium text-muted-foreground">Essay review</span>
           <span className="tabular-nums">
@@ -199,7 +199,7 @@ export function HeroShowcase() {
           ))}
         </div>
       </div>
-      <div className="absolute -top-8 -right-10 hidden w-56 rounded-[18px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] xl:block">
+      <div className="absolute -top-8 -right-10 z-10 hidden w-56 rounded-[18px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] xl:block">
         <div className="text-label font-medium text-muted-foreground">SAT goal</div>
         <div className="mt-1 flex items-baseline gap-2 tabular-nums">
           <span className="text-[26px] leading-8 font-semibold tracking-[-0.03em] text-ink">1320</span>
@@ -261,8 +261,8 @@ export function TrendPreview() {
       </div>
       <div className="mt-3 flex h-24 items-end gap-2" role="img" aria-label="Scores rise from 1240 to 1380 over four weeks">
         {bars.map(([wk, v], i) => (
-          <div key={wk} className="flex flex-1 flex-col items-center gap-1">
-            <div className={cn("w-full rounded-t-[6px]", i === bars.length - 1 ? "bg-sky" : "bg-sky-line")} style={{ height: `${((v - 1150) / 250) * 100}%` }} />
+          <div key={wk} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+            <div className={cn("w-full rounded-t-[6px]", i === bars.length - 1 ? "bg-sky" : "bg-sky-line")} style={{ height: Math.round(((v - 1150) / 250) * 76) }} />
             <span className="text-caption text-muted-foreground">{wk}</span>
           </div>
         ))}

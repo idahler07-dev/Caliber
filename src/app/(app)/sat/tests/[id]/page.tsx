@@ -7,15 +7,16 @@ import { requireCurrentUser } from "@/server/session";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "SAT practice test" };
 
-export default async function TestPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TestPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ exam?: string }> }) {
   const { id } = await params;
+  const { exam } = await searchParams;
   const user = await requireCurrentUser(`/sat/tests/${id}`);
   const t = await getTest(user.id, id);
   if (!t) notFound();
   return (
     <div className="space-y-8">
       <PageHeader kicker="Prepare · SAT" title="Practice test" />
-      <TestRunner initial={JSON.parse(JSON.stringify(t))} />
+      <TestRunner initial={JSON.parse(JSON.stringify(t))} exam={exam === "1"} />
     </div>
   );
 }
