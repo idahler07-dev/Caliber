@@ -109,7 +109,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
             {picked ? (
               <div className="rounded-[14px] bg-subtle p-4">
                 {picked.group.kind === "platform" ? (
-                  <PlatformLogo id={picked.group.id} size="sm" />
+                  <PlatformLogo id={picked.group.id} size="md" />
                 ) : (
                   <div className="text-label font-semibold text-ink">{picked.group.name}</div>
                 )}
