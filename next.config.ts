@@ -13,6 +13,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   serverExternalPackages: ["pg", "@prisma/adapter-pg", "nodemailer"],
   poweredByHeader: false,
+  async redirects() {
+    // The SAT target tool was retired on Dec 17; SAT prep covers it now.
+    return [{ source: "/tools/sat-target", destination: "/sat-prep", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -2,26 +2,26 @@ import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
-import { AimPreview, ReviewDaysPreview, SatPreview, ScorePreview, SkillsPreview, TimerPreview, ToolsPreview } from "@/components/landing/previews";
+import { FullTestPreview, ReviewDaysPreview, SatPreview, ScorePreview, SkillsPreview, TimerPreview, ToolsPreview } from "@/components/landing/previews";
 import { Button } from "@/components/ui/button";
-import { CalPeek } from "@/components/ui/cal-peek";
+import { CalSeat } from "@/components/ui/cal-seat";
 
 export const metadata = {
   title: "SAT Prep",
   description:
-    "Digital SAT practice in the real test's layout, a free score check, and the score each college on your list asks for.",
+    "Digital SAT practice in the real test layout, full timed practice tests and a free score check.",
 };
 
 const STEPS = [
-  { n: "1", title: "Take the free check", body: "24 questions give you a score range and the skills to fix first.", mock: <ScorePreview /> },
-  { n: "2", title: "Practise by skill", body: "Questions in the test's own layout, weakest skills first.", mock: <SkillsPreview /> },
-  { n: "3", title: "Aim for your colleges", body: "See the score each college on your list looks for.", mock: <AimPreview /> },
+  { n: "1", title: "Take the free check", body: "24 questions. A score range and the skills to fix first.", mock: <ScorePreview /> },
+  { n: "2", title: "Practise by skill", body: "Your weakest skills first, in the test layout.", mock: <SkillsPreview /> },
+  { n: "3", title: "Take full tests", body: "Both sections, timed, with the break and a score at the end.", mock: <FullTestPreview /> },
 ];
 
 const FEATURES = [
-  { title: "Timed modules", body: "Two modules per section, timed like test day, with a review page before you submit.", mock: <TimerPreview /> },
-  { title: "Mistakes come back", body: "A missed question returns after 1, 3, 7 and 21 days until you get it right.", mock: <ReviewDaysPreview /> },
-  { title: "Test-day tools", body: "The graphing calculator and the reference sheet, built into every Math question.", mock: <ToolsPreview /> },
+  { title: "Timed modules", body: "Two modules per section, timed as on test day, with a review page before you submit.", mock: <TimerPreview /> },
+  { title: "Mistakes come back", body: "A missed question returns after 1, 3, 7 and 21 days.", mock: <ReviewDaysPreview /> },
+  { title: "Test-day tools", body: "The graphing calculator and reference sheet in every Math question.", mock: <ToolsPreview /> },
 ];
 
 export default function SatPrepPublicPage() {
@@ -35,10 +35,10 @@ export default function SatPrepPublicPage() {
           <div>
             <div className="mb-4 text-label font-semibold text-sky-text">Digital SAT prep</div>
             <h1 className="text-[36px] leading-[42px] font-semibold tracking-[-0.035em] text-ink sm:text-[52px] sm:leading-[58px]">
-              SAT practice that knows your college list.
+              Digital SAT practice that finds your weak spots.
             </h1>
             <p className="mt-4 max-w-[46ch] text-lead text-ink-2">
-              Practise in the Digital SAT&apos;s own layout and see what each point means for the colleges you want.
+              The real test layout, timed modules and full practice tests, focused on the skills you miss most.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
@@ -54,9 +54,9 @@ export default function SatPrepPublicPage() {
           </div>
 
           <div className="dots relative rounded-[28px] p-6 shadow-[0_0_0_1px_var(--border)] sm:p-12">
-            <CalPeek size={56}>
+            <CalSeat size={56}>
               <SatPreview />
-            </CalPeek>
+            </CalSeat>
             <div className="mt-4 sm:-mb-16 sm:ml-auto sm:w-[78%]">
               <ScorePreview />
             </div>

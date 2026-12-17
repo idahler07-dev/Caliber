@@ -29,7 +29,7 @@ test.describe("screens, signed out", () => {
       await page.goto(p.path);
       await shoot(page, "public-" + p.name);
     }
-    for (const path of ["/tools/gpa-converter", "/tools/sat-target"]) {
+    for (const path of ["/tools/gpa-converter", "/tools/essay-grader"]) {
       await page.goto(path);
       await shoot(page, "public" + path);
     }

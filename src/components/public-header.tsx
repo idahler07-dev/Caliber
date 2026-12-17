@@ -9,7 +9,6 @@ import { CaliberLogo } from "@/components/ui/logo";
 
 export const FREE_TOOLS = [
   { href: "/free-sat-test", label: "Free SAT check", line: "A short timed check and a score range" },
-  { href: "/tools/sat-target", label: "SAT target calculator", line: "The score each college asks for" },
   { href: "/tools/gpa-converter", label: "GPA converter", line: "Your grades on the US 4.0 scale" },
   { href: "/tools/english-converter", label: "English score converter", line: "IELTS, TOEFL and Duolingo" },
   { href: "/tools/round-checker", label: "Early round checker", line: "Which ED and EA picks go together" },

@@ -32,8 +32,8 @@ const PROGRESS_KEY = "caliber:free-check";
 const LETTERS = ["A", "B", "C", "D"];
 
 const errorText: Record<string, string> = {
-  rate_limited: "This connection has started too many checks in the last hour. Try again in a little while.",
-  expired: "This check was open for more than two hours, so it closed. Start a new one.",
+  rate_limited: "Too many checks from this connection in the last hour. Try again later.",
+  expired: "This check closed after two hours. Start a new one.",
   not_enough_questions: "The questions aren't ready yet. Try again in a few minutes.",
 };
 
@@ -183,7 +183,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
         <ToolHero
           signedIn={signedIn}
           title="Free SAT check"
-          lede="Answer a short set of Digital SAT questions and see your score range and the skills to practise first."
+          lede={`${count} Digital SAT questions. Get a score range and the skills to practise first.`}
           facts={[`${count} questions`, `About ${minutes} minutes`, "All 8 skill areas"]}
         />
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
@@ -192,9 +192,9 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
             <ul className="space-y-3 text-body text-ink-2">
               {[
                 "A score range for Reading and Writing and for Math",
-                "The skill areas where practice pays off first",
+                "The skills to practise first",
                 "Three questions from each area, easy to hard",
-                "No timer, and you can skip any question",
+                "No timer. Skip any question.",
               ].map((t) => (
                 <li key={t} className="flex gap-3">
                   <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-ok-bg text-ok-dark">
@@ -241,7 +241,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
         <Card className="gap-3 p-6">
           <h2 className="text-body font-semibold tracking-[-.01em] text-ink">By domain</h2>
           <DomainTable rows={result.domains} />
-          <p className="text-caption text-muted-foreground">The domains with the fewest right are where practice pays off first.</p>
+          <p className="text-caption text-muted-foreground">Start with the areas where you got the fewest right.</p>
         </Card>
         <Card className="gap-4 p-6 md:max-w-2xl">
           <h2 className="text-body font-semibold tracking-[-.01em] text-ink">Keep this result</h2>
