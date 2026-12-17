@@ -3,9 +3,9 @@
   "notice": "College logos, seals and crests are the property of each college and are used only to identify it. Caliber is not affiliated with these colleges. Files come from Wikimedia Commons; each entry links its file page with licence and author.",
   "counts": {
     "colleges": 4182,
-    "withLogo": 696,
-    "noLogo": 2870,
-    "onlyWideWordmarks": 391,
+    "withLogo": 701,
+    "noLogo": 2868,
+    "onlyWideWordmarks": 388,
     "sharedNameSkipped": 38,
     "failed": 139
   },
@@ -129,6 +129,16 @@
       "page": "https://commons.wikimedia.org/wiki/File:American_University_logo.svg",
       "license": "Public domain",
       "author": "American University"
+    },
+    "amherst-college": {
+      "name": "Amherst College",
+      "ipeds": "",
+      "wikidata": "",
+      "kind": "override",
+      "file": "Amherst Mammoths Logo.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Amherst_Mammoths_Logo.png",
+      "license": "Public domain",
+      "author": "Amherst College"
     },
     "anabaptist-mennonite-biblical-seminary": {
       "name": "Anabaptist Mennonite Biblical Seminary",
@@ -1280,6 +1290,16 @@
       "license": "Public domain",
       "author": "Unknown author Unknown author"
     },
+    "dartmouth-college": {
+      "name": "Dartmouth College",
+      "ipeds": "",
+      "wikidata": "",
+      "kind": "override",
+      "file": "The Dartmouth seal.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:The_Dartmouth_seal.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "The Dartmouth Newspaper"
+    },
     "de-anza-college": {
       "name": "De Anza College",
       "ipeds": "113333",
@@ -1949,6 +1969,16 @@
       "page": "https://commons.wikimedia.org/wiki/File:Greensboro_college_nc_logo.png",
       "license": "Public domain",
       "author": "Unknown author Unknown author"
+    },
+    "grinnell-college": {
+      "name": "Grinnell College",
+      "ipeds": "",
+      "wikidata": "",
+      "kind": "override",
+      "file": "Grinnell logo from NCAA.svg",
+      "page": "https://commons.wikimedia.org/wiki/File:Grinnell_logo_from_NCAA.svg",
+      "license": "Public domain",
+      "author": "NCAA member institutions"
     },
     "grove-city-college": {
       "name": "Grove City College",
@@ -3880,6 +3910,16 @@
       "license": "Public domain",
       "author": "Indiana University – Purdue University Fort Wayne"
     },
+    "purdue-university-main-campus": {
+      "name": "Purdue University-Main Campus",
+      "ipeds": "",
+      "wikidata": "",
+      "kind": "override",
+      "file": "Purdue Coat of Arms.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Purdue_Coat_of_Arms.png",
+      "license": "CC BY-SA 4.0",
+      "author": "Eric39022"
+    },
     "queens-university-of-charlotte": {
       "name": "Queens University of Charlotte",
       "ipeds": "199412",
@@ -5494,11 +5534,11 @@
       "name": "University of Chicago",
       "ipeds": "144050",
       "wikidata": "https://www.wikidata.org/entity/Q131252",
-      "kind": "logo",
-      "file": "University of Chicago wordmark.svg",
-      "page": "https://commons.wikimedia.org/wiki/File:University_of_Chicago_wordmark.svg",
+      "kind": "override",
+      "file": "University of Chicago Coat of arms.png",
+      "page": "https://commons.wikimedia.org/wiki/File:University_of_Chicago_Coat_of_arms.png",
       "license": "Public domain",
-      "author": "University of Chicago"
+      "author": "Pierre de Chaignon la Rose"
     },
     "university-of-cincinnati-main-campus": {
       "name": "University of Cincinnati-Main Campus",
@@ -6840,6 +6880,16 @@
       "license": "Public domain",
       "author": "Unknown author Unknown author"
     },
+    "williams-college": {
+      "name": "Williams College",
+      "ipeds": "",
+      "wikidata": "",
+      "kind": "override",
+      "file": "Seal Williams College.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Seal_Williams_College.png",
+      "license": "Public domain",
+      "author": null
+    },
     "williston-state-college": {
       "name": "Williston State College",
       "ipeds": "200341",
@@ -7971,7 +8021,6 @@
     "Green River College",
     "Greenfield Community College",
     "Greenville Technical College",
-    "Grinnell College",
     "Grossmont College",
     "Grossmont-Cuyamaca Community College District",
     "Gulf Coast State College",
@@ -9763,7 +9812,6 @@
     "William James College",
     "William R Moore College of Technology",
     "Williams Baptist University",
-    "Williams College",
     "Williamsburg Technical College",
     "Williamson College of the Trades",
     "Wilson College",
@@ -9851,7 +9899,6 @@
     "Alfred University",
     "Alma College",
     "American Public University System",
-    "Amherst College",
     "Amridge University",
     "Anna Maria College",
     "Arcadia University",
@@ -9921,7 +9968,6 @@
     "Concordia University Texas",
     "Cornell College",
     "D'Youville  University",
-    "Dartmouth College",
     "Davenport University",
     "Davidson College",
     "Davis & Elkins College",
@@ -10072,7 +10118,6 @@
     "Pomona College",
     "Prairie State College",
     "Presbyterian College",
-    "Purdue University-Main Campus",
     "Reed College",
     "Regis University",
     "Reinhardt University",
