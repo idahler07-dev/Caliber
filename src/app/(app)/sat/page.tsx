@@ -5,7 +5,8 @@ import { Cards, Clock, Exam, FileSearch, Layers, Play, Target, TrendUp } from "@
 import { MoreWays } from "@/components/sat/more-ways";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/controls";
-import { CardTitle, FocusStat, MeterBar, TONE_TEXT, bandTone } from "@/components/ui/data";
+import { CardTitle, FocusStat, MeterBar } from "@/components/ui/data";
+import { TONE_TEXT, bandTone } from "@/lib/tone";
 import { PageHeader } from "@/components/ui/layout";
 import { progress, latestRanges, practiceQuota, reviewCounts } from "@/server/sat";
 import { ScoreImport } from "@/components/sat/score-import";
