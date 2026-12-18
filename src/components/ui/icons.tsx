@@ -28,11 +28,10 @@ export type Icon = React.ComponentType<IconProps>;
  * scripts/solar-icons.mjs, so nothing loads at runtime (Daler's icon system,
  * Dec 18). The 12 core Caliber icons live in components/icons/CaliberIcons.tsx.
  */
-/* Solar arrows and chevrons fill only the middle of their 24 box, so they
+/* Solar arrows fill only the middle of their 24 box, so they
    read tiny next to text at the old Phosphor sizes; draw them a step larger. */
 const SCALE: Partial<Record<SolarName, number>> = {
   arrowRight: 1.25, arrowLeft: 1.25,
-  chevronDown: 1.2, chevronUp: 1.2, chevronRight: 1.2, chevronLeft: 1.2,
 };
 const solar = (n: SolarName, name: string): Icon => {
   const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, ...p }, ref) => {
@@ -54,29 +53,72 @@ const solar = (n: SolarName, name: string): Icon => {
   return I as unknown as Icon;
 };
 
+/*
+ * Close, menu and chevrons are plain bold rounded strokes: Solar's duotone
+ * versions put a shape inside the button's own box (close in a circle, menu
+ * in a square) and split chevrons into half-tone triangles, which read as
+ * broken at 16 to 20 px.
+ */
+const stroke = (d: string, name: string): Icon => {
+  const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, ...p }, ref) => (
+    <svg
+      ref={ref}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.25}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={style}
+      aria-hidden={p["aria-hidden"] ?? true}
+      aria-label={p["aria-label"]}
+    >
+      <path d={d} />
+    </svg>
+  ));
+  I.displayName = name;
+  return I as unknown as Icon;
+};
+
+/* Check marks: a solid disc with a white tick, so "Yes" reads at a glance
+   (Solar's half-tone disc looked washed out next to text). */
+const solidCheck = (name: string): Icon => {
+  const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, ...p }, ref) => (
+    <svg ref={ref} width={size} height={size} viewBox="0 0 24 24" className={className} style={style} aria-hidden={p["aria-hidden"] ?? true} aria-label={p["aria-label"]}>
+      <circle cx="12" cy="12" r="10" fill="currentColor" />
+      <path d="M7.6 12.3l2.9 2.9 5.9-6.1" fill="none" stroke="#fff" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ));
+  I.displayName = name;
+  return I as unknown as Icon;
+};
+
 export const ArrowLeft = solar("arrowLeft", "ArrowLeft");
 export const ArrowRight = solar("arrowRight", "ArrowRight");
 export const ArrowUp = solar("ArrowUp", "ArrowUp");
 export const Bookmark = solar("Bookmark", "Bookmark");
 export const Calendar = solar("Calendar", "Calendar");
 export const AlertCircle = solar("AlertCircle", "AlertCircle");
-export const CheckCircle = solar("check", "CheckCircle");
+export const CheckCircle = solidCheck("CheckCircle");
 export const HelpCircle = solar("HelpCircle", "HelpCircle");
 export const Clock = solar("Clock", "Clock");
-export const ChevronRight = solar("chevronRight", "ChevronRight");
+export const ChevronRight = stroke("M9.5 6l6 6-6 6", "ChevronRight");
 export const GraduationCap = solar("GraduationCap", "GraduationCap");
 export const Info = solar("Info", "Info");
 export const ListPlus = solar("ListPlus", "ListPlus");
-export const Plus = solar("plus", "Plus");
+export const Plus = stroke("M12 5.5v13M5.5 12h13", "Plus");
 export const Minus = solar("Minus", "Minus");
 export const Undo = solar("Undo", "Undo");
 export const Search = solar("Search", "Search");
 export const Sliders = solar("Sliders", "Sliders");
 export const Trash = solar("trash", "Trash");
 export const Offline = solar("Offline", "Offline");
-export const Close = solar("close", "Close");
+export const Close = stroke("M6.5 6.5l11 11M17.5 6.5l-11 11", "Close");
 export const Book = solar("Book", "Book");
-export const Check = solar("check", "Check");
+export const Check = stroke("M5.5 12.5l4.5 4.5 8.5-9", "Check");
 export const File = solar("File", "File");
 export const Home = solar("Home", "Home");
 export const Grid = solar("Grid", "Grid");
@@ -103,12 +145,12 @@ export const BookOpenText = solar("BookOpenText", "BookOpenText");
 export const BookmarkCheck = solar("BookmarkCheck", "BookmarkCheck");
 export const Calculator = solar("Calculator", "Calculator");
 export const CalendarClock = solar("CalendarClock", "CalendarClock");
-export const CheckCircle2 = solar("check", "CheckCircle2");
+export const CheckCircle2 = solidCheck("CheckCircle2");
 export const CheckSquare = solar("CheckSquare", "CheckSquare");
-export const ChevronDown = solar("chevronDown", "ChevronDown");
+export const ChevronDown = stroke("M6 9.5l6 6 6-6", "ChevronDown");
 export const Circle = solar("Circle", "Circle");
 export const CircleAlert = solar("CircleAlert", "CircleAlert");
-export const CircleCheck = solar("check", "CircleCheck");
+export const CircleCheck = solidCheck("CircleCheck");
 export const CircleHelp = solar("CircleHelp", "CircleHelp");
 export const Compass = solar("Compass", "Compass");
 export const CreditCard = solar("CreditCard", "CreditCard");
@@ -122,7 +164,7 @@ export const Flag = solar("Flag", "Flag");
 export const Layers = solar("Layers", "Layers");
 export const Lock = solar("Lock", "Lock");
 export const LogOut = solar("LogOut", "LogOut");
-export const Menu = solar("menu", "Menu");
+export const Menu = stroke("M4.5 8.5h15M4.5 15.5h15", "Menu");
 export const Play = solar("Play", "Play");
 export const RefreshCw = solar("RefreshCw", "RefreshCw");
 export const RotateCcw = solar("RotateCcw", "RotateCcw");
@@ -133,7 +175,7 @@ export const ShieldCheck = solar("ShieldCheck", "ShieldCheck");
 export const Sparkles = solar("Sparkles", "Sparkles");
 export const Users = solar("Users", "Users");
 export const WifiOff = solar("WifiOff", "WifiOff");
-export const X = solar("close", "X");
+export const X = stroke("M6.5 6.5l11 11M17.5 6.5l-11 11", "X");
 export const Trash2 = solar("trash", "Trash2");
 export const ArrowDown = solar("ArrowDown", "ArrowDown");
 export const Bank = solar("Bank", "Bank");

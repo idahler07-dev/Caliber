@@ -120,6 +120,8 @@
   --color-violet-text: var(--violet-text);
   --color-icon-tile: var(--icon-tile);
   --color-icon-tile-on: var(--icon-tile-on);
+  --color-icon-tile-line: var(--icon-tile-line);
+  --color-icon-tile-line-on: var(--icon-tile-line-on);
   --color-pink: var(--pink);
   --color-pink-bg: var(--pink-bg);
   --color-pink-text: var(--pink-text);
@@ -250,9 +252,12 @@
   --ci-ink: #181614;
   --ci-stone: #e3ddd3;
   --ci-accent: #ea580c;
-  --icon-tile: #f2efe9;
+  /* Icon tile: white with a warm hairline so the stone parts of each icon
+     read clearly (a stone tile swallowed them). Orange tint when active. */
+  --icon-tile: #ffffff;
+  --icon-tile-line: #e6e0d6;
   --icon-tile-on: #fff1e8;
-  --icon-ink-on: #c2410c;
+  --icon-tile-line-on: #f7c9a6;
   /* English tests: the fifth tool colour, so no two tools share one. */
   --pink: #d6409f; /* radix pink 9 */
   --pink-bg: #fee9f5; /* pink 3 */

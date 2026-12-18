@@ -41,10 +41,6 @@ const TONE: Record<ToneKey, { tile: string; stage: string; dot: string; text: st
 
 type IconT = CaliberIconName;
 
-function IconTile({ icon, size = "md" }: { icon: IconT; tone?: ToneKey; size?: "md" | "lg" }) {
-  return <ToolIcon name={icon} size={size} />;
-}
-
 function Overline({ children, tone }: { children: React.ReactNode; tone?: ToneKey }) {
   return (
     <div className={cn("mb-4 inline-flex items-center gap-2 text-label font-semibold", tone ? TONE[tone].text : "text-muted-foreground")}>
@@ -74,9 +70,9 @@ function Spotlight({ id, tone, icon, overline, title, body, href, cta, flip, chi
   return (
     <section aria-labelledby={id} className={cn("grid items-center gap-10 lg:gap-20", flip ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]")}>
       <Reveal className={cn("max-w-[30rem]", flip && "lg:order-2")}>
-        <IconTile icon={icon} tone={tone} size="lg" />
-        <div className="mt-6">
-          <Overline tone={tone}>{overline}</Overline>
+        <div className="mb-5 flex items-center gap-3">
+          <ToolIcon name={icon} size="sm" />
+          <span className={cn("text-label font-semibold", TONE[tone].text)}>{overline}</span>
         </div>
         <h2 id={id} className="text-[32px] leading-[38px] font-semibold tracking-[-0.035em] text-balance text-ink sm:text-[44px] sm:leading-[48px]">
           <WordReveal text={title} />
@@ -168,9 +164,11 @@ export default function LandingPage() {
                   className="group relative overflow-hidden rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_var(--border),var(--sh-sm)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--border),var(--sh-lg)] sm:p-7"
                 >
                   <span aria-hidden="true" className={cn("absolute inset-x-0 top-0 h-1", TONE[p.tone].dot)} />
-                  <IconTile icon={p.icon} tone={p.tone} size="lg" />
-                  <h3 className="mt-6 text-title font-semibold tracking-[-0.015em] text-ink">{p.title}</h3>
-                  <p className="mt-2 text-body text-ink-2">{p.line}</p>
+                  <div className="flex items-center gap-3.5">
+                    <ToolIcon name={p.icon} size="md" />
+                    <h3 className="text-title font-semibold tracking-[-0.015em] text-ink">{p.title}</h3>
+                  </div>
+                  <p className="mt-4 text-body text-ink-2">{p.line}</p>
                   <TextLink href={p.href} className="mt-4">
                     {p.cta}
                   </TextLink>
@@ -247,19 +245,19 @@ export default function LandingPage() {
                 </h2>
               </div>
             </Reveal>
-            <StaggerList className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {FREE_TOOLS.map((t) => (
-                <StaggerItem key={t.href} className="h-full">
+            <StaggerList className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+              {FREE_TOOLS.map((t, i) => (
+                <StaggerItem key={t.href} className={cn("h-full", i < 3 ? "lg:col-span-2" : "lg:col-span-3")}>
                   <Link
                     href={t.href}
-                    className="group flex h-full items-center gap-4 rounded-[20px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--border),var(--sh-md)] focus-visible:outline-ring lg:flex-col lg:items-start lg:gap-0 lg:p-5"
+                    className="group flex h-full items-center gap-4 rounded-[20px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--border),var(--sh-md)] focus-visible:outline-ring lg:p-5"
                   >
-                    <ToolTile id={t.id} size="lg" />
-                    <span className="min-w-0 flex-1 lg:mt-8">
+                    <ToolTile id={t.id} size="md" />
+                    <span className="min-w-0 flex-1">
                       <span className="block text-body font-semibold text-ink">{t.label}</span>
                       <span className="mt-0.5 block text-label text-muted-foreground">{t.line}</span>
                     </span>
-                    <ArrowRight className="size-5 shrink-0 text-muted-foreground transition duration-150 group-hover:translate-x-0.5 group-hover:text-ink lg:hidden" aria-hidden="true" />
+                    <ArrowRight className="size-5 shrink-0 text-muted-foreground transition duration-150 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
                   </Link>
                 </StaggerItem>
               ))}

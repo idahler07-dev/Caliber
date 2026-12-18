@@ -31,10 +31,12 @@ test.describe("public", () => {
 
   test("English converter shows each test maker's logo alone, named for screen readers", async ({ page }) => {
     await page.goto("/tools/english-converter");
+    await page.getByRole("button", { name: /^Test:/ }).click();
     for (const id of ["toefl", "ielts", "duolingo-english-test"]) {
       await expectLoaded(page.locator(`img[data-org-logo="${id}"]`).first());
     }
-    await expect(page.getByRole("button", { name: "IELTS Academic" })).toBeVisible();
+    await expect(page.getByRole("menuitemradio", { name: "IELTS Academic" })).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(page.locator("footer")).toContainText("not affiliated with Caliber");
   });
 });

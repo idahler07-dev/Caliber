@@ -72,3 +72,11 @@ These rules apply to every page. If a change breaks one, say why in the PR.
 - They sit in one `ToolIcon` tile: warm stone #F2EFE9, and #FFF1E8 with orange on hover or active. Per-tool rainbow tiles are gone; area colours stay on chips, bars and text only.
 - Every other icon is Solar Bold Duotone via `@iconify/react`, copied into `solar-data.ts` by `scripts/solar-icons.mjs` (no runtime fetch). Phosphor is removed.
 - No hover zoom on tiles or cards.
+
+## Round 7 (Dec 18): icons from the sheet, pickers
+
+- The 12 core icons are now traced from Daler's sheet (scripts/trace-icons.py: one vector path per colour), so they match it shape for shape.
+- ToolIcon tile is white with a warm hairline (#E6E0D6), not stone: a stone tile hid the stone parts of each icon. Hover/active: #FFF1E8 with an orange hairline.
+- Icons sit in the same row as their label (spotlight label, part card title, tool rows). Never an icon alone on its own row.
+- Close, menu, chevrons, plus and tick are plain bold rounded strokes; "Yes" checks are a solid disc with a white tick. Solar's duotone versions read as broken at small sizes.
+- Choices with several fixed options use one dropdown (PickMenu): chosen value large, tap to switch. GPA scale (IB, A-level, 100%, 4.0, 5.0) sits beside the grade input with its unit; English test and essay application use the same menu.

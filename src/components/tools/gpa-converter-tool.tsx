@@ -8,8 +8,8 @@ import type { GradeScale } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
+import { PickMenu } from "@/components/tools/pick-menu";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
-import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
 
 export type ToolCollegeRow = {
@@ -32,47 +32,19 @@ export type ToolCollegeRow = {
 type ScaleOption = {
   id: Exclude<GradeScale, "OTHER">;
   label: string;
+  suffix: string;
   placeholder: string;
   helper: string;
   defaultSample: string;
 };
 
+/* Short labels, in the order most applicants abroad use them. */
 const SCALE_OPTIONS: ScaleOption[] = [
-  {
-    id: "PERCENT_100",
-    label: "100% scale",
-    placeholder: "92",
-    helper: "Your average as a percentage, from 0 to 100.",
-    defaultSample: "92",
-  },
-  {
-    id: "GPA_5",
-    label: "5.0 scale",
-    placeholder: "4.6",
-    helper: "Your average on a 5-point scale, from 0 to 5.",
-    defaultSample: "4.6",
-  },
-  {
-    id: "IB_45",
-    label: "IB Diploma",
-    placeholder: "39",
-    helper: "Your predicted or final IB total, out of 45.",
-    defaultSample: "39",
-  },
-  {
-    id: "A_LEVELS",
-    label: "UK A-Levels",
-    placeholder: "A*AA",
-    helper: "Your A-Level grades together, like A*AA or AAB.",
-    defaultSample: "A*AA",
-  },
-  {
-    id: "GPA_4",
-    label: "4.0 scale",
-    placeholder: "3.85",
-    helper: "Your GPA up to 4.3. Anything above 4.0 counts as 4.0.",
-    defaultSample: "3.85",
-  },
+  { id: "IB_45", label: "IB", suffix: "/ 45", placeholder: "39", helper: "Your IB total, out of 45.", defaultSample: "39" },
+  { id: "A_LEVELS", label: "A-level", suffix: "", placeholder: "A*AA", helper: "Your A-level grades together, like A*AA.", defaultSample: "A*AA" },
+  { id: "PERCENT_100", label: "100%", suffix: "%", placeholder: "92", helper: "Your average, from 0 to 100.", defaultSample: "92" },
+  { id: "GPA_4", label: "4.0", suffix: "/ 4.0", placeholder: "3.85", helper: "Your GPA, up to 4.3.", defaultSample: "3.85" },
+  { id: "GPA_5", label: "5.0", suffix: "/ 5.0", placeholder: "4.6", helper: "Your average, from 0 to 5.", defaultSample: "4.6" },
 ];
 
 export function GpaConverterTool({
@@ -82,8 +54,8 @@ export function GpaConverterTool({
   colleges: ToolCollegeRow[];
   isSignedIn: boolean;
 }) {
-  const [scale, setScale] = React.useState<Exclude<GradeScale, "OTHER">>("PERCENT_100");
-  const [rawValue, setRawValue] = React.useState("92");
+  const [scale, setScale] = React.useState<Exclude<GradeScale, "OTHER">>("IB_45");
+  const [rawValue, setRawValue] = React.useState("39");
 
   const activeScale =
     SCALE_OPTIONS.find((opt) => opt.id === scale) ?? SCALE_OPTIONS[0];
@@ -108,49 +80,44 @@ export function GpaConverterTool({
         signedIn={isSignedIn}
         title="GPA converter"
         lede="Your grades on the US 4.0 scale."
-        facts={["Percent, 5.0, IB and A-Level", "US 4.0 result", "Colleges near your GPA"]}
+        facts={["IB, A-level, 100%, 4.0, 5.0", "Colleges near your GPA"]}
       />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <Card className="gap-6 p-6">
-          <div className="space-y-2.5">
-            <Label>1. Your school&apos;s grading scale</Label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {SCALE_OPTIONS.map((opt) => {
-                const selected = scale === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => {
-                      setScale(opt.id);
-                      setRawValue(opt.defaultSample);
-                    }}
-                    aria-pressed={selected}
-                    className={cn(
-                      "min-h-11 cursor-pointer rounded-[12px] px-3 text-sm font-medium whitespace-nowrap text-ink outline-none transition-[box-shadow,background-color] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
-                      selected ? "bg-white font-semibold text-ink shadow-[0_0_0_1.5px_var(--ink)]" : "bg-white shadow-[0_0_0_1px_var(--border)] hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)]",
-                    )}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
+          <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3">
+            <div className="space-y-2">
+              <Label id="gpa-scale-label">Scale</Label>
+              <PickMenu
+                label="Scale"
+                value={scale}
+                onChange={(v) => {
+                  setScale(v);
+                  setRawValue(SCALE_OPTIONS.find((o) => o.id === v)?.defaultSample ?? "");
+                }}
+                options={SCALE_OPTIONS.map((o) => ({ value: o.id, view: o.label, text: o.label }))}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="gpa-raw-input">Grade</Label>
+              <div className="relative">
+                <Input
+                  id="gpa-raw-input"
+                  value={rawValue}
+                  onChange={(e) => setRawValue(e.target.value)}
+                  placeholder={activeScale.placeholder}
+                  aria-invalid={invalidInput || undefined}
+                  className="min-h-14 pr-16 text-body font-semibold tabular-nums"
+                />
+                {activeScale.suffix ? (
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-body text-muted-foreground">
+                    {activeScale.suffix}
+                  </span>
+                ) : null}
+              </div>
             </div>
           </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="gpa-raw-input">2. Your average or grades</Label>
-            <Input
-              id="gpa-raw-input"
-              value={rawValue}
-              onChange={(e) => setRawValue(e.target.value)}
-              placeholder={activeScale.placeholder}
-              aria-invalid={invalidInput || undefined}
-              className="max-w-xs"
-            />
-            {invalidInput && <FieldError msg={`That isn't a grade on this scale. ${activeScale.helper}`} />}
-          </div>
+          {invalidInput && <FieldError msg={`That isn't a grade on this scale. ${activeScale.helper}`} />}
         </Card>
 
         <div className="lg:sticky lg:top-28">
