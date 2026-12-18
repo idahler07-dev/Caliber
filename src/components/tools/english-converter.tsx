@@ -13,7 +13,7 @@ import {
 } from "@/lib/admissions/english-converter";
 import { en } from "@/messages/en";
 import type { EnglishMinimumRow } from "@/server/tools";
-import { ChoiceButton } from "./choice-button";
+import { PickMenu } from "./pick-menu";
 import { CollegeLogo } from "@/components/ui/data";
 import { OrgLogo } from "@/components/ui/org-logo";
 import type { OrgId } from "@/lib/org-logos";
@@ -58,25 +58,26 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <Card className="gap-5 p-6">
-          <div className="space-y-2.5">
-            <Label id="english-test-label">Test</Label>
-            <div role="group" aria-labelledby="english-test-label" className="grid grid-cols-2 gap-2">
-              {ENGLISH_TESTS.map((t) => (
-                <ChoiceButton
-                  key={t.id}
-                  selected={test === t.id}
-                  onClick={() => {
-                    setTest(t.id);
-                    setRaw(t.example);
-                  }}
-                  className="flex h-16 flex-col items-start justify-center gap-1 px-3"
-                >
-                  <OrgLogo id={TEST_ORG[t.id]} size="sm" decorative />
-                  {TEST_NOTE[t.id] ? <span className="text-caption font-medium text-muted-foreground">{TEST_NOTE[t.id]}</span> : null}
-                  <span className="sr-only">{t.label}</span>
-                </ChoiceButton>
-              ))}
-            </div>
+          <div className="space-y-2">
+            <Label>Test</Label>
+            <PickMenu
+              label="Test"
+              value={test}
+              onChange={(v) => {
+                setTest(v);
+                setRaw(String(ENGLISH_TESTS.find((t) => t.id === v)?.example ?? ""));
+              }}
+              options={ENGLISH_TESTS.map((t) => ({
+                value: t.id,
+                text: t.label,
+                view: (
+                  <span className="flex items-center gap-3">
+                    <OrgLogo id={TEST_ORG[t.id]} size="sm" decorative />
+                    {TEST_NOTE[t.id] ? <span className="text-label font-medium text-muted-foreground">{TEST_NOTE[t.id]}</span> : null}
+                  </span>
+                ),
+              }))}
+            />
           </div>
 
           <div className="space-y-2">
