@@ -375,7 +375,7 @@ export function AppShell({
       {/* Phone sticky top bar (<768px) */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-white/92 px-4 backdrop-blur-md md:hidden">
         <Link href="/home" className="inline-flex min-h-11 items-center gap-2">
-          <CaliberMark className="h-7" />
+          <CaliberMark />
           <span className="text-sm font-semibold tracking-[-0.01em] text-ink">
             {en.brand.name}
           </span>
@@ -421,7 +421,7 @@ export function AppShell({
             aria-label="Caliber Home"
             className="grid size-11 place-items-center rounded-xl"
           >
-            <CaliberMark className="h-7" />
+            <CaliberMark />
           </Link>
           <Button
             type="button"
@@ -463,7 +463,7 @@ export function AppShell({
         <aside className="sticky top-0 hidden h-screen flex-col gap-4 overflow-y-auto border-r bg-subtle px-3.5 py-5 lg:flex">
           <div className="px-2">
             <Link href="/home" className="inline-flex items-center">
-              <CaliberLogo className="h-7" />
+              <CaliberLogo />
             </Link>
           </div>
 

@@ -1,45 +1,102 @@
-import { useId } from "react";
-import { LOGO_VIEWBOX, MARK_VIEWBOX, appIconInner, logoInner, markInner, type LogoTone } from "@/lib/caliber-brand";
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /*
- * The markup comes from src/lib/caliber-brand.ts (static artwork, no user
- * input), shared with the icon generator so the app and the files match.
+ * Caliber's logo (Daler, Dec 18: the final mark). Inline SVG only, never a
+ * raster. The C is the paper-coloured letter; the orange square is the
+ * calibration notch. Geometry and tokens are the brief's own.
+ *
+ *   CaliberMark: the C alone (icon-only spots: nav, empty states, chat).
+ *   CaliberLogo: the C with the lowercase "caliber" wordmark.
+ *
+ * variant: "tile" (charcoal square behind the C), "bare" (charcoal C on light
+ * surfaces, the default), "dark" (paper C for dark backgrounds).
  */
 
-type Props = { className?: string; title?: string; tone?: LogoTone };
+export type LogoVariant = "tile" | "bare" | "dark";
 
-function useSvgId() {
-  return useId().replace(/[^a-zA-Z0-9-]/g, "");
-}
+const INK = "#181614";
+const PAPER = "#FAF9F6";
+const ORANGE = "#EA580C";
+const EASE = [0.22, 1, 0.36, 1] as const;
 
-function Svg({ viewBox, className, title, html }: { viewBox: string; className?: string; title?: string; html: string }) {
+const C_PATH = "M37 13.15A19.5 19.5 0 1 0 50.71 37.5H41.53A11 11 0 1 1 37 22.2V13.15Z";
+
+function Glyph({ variant, animate }: { variant: LogoVariant; animate: boolean }) {
+  const reduce = useReducedMotion();
+  const move = animate && !reduce;
+  const letter = variant === "dark" ? PAPER : INK;
   return (
-    <svg
-      viewBox={viewBox}
-      className={cn("shrink-0", className)}
-      role={title ? "img" : undefined}
-      aria-label={title}
-      aria-hidden={title ? undefined : true}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" className="block size-full overflow-visible">
+      {variant === "tile" ? <rect width="64" height="64" rx="14" fill={INK} /> : null}
+      <path d={C_PATH} fill={variant === "tile" ? PAPER : letter} />
+      <motion.rect
+        x="37"
+        y="16.5"
+        width="11.5"
+        height="11.5"
+        fill={ORANGE}
+        initial={move ? { x: 41 } : false}
+        animate={{ x: 37 }}
+        whileHover={move ? { x: 39 } : undefined}
+        transition={{ duration: 0.45, ease: EASE }}
+      />
+    </svg>
   );
 }
 
-/** Cal: the tangerine C with dark eyes. */
-export function CaliberMark({ className, title, tone = "light" }: Props) {
-  const id = useSvgId();
-  return <Svg viewBox={MARK_VIEWBOX} className={cn("h-8 w-auto", className)} title={title} html={markInner(tone, id)} />;
+/** The C alone. `size` sets the square in px; className can still override. */
+export function CaliberMark({
+  size = 28,
+  variant = "bare",
+  className,
+  animate = false,
+}: {
+  size?: number;
+  variant?: LogoVariant;
+  className?: string;
+  animate?: boolean;
+}) {
+  return (
+    <span className={cn("inline-block shrink-0", className)} style={{ width: size, height: size }} data-caliber-mark="">
+      <Glyph variant={variant} animate={animate} />
+    </span>
+  );
 }
 
-/** Full logo: Cal + "caliber" with the coral i-dot. */
-export function CaliberLogo({ className, title = "Caliber", tone = "light" }: Props) {
-  const id = useSvgId();
-  return <Svg viewBox={LOGO_VIEWBOX} className={cn("h-7 w-auto", className)} title={title} html={logoInner(tone, id)} />;
-}
-
-/** The app icon tile (tangerine squircle, white C). */
-export function CaliberAppIcon({ className, title }: { className?: string; title?: string }) {
-  const id = useSvgId();
-  return <Svg viewBox="0 0 120 120" className={cn("size-10", className)} title={title} html={appIconInner(id)} />;
+/** The C and the lowercase wordmark. */
+export function CaliberLogo({
+  size = 28,
+  variant = "bare",
+  showWordmark = true,
+  className,
+  animate = true,
+}: {
+  size?: number;
+  variant?: LogoVariant;
+  showWordmark?: boolean;
+  className?: string;
+  animate?: boolean;
+}) {
+  const word = variant === "dark" ? PAPER : INK;
+  return (
+    <span
+      role={showWordmark ? "img" : undefined}
+      aria-label={showWordmark ? "Caliber" : undefined}
+      className={cn("inline-flex items-center gap-2.5", className)}
+    >
+      <CaliberMark size={size} variant={variant} animate={animate} />
+      {showWordmark ? (
+        <span
+          aria-hidden="true"
+          className="font-sans leading-none font-semibold tracking-[-0.03em] select-none"
+          style={{ fontSize: size * 0.78, color: word }}
+        >
+          caliber
+        </span>
+      ) : null}
+    </span>
+  );
 }

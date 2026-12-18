@@ -841,7 +841,7 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
         <div className="mx-auto grid h-16 max-w-[1040px] grid-cols-[auto_1fr_auto] items-center gap-4 px-4">
           <div className="flex items-center gap-1">
             <Link href="/" aria-label="Caliber home" className="grid size-9 place-items-center rounded-[10px] max-sm:hidden">
-              <CaliberMark className="size-7" />
+              <CaliberMark />
             </Link>
             <Button variant="ghost" size="sm" onClick={back} disabled={typeof step !== "number" || step === 0} aria-label="Back to the previous question">
               <ArrowLeft />

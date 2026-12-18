@@ -39,7 +39,7 @@ export function PublicHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Link href="/" className="inline-flex min-h-11 items-center" aria-label="Caliber home">
-            <CaliberLogo className="h-7" />
+            <CaliberLogo />
           </Link>
 
           <nav aria-label="Public navigation" className="hidden items-center gap-1 md:flex">

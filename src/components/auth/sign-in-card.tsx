@@ -206,7 +206,7 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
               {step === "start" ? (
                 <>
                   <Link href="/" aria-label="Caliber home" className="inline-flex">
-                    <CaliberLogo className="h-7" />
+                    <CaliberLogo />
                   </Link>
                   <h1 className="mt-8 text-[28px] leading-9 font-semibold tracking-[-.025em]">{en.auth.heading}</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">New here? Signing in creates your account.</p>
