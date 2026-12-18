@@ -66,7 +66,7 @@ export default async function ApplicationsPage() {
       <PageHeader
         kicker="Apply"
         title="Applications"
-        lede="Checklists across Common App, UC, Coalition, and Direct portals, including ISFAA and fee waivers."
+        lede="Every form, essay and round for each college on your list."
       />
       <ApplicationsView applications={applications} startable={startable} />
     </div>

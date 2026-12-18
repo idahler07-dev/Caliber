@@ -69,8 +69,7 @@ export function PlatformLogoChoice<T extends string>({
               on && "text-ink shadow-[0_0_0_1.5px_var(--ink)] hover:shadow-[0_0_0_1.5px_var(--ink)]",
             )}
           >
-            {o.platform ? <PlatformLogo id={o.platform} size="sm" decorative /> : null}
-            <span className={o.platform ? "sr-only" : undefined}>{o.text}</span>
+            {o.text}
           </button>
         );
       })}

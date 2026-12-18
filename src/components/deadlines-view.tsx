@@ -85,7 +85,6 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
               id="dl-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Ask teacher for recommendation"
               maxLength={120}
               required
             />

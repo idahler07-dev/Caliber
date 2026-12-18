@@ -29,14 +29,10 @@ test.describe("public", () => {
     await expectLoaded(page.locator('img[data-illustration="search"]'));
   });
 
-  test("English converter shows each test maker's logo and the not-affiliated note", async ({ page }) => {
+  test("English converter names each test in words, with no test-maker logos", async ({ page }) => {
     await page.goto("/tools/english-converter");
-    for (const id of ["toefl", "ielts", "duolingo-english-test"]) {
-      await expectLoaded(page.locator(`img[data-org-logo="${id}"]`).first());
-    }
-    await expect(page.getByTestId("org-not-affiliated")).toHaveText(
-      "Logos belong to ETS, the IELTS partners and Duolingo. Caliber is not affiliated with them.",
-    );
+    await expect(page.getByRole("button", { name: "IELTS Academic" })).toBeVisible();
+    await expect(page.locator("img[data-org-logo]")).toHaveCount(0);
   });
 });
 
@@ -46,15 +42,12 @@ test.describe("signed in", () => {
     test.skip(info.project.name !== "laptop", "laptop only");
   });
 
-  test("official questions page shows the College Board logo with its note", async ({ page }) => {
+  test("SAT pages name College Board and Bluebook in words, with no logos", async ({ page }) => {
     await page.goto("/sat/official");
-    await expectLoaded(page.getByRole("img", { name: "College Board logo" }));
-    await expect(page.getByText("Logo belongs to College Board. Caliber is not affiliated with it.")).toBeVisible();
-  });
-
-  test("practice filters mark the Bluebook switch with its logo", async ({ page }) => {
+    await expect(page.getByTestId("official-note")).toBeVisible();
+    await expect(page.locator("img[data-org-logo]")).toHaveCount(0);
     await page.goto("/sat/practice");
-    await expectLoaded(page.locator('img[data-org-logo="bluebook"]'));
     await expect(page.getByText("Skip Bluebook test questions")).toBeVisible();
+    await expect(page.locator("img[data-org-logo]")).toHaveCount(0);
   });
 });

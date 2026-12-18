@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card, FieldError, Input, Label } from "@/components/ui/controls";
 import { CardTitle } from "@/components/ui/data";
 import { Clipboard } from "@/components/ui/icons";
-import { OrgLogo } from "@/components/ui/org-logo";
 import { orgNotAffiliated } from "@/lib/org-logos";
 
 type Row = { id: string; score: number; ebrw: number | null; math: number | null; takenAt: string | null };
@@ -52,7 +51,6 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
     <Card className="gap-4" data-testid="score-import">
       <CardTitle icon={Clipboard} title="Official SAT scores" />
       <div className="-mt-1 flex flex-col gap-2">
-        <OrgLogo id="college-board" size="xs" />
         <p className="text-sm text-ink-2">From your College Board score report. They count toward your college fit.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">

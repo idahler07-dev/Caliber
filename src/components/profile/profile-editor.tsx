@@ -15,7 +15,6 @@ import type {
 } from "@/generated/prisma/client";
 import { Badge, Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
 import { Button } from "@/components/ui/button";
-import { OrgLogo } from "@/components/ui/org-logo";
 import { BUDGET_BAND_META, POPULAR_MAJORS } from "@/lib/admissions/countries";
 import { evaluateEnglishValidity } from "@/lib/admissions/english-expiry";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
@@ -73,7 +72,7 @@ const GPA_SCALES: Array<{ value: GradeScale; label: string }> = [
   { value: "GPA_5", label: "5.0 scale" },
   { value: "PERCENT_100", label: "100-point percentage" },
   { value: "IB_45", label: "IB Diploma (out of 45)" },
-  { value: "A_LEVELS", label: "A-Levels (e.g. A*AA)" },
+  { value: "A_LEVELS", label: "A-Levels" },
   { value: "OTHER", label: "Other scale (manual 4.0 estimate)" },
 ];
 
@@ -422,7 +421,6 @@ export function ProfileEditor({
                 id="prof-curriculum"
                 value={curriculum}
                 onChange={(e) => setCurriculum(e.target.value)}
-                placeholder="e.g. IB, A-Levels, CBSE, National"
                 maxLength={80}
               />
             </div>
@@ -459,12 +457,12 @@ export function ProfileEditor({
                 onChange={(e) => setGpaRaw(e.target.value)}
                 placeholder={
                   gpaScale === "A_LEVELS"
-                    ? "e.g. A*AA"
+                    ? "A*AA"
                     : gpaScale === "IB_45"
-                      ? "e.g. 40"
+                      ? "40"
                       : gpaScale === "PERCENT_100"
-                        ? "e.g. 92"
-                        : "e.g. 3.85"
+                        ? "92"
+                        : "3.85"
                 }
                 maxLength={40}
               />
@@ -483,7 +481,7 @@ export function ProfileEditor({
                   max={4}
                   value={manualGpa4}
                   onChange={(e) => setManualGpa4(e.target.value)}
-                  placeholder="e.g. 3.70"
+                  placeholder="3.70"
                 />
               </div>
             ) : null}
@@ -495,7 +493,6 @@ export function ProfileEditor({
                 list="prof-major-list"
                 value={intendedMajor}
                 onChange={(e) => setIntendedMajor(e.target.value)}
-                placeholder="Computer Science"
                 maxLength={80}
               />
               <datalist id="prof-major-list">
@@ -621,12 +618,6 @@ export function ProfileEditor({
               <div className="space-y-1.5">
                 <div className="flex min-h-5 items-center justify-between gap-2">
                   <Label htmlFor="prof-eng-type">English proof</Label>
-                  {englishTestType === "IELTS" || englishTestType === "TOEFL" || englishTestType === "DUOLINGO" ? (
-                    <OrgLogo
-                      id={englishTestType === "IELTS" ? "ielts" : englishTestType === "TOEFL" ? "toefl" : "duolingo-english-test"}
-                      size="xs"
-                    />
-                  ) : null}
                 </div>
                 <NativeSelect
          id="prof-eng-type"
@@ -654,10 +645,10 @@ export function ProfileEditor({
                       onChange={(e) => setEnglishTestScore(e.target.value)}
                       placeholder={
                         englishTestType === "IELTS"
-                          ? "e.g. 7.5"
+                          ? "7.5"
                           : englishTestType === "TOEFL"
-                            ? "e.g. 105"
-                            : "e.g. 130"
+                            ? "105"
+                            : "130"
                       }
                       maxLength={40}
                     />
@@ -681,7 +672,6 @@ export function ProfileEditor({
                     id="prof-eng-waiver"
                     value={englishWaiverNote}
                     onChange={(e) => setEnglishWaiverNote(e.target.value)}
-                    placeholder="e.g. 4 years of English-medium instruction (IB Diploma)"
                     maxLength={240}
                   />
                 </div>
@@ -763,7 +753,6 @@ export function ProfileEditor({
                   id="act-title"
                   value={actTitle}
                   onChange={(e) => setActTitle(e.target.value)}
-                  placeholder="Robotics Club"
                   maxLength={80}
                   required
                 />
@@ -777,7 +766,6 @@ export function ProfileEditor({
                   id="act-role"
                   value={actRole}
                   onChange={(e) => setActRole(e.target.value.slice(0, COMMON_APP_LIMITS.role))}
-                  placeholder="Captain"
                   maxLength={COMMON_APP_LIMITS.role}
                   aria-describedby="act-role-count"
                 />
@@ -791,7 +779,6 @@ export function ProfileEditor({
                   id="act-org"
                   value={actOrg}
                   onChange={(e) => setActOrg(e.target.value.slice(0, COMMON_APP_LIMITS.organization))}
-                  placeholder="High school"
                   maxLength={COMMON_APP_LIMITS.organization}
                   aria-describedby="act-org-count"
                 />
@@ -808,7 +795,6 @@ export function ProfileEditor({
                   rows={2}
                   value={actDesc}
                   onChange={(e) => setActDesc(e.target.value.slice(0, COMMON_APP_LIMITS.description))}
-                  placeholder="Led 12 students to build a solar car; placed 3rd nationally"
                   maxLength={COMMON_APP_LIMITS.description}
                   aria-describedby="act-desc-count act-desc-tips"
                 />
@@ -896,7 +882,6 @@ export function ProfileEditor({
                 id="honor-title"
                 value={honorTitle}
                 onChange={(e) => setHonorTitle(e.target.value)}
-                placeholder="e.g. National Math Olympiad Finalist"
                 maxLength={100}
                 required
               />
@@ -922,7 +907,6 @@ export function ProfileEditor({
                 id="honor-grade"
                 value={honorGrade}
                 onChange={(e) => setHonorGrade(e.target.value)}
-                placeholder="e.g. Grade 11"
                 maxLength={40}
               />
             </div>

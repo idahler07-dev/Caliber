@@ -17,7 +17,6 @@ import {
   type Source,
 } from "@/lib/essays/library";
 import { cn } from "@/lib/utils";
-import { PLATFORM_NOT_AFFILIATED } from "./platform-logo";
 
 type Mode = "main" | "supplements";
 
@@ -129,14 +128,10 @@ export function PromptPicker({
                   aria-pressed={on}
                   onClick={() => setPlatformId(g.id)}
                   className={cn(
-                    "flex cursor-pointer flex-col items-start gap-3 rounded-[16px] bg-white p-4 text-left shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.22)] focus-visible:outline-ring",
+                    "flex cursor-pointer flex-col items-start gap-1 rounded-[16px] bg-white p-4 text-left shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.22)] focus-visible:outline-ring",
                     on && "shadow-[0_0_0_1.5px_var(--ink)] hover:shadow-[0_0_0_1.5px_var(--ink)]",
                   )}
                 >
-                  <span className={cn("flex h-9 items-center", g.logo.onDark && "overflow-hidden rounded-md")}>
-                    {/* Official logo from the organisation's own site; see public/brand/platforms/SOURCES.md. */}
-                    <img src={g.logo.src} alt={g.logo.alt} width={g.logo.width} height={g.logo.height} className="h-full w-auto max-w-[140px] object-contain" />
-                  </span>
                   <span className="space-y-0.5">
                     <span className="block text-label font-semibold text-ink">{g.name}</span>
                     <span className="block text-caption text-muted-foreground">{g.rule}</span>
@@ -214,9 +209,6 @@ export function PromptPicker({
         </div>
       )}
 
-      <p className="text-caption text-muted-foreground">
-        {PLATFORM_NOT_AFFILIATED}
-      </p>
     </div>
   );
 }

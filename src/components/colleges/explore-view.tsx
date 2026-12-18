@@ -2,8 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Bank, Clipboard, GraduationCap, RotateCcw, Search } from "@/components/ui/icons";
-import { Big, Tile } from "@/components/ui/bento";
+import { RotateCcw, Search } from "@/components/ui/icons";
 import type {
   AffordabilityRisk,
   FitCategory,
@@ -11,8 +10,7 @@ import type {
   TestPolicy,
 } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
-import { Badge, Chip, Input, Label } from "@/components/ui/controls";
-import { CollegeLogo } from "@/components/ui/data";
+import { Chip, Input, Label } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/layout";
 import {
   AffordabilityBadge,
@@ -26,9 +24,9 @@ function formatAdmitOneIn(rate: number | null): string {
   if (rate == null || rate <= 0) return en.brand.notVerified;
   const frac = rate > 1 ? rate / 100 : rate;
   if (frac <= 0) return en.brand.notVerified;
-  if (frac >= 0.67) return `${Math.round(frac * 100)}%`;
-  const denom = Math.max(1, Math.round(1 / frac));
-  return `1 in ${denom}`;
+  // One format everywhere: a whole percent ("4%"), never a mix of "1 in 22" and "90%".
+  const pct = Math.round(frac * 100);
+  return pct < 1 ? "<1%" : `${pct}%`;
 }
 
 export type ExploreCollegeRow = {
@@ -166,18 +164,22 @@ export function ExploreView({
         }
       />
 
-      {/* summary strip: the figures for what's shown */}
-      <div className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-3">
-        <Tile title="Colleges" icon={GraduationCap}>
-          <Big unit={filtered.length === colleges.length ? "in Caliber" : `of ${colleges.length.toLocaleString("en-US")}`}>{filtered.length.toLocaleString("en-US")}</Big>
-        </Tile>
-        <Tile title="Meet full need" icon={Bank}>
-          <Big unit="for internationals">{fullNeed.toLocaleString("en-US")}</Big>
-        </Tile>
-        <Tile title="Accept ISFAA" icon={Clipboard}>
-          <Big unit="take the aid form">{isfaa.toLocaleString("en-US")}</Big>
-        </Tile>
-      </div>
+      {/* summary strip: three figures on one hairline, no boxes */}
+      <dl className="mt-6 grid grid-cols-3 border-y">
+        {[
+          ["Colleges", filtered.length.toLocaleString("en-US"), filtered.length === colleges.length ? "in Caliber" : `of ${colleges.length.toLocaleString("en-US")}`],
+          ["Meet full need", fullNeed.toLocaleString("en-US"), "for students from abroad"],
+          ["Accept ISFAA", isfaa.toLocaleString("en-US"), "the aid form"],
+        ].map(([k, v, unit], i) => (
+          <div key={k} className={i > 0 ? "border-l py-4 pl-4 sm:pl-6" : "py-4 pr-4"}>
+            <dt className="text-label text-muted-foreground">{k}</dt>
+            <dd className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+              <span className="text-[28px] leading-9 font-semibold tracking-[-0.03em] text-ink tabular-nums">{v}</span>
+              <span className="text-label text-muted-foreground max-sm:hidden">{unit}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
 
       {/* search, then the filters as one quiet row */}
       <div className="flex flex-col gap-3 pt-6">
@@ -240,7 +242,6 @@ export function ExploreView({
                   <tr key={c.id} className="transition-colors duration-150 hover:bg-subtle">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <CollegeLogo name={c.name} size={36} />
                         <div className="min-w-0">
                           <Link href={`/colleges/${c.slug}`} className="font-medium text-ink no-underline underline-offset-4 hover:underline">
                             {c.name}
@@ -256,7 +257,7 @@ export function ExploreView({
                     <td className="px-4 py-3 text-right font-medium whitespace-nowrap text-ink tabular-nums">{cost(c) ?? <span className="font-normal text-muted-foreground">{en.brand.notVerified}</span>}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <Badge variant={c.meetsFullNeedIntl ? "ok" : "muted"}>{formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}</Badge>
+                        <span className={c.meetsFullNeedIntl ? "text-label font-medium text-ink" : "text-label text-muted-foreground"}>{formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}</span>
                         {c.isfaaAccepted ? <span className="text-[13px] text-muted-foreground">· ISFAA</span> : null}
                       </div>
                     </td>
@@ -283,7 +284,6 @@ export function ExploreView({
               {visibleColleges.map((c) => (
                 <li key={c.id} className="flex items-start gap-1 pr-3">
                   <Link href={`/colleges/${c.slug}`} className="flex min-w-0 flex-1 items-start gap-3 py-3.5 pl-4 text-ink no-underline active:bg-subtle">
-                    <CollegeLogo name={c.name} size={40} className="mt-0.5" />
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="truncate text-sm font-medium text-ink">{c.name}</span>
                       <span className="truncate text-[13px] text-muted-foreground">
@@ -291,7 +291,7 @@ export function ExploreView({
                       </span>
                       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {c.fitCategory ? <CategoryTag category={c.fitCategory} /> : null}
-                        <Badge variant={c.meetsFullNeedIntl ? "ok" : "muted"}>{formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}</Badge>
+                        <span className={c.meetsFullNeedIntl ? "text-label font-medium text-ink" : "text-label text-muted-foreground"}>{formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}</span>
                       </span>
                     </span>
                     {isSignedIn ? null : <span className="shrink-0 pt-0.5 text-[13px] text-ink tabular-nums">{sat(c) ?? ""}</span>}

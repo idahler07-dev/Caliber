@@ -10,7 +10,6 @@ import { RubricCard } from "@/components/essays/rubric-card";
 import type { EssayType } from "@/lib/essays/feedback";
 import { countWords } from "@/lib/essays/text";
 import { COLLEGE_SUPPLEMENTS, PLATFORM_GROUPS, findLibraryPrompt, type PlatformId } from "@/lib/essays/library";
-import { PLATFORM_NOT_AFFILIATED, PlatformLogo } from "@/components/essays/platform-logo";
 import { cn } from "@/lib/utils";
 
 type Source = PlatformId | "COLLEGES";
@@ -58,7 +57,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <Card className="gap-4 p-6">
           <div className="space-y-3">
             <div className="flex items-baseline justify-between gap-3">
@@ -108,15 +107,10 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
             </NativeSelect>
             {picked ? (
               <div className="rounded-[14px] bg-subtle p-4">
-                {picked.group.kind === "platform" ? (
-                  <PlatformLogo id={picked.group.id} size="md" />
-                ) : (
-                  <div className="text-label font-semibold text-ink">{picked.group.name}</div>
-                )}
+                <div className="text-label font-semibold text-ink">{picked.group.name}</div>
                 <p className="mt-2 text-sm leading-relaxed text-ink-2" data-testid="grader-prompt-text">
                   {picked.prompt}
                 </p>
-                {picked.group.kind === "platform" ? <p className="mt-3 text-caption text-muted-foreground">{PLATFORM_NOT_AFFILIATED}</p> : null}
               </div>
             ) : null}
           </div>

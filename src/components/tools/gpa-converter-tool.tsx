@@ -7,7 +7,6 @@ import type { GradeScale } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
-import { CollegeLogo } from "@/components/ui/data";
 import { CalSeat } from "@/components/ui/cal-seat";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
 import { cn } from "@/lib/utils";
@@ -42,35 +41,35 @@ const SCALE_OPTIONS: ScaleOption[] = [
   {
     id: "PERCENT_100",
     label: "100% scale",
-    placeholder: "For example 92",
+    placeholder: "92",
     helper: "Your average as a percentage, from 0 to 100.",
     defaultSample: "92",
   },
   {
     id: "GPA_5",
     label: "5.0 scale",
-    placeholder: "For example 4.6",
+    placeholder: "4.6",
     helper: "Your average on a 5-point scale, from 0 to 5.",
     defaultSample: "4.6",
   },
   {
     id: "IB_45",
     label: "IB Diploma",
-    placeholder: "For example 39",
+    placeholder: "39",
     helper: "Your predicted or final IB total, out of 45.",
     defaultSample: "39",
   },
   {
     id: "A_LEVELS",
     label: "UK A-Levels",
-    placeholder: "For example A*AA",
+    placeholder: "A*AA",
     helper: "Your A-Level grades together, like A*AA or AAB.",
     defaultSample: "A*AA",
   },
   {
     id: "GPA_4",
     label: "4.0 scale",
-    placeholder: "For example 3.85",
+    placeholder: "3.85",
     helper: "Your GPA up to 4.3. Anything above 4.0 counts as 4.0.",
     defaultSample: "3.85",
   },
@@ -112,7 +111,7 @@ export function GpaConverterTool({
         facts={["Percent, 5.0, IB and A-Level", "US 4.0 result", "Colleges near your GPA"]}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <Card className="gap-6 p-6">
           <div className="space-y-2.5">
             <Label>1. Your school&apos;s grading scale</Label>
@@ -130,7 +129,7 @@ export function GpaConverterTool({
                     aria-pressed={selected}
                     className={cn(
                       "min-h-11 cursor-pointer rounded-[12px] px-3 text-sm font-medium whitespace-nowrap text-ink outline-none transition-[box-shadow,background-color] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
-                      selected ? "bg-sky-bg font-semibold text-sky-text shadow-[0_0_0_1.5px_var(--sky)]" : "bg-white shadow-[0_0_0_1px_var(--border)] hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)]",
+                      selected ? "bg-white font-semibold text-ink shadow-[0_0_0_1.5px_var(--ink)]" : "bg-white shadow-[0_0_0_1px_var(--border)] hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)]",
                     )}
                   >
                     {opt.label}
@@ -150,11 +149,7 @@ export function GpaConverterTool({
               aria-invalid={invalidInput || undefined}
               className="max-w-xs"
             />
-            {invalidInput ? (
-              <FieldError msg={`That isn't a grade on this scale. ${activeScale.helper}`} />
-            ) : (
-              <p className="text-label text-muted-foreground">{activeScale.helper}</p>
-            )}
+            {invalidInput && <FieldError msg={`That isn't a grade on this scale. ${activeScale.helper}`} />}
           </div>
         </Card>
 
@@ -206,7 +201,6 @@ export function GpaConverterTool({
             return (
               <div key={c.id} className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
-                  <CollegeLogo name={c.name} size={40} />
                   <div className="min-w-0 space-y-0.5">
                     <Link href={`/colleges/${c.slug}`} className="text-sm font-semibold text-ink underline-offset-4 hover:underline">
                       {c.name}

@@ -1,7 +1,5 @@
-import { CollegeLogo } from "@/components/ui/data";
 import { CategoryTag } from "@/components/ui/states";
 import { CaliberMark } from "@/components/ui/logo";
-import { CalSeat } from "@/components/ui/cal-seat";
 import {
   Calculator,
   Chalkboard,
@@ -18,24 +16,23 @@ import { cn } from "@/lib/utils";
 
 /*
  * Product mocks for the public pages (design/PUBLIC-PAGES-PLAN.md, round 3).
- * Every figure is an example, and each mock says so once, in its header.
- * Built from the kit's own pieces (CollegeLogo, CategoryTag) so they look like
- * the app. Bars take their colour from their value: green high, blue middle,
- * amber low.
+ * Figures are illustrative; the copy around each mock says what it shows.
+ * Built from the kit's own pieces (CategoryTag) so they look like
+ * the app. Bars are ink on a grey track: colour is kept for status only.
  */
 
-const toneFor = (pct: number) => (pct >= 80 ? "bg-ok" : pct >= 60 ? "bg-sky" : "bg-amber-bar");
 
 export function Bar({ value, className }: { value: number; className?: string }) {
   return (
     <div aria-hidden="true" className={cn("h-1.5 overflow-hidden rounded-full bg-track", className)}>
-      <div className={cn("h-full rounded-full", toneFor(value))} style={{ width: `${value}%` }} />
+      <div className="h-full rounded-full bg-ink" style={{ width: `${value}%` }} />
     </div>
   );
 }
 
+/* Mocks carry no "Example" tags: the section around them says what they show. */
 function Example() {
-  return <span className="text-label text-muted-foreground">Example</span>;
+  return null;
 }
 
 export function PreviewCard({ title, aside, className, children }: { title: string; aside?: React.ReactNode; className?: string; children: React.ReactNode }) {
@@ -73,14 +70,13 @@ const NAV = [
 export function HeroShowcase() {
   return (
     <div className="relative">
-      <CalSeat size={72} side="left" inset={64}>
       <div className="overflow-hidden rounded-[24px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-lg)]">
         {/* window bar */}
         <div className="flex items-center justify-between gap-3 border-b bg-subtle px-4 py-3">
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="size-2.5 rounded-full bg-bad-dot" />
-            <span className="size-2.5 rounded-full bg-warn-dot" />
-            <span className="size-2.5 rounded-full bg-ok-dot" />
+            <span className="size-2.5 rounded-full bg-border" />
+            <span className="size-2.5 rounded-full bg-border" />
+            <span className="size-2.5 rounded-full bg-border" />
           </div>
           <span className="truncate text-label font-medium text-muted-foreground">caliber · My colleges</span>
           <span className="w-[42px]" aria-hidden="true" />
@@ -119,7 +115,6 @@ export function HeroShowcase() {
                 <div className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink">My colleges</div>
                 <div className="mt-0.5 text-label text-muted-foreground">Fit, aid, cost and deadlines in one list</div>
               </div>
-              <span className="rounded-full bg-tile px-2.5 py-1 text-caption font-medium text-muted-foreground">Example</span>
             </div>
 
             <dl className="mt-4 grid grid-cols-3 overflow-hidden rounded-[14px] shadow-[0_0_0_1px_var(--border)]">
@@ -148,7 +143,6 @@ export function HeroShowcase() {
                 {LIST.map((c) => (
                   <li key={c.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_96px_112px_88px_96px] md:gap-4">
                     <div className="flex min-w-0 items-center gap-3">
-                      <CollegeLogo name={c.name} size={36} />
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold text-ink">{c.label}</div>
                         <div className="truncate text-caption text-muted-foreground md:hidden">
@@ -173,42 +167,7 @@ export function HeroShowcase() {
           </div>
         </div>
       </div>
-      </CalSeat>
 
-      {/* floating cards, laptop only */}
-      <div className="absolute -bottom-10 -left-10 z-10 hidden w-64 rounded-[18px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] xl:block">
-        <div className="flex items-baseline justify-between">
-          <span className="text-label font-medium text-muted-foreground">Essay review</span>
-          <span className="tabular-nums">
-            <span className="text-[26px] leading-8 font-semibold tracking-[-0.03em] text-ink">82</span>
-            <span className="text-label text-muted-foreground"> / 100</span>
-          </span>
-        </div>
-        <div className="mt-2 space-y-2">
-          {[
-            ["Specific detail", 90],
-            ["Reflection", 70],
-            ["Structure", 55],
-          ].map(([k, v]) => (
-            <div key={k as string}>
-              <div className="flex justify-between text-caption">
-                <span className="text-ink-2">{k}</span>
-                <span className="font-medium text-ink tabular-nums">{v}</span>
-              </div>
-              <Bar value={v as number} className="mt-1" />
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="absolute top-8 -right-10 z-10 hidden w-56 rounded-[18px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] xl:block">
-        <div className="text-label font-medium text-muted-foreground">SAT goal</div>
-        <div className="mt-1 flex items-baseline gap-2 tabular-nums">
-          <span className="text-[26px] leading-8 font-semibold tracking-[-0.03em] text-ink">1320</span>
-          <span className="text-muted-foreground">→</span>
-          <span className="text-[26px] leading-8 font-semibold tracking-[-0.03em] text-sky-text">1480</span>
-        </div>
-        <div className="mt-1 text-caption text-muted-foreground">Puts Williams in your range</div>
-      </div>
     </div>
   );
 }
@@ -218,7 +177,6 @@ export function FitPreview() {
   return (
     <div className="rounded-[16px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
       <div className="flex items-center gap-3">
-        <CollegeLogo name="Grinnell College" size={36} />
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold text-ink">Grinnell College</div>
           <CategoryTag category="MATCH" />
@@ -258,12 +216,12 @@ export function TrendPreview() {
       <div className="text-label text-muted-foreground">Practice test score</div>
       <div className="mt-1 flex items-baseline gap-2">
         <span className="text-[28px] leading-9 font-semibold tracking-[-0.03em] text-ink tabular-nums">1380</span>
-        <span className="text-label font-semibold text-ok-dark tabular-nums">+140</span>
+        <span className="text-label font-semibold text-muted-foreground tabular-nums">+140</span>
       </div>
       <div className="mt-3 flex h-24 items-end gap-2" role="img" aria-label="Scores rise from 1240 to 1380 over four weeks">
         {bars.map(([wk, v], i) => (
           <div key={wk} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-            <div className={cn("w-full rounded-t-[6px]", i === bars.length - 1 ? "bg-sky" : "bg-sky-line")} style={{ height: Math.round(((v - 1150) / 250) * 76) }} />
+            <div className={cn("w-full rounded-t-[6px]", i === bars.length - 1 ? "bg-ink" : "bg-soft")} style={{ height: Math.round(((v - 1150) / 250) * 76) }} />
             <span className="text-caption text-muted-foreground">{wk}</span>
           </div>
         ))}
@@ -313,7 +271,6 @@ export function AidPreview() {
   return (
     <PreviewCard title="Aid for international students">
       <div className="flex items-center gap-3 px-5 pt-4 sm:px-6">
-        <CollegeLogo name="Amherst College" size={40} />
         <div>
           <div className="text-sm font-semibold text-ink">Amherst College</div>
           <div className="text-label text-muted-foreground">From the college&apos;s aid page</div>
@@ -324,7 +281,7 @@ export function AidPreview() {
           <li key={label} className="flex items-center justify-between gap-3 text-sm">
             <span className="text-ink-2">{label}</span>
             {yes ? (
-              <span className="inline-flex items-center gap-1 text-label font-semibold text-ok-dark">
+              <span className="inline-flex items-center gap-1 text-label font-semibold text-ink">
                 <Check className="size-3.5" bold aria-hidden="true" />
                 Yes
               </span>
@@ -351,8 +308,8 @@ export function CostPreview() {
           <div className="text-right text-label text-muted-foreground tabular-nums">of $87,000</div>
         </div>
         <div role="img" aria-label="$68,000 of $87,000 covered by aid, $19,000 left to pay" className="flex h-2.5 gap-1">
-          <div className="h-full rounded-full bg-ok" style={{ width: "78%" }} />
-          <div className="h-full flex-1 rounded-full bg-amber-bar" />
+          <div className="h-full rounded-full bg-ink" style={{ width: "78%" }} />
+          <div className="h-full flex-1 rounded-full bg-soft" />
         </div>
         <dl className="grid grid-cols-3 gap-3 border-t pt-4 text-label">
           {[
@@ -383,7 +340,7 @@ export function DeadlinePreview() {
       <ul className="divide-y">
         {rows.map((r) => (
           <li key={r.name} className="flex items-center gap-3 px-5 py-3.5 sm:px-6">
-            <div className={cn("grid w-11 shrink-0 place-items-center rounded-[10px] py-1 leading-none", r.soon ? "bg-peach-bg shadow-[0_0_0_1px_var(--peach-line)]" : "shadow-[0_0_0_1px_var(--border)]")}>
+            <div className={cn("grid w-11 shrink-0 place-items-center rounded-[10px] py-1 leading-none", r.soon ? "bg-ink text-white [&_span]:text-white" : "shadow-[0_0_0_1px_var(--border)]")}>
               <span className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">{r.mon}</span>
               <span className="mt-0.5 text-base font-semibold text-ink tabular-nums">{r.day}</span>
             </div>
@@ -405,7 +362,7 @@ export function DeadlinePreview() {
 /* SAT block: current score to goal, with the two sections. */
 export function GoalPreview() {
   return (
-    <PreviewCard title="Your SAT" aside={<span className="text-label text-muted-foreground">Example</span>}>
+    <PreviewCard title="Your SAT" >
       <div className="px-5 py-5 sm:px-6">
         <div className="flex items-end justify-between gap-4">
           <div>
@@ -415,7 +372,7 @@ export function GoalPreview() {
           <span className="pb-2 text-muted-foreground" aria-hidden="true">→</span>
           <div className="text-right">
             <div className="text-label text-muted-foreground">Goal</div>
-            <div className="text-[34px] leading-10 font-semibold tracking-[-0.03em] text-sky-text tabular-nums">1480</div>
+            <div className="text-[34px] leading-10 font-semibold tracking-[-0.03em] text-ink tabular-nums">1480</div>
           </div>
         </div>
         <div className="mt-5 space-y-3">
@@ -440,7 +397,7 @@ export function GoalPreview() {
 /* SAT block: the skills to work on, weakest first. */
 export function SkillsPreview() {
   return (
-    <PreviewCard title="Skills to work on" aside={<span className="text-label text-muted-foreground">Example</span>}>
+    <PreviewCard title="Skills to work on" >
       <ul className="space-y-4 px-5 py-5 sm:px-6">
         {[
           ["Command of evidence", 48],
@@ -464,7 +421,7 @@ export function SkillsPreview() {
 /* Essays block: the full review, with one question to answer. */
 export function EssayReviewPreview() {
   return (
-    <PreviewCard title="Essay review" aside={<span className="text-label text-muted-foreground">Common App · Example</span>}>
+    <PreviewCard title="Essay review" aside={<span className="text-label text-muted-foreground">Common App</span>}>
       <div className="px-5 py-5 sm:px-6">
         <div className="flex items-baseline gap-3">
           <span className="text-[40px] leading-[44px] font-semibold tracking-[-0.03em] text-ink tabular-nums">82</span>
@@ -489,7 +446,7 @@ export function EssayReviewPreview() {
             </div>
           ))}
         </div>
-        <p className="mt-5 rounded-[12px] bg-sky-bg px-4 py-3 text-label text-sky-text">
+        <p className="mt-5 rounded-[12px] bg-tile px-4 py-3 text-label text-ink-2">
           Paragraph three says what happened. What did it change in how you think?
         </p>
       </div>
@@ -509,12 +466,11 @@ export function SupplementsPreview() {
       <ul className="divide-y">
         {rows.map(([name, label, done, total]) => (
           <li key={name} className="flex items-center gap-3 px-5 py-3.5 sm:px-6">
-            <CollegeLogo name={name} size={32} />
             <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{label}</span>
             <span
               className={cn(
                 "rounded-full px-2.5 py-1 text-caption font-semibold tabular-nums",
-                done === total ? "bg-ok-bg text-ok-dark" : done > 0 ? "bg-sky-bg text-sky-text" : "bg-tile text-ink-2",
+                done === total ? "bg-ok-bg text-ok-dark" : done > 0 ? "bg-tile text-ink" : "bg-tile text-muted-foreground",
               )}
             >
               {done === total ? "Done" : `${done} of ${total}`}
@@ -621,7 +577,7 @@ export function FullTestPreview() {
       </ul>
       <div className="flex items-baseline justify-between border-t px-4 py-2.5">
         <span className="text-label text-muted-foreground">Total</span>
-        <span className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-sky-text tabular-nums">1360</span>
+        <span className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink tabular-nums">1360</span>
       </div>
     </div>
   );
@@ -686,7 +642,7 @@ export function ToolsPreview() {
         const Ico = I as typeof Calculator;
         return (
           <div key={label as string} className="flex flex-1 flex-col items-center gap-2 rounded-[16px] bg-white px-3 py-4 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
-            <span className="grid size-10 place-items-center rounded-[12px] bg-sky-bg text-sky-text">
+            <span className="grid size-10 place-items-center rounded-[12px] bg-tile text-ink">
               <Ico className="size-5" aria-hidden="true" />
             </span>
             <span className="text-label font-semibold text-ink">{label as string}</span>

@@ -186,7 +186,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
           lede={`${count} Digital SAT questions. Get a score range and the skills to practise first.`}
           facts={[`${count} questions`, `About ${minutes} minutes`, "All 8 skill areas"]}
         />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
           <Card className="gap-5 p-6 sm:p-8">
             <h2 className="text-title font-semibold tracking-[-.01em] text-ink">What you get</h2>
             <ul className="space-y-3 text-body text-ink-2">
@@ -197,7 +197,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
                 "No timer. Skip any question.",
               ].map((t) => (
                 <li key={t} className="flex gap-3">
-                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-ok-bg text-ok-dark">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-tile text-ink">
                     <Check className="size-3" bold aria-hidden="true" />
                   </span>
                   {t}

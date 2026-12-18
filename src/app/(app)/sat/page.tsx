@@ -3,7 +3,7 @@ import { officialBankEnabled } from "@/lib/sat/official";
 import { Cards, Clock, Exam, FileSearch, Layers, Play, Target, TrendUp } from "@/components/ui/icons";
 import { MoreWays } from "@/components/sat/more-ways";
 import { Button } from "@/components/ui/button";
-import { Badge, Card } from "@/components/ui/controls";
+import { Card } from "@/components/ui/controls";
 import { CardTitle, FocusStat, MeterBar } from "@/components/ui/data";
 import { PageHeader } from "@/components/ui/layout";
 import { progress, latestRanges, practiceQuota, reviewCounts } from "@/server/sat";
@@ -44,7 +44,7 @@ export default async function SatOverviewPage() {
             unit={Number.isFinite(quota.limit) ? `of ${quota.limit} left` : "answered"}
             line={
               <span data-testid="today-left">
-                {Number.isFinite(quota.limit) ? `${quota.left} of ${quota.limit} free questions left` : `${quota.used} answered`}
+                {Number.isFinite(quota.limit) ? `${quota.left} of ${quota.limit} on the free plan` : `${quota.used} answered`}
               </span>
             }
           />
@@ -77,23 +77,24 @@ export default async function SatOverviewPage() {
       </div>
       <section aria-labelledby="skills" className="space-y-3">
         <h2 id="skills" className="text-body font-semibold tracking-[-.01em] text-ink">Skills</h2>
-        <ul className="grid gap-3 md:grid-cols-2" data-testid="skills">
-          {prog.bySkill.map((s) => (
-            <li key={s.slug}>
-              <Card className="gap-2.5 p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <Link href={`/sat/practice?skill=${s.slug}`} className="font-semibold text-ink hover:underline">{s.name}</Link>
-                  <Badge variant={s.label === "Strong" ? "ok" : s.label === "Improving" ? "warn" : "muted"}>{s.label}</Badge>
-                </div>
-                <p className="text-sm text-ink-2">{s.blurb}</p>
-                <MeterBar value={s.pct ?? 0} label={s.name} />
-                <p className="text-xs text-muted-foreground tabular-nums">
-                  {s.pct === null ? "Not started" : `${s.pct}% recent accuracy · ${s.attempts} answered`}
-                </p>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <Card className="gap-0 p-0">
+          <ul className="divide-y" data-testid="skills">
+            {prog.bySkill.map((s) => (
+              <li key={s.slug}>
+                <Link href={`/sat/practice?skill=${s.slug}`} className="group grid grid-cols-[minmax(0,1fr)_96px_88px] items-center gap-4 px-5 py-3.5 text-ink no-underline hover:bg-subtle max-sm:grid-cols-[minmax(0,1fr)_auto]">
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium group-hover:underline group-hover:underline-offset-4">{s.name}</span>
+                    <span className="block truncate text-[13px] text-muted-foreground">{s.blurb}</span>
+                  </span>
+                  <MeterBar value={s.pct ?? 0} label={s.name} className="max-sm:hidden" />
+                  <span className="text-right text-[13px] text-muted-foreground tabular-nums">
+                    {s.pct === null ? "Not started" : <><span className="font-medium text-ink">{s.pct}%</span> · {s.label}</>}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
       </section>
       <ScoreImport scores={official.map((t) => ({ id: t.id, score: t.score, ebrw: t.ebrw, math: t.math, takenAt: t.takenAt?.toISOString() ?? null }))} />
       <MoreWays
@@ -105,7 +106,7 @@ export default async function SatOverviewPage() {
           ...(officialBankEnabled() ? [{ href: "/sat/official", title: "Official question codes", line: "Find them on the College Board bank", icon: FileSearch }] : []),
         ]}
       />
-      <Card className="bg-subtle/60 p-4 text-xs text-muted-foreground shadow-none">{en.brand.collegeBoardDisclaimer}</Card>
+      <p className="text-xs text-muted-foreground">{en.brand.collegeBoardDisclaimer}</p>
     </div>
   );
 }
