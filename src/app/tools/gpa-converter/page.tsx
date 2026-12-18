@@ -13,9 +13,9 @@ import { getCurrentUser } from "@/server/session";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "International GPA to US 4.0 Converter",
+  title: "GPA converter: IB, A-level, 100% and 5.0 to US 4.0",
   description:
-    "Convert percentage, 5.0, IB Diploma (/45), and UK A-Level grades to an estimated US 4.0 GPA and compare against international-aid US colleges.",
+    "Convert percentage, 5.0, IB Diploma (/45), and UK A-Level grades to an estimated US 4.0 GPA and compare against US colleges near that GPA.",
 };
 
 export default async function GpaConverterPage() {

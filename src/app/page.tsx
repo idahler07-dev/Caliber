@@ -126,7 +126,7 @@ export default function LandingPage() {
                   <span className="size-1.5 rounded-full bg-sky" />
                   <span className="size-1.5 rounded-full bg-violet" />
                 </span>
-                For students applying from abroad
+                Digital SAT, essays and deadlines
               </p>
               <h1 className="mt-6 text-[44px] leading-[46px] font-semibold tracking-[-0.045em] text-balance text-ink sm:text-[72px] sm:leading-[74px] lg:text-[88px] lg:leading-[88px]">
                 {en.brand.tagline}
@@ -187,8 +187,8 @@ export default function LandingPage() {
             tone="green"
             icon="aid"
             overline="Aid"
-            title="See who funds students from abroad."
-            body="Need-blind, full need and your cost after aid."
+            title="See what each college costs you."
+            body="Aid policy, net price and the forms each college needs."
             href="/colleges/explore"
             cta="Browse colleges"
           >
