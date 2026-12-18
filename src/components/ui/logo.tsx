@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /*
@@ -20,30 +19,24 @@ export type LogoVariant = "tile" | "bare" | "dark";
 const INK = "#181614";
 const PAPER = "#FAF9F6";
 const ORANGE = "#EA580C";
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 const C_PATH = "M37 13.15A19.5 19.5 0 1 0 50.71 37.5H41.53A11 11 0 1 1 37 22.2V13.15Z";
 
+/* Static on load (Dec 18 motion overhaul): no mount animation. On hover the
+   notch nudges 1 unit right with a 150 ms CSS transform, inside the viewBox. */
 function Glyph({ variant, animate }: { variant: LogoVariant; animate: boolean }) {
-  const reduce = useReducedMotion();
-  const move = animate && !reduce;
   const letter = variant === "dark" ? PAPER : INK;
   return (
     <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" className="block size-full overflow-visible">
       {variant === "tile" ? <rect width="64" height="64" rx="14" fill={INK} /> : null}
       <path d={C_PATH} fill={variant === "tile" ? PAPER : letter} />
-      <motion.rect
+      <rect
         x="37"
         y="16.5"
         width="11.5"
         height="11.5"
         fill={ORANGE}
-        /* motion's x is a translate, not the SVG attribute: animate the
-           offset from the rect's own x, never the absolute position. */
-        initial={move ? { x: 4 } : false}
-        animate={{ x: 0 }}
-        whileHover={move ? { x: 2 } : undefined}
-        transition={{ duration: 0.45, ease: EASE }}
+        className={animate ? "transition-transform duration-150 ease-out motion-safe:group-hover/logo:translate-x-px" : undefined}
       />
     </svg>
   );
@@ -87,7 +80,7 @@ export function CaliberLogo({
     <span
       role={showWordmark ? "img" : undefined}
       aria-label={showWordmark ? "Caliber" : undefined}
-      className={cn("inline-flex items-center gap-1.5", className)}
+      className={cn("group/logo inline-flex items-center gap-1.5", className)}
     >
       <CaliberMark size={size} variant={variant} animate={animate} />
       {showWordmark ? (

@@ -1,15 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { animate, motion, useInView, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /*
  * Motion pieces for the public pages (Dec 18 motion round, design/REDESIGN.md).
- * One easing everywhere (expo out), long and soft durations, nothing bounces.
+ * One easing everywhere [0.22, 1, 0.36, 1], tight durations, nothing bounces.
  * Every piece settles to its final state at once when reduced motion is on.
  */
-import { DURATION, EASE_EDITORIAL } from "@/lib/motion";
+import { DURATION, EASE_EDITORIAL, VIEWPORT_ONCE } from "@/lib/motion";
 
 const EASE = EASE_EDITORIAL;
 
@@ -18,26 +18,29 @@ export function HeroStagger({ children, className }: { children: React.ReactNode
   return <div className={className}>{children}</div>;
 }
 
-/* The product window: one crisp 12px rise on load (motion spec), never tied to scroll. */
+/* The product window: shows at once, with one 0.28s fade and 6px lift on load. */
 export function TiltIn({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <motion.div className={className} initial={{ y: 12 }} animate={{ y: 0 }} transition={{ duration: 0.32, ease: EASE }}>
+    <motion.div className={className} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
       {children}
     </motion.div>
   );
 }
 
-/* A bar that fills when it scrolls into view. */
+/* A bar that fills once when it scrolls into view: scaleX from the left, so
+   only a transform moves. `delay` is in seconds (0.06 between bars). */
 export function FillBar({ value, fill = "bg-ink", className, delay = 0 }: { value: number; fill?: string; className?: string; delay?: number }) {
   return (
     <div aria-hidden="true" className={cn("h-1.5 overflow-hidden rounded-full bg-track", className)}>
-      <motion.div
-        className={cn("h-full rounded-full", fill)}
-        initial={{ width: 0 }}
-        whileInView={{ width: `${value}%` }}
-        viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-        transition={{ duration: 0.48, delay: delay * 0.56, ease: EASE }}
-      />
+      <div className="h-full" style={{ width: `${value}%` }}>
+        <motion.div
+          className={cn("h-full origin-left rounded-full", fill)}
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: DURATION.data, delay, ease: EASE }}
+        />
+      </div>
     </div>
   );
 }
@@ -76,8 +79,8 @@ export function StaggerList({ children, className, as = "ul" }: { children: Reac
       className={className}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.03 } } }}
+      viewport={VIEWPORT_ONCE}
+      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }}
     >
       {children}
     </M>
@@ -89,91 +92,23 @@ export function StaggerItem({ children, className, as = "li" }: { children: Reac
   return (
     <M
       className={className}
-      variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: DURATION.structural, ease: EASE } } }}
+      variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: DURATION.structural, ease: EASE } } }}
     >
       {children}
     </M>
   );
 }
 
-/* A stage that drifts a little slower than the page, for depth. */
-export function Parallax({ children, className, range = 40 }: { children: React.ReactNode; className?: string; range?: number }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [range, -range]);
-  return (
-    <motion.div ref={ref} className={className} style={reduce ? undefined : { y }}>
-      {children}
-    </motion.div>
-  );
-}
-
 /*
- * Text that rises line by line out of a mask, the way Apple and Stripe set
- * their headlines: each visual row lifts as one clean piece, with no blur,
- * no tilt and no fade, so it is sharp at every frame. Words are measured
- * after layout and grouped into their rows; every word in a row shares one
- * delay, so the row moves together. Plays once when it comes into view (or on
- * load with `onLoad`). With reduced motion the text simply sits still.
+ * Headings no longer animate word by word (Dec 18 motion overhaul): each
+ * section moves as one block through Reveal. These keep their call sites.
  */
-function useRows(ref: React.RefObject<HTMLSpanElement | null>) {
-  const [rows, setRows] = React.useState<number[]>([]);
-  React.useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => {
-      const tops = Array.from(el.querySelectorAll<HTMLElement>("[data-w]")).map((w) => w.offsetTop);
-      const uniq = Array.from(new Set(tops)).sort((x, y) => x - y);
-      setRows(tops.map((t) => uniq.indexOf(t)));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-  return rows;
-}
-
-function Lines({ text, className, play, delay = 0 }: { text: string; className?: string; play: boolean; delay?: number }) {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  const reduce = useReducedMotion();
-  const rows = useRows(ref);
-  const words = text.split(" ");
-  return (
-    <span ref={ref} className={className}>
-      {words.map((w, i) => (
-        <React.Fragment key={i}>
-          <span data-w className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom">
-            <motion.span
-              className="inline-block"
-              initial={reduce ? false : { y: "115%" }}
-              animate={reduce || (play && rows.length) ? { y: "0%" } : { y: "115%" }}
-              transition={{ duration: 0.32, delay: delay + (rows[i] ?? 0) * 0.06, ease: EASE }}
-            >
-              {w}
-            </motion.span>
-          </span>
-          {i < words.length - 1 ? " " : null}
-        </React.Fragment>
-      ))}
-    </span>
-  );
-}
-
 export function WordReveal({ text, className }: { text: string; className?: string }) {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  const seen = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
-  return (
-    <span ref={ref}>
-      <Lines text={text} className={className} play={seen} />
-    </span>
-  );
+  return <span className={className}>{text}</span>;
 }
 
-/* Hero headline: the same row-by-row rise, played once on load. */
-export function WordsIn({ text, className, delay = 0.1 }: { text: string; className?: string; delay?: number }) {
-  return <Lines text={text} className={className} play delay={delay} />;
+export function WordsIn({ text, className }: { text: string; className?: string; delay?: number }) {
+  return <span className={className}>{text}</span>;
 }
 
 /* The SAT scale from 400 to 1600: the stretch from your score to your goal
@@ -188,21 +123,22 @@ export function GoalScale({ now, goal }: { now: number; goal: number }) {
     <div ref={ref} aria-hidden="true" className="relative pt-7 pb-6">
       <div className="relative h-2 rounded-full bg-track">
         <motion.div
-          className="absolute inset-y-0 left-0 rounded-full bg-sky/35"
+          className="absolute inset-y-0 left-0 origin-left rounded-full bg-ink/20"
+          style={{ width: `${at(now)}%` }}
           initial={false}
-          animate={{ width: on ? `${at(now)}%` : "0%" }}
-          transition={{ duration: reduce ? 0 : 0.48, ease: EASE }}
+          animate={{ scaleX: on ? 1 : 0 }}
+          transition={{ duration: reduce ? 0 : DURATION.data, ease: EASE }}
         />
         <motion.div
-          className="absolute inset-y-0 rounded-full bg-sky"
-          style={{ left: `${at(now)}%` }}
+          className="absolute inset-y-0 origin-left rounded-full bg-brand"
+          style={{ left: `${at(now)}%`, width: `${at(goal) - at(now)}%` }}
           initial={false}
-          animate={{ width: on ? `${at(goal) - at(now)}%` : "0%" }}
-          transition={{ duration: reduce ? 0 : 0.4, delay: reduce ? 0 : 0.4, ease: EASE }}
+          animate={{ scaleX: on ? 1 : 0 }}
+          transition={{ duration: reduce ? 0 : 0.32, delay: reduce ? 0 : 0.3, ease: EASE }}
         />
         {[
-          [now, "Now", "bg-white ring-2 ring-sky", "text-muted-foreground", 0.1],
-          [goal, "Goal", "bg-sky ring-4 ring-sky-bg", "text-sky-text", 0.7],
+          [now, "Now", "bg-white ring-2 ring-ink", "text-muted-foreground", 0.06],
+          [goal, "Goal", "bg-brand ring-4 ring-peach-bg", "text-brand-text", 0.5],
         ].map(([v, label, dot, text, d]) => (
           <motion.div
             key={label as string}

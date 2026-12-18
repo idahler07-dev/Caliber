@@ -183,8 +183,8 @@ export function VocabDeck() {
           aria-label={`${masteredCount} mastered, ${learningCount} still learning, ${newCount} not started, of ${total} words`}
           className="flex h-1.5 gap-[2px] overflow-hidden rounded-full bg-track"
         >
-          <span className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out" style={{ width: share(masteredCount) }} />
-          <span className="h-full rounded-full bg-muted-foreground transition-[width] duration-500 ease-out" style={{ width: share(learningCount) }} />
+          <span className="h-full rounded-full bg-ink" style={{ width: share(masteredCount) }} />
+          <span className="h-full rounded-full bg-muted-foreground" style={{ width: share(learningCount) }} />
         </div>
       </section>
 

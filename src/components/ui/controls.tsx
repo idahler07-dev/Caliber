@@ -133,7 +133,8 @@ export function Checkbox({ className, ...props }: React.ComponentProps<typeof Ch
 }
 
 /* One spring for every toggle-like movement in the kit (switch, segmented, tabs, nav pill). */
-export const TOGGLE_SPRING = { type: "spring", stiffness: 700, damping: 38, mass: 0.7 } as const;
+/* Tightly damped, no wobble (Dec 18 motion overhaul). */
+export const TOGGLE_SPRING = { type: "spring", stiffness: 520, damping: 38, mass: 0.8 } as const;
 
 /* ---------- Switch: the thumb slides on a spring and squeezes slightly while pressed ---------- */
 export function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {
@@ -166,7 +167,7 @@ export function Progress({ className, value, ...props }: React.ComponentProps<ty
   return (
     <ProgressPrimitive.Root data-slot="progress" className={cn("relative h-2 w-full overflow-hidden rounded-full bg-track", className)} value={value} {...props}>
       <ProgressPrimitive.Indicator
-        className="h-full w-full flex-1 rounded-full bg-cal-strong transition-transform duration-700 ease-out"
+        className="h-full w-full flex-1 rounded-full bg-cal-strong transition-transform duration-500 ease-out"
         style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
       />
     </ProgressPrimitive.Root>

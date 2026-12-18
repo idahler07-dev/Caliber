@@ -59,7 +59,7 @@ export function MeterBar({ value, label, className, tone = "ink" }: { value: num
   const t = tone === "band" ? bandTone(value) : tone;
   return (
     <div role="meter" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} className={cn("h-1.5 w-full overflow-hidden rounded-full bg-track", className)}>
-      <div className={cn("h-full rounded-full transition-[width] duration-700 ease-out", TONE_FILL[t])} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+      <div className={cn("h-full rounded-full", TONE_FILL[t])} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   );
 }
@@ -538,7 +538,7 @@ export function FocusStat({
             className={cn("h-full rounded-full", dark ? "bg-white" : "bg-cal-strong")}
             initial={{ width: 0 }}
             animate={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1], delay: 0.06 }}
           />
         </div>
       )}

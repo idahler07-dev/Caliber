@@ -2,8 +2,9 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /*
- * Caliber's 12 core icons (Daler's icon sheet, Dec 18): lineless, solid,
- * bulk duotone in three colours: ink, warm stone and one orange accent.
+ * Caliber's core icons (Daler's icon sheet, Dec 18): lineless, solid, bulk
+ * duotone in three colours: charcoal, Oxford slate and an Oxford-blue focal
+ * detail. Orange stays for the brand logo, urgency and hover only.
  * Drawn on a 48 grid. Colours come from tokens.css.
  */
 const INK = "var(--ci-ink)";
@@ -18,6 +19,7 @@ export type CaliberIconName =
   | "essay"
   | "explore"
   | "aid"
+  | "college"
   | "timed"
   | "desmos"
   | "reference"
@@ -61,13 +63,25 @@ const PATHS: Record<CaliberIconName, React.ReactNode> = {
     <>
     <path fill={STONE} fillRule="evenodd" d="M20.9 41.0C20.7 40.9 19.5 39.7 18.1 38.3C16.7 36.9 15.1 35.4 14.5 34.8C13.9 34.2 14.9 35.3 16.7 37.0C18.5 38.8 19.9 40.3 19.8 40.4C19.8 40.4 18.3 39.1 16.5 37.3C14.8 35.6 12.0 32.9 10.5 31.4C8.2 29.2 7.6 28.5 7.7 28.4C7.8 28.3 7.8 28.2 7.8 28.2C7.5 28.2 7.0 27.1 7.0 26.5C6.8 25.3 7.6 24.1 8.6 23.7C9.5 23.3 11.3 23.5 11.7 24.1C11.7 24.2 11.8 24.2 11.9 24.1C12.1 23.9 13.3 25.1 18.3 30.1C21.7 33.5 24.4 36.3 24.3 36.3C24.2 36.3 24.3 36.6 24.5 37.0C24.8 37.6 24.9 37.8 24.8 38.6C24.7 39.6 24.4 40.2 23.6 40.7C23.1 41.1 21.3 41.3 20.9 41.0Z" />
     <path fill={INK} fillRule="evenodd" d="M14.1 46.1C13.7 45.9 2.2 34.4 2.0 34.0C1.5 33.0 1.8 32.6 5.1 30.3L7.9 28.3L13.9 34.3L19.9 40.3L17.9 43.1C16.8 44.7 15.8 46.0 15.7 46.1C15.3 46.3 14.5 46.3 14.1 46.1ZM18.0 30.3L11.9 24.2L12.9 22.5C14.9 19.2 16.1 16.2 17.6 11.1C18.0 9.6 18.0 9.6 21.7 8.5C45.1 1.3 44.1 1.6 44.1 2.2C44.1 2.3 41.1 5.4 37.4 9.0L30.8 15.7L30.2 15.5C28.8 15.2 27.2 15.9 26.5 17.3C25.9 18.6 26.1 19.9 27.2 21.0C28.2 22.0 29.5 22.3 30.8 21.7C32.3 21.0 33.0 19.6 32.6 17.6C32.6 17.4 34.0 15.9 39.2 10.6C42.9 7.0 45.9 4.0 46.0 4.0C46.3 4.1 46.3 4.7 45.9 6.1C45.6 6.8 44.9 9.4 44.2 11.8C40.4 24.7 38.9 29.6 38.8 29.9C38.5 30.3 37.9 30.5 36.2 31.0C32.4 32.0 28.1 33.8 25.2 35.7C24.8 36.0 24.3 36.3 24.2 36.3C24.2 36.3 21.3 33.6 18.0 30.3Z" />
+    {/* Oxford-blue breather hole: the nib's focal detail */}
+    <circle fill={ACCENT} cx="28.6" cy="19" r="2.4" />
     </>
   ),
-  "aid": (
+  /* Colleges: the classical campus building with columns. */
+  "college": (
     <>
     <path fill={STONE} fillRule="evenodd" d="M2.8 16.0C2.0 15.7 1.7 15.3 1.7 14.0C1.7 12.4 1.7 12.4 4.1 11.2C5.2 10.7 7.8 9.4 9.9 8.4C22.9 2.1 23.4 1.8 24.0 1.8C24.5 1.8 25.8 2.4 32.0 5.4C36.1 7.4 40.8 9.7 42.5 10.5C44.3 11.3 45.8 12.2 46.0 12.3C46.3 12.6 46.3 12.7 46.3 13.9C46.3 15.1 46.3 15.3 46.0 15.6L45.7 16.0L24.3 16.0C12.6 16.0 2.9 16.0 2.8 16.0Z" />
     <path fill={INK} fillRule="evenodd" d="M1.8 46.1C1.7 46.0 1.8 43.6 1.9 43.1C2.1 42.5 2.8 42.2 3.8 42.2L4.6 42.2L4.6 41.3C4.5 39.4 5.0 38.8 6.7 38.8L7.8 38.8L7.8 30.4L7.8 21.9L7.5 21.9C6.6 21.9 6.1 20.9 6.2 19.2L6.2 18.0L10.9 18.0L15.6 18.0L15.6 19.4C15.6 20.3 15.5 20.9 15.4 21.2C15.2 21.5 14.7 21.9 14.3 21.9C14.1 21.9 14.1 23.0 14.1 30.3L14.1 38.8L19.1 38.9C21.8 38.9 26.3 38.9 29.1 38.9L34.1 38.8L34.1 30.3L34.1 21.9L33.7 21.9C33.5 21.9 33.2 21.7 32.9 21.5L32.5 21.1L32.5 19.5L32.4 18.0L37.1 18.0L41.9 18.0L41.9 19.4C41.9 21.3 41.7 21.5 40.5 21.9C40.3 22.0 40.3 22.5 40.3 30.4L40.3 38.8L41.4 38.8C42.5 38.8 42.6 38.8 43.0 39.3C43.5 39.7 43.5 39.8 43.5 41.0L43.5 42.2L44.5 42.3C46.1 42.4 46.3 42.7 46.3 44.8L46.2 46.2L24.0 46.2C11.8 46.2 1.8 46.2 1.8 46.1ZM20.4 38.7C20.4 38.7 22.0 38.6 24.1 38.6C26.1 38.6 27.8 38.7 27.8 38.7C27.7 38.8 26.1 38.8 24.1 38.8C22.1 38.8 20.4 38.8 20.4 38.7Z" />
     <path fill={ACCENT} fillRule="evenodd" d="M20.3 38.6C20.2 38.5 20.2 37.4 20.2 34.2L20.3 29.9L20.6 29.2C21.3 27.8 22.5 27.1 24.0 27.1C25.2 27.1 25.8 27.3 26.6 28.1C27.8 29.2 27.9 29.5 27.8 34.5L27.8 38.8L24.1 38.8C21.1 38.8 20.5 38.8 20.3 38.6Z" />
+    </>
+  ),
+  /* Aid: a tuition receipt. Slate sheet, charcoal lines, Oxford-blue total. Drawn on the same 48 grid. */
+  "aid": (
+    <>
+      <path fill={STONE} d="M11 3.5h26a3.5 3.5 0 0 1 3.5 3.5v38.2l-4.4-2.7-4.4 2.7-4.3-2.7-4.4 2.7-4.4-2.7-4.3 2.7-4.4-2.7-4.4 2.7V7A3.5 3.5 0 0 1 11 3.5Z" />
+      <rect fill={INK} x="14" y="11" width="20" height="3.6" rx="1.8" />
+      <rect fill={INK} x="14" y="18.5" width="12" height="3.6" rx="1.8" />
+      <rect fill={ACCENT} x="14" y="28" width="20" height="6" rx="3" />
     </>
   ),
   "sat-check": (
@@ -120,8 +134,7 @@ export function CaliberIcon({ name, size = 24, className }: { name: CaliberIconN
 }
 
 /*
- * ToolIcon: the one icon tile. White with a warm hairline, so the stone parts
- * of each icon stay visible; inside a `group` it turns soft orange on hover,
+ * ToolIcon: the one icon tile. Warm stone with a hairline; inside a `group` it turns soft orange on hover,
  * and it stays orange when active. The icon fills most of the tile.
  * No rainbow tiles: area colours stay on chips, bars and text.
  */

@@ -36,11 +36,12 @@ export function Big({ children, unit }: { children: React.ReactNode; unit?: stri
 export function Grow({ to, className, delay = 0 }: { to: number; className?: string; delay?: number }) {
   return (
     <motion.span
-      className={cn("absolute inset-y-0 left-0 rounded-full", className)}
-      initial={{ width: 0 }}
-      whileInView={{ width: `${to}%` }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.9, delay, ease: EASE }}
+      className={cn("absolute inset-y-0 left-0 origin-left rounded-full", className)}
+      style={{ width: `${to}%` }}
+      initial={{ scaleX: 0 }}
+      whileInView={{ scaleX: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.55, delay, ease: EASE }}
     />
   );
 }
@@ -108,7 +109,7 @@ export function Columns({
                     initial={{ scaleY: 0 }}
                     whileInView={{ scaleY: 1 }}
                     viewport={{ once: true, margin: "-30px" }}
-                    transition={{ delay: i * 0.04, duration: 0.7, ease: EASE }}
+                    transition={{ delay: Math.min(i * 0.03, 0.12), duration: 0.55, ease: EASE }}
                   >
                     {show && (
                       <span className={cn("absolute inset-x-[-8px] bottom-full mb-1 text-center text-[12px] whitespace-nowrap tabular-nums", on ? "font-medium text-ink" : "text-muted-foreground")}>

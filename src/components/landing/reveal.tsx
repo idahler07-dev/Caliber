@@ -7,12 +7,12 @@ import { motion } from "motion/react";
  * and fades in once (motion spec: 280 ms) as it enters the view. MotionConfig (reducedMotion="user")
  * turns the movement off for people who ask for less motion.
  */
-import { DURATION, EASE_EDITORIAL } from "@/lib/motion";
+import { DURATION, EASE_EDITORIAL, VIEWPORT_ONCE } from "@/lib/motion";
 
 export function Reveal({
   children,
   delay = 0,
-  y = 10,
+  y = 14,
   className,
   as = "div",
 }: {
@@ -28,8 +28,8 @@ export function Reveal({
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: DURATION.structural + 0.02, delay, ease: EASE_EDITORIAL }}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: DURATION.structural, delay: Math.min(delay, 0.1), ease: EASE_EDITORIAL }}
     >
       {children}
     </M>
