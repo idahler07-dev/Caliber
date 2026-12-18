@@ -71,7 +71,7 @@ export function RoundChecker({ isSignedIn }: { isSignedIn: boolean }) {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <Card className="gap-4 p-6">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Your plan</h2>
@@ -95,7 +95,7 @@ export function RoundChecker({ isSignedIn }: { isSignedIn: boolean }) {
                       id={`college-${r.key}`}
                       value={r.name}
                       maxLength={80}
-                      placeholder="For example Amherst College"
+                      placeholder="College name"
                       onChange={(e) => update(r.key, { name: e.target.value })}
                     />
                   </div>

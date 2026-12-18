@@ -26,10 +26,10 @@ export const ENGLISH_TESTS: {
   step: number;
   example: string;
 }[] = [
-  { id: "TOEFL_BAND", label: "TOEFL iBT (1 to 6, from Jan 2026)", short: "TOEFL iBT band", min: 1, max: 6, step: 0.5, example: "4.5" },
-  { id: "TOEFL_LEGACY", label: "TOEFL iBT (0 to 120)", short: "TOEFL iBT 0–120", min: 0, max: 120, step: 1, example: "100" },
-  { id: "IELTS", label: "IELTS Academic (0 to 9)", short: "IELTS", min: 0, max: 9, step: 0.5, example: "7" },
-  { id: "DET", label: "Duolingo English Test (10 to 160)", short: "Duolingo", min: 10, max: 160, step: 5, example: "125" },
+  { id: "TOEFL_BAND", label: "TOEFL iBT band", short: "TOEFL iBT band", min: 1, max: 6, step: 0.5, example: "4.5" },
+  { id: "TOEFL_LEGACY", label: "TOEFL iBT total", short: "TOEFL iBT 0–120", min: 0, max: 120, step: 1, example: "100" },
+  { id: "IELTS", label: "IELTS Academic", short: "IELTS", min: 0, max: 9, step: 0.5, example: "7" },
+  { id: "DET", label: "Duolingo English Test", short: "Duolingo", min: 10, max: 160, step: 5, example: "125" },
 ];
 
 export const SOURCES = {

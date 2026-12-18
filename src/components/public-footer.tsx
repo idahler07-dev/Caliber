@@ -80,7 +80,7 @@ export function PublicFooter() {
         </div>
 
         <p className="mt-10 border-t pt-6 text-caption leading-5 text-muted-foreground">
-          {en.brand.collegeBoardDisclaimer} College and test names and logos belong to their owners, who are not affiliated with Caliber.{" "}
+          {en.brand.collegeBoardDisclaimer} College and test names belong to their owners, who are not affiliated with Caliber.{" "}
           {en.brand.nonAdmissionDisclaimer} © {new Date().getFullYear()} {en.brand.name}.
         </p>
       </div>

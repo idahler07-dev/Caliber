@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, Switch } from "@/components/ui/controls";
 import { EmptyState } from "@/components/ui/feedback";
-import { OrgLogo } from "@/components/ui/org-logo";
 
 import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
 import { SKILLS } from "@/lib/sat/skills";
@@ -110,11 +109,10 @@ export function PracticeClient({
             <Switch checked={excludeBluebook} onCheckedChange={setExcludeBluebook} aria-describedby="bb-line" />
             <span>
               <span className="flex items-center gap-2 font-medium">
-                <OrgLogo id="bluebook" size="xs" decorative />
                 Skip Bluebook test questions
               </span>
               <span id="bb-line" className="block text-label text-muted-foreground">
-                Keeps the official practice tests fresh for later. Bluebook is College Board&apos;s; Caliber is not affiliated with it.
+                Keeps the official practice tests fresh for later.
               </span>
             </span>
           </label>

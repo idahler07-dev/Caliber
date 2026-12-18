@@ -11,7 +11,7 @@ import { statusLabel } from "@/lib/admissions/tracker";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, NativeSelect } from "@/components/ui/controls";
-import { CollegeLogo, StepsBar } from "@/components/ui/data";
+import { StepsBar } from "@/components/ui/data";
 
 export type AppItemProp = {
   id: string;
@@ -134,7 +134,6 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
               <tr key={app.id} className="transition-colors duration-150 hover:bg-subtle">
                 <td className="px-5 py-3">
                   <a href={`#app-${app.id}`} className="flex items-center gap-3 font-medium text-ink no-underline hover:underline hover:underline-offset-4">
-                    <CollegeLogo name={app.name} size={32} />
                     <span className="min-w-0">{app.name}</span>
                   </a>
                 </td>
@@ -152,7 +151,6 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
           {applications.map((app) => (
             <li key={app.id}>
               <a href={`#app-${app.id}`} className="flex items-start gap-3 px-4 py-3.5 text-ink no-underline active:bg-subtle">
-                <CollegeLogo name={app.name} size={36} className="mt-0.5" />
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm">
                   <span className="flex items-baseline justify-between gap-3">
                     <span className="truncate font-medium text-ink">{app.name}</span>
@@ -238,7 +236,6 @@ export function ApplicationsView({
           <Card key={app.id} id={`app-${app.id}`} className="scroll-mt-24 gap-4 p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
-                <CollegeLogo name={app.name} size={40} className="mt-0.5" />
                 <div>
                   <Link
                     href={`/colleges/${app.slug}`}

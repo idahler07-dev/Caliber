@@ -119,7 +119,8 @@ test.describe("essays UI", () => {
   test("official prompts by platform and college supplements set the limit and type", async ({ page, request }) => {
     await page.goto("/essays");
     const picker = page.getByTestId("prompt-picker");
-    await expect(picker.getByRole("img", { name: "Common App logo" })).toBeVisible();
+    await expect(picker.getByRole("button", { name: /Common App/ })).toBeVisible();
+    await expect(picker.locator("img")).toHaveCount(0);
     await expect(picker.getByText(/Official wording from/).first()).toBeVisible();
 
     await picker.getByRole("button", { name: /Coalition on Scoir/ }).click();
@@ -144,7 +145,7 @@ test.describe("essays UI", () => {
     expect(row.wordLimit).toBe(100);
   });
 
-  test("a pasted prompt can be tagged with its application and shows that logo", async ({ page }) => {
+  test("a pasted prompt can be tagged with its application", async ({ page }) => {
     await page.goto("/essays");
     await page.getByRole("button", { name: "Coalition on Scoir", exact: true }).click();
     await page.getByLabel("Title").fill("My Coalition draft");

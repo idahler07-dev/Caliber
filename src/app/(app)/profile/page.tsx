@@ -108,7 +108,7 @@ export default async function ProfilePage() {
       <PageHeader
         kicker="Prepare"
         title="Profile"
-        lede="Enter your academics, scores, activities, and preferences once—every Caliber tool reads from here."
+        lede="Fill this in once. Your fit, costs and essay feedback all use it."
         aside={
           <div className="flex items-center gap-3">
             <CRing value={summary.percent / 100} size={56} label />
@@ -125,7 +125,7 @@ export default async function ProfilePage() {
       </div>
 
       <Card className="gap-4 p-6">
-        <Overline className="mb-0">Stage 1 answers saved</Overline>
+        <Overline className="mb-0">Basics</Overline>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             {
@@ -172,9 +172,6 @@ export default async function ProfilePage() {
             </div>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {en.brand.nonAdmissionDisclaimer}
-        </p>
       </Card>
 
       <ProfileEditor initial={initial} />

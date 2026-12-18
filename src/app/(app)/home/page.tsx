@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { formatInTimeZone } from "date-fns-tz";
-import { ArrowRight, Calendar, Chalkboard, Check, ChevronRight, GoalFlag, GraduationCap, TrendUp, User } from "@/components/ui/icons";
+import { ArrowRight, Check, ChevronRight } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
-import { CRing } from "@/components/ui/c-ring";
-import { Big, Columns, Grow, Tile } from "@/components/ui/bento";
-import { CollegeLogo } from "@/components/ui/data";
-import { EmptyState } from "@/components/ui/feedback";
+import { Columns, Grow, Tile } from "@/components/ui/bento";
 import { PageHeader } from "@/components/ui/layout";
 import { Cal } from "@/components/ui/cal";
-import { AffordabilityBadge, CategoryTag } from "@/components/ui/states";
+import { CategoryTag } from "@/components/ui/states";
 import { QuickListToggle } from "@/components/colleges/quick-list-toggle";
 import { buildAdmissionsRoadmap } from "@/lib/admissions/evaluation";
 import { computeProfileCompletion } from "@/lib/admissions/profile";
@@ -23,9 +20,11 @@ import { requireCurrentUser } from "@/server/session";
 import { en } from "@/messages/en";
 
 /*
- * Home, the kit's Quiet bento (design/preview, HomeScreen): one dark Next step tile with the one main
- * action, the score estimate as practice-test columns, deadlines as rows, SAT today with the week as
- * minute columns, profile strength as a ring. One idea per tile, a number or a true-scale chart first.
+ * Home (Dec 18 redesign, design/REDESIGN.md): two columns on laptop, one on phone.
+ * Main: the one dark Next step with the one main action, then Colleges for you and
+ * Deadlines as rows. Side: the roadmap and one SAT panel. Each fact shows once:
+ * no second "profile strength" tile repeating the next step, no illustrations
+ * in empty panels, just one line and a link.
  */
 
 export const dynamic = "force-dynamic";
@@ -56,9 +55,8 @@ function formatAdmitOneIn(rate: number | null | undefined): string {
   if (rate == null || rate <= 0) return en.brand.notVerified;
   const frac = rate > 1 ? rate / 100 : rate;
   if (frac <= 0) return en.brand.notVerified;
-  if (frac >= 0.67) return `${Math.round(frac * 100)}%`;
-  const denom = Math.max(1, Math.round(1 / frac));
-  return `1 in ${denom}`;
+  const pct = Math.round(frac * 100);
+  return pct < 1 ? "<1%" : `${pct}%`;
 }
 
 export default async function HomePage() {
@@ -160,10 +158,6 @@ export default async function HomePage() {
   // Shown as ranges, never one number (issue 63); the chart keeps each test's middle value as a trend.
   const span = (r?: { low: number; high: number }) => (r ? `${r.low}\u2013${r.high}` : null);
   const total = span(satEst.total);
-  const sections = [
-    { label: "Reading and Writing", value: span(satEst.RW) },
-    { label: "Math", value: span(satEst.MATH) },
-  ];
   const history = [...tests].reverse().map((t) => ({
     label: `${t.section === "MATH" ? "M" : "RW"} ${formatInTimeZone(t.finishedAt ?? t.startedAt, tz, "MMM d")}`,
     value: t.scoreEstimate ?? 0,
@@ -181,264 +175,184 @@ export default async function HomePage() {
   }
   const week = days.map((d) => ({ label: d.label, value: Math.round(minutes.get(d.key) ?? 0) }));
   const weekTotal = week.reduce((s, d) => s + d.value, 0);
-  const activeDays = week.filter((d) => d.value > 0).length;
-  const weekMax = Math.max(30, ...week.map((d) => d.value));
   const limited = Number.isFinite(satQuota.limit);
+
+  const quiet = (line: string, href: string, cta: string) => (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1">
+      <span className="text-sm text-muted-foreground">{line}</span>
+      <Link href={href} className="inline-flex items-center gap-1 text-sm font-medium text-ink no-underline hover:underline hover:underline-offset-4">
+        {cta}
+        <ChevronRight className="size-4" aria-hidden="true" />
+      </Link>
+    </div>
+  );
 
   return (
     <div className="pb-14">
-      <PageHeader kicker={dateLabel} title={`${greeting}, ${displayName}`} lede={nextItem ? "Let's finish setting you up." : undefined} aside={<Cal size={56} follow alive title="Cal, your Caliber counselor and tutor" className="max-md:hidden" />} />
+      <PageHeader kicker={dateLabel} title={`${greeting}, ${displayName}`} aside={<Cal size={56} follow alive title="Cal, your Caliber counselor and tutor" className="max-md:hidden" />} />
 
-      <div className="grid grid-cols-1 gap-4 pt-8 max-md:pt-5 sm:grid-flow-row-dense sm:grid-cols-2 lg:grid-cols-3">
-        {/* Next step: the one dark tile, the one main action */}
-        <section aria-label="Next step" className="flex min-w-0 flex-col gap-5 rounded-[20px] bg-ink p-6 text-white max-sm:p-5 sm:col-span-2">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-sm font-medium text-white/70">Next step</h2>
-            <span className="text-[13px] text-white/60">{next.kicker}</span>
-          </div>
-          <div className="text-[26px] leading-8 font-medium tracking-[-.025em] max-sm:text-[22px] max-sm:leading-7">{next.title}</div>
-          <div className="grid grid-cols-2 gap-6 border-t border-white/15 pt-4 max-sm:gap-4">
-            <div className="flex min-w-0 flex-col gap-2">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[22px] font-medium tracking-[-.02em] tabular-nums">{profileSummary.stage2CompleteCount}</span>
-                <span className="text-[13px] text-white/60">of {profileSummary.stage2TotalCount} setup steps</span>
-              </div>
-              <div role="img" aria-label={`${Math.round(doneShare)}% set up`} className="relative h-1.5 overflow-hidden rounded-full bg-white/15">
-                <Grow to={doneShare} className="bg-white" />
+      <div className="grid grid-cols-1 items-start gap-4 pt-8 max-md:pt-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-5">
+        <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+          {/* Next step: the one dark panel, the one main action */}
+          <section aria-label="Next step" className="flex min-w-0 flex-col gap-5 rounded-[20px] bg-ink p-6 text-white max-sm:p-5 sm:p-7">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-sm font-medium text-white/60">Next step</h2>
+              <span className="text-[13px] text-white/60 tabular-nums">
+                {profileSummary.stage2CompleteCount} of {profileSummary.stage2TotalCount} set up
+              </span>
+            </div>
+            <div>
+              <div className="text-[28px] leading-9 font-semibold tracking-[-.03em] max-sm:text-[22px] max-sm:leading-7">{next.title}</div>
+              <div className="mt-1 text-sm text-white/60">
+                {next.minutes != null ? `About ${next.minutes} minutes. ${next.kicker}.` : nearest ? `Due ${nearest.shortDate}` : next.kicker}
               </div>
             </div>
-            <div className="flex min-w-0 flex-col gap-0.5 border-l border-white/15 pl-6 max-sm:pl-4">
-              {next.minutes != null ? (
-                <>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-[22px] font-medium tracking-[-.02em] tabular-nums">{next.minutes}</span>
-                    <span className="text-[13px] text-white/60">minutes</span>
-                  </div>
-                  <span className="text-[13px] text-white/60">Sharpens your fit</span>
-                </>
-              ) : nearest ? (
-                <>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-[22px] font-medium tracking-[-.02em] tabular-nums">{Math.max(0, nearest.days)}</span>
-                    <span className="text-[13px] text-white/60">{nearest.days === 1 ? "day left" : "days left"}</span>
-                  </div>
-                  <span className="text-[13px] text-white/60">Due {nearest.shortDate}</span>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-[22px] font-medium tracking-[-.02em] tabular-nums">{matches.length}</span>
-                    <span className="text-[13px] text-white/60">colleges for you</span>
-                  </div>
-                  <span className="text-[13px] text-white/60">From your answers</span>
-                </>
-              )}
+            <div role="img" aria-label={`${Math.round(doneShare)}% set up`} className="relative h-1 overflow-hidden rounded-full bg-white/15">
+              <Grow to={doneShare} className="bg-white" />
             </div>
-          </div>
-          <div>
-            <Button asChild size="lg" className="bg-white text-ink shadow-none hover:bg-white/90 max-sm:w-full">
-              <Link href={next.href}>
-                {next.cta}
-                <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-        </section>
-
-        {/* Score estimate: practice tests as columns, the two sections under it */}
-        <Tile icon={TrendUp} title="Score estimate" className="lg:row-span-2">
-          {total == null && history.length === 0 ? (
-            <EmptyState className="flex-1 justify-center py-6" art="chart" artSize="sm" title="No estimate yet" line="Take a practice test and your score estimate shows here." action={<Button asChild variant="secondary"><Link href="/sat/tests">Take a practice test</Link></Button>} />
-          ) : (
-            <div className="flex flex-1 flex-col gap-5">
-              <div className="min-w-0">
-                <Big unit={total != null ? "of 1600" : undefined}>{total ?? "—"}</Big>
-                <div className="mt-1 text-[13px] text-muted-foreground">{total != null ? (satEst.fromCheck ? "A range, from your free SAT check" : "A range, from your latest practice tests") : "Finish both sections for a total"}</div>
-              </div>
-              {history.length >= 2 && (
-                <Columns
-                  label={`Practice test section scores: ${history.map((h) => `${h.label} ${h.value}`).join(", ")}`}
-                  data={history}
-                  min={200}
-                  max={800}
-                  height={132}
-                  values="highlight"
-                  axis="ends"
-                  highlightIndex={history.length - 1}
-                />
-              )}
-              <dl className="mt-auto flex flex-col divide-y border-t">
-                {sections.map((x) => (
-                  <div key={x.label} className="flex items-center gap-3 py-3 last:pb-0">
-                    <dt className="min-w-0 flex-1 truncate text-sm text-ink-2">{x.label}</dt>
-                    <dd className="text-sm font-medium text-ink tabular-nums">{x.value ?? <span className="font-normal text-muted-foreground">Not yet</span>}</dd>
-                  </div>
-                ))}
-              </dl>
+            <div>
+              <Button asChild size="lg" className="bg-white text-ink shadow-none hover:bg-white/90 max-sm:w-full">
+                <Link href={next.href}>
+                  {next.cta}
+                  <ArrowRight />
+                </Link>
+              </Button>
             </div>
-          )}
-        </Tile>
+          </section>
 
-        {/* Deadlines as rows: date, what, when */}
-        <Tile icon={Calendar} title="Deadlines" className="sm:col-span-2">
-          {upcoming.length === 0 ? (
-            <EmptyState className="py-6" art="schedule" artSize="sm" title="No deadlines yet" line="Add colleges to your list and their deadlines show up here." action={<Button asChild variant="secondary"><Link href="/colleges/explore">Build your list</Link></Button>} />
-          ) : (
-            <ul className="-mt-1 flex flex-col divide-y">
-              {upcoming.map((d) => {
-                const soon = d.days <= 3;
-                return (
-                  <li key={d.id}>
-                    <Link href="/deadlines" className="flex items-center gap-4 py-3 text-ink no-underline last:pb-0 hover:text-ink-2">
-                      <span className="w-16 shrink-0 text-[17px] font-medium tracking-[-.01em] text-ink tabular-nums">{d.shortDate}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm text-ink">{d.title}</span>
-                        <span className="block truncate text-[13px] text-muted-foreground">{d.category}</span>
+          {/* Colleges for you: the matches as rows */}
+          <Tile title="Colleges for you">
+            {matches.length === 0 ? (
+              quiet("No matches yet.", "/colleges/explore", "Open Explore")
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm tabular-nums">
+                    {counts.map(([k, n]) => (
+                      <span key={k} className="inline-flex items-center gap-2 text-ink">
+                        <CategoryTag category={k} />
+                        <span className="text-muted-foreground">{n}</span>
                       </span>
-                      <span className={cn("flex shrink-0 items-center gap-1.5 text-[13px] tabular-nums", soon ? "font-medium text-bad-dark" : "text-muted-foreground")}>
-                        {soon && <span aria-hidden="true" className="size-2 rounded-full bg-bad-dot" />}
-                        {d.days < 0 ? "Overdue" : d.days === 0 ? "Today" : d.days === 1 ? "Tomorrow" : `In ${d.days} days`}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Tile>
-
-        {/* SAT practice today, with the week as minute columns */}
-        <Tile icon={Chalkboard} title="SAT today">
-          <Big unit={limited ? `of ${satQuota.limit} questions left` : "questions today"}>{limited ? satQuota.left : satQuota.used}</Big>
-          <div className="text-[13px] text-muted-foreground">
-            {satReview.due} {satReview.due === 1 ? "question" : "questions"} to review
-          </div>
-          <div className="mt-auto flex flex-col gap-1">
-            <Columns
-              label={`Minutes practised each day this week: ${weekTotal} minutes on ${activeDays} of 7 days`}
-              data={week}
-              max={weekMax}
-              height={72}
-              values="none"
-              axis="all"
-              tones={week.map((d, i) => (i === week.length - 1 ? "bg-track shadow-[inset_0_0_0_1.5px_var(--ink)]" : d.value ? "bg-ink" : "bg-track"))}
-              highlightIndex={week.length - 1}
-            />
-            <div className="text-[13px] text-muted-foreground">
-              <span className="font-medium text-ink tabular-nums">{weekTotal} min</span> this week · {activeDays} of 7 days
-            </div>
-          </div>
-          <Button asChild variant="secondary" className="w-full">
-            <Link href="/sat/practice">Start today&apos;s set</Link>
-          </Button>
-        </Tile>
-
-        {/* Profile strength */}
-        <Tile icon={User} title="Profile strength">
-          <div className="flex items-center gap-4">
-            <CRing value={profileSummary.percent / 100} size={64} label title={`Profile strength ${profileSummary.percent}%`} />
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[17px] font-medium text-ink">
-                {profileSummary.stage2CompleteCount} of {profileSummary.stage2TotalCount} parts
-              </span>
-              <span className="text-[13px] text-muted-foreground">{profileSummary.topFixes[0] ?? "Your profile is complete"}</span>
-            </div>
-          </div>
-          {nextItem && (
-            <Link href={nextItem.href} className="mt-auto flex items-center justify-between gap-3 border-t pt-4 text-sm text-ink no-underline hover:text-ink-2">
-              <span>{nextItem.title}</span>
-              <span className="flex items-center gap-1 text-[13px] text-muted-foreground tabular-nums">
-                {nextItem.minutes} min <ChevronRight className="size-4" aria-hidden="true" />
-              </span>
-            </Link>
-          )}
-        </Tile>
-
-        {/* Admissions roadmap: the six stages in order, the next one as the link */}
-        <Tile icon={GoalFlag} title="Admissions roadmap">
-          <Big unit="of 6 stages">{roadmap.doneCount}</Big>
-          <ol className="flex flex-col gap-2" aria-label={`${roadmap.doneCount} of 6 stages done`}>
-            {roadmap.stages.map((stage) => {
-              const isNext = roadmap.next?.id === stage.id;
-              return (
-                <li key={stage.id} className="flex items-center gap-2.5 text-sm">
-                  {stage.done ? (
-                    <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-ink text-white">
-                      <Check className="size-2.5" bold aria-hidden="true" />
-                    </span>
-                  ) : (
-                    <span aria-hidden="true" className={cn("size-4 shrink-0 rounded-full", isNext ? "shadow-[inset_0_0_0_1.5px_var(--ink)]" : "shadow-[inset_0_0_0_1.5px_var(--input)]")} />
-                  )}
-                  <span className={cn("min-w-0 flex-1 truncate", stage.done ? "text-ink-2" : isNext ? "font-medium text-ink" : "text-muted-foreground")}>{stage.title}</span>
-                  <span className="sr-only">{stage.done ? "Done" : isNext ? "Next" : "Not started"}</span>
-                </li>
-              );
-            })}
-          </ol>
-          {roadmap.next ? (
-            <Link href={roadmap.next.href} className="mt-auto flex items-center justify-between gap-3 border-t pt-4 text-sm text-ink no-underline hover:text-ink-2">
-              <span className="min-w-0">
-                <span className="block truncate">{roadmap.next.title}</span>
-                <span className="block truncate text-[13px] text-muted-foreground">{roadmap.next.line}</span>
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            </Link>
-          ) : (
-            <div className="mt-auto border-t pt-4 text-[13px] text-muted-foreground">Every stage is under way. Keep your checklists moving.</div>
-          )}
-        </Tile>
-
-        {/* Colleges for you: the matches as rows */}
-        <Tile icon={GraduationCap} title="Colleges for you" className="sm:col-span-2 lg:col-span-3">
-          {matches.length === 0 ? (
-            <EmptyState className="py-6" art="saved" artSize="sm" title="No colleges yet" line="Open Explore to see every college we have." action={<Button asChild variant="secondary"><Link href="/colleges/explore">Open Explore</Link></Button>} />
-          ) : (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm tabular-nums">
-                  {counts.map(([k, n]) => (
-                    <span key={k} className="inline-flex items-center gap-2 text-ink">
-                      <CategoryTag category={k} />
-                      <span className="text-muted-foreground">{n}</span>
-                    </span>
-                  ))}
-                </div>
-                <Button asChild variant="ghost" size="sm">
-                  <Link href="/colleges/explore">
-                    Explore all {colleges.length.toLocaleString("en-US")}
-                    <ChevronRight />
+                    ))}
+                  </div>
+                  <Link href="/colleges/explore" className="inline-flex items-center gap-1 text-sm font-medium text-ink no-underline hover:underline hover:underline-offset-4">
+                    All {colleges.length.toLocaleString("en-US")}
+                    <ChevronRight className="size-4" aria-hidden="true" />
                   </Link>
-                </Button>
-              </div>
-              <ul className="flex flex-col divide-y border-t">
-                {matches.map(({ college, fit }) => {
-                  const full = evaluateCollegeFit(studentFit, college);
-                  return (
-                    <li key={college.id} className="flex items-center gap-3">
-                      <Link href={`/colleges/${college.slug}`} className="group flex min-w-0 flex-1 items-center gap-4 py-3 text-ink no-underline">
-                        <CollegeLogo name={college.name} size={36} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium text-ink group-hover:underline group-hover:underline-offset-4">{college.name}</span>
-                          <span className="block truncate text-[13px] text-muted-foreground">
-                            {college.city}, {college.state} · {formatAdmitOneIn(college.admitRate)} get in · {formatMoney(college.costOfAttendance ?? null)}
+                </div>
+                <ul className="-mb-2 flex flex-col divide-y border-t">
+                  {matches.map(({ college, fit }) => {
+                    const full = evaluateCollegeFit(studentFit, college);
+                    return (
+                      <li key={college.id} className="flex items-center gap-3">
+                        <Link href={`/colleges/${college.slug}`} className="group flex min-w-0 flex-1 items-center gap-4 py-3 text-ink no-underline">
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-medium text-ink group-hover:underline group-hover:underline-offset-4">{college.name}</span>
+                            <span className="block truncate text-[13px] text-muted-foreground">
+                              {college.city}, {college.state} · {formatAdmitOneIn(college.admitRate)} admitted · {formatMoney(college.costOfAttendance ?? null)}
+                            </span>
                           </span>
+                          <span className="hidden shrink-0 sm:inline-flex">
+                            <CategoryTag category={fit.category} />
+                          </span>
+                          <span className="w-11 shrink-0 text-right text-sm font-medium text-ink tabular-nums" title="Fit">
+                            {full.fitScore != null ? `${full.fitScore}%` : "—"}
+                          </span>
+                        </Link>
+                        <QuickListToggle collegeId={college.id} collegeName={college.name} initiallyAdded={onList.has(college.id)} className="shrink-0" />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+          </Tile>
+
+          {/* Deadlines as rows: date, what, when */}
+          <Tile title="Deadlines">
+            {upcoming.length === 0 ? (
+              quiet("Add colleges to your list and their deadlines appear here.", "/colleges/explore", "Build your list")
+            ) : (
+              <ul className="-my-1 flex flex-col divide-y">
+                {upcoming.map((d) => {
+                  const soon = d.days <= 3;
+                  return (
+                    <li key={d.id}>
+                      <Link href="/deadlines" className="flex items-center gap-4 py-3 text-ink no-underline hover:text-ink-2">
+                        <span className="w-16 shrink-0 text-[17px] font-medium tracking-[-.01em] text-ink tabular-nums">{d.shortDate}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm text-ink">{d.title}</span>
+                          <span className="block truncate text-[13px] text-muted-foreground">{d.category}</span>
                         </span>
-                        <span className="hidden shrink-0 items-center gap-4 sm:flex">
-                          <AffordabilityBadge risk={fit.affordabilityRisk} />
-                          <CategoryTag category={fit.category} />
+                        <span className={cn("shrink-0 text-[13px] tabular-nums", soon ? "font-medium text-bad-dark" : "text-muted-foreground")}>
+                          {d.days < 0 ? "Overdue" : d.days === 0 ? "Today" : d.days === 1 ? "Tomorrow" : `In ${d.days} days`}
                         </span>
-                        <span className="w-12 shrink-0 text-right text-sm font-medium text-ink tabular-nums">{full.fitScore != null ? `${full.fitScore}%` : "—"}</span>
-                        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 max-sm:hidden" aria-hidden="true" />
                       </Link>
-                      <QuickListToggle collegeId={college.id} collegeName={college.name} initiallyAdded={onList.has(college.id)} className="shrink-0" />
                     </li>
                   );
                 })}
               </ul>
-              <p className="text-[13px] text-muted-foreground">{en.brand.nonAdmissionDisclaimer}</p>
-            </>
-          )}
-        </Tile>
+            )}
+          </Tile>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+          {/* Admissions roadmap: the six stages in order, the next one as the link */}
+          <Tile title="Admissions roadmap">
+            <div className="-mt-2 text-[13px] text-muted-foreground tabular-nums">{roadmap.doneCount} of 6 stages</div>
+            <ol className="flex flex-col gap-2.5" aria-label={`${roadmap.doneCount} of 6 stages done`}>
+              {roadmap.stages.map((stage) => {
+                const isNext = roadmap.next?.id === stage.id;
+                return (
+                  <li key={stage.id} className="flex items-center gap-2.5 text-sm">
+                    {stage.done ? (
+                      <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                        <Check className="size-2.5" bold aria-hidden="true" />
+                      </span>
+                    ) : (
+                      <span aria-hidden="true" className={cn("size-4 shrink-0 rounded-full", isNext ? "shadow-[inset_0_0_0_1.5px_var(--ink)]" : "shadow-[inset_0_0_0_1.5px_var(--input)]")} />
+                    )}
+                    <span className={cn("min-w-0 flex-1 truncate", stage.done ? "text-muted-foreground line-through decoration-input" : isNext ? "font-medium text-ink" : "text-ink-2")}>{stage.title}</span>
+                    <span className="sr-only">{stage.done ? "Done" : isNext ? "Next" : "Not started"}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </Tile>
+
+          {/* SAT: the estimate, today's questions, one button */}
+          <Tile title="SAT">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="min-w-0">
+                <div className="text-[13px] text-muted-foreground">Estimate</div>
+                <div className="mt-0.5 text-[24px] leading-8 font-semibold tracking-[-.03em] text-ink tabular-nums">{total ?? "—"}</div>
+              </div>
+              <div className="min-w-0 border-l pl-4">
+                <div className="text-[13px] text-muted-foreground">{limited ? "Left today" : "Done today"}</div>
+                <div className="mt-0.5 text-[24px] leading-8 font-semibold tracking-[-.03em] text-ink tabular-nums">{limited ? satQuota.left : satQuota.used}</div>
+              </div>
+            </div>
+            {history.length >= 2 && (
+              <Columns
+                label={`Practice test section scores: ${history.map((h) => `${h.label} ${h.value}`).join(", ")}`}
+                data={history}
+                min={200}
+                max={800}
+                height={96}
+                values="highlight"
+                axis="ends"
+                highlightIndex={history.length - 1}
+              />
+            )}
+            <div className="text-[13px] text-muted-foreground">
+              {total == null ? "Take a practice test for an estimate." : satEst.fromCheck ? "From your free SAT check." : "From your latest practice tests."}{" "}
+              {satReview.due > 0 ? `${satReview.due} to review.` : ""} <span className="tabular-nums">{weekTotal} min</span> this week.
+            </div>
+            <Button asChild variant="secondary" className="w-full">
+              <Link href="/sat/practice">Practice</Link>
+            </Button>
+          </Tile>
+        </div>
       </div>
     </div>
   );

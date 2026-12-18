@@ -26,10 +26,10 @@ test.describe("free tools", () => {
   test("English converter compares a Duolingo score", async ({ page }) => {
     await page.goto("/tools/english-converter");
     await page.getByRole("button", { name: /Duolingo English Test/ }).click();
-    await page.getByLabel("2. Enter your overall score").fill("125");
+    await page.getByLabel("Overall score").fill("125");
     await expect(page.getByTestId("english-cefr")).toHaveText("B2");
     await expect(page.getByTestId("english-result")).toContainText("93–97");
-    await page.getByLabel("2. Enter your overall score").fill("123");
+    await page.getByLabel("Overall score").fill("123");
     await expect(page.getByRole("alert").filter({ hasText: "Enter a Duolingo" })).toContainText("steps of 5");
   });
 
@@ -67,12 +67,12 @@ test.describe("free tools", () => {
     for (const p of ["/tools/english-converter", "/tools/round-checker", "/tools/essay-grader"]) expect(xml).toContain(p);
   });
 
-  test("landing shows the product cards, the college ribbon and one footer note", async ({ page }) => {
+  test("landing shows the three parts, no college ribbon and one footer note", async ({ page }) => {
     await page.goto("/");
-    for (const name of ["College list and aid", "SAT prep", "Essays"]) {
+    for (const name of ["Colleges", "Applications", "SAT prep"]) {
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
     }
-    await expect(page.getByRole("region", { name: "Colleges in Caliber" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Colleges in Caliber" })).toHaveCount(0);
     await expect(page.locator("footer")).toContainText("not affiliated with Caliber");
     await expect(page.getByText("Caliber is not affiliated with these colleges.")).toHaveCount(0);
   });

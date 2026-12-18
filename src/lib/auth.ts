@@ -26,8 +26,14 @@ export const isGoogleAuthEnabled = Boolean(
   process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
 );
 
-export const isDemoAuthEnabled =
-  process.env.DEMO_MODE === "true" && process.env.VERCEL_ENV !== "production";
+/*
+ * Demo sign-in. On when DEMO_MODE is "true", and also while no real email
+ * service is set up (MAIL_TRANSPORT is not smtp or resend): sign-in codes then
+ * go to a file nobody can read, so without the demo nobody can get in. Real
+ * email switches it off unless DEMO_MODE asks for it.
+ */
+const mailConfigured = ["smtp", "resend"].includes((process.env.MAIL_TRANSPORT ?? "").toLowerCase());
+export const isDemoAuthEnabled = process.env.DEMO_MODE === "true" || !mailConfigured;
 
 const providers: Provider[] = [
   Credentials({

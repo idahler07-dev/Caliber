@@ -10,8 +10,8 @@ import { MeterBar } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/states";
 import { FileText } from "@/components/ui/icons";
 import { PromptPicker } from "./prompt-picker";
-import { PLATFORM_NOT_AFFILIATED, PlatformLogo, PlatformLogoChoice, platformIdForStored } from "./platform-logo";
-import { findLibraryPromptByText, platformLabel } from "@/lib/essays/library";
+import { PlatformLogoChoice } from "./platform-logo";
+import { platformLabel } from "@/lib/essays/library";
 
 type CustomPlatform = "COMMON_APP" | "COALITION" | "UC";
 import { limitState } from "@/lib/essays/text";
@@ -97,12 +97,6 @@ export function EssayLibrary({
                   <Card className="gap-3 p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-2 text-label font-medium text-muted-foreground">
-                        {(() => {
-                          if (e.college) return null;
-                          const hit = findLibraryPromptByText(e.prompt);
-                          const id = hit?.group.kind === "platform" ? hit.group.id : platformIdForStored(e.platform);
-                          return id ? <PlatformLogo id={id} size="xs" decorative /> : null;
-                        })()}
                         {platformLabel(e.platform, e.prompt, e.college?.name)}
                       </span>
                       <Badge variant={STATUS_VARIANT[e.status]}>{STATUS_LABEL[e.status]}</Badge>
@@ -172,7 +166,6 @@ export function EssayLibrary({
                   { value: "UC", platform: "UC", text: "University of California" },
                 ]}
               />
-              <p className="text-caption text-muted-foreground">{PLATFORM_NOT_AFFILIATED}</p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="e-title">Title</Label>

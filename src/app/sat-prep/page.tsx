@@ -33,7 +33,7 @@ export default function SatPrepPublicPage() {
         {/* Hero: message on the left, the player on the right */}
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-16 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-24">
           <div>
-            <div className="mb-4 text-label font-semibold text-sky-text">Digital SAT prep</div>
+            <div className="mb-4 text-label font-semibold text-muted-foreground">Digital SAT prep</div>
             <h1 className="text-[36px] leading-[42px] font-semibold tracking-[-0.035em] text-ink sm:text-[52px] sm:leading-[58px]">
               Digital SAT practice that finds your weak spots.
             </h1>
@@ -64,18 +64,18 @@ export default function SatPrepPublicPage() {
         </section>
 
         {/* How it works */}
-        <section aria-labelledby="how-title" className="border-y border-sky-line bg-sky-bg py-16 sm:py-24">
+        <section aria-labelledby="how-title" className="border-y bg-subtle py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
-              <div className="mb-3 text-label font-semibold text-sky-text">How it works</div>
+              <div className="mb-3 text-label font-semibold text-muted-foreground">How it works</div>
               <h2 id="how-title" className="text-[30px] leading-9 font-semibold tracking-[-0.03em] text-balance text-ink sm:text-[42px] sm:leading-[48px]">
                 From your first check to your target score.
               </h2>
             </div>
             <ol className="mt-12 grid gap-4 md:grid-cols-3">
               {STEPS.map((s) => (
-                <li key={s.n} className="flex flex-col rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_var(--sky-line),var(--sh-sm)]">
-                  <span className="grid size-8 place-items-center rounded-full bg-sky text-sm font-semibold text-white tabular-nums">{s.n}</span>
+                <li key={s.n} className="flex flex-col rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_var(--border)]">
+                  <span className="grid size-8 place-items-center rounded-full bg-ink text-sm font-semibold text-white tabular-nums">{s.n}</span>
                   <h3 className="mt-4 text-title font-semibold text-ink">{s.title}</h3>
                   <p className="mt-1.5 text-body text-ink-2">{s.body}</p>
                   <div className="dots mt-5 flex flex-1 items-center rounded-[16px] p-4">

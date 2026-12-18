@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
-import { CollegeLogo } from "@/components/ui/data";
 import { ToolHero } from "@/components/tools/tool-hero";
 import {
   ENGLISH_TESTS,
@@ -16,8 +15,6 @@ import {
 import { en } from "@/messages/en";
 import type { EnglishMinimumRow } from "@/server/tools";
 import { ChoiceButton } from "./choice-button";
-import { OrgLogo } from "@/components/ui/org-logo";
-import { orgNotAffiliated, type OrgId } from "@/lib/org-logos";
 
 const STATUS = {
   meets: { variant: "ok", text: "Meets the minimum" },
@@ -27,13 +24,6 @@ const STATUS = {
 } as const;
 
 /** The test maker whose logo sits beside each test. */
-const TEST_ORG: Record<EnglishTest, OrgId> = {
-  TOEFL_BAND: "toefl",
-  TOEFL_LEGACY: "toefl",
-  IELTS: "ielts",
-  DET: "duolingo-english-test",
-};
-const TEST_ORGS: OrgId[] = ["toefl", "ielts", "duolingo-english-test"];
 
 const fmtIelts = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
@@ -63,10 +53,10 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <Card className="gap-5 p-6">
           <div className="space-y-2.5">
-            <Label id="english-test-label">1. Your test</Label>
+            <Label id="english-test-label">Test</Label>
             <div role="group" aria-labelledby="english-test-label" className="grid gap-2 sm:grid-cols-2">
               {ENGLISH_TESTS.map((t) => (
                 <ChoiceButton
@@ -78,7 +68,6 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
                   }}
                   className="flex flex-col items-start gap-1.5 py-2.5"
                 >
-                  <OrgLogo id={TEST_ORG[t.id]} size="xs" decorative />
                   <span>{t.label}</span>
                 </ChoiceButton>
               ))}
@@ -86,26 +75,19 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="english-score">2. Enter your overall score</Label>
+            <Label htmlFor="english-score">Overall score</Label>
             <Input
               id="english-score"
               inputMode="decimal"
               value={raw}
               onChange={(e) => setRaw(e.target.value)}
-              placeholder={`For example ${meta.example}`}
+              placeholder={String(meta.example)}
               aria-invalid={invalid || undefined}
-              aria-describedby="english-score-help"
               className="max-w-xs tabular-nums"
             />
-            <p id="english-score-help" className="text-label text-muted-foreground">
-              From {meta.min} to {meta.max}, in steps of {meta.step}.
-            </p>
             <FieldError msg={invalid ? `Enter a ${meta.short} score from ${meta.min} to ${meta.max}, in steps of ${meta.step}.` : undefined} />
           </div>
 
-          <p className="border-t pt-4 text-caption text-muted-foreground" data-testid="org-not-affiliated">
-            {orgNotAffiliated(TEST_ORGS)}
-          </p>
         </Card>
 
         <Card className="gap-4 p-6" aria-live="polite" data-testid="english-result">
@@ -119,7 +101,6 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
                 <div key={e.test} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
                   <dt className="min-w-0">
                     <span className="flex items-center gap-2 text-sm text-ink-2">
-                      {e.test in TEST_ORG ? <OrgLogo id={TEST_ORG[e.test as EnglishTest]} size="xs" decorative /> : null}
                       {e.label}
                     </span>
                     <span className="block text-caption text-muted-foreground">{e.source}</span>
@@ -159,7 +140,6 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
               return (
                 <li key={c.slug} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-center gap-3">
-                  <CollegeLogo name={c.name} size={40} />
                   <div className="min-w-0 space-y-0.5">
                     <Link href={`/colleges/${c.slug}`} className="text-sm font-semibold text-ink underline-offset-4 hover:underline">
                       {c.name}
