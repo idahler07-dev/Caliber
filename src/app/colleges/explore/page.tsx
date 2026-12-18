@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Explore US Colleges",
   description:
-    "Compare international financial aid policies, ISFAA acceptance, CSS Profile waivers, and SAT ranges across US colleges.",
+    "Compare aid policies, net price, application forms and SAT ranges across US colleges.",
 };
 
 export default async function ExploreCollegesPage() {

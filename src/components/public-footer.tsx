@@ -11,7 +11,7 @@ export function PublicFooter() {
           <div className="space-y-3">
             <CaliberLogo className="h-6" />
             <p className="max-w-xs text-sm text-ink-2">
-              College lists, financial aid and SAT prep for students applying to the US from abroad.
+              College lists, financial aid and SAT prep for US college applicants.
             </p>
           </div>
 

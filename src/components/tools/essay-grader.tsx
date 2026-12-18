@@ -45,10 +45,7 @@ function SourcePicker({ value, onChange }: { value: Source; onChange: (v: Source
         className="group flex min-h-[76px] w-full cursor-pointer items-center justify-between gap-4 rounded-[18px] bg-white px-5 py-4 text-left shadow-[0_0_0_1px_var(--border),var(--sh-xs)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-sm)] focus-visible:outline-ring data-[state=open]:shadow-[0_0_0_1.5px_var(--violet)]"
       >
         <SourceMark value={value} big />
-        <span className="flex shrink-0 items-center gap-1 text-label font-semibold text-muted-foreground group-hover:text-ink">
-          Change
-          <ChevronDown className="size-4 transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden="true" />
-        </span>
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden="true" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
@@ -57,7 +54,9 @@ function SourcePicker({ value, onChange }: { value: Source; onChange: (v: Source
           className="z-50 w-[var(--radix-dropdown-menu-trigger-width)] rounded-[18px] bg-white p-2 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] data-[state=open]:animate-[tip-in_.15s_var(--eo)]"
         >
           <DropdownMenu.RadioGroup value={value} onValueChange={(v) => onChange(v as Source)}>
-            {SOURCES.map((o) => (
+            {SOURCES.map((o, i) => (
+              <React.Fragment key={o.value}>
+              {i > 0 ? <DropdownMenu.Separator className="mx-3 h-px bg-border" /> : null}
               <DropdownMenu.RadioItem
                 key={o.value}
                 value={o.value}
@@ -69,6 +68,7 @@ function SourcePicker({ value, onChange }: { value: Source; onChange: (v: Source
                   <Check className="size-4 text-violet-text" bold aria-hidden="true" />
                 </DropdownMenu.ItemIndicator>
               </DropdownMenu.RadioItem>
+              </React.Fragment>
             ))}
           </DropdownMenu.RadioGroup>
         </DropdownMenu.Content>
