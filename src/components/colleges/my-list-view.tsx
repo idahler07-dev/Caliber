@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/controls";
+import { CollegeLogo } from "@/components/ui/data";
 import {
   AffordabilityBadge,
   CategoryTag,
@@ -151,6 +152,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
           {items.map((item, index) => (
             <li key={item.collegeId} className="flex flex-col gap-3 px-5 py-4 max-sm:px-4">
               <div className="flex items-start gap-3">
+                <CollegeLogo name={item.name} size={40} className="mt-0.5" />
                 <div className="min-w-0 flex-1">
                   <Link href={`/colleges/${item.slug}`} className="text-sm font-medium text-ink no-underline underline-offset-4 hover:underline">
                     {item.name}

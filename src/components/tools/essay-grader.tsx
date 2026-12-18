@@ -10,6 +10,7 @@ import { RubricCard } from "@/components/essays/rubric-card";
 import type { EssayType } from "@/lib/essays/feedback";
 import { countWords } from "@/lib/essays/text";
 import { COLLEGE_SUPPLEMENTS, PLATFORM_GROUPS, findLibraryPrompt, type PlatformId } from "@/lib/essays/library";
+import { PlatformLogo } from "@/components/essays/platform-logo";
 import { cn } from "@/lib/utils";
 
 type Source = PlatformId | "COLLEGES";
@@ -45,7 +46,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
       <ToolHero
         signedIn={isSignedIn}
         title="Essay grader"
-        lede="Paste a draft. Get a score out of 100 in six parts and one question to improve each."
+        lede="Paste a draft. Get a score out of 100."
         facts={["Common App, UC and college prompts", "Never rewrites your words", "Stays in your browser"]}
         aside={
           <Button asChild variant="secondary" className="min-h-11 px-4">
@@ -60,10 +61,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <Card className="gap-4 p-6">
           <div className="space-y-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <Label htmlFor="grader-prompt">Prompt</Label>
-              <span className="text-caption text-muted-foreground">Optional</span>
-            </div>
+            <Label htmlFor="grader-prompt">Prompt</Label>
             <div role="group" aria-label="Application" className="flex gap-1 overflow-x-auto rounded-[12px] bg-subtle p-1">
               {SOURCES.map((o) => {
                 const on = source === o.value;
@@ -87,7 +85,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
               })}
             </div>
             <NativeSelect id="grader-prompt" value={promptKey} onChange={(e) => pickPrompt(e.target.value)}>
-              <option value="">{source === "COLLEGES" ? "Choose a college prompt" : `Choose a ${SOURCES.find((o) => o.value === source)?.text} prompt`}</option>
+              <option value="">Any prompt</option>
               {groups.map((g) =>
                 g.prompts.map((p) => (
                   <option key={p.key} value={p.key}>
@@ -107,7 +105,11 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
             </NativeSelect>
             {picked ? (
               <div className="rounded-[14px] bg-subtle p-4">
-                <div className="text-label font-semibold text-ink">{picked.group.name}</div>
+                {picked.group.kind === "platform" ? (
+                  <PlatformLogo id={picked.group.id} size="md" />
+                ) : (
+                  <div className="text-label font-semibold text-ink">{picked.group.name}</div>
+                )}
                 <p className="mt-2 text-sm leading-relaxed text-ink-2" data-testid="grader-prompt-text">
                   {picked.prompt}
                 </p>
@@ -115,7 +117,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
             ) : null}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="grader-text">Your draft</Label>
+            <Label htmlFor="grader-text">Draft</Label>
             <Textarea
               id="grader-text"
               value={content}
@@ -123,7 +125,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
               spellCheck
               onChange={(e) => setContent(e.target.value)}
               className="min-h-[320px] resize-y text-base leading-relaxed"
-              placeholder="Paste your draft. Scoring starts at 40 words."
+              placeholder="Paste your draft"
             />
           </div>
           <div className="flex flex-wrap items-end justify-between gap-3">

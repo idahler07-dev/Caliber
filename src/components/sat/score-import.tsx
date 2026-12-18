@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, FieldError, Input, Label } from "@/components/ui/controls";
 import { CardTitle } from "@/components/ui/data";
 import { Clipboard } from "@/components/ui/icons";
-import { orgNotAffiliated } from "@/lib/org-logos";
+import { OrgLogo } from "@/components/ui/org-logo";
 
 type Row = { id: string; score: number; ebrw: number | null; math: number | null; takenAt: string | null };
 
@@ -49,16 +49,15 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
   }
   return (
     <Card className="gap-4" data-testid="score-import">
-      <CardTitle icon={Clipboard} title="Official SAT scores" />
-      <div className="-mt-1 flex flex-col gap-2">
-        <p className="text-sm text-ink-2">From your College Board score report. They count toward your college fit.</p>
+      <div className="flex items-center justify-between gap-3">
+        <CardTitle icon={Clipboard} title="Official SAT® scores" />
+        <OrgLogo id="college-board" size="md" />
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5"><Label htmlFor="s-ebrw">Reading and Writing</Label><Input id="s-ebrw" inputMode="numeric" value={ebrw} onChange={(e) => setEbrw(e.target.value)} placeholder="650" /></div>
         <div className="flex flex-col gap-1.5"><Label htmlFor="s-math">Math</Label><Input id="s-math" inputMode="numeric" value={math} onChange={(e) => setMath(e.target.value)} placeholder="700" /></div>
         <div className="flex flex-col gap-1.5"><Label htmlFor="s-date">Test date</Label><Input id="s-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
       </div>
-      <p className="text-caption text-muted-foreground">{orgNotAffiliated(["college-board"])}</p>
       <div>
         <Button variant="secondary" onClick={add} disabled={!ebrw || !math || !date}>Add score</Button>
       </div>

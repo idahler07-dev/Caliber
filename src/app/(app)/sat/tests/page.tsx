@@ -26,7 +26,7 @@ export default async function TestsPage() {
   const tz = user.timeZone || "UTC";
   return (
     <div className="space-y-6 pb-14">
-      <PageHeader kicker="Prepare · SAT" title="Practice tests" lede="Adaptive, like the real test: your first module decides how hard the second one is." />
+      <PageHeader kicker="Prepare · SAT" title="Practice tests" lede="Adaptive, like test day." />
 
       {open ? (
         /* The one dark tile: a test you started, with the one main action */

@@ -15,7 +15,7 @@ export default async function SatVocabPage() {
       <PageHeader
         kicker="Prepare · SAT"
         title="Vocab flashcards"
-        lede="60 words that show up in Words in Context questions, each in a real sentence."
+        lede="60 words from Words in Context questions."
         aside={
           <Button asChild variant="secondary" size="sm">
             <Link href="/sat/practice?skill=craft-structure">Practise Craft and Structure</Link>

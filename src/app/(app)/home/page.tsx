@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { CollegeLogo } from "@/components/ui/data";
 import { formatInTimeZone } from "date-fns-tz";
 import { ArrowRight, Check, ChevronRight } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Columns, Grow, Tile } from "@/components/ui/bento";
 import { PageHeader } from "@/components/ui/layout";
-import { Cal } from "@/components/ui/cal";
 import { CategoryTag } from "@/components/ui/states";
 import { QuickListToggle } from "@/components/colleges/quick-list-toggle";
 import { buildAdmissionsRoadmap } from "@/lib/admissions/evaluation";
@@ -189,28 +189,30 @@ export default async function HomePage() {
 
   return (
     <div className="pb-14">
-      <PageHeader kicker={dateLabel} title={`${greeting}, ${displayName}`} aside={<Cal size={56} follow alive title="Cal, your Caliber counselor and tutor" className="max-md:hidden" />} />
+      <PageHeader kicker={dateLabel} title={`${greeting}, ${displayName}`} />
 
       <div className="grid grid-cols-1 items-start gap-4 pt-8 max-md:pt-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-5">
         <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
           {/* Next step: the one dark panel, the one main action */}
-          <section aria-label="Next step" className="flex min-w-0 flex-col gap-5 rounded-[20px] bg-ink p-6 text-white max-sm:p-5 sm:p-7">
-            <div className="flex items-baseline justify-between gap-3">
+          <section aria-label="Next step" className="relative flex min-w-0 flex-col gap-5 overflow-hidden rounded-[24px] bg-ink p-6 text-white max-sm:p-5 sm:p-7">
+            <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-sky/45 blur-[80px]" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-1/4 size-64 rounded-full bg-ok-dot/20 blur-[80px]" />
+            <div className="relative flex items-baseline justify-between gap-3">
               <h2 className="text-sm font-medium text-white/60">Next step</h2>
               <span className="text-[13px] text-white/60 tabular-nums">
                 {profileSummary.stage2CompleteCount} of {profileSummary.stage2TotalCount} set up
               </span>
             </div>
-            <div>
+            <div className="relative">
               <div className="text-[28px] leading-9 font-semibold tracking-[-.03em] max-sm:text-[22px] max-sm:leading-7">{next.title}</div>
               <div className="mt-1 text-sm text-white/60">
                 {next.minutes != null ? `About ${next.minutes} minutes. ${next.kicker}.` : nearest ? `Due ${nearest.shortDate}` : next.kicker}
               </div>
             </div>
             <div role="img" aria-label={`${Math.round(doneShare)}% set up`} className="relative h-1 overflow-hidden rounded-full bg-white/15">
-              <Grow to={doneShare} className="bg-white" />
+              <Grow to={doneShare} className="bg-sky" />
             </div>
-            <div>
+            <div className="relative">
               <Button asChild size="lg" className="bg-white text-ink shadow-none hover:bg-white/90 max-sm:w-full">
                 <Link href={next.href}>
                   {next.cta}
@@ -246,6 +248,7 @@ export default async function HomePage() {
                     return (
                       <li key={college.id} className="flex items-center gap-3">
                         <Link href={`/colleges/${college.slug}`} className="group flex min-w-0 flex-1 items-center gap-4 py-3 text-ink no-underline">
+                          <CollegeLogo name={college.name} size={44} />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-medium text-ink group-hover:underline group-hover:underline-offset-4">{college.name}</span>
                             <span className="block truncate text-[13px] text-muted-foreground">
@@ -306,11 +309,11 @@ export default async function HomePage() {
                 return (
                   <li key={stage.id} className="flex items-center gap-2.5 text-sm">
                     {stage.done ? (
-                      <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                      <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-ok-dot text-ok-ink">
                         <Check className="size-2.5" bold aria-hidden="true" />
                       </span>
                     ) : (
-                      <span aria-hidden="true" className={cn("size-4 shrink-0 rounded-full", isNext ? "shadow-[inset_0_0_0_1.5px_var(--ink)]" : "shadow-[inset_0_0_0_1.5px_var(--input)]")} />
+                      <span aria-hidden="true" className={cn("size-4 shrink-0 rounded-full", isNext ? "shadow-[inset_0_0_0_1.5px_var(--sky)]" : "shadow-[inset_0_0_0_1.5px_var(--input)]")} />
                     )}
                     <span className={cn("min-w-0 flex-1 truncate", stage.done ? "text-muted-foreground line-through decoration-input" : isNext ? "font-medium text-ink" : "text-ink-2")}>{stage.title}</span>
                     <span className="sr-only">{stage.done ? "Done" : isNext ? "Next" : "Not started"}</span>
@@ -325,7 +328,7 @@ export default async function HomePage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="min-w-0">
                 <div className="text-[13px] text-muted-foreground">Estimate</div>
-                <div className="mt-0.5 text-[24px] leading-8 font-semibold tracking-[-.03em] text-ink tabular-nums">{total ?? "—"}</div>
+                <div className="mt-0.5 text-[24px] leading-8 font-semibold tracking-[-.03em] text-sky-text tabular-nums">{total ?? "—"}</div>
               </div>
               <div className="min-w-0 border-l pl-4">
                 <div className="text-[13px] text-muted-foreground">{limited ? "Left today" : "Done today"}</div>

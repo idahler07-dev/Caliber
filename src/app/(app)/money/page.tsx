@@ -35,7 +35,7 @@ export default async function MoneyPage() {
       <PageHeader
         kicker="Apply"
         title="Money & international aid"
-        lede="See what each college on your list may cost and which aid forms it needs."
+        lede="What each college costs you, and the forms it needs."
       />
       {rows.length === 0 ? (
         <EmptyState

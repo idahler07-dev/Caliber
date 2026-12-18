@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Card, Input, Label } from "@/components/ui/controls";
 import { StatTile } from "@/components/ui/data";
+import { OrgLogo } from "@/components/ui/org-logo";
 import { orgNotAffiliated } from "@/lib/org-logos";
 import { AidOutcomes } from "./aid-outcomes";
 import { estimateYearlyGap, formatUsd, fourYear } from "@/lib/money";
@@ -90,7 +91,7 @@ export function CostCalculator({ rows }: { rows: MoneyRow[] }) {
               <Card className="gap-2.5 p-5">
                 <div className="flex items-center justify-between gap-3">
                   <p className="font-semibold text-ink">{r.name}</p>
-                  {r.css ? <span className="text-caption text-muted-foreground max-sm:hidden">CSS Profile</span> : null}
+                  {r.css ? <OrgLogo id="css-profile" size="xs" className="max-sm:hidden" /> : null}
                 </div>
                 <p className="text-sm text-muted-foreground">
                   {POLICY[r.policy] ?? POLICY.UNKNOWN}

@@ -1,8 +1,12 @@
 import { CategoryTag } from "@/components/ui/states";
+import { CollegeLogo } from "@/components/ui/data";
+import { CountUp, FillBar } from "@/components/landing/motion-bits";
+import { PlatformLogo } from "@/components/essays/platform-logo";
 import { CaliberMark } from "@/components/ui/logo";
 import {
   Calculator,
   Chalkboard,
+  ArrowRight,
   Check,
   Clock,
   FileText,
@@ -17,17 +21,18 @@ import { cn } from "@/lib/utils";
 /*
  * Product mocks for the public pages (design/PUBLIC-PAGES-PLAN.md, round 3).
  * Figures are illustrative; the copy around each mock says what it shows.
- * Built from the kit's own pieces (CategoryTag) so they look like
- * the app. Bars are ink on a grey track: colour is kept for status only.
+ * Built from the kit's own pieces so they look like the app. Colour follows
+ * the signal system in design/REDESIGN.md: green good, yellow in between,
+ * red hard, blue you. Each mock uses its own colleges, so none repeats.
  */
 
 
-export function Bar({ value, className }: { value: number; className?: string }) {
-  return (
-    <div aria-hidden="true" className={cn("h-1.5 overflow-hidden rounded-full bg-track", className)}>
-      <div className="h-full rounded-full bg-ink" style={{ width: `${value}%` }} />
-    </div>
-  );
+/* Band colour for a percent: under 50 red, under 75 yellow, else green. */
+const band = (v: number) => (v < 50 ? "bg-bad-dot" : v < 75 ? "bg-warn-dot" : "bg-ok-dot");
+const bandText = (v: number) => (v < 50 ? "text-bad-dark" : v < 75 ? "text-warn" : "text-ok-dark");
+
+export function Bar({ value, className, fill, delay }: { value: number; className?: string; fill?: string; delay?: number }) {
+  return <FillBar value={value} fill={fill ?? band(value)} className={className} delay={delay} />;
 }
 
 /* Mocks carry no "Example" tags: the section around them says what they show. */
@@ -49,10 +54,10 @@ export function PreviewCard({ title, aside, className, children }: { title: stri
 
 /* The four colleges every mock uses: real crests, example figures. */
 const LIST = [
-  { name: "Amherst College", label: "Amherst College", place: "Amherst, MA", category: "REACH" as const, aid: "Need-blind", pay: "$14,000", due: "Nov 1", round: "Early Decision" },
-  { name: "Williams College", label: "Williams College", place: "Williamstown, MA", category: "REACH" as const, aid: "Full need met", pay: "$16,500", due: "Nov 15", round: "Early Decision" },
-  { name: "Grinnell College", label: "Grinnell College", place: "Grinnell, IA", category: "MATCH" as const, aid: "Full need met", pay: "$19,000", due: "Jan 15", round: "Regular" },
-  { name: "Purdue University-Main Campus", label: "Purdue University", place: "West Lafayette, IN", category: "SAFETY" as const, aid: "Little aid", pay: "$52,000", due: "Nov 1", round: "Early Action" },
+  { name: "Amherst College", label: "Amherst College", place: "Amherst, MA", category: "REACH" as const, aid: "Need-blind", pay: "$14,000", due: "Nov 1", round: "Early Decision", soon: true },
+  { name: "Williams College", label: "Williams College", place: "Williamstown, MA", category: "REACH" as const, aid: "Full need met", pay: "$16,500", due: "Nov 15", round: "Early Decision", soon: false },
+  { name: "Grinnell College", label: "Grinnell College", place: "Grinnell, IA", category: "MATCH" as const, aid: "Full need met", pay: "$19,000", due: "Jan 15", round: "Regular", soon: false },
+  { name: "Purdue University-Main Campus", label: "Purdue University", place: "West Lafayette, IN", category: "SAFETY" as const, aid: "Little aid", pay: "$52,000", due: "Jan 15", round: "Regular", soon: false },
 ];
 
 const NAV = [
@@ -74,9 +79,9 @@ export function HeroShowcase() {
         {/* window bar */}
         <div className="flex items-center justify-between gap-3 border-b bg-subtle px-4 py-3">
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="size-2.5 rounded-full bg-border" />
-            <span className="size-2.5 rounded-full bg-border" />
-            <span className="size-2.5 rounded-full bg-border" />
+            <span className="size-2.5 rounded-full bg-bad-dot" />
+            <span className="size-2.5 rounded-full bg-warn-dot" />
+            <span className="size-2.5 rounded-full bg-ok-dot" />
           </div>
           <span className="truncate text-label font-medium text-muted-foreground">caliber · My colleges</span>
           <span className="w-[42px]" aria-hidden="true" />
@@ -120,7 +125,7 @@ export function HeroShowcase() {
             <dl className="mt-4 grid grid-cols-3 overflow-hidden rounded-[14px] shadow-[0_0_0_1px_var(--border)]">
               {[
                 ["Colleges", "4", "2 Reach · 1 Match · 1 Safety"],
-                ["Next deadline", "Nov 1", "Amherst, Early Decision"],
+                ["Next deadline", "Nov 1", "Early Decision"],
                 ["Lowest cost", "$14,000", "a year after aid"],
               ].map(([k, v, line], i) => (
                 <div key={k} className={cn("min-w-0 px-3 py-3 sm:px-4", i > 0 && "border-l")}>
@@ -143,6 +148,7 @@ export function HeroShowcase() {
                 {LIST.map((c) => (
                   <li key={c.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_96px_112px_88px_96px] md:gap-4">
                     <div className="flex min-w-0 items-center gap-3">
+                      <CollegeLogo name={c.name} size={40} />
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold text-ink">{c.label}</div>
                         <div className="truncate text-caption text-muted-foreground md:hidden">
@@ -154,10 +160,10 @@ export function HeroShowcase() {
                     <div className="max-md:hidden">
                       <CategoryTag category={c.category} />
                     </div>
-                    <div className="text-label font-medium text-ink-2 max-md:hidden">{c.aid}</div>
+                    <div className={cn("text-label font-semibold max-md:hidden", c.aid === "Little aid" ? "text-muted-foreground" : "text-ok-dark")}>{c.aid}</div>
                     <div className="text-right text-sm font-semibold text-ink tabular-nums max-md:hidden">{c.pay}</div>
                     <div className="text-right">
-                      <div className="text-sm font-semibold text-ink tabular-nums">{c.due}</div>
+                      <div className={cn("text-sm font-semibold tabular-nums", c.soon ? "text-bad-dark" : "text-ink")}>{c.due}</div>
                       <div className="text-caption text-muted-foreground">{c.round}</div>
                     </div>
                   </li>
@@ -270,9 +276,10 @@ export function AidPreview() {
   ] as const;
   return (
     <PreviewCard title="Aid for international students">
-      <div className="flex items-center gap-3 px-5 pt-4 sm:px-6">
+      <div className="flex items-center gap-3.5 px-5 pt-4 sm:px-6">
+        <CollegeLogo name="Wellesley College" size={52} />
         <div>
-          <div className="text-sm font-semibold text-ink">Amherst College</div>
+          <div className="text-sm font-semibold text-ink">Wellesley College</div>
           <div className="text-label text-muted-foreground">From the college&apos;s aid page</div>
         </div>
       </div>
@@ -281,7 +288,7 @@ export function AidPreview() {
           <li key={label} className="flex items-center justify-between gap-3 text-sm">
             <span className="text-ink-2">{label}</span>
             {yes ? (
-              <span className="inline-flex items-center gap-1 text-label font-semibold text-ink">
+              <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2 py-0.5 text-label font-semibold text-ok-dark">
                 <Check className="size-3.5" bold aria-hidden="true" />
                 Yes
               </span>
@@ -298,27 +305,30 @@ export function AidPreview() {
 /* What a year costs, and what aid leaves to pay. */
 export function CostPreview() {
   return (
-    <PreviewCard title="What you would pay at Grinnell">
+    <PreviewCard title="What you would pay at Middlebury">
       <div className="space-y-4 px-5 py-5 sm:px-6">
         <div className="flex items-end justify-between gap-3">
           <div>
             <div className="text-label text-muted-foreground">You pay a year</div>
-            <div className="text-[32px] leading-10 font-semibold tracking-[-0.03em] text-ink tabular-nums">$19,000</div>
+            <CountUp to={19000} prefix="$" className="block text-[32px] leading-10 font-semibold tracking-[-0.03em] text-sky-text tabular-nums" />
           </div>
           <div className="text-right text-label text-muted-foreground tabular-nums">of $87,000</div>
         </div>
         <div role="img" aria-label="$68,000 of $87,000 covered by aid, $19,000 left to pay" className="flex h-2.5 gap-1">
-          <div className="h-full rounded-full bg-ink" style={{ width: "78%" }} />
-          <div className="h-full flex-1 rounded-full bg-soft" />
+          <div className="h-full rounded-full bg-ok-dot" style={{ width: "78%" }} />
+          <div className="h-full flex-1 rounded-full bg-sky" />
         </div>
         <dl className="grid grid-cols-3 gap-3 border-t pt-4 text-label">
           {[
             ["Full cost", "$87,000"],
-            ["College grant", "$68,000"],
+            ["Grant", "$68,000"],
             ["Your share", "$19,000"],
-          ].map(([k, v]) => (
+          ].map(([k, v], i) => (
             <div key={k}>
-              <dt className="text-muted-foreground">{k}</dt>
+              <dt className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
+                {i > 0 ? <span aria-hidden="true" className={cn("size-2 rounded-full", i === 1 ? "bg-ok-dot" : "bg-sky")} /> : null}
+                {k}
+              </dt>
               <dd className="mt-0.5 font-semibold text-ink tabular-nums">{v}</dd>
             </div>
           ))}
@@ -331,24 +341,33 @@ export function CostPreview() {
 /* Deadlines, each shown in the student's own time. */
 export function DeadlinePreview() {
   const rows = [
-    { name: "Amherst College", label: "Amherst College", round: "Early Decision", mon: "Nov", day: "1", local: "Nov 2, 9:59 am", soon: true },
-    { name: "Williams College", label: "Williams College", round: "Early Decision", mon: "Nov", day: "15", local: "Nov 16, 9:59 am", soon: false },
-    { name: "Grinnell College", label: "Grinnell College", round: "Regular Decision", mon: "Jan", day: "15", local: "Jan 16, 10:59 am", soon: false },
+    { name: "Colby College", label: "Colby College", round: "Early Decision", mon: "Nov", day: "1", local: "Nov 2, 9:59 am", tone: "red", left: "3 days" },
+    { name: "Dartmouth College", label: "Dartmouth College", round: "Early Decision", mon: "Nov", day: "15", local: "Nov 16, 9:59 am", tone: "yellow", left: "2 weeks" },
+    { name: "Bates College", label: "Bates College", round: "Regular Decision", mon: "Jan", day: "15", local: "Jan 16, 10:59 am", tone: "none", left: "" },
   ];
   return (
     <PreviewCard title="Deadlines" aside={<span className="text-label text-muted-foreground">Your time: Tashkent</span>}>
       <ul className="divide-y">
         {rows.map((r) => (
           <li key={r.name} className="flex items-center gap-3 px-5 py-3.5 sm:px-6">
-            <div className={cn("grid w-11 shrink-0 place-items-center rounded-[10px] py-1 leading-none", r.soon ? "bg-ink text-white [&_span]:text-white" : "shadow-[0_0_0_1px_var(--border)]")}>
+            <div
+              className={cn(
+                "grid w-11 shrink-0 place-items-center rounded-[10px] py-1 leading-none",
+                r.tone === "red" ? "bg-bad-bg [&_span]:text-bad-dark" : r.tone === "yellow" ? "bg-warn-bg [&_span]:text-warn" : "shadow-[0_0_0_1px_var(--border)]",
+              )}
+            >
               <span className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">{r.mon}</span>
               <span className="mt-0.5 text-base font-semibold text-ink tabular-nums">{r.day}</span>
             </div>
+            <CollegeLogo name={r.name} size={36} />
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-semibold text-ink">{r.label}</div>
-              <div className="text-label text-muted-foreground">{r.round}</div>
+              <div className="text-label text-muted-foreground">
+                {r.round}
+                <span className="sm:hidden"> · {r.local}</span>
+              </div>
             </div>
-            <div className="inline-flex items-center gap-1 text-label font-medium text-ink tabular-nums">
+            <div className="inline-flex items-center gap-1 text-label font-medium text-ink tabular-nums max-sm:hidden">
               <Clock className="size-3.5 text-muted-foreground" aria-hidden="true" />
               {r.local}
             </div>
@@ -367,12 +386,12 @@ export function GoalPreview() {
         <div className="flex items-end justify-between gap-4">
           <div>
             <div className="text-label text-muted-foreground">Now</div>
-            <div className="text-[34px] leading-10 font-semibold tracking-[-0.03em] text-ink tabular-nums">1320</div>
+            <CountUp to={1320} plain className="block text-[34px] leading-10 font-semibold tracking-[-0.03em] text-ink tabular-nums" />
           </div>
-          <span className="pb-2 text-muted-foreground" aria-hidden="true">→</span>
+          <ArrowRight className="mb-3 size-5 text-sky" aria-hidden="true" />
           <div className="text-right">
             <div className="text-label text-muted-foreground">Goal</div>
-            <div className="text-[34px] leading-10 font-semibold tracking-[-0.03em] text-ink tabular-nums">1480</div>
+            <CountUp to={1480} plain className="block text-[34px] leading-10 font-semibold tracking-[-0.03em] text-sky-text tabular-nums" />
           </div>
         </div>
         <div className="mt-5 space-y-3">
@@ -385,7 +404,7 @@ export function GoalPreview() {
                 <span className="text-ink-2">{k}</span>
                 <span className="font-semibold text-ink tabular-nums">{v}</span>
               </div>
-              <Bar value={pct as number} className="mt-1.5" />
+              <Bar value={pct as number} fill="bg-sky" className="mt-1.5" />
             </div>
           ))}
         </div>
@@ -408,9 +427,9 @@ export function SkillsPreview() {
           <li key={k as string}>
             <div className="flex justify-between text-label">
               <span className="text-ink-2">{k}</span>
-              <span className="font-semibold text-ink tabular-nums">{v}% right</span>
+              <span className={cn("font-semibold tabular-nums", bandText(v as number))}>{v}% right</span>
             </div>
-            <Bar value={v as number} className="mt-1.5" />
+            <Bar value={v as number} className="mt-1.5" delay={0.08} />
           </li>
         ))}
       </ul>
@@ -418,36 +437,38 @@ export function SkillsPreview() {
   );
 }
 
-/* Essays block: the full review, with one question to answer. */
+/* Essays block: the score, its parts and one question to answer. */
 export function EssayReviewPreview() {
+  const parts = [
+    ["Prompt fit", 18, 20],
+    ["Specific detail", 18, 20],
+    ["Reflection", 14, 20],
+    ["Structure", 8, 15],
+  ] as const;
   return (
-    <PreviewCard title="Essay review" aside={<span className="text-label text-muted-foreground">Common App</span>}>
+    <PreviewCard title="Essay review" aside={<PlatformLogo id="COMMON_APP" size="md" />}>
       <div className="px-5 py-5 sm:px-6">
-        <div className="flex items-baseline gap-3">
-          <span className="text-[40px] leading-[44px] font-semibold tracking-[-0.03em] text-ink tabular-nums">82</span>
-          <span className="text-body text-muted-foreground">out of 100</span>
-          <span className="ml-auto rounded-full bg-warn-bg px-2.5 py-1 text-caption font-semibold text-warn">2 parts to work on</span>
+        <div className="flex items-baseline gap-1.5 tabular-nums">
+          <CountUp to={82} className="text-[48px] leading-[48px] font-semibold tracking-[-0.04em] text-ink" />
+          <span className="text-lead font-medium text-muted-foreground">/ 100</span>
         </div>
-        <div className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-          {[
-            ["Prompt fit", 18, 20],
-            ["Specific detail", 18, 20],
-            ["Reflection", 14, 20],
-            ["Structure", 8, 15],
-          ].map(([k, v, max]) => (
-            <div key={k as string}>
-              <div className="flex justify-between text-label">
-                <span className="text-ink-2">{k}</span>
-                <span className="font-semibold text-ink tabular-nums">
-                  {v} / {max}
+        <ul className="mt-6 space-y-3.5">
+          {parts.map(([k, v, max], i) => {
+            const pct = Math.round((v / max) * 100);
+            return (
+              <li key={k} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_2.75rem] items-center gap-3 text-label">
+                <span className="truncate text-ink-2">{k}</span>
+                <Bar value={pct} delay={i * 0.08} />
+                <span className={cn("text-right font-semibold tabular-nums", bandText(pct))}>
+                  {v}/{max}
                 </span>
-              </div>
-              <Bar value={Math.round(((v as number) / (max as number)) * 100)} className="mt-1.5" />
-            </div>
-          ))}
-        </div>
-        <p className="mt-5 rounded-[12px] bg-tile px-4 py-3 text-label text-ink-2">
-          Paragraph three says what happened. What did it change in how you think?
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-6 flex gap-3 rounded-[14px] bg-sky-bg px-4 py-3.5 text-label text-ink">
+          <span aria-hidden="true" className="mt-1 size-1.5 shrink-0 rounded-full bg-sky" />
+          What did paragraph three change in how you think?
         </p>
       </div>
     </PreviewCard>

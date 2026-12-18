@@ -21,7 +21,7 @@ export default async function PlanSettingsPage() {
   const f = LIMITS.FREE;
   return (
     <div className="space-y-8">
-      <PageHeader kicker="Account" title="Plan & billing" lede="Prices follow where you live, so the same plan costs less in lower-income regions." />
+      <PageHeader kicker="Account" title="Plan & billing" lede="Priced for where you live." />
       <Card data-testid="current-plan">
         <p className="text-sm">
           Current plan: <strong>{tier === "FREE" ? "Free" : tier === "PLUS" ? "Plus" : "Season Pass"}</strong>

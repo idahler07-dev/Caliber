@@ -9,7 +9,7 @@ export default function BuildPage() {
       <PageHeader
         kicker="Essays"
         title="Build my essay"
-        lede="Answer in your own words to find the story only you can tell."
+        lede="Find the story only you can tell."
       />
       <BuildTracks />
     </div>

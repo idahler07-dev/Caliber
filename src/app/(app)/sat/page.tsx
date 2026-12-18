@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { officialBankEnabled } from "@/lib/sat/official";
 import { Cards, Clock, Exam, FileSearch, Layers, Play, Target, TrendUp } from "@/components/ui/icons";
@@ -5,6 +6,7 @@ import { MoreWays } from "@/components/sat/more-ways";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/controls";
 import { CardTitle, FocusStat, MeterBar } from "@/components/ui/data";
+import { TONE_TEXT, bandTone } from "@/lib/tone";
 import { PageHeader } from "@/components/ui/layout";
 import { progress, latestRanges, practiceQuota, reviewCounts } from "@/server/sat";
 import { ScoreImport } from "@/components/sat/score-import";
@@ -28,7 +30,7 @@ export default async function SatOverviewPage() {
       <PageHeader
         kicker="Prepare · SAT"
         title="SAT overview"
-        lede="Practice a little each day, review what you miss, and check your progress."
+        lede="Practise daily. Review what you miss."
         aside={
           <Button asChild>
             <Link href="/sat/practice"><Play className="size-4" aria-hidden="true" />Practice</Link>
@@ -55,7 +57,7 @@ export default async function SatOverviewPage() {
             label="Spaced review"
             value={review.due}
             unit="due now"
-            line={`${review.total} waiting across missed questions`}
+            line={`${review.total} waiting`}
           />
           <div className="mt-auto">
             <Button asChild variant="secondary" size="sm" className="w-full"><Link href="/sat/review">Open review</Link></Button>
@@ -86,9 +88,9 @@ export default async function SatOverviewPage() {
                     <span className="block truncate text-sm font-medium group-hover:underline group-hover:underline-offset-4">{s.name}</span>
                     <span className="block truncate text-[13px] text-muted-foreground">{s.blurb}</span>
                   </span>
-                  <MeterBar value={s.pct ?? 0} label={s.name} className="max-sm:hidden" />
+                  <MeterBar value={s.pct ?? 0} label={s.name} tone="band" className="max-sm:hidden" />
                   <span className="text-right text-[13px] text-muted-foreground tabular-nums">
-                    {s.pct === null ? "Not started" : <><span className="font-medium text-ink">{s.pct}%</span> · {s.label}</>}
+                    {s.pct === null ? "Not started" : <><span className={cn("font-semibold", TONE_TEXT[bandTone(s.pct)])}>{s.pct}%</span> · {s.label}</>}
                   </span>
                 </Link>
               </li>

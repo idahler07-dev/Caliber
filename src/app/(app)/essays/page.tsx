@@ -37,7 +37,7 @@ export default async function EssaysPage() {
       <PageHeader
         kicker="Apply"
         title="Essays"
-        lede="Your words, with clear feedback. Caliber never writes for you."
+        lede="Your words, with clear feedback."
         aside={
           <Button asChild variant="secondary">
             <Link href="/essays/build">Build my essay</Link>

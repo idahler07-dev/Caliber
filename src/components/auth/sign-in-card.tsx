@@ -17,8 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/c-ring";
 import { Card, FieldError, Input, Label } from "@/components/ui/controls";
 import { CodeInput, type CodeState } from "@/components/ui/code-input";
-import { CalStage, useCalStage } from "@/components/ui/cal-stage";
-import { CalPeek } from "@/components/ui/cal-peek";
+import { useCalStage } from "@/components/ui/cal-stage";
 import { CaliberLogo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
@@ -196,8 +195,6 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
 
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }} className="w-full max-w-[420px]">
-      {/* Cal peeks over the card's top edge, holding on: never on the form itself */}
-      <CalPeek size={60} cal={<CalStage stage={cal} follow={false} behind />}>
         <Card className="relative gap-0 rounded-[24px] p-8 max-sm:p-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -366,7 +363,6 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
             . For students 13 and older.
           </p>
         </Card>
-      </CalPeek>
     </motion.div>
   );
 }

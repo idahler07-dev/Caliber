@@ -23,7 +23,7 @@ function DimensionRow({ name, score, max, tip }: { name: string; score: number; 
       </div>
       <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-track">
         <motion.div
-          className={cn("h-full rounded-full", pct >= 80 ? "bg-ok" : pct >= 60 ? "bg-sky" : "bg-amber-bar")}
+          className={cn("h-full rounded-full", pct >= 75 ? "bg-ok-dot" : pct >= 50 ? "bg-warn-dot" : "bg-bad-dot")}
           initial={false}
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.4, ease: EASE }}
@@ -64,10 +64,7 @@ export function RubricCard({
   return (
     <Card className={cn("gap-4 p-5", className)} data-testid="rubric">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="font-semibold text-ink">Your score</h2>
-          <p className="text-sm text-muted-foreground">Six parts, scored as you write.</p>
-        </div>
+        <h2 className="font-semibold text-ink">Score</h2>
         <p className="shrink-0 whitespace-nowrap text-right tabular-nums">
           <span data-testid="rubric-total" className="text-[28px] font-semibold leading-8 tracking-[-.02em] text-ink">
             {result.total}
@@ -93,9 +90,11 @@ export function RubricCard({
       </div>
 
       {empty ? (
-        <p className="rounded-[12px] bg-subtle px-4 py-3 text-sm text-ink-2" data-testid="rubric-empty">
-          {words === 0 ? "Paste a draft of 40 words or more to see your score." : `${40 - words} more words and your score appears.`}
-        </p>
+        words > 0 ? (
+          <p className="text-label text-muted-foreground tabular-nums" data-testid="rubric-empty">
+            {words} / 40 words
+          </p>
+        ) : null
       ) : result.priorities.length > 0 ? (
         <div className="space-y-1.5">
           <p className="text-label font-medium text-muted-foreground">Work on next</p>
@@ -111,10 +110,11 @@ export function RubricCard({
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
+        aria-label={open ? "Hide parts" : "Show parts"}
         onClick={() => setOpen((o) => !o)}
         className="-mx-1 flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg px-1 text-sm font-semibold text-ink outline-2 outline-offset-2 outline-transparent hover:text-ink-2 focus-visible:outline-ring"
       >
-        {open ? "Hide the six parts" : "Show the six parts"}
+        Parts
         <ChevronDown
           aria-hidden="true"
           className={cn("size-4 text-muted-foreground transition-transform duration-200", open && "rotate-180")}

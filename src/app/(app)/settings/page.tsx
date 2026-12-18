@@ -18,7 +18,7 @@ export default async function SettingsPage() {
       <PageHeader
         kicker="Account"
         title="Settings"
-        lede="Manage your account details, time zone, notification schedule, and data controls."
+        lede="Account, time zone, reminders and data."
       />
 
       <Card className="gap-4 p-6">

@@ -112,6 +112,9 @@
   --color-peach-bg: var(--peach-bg);
   --color-peach-line: var(--peach-line);
   --color-amber-bar: var(--amber-bar);
+  --color-sun-bg: var(--sun-bg);
+  --color-sun-line: var(--sun-line);
+  --color-rose-bg: var(--rose-bg);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -220,6 +223,17 @@
   --peach-bg: #fff3ea; /* orange 2 */
   --peach-line: #fdd5b6; /* orange 6 */
   --amber-bar: #e8a317; /* amber 9 */
+
+  /* Signal colours (Dec 18 colour round, design/REDESIGN.md). Four colours, each
+   * with one meaning, repeated wherever that meaning shows up:
+   *   green  (--ok-dot)   good for you: safety, affordable, done, strong skill
+   *   yellow (--warn-dot) in between or soon: match, due within 2 weeks, mid skill
+   *   red    (--bad-dot)  hard or urgent: reach, due in 3 days, weak skill
+   *   blue   (--sky)      you and your progress: your score, goal, next step
+   * Soft stages behind product mocks use the matching tint. */
+  --sun-bg: #fffaeb; /* soft yellow stage */
+  --sun-line: #f8e7a8;
+  --rose-bg: #fff4f2; /* soft red stage */
 
   --sh-xs: 0 1px 2px #1717170f;
   --sh-sm: 0 1px 3px #17171714, 0 1px 2px -1px #1717170f;

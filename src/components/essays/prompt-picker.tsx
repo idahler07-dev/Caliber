@@ -103,7 +103,7 @@ export function PromptPicker({
     <div className="space-y-5" data-testid="prompt-picker">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Official prompts for the {PROMPT_CYCLE} cycle, copied from each platform&apos;s and college&apos;s own site.
+          Official {PROMPT_CYCLE} prompts.
         </p>
         <Segmented<Mode>
           label="Prompt type"
@@ -128,12 +128,16 @@ export function PromptPicker({
                   aria-pressed={on}
                   onClick={() => setPlatformId(g.id)}
                   className={cn(
-                    "flex cursor-pointer flex-col items-start gap-1 rounded-[16px] bg-white p-4 text-left shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.22)] focus-visible:outline-ring",
+                    "flex cursor-pointer flex-col items-start gap-3 rounded-[16px] bg-white p-4 text-left shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.22)] focus-visible:outline-ring",
                     on && "shadow-[0_0_0_1.5px_var(--ink)] hover:shadow-[0_0_0_1.5px_var(--ink)]",
                   )}
                 >
+                  <span className={cn("flex h-11 items-center", g.logo.onDark && "overflow-hidden rounded-md")}>
+                    {/* Official logo from the organisation's own site; see public/brand/platforms/SOURCES.md. */}
+                    <img src={g.logo.src} alt={g.logo.alt} width={g.logo.width} height={g.logo.height} className="h-full w-auto max-w-[170px] object-contain" />
+                  </span>
                   <span className="space-y-0.5">
-                    <span className="block text-label font-semibold text-ink">{g.name}</span>
+                    <span className="sr-only">{g.name}</span>
                     <span className="block text-caption text-muted-foreground">{g.rule}</span>
                   </span>
                 </button>

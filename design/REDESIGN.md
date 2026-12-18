@@ -1,39 +1,47 @@
-# Redesign rules (Dec 18, 2026)
+# Design rules (Dec 18, 2026, round 2)
 
-Daler's brief: Apple-level, concise, purposeful. No filler, no bluff. These rules
-apply to every page. If a change breaks one, it needs a reason in the PR.
+Daler's brief: Apple-level, concise, purposeful, not plain. No filler, no bluff.
+These rules apply to every page. If a change breaks one, say why in the PR.
 
-## Layout
-- One neutral stage. Sections sit on white or `bg-subtle`. No tinted panels
-  (peach, sky, mint) and no more than one product mock per section.
-- Text and picture side by side (`Spotlight` on the landing page), alternating
-  sides. Copy column first on phone.
-- App pages: one main column plus a narrow side column (`2fr / 1fr`). Never a
-  bento of equal tiles that repeat the same ask.
-- Lists are rows in one card with hairline dividers, not a grid of cards.
-- Grids that hold inputs or scroll strips use `grid-cols-[minmax(0,1fr)]` on
-  phone so nothing pushes the page wider than the screen.
+## Colour: four signals, one meaning each
+| Colour | Token | Means | Used for |
+| --- | --- | --- | --- |
+| Green | `--ok-dot`, `bg-ok-bg`, `bg-mint-bg` | good for you | safety, aid "Yes", grant, done, skill 75%+ |
+| Yellow | `--warn-dot`, `bg-warn-bg`, `bg-sun-bg` | in between or soon | match, due within 14 days, skill 50-74% |
+| Red | `--bad-dot`, `bg-bad-bg` | hard or urgent | reach, due within 3 days or late, skill under 50% |
+| Blue | `--sky`, `bg-sky-bg` | you and your progress | your score and goal, your share, next step, SAT and essay areas |
 
-## Colour
-- Ink for data: bars, meters, charts, selected states, the next date.
-- Green, red and amber are for status only (right/wrong answer, done, overdue).
-  Never decoration, never a check icon on a marketing fact.
-- Cal (orange) appears once per page at most.
+- Repeat a colour only where its meaning repeats. Never colour for decoration alone.
+- Landing sections take the tint of their meaning: aid green, deadlines yellow,
+  SAT and essays blue. Icon tiles use the same tint.
+- `bandTone(pct)` and `MeterBar tone="band"` give the skill colours.
+- Tangerine stays Cal's and the logo's.
 
-## Copy
-- Headings are short claims, no eyebrow-plus-heading-plus-lede stacks repeated
-  down the page.
-- No "Example" tags, no "For example ..." or "e.g." placeholders, no range hints
-  ("From 0 to 9"). Show a hint only when input is invalid.
-- No trust claims we cannot prove and no "Free tool · No sign-in" badges.
-- Admit rates are always percents.
+## Motion (src/components/landing/motion-bits.tsx, reveal.tsx)
+- One easing (expo out), long soft durations, nothing bounces.
+- Hero lines rise out of a blur; the product window tilts in 3D and straightens
+  as you scroll; sections and rows rise in one after another; bars fill and
+  numbers count up when seen.
+- Everything respects reduced motion (MotionConfig `reducedMotion="user"`).
 
 ## Logos
-- No logo next to the same name (colleges, Common App, College Board, IELTS,
-  TOEFL, Duolingo). The name in text is enough. No crest strips.
-- The college page header is the only place a college logo may appear.
+- Logos stay and are large. A wordmark logo (Common App, College Board, IELTS,
+  TOEFL, Duolingo) stands alone; its name goes to screen readers only.
+- College crests sit beside the college name in lists (a crest alone is not
+  recognisable). The landing ribbon shows crests alone.
+- Each landing mock uses different colleges, so none repeats on the page.
+
+## Copy
+- Short labels, no obvious lines ("Parts", not "Hide the six parts").
+- No "e.g." or "For example" placeholders, no range hints, no "Example" tags.
+- No repeated affiliation notes on pages; the footer carries one.
+- SAT® on the first mention in a page's main copy.
+
+## Cal
+- Cal lives in the app where he talks (onboarding, Cal chat). No small Cal
+  perched on cards on public pages.
 
 ## Checks before merge
-- Screenshot laptop (1440) and phone (390) for every page touched;
-  `scrollWidth` must equal the viewport.
-- `pnpm typecheck`, `pnpm lint`, `pnpm test`, and the e2e specs for touched pages.
+- Screenshot laptop (1440) and phone (390) for every page touched, after
+  scrolling so reveals have run; `scrollWidth` must equal the viewport.
+- `pnpm typecheck`, `pnpm lint`, `pnpm test`, and e2e.

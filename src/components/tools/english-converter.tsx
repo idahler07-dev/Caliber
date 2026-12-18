@@ -15,6 +15,9 @@ import {
 import { en } from "@/messages/en";
 import type { EnglishMinimumRow } from "@/server/tools";
 import { ChoiceButton } from "./choice-button";
+import { CollegeLogo } from "@/components/ui/data";
+import { OrgLogo } from "@/components/ui/org-logo";
+import type { OrgId } from "@/lib/org-logos";
 
 const STATUS = {
   meets: { variant: "ok", text: "Meets the minimum" },
@@ -23,7 +26,14 @@ const STATUS = {
   none: { variant: "muted", text: "No minimum set" },
 } as const;
 
-/** The test maker whose logo sits beside each test. */
+/** Each test shows its maker's logo alone; the name stays for screen readers. TOEFL has two scales, so those two carry a short word. */
+const TEST_ORG: Record<EnglishTest, OrgId> = {
+  TOEFL_BAND: "toefl",
+  TOEFL_LEGACY: "toefl",
+  IELTS: "ielts",
+  DET: "duolingo-english-test",
+};
+const TEST_NOTE: Partial<Record<EnglishTest, string>> = { TOEFL_BAND: "Band score", TOEFL_LEGACY: "Total score" };
 
 const fmtIelts = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
@@ -41,7 +51,7 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
       <ToolHero
         signedIn={isSignedIn}
         title="English score converter"
-        lede="Compare a TOEFL, IELTS or Duolingo English Test score across all three, and see your CEFR level."
+        lede="TOEFL, IELTS and Duolingo, side by side."
         facts={["TOEFL, IELTS and Duolingo", "CEFR level", "College minimums"]}
         aside={
           <Button asChild variant="secondary" className="min-h-11 px-4">
@@ -66,9 +76,11 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
                     setTest(t.id);
                     setRaw(t.example);
                   }}
-                  className="flex flex-col items-start gap-1.5 py-2.5"
+                  className="flex h-16 items-center justify-between gap-3 px-4"
                 >
-                  <span>{t.label}</span>
+                  <OrgLogo id={TEST_ORG[t.id]} size="md" decorative />
+                  {TEST_NOTE[t.id] ? <span className="text-label font-medium text-muted-foreground">{TEST_NOTE[t.id]}</span> : null}
+                  <span className="sr-only">{t.label}</span>
                 </ChoiceButton>
               ))}
             </div>
@@ -91,30 +103,34 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
         </Card>
 
         <Card className="gap-4 p-6" aria-live="polite" data-testid="english-result">
-          <div className="text-label font-medium text-muted-foreground">Your CEFR level</div>
+          <div className="text-label font-medium text-muted-foreground">CEFR level</div>
           <div className="text-[48px] leading-[52px] font-semibold tracking-[-0.03em] text-ink tabular-nums" data-testid="english-cefr">
             {result ? result.cefr.value : "—"}
           </div>
           {result ? (
             <dl className="divide-y">
               {result.equivalents.map((e) => (
-                <div key={e.test} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                <div key={e.test} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
                   <dt className="min-w-0">
-                    <span className="flex items-center gap-2 text-sm text-ink-2">
-                      {e.label}
+                    <span className="flex items-center gap-2 text-sm text-muted-foreground" title={e.source}>
+                      {e.test in TEST_ORG ? (
+                        <>
+                          <OrgLogo id={TEST_ORG[e.test as EnglishTest]} size="md" decorative />
+                          <span className="sr-only">{e.label}</span>
+                          {TEST_NOTE[e.test as EnglishTest] ? <span>{TEST_NOTE[e.test as EnglishTest]}</span> : null}
+                        </>
+                      ) : (
+                        e.label
+                      )}
                     </span>
-                    <span className="block text-caption text-muted-foreground">{e.source}</span>
                   </dt>
                   <dd className="shrink-0 text-right text-sm font-semibold text-ink tabular-nums">{e.value}</dd>
                 </div>
               ))}
             </dl>
           ) : (
-            <p className="text-sm text-ink-2">Enter your score to compare it.</p>
+            null
           )}
-          <p className="border-t pt-3 text-caption text-muted-foreground">
-            TOEFL tests from January 21, 2026 report a 1 to 6 band, so both TOEFL scales are shown. Each test maker publishes these comparisons.
-          </p>
         </Card>
       </div>
 
@@ -140,6 +156,7 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
               return (
                 <li key={c.slug} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-center gap-3">
+                  <CollegeLogo name={c.name} size={48} />
                   <div className="min-w-0 space-y-0.5">
                     <Link href={`/colleges/${c.slug}`} className="text-sm font-semibold text-ink underline-offset-4 hover:underline">
                       {c.name}
@@ -157,7 +174,7 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
             })}
           </ul>
         )}
-        <p className="border-t pt-3 text-caption text-muted-foreground">Minimums change, so confirm each one on the college&apos;s admissions page.</p>
+        <p className="border-t pt-3 text-caption text-muted-foreground">Confirm on each college&apos;s site.</p>
       </Card>
     </div>
   );

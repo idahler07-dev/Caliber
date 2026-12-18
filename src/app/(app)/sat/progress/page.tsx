@@ -25,7 +25,7 @@ export default async function ProgressPage() {
   const totalCauses = ERROR_CAUSES.reduce((acc, c) => acc + (p.causes[c] ?? 0), 0);
   return (
     <div className="space-y-8">
-      <PageHeader kicker="Prepare · SAT" title="Progress" lede="Where you are strong and why you miss questions." />
+      <PageHeader kicker="Prepare · SAT" title="Progress" lede="Your strengths and why you miss questions." />
       <Card className="p-5">
         <p className="text-sm tabular-nums" data-testid="totals">
           {p.total === 0 ? "No questions answered yet. Start with a few practice questions." : `${p.total} answered · ${p.accuracy}% correct · ${p.streak} day streak`}

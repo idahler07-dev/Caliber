@@ -4,7 +4,6 @@ import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { FullTestPreview, ReviewDaysPreview, SatPreview, ScorePreview, SkillsPreview, TimerPreview, ToolsPreview } from "@/components/landing/previews";
 import { Button } from "@/components/ui/button";
-import { CalSeat } from "@/components/ui/cal-seat";
 
 export const metadata = {
   title: "SAT Prep",
@@ -35,7 +34,7 @@ export default function SatPrepPublicPage() {
           <div>
             <div className="mb-4 text-label font-semibold text-muted-foreground">Digital SAT prep</div>
             <h1 className="text-[36px] leading-[42px] font-semibold tracking-[-0.035em] text-ink sm:text-[52px] sm:leading-[58px]">
-              Digital SAT practice that finds your weak spots.
+              Digital SAT® practice that finds your weak spots.
             </h1>
             <p className="mt-4 max-w-[46ch] text-lead text-ink-2">
               The real test layout, timed modules and full practice tests, focused on the skills you miss most.
@@ -54,9 +53,7 @@ export default function SatPrepPublicPage() {
           </div>
 
           <div className="dots relative rounded-[28px] p-6 shadow-[0_0_0_1px_var(--border)] sm:p-12">
-            <CalSeat size={56}>
-              <SatPreview />
-            </CalSeat>
+            <SatPreview />
             <div className="mt-4 sm:-mb-16 sm:ml-auto sm:w-[78%]">
               <ScorePreview />
             </div>
