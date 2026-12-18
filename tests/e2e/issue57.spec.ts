@@ -60,7 +60,7 @@ test.describe("free tools", () => {
   test("tools are in the footer and the sitemap", async ({ page, request }) => {
     await page.goto("/");
     const footer = page.locator("footer");
-    for (const name of ["English score converter", "Early round checker", "Essay rubric grader"]) {
+    for (const name of ["English converter", "Round checker", "Essay grader"]) {
       await expect(footer.getByRole("link", { name })).toBeVisible();
     }
     const xml = await (await request.get("/sitemap.xml")).text();

@@ -135,3 +135,82 @@ export function Parallax({ children, className, range = 40 }: { children: React.
     </motion.div>
   );
 }
+
+/* Headings: each word rises out of its own mask, one after another, when the
+ * heading scrolls in. Words stay real text, so the heading reads as one line. */
+export function WordReveal({ text, className }: { text: string; className?: string }) {
+  const words = text.split(" ");
+  return (
+    <motion.span
+      className={className}
+      initial="hidden"
+      whileInView="shown"
+      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+      transition={{ staggerChildren: 0.05 }}
+    >
+      {words.map((w, i) => (
+        <React.Fragment key={i}>
+          <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+            <motion.span
+              className="inline-block"
+              variants={{ hidden: { y: "105%", rotate: 4 }, shown: { y: "0%", rotate: 0 } }}
+              transition={{ duration: 0.9, ease: EASE }}
+            >
+              {w}
+            </motion.span>
+          </span>
+          {i < words.length - 1 ? " " : null}
+        </React.Fragment>
+      ))}
+    </motion.span>
+  );
+}
+
+/* The SAT scale from 400 to 1600: the stretch from your score to your goal
+ * draws in, then the two markers settle on it. */
+export function GoalScale({ now, goal }: { now: number; goal: number }) {
+  const at = (v: number) => ((v - 400) / 1200) * 100;
+  const ref = React.useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
+  const reduce = useReducedMotion();
+  const on = seen || reduce;
+  return (
+    <div ref={ref} aria-hidden="true" className="relative pt-7 pb-6">
+      <div className="relative h-2 rounded-full bg-track">
+        <motion.div
+          className="absolute inset-y-0 left-0 rounded-full bg-sky/35"
+          initial={false}
+          animate={{ width: on ? `${at(now)}%` : "0%" }}
+          transition={{ duration: reduce ? 0 : 1.1, ease: EASE }}
+        />
+        <motion.div
+          className="absolute inset-y-0 rounded-full bg-sky"
+          style={{ left: `${at(now)}%` }}
+          initial={false}
+          animate={{ width: on ? `${at(goal) - at(now)}%` : "0%" }}
+          transition={{ duration: reduce ? 0 : 0.9, delay: reduce ? 0 : 0.9, ease: EASE }}
+        />
+        {[
+          [now, "Now", "bg-white ring-2 ring-sky", "text-muted-foreground", 0.3],
+          [goal, "Goal", "bg-sky ring-4 ring-sky-bg", "text-sky-text", 1.5],
+        ].map(([v, label, dot, text, d]) => (
+          <motion.div
+            key={label as string}
+            className="absolute top-1/2"
+            style={{ left: `${at(v as number)}%` }}
+            initial={false}
+            animate={on ? { scale: 1, x: "-50%", y: "-50%" } : { scale: 0, x: "-50%", y: "-50%" }}
+            transition={{ duration: reduce ? 0 : 0.6, delay: reduce ? 0 : (d as number), ease: EASE }}
+          >
+            <span className={cn("block size-4 rounded-full", dot as string)} />
+            <span className={cn("absolute -top-6 left-1/2 -translate-x-1/2 text-caption font-semibold whitespace-nowrap", text as string)}>{label as string}</span>
+          </motion.div>
+        ))}
+      </div>
+      <div className="mt-2.5 flex justify-between text-caption text-muted-foreground tabular-nums">
+        <span>400</span>
+        <span>1600</span>
+      </div>
+    </div>
+  );
+}

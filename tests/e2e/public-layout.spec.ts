@@ -11,11 +11,11 @@ test("legal notes live once, in the footer", async ({ page }) => {
   }
 });
 
-test("the header's Free tools menu lists every tool", async ({ page }, info) => {
+test("the header's Tools menu lists every tool", async ({ page }, info) => {
   test.skip(info.project.name !== "laptop", "the menu is in the laptop header");
   await page.goto("/");
-  await page.getByRole("button", { name: "Free tools" }).click();
-  for (const name of ["Free SAT check", "GPA converter", "English score converter", "Early round checker", "Essay rubric grader"]) {
+  await page.getByRole("button", { name: "Tools" }).click();
+  for (const name of ["SAT® check", "GPA converter", "English converter", "Round checker", "Essay grader"]) {
     await expect(page.getByRole("menuitem", { name: new RegExp(name) })).toBeVisible();
   }
 });

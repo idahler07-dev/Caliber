@@ -45,3 +45,14 @@ These rules apply to every page. If a change breaks one, say why in the PR.
 - Screenshot laptop (1440) and phone (390) for every page touched, after
   scrolling so reveals have run; `scrollWidth` must equal the viewport.
 - `pnpm typecheck`, `pnpm lint`, `pnpm test`, and e2e.
+
+## Round 3 (Dec 18)
+
+- One colour per area, never two areas on one colour: green colleges and money, yellow time, blue SAT and you, violet essays (`--violet`, `--violet-bg`, `--violet-text`), red only for hard or urgent.
+- No blurred colour blobs or blended gradients anywhere. Stages are flat tints; the closing card is solid ink.
+- Essays use one scale: the total out of 100 with a band name (Exceptional 85+, Strong 70+, Solid 55+, Developing 40+, Needs work), modelled on published essay graders. Part bars are all violet; length carries the score.
+- Application platforms show their logos, not names (essay grader prompt picker).
+- Tools: one list in `src/lib/free-tools.ts` for the header Tools menu, the landing and the footer. Each tool has one Phosphor duotone icon on its area's tile; every line is one short phrase of about the same length.
+- Calls to action in spotlights are real secondary buttons with an arrow, not text links.
+- Do not repeat a word inside one block (the SAT block says SAT® once, in the overline).
+- Section headings rise word by word out of masks as they scroll in (`WordReveal`).

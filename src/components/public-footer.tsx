@@ -1,14 +1,7 @@
 import Link from "next/link";
 import { CaliberLogo } from "@/components/ui/logo";
 import { en } from "@/messages/en";
-
-const FREE_TOOLS = [
-  { href: "/free-sat-test", label: "Free SAT check" },
-  { href: "/tools/gpa-converter", label: "GPA converter" },
-  { href: "/tools/english-converter", label: "English score converter" },
-  { href: "/tools/round-checker", label: "Early round checker" },
-  { href: "/tools/essay-grader", label: "Essay rubric grader" },
-];
+import { FREE_TOOLS } from "@/lib/free-tools";
 
 export function PublicFooter() {
   return (

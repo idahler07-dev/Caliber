@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight } from "@/components/ui/icons";
+import { ArrowRight, GraduationCap } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card, Input, Label, NativeSelect, Textarea } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
@@ -62,7 +62,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
         <Card className="gap-4 p-6">
           <div className="space-y-3">
             <Label htmlFor="grader-prompt">Prompt</Label>
-            <div role="group" aria-label="Application" className="flex gap-1 overflow-x-auto rounded-[12px] bg-subtle p-1">
+            <div role="group" aria-label="Application" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {SOURCES.map((o) => {
                 const on = source === o.value;
                 return (
@@ -75,11 +75,21 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
                       setPromptKey("");
                     }}
                     className={cn(
-                      "h-9 shrink-0 cursor-pointer rounded-[9px] px-3.5 text-label font-medium whitespace-nowrap text-ink-2 outline-2 outline-offset-1 outline-transparent transition-colors duration-150 hover:text-ink focus-visible:outline-ring",
-                      on && "bg-white text-ink shadow-[0_0_0_1px_var(--border),var(--sh-xs)]",
+                      "flex h-14 cursor-pointer items-center justify-center rounded-[14px] bg-white px-2 outline-2 outline-offset-2 outline-transparent shadow-[0_0_0_1px_var(--border)] transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-xs)] focus-visible:outline-ring",
+                      on && "bg-violet-bg shadow-[0_0_0_1.5px_var(--violet)] hover:shadow-[0_0_0_1.5px_var(--violet)]",
                     )}
                   >
-                    {o.text}
+                    {o.value === "COLLEGES" ? (
+                      <span className={cn("inline-flex items-center gap-1.5 text-label font-semibold text-ink-2", on && "text-violet-text")}>
+                        <GraduationCap className="size-5" aria-hidden="true" />
+                        {o.text}
+                      </span>
+                    ) : (
+                      <>
+                        <PlatformLogo id={o.value as PlatformId} size="sm" decorative className="h-7 max-w-[112px]" />
+                        <span className="sr-only">{o.text}</span>
+                      </>
+                    )}
                   </button>
                 );
               })}

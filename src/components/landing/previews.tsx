@@ -1,6 +1,6 @@
 import { CategoryTag } from "@/components/ui/states";
 import { CollegeLogo } from "@/components/ui/data";
-import { CountUp, FillBar } from "@/components/landing/motion-bits";
+import { CountUp, FillBar, GoalScale } from "@/components/landing/motion-bits";
 import { PlatformLogo } from "@/components/essays/platform-logo";
 import { CaliberMark } from "@/components/ui/logo";
 import {
@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Search,
 } from "@/components/ui/icons";
+import { essayBand } from "@/lib/tone";
 import { cn } from "@/lib/utils";
 
 /*
@@ -381,34 +382,28 @@ export function DeadlinePreview() {
 /* SAT block: current score to goal, with the two sections. */
 export function GoalPreview() {
   return (
-    <PreviewCard title="Your SAT" >
-      <div className="px-5 py-5 sm:px-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <div className="text-label text-muted-foreground">Now</div>
-            <CountUp to={1320} plain className="block text-[34px] leading-10 font-semibold tracking-[-0.03em] text-ink tabular-nums" />
-          </div>
-          <ArrowRight className="mb-3 size-5 text-sky" aria-hidden="true" />
-          <div className="text-right">
-            <div className="text-label text-muted-foreground">Goal</div>
-            <CountUp to={1480} plain className="block text-[34px] leading-10 font-semibold tracking-[-0.03em] text-sky-text tabular-nums" />
-          </div>
+    <PreviewCard title="Your SAT" aside={<span className="rounded-full bg-sky-bg px-2.5 py-1 text-caption font-semibold text-sky-text tabular-nums">+160 to goal</span>}>
+      <div className="px-5 pt-5 pb-2 sm:px-6">
+        <div className="flex items-baseline gap-2 tabular-nums">
+          <CountUp to={1320} plain className="text-[48px] leading-[48px] font-semibold tracking-[-0.04em] text-ink" />
+          <span className="text-lead font-medium text-muted-foreground">/ 1600</span>
         </div>
-        <div className="mt-5 space-y-3">
-          {[
-            ["Math", 700, 87],
-            ["Reading and Writing", 620, 62],
-          ].map(([k, v, pct]) => (
-            <div key={k as string}>
-              <div className="flex justify-between text-label">
-                <span className="text-ink-2">{k}</span>
-                <span className="font-semibold text-ink tabular-nums">{v}</span>
-              </div>
-              <Bar value={pct as number} fill="bg-sky" className="mt-1.5" />
-            </div>
-          ))}
-        </div>
+        <GoalScale now={1320} goal={1480} />
       </div>
+      <dl className="grid grid-cols-2 divide-x border-t">
+        {[
+          ["Math", 700],
+          ["Reading and Writing", 620],
+        ].map(([k, v]) => (
+          <div key={k as string} className="px-5 py-4 sm:px-6">
+            <dt className="truncate text-label text-muted-foreground">{k}</dt>
+            <dd className="mt-0.5 text-title font-semibold text-ink tabular-nums">
+              {v}
+              <span className="text-label font-medium text-muted-foreground"> / 800</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
     </PreviewCard>
   );
 }
@@ -443,31 +438,31 @@ export function EssayReviewPreview() {
     ["Prompt fit", 18, 20],
     ["Specific detail", 18, 20],
     ["Reflection", 14, 20],
-    ["Structure", 8, 15],
+    ["Structure", 11, 15],
   ] as const;
   return (
     <PreviewCard title="Essay review" aside={<PlatformLogo id="COMMON_APP" size="md" />}>
       <div className="px-5 py-5 sm:px-6">
-        <div className="flex items-baseline gap-1.5 tabular-nums">
-          <CountUp to={82} className="text-[48px] leading-[48px] font-semibold tracking-[-0.04em] text-ink" />
-          <span className="text-lead font-medium text-muted-foreground">/ 100</span>
+        <div className="flex items-end justify-between gap-3">
+          <div className="flex items-baseline gap-1.5 tabular-nums">
+            <CountUp to={82} className="text-[48px] leading-[48px] font-semibold tracking-[-0.04em] text-ink" />
+            <span className="text-lead font-medium text-muted-foreground">/ 100</span>
+          </div>
+          <span className="mb-1 rounded-full bg-violet-bg px-3 py-1 text-label font-semibold text-violet-text">{essayBand(82)}</span>
         </div>
         <ul className="mt-6 space-y-3.5">
-          {parts.map(([k, v, max], i) => {
-            const pct = Math.round((v / max) * 100);
-            return (
-              <li key={k} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_2.75rem] items-center gap-3 text-label">
-                <span className="truncate text-ink-2">{k}</span>
-                <Bar value={pct} delay={i * 0.08} />
-                <span className={cn("text-right font-semibold tabular-nums", bandText(pct))}>
-                  {v}/{max}
-                </span>
-              </li>
-            );
-          })}
+          {parts.map(([k, v, max], i) => (
+            <li key={k} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_2.75rem] items-center gap-3 text-label">
+              <span className="truncate text-ink-2">{k}</span>
+              <FillBar value={Math.round((v / max) * 100)} fill="bg-violet" delay={i * 0.08} />
+              <span className="text-right font-semibold text-ink tabular-nums">
+                {v}/{max}
+              </span>
+            </li>
+          ))}
         </ul>
-        <p className="mt-6 flex gap-3 rounded-[14px] bg-sky-bg px-4 py-3.5 text-label text-ink">
-          <span aria-hidden="true" className="mt-1 size-1.5 shrink-0 rounded-full bg-sky" />
+        <p className="mt-6 flex gap-3 rounded-[14px] bg-violet-bg px-4 py-3.5 text-label text-ink">
+          <span aria-hidden="true" className="mt-1 size-1.5 shrink-0 rounded-full bg-violet" />
           What did paragraph three change in how you think?
         </p>
       </div>

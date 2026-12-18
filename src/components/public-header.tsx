@@ -6,14 +6,8 @@ import { DropdownMenu } from "radix-ui";
 import { ChevronDown, Menu, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { CaliberLogo } from "@/components/ui/logo";
-
-export const FREE_TOOLS = [
-  { href: "/free-sat-test", label: "Free SAT check", line: "A score range in 25 minutes" },
-  { href: "/tools/gpa-converter", label: "GPA converter", line: "Your grades on the US 4.0 scale" },
-  { href: "/tools/english-converter", label: "English score converter", line: "IELTS, TOEFL and Duolingo" },
-  { href: "/tools/round-checker", label: "Early round checker", line: "Which ED and EA plans mix" },
-  { href: "/tools/essay-grader", label: "Essay rubric grader", line: "A score out of 100" },
-];
+import { ToolTile } from "@/components/landing/tool-tile";
+import { FREE_TOOLS } from "@/lib/free-tools";
 
 const NAV = [
   { href: "/colleges/explore", label: "Colleges" },
@@ -40,21 +34,24 @@ export function PublicHeader() {
               </Link>
             ))}
             <DropdownMenu.Root>
-              <DropdownMenu.Trigger className={`${navLink} gap-1 data-[state=open]:bg-soft data-[state=open]:text-ink`}>
-                Free tools
-                <ChevronDown className="size-3.5" aria-hidden="true" />
+              <DropdownMenu.Trigger className={`${navLink} group gap-1 data-[state=open]:bg-soft data-[state=open]:text-ink`}>
+                Tools
+                <ChevronDown className="size-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden="true" />
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
                 <DropdownMenu.Content
                   align="start"
                   sideOffset={8}
-                  className="z-50 w-[320px] rounded-[16px] bg-white p-1.5 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] data-[state=open]:animate-[tip-in_.15s_var(--eo)]"
+                  className="z-50 w-[340px] rounded-[18px] bg-white p-2 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] data-[state=open]:animate-[tip-in_.15s_var(--eo)]"
                 >
                   {FREE_TOOLS.map((t) => (
                     <DropdownMenu.Item key={t.href} asChild>
-                      <Link href={t.href} className="flex flex-col rounded-[10px] px-3 py-2 outline-none data-highlighted:bg-subtle">
-                        <span className="text-sm font-medium text-ink">{t.label}</span>
-                        <span className="text-label text-muted-foreground">{t.line}</span>
+                      <Link href={t.href} className="flex items-center gap-3 rounded-[12px] px-2.5 py-2 outline-none data-highlighted:bg-subtle">
+                        <ToolTile id={t.id} size="sm" />
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-ink">{t.label}</span>
+                          <span className="block text-label text-muted-foreground">{t.line}</span>
+                        </span>
                       </Link>
                     </DropdownMenu.Item>
                   ))}
@@ -98,17 +95,28 @@ export function PublicHeader() {
                 {n.label}
               </Link>
             ))}
-            <div className="mt-3 mb-1 px-2 text-label font-medium text-muted-foreground">Free tools</div>
-            {FREE_TOOLS.map((t) => (
-              <Link
-                key={t.href}
-                href={t.href}
-                onClick={() => setOpen(false)}
-                className="flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-ink-2 hover:bg-subtle hover:text-ink"
-              >
-                {t.label}
-              </Link>
-            ))}
+            <details className="group mt-1 rounded-[14px]">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-lg px-2 text-base font-semibold text-ink hover:bg-subtle [&::-webkit-details-marker]:hidden">
+                Tools
+                <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="flex flex-col gap-0.5 pt-1 pb-2">
+                {FREE_TOOLS.map((t) => (
+                  <Link
+                    key={t.href}
+                    href={t.href}
+                    onClick={() => setOpen(false)}
+                    className="flex min-h-14 items-center gap-3 rounded-[12px] px-2 hover:bg-subtle"
+                  >
+                    <ToolTile id={t.id} size="sm" />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-ink">{t.label}</span>
+                      <span className="block text-label text-muted-foreground">{t.line}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </details>
             <div className="pt-4">
               <Button asChild size="lg" className="w-full">
                 <Link href="/sign-in">Start free</Link>
