@@ -84,7 +84,7 @@ export default async function SatBankPage({
       <PageHeader
         kicker="SAT"
         title="Question bank"
-        lede="Pick a skill and practise it, by level or only what you haven't seen."
+        lede="Pick a skill. Practise by level."
         aside={
           <Button asChild variant="secondary" size="sm">
             <Link href="/sat/tests">Practice tests</Link>

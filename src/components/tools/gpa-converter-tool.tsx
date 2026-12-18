@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { CollegeLogo } from "@/components/ui/data";
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 import type { GradeScale } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
-import { CalSeat } from "@/components/ui/cal-seat";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
@@ -107,7 +107,7 @@ export function GpaConverterTool({
       <ToolHero
         signedIn={isSignedIn}
         title="GPA converter"
-        lede="See your school's grades on the US 4.0 scale, next to real US colleges."
+        lede="Your grades on the US 4.0 scale."
         facts={["Percent, 5.0, IB and A-Level", "US 4.0 result", "Colleges near your GPA"]}
       />
 
@@ -153,7 +153,7 @@ export function GpaConverterTool({
           </div>
         </Card>
 
-        <CalSeat size={52} className="lg:sticky lg:top-28">
+        <div className="lg:sticky lg:top-28">
         <Card className="gap-4 p-6" data-testid="gpa-result">
           <div className="text-label font-medium text-muted-foreground">Your US GPA</div>
           <div className="tabular-nums">
@@ -175,9 +175,9 @@ export function GpaConverterTool({
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </Button>
-          <p className="border-t pt-3 text-caption text-muted-foreground">An estimate for comparison. Colleges read your grades on your own scale.</p>
+          <p className="border-t pt-3 text-caption text-muted-foreground">An estimate. Colleges read your own scale.</p>
         </Card>
-        </CalSeat>
+        </div>
       </div>
 
       {/* Three colleges near this GPA */}
@@ -201,6 +201,7 @@ export function GpaConverterTool({
             return (
               <div key={c.id} className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
+                  <CollegeLogo name={c.name} size={48} />
                   <div className="min-w-0 space-y-0.5">
                     <Link href={`/colleges/${c.slug}`} className="text-sm font-semibold text-ink underline-offset-4 hover:underline">
                       {c.name}

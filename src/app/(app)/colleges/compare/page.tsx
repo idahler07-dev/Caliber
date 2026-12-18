@@ -153,7 +153,7 @@ export default async function CompareCollegesPage({
       <PageHeader
         kicker="Colleges"
         title="Compare colleges"
-        lede="Side-by-side comparison of fit, international aid policies, ISFAA/CSS waivers, platforms, and deadlines."
+        lede="Fit, aid and deadlines, side by side."
       />
       <CompareView colleges={colleges} allOptions={allOptions} />
     </div>

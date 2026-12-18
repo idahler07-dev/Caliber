@@ -49,7 +49,7 @@ test.describe("free tools", () => {
     await page.goto("/tools/essay-grader");
     await expect(page.getByTestId("rubric-total")).toHaveText("0");
     const text = Array.from({ length: 8 }, (_, i) => `On day ${i + 1} in Samarkand I realized my grandmother kept every receipt, and I learned why she counted each one twice.`).join("\n\n");
-    await page.getByLabel("Your draft").fill(text);
+    await page.getByLabel("Draft", { exact: true }).fill(text);
     await expect(page.getByTestId("rubric-total")).not.toHaveText("0");
     await expect(page.getByTestId("rubric-parts")).toContainText("Reflection");
     await expect(page.getByText(/never writes or rewrites/)).toBeVisible();
@@ -67,12 +67,12 @@ test.describe("free tools", () => {
     for (const p of ["/tools/english-converter", "/tools/round-checker", "/tools/essay-grader"]) expect(xml).toContain(p);
   });
 
-  test("landing shows the three parts, no college ribbon and one footer note", async ({ page }) => {
+  test("landing shows the three parts, the college ribbon and one footer note", async ({ page }) => {
     await page.goto("/");
     for (const name of ["Colleges", "Applications", "SAT prep"]) {
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
     }
-    await expect(page.getByRole("region", { name: "Colleges in Caliber" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Colleges in Caliber" })).toBeVisible();
     await expect(page.locator("footer")).toContainText("not affiliated with Caliber");
     await expect(page.getByText("Caliber is not affiliated with these colleges.")).toHaveCount(0);
   });
@@ -186,7 +186,7 @@ test.describe("Cal actions and the essay rubric", () => {
       "I want to take the Robotics seminar with Professor Lee and join the Solar Car team on your campus. At this college the Writing Program pairs first-years with a tutor, and I would use it every week. I realized in 2024, building a water filter with my brother, that I learn best when I can test an idea with my hands.",
     );
     await expect(page.getByTestId("rubric-total")).not.toHaveText("0");
-    await page.getByRole("button", { name: "Show the six parts" }).click();
+    await page.getByRole("button", { name: "Show parts" }).click();
     await expect(page.getByTestId("rubric-parts")).toContainText("Prompt fit");
     await expect(page.getByTestId("word-count")).toBeVisible();
     await expect(page.getByTestId("save-state")).toHaveText("Saved", { timeout: 8000 });

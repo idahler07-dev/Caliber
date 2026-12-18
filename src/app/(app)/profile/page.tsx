@@ -108,7 +108,7 @@ export default async function ProfilePage() {
       <PageHeader
         kicker="Prepare"
         title="Profile"
-        lede="Fill this in once. Your fit, costs and essay feedback all use it."
+        lede="Fill in once. Everything else uses it."
         aside={
           <div className="flex items-center gap-3">
             <CRing value={summary.percent / 100} size={56} label />

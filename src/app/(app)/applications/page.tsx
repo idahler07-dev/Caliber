@@ -66,7 +66,7 @@ export default async function ApplicationsPage() {
       <PageHeader
         kicker="Apply"
         title="Applications"
-        lede="Every form, essay and round for each college on your list."
+        lede="Forms, essays and rounds for every college."
       />
       <ApplicationsView applications={applications} startable={startable} />
     </div>

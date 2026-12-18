@@ -42,7 +42,7 @@ export default async function MyCollegeListPage() {
       <PageHeader
         kicker="Colleges"
         title="My college list"
-        lede="Reach, Match and Safety colleges, with aid and early round checks."
+        lede="Reach, match and safety, with aid."
         aside={
           <Button asChild>
             <Link href="/colleges/explore">Explore colleges</Link>

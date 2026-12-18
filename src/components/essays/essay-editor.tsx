@@ -12,7 +12,7 @@ import { inferEssayType, type EssayType } from "@/lib/essays/feedback";
 import { countWords, limitState } from "@/lib/essays/text";
 import { essayTypeForPrompt, findLibraryPromptByText } from "@/lib/essays/library";
 import { RubricCard } from "./rubric-card";
-import { platformIdForStored } from "./platform-logo";
+import { PlatformLogo, platformIdForStored } from "./platform-logo";
 
 type Status = "NOT_STARTED" | "DRAFTING" | "REVIEWING" | "FINAL";
 type Group = "Story" | "Structure" | "Voice" | "Polish";
@@ -175,6 +175,7 @@ export function EssayEditor({
         <Card className="gap-2 p-5">
           {essay.collegeName || libraryPrompt || logoId ? (
             <span className="flex items-center gap-2 text-label font-medium text-ink" data-testid="essay-platform">
+              {logoId && !essay.collegeName ? <PlatformLogo id={logoId} size="sm" decorative /> : null}
               {essay.collegeName ?? libraryPrompt?.group.name ?? (logoId === "UC" ? "University of California" : logoId === "COALITION" ? "Coalition on Scoir" : "Common App")}
             </span>
           ) : null}

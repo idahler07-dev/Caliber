@@ -3,7 +3,7 @@ export const en = {
     name: "Caliber",
     tagline: "Get into the right US college.",
     subtitle:
-      "Build your college list, see what each college would cost you after aid, and raise your SAT.",
+      "Build your college list, see what each college would cost you after aid, and raise your SAT®.",
     collegeBoardDisclaimer:
       "SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, Caliber.",
     nonAdmissionDisclaimer:

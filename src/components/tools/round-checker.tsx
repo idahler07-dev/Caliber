@@ -59,7 +59,7 @@ export function RoundChecker({ isSignedIn }: { isSignedIn: boolean }) {
       <ToolHero
         signedIn={isSignedIn}
         title="Early round checker"
-        lede="List your colleges and the round you plan for each. See which early plans can go together."
+        lede="See which early plans can go together."
         facts={["Up to 12 colleges", "Early Decision and Early Action rules", "Instant result"]}
         aside={
           <Button asChild variant="secondary" className="min-h-11 px-4">

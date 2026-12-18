@@ -8,11 +8,11 @@ import { Button } from "@/components/ui/button";
 import { CaliberLogo } from "@/components/ui/logo";
 
 export const FREE_TOOLS = [
-  { href: "/free-sat-test", label: "Free SAT check", line: "A short timed check and a score range" },
+  { href: "/free-sat-test", label: "Free SAT check", line: "A score range in 25 minutes" },
   { href: "/tools/gpa-converter", label: "GPA converter", line: "Your grades on the US 4.0 scale" },
   { href: "/tools/english-converter", label: "English score converter", line: "IELTS, TOEFL and Duolingo" },
-  { href: "/tools/round-checker", label: "Early round checker", line: "Which ED and EA picks go together" },
-  { href: "/tools/essay-grader", label: "Essay rubric grader", line: "A 0 to 100 score in six parts" },
+  { href: "/tools/round-checker", label: "Early round checker", line: "Which ED and EA plans mix" },
+  { href: "/tools/essay-grader", label: "Essay rubric grader", line: "A score out of 100" },
 ];
 
 const NAV = [

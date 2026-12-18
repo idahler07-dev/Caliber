@@ -5,6 +5,7 @@ import { Tile } from "@/components/ui/bento";
 import { ExternalLink, Info, ListChecks } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/layout";
+import { OrgLogo } from "@/components/ui/org-logo";
 import { DIFFICULTIES, OFFICIAL_BANK_URL, officialBankEnabled, officialCodes, officialCounts, type Difficulty } from "@/lib/sat/official";
 import { requireCurrentUser } from "@/server/session";
 
@@ -28,7 +29,7 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
       <PageHeader
         kicker="SAT"
         title="Official questions"
-        lede="Find real questions on the College Board's free question bank by topic and level."
+        lede="Official questions by topic and level."
         aside={
           <Button asChild variant="secondary" size="sm">
             <a href={OFFICIAL_BANK_URL} target="_blank" rel="noopener noreferrer">
@@ -40,6 +41,7 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
       />
       <div className="grid grid-cols-1 gap-4 pt-6 lg:grid-cols-3">
         <Tile title="How it works" icon={Info} className="lg:col-span-3">
+          <OrgLogo id="college-board" size="sm" className="mb-1" />
           <p className="text-sm text-ink-2" data-testid="official-note">
             These are question codes only. We do not copy the questions. Pick a topic and level here, open the College Board question bank with the same filters, and look for the code.
           </p>

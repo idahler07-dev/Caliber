@@ -14,7 +14,7 @@ export default async function ParentAccessPage() {
       <PageHeader
         kicker="Account"
         title="Parent access"
-        lede="Share a read-only progress link. It expires, you can revoke it any time, and it never shows your essays or budget."
+        lede="A read-only progress link. Never shows essays or budget."
       />
       <ParentLinks links={links.map((l) => ({ id: l.id, label: l.label, expiresAt: l.expiresAt.toISOString(), revokedAt: l.revokedAt?.toISOString() ?? null, lastViewedAt: l.lastViewedAt?.toISOString() ?? null }))} />
     </div>

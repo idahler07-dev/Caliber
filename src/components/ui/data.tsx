@@ -53,10 +53,30 @@ export function StatGroup({ stats, className }: { stats: Stat[]; className?: str
 }
 
 /* Small bar for a share, e.g. fit. Graphite fills it. */
-export function MeterBar({ value, label, className }: { value: number; label: string; className?: string }) {
+export type Tone = "ink" | "blue" | "green" | "yellow" | "red" | "band";
+/* Skill and score bands: under 50 red, under 75 yellow, else green (design/REDESIGN.md). */
+export function bandTone(pct: number): "green" | "yellow" | "red" {
+  return pct < 50 ? "red" : pct < 75 ? "yellow" : "green";
+}
+export const TONE_FILL: Record<Exclude<Tone, "band">, string> = {
+  ink: "bg-cal-strong",
+  blue: "bg-sky",
+  green: "bg-ok-dot",
+  yellow: "bg-warn-dot",
+  red: "bg-bad-dot",
+};
+export const TONE_TEXT: Record<"green" | "yellow" | "red" | "blue", string> = {
+  green: "text-ok-dark",
+  yellow: "text-warn",
+  red: "text-bad-dark",
+  blue: "text-sky-text",
+};
+
+export function MeterBar({ value, label, className, tone = "ink" }: { value: number; label: string; className?: string; tone?: Tone }) {
+  const t = tone === "band" ? bandTone(value) : tone;
   return (
     <div role="meter" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} className={cn("h-1.5 w-full overflow-hidden rounded-full bg-track", className)}>
-      <div className="h-full rounded-full bg-cal-strong" style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+      <div className={cn("h-full rounded-full transition-[width] duration-700 ease-out", TONE_FILL[t])} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   );
 }
@@ -119,9 +139,9 @@ export function DeadlinePill({ daysLeft, done }: { daysLeft: number; done?: bool
       </Badge>
     );
   const text = daysLeft === 0 ? "Due today" : daysLeft === 1 ? "Due tomorrow" : `${daysLeft} days left`;
-  const variant = daysLeft <= 3 ? "bad" : "muted";
+  const variant = daysLeft <= 3 ? "bad" : daysLeft <= 14 ? "warn" : "muted";
   return (
-    <Badge variant={variant} dot={variant === "bad"} className="tabular-nums">
+    <Badge variant={variant} dot={variant !== "muted"} className="tabular-nums">
       {text}
     </Badge>
   );

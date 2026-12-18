@@ -10,8 +10,8 @@ import { MeterBar } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/states";
 import { FileText } from "@/components/ui/icons";
 import { PromptPicker } from "./prompt-picker";
-import { PlatformLogoChoice } from "./platform-logo";
-import { platformLabel } from "@/lib/essays/library";
+import { PlatformLogo, PlatformLogoChoice, platformIdForStored } from "./platform-logo";
+import { findLibraryPromptByText, platformLabel } from "@/lib/essays/library";
 
 type CustomPlatform = "COMMON_APP" | "COALITION" | "UC";
 import { limitState } from "@/lib/essays/text";
@@ -81,7 +81,7 @@ export function EssayLibrary({
           <EmptyState
             icon={<FileText className="size-5" aria-hidden="true" />}
             title="No essays yet"
-            description="Pick an official prompt below to start. You can also build your essay from your own memories first."
+            description="Pick a prompt below, or start from your memories."
             action={
               <Button asChild variant="secondary">
                 <Link href="/essays/build">Build my essay</Link>
@@ -97,6 +97,12 @@ export function EssayLibrary({
                   <Card className="gap-3 p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-2 text-label font-medium text-muted-foreground">
+                        {(() => {
+                          if (e.college) return null;
+                          const hit = findLibraryPromptByText(e.prompt);
+                          const id = hit?.group.kind === "platform" ? hit.group.id : platformIdForStored(e.platform);
+                          return id ? <PlatformLogo id={id} size="xs" decorative /> : null;
+                        })()}
                         {platformLabel(e.platform, e.prompt, e.college?.name)}
                       </span>
                       <Badge variant={STATUS_VARIANT[e.status]}>{STATUS_LABEL[e.status]}</Badge>

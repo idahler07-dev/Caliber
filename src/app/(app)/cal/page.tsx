@@ -14,7 +14,7 @@ export default async function CalPage({ searchParams }: { searchParams: Promise<
       <PageHeader
         kicker="Assistant"
         title="Cal"
-        lede="Your admissions counselor and SAT tutor. Cal never writes your essays."
+        lede="Your counselor and SAT tutor."
         aside={<CalHero className="size-24" title="Cal" />}
       />
       <CalChat initialText={q} />

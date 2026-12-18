@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { CollegeLogo } from "@/components/ui/data";
 import Link from "next/link";
 import { RotateCcw, Search } from "@/components/ui/icons";
 import type {
@@ -154,7 +155,7 @@ export function ExploreView({
       <PageHeader
         kicker="Colleges"
         title="Explore US colleges"
-        lede="Aid for international students, SAT ranges and costs, from each college's own pages."
+        lede="Aid, SAT ranges and costs for international students."
         aside={
           !isSignedIn ? (
             <Button asChild>
@@ -241,7 +242,8 @@ export function ExploreView({
                 {visibleColleges.map((c) => (
                   <tr key={c.id} className="transition-colors duration-150 hover:bg-subtle">
                     <td className="px-5 py-3">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3.5">
+                        <CollegeLogo name={c.name} size={44} />
                         <div className="min-w-0">
                           <Link href={`/colleges/${c.slug}`} className="font-medium text-ink no-underline underline-offset-4 hover:underline">
                             {c.name}
@@ -284,6 +286,7 @@ export function ExploreView({
               {visibleColleges.map((c) => (
                 <li key={c.id} className="flex items-start gap-1 pr-3">
                   <Link href={`/colleges/${c.slug}`} className="flex min-w-0 flex-1 items-start gap-3 py-3.5 pl-4 text-ink no-underline active:bg-subtle">
+                    <CollegeLogo name={c.name} size={44} className="mt-0.5" />
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="truncate text-sm font-medium text-ink">{c.name}</span>
                       <span className="truncate text-[13px] text-muted-foreground">
