@@ -118,6 +118,8 @@
   --color-violet: var(--violet);
   --color-violet-bg: var(--violet-bg);
   --color-violet-text: var(--violet-text);
+  --color-icon-tile: var(--icon-tile);
+  --color-icon-tile-on: var(--icon-tile-on);
   --color-pink: var(--pink);
   --color-pink-bg: var(--pink-bg);
   --color-pink-text: var(--pink-text);
@@ -244,6 +246,13 @@
   --violet: #6e56cf; /* radix violet 9 */
   --violet-bg: #f5f2ff; /* violet 2 */
   --violet-text: #5746af; /* violet 11: text on white and --violet-bg */
+  /* Icon system (Daler's icon sheet, Dec 18): ink, warm stone, one orange. */
+  --ci-ink: #181614;
+  --ci-stone: #e3ddd3;
+  --ci-accent: #ea580c;
+  --icon-tile: #f2efe9;
+  --icon-tile-on: #fff1e8;
+  --icon-ink-on: #c2410c;
   /* English tests: the fifth tool colour, so no two tools share one. */
   --pink: #d6409f; /* radix pink 9 */
   --pink-bg: #fee9f5; /* pink 3 */

@@ -511,16 +511,8 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
             </div>
           </section>
         ) : q ? (
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.article
-              key={q.id}
-              aria-labelledby={`tq-${activeIdx}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15, ease: EASE }}
-              className="h-full"
-            >
+          /* Questions switch instantly, as in Bluebook (motion spec: no motion inside timed questions). */
+          <article key={q.id} aria-labelledby={`tq-${activeIdx}`} className="h-full">
               {q.passage ? (
                 <div ref={paneRef} className="flex h-full flex-col lg:flex-row">
                   <div className="min-w-0 overflow-auto px-4 py-6 sm:px-8 lg:h-full lg:py-10" style={{ flexBasis: `${split}%` }}>
@@ -549,8 +541,7 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
                   {question}
                 </div>
               )}
-            </motion.article>
-          </AnimatePresence>
+          </article>
         ) : null}
       </div>
 

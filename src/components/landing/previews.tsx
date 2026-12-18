@@ -4,19 +4,17 @@ import { CountUp, FillBar, GoalScale } from "@/components/landing/motion-bits";
 import { PlatformLogo } from "@/components/essays/platform-logo";
 import { CaliberMark } from "@/components/ui/logo";
 import {
-  Calculator,
   Chalkboard,
-  ArrowRight,
   Check,
   Clock,
   FileText,
-  Formula,
   Home,
   ListChecks,
   RotateCcw,
   Search,
 } from "@/components/ui/icons";
 import { essayBand } from "@/lib/tone";
+import { ToolIcon } from "@/components/icons/CaliberIcons";
 import { cn } from "@/lib/utils";
 
 /*
@@ -648,20 +646,17 @@ export function ReviewDaysPreview() {
 export function ToolsPreview() {
   return (
     <div className="flex gap-2">
-      {[
-        [Calculator, "Calculator"],
-        [Formula, "Reference sheet"],
-      ].map(([I, label]) => {
-        const Ico = I as typeof Calculator;
-        return (
-          <div key={label as string} className="flex flex-1 flex-col items-center gap-2 rounded-[16px] bg-white px-3 py-4 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
-            <span className="grid size-10 place-items-center rounded-[12px] bg-tile text-ink">
-              <Ico className="size-5" aria-hidden="true" />
-            </span>
-            <span className="text-label font-semibold text-ink">{label as string}</span>
-          </div>
-        );
-      })}
+      {(
+        [
+          ["desmos", "Desmos calculator"],
+          ["reference", "Reference sheet"],
+        ] as const
+      ).map(([name, label]) => (
+        <div key={label} className="flex flex-1 flex-col items-center gap-2 rounded-[16px] bg-white px-3 py-4 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
+          <ToolIcon name={name} />
+          <span className="text-label font-semibold text-ink">{label}</span>
+        </div>
+      ))}
     </div>
   );
 }

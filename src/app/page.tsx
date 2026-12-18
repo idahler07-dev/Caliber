@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Bank, CalendarClock, Chalkboard, GraduationCap, PenNib } from "@/components/ui/icons";
+import { ArrowRight } from "@/components/ui/icons";
+import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
 import {
   AidPreview,
   CostPreview,
@@ -38,14 +39,10 @@ const TONE: Record<ToneKey, { tile: string; stage: string; dot: string; text: st
   violet: { tile: "bg-violet-bg text-violet-text", stage: "bg-violet-bg", dot: "bg-violet", text: "text-violet-text", line: "border-violet" },
 };
 
-type IconT = React.ComponentType<{ className?: string; duo?: boolean }>;
+type IconT = CaliberIconName;
 
-function IconTile({ icon: I, tone, size = "md" }: { icon: IconT; tone: ToneKey; size?: "md" | "lg" }) {
-  return (
-    <span aria-hidden="true" className={cn("grid shrink-0 place-items-center rounded-[14px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.04)]", TONE[tone].tile, size === "lg" ? "size-14 rounded-[16px]" : "size-10")}>
-      <I duo className={size === "lg" ? "size-7" : "size-5"} />
-    </span>
-  );
+function IconTile({ icon, size = "md" }: { icon: IconT; tone?: ToneKey; size?: "md" | "lg" }) {
+  return <ToolIcon name={icon} size={size} />;
 }
 
 function Overline({ children, tone }: { children: React.ReactNode; tone?: ToneKey }) {
@@ -106,9 +103,9 @@ function Spotlight({ id, tone, icon, overline, title, body, href, cta, flip, chi
 }
 
 const PARTS: { title: string; line: string; href: string; cta: string; icon: IconT; tone: ToneKey }[] = [
-  { title: "Colleges", line: "Fit, aid and cost after aid.", href: "/colleges/explore", cta: "Explore colleges", icon: GraduationCap, tone: "green" },
-  { title: "Applications", line: "Every round, essay and form.", href: "/sign-in", cta: "Start your list", icon: CalendarClock, tone: "yellow" },
-  { title: "SAT prep", line: "Practice built on what you miss.", href: "/sat-prep", cta: "See SAT prep", icon: Chalkboard, tone: "blue" },
+  { title: "Colleges", line: "Fit, aid and cost after aid.", href: "/colleges/explore", cta: "Explore colleges", icon: "explore", tone: "green" },
+  { title: "Applications", line: "Every round, essay and form.", href: "/sign-in", cta: "Start your list", icon: "rounds", tone: "yellow" },
+  { title: "SAT prep", line: "Practice built on what you miss.", href: "/sat-prep", cta: "See SAT prep", icon: "timed", tone: "blue" },
 ];
 
 export default function LandingPage() {
@@ -188,7 +185,7 @@ export default function LandingPage() {
           <Spotlight
             id="aid-title"
             tone="green"
-            icon={Bank}
+            icon="aid"
             overline="Aid"
             title="See who funds students from abroad."
             body="Need-blind, full need and your cost after aid."
@@ -201,7 +198,7 @@ export default function LandingPage() {
           <Spotlight
             id="deadlines-title"
             tone="yellow"
-            icon={CalendarClock}
+            icon="rounds"
             overline="Deadlines"
             title="Every deadline, in your time."
             body="Each round in your time zone, with reminders."
@@ -214,7 +211,7 @@ export default function LandingPage() {
           <Spotlight
             id="sat-title"
             tone="blue"
-            icon={Chalkboard}
+            icon="desmos"
             overline="SAT® prep"
             title="Raise your score, skill by skill."
             body="Weakest skills first, in the real test layout."
@@ -227,7 +224,7 @@ export default function LandingPage() {
           <Spotlight
             id="essays-title"
             tone="violet"
-            icon={PenNib}
+            icon="essay"
             overline="Essays"
             title="Essays that sound like you."
             body="A score out of 100. Your words, never ours."
@@ -257,7 +254,7 @@ export default function LandingPage() {
                     href={t.href}
                     className="group flex h-full items-center gap-4 rounded-[20px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--border),var(--sh-md)] focus-visible:outline-ring lg:flex-col lg:items-start lg:gap-0 lg:p-5"
                   >
-                    <ToolTile id={t.id} size="lg" className="transition-transform duration-300 ease-out group-hover:scale-105" />
+                    <ToolTile id={t.id} size="lg" />
                     <span className="min-w-0 flex-1 lg:mt-8">
                       <span className="block text-body font-semibold text-ink">{t.label}</span>
                       <span className="mt-0.5 block text-label text-muted-foreground">{t.line}</span>

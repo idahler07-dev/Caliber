@@ -20,7 +20,7 @@ const STEPS = [
 const FEATURES = [
   { title: "Timed modules", body: "Two modules per section, timed as on test day, with a review page before you submit.", mock: <TimerPreview /> },
   { title: "Mistakes come back", body: "A missed question returns after 1, 3, 7 and 21 days.", mock: <ReviewDaysPreview /> },
-  { title: "Test-day tools", body: "The graphing calculator and reference sheet in every Math question.", mock: <ToolsPreview /> },
+  { title: "Test-day tools", body: "The Desmos graphing calculator and reference sheet in every Math question.", mock: <ToolsPreview /> },
 ];
 
 export default function SatPrepPublicPage() {
