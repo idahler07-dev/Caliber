@@ -147,7 +147,7 @@ export function AppFrame({
   footer,
   children,
 }: {
-  logo: React.ReactNode; // full logo, e.g. <CaliberLogo className="h-6" />
+  logo: React.ReactNode; // full logo, e.g. <CaliberLogo />
   mark: React.ReactNode; // the C alone, for the tablet rail
   brand?: string;
   sub?: string;

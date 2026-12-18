@@ -89,7 +89,7 @@ export function HeroShowcase() {
           {/* sidebar */}
           <div className="hidden w-52 shrink-0 border-r bg-subtle p-3 lg:block">
             <div className="flex items-center gap-2 px-2 pt-1 pb-4">
-              <CaliberMark className="size-6" />
+              <CaliberMark size={24} />
               <span className="text-sm font-semibold tracking-[-0.01em] text-ink">Caliber</span>
             </div>
             <ul className="space-y-0.5">
