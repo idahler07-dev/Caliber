@@ -56,3 +56,12 @@ These rules apply to every page. If a change breaks one, say why in the PR.
 - Calls to action in spotlights are real secondary buttons with an arrow, not text links.
 - Do not repeat a word inside one block (the SAT block says SAT® once, in the overline).
 - Section headings rise word by word out of masks as they scroll in (`WordReveal`).
+
+## Round 4 (Dec 18)
+
+- No two neighbours share a colour: each tool has its own (SAT blue, GPA green, English pink `--pink`, rounds yellow, essays violet); mocks avoid two equal bands or two Reach rows side by side.
+- Tool icons say what the tool works on: a bubble answer sheet for the SAT check, an "EN" speech mark for English tests.
+- Status chips follow Lumisource: white, hairline border, one coloured dot, a short label.
+- Essay grader: the chosen application as one large card with its logo; tap to switch. "Supplements" is plain text, no icon.
+- Copy: assume the reader knows the obvious. Labels, numbers and actions only.
+- Text reveal is scroll-linked: each word rises out of its mask as the line moves up the screen, and reverses when scrolling back.

@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, GraduationCap } from "@/components/ui/icons";
+import { DropdownMenu } from "radix-ui";
+import { ArrowRight, Check, ChevronDown } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card, Input, Label, NativeSelect, Textarea } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
@@ -18,8 +19,65 @@ type Source = PlatformId | "COLLEGES";
 const SHORT: Partial<Record<PlatformId, string>> = { COALITION: "Coalition", UC: "UC" };
 const SOURCES: { value: Source; text: string }[] = [
   ...PLATFORM_GROUPS.map((g) => ({ value: g.id as Source, text: SHORT[g.id] ?? g.name })),
-  { value: "COLLEGES", text: "Colleges" },
+  { value: "COLLEGES", text: "Supplements" },
 ];
+
+/* The logo of an application, fitted inside a fixed box so every logo sits the same. */
+function SourceMark({ value, big }: { value: Source; big?: boolean }) {
+  if (value === "COLLEGES") {
+    return <span className={cn("font-semibold tracking-[-0.01em] text-ink", big ? "text-title" : "text-body")}>Supplements</span>;
+  }
+  return (
+    <span className={cn("flex items-center", big ? "h-10 w-40" : "h-7 w-28")}>
+      <PlatformLogo id={value} decorative className="h-full max-h-full w-auto max-w-full object-contain object-left" />
+    </span>
+  );
+}
+
+/*
+ * Which application the prompt comes from (Lumisource-style): the chosen one
+ * as one large card with its logo; tapping it opens the list to switch.
+ */
+function SourcePicker({ value, onChange }: { value: Source; onChange: (v: Source) => void }) {
+  const current = SOURCES.find((o) => o.value === value)!;
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger
+        aria-label={`Application: ${current.text}`}
+        className="group flex min-h-[76px] w-full cursor-pointer items-center justify-between gap-4 rounded-[18px] bg-white px-5 py-4 text-left shadow-[0_0_0_1px_var(--border),var(--sh-xs)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-sm)] focus-visible:outline-ring data-[state=open]:shadow-[0_0_0_1.5px_var(--violet)]"
+      >
+        <SourceMark value={value} big />
+        <span className="flex shrink-0 items-center gap-1 text-label font-semibold text-muted-foreground group-hover:text-ink">
+          Change
+          <ChevronDown className="size-4 transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden="true" />
+        </span>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          align="start"
+          sideOffset={8}
+          className="z-50 w-[var(--radix-dropdown-menu-trigger-width)] rounded-[18px] bg-white p-2 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] data-[state=open]:animate-[tip-in_.15s_var(--eo)]"
+        >
+          <DropdownMenu.RadioGroup value={value} onValueChange={(v) => onChange(v as Source)}>
+            {SOURCES.map((o) => (
+              <DropdownMenu.RadioItem
+                key={o.value}
+                value={o.value}
+                className="flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-[12px] px-3 py-2 outline-none data-highlighted:bg-subtle"
+              >
+                <SourceMark value={o.value} />
+                {o.value !== "COLLEGES" ? <span className="sr-only">{o.text}</span> : null}
+                <DropdownMenu.ItemIndicator>
+                  <Check className="size-4 text-violet-text" bold aria-hidden="true" />
+                </DropdownMenu.ItemIndicator>
+              </DropdownMenu.RadioItem>
+            ))}
+          </DropdownMenu.RadioGroup>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}
 
 export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
   const [content, setContent] = React.useState("");
@@ -47,7 +105,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
         signedIn={isSignedIn}
         title="Essay grader"
         lede="Paste a draft. Get a score out of 100."
-        facts={["Common App, UC and college prompts", "Never rewrites your words", "Stays in your browser"]}
+        facts={["Official prompts", "Stays in your browser"]}
         aside={
           <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/essays" : "/sign-in?next=%2Fessays"}>
@@ -62,38 +120,13 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
         <Card className="gap-4 p-6">
           <div className="space-y-3">
             <Label htmlFor="grader-prompt">Prompt</Label>
-            <div role="group" aria-label="Application" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {SOURCES.map((o) => {
-                const on = source === o.value;
-                return (
-                  <button
-                    key={o.value}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => {
-                      setSource(o.value);
-                      setPromptKey("");
-                    }}
-                    className={cn(
-                      "flex h-14 cursor-pointer items-center justify-center rounded-[14px] bg-white px-2 outline-2 outline-offset-2 outline-transparent shadow-[0_0_0_1px_var(--border)] transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-xs)] focus-visible:outline-ring",
-                      on && "bg-violet-bg shadow-[0_0_0_1.5px_var(--violet)] hover:shadow-[0_0_0_1.5px_var(--violet)]",
-                    )}
-                  >
-                    {o.value === "COLLEGES" ? (
-                      <span className={cn("inline-flex items-center gap-1.5 text-label font-semibold text-ink-2", on && "text-violet-text")}>
-                        <GraduationCap className="size-5" aria-hidden="true" />
-                        {o.text}
-                      </span>
-                    ) : (
-                      <>
-                        <PlatformLogo id={o.value as PlatformId} size="sm" decorative className="h-7 max-w-[112px]" />
-                        <span className="sr-only">{o.text}</span>
-                      </>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            <SourcePicker
+              value={source}
+              onChange={(v) => {
+                setSource(v);
+                setPromptKey("");
+              }}
+            />
             <NativeSelect id="grader-prompt" value={promptKey} onChange={(e) => pickPrompt(e.target.value)}>
               <option value="">Any prompt</option>
               {groups.map((g) =>

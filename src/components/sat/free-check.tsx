@@ -183,7 +183,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
         <ToolHero
           signedIn={signedIn}
           title="Free SAT check"
-          lede={`${count} Digital SAT questions. Get a score range and the skills to practise first.`}
+          lede="A score range and your weakest skills."
           facts={[`${count} questions`, `About ${minutes} minutes`, "All 8 skill areas"]}
         />
         <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
@@ -230,7 +230,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
         <PageHeader
           kicker="Free SAT check"
           title={result.total ? `Your estimate: ${result.total.label}` : "Your result"}
-          lede={`${result.answered} of ${result.questions} questions answered. This is a range from a short check, not an official score.`}
+          lede={`${result.answered} of ${result.questions} answered. An estimate, not an official score.`}
         />
         <Card className="gap-5 p-6">
           <SectionRanges

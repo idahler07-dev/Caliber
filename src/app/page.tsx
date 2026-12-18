@@ -10,7 +10,7 @@ import {
   SkillsPreview,
 } from "@/components/landing/previews";
 import { CollegeRibbon } from "@/components/landing/college-ribbon";
-import { HeroStagger, StaggerItem, StaggerList, TiltIn, WordReveal } from "@/components/landing/motion-bits";
+import { HeroStagger, StaggerItem, StaggerList, TiltIn, WordReveal, WordsIn } from "@/components/landing/motion-bits";
 import { ToolTile } from "@/components/landing/tool-tile";
 import { FREE_TOOLS } from "@/lib/free-tools";
 import { Reveal } from "@/components/landing/reveal";
@@ -84,7 +84,9 @@ function Spotlight({ id, tone, icon, overline, title, body, href, cta, flip, chi
         <h2 id={id} className="text-[32px] leading-[38px] font-semibold tracking-[-0.035em] text-balance text-ink sm:text-[44px] sm:leading-[48px]">
           <WordReveal text={title} />
         </h2>
-        <p className="mt-4 text-lead text-ink-2">{body}</p>
+        <p className="mt-4 text-lead text-ink-2">
+          <WordReveal text={body} />
+        </p>
         <div className="mt-7">
           <Button asChild variant="secondary" size="lg" className="group">
             <Link href={href}>
@@ -104,9 +106,9 @@ function Spotlight({ id, tone, icon, overline, title, body, href, cta, flip, chi
 }
 
 const PARTS: { title: string; line: string; href: string; cta: string; icon: IconT; tone: ToneKey }[] = [
-  { title: "Colleges", line: "Fit, cost after aid and aid rules for students from abroad.", href: "/colleges/explore", cta: "Explore colleges", icon: GraduationCap, tone: "green" },
-  { title: "Applications", line: "Every round, essay and form, in your own time zone.", href: "/sign-in", cta: "Start your list", icon: CalendarClock, tone: "yellow" },
-  { title: "SAT prep", line: "The digital test layout, focused on what you miss.", href: "/sat-prep", cta: "See SAT prep", icon: Chalkboard, tone: "blue" },
+  { title: "Colleges", line: "Fit, aid and cost after aid.", href: "/colleges/explore", cta: "Explore colleges", icon: GraduationCap, tone: "green" },
+  { title: "Applications", line: "Every round, essay and form.", href: "/sign-in", cta: "Start your list", icon: CalendarClock, tone: "yellow" },
+  { title: "SAT prep", line: "Practice built on what you miss.", href: "/sat-prep", cta: "See SAT prep", icon: Chalkboard, tone: "blue" },
 ];
 
 export default function LandingPage() {
@@ -130,7 +132,7 @@ export default function LandingPage() {
                 For students applying from abroad
               </p>
               <h1 className="mt-6 text-[44px] leading-[46px] font-semibold tracking-[-0.045em] text-balance text-ink sm:text-[72px] sm:leading-[74px] lg:text-[88px] lg:leading-[88px]">
-                {en.brand.tagline}
+                <WordsIn text={en.brand.tagline} />
               </h1>
               <p className="mx-auto mt-6 max-w-[40ch] text-lead text-balance text-ink-2 sm:text-[20px] sm:leading-[30px]">{en.brand.subtitle}</p>
               <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -189,7 +191,7 @@ export default function LandingPage() {
             icon={Bank}
             overline="Aid"
             title="See who funds students from abroad."
-            body="Need-blind or need-aware, full need or not, and what a year costs you after aid."
+            body="Need-blind, full need and your cost after aid."
             href="/colleges/explore"
             cta="Browse colleges"
           >
@@ -202,7 +204,7 @@ export default function LandingPage() {
             icon={CalendarClock}
             overline="Deadlines"
             title="Every deadline, in your time."
-            body="Each round converted to your clock, with a reminder before it."
+            body="Each round in your time zone, with reminders."
             href="/tools/round-checker"
             cta="Check your rounds"
             flip
@@ -215,7 +217,7 @@ export default function LandingPage() {
             icon={Chalkboard}
             overline="SAT® prep"
             title="Raise your score, skill by skill."
-            body="The digital test layout. Your weakest skills come first."
+            body="Weakest skills first, in the real test layout."
             href="/free-sat-test"
             cta="Free score check"
           >
@@ -228,7 +230,7 @@ export default function LandingPage() {
             icon={PenNib}
             overline="Essays"
             title="Essays that sound like you."
-            body="A score out of 100 and one question at a time. Caliber never writes it for you."
+            body="A score out of 100. Your words, never ours."
             href="/tools/essay-grader"
             cta="Review an essay"
             flip

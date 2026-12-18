@@ -118,7 +118,8 @@ export function PageSkeleton() {
 
 export type FitCategoryKind = "REACH" | "MATCH" | "SAFETY";
 
-/* Signal colours: reach is red (hard), match yellow (in between), safety green (likely). */
+/* Signal colours: reach is red (hard), match yellow (in between), safety green (likely).
+ * Shown as a compact chip: hairline, one coloured dot, a short label (Dec 18). */
 const CATEGORY_STYLE: Record<FitCategoryKind, { label: string; on: number; pill: string; bar: string }> = {
   REACH: { label: "Reach", on: 1, pill: "bg-bad-bg text-bad-dark", bar: "bg-bad-dot" },
   MATCH: { label: "Match", on: 2, pill: "bg-warn-bg text-warn", bar: "bg-warn-dot" },
@@ -137,20 +138,11 @@ export function CategoryTag({
     <span
       data-slot="category-tag"
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2 text-label leading-5 font-semibold whitespace-nowrap",
-        meta.pill,
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[8px] bg-white px-2 text-label leading-5 font-semibold whitespace-nowrap text-ink shadow-[0_0_0_1px_var(--border)]",
         className,
       )}
     >
-      <span aria-hidden="true" className="flex items-end gap-[2px]">
-        {[0, 1, 2].map((n) => (
-          <span
-            key={n}
-            className={cn("w-[3px] rounded-full", n < meta.on ? meta.bar : "bg-black/10")}
-            style={{ height: 5 + n * 2.5 }}
-          />
-        ))}
-      </span>
+      <span aria-hidden="true" className={cn("size-2 rounded-full", meta.bar)} />
       {meta.label}
     </span>
   );

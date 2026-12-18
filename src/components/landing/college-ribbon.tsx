@@ -77,7 +77,7 @@ export function CollegeRibbon({ count }: { count: string }) {
         </div>
       </div>
       <p className="mx-auto mt-8 max-w-xl px-4 text-center text-body text-ink-2">
-        Aid rules, SAT ranges and deadlines for {count} US colleges, from each college&apos;s own pages.
+        {count} US colleges, from their own pages.
       </p>
     </section>
   );
