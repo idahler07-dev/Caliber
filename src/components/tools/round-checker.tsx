@@ -60,7 +60,7 @@ export function RoundChecker({ isSignedIn }: { isSignedIn: boolean }) {
         signedIn={isSignedIn}
         title="Early round checker"
         lede="See which early plans can go together."
-        facts={["Up to 12 colleges", "Early Decision and Early Action rules", "Instant result"]}
+        facts={["Up to 12 colleges", "ED, EA, REA rules"]}
         aside={
           <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/applications" : "/sign-in?next=%2Fapplications"}>

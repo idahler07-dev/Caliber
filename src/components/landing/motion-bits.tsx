@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { animate, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { animate, motion, useInView, useMotionTemplate, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /*
@@ -136,25 +136,63 @@ export function Parallax({ children, className, range = 40 }: { children: React.
   );
 }
 
-/* Headings: each word rises out of its own mask, one after another, when the
- * heading scrolls in. Words stay real text, so the heading reads as one line. */
+/* Text that rises one word at a time, tied to the scroll (as on Apple's and
+ * Linear's pages). As the line travels up the screen, each word in turn lifts
+ * out of its own mask, unblurs and straightens; scrolling back plays it in
+ * reverse. Only transforms and blur move, never opacity or colour, so the
+ * text keeps full contrast. With reduced motion the words just sit still. */
 export function WordReveal({ text, className }: { text: string; className?: string }) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 1", "start 0.68"] });
+  const p = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.35 });
   const words = text.split(" ");
+  const n = words.length;
   return (
-    <motion.span
-      className={className}
-      initial="hidden"
-      whileInView="shown"
-      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-      transition={{ staggerChildren: 0.05 }}
-    >
+    <span ref={ref} className={className}>
       {words.map((w, i) => (
         <React.Fragment key={i}>
-          <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+          <span className="inline-block overflow-hidden pb-[0.1em] -mb-[0.1em] align-bottom">
+            {reduce ? (
+              <span className="inline-block">{w}</span>
+            ) : (
+              <Word progress={p} from={(i / n) * 0.55} to={(i / n) * 0.55 + 0.45}>
+                {w}
+              </Word>
+            )}
+          </span>
+          {i < n - 1 ? " " : null}
+        </React.Fragment>
+      ))}
+    </span>
+  );
+}
+
+function Word({ progress, from, to, children }: { progress: MotionValue<number>; from: number; to: number; children: React.ReactNode }) {
+  const y = useTransform(progress, [from, to], ["100%", "0%"]);
+  const rotate = useTransform(progress, [from, to], [6, 0]);
+  const blur = useTransform(progress, [from, to], [6, 0]);
+  const filter = useMotionTemplate`blur(${blur}px)`;
+  return (
+    <motion.span className="inline-block origin-bottom-left will-change-transform" style={{ y, rotate, filter }}>
+      {children}
+    </motion.span>
+  );
+}
+
+/* Hero headline: the same word-by-word rise, played once on load. */
+export function WordsIn({ text, className, delay = 0.1 }: { text: string; className?: string; delay?: number }) {
+  const words = text.split(" ");
+  return (
+    <span className={className}>
+      {words.map((w, i) => (
+        <React.Fragment key={i}>
+          <span className="inline-block overflow-hidden pb-[0.1em] -mb-[0.1em] align-bottom">
             <motion.span
-              className="inline-block"
-              variants={{ hidden: { y: "105%", rotate: 4 }, shown: { y: "0%", rotate: 0 } }}
-              transition={{ duration: 0.9, ease: EASE }}
+              className="inline-block origin-bottom-left"
+              initial={{ y: "100%", rotate: 6 }}
+              animate={{ y: "0%", rotate: 0 }}
+              transition={{ duration: 1, delay: delay + i * 0.07, ease: EASE }}
             >
               {w}
             </motion.span>
@@ -162,7 +200,7 @@ export function WordReveal({ text, className }: { text: string; className?: stri
           {i < words.length - 1 ? " " : null}
         </React.Fragment>
       ))}
-    </motion.span>
+    </span>
   );
 }
 

@@ -56,7 +56,6 @@ export function PreviewCard({ title, aside, className, children }: { title: stri
 /* The four colleges every mock uses: real crests, example figures. */
 const LIST = [
   { name: "Amherst College", label: "Amherst College", place: "Amherst, MA", category: "REACH" as const, aid: "Need-blind", pay: "$14,000", due: "Nov 1", round: "Early Decision", soon: true },
-  { name: "Williams College", label: "Williams College", place: "Williamstown, MA", category: "REACH" as const, aid: "Full need met", pay: "$16,500", due: "Nov 15", round: "Early Decision", soon: false },
   { name: "Grinnell College", label: "Grinnell College", place: "Grinnell, IA", category: "MATCH" as const, aid: "Full need met", pay: "$19,000", due: "Jan 15", round: "Regular", soon: false },
   { name: "Purdue University-Main Campus", label: "Purdue University", place: "West Lafayette, IN", category: "SAFETY" as const, aid: "Little aid", pay: "$52,000", due: "Jan 15", round: "Regular", soon: false },
 ];
@@ -125,7 +124,7 @@ export function HeroShowcase() {
 
             <dl className="mt-4 grid grid-cols-3 overflow-hidden rounded-[14px] shadow-[0_0_0_1px_var(--border)]">
               {[
-                ["Colleges", "4", "2 Reach · 1 Match · 1 Safety"],
+                ["Colleges", "3", "1 Reach · 1 Match · 1 Safety"],
                 ["Next deadline", "Nov 1", "Early Decision"],
                 ["Lowest cost", "$14,000", "a year after aid"],
               ].map(([k, v, line], i) => (
@@ -161,7 +160,7 @@ export function HeroShowcase() {
                     <div className="max-md:hidden">
                       <CategoryTag category={c.category} />
                     </div>
-                    <div className={cn("text-label font-semibold max-md:hidden", c.aid === "Little aid" ? "text-muted-foreground" : "text-ok-dark")}>{c.aid}</div>
+                    <div className={cn("text-label font-medium max-md:hidden", c.aid === "Little aid" ? "text-muted-foreground" : "text-ink")}>{c.aid}</div>
                     <div className="text-right text-sm font-semibold text-ink tabular-nums max-md:hidden">{c.pay}</div>
                     <div className="text-right">
                       <div className={cn("text-sm font-semibold tabular-nums", c.soon ? "text-bad-dark" : "text-ink")}>{c.due}</div>
@@ -289,8 +288,8 @@ export function AidPreview() {
           <li key={label} className="flex items-center justify-between gap-3 text-sm">
             <span className="text-ink-2">{label}</span>
             {yes ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2 py-0.5 text-label font-semibold text-ok-dark">
-                <Check className="size-3.5" bold aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-label font-semibold text-ink">
+                <Check className="size-3.5 text-ok-dark" bold aria-hidden="true" />
                 Yes
               </span>
             ) : (
@@ -365,7 +364,6 @@ export function DeadlinePreview() {
               <div className="truncate text-sm font-semibold text-ink">{r.label}</div>
               <div className="text-label text-muted-foreground">
                 {r.round}
-                <span className="sm:hidden"> · {r.local}</span>
               </div>
             </div>
             <div className="inline-flex items-center gap-1 text-label font-medium text-ink tabular-nums max-sm:hidden">
@@ -414,10 +412,9 @@ export function SkillsPreview() {
     <PreviewCard title="Skills to work on" >
       <ul className="space-y-4 px-5 py-5 sm:px-6">
         {[
-          ["Command of evidence", 48],
-          ["Nonlinear functions", 57],
-          ["Boundaries", 64],
-          ["Linear equations", 86],
+          ["Command of evidence", 42],
+          ["Nonlinear functions", 63],
+          ["Linear equations", 88],
         ].map(([k, v]) => (
           <li key={k as string}>
             <div className="flex justify-between text-label">
