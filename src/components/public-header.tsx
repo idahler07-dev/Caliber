@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 import { motion } from "motion/react";
-import { DURATION, EASE_EDITORIAL } from "@/lib/motion";
+import { EASE_EDITORIAL } from "@/lib/motion";
 import { ChevronDown, Menu, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { CaliberLogo } from "@/components/ui/logo";
@@ -99,36 +99,36 @@ export function PublicHeader() {
 
       {open ? (
         <motion.div
-          initial={{ opacity: 0, y: -8 }}
+          initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: DURATION.structural, ease: EASE_EDITORIAL }}
-          className="fixed inset-x-0 top-16 z-40 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t bg-white px-4 pt-2 pb-8 md:hidden"
+          transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+          className="fixed inset-x-0 top-16 z-40 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-stage-line bg-background px-4 pt-2 pb-8 md:hidden"
         >
-          <nav aria-label="Mobile public navigation" className="flex flex-col">
+          <nav aria-label="Mobile public navigation" className="flex flex-col divide-y divide-stage-line">
             {NAV.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
                 onClick={() => setOpen(false)}
-                className="flex min-h-12 items-center rounded-lg px-2 text-base font-semibold text-ink hover:bg-subtle"
+                className="flex min-h-14 items-center px-2 text-base font-semibold text-ink"
               >
                 {n.label}
               </Link>
             ))}
-            <details className="group mt-1 rounded-[14px]">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-lg px-2 text-base font-semibold text-ink hover:bg-subtle [&::-webkit-details-marker]:hidden">
+            <details className="group/tools">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-2 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
                 Tools
-                <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open/tools:rotate-180" aria-hidden="true" />
               </summary>
-              <div className="flex flex-col gap-0.5 pt-1 pb-2">
+              <div className="mb-3 flex flex-col gap-0.5 rounded-[16px] bg-stage p-2">
                 {FREE_TOOLS.map((t) => (
                   <Link
                     key={t.href}
                     href={t.href}
                     onClick={() => setOpen(false)}
-                    className="flex min-h-14 items-center gap-3 rounded-[12px] px-2 hover:bg-subtle"
+                    className="group flex min-h-14 items-center gap-3 rounded-[12px] px-2 transition-colors duration-150 hover:bg-background"
                   >
-                    <ToolTile id={t.id} size="sm" />
+                    <ToolTile id={t.id} size="sm" className="border-stage-line bg-background" />
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-ink">{t.label}</span>
                       <span className="block text-label text-muted-foreground">{t.line}</span>
@@ -138,7 +138,7 @@ export function PublicHeader() {
               </div>
             </details>
             <div className="pt-4">
-              <Button asChild size="lg" className="w-full">
+              <Button asChild size="lg" className="h-auto min-h-12 w-full rounded-lg px-5 py-3 font-medium shadow-none hover:shadow-none active:shadow-none">
                 <Link href="/sign-in">Start free</Link>
               </Button>
             </div>

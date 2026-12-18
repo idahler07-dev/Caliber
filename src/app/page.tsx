@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "@/components/ui/icons";
 import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
 import {
   AidPreview,
@@ -24,73 +23,71 @@ import { en } from "@/messages/en";
 /*
  * Landing page (Dec 18 colour and motion round, design/REDESIGN.md). One
  * promise and the product, the college ribbon, three parts, four spotlights
- * that alternate sides, the free tools and one closing card. Each area owns
- * one colour: green colleges and money, yellow time, blue SAT and you, violet
- * essays, red only for what is hard or urgent. Flat tints, no blurred glows.
- * Motion is scroll-led: words rise out of masks, cards stagger in.
+ * that alternate sides, the free tools and one closing card. Paper canvas,
+ * charcoal type, serif display headings, one warm stone stage; orange only
+ * for the brand, urgency and hover (Dec 18 review). Each section enters as
+ * one block (10px, 0.32s); nothing loops.
  */
 
 type ToneKey = "green" | "yellow" | "blue" | "red" | "violet";
-const TONE: Record<ToneKey, { tile: string; stage: string; dot: string; text: string; line: string }> = {
-  green: { tile: "bg-ok-bg text-ok-dark", stage: "bg-mint-bg", dot: "bg-ok-dot", text: "text-ok-dark", line: "border-ok-dot" },
-  yellow: { tile: "bg-warn-bg text-warn", stage: "bg-sun-bg", dot: "bg-warn-dot", text: "text-warn", line: "border-warn-dot" },
-  blue: { tile: "bg-sky-bg text-sky-text", stage: "bg-sky-bg", dot: "bg-sky", text: "text-sky-text", line: "border-sky" },
-  red: { tile: "bg-bad-bg text-bad-dark", stage: "bg-rose-bg", dot: "bg-bad-dot", text: "text-bad-dark", line: "border-bad-dot" },
-  violet: { tile: "bg-violet-bg text-violet-text", stage: "bg-violet-bg", dot: "bg-violet", text: "text-violet-text", line: "border-violet" },
-};
 
 type IconT = CaliberIconName;
 
-function Overline({ children, tone }: { children: React.ReactNode; tone?: ToneKey }) {
+/* Light 14px arrow for editorial links: grey at rest, orange and 2px right on hover. */
+function ThinArrow() {
   return (
-    <div className={cn("mb-4 inline-flex items-center gap-2 text-label font-semibold", tone ? TONE[tone].text : "text-muted-foreground")}>
-      {tone ? <span aria-hidden="true" className={cn("size-1.5 rounded-full", TONE[tone].dot)} /> : null}
-      {children}
-    </div>
+    <svg className="size-3.5 shrink-0 text-[#78716C] transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-brand" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M3.5 8h9m0 0L8.75 4.25M12.5 8l-3.75 3.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
-function TextLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+/* Link under section text: a hairline underline that turns orange on hover. The 44px row keeps the tap target. */
+function InlineLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+  return (
+    <Link href={href} className={cn("group inline-flex min-h-11 items-center outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring", className)}>
+      <span className="inline-flex items-center gap-1.5 border-b border-[#D6D0C6] pb-0.5 text-[15px] font-medium text-ink transition-colors duration-200 group-hover:border-brand">
+        {children}
+        <ThinArrow />
+      </span>
+    </Link>
+  );
+}
+
+/* Link inside a card: a full-width hairline footer row, label left, arrow right. */
+function CardLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
       href={href}
-      className={cn(
-        "group inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-ink underline-offset-4 outline-2 outline-offset-2 outline-transparent hover:underline focus-visible:outline-ring",
-        className,
-      )}
+      className="group mt-4 flex min-h-11 items-center justify-between border-t border-stage-line pt-3.5 text-[14px] font-medium text-ink outline-2 outline-offset-2 outline-transparent after:absolute after:inset-0 after:content-[''] focus-visible:outline-ring"
     >
       {children}
-      <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+      <ThinArrow />
     </Link>
   );
 }
 
 /* A spotlight: words on one side, the product on a flat stage tinted in the section's colour. */
-function Spotlight({ id, tone, icon, overline, title, body, href, cta, flip, children }: { id: string; tone: ToneKey; icon: IconT; overline: string; title: string; body: string; href: string; cta: string; flip?: boolean; children: React.ReactNode }) {
+function Spotlight({ id, icon, overline, title, body, href, cta, flip, children }: { id: string; tone: ToneKey; icon: IconT; overline: string; title: string; body: string; href: string; cta: string; flip?: boolean; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className={cn("grid items-center gap-10 lg:gap-20", flip ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]")}>
       <Reveal className={cn("max-w-[30rem]", flip && "lg:order-2")}>
         <div className="mb-5 flex items-center gap-3">
-          <ToolIcon name={icon} size="sm" />
-          <span className={cn("text-label font-semibold", TONE[tone].text)}>{overline}</span>
+          <ToolIcon name={icon} size="md" />
+          <span className="text-[20px] leading-7 font-semibold tracking-[-0.015em] text-ink">{overline}</span>
         </div>
-        <h2 id={id} className="text-[32px] leading-[38px] font-semibold tracking-[-0.035em] text-balance text-ink sm:text-[44px] sm:leading-[48px]">
+        <h2 id={id} className="font-display text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance text-ink sm:text-[44px]">
           <WordReveal text={title} />
         </h2>
         <p className="mt-4 text-lead text-ink-2">
           <WordReveal text={body} />
         </p>
-        <div className="mt-7">
-          <Button asChild variant="secondary" size="lg" className="group">
-            <Link href={href}>
-              {cta}
-              <ArrowRight className="transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
-          </Button>
-        </div>
+        <InlineLink href={href} className="mt-5">
+          {cta}
+        </InlineLink>
       </Reveal>
       <Reveal delay={0.12} className={cn(flip && "lg:order-1")}>
-        <div className={cn("relative overflow-hidden rounded-[32px] p-5 sm:p-10 lg:p-12", TONE[tone].stage)}>
+        <div className={cn("relative overflow-hidden rounded-[32px] bg-stage p-5 shadow-[inset_0_0_0_1px_var(--stage-line)] sm:p-10 lg:p-12")}>
           <div className="relative mx-auto max-w-[480px] space-y-4">{children}</div>
         </div>
       </Reveal>
@@ -99,9 +96,9 @@ function Spotlight({ id, tone, icon, overline, title, body, href, cta, flip, chi
 }
 
 const PARTS: { title: string; line: string; href: string; cta: string; icon: IconT; tone: ToneKey }[] = [
-  { title: "Colleges", line: "Fit, aid and cost after aid.", href: "/colleges/explore", cta: "Explore colleges", icon: "explore", tone: "green" },
-  { title: "Applications", line: "Every round, essay and form.", href: "/sign-in", cta: "Start your list", icon: "rounds", tone: "yellow" },
-  { title: "SAT prep", line: "Practice built on what you miss.", href: "/sat-prep", cta: "See SAT prep", icon: "timed", tone: "blue" },
+  { title: "Colleges", line: "Compare fit, aid policies, and net cost.", href: "/colleges/explore", cta: "Explore colleges", icon: "college", tone: "green" },
+  { title: "Applications", line: "Track rounds, essays, and required forms.", href: "/sign-in", cta: "Build your list", icon: "rounds", tone: "yellow" },
+  { title: "SAT® prep", line: "Targeted practice built from your mistakes.", href: "/sat-prep", cta: "Explore SAT® prep", icon: "timed", tone: "blue" },
 ];
 
 export default function LandingPage() {
@@ -116,26 +113,18 @@ export default function LandingPage() {
           <div className="relative mx-auto max-w-6xl px-5 pt-16 pb-20 sm:px-6 sm:pt-28 lg:px-8 lg:pb-32">
             <HeroStagger className="mx-auto max-w-4xl text-center">
               <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-label font-semibold text-ink-2 shadow-[0_0_0_1px_var(--border),var(--sh-xs)]">
-                <span aria-hidden="true" className="flex gap-1">
-                  <span className="size-1.5 rounded-full bg-ok-dot" />
-                  <span className="size-1.5 rounded-full bg-warn-dot" />
-                  <span className="size-1.5 rounded-full bg-sky" />
-                  <span className="size-1.5 rounded-full bg-violet" />
-                </span>
-                Digital SAT, essays and deadlines
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+                Admissions, financial aid, and Digital SAT®
               </p>
-              <h1 className="mt-6 text-[44px] leading-[46px] font-semibold tracking-[-0.045em] text-balance text-ink sm:text-[72px] sm:leading-[74px] lg:text-[88px] lg:leading-[88px]">
+              <h1 className="mt-6 font-display text-[40px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance text-ink sm:text-[64px] lg:text-[80px]">
                 {en.brand.tagline}
               </h1>
               <p className="mx-auto mt-6 max-w-[40ch] text-lead text-balance text-ink-2 sm:text-[20px] sm:leading-[30px]">{en.brand.subtitle}</p>
               <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Button asChild size="lg" className="w-full sm:w-auto">
-                  <Link href="/sign-in">
-                    Start free
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
+                <Button asChild size="lg" className="h-auto min-h-12 w-full rounded-lg px-5 py-3 font-medium sm:w-auto">
+                  <Link href="/sign-in">Start free</Link>
                 </Button>
-                <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto">
+                <Button asChild variant="secondary" size="lg" className="h-auto min-h-12 w-full rounded-lg px-5 py-3 font-medium sm:w-auto">
                   <Link href="/colleges/explore">Explore colleges</Link>
                 </Button>
               </div>
@@ -151,10 +140,10 @@ export default function LandingPage() {
 
         {/* The three parts */}
         <section aria-labelledby="parts-title">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6 sm:py-32 lg:px-8">
+          <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-32 lg:px-8">
             <Reveal>
-              <h2 id="parts-title" className="max-w-2xl text-[32px] leading-[38px] font-semibold tracking-[-0.035em] text-balance text-ink sm:text-[52px] sm:leading-[56px]">
-                <WordReveal text="The whole application, in one place." />
+              <h2 id="parts-title" className="max-w-2xl font-display text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance text-ink sm:text-[52px]">
+                <WordReveal text="Your entire application, organized." />
               </h2>
             </Reveal>
             <StaggerList as="ol" className="mt-14 grid gap-5 md:grid-cols-3">
@@ -163,15 +152,12 @@ export default function LandingPage() {
                   key={p.title}
                   className="group relative overflow-hidden rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_var(--border),var(--sh-sm)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--border),var(--sh-lg)] sm:p-7"
                 >
-                  <span aria-hidden="true" className={cn("absolute inset-x-0 top-0 h-1", TONE[p.tone].dot)} />
                   <div className="flex items-center gap-3.5">
                     <ToolIcon name={p.icon} size="md" />
                     <h3 className="text-title font-semibold tracking-[-0.015em] text-ink">{p.title}</h3>
                   </div>
                   <p className="mt-4 text-body text-ink-2">{p.line}</p>
-                  <TextLink href={p.href} className="mt-4">
-                    {p.cta}
-                  </TextLink>
+                  <CardLink href={p.href}>{p.cta}</CardLink>
                 </StaggerItem>
               ))}
             </StaggerList>
@@ -179,16 +165,16 @@ export default function LandingPage() {
         </section>
 
         {/* Spotlights */}
-        <div className="mx-auto max-w-6xl space-y-24 px-5 pb-24 sm:space-y-40 sm:px-6 sm:pb-40 lg:px-8">
+        <div className="mx-auto max-w-6xl space-y-16 px-5 pb-16 sm:space-y-40 sm:px-6 sm:pb-40 lg:px-8">
           <Spotlight
             id="aid-title"
             tone="green"
             icon="aid"
-            overline="Aid"
-            title="See what each college costs you."
-            body="Aid policy, net price and the forms each college needs."
+            overline="Financial aid"
+            title="Know your true cost before you apply."
+            body="Published aid policies, net price estimates, and required forms."
             href="/colleges/explore"
-            cta="Browse colleges"
+            cta="Browse aid policies"
           >
             <AidPreview />
             <CostPreview />
@@ -198,10 +184,10 @@ export default function LandingPage() {
             tone="yellow"
             icon="rounds"
             overline="Deadlines"
-            title="Every deadline, in your time."
-            body="Each round in your time zone, with reminders."
+            title="Every deadline, in your local time."
+            body="ED, EA, and Regular Decision dates synced to your time zone."
             href="/tools/round-checker"
-            cta="Check your rounds"
+            cta="Check round rules"
             flip
           >
             <DeadlinePreview />
@@ -224,10 +210,10 @@ export default function LandingPage() {
             tone="violet"
             icon="essay"
             overline="Essays"
-            title="Essays that sound like you."
-            body="A score out of 100. Your words, never ours."
+            title="Feedback that keeps your voice."
+            body="Rubric scoring and focused questions. Your words, never rewritten."
             href="/tools/essay-grader"
-            cta="Review an essay"
+            cta="Review a draft"
             flip
           >
             <EssayReviewPreview />
@@ -236,12 +222,11 @@ export default function LandingPage() {
 
         {/* Free tools: five cards of one size, one icon, one name, one line */}
         <section aria-labelledby="tools-title" className="border-t bg-subtle">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6 sm:py-32 lg:px-8">
+          <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-32 lg:px-8">
             <Reveal className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <Overline>Free tools</Overline>
-                <h2 id="tools-title" className="text-[32px] leading-[38px] font-semibold tracking-[-0.035em] text-balance text-ink sm:text-[44px] sm:leading-[48px]">
-                  <WordReveal text="Try it without an account." />
+                <h2 id="tools-title" className="font-display text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance text-ink sm:text-[44px]">
+                  <WordReveal text="Free tools, no account required." />
                 </h2>
               </div>
             </Reveal>
@@ -257,7 +242,7 @@ export default function LandingPage() {
                       <span className="block text-body font-semibold text-ink">{t.label}</span>
                       <span className="mt-0.5 block text-label text-muted-foreground">{t.line}</span>
                     </span>
-                    <ArrowRight className="size-5 shrink-0 text-muted-foreground transition duration-150 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
+                    <ThinArrow />
                   </Link>
                 </StaggerItem>
               ))}
@@ -266,18 +251,15 @@ export default function LandingPage() {
         </section>
 
         {/* Closing card */}
-        <section className="px-5 py-24 sm:px-6 sm:py-32 lg:px-8">
-          <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-ink px-6 py-20 text-center sm:py-28">
+        <section className="px-5 pt-4 pb-16 sm:px-6 sm:py-32 lg:px-8">
+          <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-ink px-6 py-14 text-center sm:py-24">
             <div className="relative mx-auto max-w-2xl">
-              <h2 className="text-[36px] leading-[42px] font-semibold tracking-[-0.04em] text-balance text-white sm:text-[60px] sm:leading-[62px]">
-                <WordReveal text="Start your college list today." />
+              <h2 className="font-display text-[32px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance text-white sm:text-[56px]">
+                <WordReveal text="Build your college list today." />
               </h2>
-              <p className="mt-4 text-lead text-white/70">Free to start.</p>
-              <Button asChild size="lg" variant="secondary" className="group mt-9">
-                <Link href="/sign-in">
-                  Start free
-                  <ArrowRight aria-hidden="true" />
-                </Link>
+              <p className="mt-4 text-lead text-white/70">No credit card required.</p>
+              <Button asChild size="lg" variant="secondary" className="mt-8 h-auto min-h-12 rounded-lg px-5 py-3 font-medium">
+                <Link href="/sign-in">Start free</Link>
               </Button>
             </div>
           </Reveal>

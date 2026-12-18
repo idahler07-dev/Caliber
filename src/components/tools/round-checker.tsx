@@ -3,12 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, CheckCircle, Plus, Trash } from "@/components/ui/icons";
+import { ArrowRight, CheckCircle, ChevronRight, Plus, Trash } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Checkbox, Input, Label, NativeSelect } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
 import { checkRoundConflicts, type RoundType } from "@/lib/admissions/round-conflicts";
-import { DURATION, EASE_EDITORIAL, listRowMotion } from "@/lib/motion";
+import { listRowMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { CollegeRoundsRow } from "@/server/tools";
 
@@ -81,7 +81,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
   }
 
   return (
-    <div className="space-y-8 pb-24 lg:pb-6">
+    <div className="space-y-8 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="Round checker"
@@ -92,8 +92,20 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
         <Card className="gap-4 p-6">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Your plan</h2>
-            <span className="text-label text-muted-foreground tabular-nums">{rows.length} of {MAX_ROWS} colleges</span>
+            <span className="text-label text-muted-foreground tabular-nums">{rows.length} of {MAX_ROWS}</span>
           </div>
+          {/* Phone: the verdict sits in the plan itself, above the rows, not in a floating bar */}
+          <a
+            href="#round-result"
+            data-testid="round-verdict"
+            className="flex min-h-12 items-center justify-between gap-3 rounded-[14px] bg-subtle px-4 shadow-[inset_0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring lg:hidden"
+          >
+            <span className="flex items-center gap-2.5 text-body font-semibold text-ink">
+              <span aria-hidden="true" className={cn("size-2 rounded-full", errors ? "bg-bad-dot" : "bg-ok-dot")} />
+              {errors === 0 ? "No conflicts" : `${errors} conflict${errors === 1 ? "" : "s"}`}
+            </span>
+            <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+          </a>
           <datalist id="college-names">
             {Array.from(new Set([...Object.keys(KNOWN_RESTRICTIVE), ...colleges.map((c) => c.name)])).map((n) => (
               <option key={n} value={n} />
@@ -109,7 +121,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
                   initial="initial"
                   animate="animate"
                   exit="exit"
-                  className="overflow-hidden border-b py-3 first:pt-0 last:border-b-0"
+                  className="-mx-1 overflow-hidden border-b px-1 py-3 first:pt-1 last:border-b-0"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <Label htmlFor={`college-${r.key}`}>College {i + 1}</Label>
@@ -177,7 +189,8 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
         <Card id="round-result" className="scroll-mt-24 gap-4 p-6 lg:sticky lg:top-28" aria-live="polite" data-testid="round-result">
           <div>
             <div className="text-label font-medium text-muted-foreground">Result</div>
-            <div className={errors === 0 ? "mt-1 text-[32px] leading-10 font-semibold tracking-[-0.03em] text-ok-dark tabular-nums" : "mt-1 text-[32px] leading-10 font-semibold tracking-[-0.03em] text-bad tabular-nums"}>
+            <div className="mt-1 flex items-center gap-3 text-[32px] leading-10 font-semibold tracking-[-0.03em] text-ink tabular-nums">
+              <span aria-hidden="true" className={cn("size-2.5 rounded-full", errors ? "bg-bad-dot" : "bg-ok-dot")} />
               {errors === 0 ? "No conflicts" : `${errors} conflict${errors === 1 ? "" : "s"}`}
             </div>
           </div>
@@ -207,25 +220,6 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
         </Card>
       </div>
 
-      {/* Phone: the verdict stays in view while the plan is edited */}
-      <motion.a
-        href="#round-result"
-        initial={{ y: 16, opacity: 0 }}
-        animate={errors ? { y: 0, opacity: 1, x: [0, -3, 3, 0] } : { y: 0, opacity: 1 }}
-        transition={{ duration: DURATION.structural, ease: EASE_EDITORIAL }}
-        key={errors}
-        className={cn(
-          "fixed inset-x-3 bottom-3 z-20 flex min-h-12 items-center justify-between gap-3 rounded-[14px] px-4 text-body font-semibold shadow-[0_0_0_1px_var(--border),var(--sh-md)] transition-colors duration-200 lg:hidden",
-          errors ? "bg-bad-bg text-bad-dark" : "bg-white text-ok-dark",
-        )}
-        data-testid="round-verdict"
-      >
-        <span className="flex items-center gap-2">
-          <span aria-hidden="true" className={cn("size-2 rounded-full", errors ? "bg-bad-dot" : "bg-ok-dot")} />
-          {errors === 0 ? "No conflicts" : `${errors} conflict${errors === 1 ? "" : "s"}`}
-        </span>
-        <span className="text-label text-muted-foreground">View</span>
-      </motion.a>
     </div>
   );
 }

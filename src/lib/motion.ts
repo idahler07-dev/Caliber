@@ -15,12 +15,18 @@ export const SPRING_TACTILE: Transition = {
   mass: 0.8,
 };
 
+/* 150 ms hovers and presses, 220 ms drawers and toggles, 450 ms section
+   entrances (balanced: calm, never sluggish; Daler asked for not too fast),
+   650 ms data fills. */
 export const DURATION = {
-  micro: 0.12,
-  ui: 0.18,
-  structural: 0.26,
-  data: 0.5,
+  micro: 0.15,
+  ui: 0.22,
+  structural: 0.45,
+  data: 0.65,
 } as const;
+
+/* Below-the-fold entrances: start as soon as any part shows, play once. */
+export const VIEWPORT_ONCE = { once: true, amount: "some" } as const;
 
 export const fadeUpSubtle: Variants = {
   hidden: { opacity: 0, y: 10 },
@@ -38,12 +44,11 @@ export const listRowMotion: Variants = {
     y: 0,
     transition: { duration: 0.22, ease: EASE_EDITORIAL },
   },
+  /* Opacity only: the rows below close the gap through layout (transform). */
   exit: {
     opacity: 0,
-    height: 0,
-    marginBottom: 0,
-    transition: { duration: 0.18, ease: EASE_EXIT },
+    transition: { duration: DURATION.micro, ease: EASE_EXIT },
   },
 };
 
-export const tapMicro = { scale: 0.98 };
+export const tapMicro = { scale: 0.985 };

@@ -18,7 +18,7 @@ const buttonVariants = cva(
   [
     "group/btn relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap font-semibold",
     "outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring",
-    "transition-[background-color,background-image,box-shadow,color,transform,outline-offset] duration-150 ease-out active:translate-y-px active:scale-[.985] active:duration-75",
+    "transition-[background-color,color,transform] duration-150 ease-out active:scale-[.985] active:duration-100",
     "disabled:pointer-events-none disabled:cursor-not-allowed aria-busy:cursor-progress",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   ],
@@ -48,7 +48,7 @@ const buttonVariants = cva(
         tactile: [
           "[--lip:4px] bg-ink text-white hover:bg-ink-hover",
           "shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_var(--lip)_0_var(--ink),0_calc(var(--lip)+3px)_10px_-3px_rgba(23,23,23,.4)]",
-          "mb-[var(--lip)] duration-300 ease-spring active:scale-100 active:translate-y-(--lip) active:duration-[34ms]",
+          "mb-[var(--lip)] duration-150 ease-out active:scale-100 active:translate-y-(--lip) active:duration-[34ms]",
           "active:shadow-[inset_0_1px_0_rgba(255,255,255,.1),0_0_0_var(--ink)]",
           "disabled:translate-y-0 disabled:bg-muted disabled:text-dis disabled:shadow-[0_var(--lip)_0_var(--input)]",
         ],

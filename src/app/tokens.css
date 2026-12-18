@@ -9,6 +9,7 @@
 
 @theme inline {
   --font-sans: var(--font-geist), "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-serif-display), "Source Serif 4", Georgia, serif;
   --font-mono: var(--font-geist-mono), "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* Type scale: one name per job, each with its line height. Phone sizes
@@ -62,6 +63,13 @@
   --color-ink-2: var(--ink-2);
   --color-ink-hover: var(--ink-hover);
   --color-subtle: var(--subtle);
+  --color-stage: var(--stage);
+  --color-stage-line: var(--stage-line);
+  --color-data-low: var(--data-low);
+  --color-data-mid: var(--data-mid);
+  --color-data-high: var(--data-high);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
   --color-tile: var(--tile);
   --color-soft: var(--soft);
   --color-soft-hover: var(--soft-hover);
@@ -146,7 +154,7 @@
 :root {
   --radius: 0.75rem; /* 12px: buttons and choices */
 
-  --background: #fff;
+  --background: #faf9f6; /* warm paper canvas (Dec 18 review) */
   --foreground: #171717;
   --card: #fff;
   --card-foreground: #171717;
@@ -157,7 +165,7 @@
   --secondary: #fff;
   --secondary-foreground: #171717;
   --muted: #f3f3f2; /* gray 3 */
-  --muted-foreground: #636361; /* gray 11 */
+  --muted-foreground: #6b6560; /* warm gray, AA on paper */
   --accent: #ebebea;
   --accent-foreground: #171717;
   --destructive: #c8312a;
@@ -165,9 +173,16 @@
   --input: #d0d0cd; /* gray 7 */
   --ring: #171717;
 
-  --ink: #171717; /* graphite near-black: text, main button, the dark card */
-  --ink-2: #464644; /* body copy */
+  --ink: #181614; /* graphite near-black: text, main button, the dark card */
+  --ink-2: #57534e; /* body copy: muted warm charcoal */
   --ink-hover: #2e2e2d;
+  --stage-line: #e5e0d8;
+  /* Calm data tones for performance bars only: weak, mid, strong */
+  --data-low: #b4532a;
+  --data-mid: #946200;
+  --brand-text: #c2410c; /* orange for small text, AA on paper */
+  --data-high: #2f6f4e;
+  --stage: #f3f0ea; /* warm stone stage behind landing product previews (one neutral, Dec 18) */
   --subtle: #fafaf9; /* gray 2: sidebar, hover rows */
   --tile: #f3f3f2; /* gray 3: tiles, inputs, table heads */
   --soft: #ebebea; /* gray 4: soft button */
@@ -219,7 +234,7 @@
   --cal-line: #ffcfa8;
   --cal-strong: #171717; /* progress, rings and charts stay graphite */
   --cal-text: #a84300; /* tangerine text on white and --cal-bg */
-  --track: #ebebea; /* gray 4: ring and bar track */
+  --track: #ede9e2; /* warm stone: ring and bar track */
 
   /* Product-area tints and data colours (design/PUBLIC-PAGES-PLAN.md, round 3).
    * Radix indigo, grass and orange light steps. Tints fill section panels only;
@@ -250,12 +265,13 @@
   --violet-text: #5746af; /* violet 11: text on white and --violet-bg */
   /* Icon system (Daler's icon sheet, Dec 18): ink, warm stone, one orange. */
   --ci-ink: #181614;
-  --ci-stone: #e3ddd3;
-  --ci-accent: #ea580c;
+  --ci-stone: #8a99a8; /* Oxford slate: secondary duotone shape */
+  --ci-accent: #1e4e68; /* Oxford blue: focal detail */
+  --brand: #ea580c; /* Caliber orange: logo, urgency, hover */
   /* Icon tile: white with a warm hairline so the stone parts of each icon
      read clearly (a stone tile swallowed them). Orange tint when active. */
-  --icon-tile: #ffffff;
-  --icon-tile-line: #e6e0d6;
+  --icon-tile: #f3f0ea;
+  --icon-tile-line: #e5e0d8;
   --icon-tile-on: #fff1e8;
   --icon-tile-line-on: #f7c9a6;
   /* English tests: the fifth tool colour, so no two tools share one. */

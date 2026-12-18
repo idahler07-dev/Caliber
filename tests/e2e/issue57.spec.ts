@@ -69,7 +69,7 @@ test.describe("free tools", () => {
 
   test("landing shows the three parts, the college ribbon and one footer note", async ({ page }) => {
     await page.goto("/");
-    for (const name of ["Colleges", "Applications", "SAT prep"]) {
+    for (const name of ["Colleges", "Applications", "SAT® prep"]) {
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
     }
     await expect(page.getByRole("region", { name: "Colleges in Caliber" })).toBeVisible();

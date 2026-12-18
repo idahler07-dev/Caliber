@@ -201,7 +201,7 @@ export function PlayButton({ small, label, className }: { small?: boolean; label
       aria-label={label}
       className={cn(
         "grid shrink-0 cursor-pointer place-items-center rounded-full bg-ink text-white outline-2 outline-offset-3 outline-transparent focus-visible:outline-ring",
-        "shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_1px_2px_rgba(23,23,23,.2),0_4px_10px_-4px_rgba(23,23,23,.28)] transition-[transform,background-color] duration-300 ease-spring hover:scale-[1.04] hover:bg-ink-hover active:scale-[.92] active:duration-100",
+        "shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_1px_2px_rgba(23,23,23,.2),0_4px_10px_-4px_rgba(23,23,23,.28)] transition-[transform,background-color] duration-150 ease-out hover:bg-ink-hover active:scale-[.985] active:duration-100",
         small ? "size-10" : "size-14",
         className,
       )}

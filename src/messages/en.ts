@@ -1,9 +1,9 @@
 export const en = {
   brand: {
     name: "Caliber",
-    tagline: "Get into the right US college.",
+    tagline: "Get into the right college.",
     subtitle:
-      "Your college list, your cost after aid, and SAT® prep.",
+      "Build your college list, estimate net cost, and prepare for the Digital SAT®.",
     collegeBoardDisclaimer:
       "SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, Caliber.",
     nonAdmissionDisclaimer:
