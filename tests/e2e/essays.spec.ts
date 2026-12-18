@@ -122,9 +122,11 @@ test.describe("essays UI", () => {
     await expect(picker.getByRole("img", { name: "Common App logo" })).toBeVisible();
     await expect(picker.getByText(/Official wording from/).first()).toBeVisible();
 
-    await picker.getByRole("button", { name: /Coalition on Scoir/ }).click();
+    await picker.getByRole("button", { name: /^Application:/ }).click();
+    await page.getByRole("menuitemradio", { name: "Coalition on Scoir" }).click();
     await expect(picker.getByText("Submit an essay on a topic of your choice.")).toBeVisible();
-    await picker.getByRole("button", { name: /University of California/ }).click();
+    await picker.getByRole("button", { name: /^Application:/ }).click();
+    await page.getByRole("menuitemradio", { name: /University of California/ }).click();
     await expect(picker.getByText("What have you done to make your school or your community a better place?")).toBeVisible();
 
     await picker.getByRole("radio", { name: /Supplements/ }).click();

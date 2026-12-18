@@ -1,5 +1,6 @@
 "use client";
 
+import { PickMenu } from "@/components/tools/pick-menu";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Segmented } from "@/components/ui/controls";
@@ -118,32 +119,25 @@ export function PromptPicker({
 
       {mode === "main" ? (
         <div className="space-y-4">
-          <div role="group" aria-label="Application platform" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-            {PLATFORM_GROUPS.map((g) => {
-              const on = g.id === platformId;
-              return (
-                <button
-                  key={g.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setPlatformId(g.id)}
-                  className={cn(
-                    "flex cursor-pointer flex-col items-start gap-3 rounded-[16px] bg-white p-4 text-left shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.22)] focus-visible:outline-ring",
-                    on && "shadow-[0_0_0_1.5px_var(--ink)] hover:shadow-[0_0_0_1.5px_var(--ink)]",
-                  )}
-                >
-                  <span className={cn("flex h-11 items-center", g.logo.onDark && "overflow-hidden rounded-md")}>
+          <PickMenu
+            label="Application"
+            value={platformId}
+            onChange={setPlatformId}
+            className="min-h-16 sm:max-w-md"
+            options={PLATFORM_GROUPS.map((g) => ({
+              value: g.id,
+              text: g.name,
+              view: (
+                <span className="flex items-center gap-3">
+                  <span className={cn("flex h-9 items-center", g.logo.onDark && "overflow-hidden rounded-md")}>
                     {/* Official logo from the organisation's own site; see public/brand/platforms/SOURCES.md. */}
-                    <img src={g.logo.src} alt={g.logo.alt} width={g.logo.width} height={g.logo.height} className="h-full w-auto max-w-[170px] object-contain" />
+                    <img src={g.logo.src} alt={g.logo.alt} width={g.logo.width} height={g.logo.height} className="h-full w-auto max-w-[150px] object-contain" />
                   </span>
-                  <span className="space-y-0.5">
-                    <span className="sr-only">{g.name}</span>
-                    <span className="block text-caption text-muted-foreground">{g.rule}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  <span className="text-caption font-medium text-muted-foreground">{g.rule}</span>
+                </span>
+              ),
+            }))}
+          />
 
           <div className="space-y-3" aria-live="polite">
             <SourceLine source={group.source} />

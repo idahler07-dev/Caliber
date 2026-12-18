@@ -25,7 +25,8 @@ async function serious(page: import("@playwright/test").Page) {
 test.describe("free tools", () => {
   test("English converter compares a Duolingo score", async ({ page }) => {
     await page.goto("/tools/english-converter");
-    await page.getByRole("button", { name: /Duolingo English Test/ }).click();
+    await page.getByRole("button", { name: /^Test:/ }).click();
+    await page.getByRole("menuitemradio", { name: /Duolingo English Test/ }).click();
     await page.getByLabel("Overall score").fill("125");
     await expect(page.getByTestId("english-result")).not.toContainText("CEFR");
     await expect(page.getByTestId("english-result")).toContainText("93–97");
