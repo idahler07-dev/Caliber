@@ -3,6 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
+import { motion } from "motion/react";
+import { DURATION, EASE_EDITORIAL } from "@/lib/motion";
 import { ChevronDown, Menu, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { CaliberLogo } from "@/components/ui/logo";
@@ -18,6 +20,19 @@ const navLink = "inline-flex h-9 items-center rounded-lg px-3 text-sm font-mediu
 
 export function PublicHeader() {
   const [open, setOpen] = React.useState(false);
+
+  /* The open menu covers the page: lock the page behind it so nothing scrolls or shows through. */
+  React.useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const close = () => window.innerWidth >= 768 && setOpen(false);
+    window.addEventListener("resize", close);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("resize", close);
+    };
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-30 border-b bg-white/92 backdrop-blur-md">
@@ -83,7 +98,12 @@ export function PublicHeader() {
       </div>
 
       {open ? (
-        <div className="max-h-[calc(100dvh-64px)] overflow-y-auto border-t bg-white px-4 pt-2 pb-4 md:hidden">
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: DURATION.structural, ease: EASE_EDITORIAL }}
+          className="fixed inset-x-0 top-16 z-40 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t bg-white px-4 pt-2 pb-8 md:hidden"
+        >
           <nav aria-label="Mobile public navigation" className="flex flex-col">
             {NAV.map((n) => (
               <Link
@@ -123,7 +143,7 @@ export function PublicHeader() {
               </Button>
             </div>
           </nav>
-        </div>
+        </motion.div>
       ) : null}
     </header>
   );

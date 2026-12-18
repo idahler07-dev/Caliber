@@ -3,16 +3,16 @@
 import { motion } from "motion/react";
 
 /*
- * Scroll reveal for the public pages (Dec 18 motion round). Content rises 24px
- * and fades in once as it enters the view. MotionConfig (reducedMotion="user")
+ * Scroll reveal for the public pages (Dec 18 motion round). Content rises 10px
+ * and fades in once (motion spec: 280 ms) as it enters the view. MotionConfig (reducedMotion="user")
  * turns the movement off for people who ask for less motion.
  */
-const EASE = [0.16, 1, 0.3, 1] as const;
+import { DURATION, EASE_EDITORIAL } from "@/lib/motion";
 
 export function Reveal({
   children,
   delay = 0,
-  y = 24,
+  y = 10,
   className,
   as = "div",
 }: {
@@ -28,8 +28,8 @@ export function Reveal({
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-      transition={{ duration: 0.8, delay, ease: EASE }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: DURATION.structural + 0.02, delay, ease: EASE_EDITORIAL }}
     >
       {children}
     </M>

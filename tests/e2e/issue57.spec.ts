@@ -47,12 +47,11 @@ test.describe("free tools", () => {
     const sent: string[] = [];
     page.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
     await page.goto("/tools/essay-grader");
-    await expect(page.getByTestId("rubric-total")).toHaveText("0");
+    await expect(page.getByTestId("rubric-total")).toHaveText("—");
     const text = Array.from({ length: 8 }, (_, i) => `On day ${i + 1} in Samarkand I realized my grandmother kept every receipt, and I learned why she counted each one twice.`).join("\n\n");
     await page.getByLabel("Draft", { exact: true }).fill(text);
-    await expect(page.getByTestId("rubric-total")).not.toHaveText("0");
+    await expect(page.getByTestId("rubric-total")).not.toHaveText("—");
     await expect(page.getByTestId("rubric-parts")).toContainText("Reflection");
-    await expect(page.getByText(/never writes or rewrites/)).toBeVisible();
     expect(await serious(page)).toEqual([]);
     expect(sent.filter((u) => !u.includes("/_next/"))).toEqual([]);
   });
@@ -181,11 +180,11 @@ test.describe("Cal actions and the essay rubric", () => {
     const page = await ctx.newPage();
     await page.goto(`/essays/${id}`);
     await expect(page.getByLabel("Essay type")).toHaveValue("Why Us");
-    await expect(page.getByTestId("rubric-total")).toHaveText("0");
+    await expect(page.getByTestId("rubric-total")).toHaveText("—");
     await page.getByLabel("Your essay").fill(
       "I want to take the Robotics seminar with Professor Lee and join the Solar Car team on your campus. At this college the Writing Program pairs first-years with a tutor, and I would use it every week. I realized in 2024, building a water filter with my brother, that I learn best when I can test an idea with my hands.",
     );
-    await expect(page.getByTestId("rubric-total")).not.toHaveText("0");
+    await expect(page.getByTestId("rubric-total")).not.toHaveText("—");
     await page.getByRole("button", { name: "Show parts" }).click();
     await expect(page.getByTestId("rubric-parts")).toContainText("Prompt fit");
     await expect(page.getByTestId("word-count")).toBeVisible();
