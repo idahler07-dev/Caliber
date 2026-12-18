@@ -50,9 +50,9 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
     <div className="space-y-8 pb-6">
       <ToolHero
         signedIn={isSignedIn}
-        title="English score converter"
+        title="English converter"
         lede="TOEFL, IELTS and Duolingo, side by side."
-        facts={["TOEFL, IELTS and Duolingo", "CEFR level", "College minimums"]}
+        facts={["TOEFL, IELTS and Duolingo", "College minimums"]}
         aside={
           <Button asChild variant="secondary" className="min-h-11 px-4">
             <Link href={isSignedIn ? "/profile" : "/sign-in?next=%2Fprofile"}>
@@ -103,13 +103,10 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
         </Card>
 
         <Card className="gap-4 p-6" aria-live="polite" data-testid="english-result">
-          <div className="text-label font-medium text-muted-foreground">CEFR level</div>
-          <div className="text-[48px] leading-[52px] font-semibold tracking-[-0.03em] text-ink tabular-nums" data-testid="english-cefr">
-            {result ? result.cefr.value : "—"}
-          </div>
+          <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Equals</h2>
           {result ? (
             <dl className="divide-y">
-              {result.equivalents.map((e) => (
+              {result.equivalents.filter((e) => e.test !== "CEFR").map((e) => (
                 <div key={e.test} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
                   <dt className="min-w-0">
                     <span className="flex items-center gap-2 text-sm text-muted-foreground" title={e.source}>
@@ -129,7 +126,7 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
               ))}
             </dl>
           ) : (
-            null
+            <p className="text-sm text-muted-foreground">—</p>
           )}
         </Card>
       </div>

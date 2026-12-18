@@ -27,7 +27,7 @@ test.describe("free tools", () => {
     await page.goto("/tools/english-converter");
     await page.getByRole("button", { name: /Duolingo English Test/ }).click();
     await page.getByLabel("Overall score").fill("125");
-    await expect(page.getByTestId("english-cefr")).toHaveText("B2");
+    await expect(page.getByTestId("english-result")).not.toContainText("CEFR");
     await expect(page.getByTestId("english-result")).toContainText("93–97");
     await page.getByLabel("Overall score").fill("123");
     await expect(page.getByRole("alert").filter({ hasText: "Enter a Duolingo" })).toContainText("steps of 5");

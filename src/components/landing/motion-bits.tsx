@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { animate, motion, useInView, useMotionTemplate, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { animate, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /*
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  */
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/* Hero lines: each child rises out of a soft blur, one after another. No opacity
+/* Hero lines: each child rises, one after another. No opacity
  * fade, so text keeps full contrast from the first frame (axe checks it on load). */
 export function HeroStagger({ children, className }: { children: React.ReactNode; className?: string }) {
   const items = React.Children.toArray(children);
@@ -20,8 +20,8 @@ export function HeroStagger({ children, className }: { children: React.ReactNode
       {items.map((child, i) => (
         <motion.div
           key={i}
-          initial={{ y: 28, filter: "blur(12px)" }}
-          animate={{ y: 0, filter: "blur(0px)" }}
+          initial={{ y: 28 }}
+          animate={{ y: 0 }}
           transition={{ duration: 1.1, delay: 0.08 + i * 0.12, ease: EASE }}
         >
           {child}
@@ -136,63 +136,47 @@ export function Parallax({ children, className, range = 40 }: { children: React.
   );
 }
 
-/* Text that rises one word at a time, tied to the scroll (as on Apple's and
- * Linear's pages). As the line travels up the screen, each word in turn lifts
- * out of its own mask, unblurs and straightens; scrolling back plays it in
- * reverse. Only transforms and blur move, never opacity or colour, so the
- * text keeps full contrast. With reduced motion the words just sit still. */
-export function WordReveal({ text, className }: { text: string; className?: string }) {
+/*
+ * Text that rises line by line out of a mask, the way Apple and Stripe set
+ * their headlines: each visual row lifts as one clean piece, with no blur,
+ * no tilt and no fade, so it is sharp at every frame. Words are measured
+ * after layout and grouped into their rows; every word in a row shares one
+ * delay, so the row moves together. Plays once when it comes into view (or on
+ * load with `onLoad`). With reduced motion the text simply sits still.
+ */
+function useRows(ref: React.RefObject<HTMLSpanElement | null>) {
+  const [rows, setRows] = React.useState<number[]>([]);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const tops = Array.from(el.querySelectorAll<HTMLElement>("[data-w]")).map((w) => w.offsetTop);
+      const uniq = Array.from(new Set(tops)).sort((x, y) => x - y);
+      setRows(tops.map((t) => uniq.indexOf(t)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return rows;
+}
+
+function Lines({ text, className, play, delay = 0 }: { text: string; className?: string; play: boolean; delay?: number }) {
   const ref = React.useRef<HTMLSpanElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 1", "start 0.68"] });
-  const p = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.35 });
+  const rows = useRows(ref);
   const words = text.split(" ");
-  const n = words.length;
   return (
     <span ref={ref} className={className}>
       {words.map((w, i) => (
         <React.Fragment key={i}>
-          <span className="inline-block overflow-hidden pb-[0.1em] -mb-[0.1em] align-bottom">
-            {reduce ? (
-              <span className="inline-block">{w}</span>
-            ) : (
-              <Word progress={p} from={(i / n) * 0.55} to={(i / n) * 0.55 + 0.45}>
-                {w}
-              </Word>
-            )}
-          </span>
-          {i < n - 1 ? " " : null}
-        </React.Fragment>
-      ))}
-    </span>
-  );
-}
-
-function Word({ progress, from, to, children }: { progress: MotionValue<number>; from: number; to: number; children: React.ReactNode }) {
-  const y = useTransform(progress, [from, to], ["100%", "0%"]);
-  const rotate = useTransform(progress, [from, to], [6, 0]);
-  const blur = useTransform(progress, [from, to], [6, 0]);
-  const filter = useMotionTemplate`blur(${blur}px)`;
-  return (
-    <motion.span className="inline-block origin-bottom-left will-change-transform" style={{ y, rotate, filter }}>
-      {children}
-    </motion.span>
-  );
-}
-
-/* Hero headline: the same word-by-word rise, played once on load. */
-export function WordsIn({ text, className, delay = 0.1 }: { text: string; className?: string; delay?: number }) {
-  const words = text.split(" ");
-  return (
-    <span className={className}>
-      {words.map((w, i) => (
-        <React.Fragment key={i}>
-          <span className="inline-block overflow-hidden pb-[0.1em] -mb-[0.1em] align-bottom">
+          <span data-w className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom">
             <motion.span
-              className="inline-block origin-bottom-left"
-              initial={{ y: "100%", rotate: 6 }}
-              animate={{ y: "0%", rotate: 0 }}
-              transition={{ duration: 1, delay: delay + i * 0.07, ease: EASE }}
+              className="inline-block"
+              initial={reduce ? false : { y: "115%" }}
+              animate={reduce || (play && rows.length) ? { y: "0%" } : { y: "115%" }}
+              transition={{ duration: 0.9, delay: delay + (rows[i] ?? 0) * 0.12, ease: EASE }}
             >
               {w}
             </motion.span>
@@ -202,6 +186,21 @@ export function WordsIn({ text, className, delay = 0.1 }: { text: string; classN
       ))}
     </span>
   );
+}
+
+export function WordReveal({ text, className }: { text: string; className?: string }) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const seen = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
+  return (
+    <span ref={ref}>
+      <Lines text={text} className={className} play={seen} />
+    </span>
+  );
+}
+
+/* Hero headline: the same row-by-row rise, played once on load. */
+export function WordsIn({ text, className, delay = 0.1 }: { text: string; className?: string; delay?: number }) {
+  return <Lines text={text} className={className} play delay={delay} />;
 }
 
 /* The SAT scale from 400 to 1600: the stretch from your score to your goal
