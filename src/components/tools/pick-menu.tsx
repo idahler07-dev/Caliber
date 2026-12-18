@@ -50,18 +50,20 @@ export function PickMenu<T extends string>({
           className="z-50 min-w-[var(--radix-dropdown-menu-trigger-width)] rounded-[16px] bg-white p-1.5 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] data-[state=open]:animate-[tip-in_.15s_var(--eo)]"
         >
           <DropdownMenu.RadioGroup value={value} onValueChange={(v) => onChange(v as T)}>
-            {options.map((o) => (
+            {options.map((o, i) => (
+              <React.Fragment key={o.value}>
+              {i > 0 ? <DropdownMenu.Separator className="mx-3 h-px bg-border" /> : null}
               <DropdownMenu.RadioItem
-                key={o.value}
                 value={o.value}
                 aria-label={o.text}
-                className="flex min-h-12 cursor-pointer items-center justify-between gap-6 rounded-[10px] px-3 text-body font-medium text-ink outline-none data-highlighted:bg-subtle data-[state=checked]:font-semibold"
+                className="flex min-h-14 cursor-pointer items-center justify-between gap-6 rounded-[10px] px-3 text-body font-medium text-ink outline-none data-highlighted:bg-subtle data-[state=checked]:font-semibold"
               >
                 {o.view}
                 <DropdownMenu.ItemIndicator>
                   <Check className="size-4 text-ink" aria-hidden="true" />
                 </DropdownMenu.ItemIndicator>
               </DropdownMenu.RadioItem>
+              </React.Fragment>
             ))}
           </DropdownMenu.RadioGroup>
         </DropdownMenu.Content>

@@ -133,7 +133,9 @@ export function GpaConverterTool({
                 ? "In the range of the most selective US colleges."
                 : converted >= 3.5
                   ? "In range for many selective US colleges."
-                  : "In range for many US colleges."
+                  : converted >= 3.0
+                    ? "In range for many US colleges."
+                    : "Below the range most US colleges publish. Check each college's own scale."
               : "Enter your grades to see your US GPA."}
           </p>
           <Button asChild className="min-h-11 w-full">
