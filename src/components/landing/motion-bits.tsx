@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { animate, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
 
 /*
@@ -9,48 +9,21 @@ import { cn } from "@/lib/utils";
  * One easing everywhere (expo out), long and soft durations, nothing bounces.
  * Every piece settles to its final state at once when reduced motion is on.
  */
-const EASE = [0.16, 1, 0.3, 1] as const;
+import { DURATION, EASE_EDITORIAL } from "@/lib/motion";
 
-/* Hero lines: each child rises, one after another. No opacity
- * fade, so text keeps full contrast from the first frame (axe checks it on load). */
+const EASE = EASE_EDITORIAL;
+
+/* Hero lines render at once: the headline is the page's largest paint and never waits on script. */
 export function HeroStagger({ children, className }: { children: React.ReactNode; className?: string }) {
-  const items = React.Children.toArray(children);
-  return (
-    <div className={className}>
-      {items.map((child, i) => (
-        <motion.div
-          key={i}
-          initial={{ y: 28 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 1.1, delay: 0.08 + i * 0.12, ease: EASE }}
-        >
-          {child}
-        </motion.div>
-      ))}
-    </div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
-/* The product window tilts back in 3D and straightens as you scroll to it. */
+/* The product window: one crisp 12px rise on load (motion spec), never tied to scroll. */
 export function TiltIn({ children, className }: { children: React.ReactNode; className?: string }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.35"] });
-  const p = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
-  const rotateX = useTransform(p, [0, 1], [14, 0]);
-  const scale = useTransform(p, [0, 1], [0.9, 1]);
-  const y = useTransform(p, [0, 1], [40, 0]);
   return (
-    <div ref={ref} className={cn("[perspective:1600px]", className)}>
-      <motion.div
-        initial={{ y: 60 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 1.2, delay: 0.5, ease: EASE }}
-        style={reduce ? undefined : { rotateX, scale, y, transformOrigin: "50% 0%" }}
-      >
-        {children}
-      </motion.div>
-    </div>
+    <motion.div className={className} initial={{ y: 12 }} animate={{ y: 0 }} transition={{ duration: 0.32, ease: EASE }}>
+      {children}
+    </motion.div>
   );
 }
 
@@ -63,7 +36,7 @@ export function FillBar({ value, fill = "bg-ink", className, delay = 0 }: { valu
         initial={{ width: 0 }}
         whileInView={{ width: `${value}%` }}
         viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-        transition={{ duration: 1.2, delay: 0.15 + delay, ease: EASE }}
+        transition={{ duration: 0.48, delay: delay * 0.56, ease: EASE }}
       />
     </div>
   );
@@ -80,8 +53,8 @@ export function CountUp({ to, prefix = "", suffix = "", plain = false, className
     const el = ref.current;
     if (!el || !seen || reduce) return;
     const c = animate(0, to, {
-      duration: 1.4,
-      ease: EASE,
+      duration: 0.55,
+      ease: "easeOut",
       onUpdate: (v) => {
         el.textContent = `${prefix}${fmt(Math.round(v))}${suffix}`;
       },
@@ -104,7 +77,7 @@ export function StaggerList({ children, className, as = "ul" }: { children: Reac
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.09 } } }}
+      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.03 } } }}
     >
       {children}
     </M>
@@ -116,7 +89,7 @@ export function StaggerItem({ children, className, as = "li" }: { children: Reac
   return (
     <M
       className={className}
-      variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } }}
+      variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: DURATION.structural, ease: EASE } } }}
     >
       {children}
     </M>
@@ -176,7 +149,7 @@ function Lines({ text, className, play, delay = 0 }: { text: string; className?:
               className="inline-block"
               initial={reduce ? false : { y: "115%" }}
               animate={reduce || (play && rows.length) ? { y: "0%" } : { y: "115%" }}
-              transition={{ duration: 0.9, delay: delay + (rows[i] ?? 0) * 0.12, ease: EASE }}
+              transition={{ duration: 0.32, delay: delay + (rows[i] ?? 0) * 0.06, ease: EASE }}
             >
               {w}
             </motion.span>
@@ -218,18 +191,18 @@ export function GoalScale({ now, goal }: { now: number; goal: number }) {
           className="absolute inset-y-0 left-0 rounded-full bg-sky/35"
           initial={false}
           animate={{ width: on ? `${at(now)}%` : "0%" }}
-          transition={{ duration: reduce ? 0 : 1.1, ease: EASE }}
+          transition={{ duration: reduce ? 0 : 0.48, ease: EASE }}
         />
         <motion.div
           className="absolute inset-y-0 rounded-full bg-sky"
           style={{ left: `${at(now)}%` }}
           initial={false}
           animate={{ width: on ? `${at(goal) - at(now)}%` : "0%" }}
-          transition={{ duration: reduce ? 0 : 0.9, delay: reduce ? 0 : 0.9, ease: EASE }}
+          transition={{ duration: reduce ? 0 : 0.4, delay: reduce ? 0 : 0.4, ease: EASE }}
         />
         {[
-          [now, "Now", "bg-white ring-2 ring-sky", "text-muted-foreground", 0.3],
-          [goal, "Goal", "bg-sky ring-4 ring-sky-bg", "text-sky-text", 1.5],
+          [now, "Now", "bg-white ring-2 ring-sky", "text-muted-foreground", 0.1],
+          [goal, "Goal", "bg-sky ring-4 ring-sky-bg", "text-sky-text", 0.7],
         ].map(([v, label, dot, text, d]) => (
           <motion.div
             key={label as string}
@@ -237,7 +210,7 @@ export function GoalScale({ now, goal }: { now: number; goal: number }) {
             style={{ left: `${at(v as number)}%` }}
             initial={false}
             animate={on ? { scale: 1, x: "-50%", y: "-50%" } : { scale: 0, x: "-50%", y: "-50%" }}
-            transition={{ duration: reduce ? 0 : 0.6, delay: reduce ? 0 : (d as number), ease: EASE }}
+            transition={{ duration: reduce ? 0 : 0.22, delay: reduce ? 0 : (d as number), ease: EASE }}
           >
             <span className={cn("block size-4 rounded-full", dot as string)} />
             <span className={cn("absolute -top-6 left-1/2 -translate-x-1/2 text-caption font-semibold whitespace-nowrap", text as string)}>{label as string}</span>

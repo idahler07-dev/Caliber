@@ -5,14 +5,12 @@ import Link from "next/link";
 import { toast } from "sonner";
 import {
   ArrowLeft,
-  ArrowRight,
   Bookmark,
   CalendarClock,
   CheckCircle2,
   ChevronDown,
   ExternalLink,
   Flag,
-  Lock,
 } from "@/components/ui/icons";
 import type {
   AffordabilityRisk,
@@ -546,32 +544,6 @@ export function CollegeDetailView({
                 </Card>
               )}
 
-              {/* Calm inline Plus preview (never locks free content) */}
-              <Card className="gap-4 bg-subtle/40 p-6">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <Badge variant="cal">Plus</Badge>
-                    <span className="text-sm font-semibold text-ink">
-                      Cal&apos;s deep international admissions read
-                    </span>
-                  </div>
-                  <Lock className="size-4 text-muted-foreground" aria-hidden="true" />
-                </div>
-                <p className="text-sm text-ink-2">
-                  Context on how past international aid decisions, supplement essays, and ED vs RD admit rates interact for your country and budget.
-                </p>
-                <div className="rounded-xl bg-white p-3.5 text-xs text-muted-foreground shadow-[0_0_0_1px_var(--border)] blur-[2px] select-none">
-                  For students applying from outside the US with need, early round strategy depends on how {college.name} balances merit vs need-based aid...
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button asChild variant="secondary" size="sm" className="min-h-11 px-4">
-                    <Link href={isSignedIn ? "/settings/plan" : signInReturnUrl}>
-                      Learn about Plus
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                </div>
-              </Card>
             </div>
           ) : null}
 

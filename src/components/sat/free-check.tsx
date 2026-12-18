@@ -212,7 +212,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
               </Button>
               {saved ? <Button size="lg" variant="ghost" onClick={restart}>Start over</Button> : null}
             </div>
-            <p className="text-caption text-muted-foreground">Your answers stay in this browser until you choose to save the result.</p>
+            <p className="text-caption text-muted-foreground">Answers stay in this browser until you save.</p>
           </Card>
           <div className="dots space-y-4 rounded-[24px] p-4 shadow-[0_0_0_1px_var(--border)] sm:p-8" role="group" aria-label="Example result">
             <ScorePreview />

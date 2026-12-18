@@ -3,7 +3,8 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Card, Label, NativeSelect } from "@/components/ui/controls";
-import { ChevronDown } from "@/components/ui/icons";
+import Link from "next/link";
+import { ArrowRight, ChevronDown } from "@/components/ui/icons";
 import { ESSAY_TYPES, gradeEssayRubric, type EssayType } from "@/lib/essays/feedback";
 import { countWords } from "@/lib/essays/text";
 import { essayBand } from "@/lib/tone";
@@ -12,14 +13,14 @@ import { cn } from "@/lib/utils";
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** One rubric part: name, figure, a bar drawn to scale, and the question to think about. */
-function DimensionRow({ name, score, max, tip }: { name: string; score: number; max: number; tip?: string }) {
-  const pct = Math.round((score / max) * 100);
+function DimensionRow({ name, score, max, tip }: { name: string; score: number | null; max: number; tip?: string }) {
+  const pct = score == null ? 0 : Math.round((score / max) * 100);
   return (
     <li className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="font-medium text-ink">{name}</span>
-        <span className="text-ink-2 tabular-nums">
-          {score} / {max}
+        <span className={cn("font-medium", score == null ? "text-muted-foreground" : "text-ink")}>{name}</span>
+        <span className="text-muted-foreground tabular-nums">
+          {score ?? "—"} / {max}
         </span>
       </div>
       <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-track">
@@ -46,6 +47,8 @@ export function RubricCard({
   onTypeChange,
   defaultOpen = false,
   idPrefix = "rubric",
+  hideType = false,
+  cta,
   className,
 }: {
   content: string;
@@ -54,6 +57,8 @@ export function RubricCard({
   onTypeChange: (t: EssayType) => void;
   defaultOpen?: boolean;
   idPrefix?: string;
+  hideType?: boolean;
+  cta?: { href: string; label: string };
   className?: string;
 }) {
   const [open, setOpen] = React.useState(defaultOpen);
@@ -75,12 +80,13 @@ export function RubricCard({
         </div>
         <p className="shrink-0 whitespace-nowrap text-right tabular-nums">
           <span data-testid="rubric-total" className="text-[28px] font-semibold leading-8 tracking-[-.02em] text-ink">
-            {result.total}
+            {empty ? "—" : result.total}
           </span>
           <span className="text-sm font-medium text-muted-foreground"> / 100</span>
         </p>
       </div>
 
+      {hideType ? null : (
       <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-type`}>Essay type</Label>
         <NativeSelect
@@ -96,6 +102,7 @@ export function RubricCard({
           ))}
         </NativeSelect>
       </div>
+      )}
 
       {empty ? (
         words > 0 ? (
@@ -141,12 +148,21 @@ export function RubricCard({
           >
             <ul className="space-y-4 pt-1" data-testid="rubric-parts">
               {result.dimensions.map((d) => (
-                <DimensionRow key={d.name} name={d.name} score={d.score} max={d.max} tip={empty ? undefined : d.tip} />
+                <DimensionRow key={d.name} name={d.name} score={empty ? null : d.score} max={d.max} tip={empty ? undefined : d.tip} />
               ))}
             </ul>
           </motion.div>
         ) : null}
       </AnimatePresence>
+      {cta && !empty ? (
+        <Link
+          href={cta.href}
+          className="group flex min-h-12 items-center justify-between gap-3 rounded-[14px] bg-ink px-4 text-body font-semibold text-white outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring"
+        >
+          {cta.label}
+          <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+        </Link>
+      ) : null}
     </Card>
   );
 }

@@ -10,7 +10,7 @@ import {
   SkillsPreview,
 } from "@/components/landing/previews";
 import { CollegeRibbon } from "@/components/landing/college-ribbon";
-import { HeroStagger, StaggerItem, StaggerList, TiltIn, WordReveal, WordsIn } from "@/components/landing/motion-bits";
+import { HeroStagger, StaggerItem, StaggerList, TiltIn, WordReveal } from "@/components/landing/motion-bits";
 import { ToolTile } from "@/components/landing/tool-tile";
 import { FREE_TOOLS } from "@/lib/free-tools";
 import { Reveal } from "@/components/landing/reveal";
@@ -67,7 +67,7 @@ function TextLink({ href, children, className }: { href: string; children: React
       )}
     >
       {children}
-      <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+      <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
     </Link>
   );
 }
@@ -91,7 +91,7 @@ function Spotlight({ id, tone, icon, overline, title, body, href, cta, flip, chi
           <Button asChild variant="secondary" size="lg" className="group">
             <Link href={href}>
               {cta}
-              <ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+              <ArrowRight className="transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </Button>
         </div>
@@ -132,7 +132,7 @@ export default function LandingPage() {
                 For students applying from abroad
               </p>
               <h1 className="mt-6 text-[44px] leading-[46px] font-semibold tracking-[-0.045em] text-balance text-ink sm:text-[72px] sm:leading-[74px] lg:text-[88px] lg:leading-[88px]">
-                <WordsIn text={en.brand.tagline} />
+                {en.brand.tagline}
               </h1>
               <p className="mx-auto mt-6 max-w-[40ch] text-lead text-balance text-ink-2 sm:text-[20px] sm:leading-[30px]">{en.brand.subtitle}</p>
               <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -168,7 +168,7 @@ export default function LandingPage() {
               {PARTS.map((p) => (
                 <StaggerItem
                   key={p.title}
-                  className="group relative overflow-hidden rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_var(--border),var(--sh-sm)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_0_0_1px_var(--border),var(--sh-lg)] sm:p-7"
+                  className="group relative overflow-hidden rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_var(--border),var(--sh-sm)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--border),var(--sh-lg)] sm:p-7"
                 >
                   <span aria-hidden="true" className={cn("absolute inset-x-0 top-0 h-1", TONE[p.tone].dot)} />
                   <IconTile icon={p.icon} tone={p.tone} size="lg" />
@@ -255,14 +255,14 @@ export default function LandingPage() {
                 <StaggerItem key={t.href} className="h-full">
                   <Link
                     href={t.href}
-                    className="group flex h-full items-center gap-4 rounded-[20px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_0_0_1px_var(--border),var(--sh-md)] focus-visible:outline-ring lg:flex-col lg:items-start lg:gap-0 lg:p-5"
+                    className="group flex h-full items-center gap-4 rounded-[20px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--border),var(--sh-md)] focus-visible:outline-ring lg:flex-col lg:items-start lg:gap-0 lg:p-5"
                   >
                     <ToolTile id={t.id} size="lg" className="transition-transform duration-300 ease-out group-hover:scale-105" />
                     <span className="min-w-0 flex-1 lg:mt-8">
                       <span className="block text-body font-semibold text-ink">{t.label}</span>
                       <span className="mt-0.5 block text-label text-muted-foreground">{t.line}</span>
                     </span>
-                    <ArrowRight className="size-5 shrink-0 text-muted-foreground transition duration-200 group-hover:translate-x-1 group-hover:text-ink lg:hidden" aria-hidden="true" />
+                    <ArrowRight className="size-5 shrink-0 text-muted-foreground transition duration-150 group-hover:translate-x-0.5 group-hover:text-ink lg:hidden" aria-hidden="true" />
                   </Link>
                 </StaggerItem>
               ))}

@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
-import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
 import {
@@ -20,10 +19,10 @@ import { OrgLogo } from "@/components/ui/org-logo";
 import type { OrgId } from "@/lib/org-logos";
 
 const STATUS = {
-  meets: { variant: "ok", text: "Meets the minimum" },
-  below: { variant: "warn", text: "Below the minimum" },
-  unclear: { variant: "muted", text: "Right at the minimum" },
-  none: { variant: "muted", text: "No minimum set" },
+  meets: { variant: "ok", text: "Meets minimum" },
+  below: { variant: "warn", text: "Below minimum" },
+  unclear: { variant: "muted", text: "At minimum" },
+  none: { variant: "muted", text: "No minimum" },
 } as const;
 
 /** Each test shows its maker's logo alone; the name stays for screen readers. TOEFL has two scales, so those two carry a short word. */
@@ -34,6 +33,8 @@ const TEST_ORG: Record<EnglishTest, OrgId> = {
   DET: "duolingo-english-test",
 };
 const TEST_NOTE: Partial<Record<EnglishTest, string>> = { TOEFL_BAND: "Band score", TOEFL_LEGACY: "Total score" };
+
+const SAVE_NAME: Record<EnglishTest, string> = { TOEFL_BAND: "TOEFL", TOEFL_LEGACY: "TOEFL", IELTS: "IELTS", DET: "Duolingo" };
 
 const fmtIelts = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
@@ -53,21 +54,13 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
         title="English converter"
         lede="TOEFL, IELTS and Duolingo, side by side."
         facts={["TOEFL, IELTS and Duolingo", "College minimums"]}
-        aside={
-          <Button asChild variant="secondary" className="min-h-11 px-4">
-            <Link href={isSignedIn ? "/profile" : "/sign-in?next=%2Fprofile"}>
-              Save my score
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </Button>
-        }
       />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <Card className="gap-5 p-6">
           <div className="space-y-2.5">
             <Label id="english-test-label">Test</Label>
-            <div role="group" aria-labelledby="english-test-label" className="grid gap-2 sm:grid-cols-2">
+            <div role="group" aria-labelledby="english-test-label" className="grid grid-cols-2 gap-2">
               {ENGLISH_TESTS.map((t) => (
                 <ChoiceButton
                   key={t.id}
@@ -76,10 +69,10 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
                     setTest(t.id);
                     setRaw(t.example);
                   }}
-                  className="flex h-16 items-center justify-between gap-3 px-4"
+                  className="flex h-16 flex-col items-start justify-center gap-1 px-3"
                 >
-                  <OrgLogo id={TEST_ORG[t.id]} size="md" decorative />
-                  {TEST_NOTE[t.id] ? <span className="text-label font-medium text-muted-foreground">{TEST_NOTE[t.id]}</span> : null}
+                  <OrgLogo id={TEST_ORG[t.id]} size="sm" decorative />
+                  {TEST_NOTE[t.id] ? <span className="text-caption font-medium text-muted-foreground">{TEST_NOTE[t.id]}</span> : null}
                   <span className="sr-only">{t.label}</span>
                 </ChoiceButton>
               ))}
@@ -128,6 +121,15 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
           ) : (
             <p className="text-sm text-muted-foreground">—</p>
           )}
+          {result ? (
+            <Link
+              href={isSignedIn ? "/profile" : "/sign-in?next=%2Fprofile"}
+              className="group mt-1 flex min-h-12 items-center justify-between gap-3 rounded-[14px] bg-ink px-4 text-body font-semibold text-white outline-2 outline-offset-2 outline-transparent active:scale-[0.98] focus-visible:outline-ring"
+            >
+              Save {SAVE_NAME[test]} {raw.trim()}
+              <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+          ) : null}
         </Card>
       </div>
 

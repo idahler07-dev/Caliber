@@ -163,7 +163,7 @@ test.describe("essays UI", () => {
     await page.getByRole("menuitemradio", { name: "UC", exact: true }).click();
     await page.getByLabel("Prompt", { exact: true }).selectOption("uc-6");
     await expect(page.getByTestId("grader-prompt-text")).toContainText("Think about an academic subject that inspires you.");
-    await expect(page.getByLabel("Word limit")).toHaveValue("350");
+    await expect(page.getByTestId("grader-words")).toContainText("/ 350");
   });
 
   test("build tracks keep notes on the device", async ({ page }) => {

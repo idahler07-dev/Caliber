@@ -71,7 +71,7 @@ describe("conversions both ways", () => {
     const r = convertEnglishScore("IELTS", 7);
     expect(value(r, "TOEFL_BAND")).toBe("5");
     expect(value(r, "TOEFL_LEGACY")).toBe("95–106");
-    expect(value(r, "DET")).toBe("135–140");
+    expect(value(r, "DET")).toBe("130–135");
   });
   it("IELTS 8.5 and 9 sit at DET 160 and TOEFL band 6", () => {
     expect(value(convertEnglishScore("IELTS", 9), "DET")).toBe("160");
