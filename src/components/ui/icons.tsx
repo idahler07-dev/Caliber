@@ -12,12 +12,12 @@
 import * as React from "react";
 import * as P from "@phosphor-icons/react";
 
-export type IconProps = Omit<P.IconProps, "weight"> & { filled?: boolean; bold?: boolean };
+export type IconProps = Omit<P.IconProps, "weight"> & { filled?: boolean; bold?: boolean; duo?: boolean };
 export type Icon = React.ComponentType<IconProps>;
 
 const make = (C: P.Icon, name: string): Icon => {
-  const I = React.forwardRef<SVGSVGElement, IconProps>(({ filled, bold, size = 20, ...p }, ref) => (
-    <C ref={ref} size={size} weight={filled ? "fill" : bold ? "bold" : "regular"} {...p} />
+  const I = React.forwardRef<SVGSVGElement, IconProps>(({ filled, bold, duo, size = 20, ...p }, ref) => (
+    <C ref={ref} size={size} weight={filled ? "fill" : bold ? "bold" : duo ? "duotone" : "regular"} {...p} />
   ));
   I.displayName = name;
   return I as unknown as Icon;
@@ -86,6 +86,7 @@ export const DollarSign = make(P.CurrencyDollar, "DollarSign");
 export const ExternalLink = make(P.ArrowSquareOut, "ExternalLink");
 export const FileSearch = make(P.FileMagnifyingGlass, "FileSearch");
 export const FileText = make(P.FileText, "FileText");
+export const PenNib = make(P.PenNib, "PenNib");
 export const Flag = make(P.Flag, "Flag");
 export const Layers = make(P.Stack, "Layers");
 export const Lock = make(P.Lock, "Lock");

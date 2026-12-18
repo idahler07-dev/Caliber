@@ -195,8 +195,6 @@ export default async function HomePage() {
         <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
           {/* Next step: the one dark panel, the one main action */}
           <section aria-label="Next step" className="relative flex min-w-0 flex-col gap-5 overflow-hidden rounded-[24px] bg-ink p-6 text-white max-sm:p-5 sm:p-7">
-            <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-sky/45 blur-[80px]" />
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-1/4 size-64 rounded-full bg-ok-dot/20 blur-[80px]" />
             <div className="relative flex items-baseline justify-between gap-3">
               <h2 className="text-sm font-medium text-white/60">Next step</h2>
               <span className="text-[13px] text-white/60 tabular-nums">

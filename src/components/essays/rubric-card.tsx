@@ -6,6 +6,7 @@ import { Card, Label, NativeSelect } from "@/components/ui/controls";
 import { ChevronDown } from "@/components/ui/icons";
 import { ESSAY_TYPES, gradeEssayRubric, type EssayType } from "@/lib/essays/feedback";
 import { countWords } from "@/lib/essays/text";
+import { essayBand } from "@/lib/tone";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -23,7 +24,7 @@ function DimensionRow({ name, score, max, tip }: { name: string; score: number; 
       </div>
       <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-track">
         <motion.div
-          className={cn("h-full rounded-full", pct >= 75 ? "bg-ok-dot" : pct >= 50 ? "bg-warn-dot" : "bg-bad-dot")}
+          className="h-full rounded-full bg-violet"
           initial={false}
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.4, ease: EASE }}
@@ -64,7 +65,14 @@ export function RubricCard({
   return (
     <Card className={cn("gap-4 p-5", className)} data-testid="rubric">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="font-semibold text-ink">Score</h2>
+        <div className="space-y-1.5">
+          <h2 className="font-semibold text-ink">Score</h2>
+          {empty ? null : (
+            <span data-testid="rubric-band" className="inline-flex rounded-full bg-violet-bg px-2.5 py-0.5 text-caption font-semibold text-violet-text">
+              {essayBand(result.total)}
+            </span>
+          )}
+        </div>
         <p className="shrink-0 whitespace-nowrap text-right tabular-nums">
           <span data-testid="rubric-total" className="text-[28px] font-semibold leading-8 tracking-[-.02em] text-ink">
             {result.total}

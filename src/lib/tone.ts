@@ -18,3 +18,13 @@ export const TONE_TEXT: Record<"green" | "yellow" | "red" | "blue", string> = {
   blue: "text-sky-text",
 };
 
+
+/*
+ * Essays have their own colour, violet, and one scale: a band name for the
+ * total out of 100, in the style of published essay graders (NextAdmit's
+ * Exceptional to Needs work bands). Part bars stay violet; their length is
+ * the score, so no traffic colours mix in.
+ */
+export function essayBand(total: number): string {
+  return total >= 85 ? "Exceptional" : total >= 70 ? "Strong" : total >= 55 ? "Solid" : total >= 40 ? "Developing" : "Needs work";
+}

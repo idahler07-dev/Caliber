@@ -115,6 +115,9 @@
   --color-sun-bg: var(--sun-bg);
   --color-sun-line: var(--sun-line);
   --color-rose-bg: var(--rose-bg);
+  --color-violet: var(--violet);
+  --color-violet-bg: var(--violet-bg);
+  --color-violet-text: var(--violet-text);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -234,6 +237,10 @@
   --sun-bg: #fffaeb; /* soft yellow stage */
   --sun-line: #f8e7a8;
   --rose-bg: #fff4f2; /* soft red stage */
+  /* Essays have their own colour, so no two areas share one (Dec 18 round 3). */
+  --violet: #6e56cf; /* radix violet 9 */
+  --violet-bg: #f5f2ff; /* violet 2 */
+  --violet-text: #5746af; /* violet 11: text on white and --violet-bg */
 
   --sh-xs: 0 1px 2px #1717170f;
   --sh-sm: 0 1px 3px #17171714, 0 1px 2px -1px #1717170f;
