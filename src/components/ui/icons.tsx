@@ -1,123 +1,154 @@
 "use client";
 /*
- * Caliber's icons: one set, Phosphor Icons (phosphor-icons.com), regular weight
- * for everything, the filled weight only for a selected tab. Phosphor's rounded
- * ends match Plus Jakarta Sans and Cal. Sizes: 16 in text and small buttons,
- * 18 to 20 in navigation (set by the parent with a size class, like size-4).
+ * Caliber's icons, one system (Daler, Dec 18):
+ * - 12 core tool icons: components/icons/CaliberIcons.tsx (inline SVG, bulk
+ *   duotone, ink/stone/orange), shown inside the warm-stone ToolIcon tile.
+ * - Every other icon: Solar Bold Duotone, below. Sizes: 16 in text and small
+ *   buttons, 18 to 20 in navigation.
  * Icons are for scanning and acting, never decoration next to a label.
- *
- * The names below are the kit's own, so screens never import the icon library
- * directly and the set can change in one place.
+ * Screens import from here, never from the icon library, so the set changes
+ * in one place.
  */
 import * as React from "react";
-import * as P from "@phosphor-icons/react";
+import { Icon as IconifyIcon } from "@iconify/react";
+import { SOLAR, type SolarName } from "@/components/icons/solar-data";
 
-export type IconProps = Omit<P.IconProps, "weight"> & { filled?: boolean; bold?: boolean; duo?: boolean };
+export type IconProps = Omit<React.SVGProps<SVGSVGElement>, "ref"> & {
+  size?: number | string;
+  /** Kept so old call sites compile; Solar Bold Duotone has one weight. */
+  filled?: boolean;
+  bold?: boolean;
+  duo?: boolean;
+};
 export type Icon = React.ComponentType<IconProps>;
 
-const make = (C: P.Icon, name: string): Icon => {
-  const I = React.forwardRef<SVGSVGElement, IconProps>(({ filled, bold, duo, size = 20, ...p }, ref) => (
-    <C ref={ref} size={size} weight={filled ? "fill" : bold ? "bold" : duo ? "duotone" : "regular"} {...p} />
-  ));
+/*
+ * Utility icons (arrows, chevrons, close, check, trash, add, menu) use Solar
+ * Bold Duotone through @iconify/react, from data copied into the repo by
+ * scripts/solar-icons.mjs, so nothing loads at runtime (Daler's icon system,
+ * Dec 18). The 12 core Caliber icons live in components/icons/CaliberIcons.tsx.
+ */
+/* Solar arrows and chevrons fill only the middle of their 24 box, so they
+   read tiny next to text at the old Phosphor sizes; draw them a step larger. */
+const SCALE: Partial<Record<SolarName, number>> = {
+  arrowRight: 1.25, arrowLeft: 1.25,
+  chevronDown: 1.2, chevronUp: 1.2, chevronRight: 1.2, chevronLeft: 1.2,
+};
+const solar = (n: SolarName, name: string): Icon => {
+  const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, ...p }, ref) => {
+    const px = typeof size === "number" ? Math.round(size * (SCALE[n] ?? 1)) : size;
+    return (
+    <IconifyIcon
+      ref={ref as React.Ref<SVGSVGElement>}
+      icon={SOLAR[n]}
+      width={px}
+      height={px}
+      className={className}
+      style={style}
+      aria-hidden={p["aria-hidden"]}
+      aria-label={p["aria-label"]}
+    />
+    );
+  });
   I.displayName = name;
   return I as unknown as Icon;
 };
 
-export const ArrowLeft = make(P.ArrowLeft, "ArrowLeft");
-export const ArrowRight = make(P.ArrowRight, "ArrowRight");
-export const ArrowUp = make(P.ArrowUp, "ArrowUp");
-export const Bookmark = make(P.BookmarkSimple, "Bookmark");
-export const Calendar = make(P.CalendarDots, "Calendar");
-export const AlertCircle = make(P.WarningCircle, "AlertCircle");
-export const CheckCircle = make(P.CheckCircle, "CheckCircle");
-export const HelpCircle = make(P.Question, "HelpCircle");
-export const Clock = make(P.Clock, "Clock");
-export const ChevronRight = make(P.CaretRight, "ChevronRight");
-export const GraduationCap = make(P.GraduationCap, "GraduationCap");
-export const Info = make(P.Info, "Info");
-export const ListPlus = make(P.ListPlus, "ListPlus");
-export const Plus = make(P.Plus, "Plus");
-export const Minus = make(P.Minus, "Minus");
-export const Undo = make(P.ArrowCounterClockwise, "Undo");
-export const Search = make(P.MagnifyingGlass, "Search");
-export const Sliders = make(P.SlidersHorizontal, "Sliders");
-export const Trash = make(P.Trash, "Trash");
-export const Offline = make(P.WifiSlash, "Offline");
-export const Close = make(P.X, "Close");
-export const Book = make(P.BookOpenText, "Book");
-export const Check = make(P.Check, "Check");
-export const File = make(P.FileText, "File");
-export const Home = make(P.House, "Home");
-export const Grid = make(P.SquaresFour, "Grid");
-export const Globe = make(P.GlobeHemisphereWest, "Globe");
-export const Mail = make(P.Envelope, "Mail");
-export const MailOpen = make(P.EnvelopeOpen, "MailOpen");
-export const Chat = make(P.ChatCircleDots, "Chat");
-export const User = make(P.User, "User");
-export const Wallet = make(P.Wallet, "Wallet");
-export const Funnel = make(P.FunnelSimple, "Funnel");
-export const Clipboard = make(P.ClipboardText, "Clipboard");
-export const Chalkboard = make(P.ChalkboardTeacher, "Chalkboard");
-export const Target = make(P.Target, "Target");
-export const TrendUp = make(P.TrendUp, "TrendUp");
-export const Pencil = make(P.PencilSimpleLine, "Pencil");
-export const GoalFlag = make(P.FlagPennant, "GoalFlag");
-export const Lightning = make(P.Lightning, "Lightning");
+export const ArrowLeft = solar("arrowLeft", "ArrowLeft");
+export const ArrowRight = solar("arrowRight", "ArrowRight");
+export const ArrowUp = solar("ArrowUp", "ArrowUp");
+export const Bookmark = solar("Bookmark", "Bookmark");
+export const Calendar = solar("Calendar", "Calendar");
+export const AlertCircle = solar("AlertCircle", "AlertCircle");
+export const CheckCircle = solar("check", "CheckCircle");
+export const HelpCircle = solar("HelpCircle", "HelpCircle");
+export const Clock = solar("Clock", "Clock");
+export const ChevronRight = solar("chevronRight", "ChevronRight");
+export const GraduationCap = solar("GraduationCap", "GraduationCap");
+export const Info = solar("Info", "Info");
+export const ListPlus = solar("ListPlus", "ListPlus");
+export const Plus = solar("plus", "Plus");
+export const Minus = solar("Minus", "Minus");
+export const Undo = solar("Undo", "Undo");
+export const Search = solar("Search", "Search");
+export const Sliders = solar("Sliders", "Sliders");
+export const Trash = solar("trash", "Trash");
+export const Offline = solar("Offline", "Offline");
+export const Close = solar("close", "Close");
+export const Book = solar("Book", "Book");
+export const Check = solar("check", "Check");
+export const File = solar("File", "File");
+export const Home = solar("Home", "Home");
+export const Grid = solar("Grid", "Grid");
+export const Globe = solar("Globe", "Globe");
+export const Mail = solar("Mail", "Mail");
+export const MailOpen = solar("MailOpen", "MailOpen");
+export const Chat = solar("Chat", "Chat");
+export const User = solar("User", "User");
+export const Wallet = solar("Wallet", "Wallet");
+export const Funnel = solar("Funnel", "Funnel");
+export const Clipboard = solar("Clipboard", "Clipboard");
+export const Chalkboard = solar("Chalkboard", "Chalkboard");
+export const Target = solar("Target", "Target");
+export const TrendUp = solar("TrendUp", "TrendUp");
+export const Pencil = solar("Pencil", "Pencil");
+export const GoalFlag = solar("GoalFlag", "GoalFlag");
+export const Lightning = solar("Lightning", "Lightning");
 
 /* Names the app used before the kit's set; each maps to the Phosphor line icon
  * that means the same thing. Prefer the kit names above in new code. */
 export type LucideIcon = Icon;
-export const AlertTriangle = make(P.Warning, "AlertTriangle");
-export const BookOpenText = make(P.BookOpenText, "BookOpenText");
-export const BookmarkCheck = make(P.BookmarkSimple, "BookmarkCheck");
-export const Calculator = make(P.Calculator, "Calculator");
-export const CalendarClock = make(P.CalendarCheck, "CalendarClock");
-export const CheckCircle2 = make(P.CheckCircle, "CheckCircle2");
-export const CheckSquare = make(P.CheckSquare, "CheckSquare");
-export const ChevronDown = make(P.CaretDown, "ChevronDown");
-export const Circle = make(P.Circle, "Circle");
-export const CircleAlert = make(P.WarningCircle, "CircleAlert");
-export const CircleCheck = make(P.CheckCircle, "CircleCheck");
-export const CircleHelp = make(P.Question, "CircleHelp");
-export const Compass = make(P.Compass, "Compass");
-export const CreditCard = make(P.CreditCard, "CreditCard");
-export const Database = make(P.Database, "Database");
-export const DollarSign = make(P.CurrencyDollar, "DollarSign");
-export const ExternalLink = make(P.ArrowSquareOut, "ExternalLink");
-export const FileSearch = make(P.FileMagnifyingGlass, "FileSearch");
-export const FileText = make(P.FileText, "FileText");
-export const PenNib = make(P.PenNib, "PenNib");
-export const Flag = make(P.Flag, "Flag");
-export const Layers = make(P.Stack, "Layers");
-export const Lock = make(P.Lock, "Lock");
-export const LogOut = make(P.SignOut, "LogOut");
-export const Menu = make(P.List, "Menu");
-export const Play = make(P.Play, "Play");
-export const RefreshCw = make(P.ArrowClockwise, "RefreshCw");
-export const RotateCcw = make(P.ArrowCounterClockwise, "RotateCcw");
-export const Settings = make(P.Gear, "Settings");
-export const Shield = make(P.Shield, "Shield");
-export const ShieldAlert = make(P.ShieldWarning, "ShieldAlert");
-export const ShieldCheck = make(P.ShieldCheck, "ShieldCheck");
-export const Sparkles = make(P.Sparkle, "Sparkles");
-export const Users = make(P.Users, "Users");
-export const WifiOff = make(P.WifiSlash, "WifiOff");
-export const X = make(P.X, "X");
-export const Trash2 = make(P.Trash, "Trash2");
-export const ArrowDown = make(P.ArrowDown, "ArrowDown");
-export const Bank = make(P.Bank, "Bank");
-export const Scales = make(P.Scales, "Scales");
-export const ListChecks = make(P.ListChecks, "ListChecks");
-export const MessageCircle = make(P.ChatCircleDots, "MessageCircle");
+export const AlertTriangle = solar("AlertTriangle", "AlertTriangle");
+export const BookOpenText = solar("BookOpenText", "BookOpenText");
+export const BookmarkCheck = solar("BookmarkCheck", "BookmarkCheck");
+export const Calculator = solar("Calculator", "Calculator");
+export const CalendarClock = solar("CalendarClock", "CalendarClock");
+export const CheckCircle2 = solar("check", "CheckCircle2");
+export const CheckSquare = solar("CheckSquare", "CheckSquare");
+export const ChevronDown = solar("chevronDown", "ChevronDown");
+export const Circle = solar("Circle", "Circle");
+export const CircleAlert = solar("CircleAlert", "CircleAlert");
+export const CircleCheck = solar("check", "CircleCheck");
+export const CircleHelp = solar("CircleHelp", "CircleHelp");
+export const Compass = solar("Compass", "Compass");
+export const CreditCard = solar("CreditCard", "CreditCard");
+export const Database = solar("Database", "Database");
+export const DollarSign = solar("DollarSign", "DollarSign");
+export const ExternalLink = solar("ExternalLink", "ExternalLink");
+export const FileSearch = solar("FileSearch", "FileSearch");
+export const FileText = solar("FileText", "FileText");
+export const PenNib = solar("PenNib", "PenNib");
+export const Flag = solar("Flag", "Flag");
+export const Layers = solar("Layers", "Layers");
+export const Lock = solar("Lock", "Lock");
+export const LogOut = solar("LogOut", "LogOut");
+export const Menu = solar("menu", "Menu");
+export const Play = solar("Play", "Play");
+export const RefreshCw = solar("RefreshCw", "RefreshCw");
+export const RotateCcw = solar("RotateCcw", "RotateCcw");
+export const Settings = solar("Settings", "Settings");
+export const Shield = solar("Shield", "Shield");
+export const ShieldAlert = solar("ShieldAlert", "ShieldAlert");
+export const ShieldCheck = solar("ShieldCheck", "ShieldCheck");
+export const Sparkles = solar("Sparkles", "Sparkles");
+export const Users = solar("Users", "Users");
+export const WifiOff = solar("WifiOff", "WifiOff");
+export const X = solar("close", "X");
+export const Trash2 = solar("trash", "Trash2");
+export const ArrowDown = solar("ArrowDown", "ArrowDown");
+export const Bank = solar("Bank", "Bank");
+export const Scales = solar("Scales", "Scales");
+export const ListChecks = solar("ListChecks", "ListChecks");
+export const MessageCircle = solar("MessageCircle", "MessageCircle");
 // SAT suite (Dec 15): timer, review marks, cross-out mode, flashcards
-export const Pause = make(P.Pause, "Pause");
-export const Eye = make(P.Eye, "Eye");
-export const EyeSlash = make(P.EyeSlash, "EyeSlash");
-export const Strikethrough = make(P.TextStrikethrough, "Strikethrough");
-export const Formula = make(P.MathOperations, "Formula");
-export const Shuffle = make(P.Shuffle, "Shuffle");
-export const Cards = make(P.Cards, "Cards");
-export const Exam = make(P.Exam, "Exam");
-export const Timer = make(P.Timer, "Timer");
-export const Lightbulb = make(P.Lightbulb, "Lightbulb");
-export const Navigator = make(P.SquaresFour, "Navigator");
+export const Pause = solar("Pause", "Pause");
+export const Eye = solar("Eye", "Eye");
+export const EyeSlash = solar("EyeSlash", "EyeSlash");
+export const Strikethrough = solar("Strikethrough", "Strikethrough");
+export const Formula = solar("Formula", "Formula");
+export const Shuffle = solar("Shuffle", "Shuffle");
+export const Cards = solar("Cards", "Cards");
+export const Exam = solar("Exam", "Exam");
+export const Timer = solar("Timer", "Timer");
+export const Lightbulb = solar("Lightbulb", "Lightbulb");
+export const Navigator = solar("Navigator", "Navigator");

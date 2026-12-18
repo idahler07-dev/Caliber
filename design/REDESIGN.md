@@ -65,3 +65,10 @@ These rules apply to every page. If a change breaks one, say why in the PR.
 - Essay grader: the chosen application as one large card with its logo; tap to switch. "Supplements" is plain text, no icon.
 - Copy: assume the reader knows the obvious. Labels, numbers and actions only.
 - Text reveal is scroll-linked: each word rises out of its mask as the line moves up the screen, and reverses when scrolling back.
+
+## Icon system (Dec 18, round 6)
+
+- 12 core tool icons are inline SVG in `src/components/icons/CaliberIcons.tsx`: bulk duotone, no outlines, three colours (ink #181614, stone #E3DDD3, orange #EA580C). Never use the reference sheet image itself.
+- They sit in one `ToolIcon` tile: warm stone #F2EFE9, and #FFF1E8 with orange on hover or active. Per-tool rainbow tiles are gone; area colours stay on chips, bars and text only.
+- Every other icon is Solar Bold Duotone via `@iconify/react`, copied into `solar-data.ts` by `scripts/solar-icons.mjs` (no runtime fetch). Phosphor is removed.
+- No hover zoom on tiles or cards.
