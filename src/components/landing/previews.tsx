@@ -273,7 +273,7 @@ export function AidPreview() {
     ["Merit scholarships", false],
   ] as const;
   return (
-    <PreviewCard title="Aid for international students">
+    <PreviewCard title="Aid policy">
       <div className="flex items-center gap-3.5 px-5 pt-4 sm:px-6">
         <CollegeLogo name="Wellesley College" size={52} />
         <div>

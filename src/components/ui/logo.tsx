@@ -38,9 +38,11 @@ function Glyph({ variant, animate }: { variant: LogoVariant; animate: boolean })
         width="11.5"
         height="11.5"
         fill={ORANGE}
-        initial={move ? { x: 41 } : false}
-        animate={{ x: 37 }}
-        whileHover={move ? { x: 39 } : undefined}
+        /* motion's x is a translate, not the SVG attribute: animate the
+           offset from the rect's own x, never the absolute position. */
+        initial={move ? { x: 4 } : false}
+        animate={{ x: 0 }}
+        whileHover={move ? { x: 2 } : undefined}
         transition={{ duration: 0.45, ease: EASE }}
       />
     </svg>
@@ -85,7 +87,7 @@ export function CaliberLogo({
     <span
       role={showWordmark ? "img" : undefined}
       aria-label={showWordmark ? "Caliber" : undefined}
-      className={cn("inline-flex items-center gap-2.5", className)}
+      className={cn("inline-flex items-center gap-1.5", className)}
     >
       <CaliberMark size={size} variant={variant} animate={animate} />
       {showWordmark ? (

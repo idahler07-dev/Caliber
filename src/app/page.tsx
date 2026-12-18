@@ -66,13 +66,13 @@ function TextLink({ href, children, className }: { href: string; children: React
 }
 
 /* A spotlight: words on one side, the product on a flat stage tinted in the section's colour. */
-function Spotlight({ id, tone, icon, overline, title, body, href, cta, flip, children }: { id: string; tone: ToneKey; icon: IconT; overline: string; title: string; body: string; href: string; cta: string; flip?: boolean; children: React.ReactNode }) {
+function Spotlight({ id, icon, overline, title, body, href, cta, flip, children }: { id: string; tone: ToneKey; icon: IconT; overline: string; title: string; body: string; href: string; cta: string; flip?: boolean; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className={cn("grid items-center gap-10 lg:gap-20", flip ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]")}>
       <Reveal className={cn("max-w-[30rem]", flip && "lg:order-2")}>
         <div className="mb-5 flex items-center gap-3">
-          <ToolIcon name={icon} size="sm" />
-          <span className={cn("text-label font-semibold", TONE[tone].text)}>{overline}</span>
+          <ToolIcon name={icon} size="md" />
+          <span className="text-[20px] leading-7 font-semibold tracking-[-0.015em] text-ink">{overline}</span>
         </div>
         <h2 id={id} className="text-[32px] leading-[38px] font-semibold tracking-[-0.035em] text-balance text-ink sm:text-[44px] sm:leading-[48px]">
           <WordReveal text={title} />
@@ -90,7 +90,7 @@ function Spotlight({ id, tone, icon, overline, title, body, href, cta, flip, chi
         </div>
       </Reveal>
       <Reveal delay={0.12} className={cn(flip && "lg:order-1")}>
-        <div className={cn("relative overflow-hidden rounded-[32px] p-5 sm:p-10 lg:p-12", TONE[tone].stage)}>
+        <div className={cn("relative overflow-hidden rounded-[32px] bg-stage p-5 sm:p-10 lg:p-12")}>
           <div className="relative mx-auto max-w-[480px] space-y-4">{children}</div>
         </div>
       </Reveal>
@@ -163,7 +163,6 @@ export default function LandingPage() {
                   key={p.title}
                   className="group relative overflow-hidden rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_var(--border),var(--sh-sm)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--border),var(--sh-lg)] sm:p-7"
                 >
-                  <span aria-hidden="true" className={cn("absolute inset-x-0 top-0 h-1", TONE[p.tone].dot)} />
                   <div className="flex items-center gap-3.5">
                     <ToolIcon name={p.icon} size="md" />
                     <h3 className="text-title font-semibold tracking-[-0.015em] text-ink">{p.title}</h3>

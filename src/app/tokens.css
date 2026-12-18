@@ -62,6 +62,7 @@
   --color-ink-2: var(--ink-2);
   --color-ink-hover: var(--ink-hover);
   --color-subtle: var(--subtle);
+  --color-stage: var(--stage);
   --color-tile: var(--tile);
   --color-soft: var(--soft);
   --color-soft-hover: var(--soft-hover);
@@ -168,6 +169,7 @@
   --ink: #171717; /* graphite near-black: text, main button, the dark card */
   --ink-2: #464644; /* body copy */
   --ink-hover: #2e2e2d;
+  --stage: #f3f0ea; /* warm stone stage behind landing product previews (one neutral, Dec 18) */
   --subtle: #fafaf9; /* gray 2: sidebar, hover rows */
   --tile: #f3f3f2; /* gray 3: tiles, inputs, table heads */
   --soft: #ebebea; /* gray 4: soft button */
