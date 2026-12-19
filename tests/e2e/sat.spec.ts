@@ -218,11 +218,13 @@ test.describe("SAT pages", () => {
   });
 
   test("math skill opens the calculator window with a working placeholder", async ({ page }) => {
+    // CI builds with a throwaway Desmos key; block desmos.com so this checks the fallback (desmos.spec.ts covers Desmos itself)
+    await page.route("https://www.desmos.com/**", (route) => route.abort());
     await page.goto("/sat/practice?skill=algebra");
-    await page.getByRole("button", { name: "Calculator" }).click();
+    await page.getByRole("button", { name: "Calculator", exact: true }).click();
     const win = page.getByTestId("calculator-window");
     await expect(win).toBeVisible();
-    // no Desmos key in tests: the placeholder offers Desmos's SAT calculator and quick arithmetic
+    // no key, or Desmos didn't load: the placeholder offers Desmos's SAT calculator and quick arithmetic
     await expect(win.getByRole("button", { name: /Open Desmos SAT calculator/ })).toBeVisible();
     await win.getByLabel("Quick arithmetic").fill("2+3*4");
     await expect(win.getByText("= 14", { exact: true })).toBeVisible();

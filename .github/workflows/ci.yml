@@ -108,6 +108,8 @@ jobs:
       DEMO_MODE: "true"
       MAIL_TRANSPORT: outbox
       CRON_SECRET: ci-only-cron
+      # Throwaway, not a real Desmos key: turns on the Desmos path so desmos.spec.ts can test it with Desmos mocked.
+      NEXT_PUBLIC_DESMOS_API_KEY: e2ethrowawaykey0000
     steps:
       - uses: actions/checkout@v4
       - id: app
