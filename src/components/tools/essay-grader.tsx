@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { DropdownMenu } from "radix-ui";
-import { Check, ChevronDown } from "@/components/ui/icons";
+import { PickMenu } from "@/components/tools/pick-menu";
 import { Card, Input, Label, NativeSelect, Textarea } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
 import { RubricCard } from "@/components/essays/rubric-card";
@@ -34,46 +33,17 @@ function SourceMark({ value, big }: { value: Source; big?: boolean }) {
 
 /*
  * Which application the prompt comes from (Lumisource-style): the chosen one
- * as one large card with its logo; tapping it opens the list to switch.
+ * as one large card with its logo; tapping it opens the list (a bottom sheet on phones).
  */
 function SourcePicker({ value, onChange }: { value: Source; onChange: (v: Source) => void }) {
-  const current = SOURCES.find((o) => o.value === value)!;
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger
-        aria-label={`Application: ${current.text}`}
-        className="group flex min-h-[76px] w-full cursor-pointer items-center justify-between gap-4 rounded-[18px] bg-white px-5 py-4 text-left shadow-[0_0_0_1px_var(--border),var(--sh-xs)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-sm)] focus-visible:outline-ring data-[state=open]:shadow-[0_0_0_1.5px_var(--violet)]"
-      >
-        <SourceMark value={value} big />
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden="true" />
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          align="start"
-          sideOffset={8}
-          className="z-50 w-[var(--radix-dropdown-menu-trigger-width)] rounded-[18px] bg-white p-2 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] origin-[var(--radix-dropdown-menu-content-transform-origin)] data-[state=open]:animate-[menu-in_140ms_cubic-bezier(0.16,1,0.3,1)]"
-        >
-          <DropdownMenu.RadioGroup value={value} onValueChange={(v) => onChange(v as Source)}>
-            {SOURCES.map((o, i) => (
-              <React.Fragment key={o.value}>
-              {i > 0 ? <DropdownMenu.Separator className="mx-3 h-px bg-border" /> : null}
-              <DropdownMenu.RadioItem
-                key={o.value}
-                value={o.value}
-                className="flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-[12px] px-3 py-2 outline-none data-highlighted:bg-subtle"
-              >
-                <SourceMark value={o.value} />
-                {o.value !== "COLLEGES" ? <span className="sr-only">{o.text}</span> : null}
-                <DropdownMenu.ItemIndicator>
-                  <Check className="size-4 text-violet-text" bold aria-hidden="true" />
-                </DropdownMenu.ItemIndicator>
-              </DropdownMenu.RadioItem>
-              </React.Fragment>
-            ))}
-          </DropdownMenu.RadioGroup>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+    <PickMenu
+      label="Application"
+      value={value}
+      onChange={onChange}
+      className="min-h-[76px] gap-4 rounded-[18px] px-5 py-4 shadow-[0_0_0_1px_var(--border),var(--sh-xs)] hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-sm)]"
+      options={SOURCES.map((o) => ({ value: o.value, text: o.text, view: <SourceMark value={o.value} />, bigView: <SourceMark value={o.value} big /> }))}
+    />
   );
 }
 
