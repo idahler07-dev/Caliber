@@ -11,3 +11,10 @@
   background-size: 20px 20px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
 }
+
+/* Landing calculator showcase: the click ring expands and fades (scale and opacity only). */
+@keyframes calc-ripple { from { transform: scale(0.4); opacity: 0.45; } to { transform: scale(1.8); opacity: 0; } }
+.calc-ripple { animation: calc-ripple 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+/* Menus and popovers open from just above, slightly small, in 140ms (design/LAYOUT-PLAN.md). */
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.985); } }

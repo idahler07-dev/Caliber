@@ -5,10 +5,10 @@ import {
   CostPreview,
   DeadlinePreview,
   EssayReviewPreview,
-  GoalPreview,
   HeroShowcase,
   SkillsPreview,
 } from "@/components/landing/previews";
+import { CalcShowcase } from "@/components/landing/calc-showcase";
 import { CollegeRibbon } from "@/components/landing/college-ribbon";
 import { HeroStagger, StaggerItem, StaggerList, TiltIn, WordReveal } from "@/components/landing/motion-bits";
 import { ToolTile } from "@/components/landing/tool-tile";
@@ -87,7 +87,7 @@ function Spotlight({ id, icon, overline, title, body, href, cta, flip, children 
         </InlineLink>
       </Reveal>
       <Reveal delay={0.12} className={cn(flip && "lg:order-1")}>
-        <div className={cn("relative overflow-hidden rounded-[32px] bg-stage p-5 shadow-[inset_0_0_0_1px_var(--stage-line)] sm:p-10 lg:p-12")}>
+        <div className={cn("relative rounded-[32px] sm:overflow-hidden sm:bg-stage sm:p-10 sm:shadow-[inset_0_0_0_1px_var(--stage-line)] lg:p-12")}>
           <div className="relative mx-auto max-w-[480px] space-y-4">{children}</div>
         </div>
       </Reveal>
@@ -97,8 +97,8 @@ function Spotlight({ id, icon, overline, title, body, href, cta, flip, children 
 
 const PARTS: { title: string; line: string; href: string; cta: string; icon: IconT; tone: ToneKey }[] = [
   { title: "Colleges", line: "Compare fit, aid policies, and net cost.", href: "/colleges/explore", cta: "Explore colleges", icon: "college", tone: "green" },
-  { title: "Applications", line: "Track rounds, essays, and required forms.", href: "/sign-in", cta: "Build your list", icon: "rounds", tone: "yellow" },
-  { title: "SAT® prep", line: "Targeted practice built from your mistakes.", href: "/sat-prep", cta: "Explore SAT® prep", icon: "timed", tone: "blue" },
+  { title: "Applications", line: "Track rounds, essays, and required forms.", href: "/sign-in", cta: "Build your list", icon: "activities", tone: "yellow" },
+  { title: "SAT® prep", line: "Targeted practice built from your mistakes.", href: "/sat-prep", cta: "Explore SAT® prep", icon: "sat-check", tone: "blue" },
 ];
 
 export default function LandingPage() {
@@ -110,7 +110,7 @@ export default function LandingPage() {
         {/* Hero: one promise, two buttons, then the product tilting into view */}
         <section className="relative overflow-hidden">
           <div aria-hidden="true" className="hero-dots pointer-events-none absolute inset-0" />
-          <div className="relative mx-auto max-w-6xl px-5 pt-16 pb-20 sm:px-6 sm:pt-28 lg:px-8 lg:pb-32">
+          <div className="relative mx-auto max-w-[1120px] px-5 pt-16 pb-20 sm:px-6 sm:pt-28 lg:px-8 lg:pb-32">
             <HeroStagger className="mx-auto max-w-4xl text-center">
               <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-label font-semibold text-ink-2 shadow-[0_0_0_1px_var(--border),var(--sh-xs)]">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
@@ -140,7 +140,7 @@ export default function LandingPage() {
 
         {/* The three parts */}
         <section aria-labelledby="parts-title">
-          <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-32 lg:px-8">
+          <div className="mx-auto max-w-[1120px] px-5 py-16 sm:px-6 sm:py-32 lg:px-8">
             <Reveal>
               <h2 id="parts-title" className="max-w-2xl font-display text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance text-ink sm:text-[52px]">
                 <WordReveal text="Your entire application, organized." />
@@ -165,7 +165,7 @@ export default function LandingPage() {
         </section>
 
         {/* Spotlights */}
-        <div className="mx-auto max-w-6xl space-y-16 px-5 pb-16 sm:space-y-40 sm:px-6 sm:pb-40 lg:px-8">
+        <div className="mx-auto max-w-[1120px] space-y-16 px-5 pb-16 sm:space-y-40 sm:px-6 sm:pb-40 lg:px-8">
           <Spotlight
             id="aid-title"
             tone="green"
@@ -195,14 +195,14 @@ export default function LandingPage() {
           <Spotlight
             id="sat-title"
             tone="blue"
-            icon="desmos"
+            icon="sat-check"
             overline="SAT® prep"
             title="Raise your score, skill by skill."
             body="Weakest skills first, in the real test layout."
             href="/free-sat-test"
             cta="Free score check"
           >
-            <GoalPreview />
+            <CalcShowcase />
             <SkillsPreview />
           </Spotlight>
           <Spotlight
@@ -222,7 +222,7 @@ export default function LandingPage() {
 
         {/* Free tools: five cards of one size, one icon, one name, one line */}
         <section aria-labelledby="tools-title" className="border-t bg-subtle">
-          <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-32 lg:px-8">
+          <div className="mx-auto max-w-[1120px] px-5 py-16 sm:px-6 sm:py-32 lg:px-8">
             <Reveal className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2 id="tools-title" className="font-display text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance text-ink sm:text-[44px]">
@@ -252,7 +252,7 @@ export default function LandingPage() {
 
         {/* Closing card */}
         <section className="px-5 pt-4 pb-16 sm:px-6 sm:py-32 lg:px-8">
-          <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-ink px-6 py-14 text-center sm:py-24">
+          <Reveal className="relative mx-auto max-w-[1120px] overflow-hidden rounded-[36px] bg-ink px-6 py-14 text-center sm:py-24">
             <div className="relative mx-auto max-w-2xl">
               <h2 className="font-display text-[32px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance text-white sm:text-[56px]">
                 <WordReveal text="Build your college list today." />

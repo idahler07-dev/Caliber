@@ -92,7 +92,7 @@ export function Columns({
           {refLine && (
             <div className="absolute inset-x-0 z-10 flex items-center" style={{ bottom: `${pct(refLine.value)}%` }} aria-hidden="true">
               <span className="h-px flex-1 border-t border-dashed border-ink/40" />
-              <span className="w-14 pl-2 text-[11px] font-medium text-muted-foreground tabular-nums">{refLine.label}</span>
+              <span className="w-14 pl-2 text-[12px] font-medium text-muted-foreground tabular-nums">{refLine.label}</span>
             </div>
           )}
           <div className="absolute inset-x-0 bottom-0 h-px bg-border" aria-hidden="true" />

@@ -75,7 +75,7 @@ export function GpaConverterTool({
   }, [colleges, converted]);
 
   return (
-    <div className="space-y-8 pb-6">
+    <div className="mx-auto max-w-[840px] space-y-8 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="GPA converter"

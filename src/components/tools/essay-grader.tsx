@@ -51,7 +51,7 @@ function SourcePicker({ value, onChange }: { value: Source; onChange: (v: Source
         <DropdownMenu.Content
           align="start"
           sideOffset={8}
-          className="z-50 w-[var(--radix-dropdown-menu-trigger-width)] rounded-[18px] bg-white p-2 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] data-[state=open]:animate-[tip-in_.15s_var(--eo)]"
+          className="z-50 w-[var(--radix-dropdown-menu-trigger-width)] rounded-[18px] bg-white p-2 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] origin-[var(--radix-dropdown-menu-content-transform-origin)] data-[state=open]:animate-[menu-in_140ms_cubic-bezier(0.16,1,0.3,1)]"
         >
           <DropdownMenu.RadioGroup value={value} onValueChange={(v) => onChange(v as Source)}>
             {SOURCES.map((o, i) => (

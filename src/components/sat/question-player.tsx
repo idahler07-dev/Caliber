@@ -24,7 +24,8 @@ import {
   Strikethrough,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
-import { CalculatorPanel, ReferenceSheet } from "./calculator";
+import { ReferenceSheet } from "./calculator";
+import { DesmosWindow } from "./desmos-window";
 import { BarDivider, CrossOutKey, QuestionSkeleton, TimerReadout, ToolButton, ToolPanel } from "./parts";
 import { sectionOf, skillBySlug } from "@/lib/sat/skills";
 
@@ -274,11 +275,7 @@ export function QuestionPlayer({
     : "";
 
   const toolPanel =
-    tool === "calc" ? (
-      <ToolPanel title="Calculator" onClose={() => setTool(null)}>
-        <CalculatorPanel />
-      </ToolPanel>
-    ) : tool === "ref" ? (
+    tool === "ref" ? (
       <ToolPanel title="Reference sheet" onClose={() => setTool(null)}>
         <ReferenceSheet />
       </ToolPanel>
@@ -490,6 +487,7 @@ export function QuestionPlayer({
         </div>
       )}
       {q.passage && toolPanel ? toolPanel : null}
+      {tool === "calc" ? <DesmosWindow onClose={() => setTool(null)} /> : null}
     </div>
   );
 }

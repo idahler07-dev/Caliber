@@ -48,7 +48,7 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
   const withMins = colleges.filter((c) => c.ielts != null || c.toefl != null || c.det != null);
 
   return (
-    <div className="space-y-8 pb-6">
+    <div className="mx-auto max-w-[840px] space-y-8 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="English converter"
