@@ -27,7 +27,8 @@ import {
   Strikethrough,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
-import { CalculatorPanel, ReferenceSheet } from "./calculator";
+import { ReferenceSheet } from "./calculator";
+import { DesmosWindow } from "./desmos-window";
 import { BarDivider, CrossOutKey, TimerReadout, ToolButton, ToolPanel, formatClock } from "./parts";
 import { Dialog } from "@/components/ui/overlays";
 import { DomainTable } from "./score-report";
@@ -345,12 +346,9 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
     );
   }
 
+  const closeCalc = () => setTool(null);
   const toolPanel =
-    tool === "calc" ? (
-      <ToolPanel title="Calculator" onClose={() => setTool(null)} className="mb-6">
-        <CalculatorPanel />
-      </ToolPanel>
-    ) : tool === "ref" ? (
+    tool === "ref" ? (
       <ToolPanel title="Reference sheet" onClose={() => setTool(null)} className="mb-6">
         <ReferenceSheet />
       </ToolPanel>
@@ -618,6 +616,7 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
       {/* Math tools float over the question on a passage layout too */}
       {toolPanel && q?.passage ? <div className="fixed top-20 right-4 z-[61] w-[min(420px,calc(100vw-32px))]">{toolPanel}</div> : null}
       {exitDialog}
+      {tool === "calc" ? <DesmosWindow onClose={closeCalc} /> : null}
     </ExamFrame>
   );
 }

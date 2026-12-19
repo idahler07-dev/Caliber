@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CaliberLogo } from "@/components/ui/logo";
 import { ToolTile } from "@/components/landing/tool-tile";
 import { FREE_TOOLS } from "@/lib/free-tools";
+import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/colleges/explore", label: "Colleges" },
@@ -34,9 +35,23 @@ export function PublicHeader() {
     };
   }, [open]);
 
+  /* Scroll-aware header: blends into the page at the top; a hairline and blur fade in after 8px. */
+  const [scrolled, setScrolled] = React.useState(false);
+  React.useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-30 border-b bg-white/92 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header
+      className={cn(
+        "sticky top-0 z-30 border-b transition-[background-color,border-color] duration-200",
+        scrolled || open ? "border-border bg-background/88 backdrop-blur-md" : "border-transparent bg-background",
+      )}
+    >
+      <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Link href="/" className="inline-flex min-h-11 items-center" aria-label="Caliber home">
             <CaliberLogo />
@@ -57,7 +72,7 @@ export function PublicHeader() {
                 <DropdownMenu.Content
                   align="start"
                   sideOffset={8}
-                  className="z-50 w-[340px] rounded-[18px] bg-white p-2 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] data-[state=open]:animate-[tip-in_.15s_var(--eo)]"
+                  className="z-50 w-[340px] rounded-[18px] bg-white p-2 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] origin-[var(--radix-dropdown-menu-content-transform-origin)] data-[state=open]:animate-[menu-in_140ms_cubic-bezier(0.16,1,0.3,1)]"
                 >
                   {FREE_TOOLS.map((t) => (
                     <DropdownMenu.Item key={t.href} asChild>

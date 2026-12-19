@@ -1,3 +1,4 @@
+import { desmosKey } from "@/lib/sat/desmos";
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 import { PublicFooter } from "@/components/public-footer";
@@ -20,7 +21,10 @@ const STEPS = [
 const FEATURES = [
   { title: "Timed modules", body: "Two modules per section, timed as on test day, with a review page before you submit.", mock: <TimerPreview /> },
   { title: "Mistakes come back", body: "A missed question returns after 1, 3, 7 and 21 days.", mock: <ReviewDaysPreview /> },
-  { title: "Test-day tools", body: "The Desmos graphing calculator and reference sheet in every Math question.", mock: <ToolsPreview /> },
+  /* Until NEXT_PUBLIC_DESMOS_API_KEY is set the built-in Desmos panel is a placeholder, so the card says so (Daler, Dec 19). */
+  desmosKey()
+    ? { title: "Test-day tools", body: "The Desmos graphing calculator and reference sheet in every Math question.", mock: <ToolsPreview />, soon: false }
+    : { title: "Test-day tools", body: "The reference sheet in every Math question. The built-in Desmos calculator is on its way.", mock: <ToolsPreview />, soon: true },
 ];
 
 export default function SatPrepPublicPage() {
@@ -30,7 +34,7 @@ export default function SatPrepPublicPage() {
 
       <main>
         {/* Hero: message on the left, the player on the right */}
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-16 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-24">
+        <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 pt-16 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-24">
           <div>
             <div className="mb-4 text-label font-semibold text-muted-foreground">Digital SAT prep</div>
             <h1 className="text-[36px] leading-[42px] font-semibold tracking-[-0.035em] text-ink sm:text-[52px] sm:leading-[58px]">
@@ -62,7 +66,7 @@ export default function SatPrepPublicPage() {
 
         {/* How it works */}
         <section aria-labelledby="how-title" className="border-y bg-subtle py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
               <div className="mb-3 text-label font-semibold text-muted-foreground">How it works</div>
               <h2 id="how-title" className="text-[30px] leading-9 font-semibold tracking-[-0.03em] text-balance text-ink sm:text-[42px] sm:leading-[48px]">
@@ -86,7 +90,7 @@ export default function SatPrepPublicPage() {
 
         {/* What's inside */}
         <section aria-labelledby="inside-title" className="py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
               <h2 id="inside-title" className="text-[30px] leading-9 font-semibold tracking-[-0.03em] text-balance text-ink sm:text-[42px] sm:leading-[48px]">
                 Practice that feels like test day.
@@ -98,7 +102,12 @@ export default function SatPrepPublicPage() {
                   <div className="flex min-h-36 items-center">
                     <div className="w-full">{f.mock}</div>
                   </div>
-                  <h3 className="mt-6 text-title font-semibold text-ink">{f.title}</h3>
+                  <h3 className="mt-6 flex flex-wrap items-center gap-2 text-title font-semibold text-ink">
+                    {f.title}
+                    {"soon" in f && f.soon ? (
+                      <span className="rounded-full bg-stage px-2.5 py-0.5 text-caption font-medium text-ink-2 shadow-[inset_0_0_0_1px_var(--stage-line)]">Coming soon</span>
+                    ) : null}
+                  </h3>
                   <p className="mt-1.5 text-body text-ink-2">{f.body}</p>
                 </div>
               ))}

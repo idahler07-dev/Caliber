@@ -206,7 +206,7 @@ function DeadlineTile({ college }: { college: CollegeDetailProp }) {
                 viewport={{ once: true }}
                 transition={{ delay: 0.7, duration: 0.4, ease: EASE }}
               >
-                <span className="text-[11px] leading-3 font-medium text-ink">Today</span>
+                <span className="text-[12px] leading-3 font-medium text-ink">Today</span>
                 <span className="mt-1 h-3.5 w-px bg-ink" />
               </motion.span>
             </div>

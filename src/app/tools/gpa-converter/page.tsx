@@ -83,7 +83,7 @@ export default async function GpaConverterPage() {
   return (
     <div className="min-h-screen bg-background text-ink">
       <PublicHeader />
-      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-[1120px] px-4 pb-16 sm:px-6 lg:px-8">
         <GpaConverterTool colleges={colleges} isSignedIn={Boolean(user)} />
       </main>
       <PublicFooter />

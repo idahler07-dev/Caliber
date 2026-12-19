@@ -18,10 +18,10 @@ export function HeroStagger({ children, className }: { children: React.ReactNode
   return <div className={className}>{children}</div>;
 }
 
-/* The product window: shows at once, with one 0.28s fade and 6px lift on load. */
+/* The product window: visible at first paint (no fade, so text is never half-transparent), with one 8px lift on load. */
 export function TiltIn({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <motion.div className={className} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
+    <motion.div className={className} initial={{ y: 8 }} animate={{ y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
       {children}
     </motion.div>
   );

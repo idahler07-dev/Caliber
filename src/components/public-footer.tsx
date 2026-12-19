@@ -6,7 +6,7 @@ import { FREE_TOOLS } from "@/lib/free-tools";
 export function PublicFooter() {
   return (
     <footer className="border-t bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
           <div className="space-y-3">
             <CaliberLogo size={24} />

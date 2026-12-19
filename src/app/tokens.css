@@ -266,11 +266,11 @@
   /* Icon system (Daler's icon sheet, Dec 18): ink, warm stone, one orange. */
   --ci-ink: #181614;
   --ci-stone: #8a99a8; /* Oxford slate: secondary duotone shape */
-  --ci-accent: #1e4e68; /* Oxford blue: focal detail */
+  --ci-accent: #ea580c; /* the logo orange, as on Daler's Dec 19 icon sheet */
   --brand: #ea580c; /* Caliber orange: logo, urgency, hover */
   /* Icon tile: white with a warm hairline so the stone parts of each icon
      read clearly (a stone tile swallowed them). Orange tint when active. */
-  --icon-tile: #f3f0ea;
+  --icon-tile: #ffffff;
   --icon-tile-line: #e5e0d8;
   --icon-tile-on: #fff1e8;
   --icon-tile-line-on: #f7c9a6;
@@ -302,6 +302,25 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 24px;
+    /* the header never shifts sideways between short and tall pages */
+    scrollbar-gutter: stable;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* keyboard focus: a crisp ring, never on mouse click */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* iOS zooms into inputs under 16px: keep form text at 16px on phones */
+  @media (max-width: 767px) {
+    input, select, textarea {
+      font-size: 16px !important;
+    }
   }
   body {
     background: var(--background);

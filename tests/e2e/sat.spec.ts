@@ -217,11 +217,19 @@ test.describe("SAT pages", () => {
     await expect(page.getByTestId("result")).toContainText(/Correct|Not quite/);
   });
 
-  test("math skill shows a working calculator", async ({ page }) => {
+  test("math skill opens the calculator window with a working placeholder", async ({ page }) => {
     await page.goto("/sat/practice?skill=algebra");
     await page.getByRole("button", { name: "Calculator" }).click();
-    await page.getByLabel("Calculator input").fill("2+3*4");
-    await expect(page.getByText("= 14", { exact: true })).toBeVisible();
+    const win = page.getByTestId("calculator-window");
+    await expect(win).toBeVisible();
+    // no Desmos key in tests: the placeholder offers Desmos's SAT calculator and quick arithmetic
+    await expect(win.getByRole("button", { name: /Open Desmos SAT calculator/ })).toBeVisible();
+    await win.getByLabel("Quick arithmetic").fill("2+3*4");
+    await expect(win.getByText("= 14", { exact: true })).toBeVisible();
+    await win.getByRole("radio", { name: "scientific" }).click();
+    await expect(win.getByRole("radio", { name: "scientific" })).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.press("Escape");
+    await expect(win).toBeHidden();
   });
 
   test("review is empty for a new student and overview shows skills", async ({ page }) => {

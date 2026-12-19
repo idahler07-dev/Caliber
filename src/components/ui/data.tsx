@@ -307,7 +307,7 @@ export function DateTile({ date, soon, className }: { date: string; soon?: boole
         className,
       )}
     >
-      <span className={cn("text-[10px] font-semibold", soon ? "text-bad-dark" : "text-muted-foreground")}>{mon}</span>
+      <span className={cn("text-[12px] font-semibold", soon ? "text-bad-dark" : "text-muted-foreground")}>{mon}</span>
       <span className={cn("mt-0.5 text-[15px] font-semibold tabular-nums", soon ? "text-bad-dark" : "text-ink")}>{day}</span>
     </span>
   );
@@ -487,7 +487,7 @@ export function WeekDots({ days, className }: { days: { label: string; done: boo
             >
               {d.done && <Check className="size-3" bold aria-hidden="true" />}
             </span>
-            <span className={cn("text-[10px] font-medium leading-none", d.today ? "text-ink" : "text-muted-foreground")} aria-hidden="true">
+            <span className={cn("text-[12px] font-medium leading-none", d.today ? "text-ink" : "text-muted-foreground")} aria-hidden="true">
               {d.label}
             </span>
             <span className="sr-only">{d.done ? "practised" : d.today ? "today, not yet" : "no practice"}</span>

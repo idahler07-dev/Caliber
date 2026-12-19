@@ -81,7 +81,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
   }
 
   return (
-    <div className="space-y-8 pb-6">
+    <div className="mx-auto max-w-[840px] space-y-8 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="Round checker"
