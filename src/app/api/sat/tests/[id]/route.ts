@@ -5,7 +5,7 @@ import { answerTest, getTest, submitModule } from "@/server/sat";
 
 type Ctx = { params: Promise<{ id: string }> };
 const schema = z.union([
-  z.object({ action: z.literal("answer"), questionId: z.string().trim().min(1).max(64), chosen: z.enum(["A", "B", "C", "D"]) }),
+  z.object({ action: z.literal("answer"), questionId: z.string().trim().min(1).max(64), chosen: z.string().trim().max(6) }),
   z.object({ action: z.literal("submitModule") }),
 ]);
 

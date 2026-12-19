@@ -72,6 +72,14 @@ enum CollegeControl {
   PUBLIC
 }
 
+enum DegreeLevel {
+  NONE
+  CERTIFICATE
+  ASSOCIATE
+  BACHELOR
+  GRADUATE
+}
+
 enum CampusSetting {
   URBAN
   SUBURBAN
@@ -372,6 +380,50 @@ model College {
   popularMajors    String[]
   websiteUrl       String?
   isSample         Boolean        @default(false)
+
+  // Facts from US College Scorecard + HUD Fair Market Rents (data/colleges, see its README).
+  // Money in USD per year unless the name says Monthly; rates are 0 to 1.
+  scorecardId          Int?
+  aliases              String[]
+  zip                  String?
+  countyName           String?
+  countyFips           String?
+  latitude             Float?
+  longitude            Float?
+  timeZone             String?
+  netPriceCalcUrl      String?
+  accreditor           String?
+  forProfit            Boolean       @default(false)
+  predominantDegree    DegreeLevel?
+  highestDegree        DegreeLevel?
+  isMainCampus         Boolean       @default(true)
+  currentlyOperating   Boolean       @default(true)
+  distanceOnly         Boolean       @default(false)
+  designations         String[]
+  openAdmission        Boolean?
+  satReading25         Int?
+  satReading75         Int?
+  satMath25            Int?
+  satMath75            Int?
+  satAverage           Int?
+  act25                Int?
+  act75                Int?
+  graduateCount        Int?
+  womenPercent         Float?
+  studentFacultyRatio  Int?
+  tuitionInState       Int?
+  roomBoardOnCampus    Int?
+  booksSupplies        Int?
+  netPriceUsFederalAid Int?
+  medianEarnings10yr   Int?
+  medianDebt           Int?
+  pellPercent          Float?
+  federalLoanPercent   Float?
+  endowmentUsd         Float?
+  rentStudioMonthly    Int?
+  rentOneBedMonthly    Int?
+  rentTwoBedMonthly    Int?
+  rentAreaName         String?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 
@@ -383,6 +435,10 @@ model College {
   applications Application[]
   essays       Essay[]
   deadlines    Deadline[]
+
+  @@index([scorecardId])
+  @@index([state])
+  @@index([highestDegree, currentlyOperating])
 }
 
 model CollegeRound {

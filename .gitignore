@@ -32,3 +32,6 @@ pnpm-debug.log*
 
 # page screenshots from tests/e2e/screens.spec.ts
 /screens/
+
+# Raw downloads for scripts/build-colleges-data.py (too big for git)
+/data/raw/
