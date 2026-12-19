@@ -17,7 +17,7 @@ import { Check, HelpCircle, Info, type Icon } from "./icons";
 import { Badge } from "./controls";
 import { Tooltip } from "./overlays";
 import { cn } from "@/lib/utils";
-import { COLLEGE_LOGO_SOURCE_LABEL, collegeLogoPath } from "@/lib/college-logos";
+import { COLLEGE_LOGO_SOURCE_LABEL, collegeLogoPath, collegeLogoPathBySlug } from "@/lib/college-logos";
 
 export function StatTile({ label, value, line, className }: { label: string; value: React.ReactNode; line?: React.ReactNode; className?: string }) {
   return (
@@ -64,7 +64,7 @@ export function MeterBar({ value, label, className, tone = "ink" }: { value: num
   );
 }
 
-export function FactRow({ label, value, hint, source }: { label: string; value?: React.ReactNode; hint?: string; source?: string }) {
+export function FactRow({ label, value, hint, source, missingText = "Not verified" }: { label: string; value?: React.ReactNode; hint?: string; source?: string; missingText?: string }) {
   const missing = value == null || value === "";
   return (
     <div className="flex items-baseline justify-between gap-4 border-b py-3 last:border-b-0">
@@ -79,7 +79,7 @@ export function FactRow({ label, value, hint, source }: { label: string; value?:
         )}
       </dt>
       <dd className={cn("text-right text-sm tabular-nums", missing ? "text-muted-foreground" : "font-medium text-ink")}>
-        {missing ? "Not verified" : value}
+        {missing ? missingText : value}
         {source && !missing && <span className="sr-only">. Source: {source}</span>}
       </dd>
     </div>
@@ -140,6 +140,7 @@ export function DeadlinePill({ daysLeft, done }: { daysLeft: number; done?: bool
  */
 export function CollegeLogo({
   name,
+  slug,
   src,
   source,
   size = 40,
@@ -147,6 +148,8 @@ export function CollegeLogo({
   className,
 }: {
   name: string;
+  /** The college's slug; finds its logo when two colleges share a name. */
+  slug?: string;
   src?: string;
   source?: string;
   size?: number;
@@ -154,7 +157,7 @@ export function CollegeLogo({
   className?: string;
 }) {
   const [broken, setBroken] = React.useState(false);
-  const known = src ? undefined : collegeLogoPath(name);
+  const known = src ? undefined : (slug ? collegeLogoPathBySlug(slug) : undefined) ?? collegeLogoPath(name);
   const file = src ?? known;
   const credit = source ?? (known ? COLLEGE_LOGO_SOURCE_LABEL : undefined);
   const words = name.replace(/^(The)\s+/i, "").split(/\s+/);

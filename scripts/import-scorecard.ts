@@ -1,4 +1,5 @@
 import "dotenv/config";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -22,6 +23,7 @@ import {
  *
  *   pnpm colleges:import          degree-granting colleges that are open (about 3,850)
  *   pnpm colleges:import --all    also certificate-only and closed schools (about 6,270)
+ *   --if-changed                  skip when this data was already loaded (used on deploy)
  *
  * Rebuild the JSON from new Scorecard / HUD files with scripts/build-colleges-data.py.
  * Safe to re-run: it matches on Scorecard ID. An aid or test policy set by hand
@@ -59,7 +61,7 @@ type CuratedRound = {
   isRestrictive?: boolean;
 };
 
-type CuratedCollegeOverlay = {
+export type CuratedCollegeOverlay = {
   matchNames: string[];
   shortName?: string;
   testPolicy?: TestPolicy;
@@ -91,7 +93,7 @@ type CuratedCollegeOverlay = {
 
 // Curated verified international aid, requirements, and rounds for top US universities.
 // Note: These supplement Scorecard's federal admissions/cost/size stats.
-const CURATED_OVERLAYS: CuratedCollegeOverlay[] = [
+export const CURATED_OVERLAYS: CuratedCollegeOverlay[] = [
   {
     matchNames: ["Massachusetts Institute of Technology"],
     shortName: "MIT",
@@ -176,7 +178,7 @@ const CURATED_OVERLAYS: CuratedCollegeOverlay[] = [
   {
     matchNames: ["Princeton University"],
     shortName: "Princeton",
-    testPolicy: "TEST_OPTIONAL",
+    testPolicy: "REQUIRED",
     popularMajors: ["Computer Science", "Public Policy", "Economics", "Operations Research"],
     aid: {
       intlAidPolicy: "NEED_BLIND",
@@ -216,7 +218,7 @@ const CURATED_OVERLAYS: CuratedCollegeOverlay[] = [
   {
     matchNames: ["Yale University"],
     shortName: "Yale",
-    testPolicy: "TEST_OPTIONAL",
+    testPolicy: "REQUIRED",
     popularMajors: ["Economics", "Computer Science", "Political Science", "History"],
     aid: {
       intlAidPolicy: "NEED_BLIND",
@@ -487,7 +489,7 @@ const CURATED_OVERLAYS: CuratedCollegeOverlay[] = [
   {
     matchNames: ["University of Pennsylvania"],
     shortName: "Penn",
-    testPolicy: "TEST_OPTIONAL",
+    testPolicy: "REQUIRED",
     popularMajors: ["Finance", "Computer Science", "Economics", "Nursing"],
     aid: {
       intlAidPolicy: "NEED_AWARE",
@@ -2423,7 +2425,20 @@ function fallbackAid(c: CollegeRecord, cds?: CdsIntlRow): AidPayload {
   };
 }
 
-function isCaPublicTestBlind(name: string): boolean {
+/** Fingerprint of everything this import reads, so a deploy only re-imports after a change. */
+function dataHash(): string {
+  const h = crypto.createHash("sha256");
+  const dir = path.resolve(process.cwd(), "data/colleges");
+  for (const f of fs.readdirSync(dir).filter((f) => /^[A-Z]{2}\.json$/.test(f)).sort()) {
+    h.update(f).update(fs.readFileSync(path.join(dir, f)));
+  }
+  const cds = path.resolve(process.cwd(), "data/cds-intl-aid.json");
+  if (fs.existsSync(cds)) h.update(fs.readFileSync(cds));
+  h.update(fs.readFileSync(__filename));
+  return h.digest("hex");
+}
+
+export function isCaPublicTestBlind(name: string): boolean {
   return (
     name.startsWith("University of California-") ||
     name.startsWith("California State University") ||
@@ -2439,11 +2454,22 @@ async function main() {
     throw new Error("DATABASE_URL is not set.");
   }
   const includeAll = process.argv.includes("--all");
+  const ifChanged = process.argv.includes("--if-changed");
 
   const adapter = new PrismaPg({ connectionString });
   const prisma = new PrismaClient({ adapter });
 
   try {
+    const importKey = includeAll ? "colleges-all" : "colleges";
+    const hash = dataHash();
+    if (ifChanged) {
+      const last = await prisma.dataImport.findUnique({ where: { key: importKey } });
+      if (last?.hash === hash) {
+        console.log("College data unchanged since the last import; skipping.");
+        return;
+      }
+    }
+
     const all = loadCollegeRecords();
     const records = includeAll ? all : all.filter(isDefaultImport);
     console.log(
@@ -2488,6 +2514,7 @@ async function main() {
         planned.map(async ({ c, match, slug }) => {
           const overlay = OVERLAY_BY_NAME.get(c.name.toLowerCase());
           const cds = cdsByName.get(c.name.toLowerCase());
+          const verifiedTestPolicy = Boolean(overlay?.testPolicy) || isCaPublicTestBlind(c.name);
           const dataTestPolicy: TestPolicy =
             overlay?.testPolicy ??
             (isCaPublicTestBlind(c.name) ? "TEST_BLIND" : undefined) ??
@@ -2504,7 +2531,8 @@ async function main() {
                   shortName: overlay?.shortName ?? undefined,
                   popularMajors: overlay?.popularMajors ?? undefined,
                   // Keep a test policy set by hand unless a curated overlay says otherwise.
-                  ...(overlay?.testPolicy || match.testPolicy === "UNKNOWN" ? { testPolicy: dataTestPolicy } : {}),
+                  ...(verifiedTestPolicy || match.testPolicy === "UNKNOWN" ? { testPolicy: dataTestPolicy } : {}),
+                  ...(verifiedTestPolicy ? { testPolicyVerified: true } : {}),
                 },
               })
             : await prisma.college.create({
@@ -2514,6 +2542,7 @@ async function main() {
                   shortName: overlay?.shortName ?? null,
                   popularMajors: overlay?.popularMajors ?? [],
                   testPolicy: dataTestPolicy,
+                  testPolicyVerified: verifiedTestPolicy,
                 },
               });
           if (match) updated++;
@@ -2595,6 +2624,11 @@ async function main() {
       }
     }
 
+    await prisma.dataImport.upsert({
+      where: { key: importKey },
+      update: { hash, importedAt: new Date() },
+      create: { key: importKey, hash },
+    });
     console.log(`Done: ${created} new, ${updated} updated, ${curatedCount} with curated overlays.`);
   } finally {
     await prisma.$disconnect();

@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/states";
 import { en } from "@/messages/en";
 import { QuickListToggle } from "./quick-list-toggle";
+import { NOT_REPORTED, TEST_POLICY_LABEL } from "./college-facts";
 
 function formatAdmitOneIn(rate: number | null): string {
   if (rate == null || rate <= 0) return en.brand.notVerified;
@@ -38,6 +39,11 @@ export type ExploreCollegeRow = {
   state: string;
   control: string;
   undergradCount: number | null;
+  satAverage: number | null;
+  tuitionOutOfState: number | null;
+  medianEarnings10yr: number | null;
+  /** Testing policy from Caliber's checked list for 2026-27; null when unchecked. */
+  testPolicy2027: "REQUIRED" | "TEST_OPTIONAL" | "TEST_BLIND" | null;
   admitRate: number | null;
   sat25: number | null;
   sat75: number | null;
@@ -52,6 +58,14 @@ export type ExploreCollegeRow = {
   fitCategory: FitCategory | null;
   affordabilityRisk: AffordabilityRisk | null;
 };
+
+function NotReported() {
+  return <span className="font-normal text-muted-foreground">{NOT_REPORTED}</span>;
+}
+
+const usd = (n: number) => "$" + n.toLocaleString("en-US");
+const num = (n: number | null) => (n === null ? <NotReported /> : n.toLocaleString("en-US"));
+const money = (n: number | null) => (n === null ? <NotReported /> : usd(n));
 
 function formatAidPolicy(policy: IntlAidPolicy, meetsFull: boolean): string {
   if (policy === "NEED_BLIND" && meetsFull) return "Need-blind · Full need";
@@ -146,8 +160,6 @@ export function ExploreView({
 
   const fullNeed = filtered.filter((c) => c.meetsFullNeedIntl).length;
   const isfaa = filtered.filter((c) => c.isfaaAccepted).length;
-  const cost = (c: ExploreCollegeRow) => (c.costOfAttendance !== null ? `$${c.costOfAttendance.toLocaleString("en-US")}` : null);
-  const sat = (c: ExploreCollegeRow) => (c.sat25 !== null && c.sat75 !== null ? `${c.sat25}–${c.sat75}` : c.testPolicy === "TEST_BLIND" ? "Test-blind" : null);
   const anyFilter = Boolean(search || needBlind || meetsFullNeed || acceptsIsfaa || meritAid || testOptional);
 
   return (
@@ -226,9 +238,11 @@ export function ExploreView({
               <thead>
                 <tr className="border-b text-[13px] text-muted-foreground">
                   <th className="px-5 py-3 font-medium">College</th>
+                  <th className="px-4 py-3 text-right font-medium">Undergrads</th>
                   <th className="px-4 py-3 text-right font-medium">Admit</th>
-                  <th className="px-4 py-3 text-right font-medium">SAT middle 50%</th>
-                  <th className="px-4 py-3 text-right font-medium">Cost a year</th>
+                  <th className="px-4 py-3 text-right font-medium">SAT average</th>
+                  <th className="px-4 py-3 text-right font-medium">Tuition</th>
+                  <th className="px-4 py-3 text-right font-medium">Earnings at 10 yrs</th>
                   <th className="px-4 py-3 font-medium">Aid for internationals</th>
                   {isSignedIn ? <th className="px-4 py-3 font-medium">Your fit</th> : null}
                   {isSignedIn ? (
@@ -243,20 +257,23 @@ export function ExploreView({
                   <tr key={c.id} className="transition-colors duration-150 hover:bg-subtle">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3.5">
-                        <CollegeLogo name={c.name} size={44} />
+                        <CollegeLogo name={c.name} slug={c.slug} size={44} />
                         <div className="min-w-0">
                           <Link href={`/colleges/${c.slug}`} className="font-medium text-ink no-underline underline-offset-4 hover:underline">
                             {c.name}
                           </Link>
                           <div className="text-[13px] text-muted-foreground">
                             {c.city}, {c.state} · {c.control === "PRIVATE" ? "Private" : "Public"}
+                            {c.testPolicy2027 ? ` · ${TEST_POLICY_LABEL[c.testPolicy2027]}` : ""}
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right font-medium whitespace-nowrap text-ink tabular-nums">{formatAdmitOneIn(c.admitRate)}</td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap text-ink tabular-nums">{sat(c) ?? <span className="text-muted-foreground">{en.brand.notVerified}</span>}</td>
-                    <td className="px-4 py-3 text-right font-medium whitespace-nowrap text-ink tabular-nums">{cost(c) ?? <span className="font-normal text-muted-foreground">{en.brand.notVerified}</span>}</td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap text-ink tabular-nums">{num(c.undergradCount)}</td>
+                    <td className="px-4 py-3 text-right font-medium whitespace-nowrap text-ink tabular-nums">{c.admitRate !== null ? formatAdmitOneIn(c.admitRate) : <NotReported />}</td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap text-ink tabular-nums">{c.satAverage !== null ? c.satAverage : c.testPolicy2027 === "TEST_BLIND" ? "Test-blind" : <NotReported />}</td>
+                    <td className="px-4 py-3 text-right font-medium whitespace-nowrap text-ink tabular-nums">{money(c.tuitionOutOfState)}</td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap text-ink tabular-nums">{money(c.medianEarnings10yr)}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span className={c.meetsFullNeedIntl ? "text-label font-medium text-ink" : "text-label text-muted-foreground"}>{formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}</span>
@@ -286,18 +303,20 @@ export function ExploreView({
               {visibleColleges.map((c) => (
                 <li key={c.id} className="flex items-start gap-1 pr-3">
                   <Link href={`/colleges/${c.slug}`} className="flex min-w-0 flex-1 items-start gap-3 py-3.5 pl-4 text-ink no-underline active:bg-subtle">
-                    <CollegeLogo name={c.name} size={44} className="mt-0.5" />
+                    <CollegeLogo name={c.name} slug={c.slug} size={44} className="mt-0.5" />
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="truncate text-sm font-medium text-ink">{c.name}</span>
                       <span className="truncate text-[13px] text-muted-foreground">
-                        {c.city}, {c.state} · {formatAdmitOneIn(c.admitRate)} get in{cost(c) ? ` · ${cost(c)}` : ""}
+                        {c.city}, {c.state}
+                        {c.admitRate !== null ? ` · ${formatAdmitOneIn(c.admitRate)} get in` : ""}
+                        {c.tuitionOutOfState !== null ? ` · ${usd(c.tuitionOutOfState)} tuition` : ""}
                       </span>
                       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {c.fitCategory ? <CategoryTag category={c.fitCategory} /> : null}
                         <span className={c.meetsFullNeedIntl ? "text-label font-medium text-ink" : "text-label text-muted-foreground"}>{formatAidPolicy(c.aidPolicy, c.meetsFullNeedIntl)}</span>
                       </span>
                     </span>
-                    {isSignedIn ? null : <span className="shrink-0 pt-0.5 text-[13px] text-ink tabular-nums">{sat(c) ?? ""}</span>}
+                    {isSignedIn ? null : <span className="shrink-0 pt-0.5 text-[13px] text-ink tabular-nums">{c.satAverage !== null ? `SAT ${c.satAverage}` : ""}</span>}
                   </Link>
                   {isSignedIn ? (
                     <div className="shrink-0 pt-2.5">

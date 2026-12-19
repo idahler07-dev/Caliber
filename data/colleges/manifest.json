@@ -4,6 +4,8 @@
     "fmr": "FY27_FMRs.xlsx"
   },
   "builtOn": "2026-12-19",
+  "scorecardRelease": "2026-10-22",
+  "hudFmrYear": "FY2027",
   "total": 6272,
   "byHighestDegree": {
     "ASSOCIATE": 1217,
@@ -135,6 +137,11 @@
     "roomBoardOnCampus",
     "booksSupplies",
     "netPriceUsFederalAid",
+    "netPrice0to30k",
+    "netPrice30to48k",
+    "netPrice48to75k",
+    "netPrice75to110k",
+    "netPrice110kPlus",
     "retentionRate",
     "graduationRate",
     "medianEarnings10yr",
@@ -145,6 +152,7 @@
     "rentStudioMonthly",
     "rentOneBedMonthly",
     "rentTwoBedMonthly",
+    "rentThreeBedMonthly",
     "rentAreaName"
   ]
 }

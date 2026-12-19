@@ -1,0 +1,44 @@
+# Fetches a logo for every college in data/colleges: Wikimedia Commons first
+# (scripts/fetch-college-logos.ts), then the college's own site icon
+# (scripts/fetch-college-site-icons.ts),
+# and commits the files back to the branch it ran on. Needs open internet, so it
+# runs here rather than in an assistant's sandbox. Start it from the Actions tab
+# (Run workflow, pick a branch).
+name: College logos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: college-logos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  logos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prisma generate
+      - run: pnpm colleges:logos
+      - run: pnpm colleges:site-icons
+      - run: pnpm colleges:directory
+      - name: Commit logos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/college-logos src/lib/college-logo-index.ts data/colleges/directory
+          if git diff --cached --quiet; then echo "No logo changes."; exit 0; fi
+          git commit -m "Fetch college logos (${{ github.workflow }} run ${{ github.run_id }})"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

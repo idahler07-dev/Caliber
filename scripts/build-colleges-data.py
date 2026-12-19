@@ -176,6 +176,7 @@ def load_fmr(path: str):
             "fmr0": r[idx["fmr_0"]],
             "fmr1": r[idx["fmr_1"]],
             "fmr2": r[idx["fmr_2"]],
+            "fmr3": r[idx["fmr_3"]],
             "county": str(r[idx["countyname"]] or "").strip(),
         }
         by_state[st].append(rec)
@@ -219,7 +220,7 @@ def rent_for(state: str, city: str, zi, fmr) -> tuple[dict | None, str]:
     return None, "none"
 
 
-def build(scorecard: str, fmr_path: str, out_dir: str) -> None:
+def build(scorecard: str, fmr_path: str, out_dir: str, release: str | None) -> None:
     fmr = load_fmr(fmr_path)
     with open(scorecard, encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -312,6 +313,11 @@ def build(scorecard: str, fmr_path: str, out_dir: str) -> None:
             "roomBoardOnCampus": integer(r, "ROOMBOARD_ON"),
             "booksSupplies": integer(r, "BOOKSUPPLY"),
             "netPriceUsFederalAid": integer(r, "NPT4_PUB", "NPT4_PRIV", "NPT4_PROG", "NPT4_OTHER"),
+            "netPrice0to30k": integer(r, "NPT41_PUB", "NPT41_PRIV"),
+            "netPrice30to48k": integer(r, "NPT42_PUB", "NPT42_PRIV"),
+            "netPrice48to75k": integer(r, "NPT43_PUB", "NPT43_PRIV"),
+            "netPrice75to110k": integer(r, "NPT44_PUB", "NPT44_PRIV"),
+            "netPrice110kPlus": integer(r, "NPT45_PUB", "NPT45_PRIV"),
             "retentionRate": rate(r, "RET_FT4", "RET_FTL4"),
             "graduationRate": rate(r, "C150_4", "C150_L4"),
             "medianEarnings10yr": integer(r, "MD_EARN_WNE_P10"),
@@ -322,6 +328,7 @@ def build(scorecard: str, fmr_path: str, out_dir: str) -> None:
             "rentStudioMonthly": int(rent["fmr0"]) if rent and rent["fmr0"] is not None else None,
             "rentOneBedMonthly": int(rent["fmr1"]) if rent and rent["fmr1"] is not None else None,
             "rentTwoBedMonthly": int(rent["fmr2"]) if rent and rent["fmr2"] is not None else None,
+            "rentThreeBedMonthly": int(rent["fmr3"]) if rent and rent["fmr3"] is not None else None,
             "rentAreaName": rent["area"] if rent else None,
         }
         colleges.append(c)
@@ -348,6 +355,9 @@ def build(scorecard: str, fmr_path: str, out_dir: str) -> None:
             "fmr": os.path.basename(fmr_path),
         },
         "builtOn": dt.date.today().isoformat(),
+        # Date of the Scorecard file (its release); cohort years per metric are in README.md.
+        "scorecardRelease": release,
+        "hudFmrYear": "FY2027",
         "total": len(colleges),
         "byHighestDegree": dict(sorted(deg.items(), key=lambda kv: str(kv[0]))),
         "currentlyOperating": sum(c["currentlyOperating"] for c in colleges),
@@ -373,8 +383,9 @@ def main() -> None:
     p.add_argument("--scorecard", required=True, help="Most-Recent-Cohorts-Institution.csv")
     p.add_argument("--fmr", required=True, help="HUD FMR workbook (.xlsx)")
     p.add_argument("--out", default="data/colleges")
+    p.add_argument("--release", help="Scorecard file date, YYYY-MM-DD (shown as the data's age)")
     a = p.parse_args()
-    build(a.scorecard, a.fmr, a.out)
+    build(a.scorecard, a.fmr, a.out, a.release)
 
 
 if __name__ == "__main__":
