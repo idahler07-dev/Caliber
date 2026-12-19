@@ -18,6 +18,7 @@
     "db:make-admin": "tsx scripts/make-admin.ts",
     "cb:import": "tsx scripts/cb-import.ts",
     "cb:remove": "tsx scripts/cb-remove.ts",
+    "colleges:build": "python3 -I scripts/build-colleges-data.py --scorecard data/raw/Most-Recent-Cohorts-Institution.csv --fmr data/raw/FY27_FMRs.xlsx",
     "colleges:import": "tsx scripts/import-scorecard.ts",
     "colleges:logos": "tsx scripts/fetch-college-logos.ts",
     "colleges:logo-overrides": "tsx scripts/college-logo-overrides.ts"
