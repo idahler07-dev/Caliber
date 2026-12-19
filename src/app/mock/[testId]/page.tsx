@@ -1,9 +1,10 @@
 "use client";
 
-import { use } from "react";
+import { use, useState } from "react";
 import { notFound } from "next/navigation";
 import { BluebookExamShell } from "@/components/bluebook/BluebookExamShell";
 import type { BluebookModule } from "@/components/bluebook/types";
+import { DesmosWindow } from "@/components/sat/desmos-window";
 
 const RW_MODULE: BluebookModule = {
   id: "rw-mod-1",
@@ -69,13 +70,19 @@ const MODULES: Record<string, BluebookModule> = {
 export default function MockPage({ params }: { params: Promise<{ testId: string }> }) {
   const { testId } = use(params);
   const mod = MODULES[testId];
+  const [calcOpen, setCalcOpen] = useState(false);
   if (!mod) notFound();
 
   return (
-    <BluebookExamShell
-      module={mod}
-      studentName="Practice Candidate"
-      onGoToReviewPage={(state) => console.log("Review state:", state)}
-    />
+    <>
+      <BluebookExamShell
+        module={mod}
+        studentName="Practice Candidate"
+        calculatorOpen={calcOpen}
+        onOpenCalculator={() => setCalcOpen((o) => !o)}
+        onGoToReviewPage={(state) => console.log("Review state:", state)}
+      />
+      {calcOpen ? <DesmosWindow onClose={() => setCalcOpen(false)} /> : null}
+    </>
   );
 }

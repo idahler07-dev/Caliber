@@ -16,14 +16,16 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
 import { calc } from "@/lib/sat/engine";
-import { desmosKey, desmosScriptUrl } from "@/lib/sat/desmos";
+import { desmosKey, loadDesmos, mountDesmos, type CalcMode, type DesmosInstance } from "@/lib/sat/desmos";
 import { EASE_EDITORIAL } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-export type CalcMode = "graphing" | "scientific";
+export type { CalcMode };
 
 const W = 480;
 const H = 440;
+const MIN_W = 360;
+const MIN_H = 320;
 const HEADER = 40;
 /* Desmos's own Digital SAT calculators, the ones Bluebook embeds. */
 const SAT_URL: Record<CalcMode, string> = {
@@ -31,57 +33,41 @@ const SAT_URL: Record<CalcMode, string> = {
   scientific: "https://www.desmos.com/testing/cb-digital-sat/scientific",
 };
 
-type DesmosApi = {
-  GraphingCalculator: (el: HTMLElement, opts?: object) => { destroy: () => void };
-  ScientificCalculator: (el: HTMLElement, opts?: object) => { destroy: () => void };
-};
-
-let scriptPromise: Promise<DesmosApi> | null = null;
-function loadDesmos(key: string): Promise<DesmosApi> {
-  const w = window as unknown as { Desmos?: DesmosApi };
-  if (w.Desmos) return Promise.resolve(w.Desmos);
-  scriptPromise ??= new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = desmosScriptUrl(key);
-    s.async = true;
-    s.onload = () => (w.Desmos ? resolve(w.Desmos) : reject(new Error("Desmos missing")));
-    s.onerror = () => {
-      scriptPromise = null;
-      reject(new Error("Desmos script failed"));
-    };
-    document.head.appendChild(s);
-  });
-  return scriptPromise;
-}
-
 /** The calculator body. Parents never change when the Desmos key is added. */
 export function DesmosSlot({ mode }: { mode: CalcMode }) {
   const key = desmosKey();
   const host = React.useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = React.useState(false);
+  const [state, setState] = React.useState<"loading" | "ready" | "failed">("loading");
 
   React.useEffect(() => {
     if (!key || !host.current) return;
-    let instance: { destroy: () => void } | null = null;
+    let instance: DesmosInstance | null = null;
     let cancelled = false;
+    setState((s) => (s === "failed" ? s : "loading"));
     loadDesmos(key)
       .then((D) => {
         if (cancelled || !host.current) return;
-        // Digital SAT setup: no folders, images or notes.
-        instance =
-          mode === "graphing"
-            ? D.GraphingCalculator(host.current, { keypad: true, expressions: true, settingsMenu: true, zoomButtons: true, border: false, images: false, folders: false, notes: false })
-            : D.ScientificCalculator(host.current, { qwertyKeyboard: true, border: false });
+        instance = mountDesmos(D, host.current, mode);
+        setState("ready");
       })
-      .catch(() => !cancelled && setFailed(true));
+      .catch(() => !cancelled && setState("failed"));
     return () => {
       cancelled = true;
       instance?.destroy();
     };
   }, [key, mode]);
 
-  if (!key || failed) return <DesmosPlaceholder mode={mode} />;
-  return <div ref={host} className="h-full w-full" data-testid="desmos" aria-label={`Desmos ${mode} calculator`} />;
+  if (!key || state === "failed") return <DesmosPlaceholder mode={mode} reason={key ? "failed" : "missing"} />;
+  return (
+    <div className="relative h-full w-full">
+      <div ref={host} className="h-full w-full" data-testid="desmos" aria-label={`Desmos ${mode} calculator`} />
+      {state === "loading" ? (
+        <div className="absolute inset-0 grid place-items-center bg-white text-sm text-muted-foreground" role="status">
+          Loading the calculator…
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function GraphIcon() {
@@ -93,8 +79,8 @@ function GraphIcon() {
   );
 }
 
-/** Placeholder until the Desmos key is set: never a blank box or a dead button. */
-export function DesmosPlaceholder({ mode }: { mode: CalcMode }) {
+/** Shown when no Desmos key is set, or Desmos didn't load: never a blank box or a dead button. */
+export function DesmosPlaceholder({ mode, reason = "missing" }: { mode: CalcMode; reason?: "missing" | "failed" }) {
   const [expr, setExpr] = React.useState("");
   const value = expr.trim() ? calc(expr) : null;
   const open = () => window.open(SAT_URL[mode], "caliber-desmos", "width=540,height=640,noopener");
@@ -112,8 +98,17 @@ export function DesmosPlaceholder({ mode }: { mode: CalcMode }) {
       </svg>
       <div className="relative flex max-w-[320px] flex-col items-center gap-3 rounded-[16px] bg-white/90 p-5 text-center shadow-[0_0_0_1px_var(--border)]">
         <GraphIcon />
-        <p className="text-base font-semibold text-ink">Built-in Desmos calculator coming soon</p>
-        <p className="text-label text-ink-2">We&apos;re adding the official SAT graphing and scientific calculator to this panel.</p>
+        {reason === "failed" ? (
+          <>
+            <p className="text-base font-semibold text-ink">The calculator didn&apos;t load</p>
+            <p className="text-label text-ink-2">Check your connection and open it again, or use Desmos&apos;s SAT calculator in a new window.</p>
+          </>
+        ) : (
+          <>
+            <p className="text-base font-semibold text-ink">Built-in Desmos calculator coming soon</p>
+            <p className="text-label text-ink-2">We&apos;re adding the official SAT graphing and scientific calculator to this panel.</p>
+          </>
+        )}
         <button
           type="button"
           onClick={open}
@@ -162,7 +157,11 @@ export function DesmosWindow({ onClose }: { onClose: () => void }) {
   const [mode, setMode] = React.useState<CalcMode>("graphing");
   const [docked, setDocked] = React.useState(false);
   const [pos, setPos] = React.useState<{ x: number; y: number } | null>(null);
+  const [size, setSize] = React.useState({ w: W, h: H });
   const [dragging, setDragging] = React.useState(false);
+  const sizeRef = React.useRef(size);
+  sizeRef.current = size;
+  const resize = React.useRef<{ x: number; y: number; w: number; h: number } | null>(null);
   const phone = useIsPhone();
   const drag = React.useRef<{ dx: number; dy: number } | null>(null);
   const [mounted, setMounted] = React.useState(false);
@@ -173,7 +172,10 @@ export function DesmosWindow({ onClose }: { onClose: () => void }) {
     setMounted(true);
     setPos({ x: Math.max(16, window.innerWidth - W - 24), y: 88 });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
-    const onResize = () => setPos((p) => (p ? { x: clamp(p.x, 0, window.innerWidth - W), y: clamp(p.y, 0, window.innerHeight - HEADER) } : p));
+    const onResize = () => {
+      setSize((s) => ({ w: clamp(s.w, MIN_W, window.innerWidth), h: clamp(s.h, MIN_H, window.innerHeight) }));
+      setPos((p) => (p ? { x: clamp(p.x, 0, window.innerWidth - sizeRef.current.w), y: clamp(p.y, 0, window.innerHeight - HEADER) } : p));
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
     return () => {
@@ -191,11 +193,32 @@ export function DesmosWindow({ onClose }: { onClose: () => void }) {
   const onPointerMove = (e: React.PointerEvent) => {
     if (!drag.current) return;
     // the title bar can never leave the viewport
-    setPos({ x: clamp(e.clientX - drag.current.dx, 0, window.innerWidth - W), y: clamp(e.clientY - drag.current.dy, 0, window.innerHeight - HEADER) });
+    setPos({ x: clamp(e.clientX - drag.current.dx, 0, window.innerWidth - size.w), y: clamp(e.clientY - drag.current.dy, 0, window.innerHeight - HEADER) });
   };
   const onPointerUp = () => {
     drag.current = null;
     setDragging(false);
+  };
+
+  /* Resize from the bottom-right grip: never smaller than 360 x 320, never past the window. */
+  const onResizeDown = (e: React.PointerEvent) => {
+    resize.current = { x: e.clientX, y: e.clientY, w: size.w, h: size.h };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onResizeMove = (e: React.PointerEvent) => {
+    const r = resize.current;
+    if (!r || !pos) return;
+    setSize({ w: clamp(r.w + e.clientX - r.x, MIN_W, window.innerWidth - pos.x), h: clamp(r.h + e.clientY - r.y, MIN_H, window.innerHeight - pos.y) });
+  };
+  const onResizeUp = () => {
+    resize.current = null;
+  };
+  const onResizeKey = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 40 : 10;
+    const d = { ArrowRight: [step, 0], ArrowLeft: [-step, 0], ArrowDown: [0, step], ArrowUp: [0, -step] }[e.key];
+    if (!d || !pos) return;
+    e.preventDefault();
+    setSize((s) => ({ w: clamp(s.w + d[0], MIN_W, window.innerWidth - pos.x), h: clamp(s.h + d[1], MIN_H, window.innerHeight - pos.y) }));
   };
 
   if (!mounted || !pos) return null;
@@ -205,7 +228,7 @@ export function DesmosWindow({ onClose }: { onClose: () => void }) {
     : docked
       ? "top-0 left-0 h-dvh w-1/2 rounded-none"
       : "rounded-[12px]";
-  const style = phone || docked ? undefined : { left: pos.x, top: pos.y, width: W, height: H };
+  const style = phone || docked ? undefined : { left: pos.x, top: pos.y, width: size.w, height: size.h };
 
   return createPortal(
     <motion.section
@@ -266,6 +289,24 @@ export function DesmosWindow({ onClose }: { onClose: () => void }) {
       <div className="min-h-0 flex-1">
         <DesmosSlot mode={mode} />
       </div>
+      {phone || docked ? null : (
+        <button
+          type="button"
+          aria-label="Resize calculator. Use the arrow keys."
+          title="Drag to resize"
+          data-testid="calculator-resize"
+          onPointerDown={onResizeDown}
+          onPointerMove={onResizeMove}
+          onPointerUp={onResizeUp}
+          onPointerCancel={onResizeUp}
+          onKeyDown={onResizeKey}
+          className="absolute right-0 bottom-0 z-10 grid size-5 cursor-nwse-resize touch-none place-items-end rounded-tl-md p-[3px] text-muted-foreground outline-2 outline-offset-[-2px] outline-transparent focus-visible:outline-ring"
+        >
+          <svg viewBox="0 0 10 10" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" aria-hidden="true">
+            <path d="M9 3 3 9M9 6.5 6.5 9" />
+          </svg>
+        </button>
+      )}
     </motion.section>,
     document.body,
   );
