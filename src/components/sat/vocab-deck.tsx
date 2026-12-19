@@ -219,7 +219,7 @@ export function VocabDeck() {
         <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
           <EmptyState
             art="book"
-            title={statusFilter === "mastered" ? "No mastered words yet" : statusFilter === "learning" ? "Nothing marked to practise" : "No cards here"}
+            title={statusFilter === "mastered" ? "No mastered words yet" : statusFilter === "learning" ? "Nothing marked to practice" : "No cards here"}
             line={statusFilter === "mastered" ? "Mark a word Got it and it moves here." : "Words you mark Still learning gather here for another look."}
             action={
               <Button

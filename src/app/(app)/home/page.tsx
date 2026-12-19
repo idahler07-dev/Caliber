@@ -162,7 +162,7 @@ export default async function HomePage() {
     value: t.scoreEstimate ?? 0,
   }));
 
-  // SAT this week: minutes practised each day, today last
+  // SAT this week: minutes practiced each day, today last
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(now.getTime() - (6 - i) * 86_400_000);
     return { key: formatInTimeZone(d, tz, "yyyy-MM-dd"), label: formatInTimeZone(d, tz, "EEEEE") };

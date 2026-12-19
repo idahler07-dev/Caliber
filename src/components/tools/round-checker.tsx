@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, CheckCircle, ChevronRight, Plus, Trash } from "@/components/ui/icons";
+import { ArrowRight, CheckCircle, Plus, Trash } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Checkbox, Input, Label, NativeSelect } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
@@ -47,10 +47,15 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
   const known = React.useMemo(() => new Map(colleges.map((c) => [c.name, c])), [colleges]);
   const next = React.useRef(4);
   const [rows, setRows] = React.useState<Row[]>([
-    { key: 1, name: "", round: "ED", restrictive: false },
-    { key: 2, name: "", round: "EA", restrictive: false },
-    { key: 3, name: "", round: "RD", restrictive: false },
+    // a realistic, clearable starting plan, so the result means something before any typing
+    { key: 1, name: "Brown University", round: "ED", restrictive: false },
+    { key: 2, name: "University of Chicago", round: "EA", restrictive: false },
+    { key: 3, name: "Amherst College", round: "RD", restrictive: false },
   ]);
+  const clear = () => {
+    next.current += 1;
+    setRows([{ key: next.current, name: "", round: "RD", restrictive: false }]);
+  };
 
   const conflicts = React.useMemo(
     () =>
@@ -65,6 +70,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
     [rows],
   );
   const errors = conflicts.filter((c) => c.severity === "error").length;
+  const named = rows.filter((r) => r.name.trim()).length;
 
   const update = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
@@ -81,31 +87,24 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
   }
 
   return (
-    <div className="mx-auto max-w-[840px] space-y-8 pb-6">
+    <div className="mx-auto max-w-[880px] space-y-8 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="Round checker"
         lede="Which early plans can go together."
       />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_320px] md:items-start">
         <Card className="gap-4 p-6">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Your plan</h2>
-            <span className="text-label text-muted-foreground tabular-nums">{rows.length} of {MAX_ROWS}</span>
-          </div>
-          {/* Phone: the verdict sits in the plan itself, above the rows, not in a floating bar */}
-          <a
-            href="#round-result"
-            data-testid="round-verdict"
-            className="flex min-h-12 items-center justify-between gap-3 rounded-[14px] bg-subtle px-4 shadow-[inset_0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring lg:hidden"
-          >
-            <span className="flex items-center gap-2.5 text-body font-semibold text-ink">
-              <span aria-hidden="true" className={cn("size-2 rounded-full", errors ? "bg-bad-dot" : "bg-ok-dot")} />
-              {errors === 0 ? "No conflicts" : `${errors} conflict${errors === 1 ? "" : "s"}`}
+            <span className="flex items-center gap-3">
+              <span className="num text-[13px] text-muted-foreground">{rows.length} of {MAX_ROWS}</span>
+              <button type="button" onClick={clear} className="hitbox-44 relative text-[13px] font-medium text-ink-2 underline underline-offset-4 hover:text-ink">
+                Clear
+              </button>
             </span>
-            <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
-          </a>
+          </div>
           <datalist id="college-names">
             {Array.from(new Set([...Object.keys(KNOWN_RESTRICTIVE), ...colleges.map((c) => c.name)])).map((n) => (
               <option key={n} value={n} />
@@ -135,7 +134,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
                       <Trash className="size-4" aria-hidden="true" />
                     </button>
                   </div>
-                  <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2">
+                  <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2 max-sm:grid-cols-[minmax(0,1fr)]">
                     <Input
                       id={`college-${r.key}`}
                       list="college-names"
@@ -186,7 +185,11 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
           </Button>
         </Card>
 
-        <Card id="round-result" className="scroll-mt-24 gap-4 p-6 lg:sticky lg:top-28" aria-live="polite" data-testid="round-result">
+        <Card id="round-result" className="scroll-mt-24 gap-4 p-6 md:sticky md:top-28" aria-live="polite" data-testid="round-result">
+          {named === 0 ? (
+            <p className="text-sm text-muted-foreground">Add a college to check your plan.</p>
+          ) : (
+            <>
           <div>
             <div className="text-label font-medium text-muted-foreground">Result</div>
             <div className="mt-1 flex items-center gap-3 text-[32px] leading-10 font-semibold tracking-[-0.03em] text-ink tabular-nums">
@@ -208,6 +211,8 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
                 </li>
               ))}
             </ul>
+          )}
+            </>
           )}
           <Link
             href={isSignedIn ? "/applications" : "/sign-in?next=%2Fapplications"}

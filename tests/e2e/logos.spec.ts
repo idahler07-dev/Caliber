@@ -29,14 +29,13 @@ test.describe("public", () => {
     await expectLoaded(page.locator('img[data-illustration="search"]'));
   });
 
-  test("English converter shows each test maker's logo alone, named for screen readers", async ({ page }) => {
+  test("English converter names each scale in plain text, no maker logos", async ({ page }) => {
     await page.goto("/tools/english-converter");
-    await page.getByRole("button", { name: /^Test:/ }).click();
-    for (const id of ["toefl", "ielts", "duolingo-english-test"]) {
-      await expectLoaded(page.locator(`img[data-org-logo="${id}"]`).first());
-    }
-    await expect(page.getByRole("menuitemradio", { name: "IELTS Academic" }).or(page.getByTestId("pick-sheet").getByRole("radio", { name: "IELTS Academic" }))).toBeVisible();
-    await page.keyboard.press("Escape");
+    const tests = page.getByRole("radiogroup", { name: "Test" });
+    for (const name of ["IELTS", "TOEFL", "Duolingo"]) await expect(tests.getByRole("radio", { name })).toBeVisible();
+    await tests.getByRole("radio", { name: "TOEFL" }).click();
+    await expect(page.getByRole("radiogroup", { name: "TOEFL scale" }).getByRole("radio", { name: "Band (1–6)" })).toBeVisible();
+    await expect(page.locator("img[data-org-logo]")).toHaveCount(0);
     await expect(page.locator("footer")).toContainText("not affiliated with Caliber");
   });
 });

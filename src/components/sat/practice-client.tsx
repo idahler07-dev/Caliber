@@ -174,7 +174,7 @@ export function ReviewClient() {
             line="Missed questions come back after 1, 3, 7 and 21 days, so they stick."
             action={
               <Button asChild variant="secondary">
-                <Link href="/sat/practice">Practise a few</Link>
+                <Link href="/sat/practice">Practice a few</Link>
               </Button>
             }
           />

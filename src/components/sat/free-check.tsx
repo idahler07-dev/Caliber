@@ -192,7 +192,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
             <ul className="space-y-3 text-body text-ink-2">
               {[
                 "A score range for Reading and Writing and for Math",
-                "The skills to practise first",
+                "Priority skills to target first",
                 "3 questions per skill area, easy to hard",
                 "No timer. Skip any question.",
               ].map((t) => (

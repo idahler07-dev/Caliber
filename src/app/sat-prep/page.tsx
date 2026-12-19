@@ -15,13 +15,13 @@ export const metadata = {
 
 const STEPS = [
   { n: "1", title: "Take the free check", body: `${DIAGNOSTIC_LABEL}. A score range and the skills to fix first.`, mock: <ScorePreview /> },
-  { n: "2", title: "Practise by skill", body: "Your weakest skills first, in the test layout.", mock: <SkillsPreview /> },
-  { n: "3", title: "Take full tests", body: "Both sections, timed, with the break and a score at the end.", mock: <FullTestPreview /> },
+  { n: "2", title: "Practice by skill", body: "Your weakest skills first, in the test layout.", mock: <SkillsPreview /> },
+  { n: "3", title: "Take full tests", body: "2 adaptive modules per section + 10-min break.", mock: <FullTestPreview /> },
 ];
 
 const FEATURES = [
   { title: "Timed modules", body: "Two modules per section, timed as on test day, with a review page before you submit.", mock: <TimerPreview /> },
-  { title: "Mistakes come back", body: "A missed question returns after 1, 3, 7 and 21 days.", mock: <ReviewDaysPreview /> },
+  { title: "Mistakes come back", body: "Spaced review: Day 1, 3, 7, 21", mock: <ReviewDaysPreview /> },
   /* Until NEXT_PUBLIC_DESMOS_API_KEY is set the built-in Desmos panel is a placeholder, so the card says so (Daler, Dec 19). */
   desmosKey()
     ? { title: "Test-day tools", body: "The Desmos graphing calculator and reference sheet in every Math question.", mock: <ToolsPreview />, soon: false }

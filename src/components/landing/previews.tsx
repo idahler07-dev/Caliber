@@ -611,23 +611,31 @@ export function TimerPreview() {
   );
 }
 
-/* SAT prep: when a missed question comes back. */
+/* SAT prep: when a missed question comes back, as a timeline (Day 1 → 3 → 7 → 21), the next review in orange. */
 export function ReviewDaysPreview() {
+  const days = [1, 3, 7, 21];
+  const done = 2;
   return (
-    <div className="rounded-[16px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-sm)]">
-      <div className="flex items-center gap-2 text-label font-semibold text-ink">
+    <div className="rounded-[12px] border border-line bg-surface p-4">
+      <div className="flex items-center gap-2 text-[13px] font-semibold text-ink">
         <RotateCcw className="size-4" aria-hidden="true" />
-        Missed: Boundaries, question 12
+        Boundaries · Q12
       </div>
-      <ol className="mt-3 grid grid-cols-4 gap-2 text-center">
-        {[
-          ["Day 1", true],
-          ["Day 3", true],
-          ["Day 7", false],
-          ["Day 21", false],
-        ].map(([d, done]) => (
-          <li key={d as string} className={cn("rounded-[10px] px-1 py-2 text-caption font-semibold", done ? "bg-ok-bg text-ok-dark" : "bg-tile text-ink-2")}>
-            {d}
+      <ol className="mt-4 flex items-center" aria-label="Review days">
+        {days.map((d, i) => (
+          <li key={d} className="flex flex-1 items-center last:flex-none">
+            <span className="flex flex-col items-center gap-1">
+              <span
+                className={cn(
+                  "num grid size-7 place-items-center rounded-full text-[12px] font-semibold",
+                  i < done ? "bg-ink text-white" : i === done ? "border-2 border-accent-brand text-ink" : "border border-line-strong text-ink-2",
+                )}
+              >
+                {d}
+              </span>
+              <span className="text-[12px] text-muted-foreground">Day {d}</span>
+            </span>
+            {i < days.length - 1 ? <span className={cn("mx-1 mb-5 h-px flex-1", i < done - 1 ? "bg-ink" : "bg-line-strong")} /> : null}
           </li>
         ))}
       </ol>

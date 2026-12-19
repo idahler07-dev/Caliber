@@ -58,7 +58,7 @@ const COHESION_LABEL: Record<NarrativeCheck["cohesion"], string> = {
   strong: "Clear thread",
   some: "Partly connected",
   thin: "Not connected yet",
-  unknown: "Too early to tell",
+  unknown: "Add 3 activities to unlock your narrative review.",
 };
 
 export function NarrativeCheckCard({ check }: { check: NarrativeCheck }) {

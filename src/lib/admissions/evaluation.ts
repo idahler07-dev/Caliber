@@ -323,7 +323,7 @@ export function checkNarrativeCohesion(input: NarrativeInput): NarrativeCheck {
 
   const tips: string[] = [];
   if (!major) tips.push("Add an intended major, even a rough one, so your application can point somewhere.");
-  if (pieces.length < 3) tips.push("Add at least three activities or honors; there is too little to read a story yet.");
+  if (pieces.length < 3) tips.push("Add 3 activities to unlock your narrative review.");
 
   if (!major || pieces.length < 3) {
     return {

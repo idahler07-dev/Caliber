@@ -32,7 +32,7 @@ const COLLEGES: [name: string, short: string][] = [
 function Mark({ name, short, logo }: { name: string; short: string; logo: boolean }) {
   const src = logo ? collegeLogoPath(name) : undefined;
   return (
-    <li className="flex shrink-0 items-center px-6 sm:px-10">
+    <li className="flex shrink-0 items-center px-5 sm:px-7">
       {src ? (
         // the college's own mark alone, no name beside it; whole file shown, never cropped
         <img
@@ -41,10 +41,10 @@ function Mark({ name, short, logo }: { name: string; short: string; logo: boolea
           title={`${name} logo · ${COLLEGE_LOGO_SOURCE_LABEL}`}
           loading="lazy"
           decoding="async"
-          className="h-14 w-auto max-w-28 object-contain sm:h-20 sm:max-w-40"
+          className="h-6 w-auto max-w-[84px] object-contain opacity-60 contrast-[1.1] grayscale"
         />
       ) : (
-        <span className="text-[22px] font-semibold tracking-[-0.03em] whitespace-nowrap text-muted-foreground">{short}</span>
+        <span className="text-[15px] font-semibold tracking-[-0.02em] whitespace-nowrap text-ink-muted">{short}</span>
       )}
     </li>
   );
@@ -56,7 +56,7 @@ export function CollegeRibbon({ count }: { count: string }) {
   const logo = marks.length >= 6;
   const shown = logo ? marks : COLLEGES;
   return (
-    <section aria-labelledby="ribbon-title" className="border-y bg-subtle py-10 sm:py-12">
+    <section aria-labelledby="ribbon-title" className="border-y border-line py-8">
       <h2 id="ribbon-title" className="sr-only">
         Colleges in Caliber
       </h2>
@@ -67,7 +67,7 @@ export function CollegeRibbon({ count }: { count: string }) {
           ))}
         </ul>
       </div>
-      <p className="mx-auto mt-8 max-w-xl px-4 text-center text-body text-ink-2">
+      <p className="num mx-auto mt-5 max-w-xl px-4 text-center text-[13px] text-ink-muted">
         {count} US colleges, from official admissions pages.
       </p>
     </section>

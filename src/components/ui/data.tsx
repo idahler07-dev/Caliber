@@ -492,7 +492,7 @@ export function WeekDots({ days, className }: { days: { label: string; done: boo
             <span className={cn("text-[12px] font-medium leading-none", d.today ? "text-ink" : "text-muted-foreground")} aria-hidden="true">
               {d.label}
             </span>
-            <span className="sr-only">{d.done ? "practised" : d.today ? "today, not yet" : "no practice"}</span>
+            <span className="sr-only">{d.done ? "practiced" : d.today ? "today, not yet" : "no practice"}</span>
           </li>
         ))}
       </ol>
