@@ -1,7 +1,6 @@
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
-import readline from "node:readline";
 import { PrismaPg } from "@prisma/adapter-pg";
 import {
   ApplicationPlatform,
@@ -12,16 +11,23 @@ import {
   TestPolicy,
 } from "../src/generated/prisma/client";
 import {
-  SCORECARD_FIELDS,
-  mapScorecardSchool,
-  type ScorecardMappedCollege,
-} from "../src/lib/admissions/scorecard";
+  collegeColumns,
+  isDefaultImport,
+  loadCollegeRecords,
+  type CollegeRecord,
+} from "../src/lib/admissions/college-data";
 
-type ScorecardApiSchool = Parameters<typeof mapScorecardSchool>[0];
+/**
+ * Loads every college in data/colleges/*.json into the database.
+ *
+ *   pnpm colleges:import          degree-granting colleges that are open (about 3,850)
+ *   pnpm colleges:import --all    also certificate-only and closed schools (about 6,270)
+ *
+ * Rebuild the JSON from new Scorecard / HUD files with scripts/build-colleges-data.py.
+ * Safe to re-run: it matches on Scorecard ID. An aid or test policy set by hand
+ * is kept, unless the curated list in this file covers that college.
+ */
 
-const SCORECARD_BASE =
-  "https://api.data.gov/ed/collegescorecard/v1/schools.json";
-const PER_PAGE = 100;
 const BATCH_SIZE = 25;
 
 export function deduplicateSlug(
@@ -2352,147 +2358,79 @@ for (const overlay of CURATED_OVERLAYS) {
   }
 }
 
-async function fetchScorecardPage(
-  page: number,
-  apiKey: string,
-): Promise<{
-  metadata: { total: number; page: number; per_page: number };
-  results: ScorecardApiSchool[];
-}> {
-  const params = new URLSearchParams({
-    api_key: apiKey,
-    "school.degrees_awarded.predominant": "3",
-    "latest.student.size__range": "500..",
-    sort: "latest.student.size:desc",
-    per_page: String(PER_PAGE),
-    page: String(page),
-    fields: SCORECARD_FIELDS.join(","),
-  });
+type CdsIntlRow = {
+  scorecardName: string;
+  state: string;
+  policy: string;
+  avgIntlAwardUsd: number | null;
+  intlRecipientsCount: number | null;
+};
 
-  const url = `${SCORECARD_BASE}?${params.toString()}`;
-  let lastError: unknown;
+type AidPayload = {
+  intlAidPolicy: IntlAidPolicy;
+  meetsFullNeedIntl: boolean;
+  meritAidIntl: boolean;
+  isfaaAccepted: boolean;
+  cssProfileRequired: boolean;
+  cssFeeWaiverAvailable: boolean;
+  avgIntlAwardUsd?: number;
+  intlRecipientsCount?: number;
+  aidDeadlineNote?: string;
+};
 
-  for (let attempt = 1; attempt <= 5; attempt++) {
-    try {
-      const res = await fetch(url);
-      if (res.status === 429) {
-        const retryAfterSec = Number(res.headers.get("retry-after") || "0");
-        const waitMs = Math.max(retryAfterSec * 1000, attempt * 12000);
-        console.warn(`Rate limited on page ${page}, waiting ${waitMs}ms...`);
-        lastError = new Error(`HTTP 429 rate limited on page ${page}`);
-        await new Promise((r) => setTimeout(r, waitMs));
-        continue;
+function aidFromCds(c: CollegeRecord, cds: CdsIntlRow): AidPayload | undefined {
+  const base = {
+    isfaaAccepted: false,
+    cssFeeWaiverAvailable: false,
+    avgIntlAwardUsd: cds.avgIntlAwardUsd ?? undefined,
+    intlRecipientsCount: cds.intlRecipientsCount ?? undefined,
+  };
+  const isPublic = c.ownership === "PUBLIC";
+  switch (cds.policy) {
+    case "Need-Based":
+      return { ...base, intlAidPolicy: "NEED_AWARE", meetsFullNeedIntl: false, meritAidIntl: false, cssProfileRequired: true };
+    case "Need & Merit":
+      return { ...base, intlAidPolicy: "NEED_AWARE", meetsFullNeedIntl: false, meritAidIntl: true, cssProfileRequired: true };
+    case "Merit":
+      return { ...base, intlAidPolicy: isPublic ? "NONE" : "LIMITED", meetsFullNeedIntl: false, meritAidIntl: true, cssProfileRequired: false };
+    case "No Aid":
+      return { ...base, intlAidPolicy: "NONE", meetsFullNeedIntl: false, meritAidIntl: false, cssProfileRequired: false, avgIntlAwardUsd: 0, intlRecipientsCount: 0 };
+    default:
+      if (cds.avgIntlAwardUsd !== null && cds.avgIntlAwardUsd > 0) {
+        return { ...base, intlAidPolicy: isPublic ? "NONE" : "LIMITED", meetsFullNeedIntl: false, meritAidIntl: true, cssProfileRequired: false };
       }
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status} on page ${page}`);
-      }
-      return (await res.json()) as {
-        metadata: { total: number; page: number; per_page: number };
-        results: ScorecardApiSchool[];
-      };
-    } catch (err) {
-      lastError = err;
-      await new Promise((r) => setTimeout(r, attempt * 2000));
-    }
+      return undefined;
   }
-  throw lastError instanceof Error ? lastError : new Error(String(lastError));
 }
 
-function parseCsvLine(line: string): string[] {
-  const fields: string[] = [];
-  let current = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (inQuotes) {
-      if (ch === '"' && line[i + 1] === '"') {
-        current += '"';
-        i++;
-      } else if (ch === '"') {
-        inQuotes = false;
-      } else {
-        current += ch;
-      }
-    } else if (ch === '"') {
-      inQuotes = true;
-    } else if (ch === ",") {
-      fields.push(current);
-      current = "";
-    } else {
-      current += ch;
-    }
-  }
-  fields.push(current);
-  return fields;
-}
-
-function toOptNumber(raw: string | undefined): number | null {
-  if (!raw || raw === "NA" || raw === "NULL" || raw === "PS") return null;
-  const n = Number(raw);
-  return Number.isFinite(n) ? n : null;
-}
-
-async function loadScorecardCsv(csvPath: string): Promise<ScorecardApiSchool[]> {
-  const stream = fs.createReadStream(csvPath, { encoding: "utf8" });
-  const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
-  let headerIndex: Record<string, number> | null = null;
-  const results: ScorecardApiSchool[] = [];
-
-  for await (const line of rl) {
-    if (!line) continue;
-    if (!headerIndex) {
-      const headers = parseCsvLine(line.replace(/^\uFEFF/, ""));
-      headerIndex = {};
-      headers.forEach((h, idx) => {
-        headerIndex![h] = idx;
-      });
-      continue;
-    }
-
-    const cols = parseCsvLine(line);
-    const get = (name: string) => {
-      const idx = headerIndex![name];
-      return idx === undefined ? undefined : cols[idx];
+function fallbackAid(c: CollegeRecord, cds?: CdsIntlRow): AidPayload {
+  const none = { meetsFullNeedIntl: false, meritAidIntl: false, isfaaAccepted: false, cssProfileRequired: false, cssFeeWaiverAvailable: false };
+  if (c.ownership === "PUBLIC") {
+    return {
+      ...none,
+      intlAidPolicy: "NONE",
+      aidDeadlineNote:
+        "Public US college: federal and state need-based aid is not available to non-resident international undergraduates.",
     };
-
-    if (get("PREDDEG") !== "3") continue;
-    const ugds = toOptNumber(get("UGDS"));
-    if (ugds === null || ugds < 500) continue;
-
-    results.push({
-      id: toOptNumber(get("UNITID")),
-      "school.name": get("INSTNM") || null,
-      "school.city": get("CITY") || null,
-      "school.state": get("STABBR") || null,
-      "school.school_url": get("INSTURL") || null,
-      "school.ownership": toOptNumber(get("CONTROL")),
-      "school.locale": toOptNumber(get("LOCALE")),
-      "latest.student.size": ugds,
-      "latest.admissions.admission_rate.overall": toOptNumber(get("ADM_RATE")),
-      "latest.admissions.sat_scores.25th_percentile.critical_reading":
-        toOptNumber(get("SATVR25")),
-      "latest.admissions.sat_scores.75th_percentile.critical_reading":
-        toOptNumber(get("SATVR75")),
-      "latest.admissions.sat_scores.25th_percentile.math": toOptNumber(
-        get("SATMT25"),
-      ),
-      "latest.admissions.sat_scores.75th_percentile.math": toOptNumber(
-        get("SATMT75"),
-      ),
-      "latest.cost.attendance.academic_year": toOptNumber(get("COSTT4_A")),
-      "latest.cost.tuition.out_of_state": toOptNumber(get("TUITIONFEE_OUT")),
-      "latest.student.demographics.race_ethnicity.non_resident_alien":
-        toOptNumber(get("UGDS_NRA")),
-      "latest.student.retention_rate.four_year.full_time": toOptNumber(
-        get("RET_FT4"),
-      ),
-      "latest.completion.completion_rate_4yr_150nt": toOptNumber(
-        get("C150_4"),
-      ),
-    });
   }
+  return {
+    ...none,
+    intlAidPolicy: "UNKNOWN",
+    avgIntlAwardUsd: cds?.avgIntlAwardUsd ?? undefined,
+    intlRecipientsCount: cds?.intlRecipientsCount ?? undefined,
+    aidDeadlineNote:
+      "International aid policy not yet verified: check the college's international financial aid page.",
+  };
+}
 
-  return results;
+function isCaPublicTestBlind(name: string): boolean {
+  return (
+    name.startsWith("University of California-") ||
+    name.startsWith("California State University") ||
+    name.startsWith("California Polytechnic") ||
+    name === "San Diego State University" ||
+    name === "San Jose State University"
+  );
 }
 
 async function main() {
@@ -2500,285 +2438,129 @@ async function main() {
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set.");
   }
+  const includeAll = process.argv.includes("--all");
 
-  const csvFlagIdx = process.argv.indexOf("--csv");
-  const csvPath =
-    (csvFlagIdx !== -1 ? process.argv[csvFlagIdx + 1] : undefined) ||
-    process.env.SCORECARD_CSV_PATH;
-
-  const apiKey = process.env.COLLEGE_SCORECARD_API_KEY || "DEMO_KEY";
   const adapter = new PrismaPg({ connectionString });
   const prisma = new PrismaClient({ adapter });
 
   try {
-    let allSchools: ScorecardApiSchool[];
-    if (csvPath) {
-      console.log(`Loading 4-year colleges from Scorecard CSV: ${csvPath}...`);
-      allSchools = await loadScorecardCsv(csvPath);
-      console.log(`Loaded ${allSchools.length} 4-year colleges from CSV.`);
-    } else {
-      console.log("Fetching page 0 from US College Scorecard API...");
-      const firstPage = await fetchScorecardPage(0, apiKey);
-      const total = firstPage.metadata.total;
-      const totalPages = Math.ceil(total / PER_PAGE);
-      console.log(`Found ${total} 4-year colleges across ${totalPages} pages.`);
-
-      allSchools = [...firstPage.results];
-      for (let page = 1; page < totalPages; page++) {
-        if (apiKey === "DEMO_KEY") {
-          await new Promise((r) => setTimeout(r, 4500));
-        }
-        const data = await fetchScorecardPage(page, apiKey);
-        allSchools.push(...data.results);
-        if ((page + 1) % 4 === 0 || page === totalPages - 1) {
-          console.log(`Fetched ${allSchools.length}/${total} colleges...`);
-        }
-      }
-    }
-
-    const usedSlugs = new Set<string>();
-    const mapped: Array<ScorecardMappedCollege & { finalSlug: string }> = [];
-    for (const raw of allSchools) {
-      const item = mapScorecardSchool(raw);
-      if (!item) continue;
-      const finalSlug = deduplicateSlug(
-        item.slug,
-        item.state,
-        item.scorecardId ?? 0,
-        usedSlugs,
-      );
-      mapped.push({ ...item, finalSlug });
-    }
+    const all = loadCollegeRecords();
+    const records = includeAll ? all : all.filter(isDefaultImport);
+    console.log(
+      `Loaded ${all.length} colleges from data/colleges; importing ${records.length}${includeAll ? " (--all)" : " degree-granting, open colleges"}.`,
+    );
 
     const cdsPath = path.resolve(process.cwd(), "data/cds-intl-aid.json");
-    type CdsIntlRow = {
-      scorecardName: string;
-      state: string;
-      policy: string;
-      avgIntlAwardUsd: number | null;
-      intlRecipientsCount: number | null;
-    };
     const cdsByName = new Map<string, CdsIntlRow>();
     if (fs.existsSync(cdsPath)) {
       const rawCds = JSON.parse(fs.readFileSync(cdsPath, "utf8")) as CdsIntlRow[];
-      for (const row of rawCds) {
-        cdsByName.set(row.scorecardName.toLowerCase(), row);
-      }
+      for (const row of rawCds) cdsByName.set(row.scorecardName.toLowerCase(), row);
       console.log(`Loaded ${cdsByName.size} CDS international aid records.`);
     }
 
-    console.log(`Upserting ${mapped.length} colleges into database...`);
-    let upserted = 0;
+    // Existing rows: match by Scorecard ID, else (rows imported before IDs were stored) by name + city + state.
+    const existing = await prisma.college.findMany({
+      select: { id: true, slug: true, name: true, city: true, state: true, scorecardId: true, testPolicy: true },
+    });
+    const byScorecardId = new Map(existing.filter((e) => e.scorecardId !== null).map((e) => [e.scorecardId!, e]));
+    const byPlace = new Map(
+      existing.filter((e) => e.scorecardId === null).map((e) => [`${e.name}|${e.city}|${e.state}`.toLowerCase(), e]),
+    );
+    const slugOwner = new Map(existing.map((e) => [e.slug, e.id]));
+
+    let created = 0;
+    let updated = 0;
     let curatedCount = 0;
-    let aidUpsertedCount = 0;
     const now = new Date();
 
-    for (let i = 0; i < mapped.length; i += BATCH_SIZE) {
-      const batch = mapped.slice(i, i + BATCH_SIZE);
+    for (let i = 0; i < records.length; i += BATCH_SIZE) {
+      const batch = records.slice(i, i + BATCH_SIZE);
+      // Resolve slugs serially so two new colleges never race for one slug.
+      const planned = batch.map((c) => {
+        const match = byScorecardId.get(c.scorecardId) ?? byPlace.get(`${c.name}|${c.city}|${c.state}`.toLowerCase());
+        const owner = slugOwner.get(c.slug);
+        const slug = owner === undefined || owner === match?.id ? c.slug : match ? match.slug : `${c.slug}-${c.scorecardId}`;
+        slugOwner.set(slug, match?.id ?? `pending-${c.scorecardId}`);
+        return { c, match, slug };
+      });
+
       await Promise.all(
-        batch.map(async (c) => {
+        planned.map(async ({ c, match, slug }) => {
           const overlay = OVERLAY_BY_NAME.get(c.name.toLowerCase());
           const cds = cdsByName.get(c.name.toLowerCase());
-          const isCaPublicTestBlind =
-            c.name.startsWith("University of California-") ||
-            c.name.startsWith("California State University") ||
-            c.name.startsWith("California Polytechnic") ||
-            c.name === "San Diego State University" ||
-            c.name === "San Jose State University";
-          const effectiveTestPolicy =
-            overlay?.testPolicy ?? (isCaPublicTestBlind ? "TEST_BLIND" : undefined);
+          const dataTestPolicy: TestPolicy =
+            overlay?.testPolicy ??
+            (isCaPublicTestBlind(c.name) ? "TEST_BLIND" : undefined) ??
+            c.testPolicy ??
+            (c.sat25 !== null ? "TEST_OPTIONAL" : "UNKNOWN");
+          const columns = collegeColumns(c);
 
-          const college = await prisma.college.upsert({
-            where: { slug: c.finalSlug },
-            update: {
-              name: c.name,
-              shortName: overlay?.shortName ?? undefined,
-              city: c.city,
-              state: c.state,
-              region: c.region,
-              control: c.control,
-              setting: c.setting,
-              size: c.size,
-              undergradCount: c.undergradCount,
-              admitRate: c.admitRate,
-              sat25: c.sat25,
-              sat75: c.sat75,
-              costOfAttendance: c.costOfAttendance,
-              tuition: c.tuition,
-              intlPercent: c.intlPercent,
-              retentionRate: c.retentionRate,
-              graduationRate: c.graduationRate,
-              websiteUrl: c.websiteUrl,
-              testPolicy: effectiveTestPolicy,
-              popularMajors: overlay?.popularMajors ?? undefined,
-              isSample: false,
-            },
-            create: {
-              slug: c.finalSlug,
-              name: c.name,
-              shortName: overlay?.shortName ?? null,
-              city: c.city,
-              state: c.state,
-              region: c.region,
-              control: c.control,
-              setting: c.setting,
-              size: c.size,
-              undergradCount: c.undergradCount,
-              admitRate: c.admitRate,
-              sat25: c.sat25,
-              sat75: c.sat75,
-              costOfAttendance: c.costOfAttendance,
-              tuition: c.tuition,
-              intlPercent: c.intlPercent,
-              retentionRate: c.retentionRate,
-              graduationRate: c.graduationRate,
-              websiteUrl: c.websiteUrl,
-              testPolicy: effectiveTestPolicy ?? "TEST_OPTIONAL",
-              popularMajors: overlay?.popularMajors ?? [],
-              isSample: false,
-            },
-          });
+          const college = match
+            ? await prisma.college.update({
+                where: { id: match.id },
+                data: {
+                  ...columns,
+                  slug,
+                  shortName: overlay?.shortName ?? undefined,
+                  popularMajors: overlay?.popularMajors ?? undefined,
+                  // Keep a test policy set by hand unless a curated overlay says otherwise.
+                  ...(overlay?.testPolicy || match.testPolicy === "UNKNOWN" ? { testPolicy: dataTestPolicy } : {}),
+                },
+              })
+            : await prisma.college.create({
+                data: {
+                  ...columns,
+                  slug,
+                  shortName: overlay?.shortName ?? null,
+                  popularMajors: overlay?.popularMajors ?? [],
+                  testPolicy: dataTestPolicy,
+                },
+              });
+          if (match) updated++;
+          else created++;
 
           const existingSource = await prisma.dataSource.findFirst({
-            where: {
-              collegeId: college.id,
-              sourceName: "US College Scorecard",
-            },
+            where: { collegeId: college.id, sourceName: "US College Scorecard" },
           });
           if (existingSource) {
-            await prisma.dataSource.update({
-              where: { id: existingSource.id },
-              data: { checkedAt: now },
-            });
+            await prisma.dataSource.update({ where: { id: existingSource.id }, data: { checkedAt: now } });
           } else {
             await prisma.dataSource.create({
               data: {
                 collegeId: college.id,
                 category: "admissions",
                 sourceName: "US College Scorecard",
-                sourceUrl: "https://collegescorecard.ed.gov/",
+                sourceUrl: `https://collegescorecard.ed.gov/school/?${c.scorecardId}`,
                 checkedAt: now,
+                notes: "Most recent cohorts file. Local rent: HUD Fair Market Rents.",
               },
             });
           }
 
-          let aidPayload:
-            | {
-                intlAidPolicy: IntlAidPolicy;
-                meetsFullNeedIntl: boolean;
-                meritAidIntl: boolean;
-                isfaaAccepted: boolean;
-                cssProfileRequired: boolean;
-                cssFeeWaiverAvailable: boolean;
-                avgIntlAwardUsd?: number;
-                intlRecipientsCount?: number;
-                aidDeadlineNote?: string;
-              }
-            | undefined;
-
+          // Curated overlay or CDS data always wins; the generic fallback only fills an empty slot,
+          // so a policy verified on the Manage screen is never replaced.
+          let aid: AidPayload | undefined;
           if (overlay) {
             curatedCount++;
-            aidPayload = {
+            aid = {
               ...overlay.aid,
-              avgIntlAwardUsd:
-                overlay.aid.avgIntlAwardUsd ?? cds?.avgIntlAwardUsd ?? undefined,
+              avgIntlAwardUsd: overlay.aid.avgIntlAwardUsd ?? cds?.avgIntlAwardUsd ?? undefined,
               intlRecipientsCount: cds?.intlRecipientsCount ?? undefined,
             };
           } else if (cds) {
-            const p = cds.policy;
-            if (p === "Need-Based") {
-              aidPayload = {
-                intlAidPolicy: "NEED_AWARE",
-                meetsFullNeedIntl: false,
-                meritAidIntl: false,
-                isfaaAccepted: false,
-                cssProfileRequired: true,
-                cssFeeWaiverAvailable: false,
-                avgIntlAwardUsd: cds.avgIntlAwardUsd ?? undefined,
-                intlRecipientsCount: cds.intlRecipientsCount ?? undefined,
-              };
-            } else if (p === "Need & Merit") {
-              aidPayload = {
-                intlAidPolicy: "NEED_AWARE",
-                meetsFullNeedIntl: false,
-                meritAidIntl: true,
-                isfaaAccepted: false,
-                cssProfileRequired: true,
-                cssFeeWaiverAvailable: false,
-                avgIntlAwardUsd: cds.avgIntlAwardUsd ?? undefined,
-                intlRecipientsCount: cds.intlRecipientsCount ?? undefined,
-              };
-            } else if (p === "Merit") {
-              aidPayload = {
-                intlAidPolicy: c.control === "PUBLIC" ? "NONE" : "LIMITED",
-                meetsFullNeedIntl: false,
-                meritAidIntl: true,
-                isfaaAccepted: false,
-                cssProfileRequired: false,
-                cssFeeWaiverAvailable: false,
-                avgIntlAwardUsd: cds.avgIntlAwardUsd ?? undefined,
-                intlRecipientsCount: cds.intlRecipientsCount ?? undefined,
-              };
-            } else if (p === "No Aid") {
-              aidPayload = {
-                intlAidPolicy: "NONE",
-                meetsFullNeedIntl: false,
-                meritAidIntl: false,
-                isfaaAccepted: false,
-                cssProfileRequired: false,
-                cssFeeWaiverAvailable: false,
-                avgIntlAwardUsd: 0,
-                intlRecipientsCount: 0,
-              };
-            } else if (cds.avgIntlAwardUsd !== null && cds.avgIntlAwardUsd > 0) {
-              aidPayload = {
-                intlAidPolicy: c.control === "PUBLIC" ? "NONE" : "LIMITED",
-                meetsFullNeedIntl: false,
-                meritAidIntl: true,
-                isfaaAccepted: false,
-                cssProfileRequired: false,
-                cssFeeWaiverAvailable: false,
-                avgIntlAwardUsd: cds.avgIntlAwardUsd,
-                intlRecipientsCount: cds.intlRecipientsCount ?? undefined,
-              };
-            }
+            aid = aidFromCds(c, cds);
           }
-
-          if (!aidPayload && c.control === "PUBLIC") {
-            aidPayload = {
-              intlAidPolicy: "NONE",
-              meetsFullNeedIntl: false,
-              meritAidIntl: false,
-              isfaaAccepted: false,
-              cssProfileRequired: false,
-              cssFeeWaiverAvailable: false,
-              aidDeadlineNote:
-                "Public US university — federal and state need-based aid is not available to non-resident international undergraduates.",
-            };
-          } else if (!aidPayload) {
-            aidPayload = {
-              intlAidPolicy: "UNKNOWN",
-              meetsFullNeedIntl: false,
-              meritAidIntl: false,
-              isfaaAccepted: false,
-              cssProfileRequired: false,
-              cssFeeWaiverAvailable: false,
-              avgIntlAwardUsd: cds?.avgIntlAwardUsd ?? undefined,
-              intlRecipientsCount: cds?.intlRecipientsCount ?? undefined,
-              aidDeadlineNote:
-                "International aid policy not yet verified — check the college's international financial aid page.",
-            };
-          }
-
-          if (aidPayload) {
-            aidUpsertedCount++;
+          if (aid) {
             await prisma.collegeAid.upsert({
               where: { collegeId: college.id },
-              update: aidPayload,
-              create: {
-                collegeId: college.id,
-                ...aidPayload,
-              },
+              update: { ...aid, netPriceCalcUrl: c.netPriceCalcUrl },
+              create: { collegeId: college.id, ...aid, netPriceCalcUrl: c.netPriceCalcUrl },
+            });
+          } else {
+            await prisma.collegeAid.upsert({
+              where: { collegeId: college.id },
+              update: { netPriceCalcUrl: c.netPriceCalcUrl },
+              create: { collegeId: college.id, ...fallbackAid(c, cds), netPriceCalcUrl: c.netPriceCalcUrl },
             });
           }
 
@@ -2786,17 +2568,12 @@ async function main() {
             await prisma.collegeRequirement.upsert({
               where: { collegeId: college.id },
               update: overlay.requirements,
-              create: {
-                collegeId: college.id,
-                ...overlay.requirements,
-              },
+              create: { collegeId: college.id, ...overlay.requirements },
             });
           }
 
           if (overlay?.rounds && overlay.rounds.length > 0) {
-            await prisma.collegeRound.deleteMany({
-              where: { collegeId: college.id },
-            });
+            await prisma.collegeRound.deleteMany({ where: { collegeId: college.id } });
             await prisma.collegeRound.createMany({
               data: overlay.rounds.map((r) => ({
                 collegeId: college.id,
@@ -2812,15 +2589,13 @@ async function main() {
           }
         }),
       );
-      upserted += batch.length;
-      if (upserted % 250 === 0 || upserted === mapped.length) {
-        console.log(`Upserted ${upserted}/${mapped.length} colleges...`);
+      const done = Math.min(i + BATCH_SIZE, records.length);
+      if (done % 500 < BATCH_SIZE || done === records.length) {
+        console.log(`Imported ${done}/${records.length} colleges...`);
       }
     }
 
-    console.log(
-      `Done! Upserted ${upserted} real colleges (${curatedCount} curated overlays, ${aidUpsertedCount} total CollegeAid records).`,
-    );
+    console.log(`Done: ${created} new, ${updated} updated, ${curatedCount} with curated overlays.`);
   } finally {
     await prisma.$disconnect();
   }
