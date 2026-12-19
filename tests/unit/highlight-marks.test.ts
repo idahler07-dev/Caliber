@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMark } from "@/components/sat/highlight-text";
+import { addMark } from "@/lib/sat/marks";
 
 describe("addMark", () => {
   it("keeps separate marks sorted", () => {
