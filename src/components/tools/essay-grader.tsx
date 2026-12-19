@@ -175,7 +175,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
               </p>
             ) : null}
           </div>
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_7rem]">
+          <div className={cn("grid gap-3", custom && "sm:grid-cols-[minmax(0,1fr)_7rem]")}>
             <div className="space-y-1.5">
               <Label htmlFor="grader-type">Essay type</Label>
               <NativeSelect id="grader-type" value={type} onChange={(e) => setType(e.target.value as EssayType)}>

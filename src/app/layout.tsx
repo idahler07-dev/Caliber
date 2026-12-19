@@ -6,8 +6,8 @@ import { en } from "@/messages/en";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-/* Serif only for the hero H1 and major section H2s (Daler, Dec 18). */
-const serif = Source_Serif_4({ subsets: ["latin"], weight: ["600"], variable: "--font-serif-display", display: "swap" });
+/* Serif for every page H1 and section H2 (600), and for student writing in mocks (400). */
+const serif = Source_Serif_4({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-serif-display", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
