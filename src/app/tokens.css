@@ -134,6 +134,25 @@
   --color-pink-bg: var(--pink-bg);
   --color-pink-text: var(--pink-text);
 
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-pressed: var(--bg-pressed);
+  --color-line-subtle: var(--border-subtle);
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent-brand: var(--accent-brand);
+  --color-accent-brand-hover: var(--accent-brand-hover);
+  --color-accent-brand-tint: var(--accent-brand-tint);
+  --color-accent-brand-border: var(--accent-brand-border);
+  --color-pass: var(--status-pass-ink);
+  --color-pass-bg: var(--status-pass-bg);
+  --color-caution: var(--status-warn-ink);
+  --color-caution-bg: var(--status-warn-bg);
+
+  --radius-tile: 16px;
+  --radius-card: 12px;
+  --radius-control: 8px;
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-xl: calc(var(--radius) + 4px);
@@ -152,139 +171,169 @@
 }
 
 :root {
-  --radius: 0.75rem; /* 12px: buttons and choices */
+  /*
+   * Caliber warm-stone system (Dec 19 platform overhaul, Pass 1).
+   * Warm surfaces only: no cool or blue grays. Cards sit on tonal steps and
+   * 1px hairlines, never on drop shadows. One orange (the logo's #EA580C)
+   * is the only accent: at most one orange focal element per card.
+   * Daler kept the logo orange over the brief's copper (#D03B14), Dec 19.
+   */
+  /* Surfaces */
+  --bg-canvas: #faf9f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3f1eb;
+  --bg-pressed: #eae7df;
+  /* Borders, 1px solid everywhere */
+  --border-subtle: #eceae3;
+  --border-default: #e2e0da;
+  --border-strong: #c9c5bc;
+  --border-focus: #111111;
+  /* Ink */
+  --ink-primary: #111111;
+  --ink-secondary: #4a4843;
+  --ink-muted: #78756e; /* icons and large text; small text uses --muted-foreground (AA) */
+  /* The one accent: the logo orange */
+  --accent-brand: #ea580c;
+  --accent-brand-hover: #c2410c;
+  --accent-brand-tint: #fdf2ee;
+  --accent-brand-border: #f5c7b8;
+  /* Muted, warm-shifted states (never neon) */
+  --status-pass-ink: #1f5e3b;
+  --status-pass-bg: #edf6f0;
+  --status-warn-ink: #8a5300;
+  --status-warn-bg: #fcf4e6;
+  --status-bad-ink: #9f2a12;
+  --status-bad-bg: #fbeeea;
+  /* Concentric radii: outer = inner + padding */
+  --radius-tile: 16px;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  /* Motion */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --background: #faf9f6; /* warm paper canvas (Dec 18 review) */
-  --foreground: #171717;
-  --card: #fff;
-  --card-foreground: #171717;
-  --popover: #fff;
-  --popover-foreground: #171717;
-  --primary: #171717;
+  --radius: 0.75rem; /* 12px: cards */
+
+  /* shadcn names, mapped onto the ladder above */
+  --background: var(--bg-canvas);
+  --foreground: var(--ink-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--ink-primary);
+  --popover: var(--bg-surface);
+  --popover-foreground: var(--ink-primary);
+  --primary: var(--ink-primary);
   --primary-foreground: #fff;
-  --secondary: #fff;
-  --secondary-foreground: #171717;
-  --muted: #f3f3f2; /* gray 3 */
-  --muted-foreground: #6b6560; /* warm gray, AA on paper */
-  --accent: #ebebea;
-  --accent-foreground: #171717;
-  --destructive: #c8312a;
-  --border: #e4e4e2; /* gray 5 */
-  --input: #d0d0cd; /* gray 7 */
-  --ring: #171717;
+  --secondary: var(--bg-surface);
+  --secondary-foreground: var(--ink-primary);
+  --muted: var(--bg-subtle);
+  --muted-foreground: #6b6862; /* small text: 5.1:1 on canvas */
+  --accent: var(--bg-pressed);
+  --accent-foreground: var(--ink-primary);
+  --destructive: var(--status-bad-ink);
+  --border: var(--border-default);
+  --input: var(--border-strong);
+  --ring: var(--accent-brand);
 
-  --ink: #181614; /* graphite near-black: text, main button, the dark card */
-  --ink-2: #57534e; /* body copy: muted warm charcoal */
-  --ink-hover: #2e2e2d;
-  --stage-line: #e5e0d8;
+  --ink: var(--ink-primary);
+  --ink-2: var(--ink-secondary);
+  --ink-hover: #2a2926;
+  --stage-line: var(--border-default);
   /* Calm data tones for performance bars only: weak, mid, strong */
   --data-low: #b4532a;
   --data-mid: #946200;
-  --brand-text: #c2410c; /* orange for small text, AA on paper */
   --data-high: #2f6f4e;
-  --stage: #f3f0ea; /* warm stone stage behind landing product previews (one neutral, Dec 18) */
-  --subtle: #fafaf9; /* gray 2: sidebar, hover rows */
-  --tile: #f3f3f2; /* gray 3: tiles, inputs, table heads */
-  --soft: #ebebea; /* gray 4: soft button */
-  --soft-hover: #e3e3e1;
-  --soft-press: #d9d9d6;
-  --dis: #8d8d8a; /* gray 9: placeholders, disabled text */
+  --brand-text: #c2410c; /* orange for small text, AA on paper */
+  --stage: var(--bg-subtle);
+  --subtle: #f6f5f0; /* hover rows */
+  --tile: var(--bg-subtle); /* tiles, inputs, table heads, skeletons */
+  --soft: var(--bg-pressed);
+  --soft-hover: #e2dfd6;
+  --soft-press: #d8d4ca;
+  --dis: #a19d95; /* placeholders, disabled text */
 
-  /* Status colours follow the macOS window buttons. The exact Apple colours
-   * (--*-dot, --*-fill) only fill small marks: status dots and the round
-   * right/wrong mark, like the window buttons. They carry dark Apple-style
-   * glyphs (--*-ink), never white text, and never fill a row or a button. The darker shades of the same hues are for text,
-   * borders and white-label buttons, so everything still passes WCAG AA. */
-  --ok: #18822a; /* Apple green, darkened: borders, white text on top (4.9:1) */
-  --ok-dark: #116020; /* text on --ok-bg and white */
-  --ok-hover: #157424;
-  --ok-bg: #e9f9ec;
-  --ok-line: #9fe3ab;
-  --ok-dot: #28c840; /* macOS window green, exact */
-  --ok-fill: #28c840; /* exact: the right-answer mark */
-  --ok-lip: #1aab29; /* Apple's own edge for the green window button */
-  --ok-ink: #003a0c; /* glyphs and labels on --ok-fill (5.9:1) */
-  --ok-text: #0f4d1b;
+  /* States: muted and warm. Dots and marks use the same inks. */
+  --ok: var(--status-pass-ink);
+  --ok-dark: #174a2e;
+  --ok-hover: #1a5233;
+  --ok-bg: var(--status-pass-bg);
+  --ok-line: #bcd9c6;
+  --ok-dot: #3d7a55;
+  --ok-fill: var(--status-pass-ink);
+  --ok-lip: #174a2e;
+  --ok-ink: #ffffff;
+  --ok-text: var(--status-pass-ink);
 
-  --bad: #c8312a; /* Apple red, darkened: borders, text on white */
-  --bad-dark: #a1241e; /* text on --bad-bg */
-  --bad-hover: #b02a24;
-  --bad-bg: #ffece9;
-  --bad-line: #ffbdb8;
-  --bad-dot: #ff5f57; /* macOS window red, exact */
-  --bad-fill: #ff5f57; /* exact: the wrong-answer mark */
-  --bad-lip: #e0443e; /* Apple's own edge for the red window button */
-  --bad-ink: #4d0000; /* Apple's close-glyph colour, on --bad-fill (5.3:1) */
-  --bad-text: #5e1712;
+  --bad: var(--status-bad-ink);
+  --bad-dark: #7f210e;
+  --bad-hover: #8a2410;
+  --bad-bg: var(--status-bad-bg);
+  --bad-line: #efc4b8;
+  --bad-dot: var(--accent-brand);
+  --bad-fill: var(--status-bad-ink);
+  --bad-lip: #7f210e;
+  --bad-ink: #ffffff;
+  --bad-text: var(--status-bad-ink);
 
-  --warn: #a25f00; /* amber, "due soon": text on --warn-bg (4.6:1) */
-  --warn-bg: #fff7c2;
-  --warn-line: #f3d673; /* amber 6 */
-  --warn-dot: #febc2e; /* macOS window yellow, exact */
-  --warn-fill: #febc2e; /* exact: hint mark */
-  --warn-lip: #dea123; /* Apple's own edge for the yellow window button */
-  --warn-ink: #5c3b00; /* on --warn-fill (6.0:1) */
+  --warn: var(--status-warn-ink);
+  --warn-bg: var(--status-warn-bg);
+  --warn-line: #ecd3a4;
+  --warn-dot: #c58a2a;
+  --warn-fill: #c58a2a;
+  --warn-lip: #a8741f;
+  --warn-ink: #2b1a00;
 
-  --streak: #171717; /* streak flame in ink, so tangerine stays Cal's */
-  --streak-bg: #f3f3f2;
-  --streak-text: #171717;
+  --streak: var(--ink-primary);
+  --streak-bg: var(--bg-subtle);
+  --streak-text: var(--ink-primary);
 
-  --cal: #ee6a0e; /* Tangerine: Cal, the logo and Ask Cal only (Dec 15, Daler's pick) */
-  --cal-bg: #fff1e6;
-  --cal-line: #ffcfa8;
-  --cal-strong: #171717; /* progress, rings and charts stay graphite */
-  --cal-text: #a84300; /* tangerine text on white and --cal-bg */
-  --track: #ede9e2; /* warm stone: ring and bar track */
+  --cal: var(--accent-brand); /* Cal and the logo share the one orange */
+  --cal-bg: var(--accent-brand-tint);
+  --cal-line: var(--accent-brand-border);
+  --cal-strong: var(--ink-primary); /* progress, rings and charts stay ink */
+  --cal-text: #a84300;
+  --track: var(--bg-pressed); /* ring and bar track */
 
-  /* Product-area tints and data colours (design/PUBLIC-PAGES-PLAN.md, round 3).
-   * Radix indigo, grass and orange light steps. Tints fill section panels only;
-   * --sky marks SAT and mid-range bars, --ok high bars, --amber-bar low bars. */
-  --sky: #3e63dd; /* indigo 9 */
-  --sky-bg: #f0f4ff; /* indigo 2 */
-  --sky-line: #c6d4f9; /* indigo 6 */
-  --sky-text: #2f4eb8; /* indigo 11: text on white and --sky-bg (6.6:1) */
-  --mint-bg: #eaf8ef; /* grass 2 */
-  --mint-line: #b6e5c6; /* grass 6 */
-  --peach-bg: #fff3ea; /* orange 2 */
-  --peach-line: #fdd5b6; /* orange 6 */
-  --amber-bar: #e8a317; /* amber 9 */
+  /*
+   * Legacy area colours (blue SAT, violet essays, pink English, green/yellow
+   * stages). The overhaul removes colour coding by area: every one of these
+   * now resolves to the warm neutral ladder, so old call sites stay calm.
+   */
+  --sky: var(--ink-primary);
+  --sky-bg: var(--bg-subtle);
+  --sky-line: var(--border-default);
+  --sky-text: var(--ink-primary);
+  --mint-bg: var(--bg-subtle);
+  --mint-line: var(--border-default);
+  --peach-bg: var(--accent-brand-tint);
+  --peach-line: var(--accent-brand-border);
+  --amber-bar: var(--data-mid);
+  --sun-bg: var(--bg-subtle);
+  --sun-line: var(--border-default);
+  --rose-bg: var(--bg-subtle);
+  --violet: var(--ink-secondary);
+  --violet-bg: var(--bg-subtle);
+  --violet-text: var(--ink-secondary);
+  --pink: var(--ink-secondary);
+  --pink-bg: var(--bg-subtle);
+  --pink-text: var(--ink-secondary);
 
-  /* Signal colours (Dec 18 colour round, design/REDESIGN.md). Four colours, each
-   * with one meaning, repeated wherever that meaning shows up:
-   *   green  (--ok-dot)   good for you: safety, affordable, done, strong skill
-   *   yellow (--warn-dot) in between or soon: match, due within 2 weeks, mid skill
-   *   red    (--bad-dot)  hard or urgent: reach, due in 3 days, weak skill
-   *   blue   (--sky)      you and your progress: your score, goal, next step
-   * Soft stages behind product mocks use the matching tint. */
-  --sun-bg: #fffaeb; /* soft yellow stage */
-  --sun-line: #f8e7a8;
-  --rose-bg: #fff4f2; /* soft red stage */
-  /* Essays have their own colour, so no two areas share one (Dec 18 round 3). */
-  --violet: #6e56cf; /* radix violet 9 */
-  --violet-bg: #f5f2ff; /* violet 2 */
-  --violet-text: #5746af; /* violet 11: text on white and --violet-bg */
-  /* Icon system (Daler's icon sheet, Dec 18): ink, warm stone, one orange. */
-  --ci-ink: #181614;
-  --ci-stone: #8a99a8; /* Oxford slate: secondary duotone shape */
-  --ci-accent: #ea580c; /* the logo orange, as on Daler's Dec 19 icon sheet */
-  --brand: #ea580c; /* Caliber orange: logo, urgency, hover */
-  /* Icon tile: white with a warm hairline so the stone parts of each icon
-     read clearly (a stone tile swallowed them). Orange tint when active. */
-  --icon-tile: #ffffff;
-  --icon-tile-line: #e5e0d8;
-  --icon-tile-on: #fff1e8;
-  --icon-tile-line-on: #f7c9a6;
-  /* English tests: the fifth tool colour, so no two tools share one. */
-  --pink: #d6409f; /* radix pink 9 */
-  --pink-bg: #fee9f5; /* pink 3 */
-  --pink-text: #b0277d; /* text on white and --pink-bg */
+  /* Icon system: ink with one orange focal part, on white hairline tiles. */
+  --ci-ink: var(--ink-primary);
+  --ci-stone: var(--ink-muted);
+  --ci-accent: var(--accent-brand);
+  --brand: var(--accent-brand);
+  --icon-tile: var(--bg-surface);
+  --icon-tile-line: var(--border-default);
+  --icon-tile-on: var(--accent-brand-tint);
+  --icon-tile-line-on: var(--accent-brand-border);
 
-  --sh-xs: 0 1px 2px #1717170f;
-  --sh-sm: 0 1px 3px #17171714, 0 1px 2px -1px #1717170f;
-  --sh-md: 0 6px 16px -4px #1717171a, 0 2px 4px -2px #1717170f;
-  --sh-lg: 0 20px 40px -12px #1717172e, 0 6px 12px -6px #17171714;
+  /* No drop shadows on cards. Only floating layers (menus, sheets, dialogs) lift. */
+  --sh-xs: 0 0 #0000;
+  --sh-sm: 0 0 #0000;
+  --sh-md: 0 8px 24px -8px #1111111f, 0 2px 6px -2px #11111112;
+  --sh-lg: 0 16px 40px -12px #11111129, 0 4px 10px -4px #11111114;
 
-  --eo: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
+  --eo: var(--ease-expo); /* enter */
   --ein: cubic-bezier(0.7, 0, 0.84, 0); /* leave */
   --spring: cubic-bezier(0.3, 0.7, 0.4, 1.4); /* learning moments only */
 }
@@ -313,8 +362,9 @@
   }
   /* keyboard focus: a crisp ring, never on mouse click */
   :focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 2px solid var(--accent-brand);
     outline-offset: 2px;
+    border-radius: 6px;
   }
   /* iOS zooms into inputs under 16px: keep form text at 16px on phones */
   @media (max-width: 767px) {
@@ -326,8 +376,8 @@
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.5;
     font-feature-settings: "tnum" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -336,6 +386,85 @@
     color: var(--ink-2);
     font: 500 12px/1.4 var(--font-mono);
   }
+}
+
+/*
+ * Type scale (Pass 1). Marketing hero only uses .t-hero; everything inside the
+ * app and the standalone tools uses the UI sans scale below.
+ */
+@layer components {
+  .t-hero {
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  @media (min-width: 768px) { .t-hero { font-size: 56px; } }
+  .t-h1 {
+    font-size: 24px;
+    font-weight: 650;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  @media (min-width: 768px) { .t-h1 { font-size: 28px; } }
+  .t-h2 {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+  @media (min-width: 768px) { .t-h2 { font-size: 18px; } }
+  .t-row {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .t-body {
+    font-size: 14px;
+    line-height: 1.5;
+    text-wrap: pretty;
+    max-width: 62ch;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Compact icon buttons keep a 44x44 touch target without growing. */
+  .hitbox-44 { position: relative; }
+  .hitbox-44::after { content: ""; position: absolute; inset: -10px; }
+
+  /* Tactile press for every button. */
+  .press {
+    transition: transform 120ms var(--ease-snappy), background-color 150ms ease;
+  }
+  .press:active:not(:disabled) { transform: scale(0.98); }
+
+  /* Loading: exact-size warm bars, never a spinner. */
+  .skeleton {
+    display: block;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-subtle) 0%, var(--bg-pressed) 50%, var(--bg-subtle) 100%) 0 0 / 200% 100%;
+      animation: shimmer 1.4s linear infinite;
+    }
+  }
+
+  /* Icon accents: only the orange part moves, from its own centre. */
+  .caliber-icon-accent {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 220ms var(--ease-expo);
+  }
+  .group\/icon:hover .caliber-icon-accent,
+  a:hover > .caliber-icon .caliber-icon-accent { transform: scale(1.08); }
+
+  /* Horizontal chip rails scroll without a bar. */
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }
 
 /* Dotted canvas used behind demos and empty states. */

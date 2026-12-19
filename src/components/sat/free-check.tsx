@@ -293,7 +293,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
           onRetry={error === "expired" ? restart : () => { setError(null); void fetchQuestion(saved.token, index); }}
         />
       ) : !q || loadingQ ? (
-        <Card className="items-center justify-center py-16" aria-busy="true"><Spinner className="size-5" /><span className="sr-only">Loading question</span></Card>
+        <Card aria-busy="true"><span className="skeleton h-4 w-1/3" /><span className="skeleton mt-4 h-5 w-full" /><span className="skeleton mt-2 h-5 w-4/5" /><div className="mt-6 space-y-2">{[0, 1, 2, 3].map((i) => <span key={i} className="skeleton h-12 w-full rounded-[8px]" />)}</div><span className="sr-only">Loading question</span></Card>
       ) : (
         <Card className="gap-4 p-6">
           {q.passage ? <p className="whitespace-pre-line text-base leading-relaxed text-ink">{q.passage}</p> : null}

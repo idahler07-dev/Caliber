@@ -82,48 +82,49 @@ export function ErrorState({
 
 export function CardSkeleton({ className }: { className?: string }) {
   return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "animate-pulse rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]",
-        className,
-      )}
-    >
-      <div className="h-3 w-24 rounded-full bg-tile" />
-      <div className="mt-3 h-6 w-48 rounded-lg bg-tile" />
+    <div aria-hidden="true" className={cn("rounded-[12px] border border-line bg-white p-5", className)}>
+      <span className="skeleton h-3 w-24" />
+      <span className="skeleton mt-3 h-6 w-48" />
       <div className="mt-4 space-y-2">
-        <div className="h-4 w-full rounded-md bg-subtle" />
-        <div className="h-4 w-4/5 rounded-md bg-subtle" />
+        <span className="skeleton h-4 w-full" />
+        <span className="skeleton h-4 w-4/5" />
       </div>
     </div>
   );
 }
 
+/* Page loading: warm bars at the final sizes, never a spinner. */
 export function PageSkeleton() {
   return (
-    <div role="status" aria-label="Loading page" className="space-y-8 py-10">
-      <div className="animate-pulse space-y-3 border-b pb-8">
-        <div className="h-3 w-20 rounded-full bg-tile" />
-        <div className="h-10 w-64 rounded-xl bg-tile" />
-        <div className="h-4 w-96 max-w-full rounded-md bg-subtle" />
+    <div role="status" aria-label="Loading page" className="space-y-6 py-8">
+      <div className="space-y-2.5">
+        <span className="skeleton h-7 w-64 max-w-full" />
+        <span className="skeleton h-4 w-96 max-w-full" />
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <CardSkeleton />
         <CardSkeleton />
       </div>
-      <CardSkeleton className="h-48" />
+      <div className="overflow-hidden rounded-[12px] border border-line bg-white">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="flex h-[60px] items-center gap-3 border-b border-line-subtle px-4 last:border-b-0">
+            <span className="skeleton size-9 shrink-0 rounded-[8px]" />
+            <span className="skeleton h-4 w-1/3" />
+            <span className="skeleton ml-auto h-4 w-16" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
 export type FitCategoryKind = "REACH" | "MATCH" | "SAFETY";
 
-/* Signal colours: reach is red (hard), match yellow (in between), safety green (likely).
- * Shown as a compact chip: hairline, one coloured dot, a short label (Dec 18). */
+/* Fit as a compact muted chip: neutral fill, one small warm dot, a short label. */
 const CATEGORY_STYLE: Record<FitCategoryKind, { label: string; on: number; pill: string; bar: string }> = {
-  REACH: { label: "Reach", on: 1, pill: "bg-bad-bg text-bad-dark", bar: "bg-bad-dot" },
-  MATCH: { label: "Match", on: 2, pill: "bg-warn-bg text-warn", bar: "bg-warn-dot" },
-  SAFETY: { label: "Safety", on: 3, pill: "bg-ok-bg text-ok-dark", bar: "bg-ok-dot" },
+  REACH: { label: "Reach", on: 1, pill: "bg-tile text-ink-2", bar: "bg-bad-dot" },
+  MATCH: { label: "Match", on: 2, pill: "bg-tile text-ink-2", bar: "bg-warn-dot" },
+  SAFETY: { label: "Safety", on: 3, pill: "bg-tile text-ink-2", bar: "bg-ok-dot" },
 };
 
 export function CategoryTag({

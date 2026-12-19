@@ -28,7 +28,7 @@ export function PlatformLogo({
       aria-hidden={decorative || undefined}
       width={g.logo.width}
       height={g.logo.height}
-      className={cn("w-auto shrink-0 object-contain", g.logo.onDark && "rounded-[4px]", SIZES[size], className)}
+      className={cn("w-auto shrink-0 object-contain grayscale contrast-[1.1]", g.logo.onDark && "rounded-[4px] opacity-80", SIZES[size], className)}
     />
   );
 }
