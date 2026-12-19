@@ -1,9 +1,10 @@
 "use client";
 /*
- * Caliber's icons, one system (Daler, Dec 18):
- * - 12 core tool icons: components/icons/CaliberIcons.tsx (inline SVG, bulk
- *   duotone, ink/stone/orange), shown inside the warm-stone ToolIcon tile.
- * - Every other icon: Solar Bold Duotone, below. Sizes: 16 in text and small
+ * Caliber's icons, one family (round 6 design audit, design/AUDIT-ROUND-6-PLAN.md):
+ * Phosphor Duotone everywhere, regular-weight strokes with a soft fill.
+ * - Feature and tool icons: components/icons/CaliberIcons.tsx, ink with a
+ *   terracotta secondary shape, in the one 36px warm tile.
+ * - Every other icon: below, in currentColor. Sizes: 16 in text and small
  *   buttons, 18 to 20 in navigation.
  * Icons are for scanning and acting, never decoration next to a label.
  * Screens import from here, never from the icon library, so the set changes
@@ -11,11 +12,11 @@
  */
 import * as React from "react";
 import { Icon as IconifyIcon } from "@iconify/react";
-import { SOLAR, type SolarName } from "@/components/icons/solar-data";
+import { PH, type PhName } from "@/components/icons/phosphor-data";
 
 export type IconProps = Omit<React.SVGProps<SVGSVGElement>, "ref"> & {
   size?: number | string;
-  /** Kept so old call sites compile; Solar Bold Duotone has one weight. */
+  /** Kept so old call sites compile; Phosphor Duotone has one weight. */
   filled?: boolean;
   bold?: boolean;
   duo?: boolean;
@@ -23,41 +24,29 @@ export type IconProps = Omit<React.SVGProps<SVGSVGElement>, "ref"> & {
 export type Icon = React.ComponentType<IconProps>;
 
 /*
- * Utility icons (arrows, chevrons, close, check, trash, add, menu) use Solar
- * Bold Duotone through @iconify/react, from data copied into the repo by
- * scripts/solar-icons.mjs, so nothing loads at runtime (Daler's icon system,
- * Dec 18). The 12 core Caliber icons live in components/icons/CaliberIcons.tsx.
+ * Utility icons use Phosphor Duotone through @iconify/react, from data copied
+ * into the repo by scripts/phosphor-icons.mjs, so nothing loads at runtime.
  */
-/* Solar arrows fill only the middle of their 24 box, so they
-   read tiny next to text at the old Phosphor sizes; draw them a step larger. */
-const SCALE: Partial<Record<SolarName, number>> = {
-  arrowRight: 1.25, arrowLeft: 1.25,
-};
-const solar = (n: SolarName, name: string): Icon => {
-  const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, ...p }, ref) => {
-    const px = typeof size === "number" ? Math.round(size * (SCALE[n] ?? 1)) : size;
-    return (
+const solar = (n: PhName, name: string): Icon => {
+  const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, ...p }, ref) => (
     <IconifyIcon
       ref={ref as React.Ref<SVGSVGElement>}
-      icon={SOLAR[n]}
-      width={px}
-      height={px}
+      icon={PH[n]}
+      width={size}
+      height={size}
       className={className}
       style={style}
       aria-hidden={p["aria-hidden"]}
       aria-label={p["aria-label"]}
     />
-    );
-  });
+  ));
   I.displayName = name;
   return I as unknown as Icon;
 };
 
 /*
- * Close, menu and chevrons are plain bold rounded strokes: Solar's duotone
- * versions put a shape inside the button's own box (close in a circle, menu
- * in a square) and split chevrons into half-tone triangles, which read as
- * broken at 16 to 20 px.
+ * Close, menu, chevrons, plus, check and trash are plain rounded strokes,
+ * drawn at Phosphor's optical weight so they sit with the rest of the set.
  */
 const stroke = (d: string, name: string): Icon => {
   const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, ...p }, ref) => (
@@ -68,7 +57,7 @@ const stroke = (d: string, name: string): Icon => {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2.25}
+      strokeWidth={1.75}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}

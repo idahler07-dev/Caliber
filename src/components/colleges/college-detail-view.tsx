@@ -364,7 +364,7 @@ export function CollegeDetailView({
       <header className="flex flex-wrap items-center gap-4">
         <CollegeLogo name={college.name} size={56} />
         <div className="min-w-0 flex-1">
-          <h1 className="text-[32px] leading-10 font-semibold tracking-[-.025em] text-ink max-md:text-[24px] max-md:leading-8">{college.name}</h1>
+          <h1 className="font-display text-[34px] leading-10 font-semibold tracking-[-.02em] text-ink max-md:text-[26px] max-md:leading-8">{college.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {college.city}, {college.state} · {college.control === "PRIVATE" ? "Private" : "Public"}
             {college.undergradCount !== null ? ` · ${college.undergradCount.toLocaleString("en-US")} students` : ""}

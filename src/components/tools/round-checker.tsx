@@ -3,10 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, CheckCircle, ChevronRight, Plus, Trash } from "@/components/ui/icons";
+import { ArrowDown, ArrowRight, CheckCircle, Plus, Trash } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Checkbox, Input, Label, NativeSelect } from "@/components/ui/controls";
-import { ToolHero } from "@/components/tools/tool-hero";
+import { Pane, ToolHero, Workbench } from "@/components/tools/tool-hero";
 import { checkRoundConflicts, type RoundType } from "@/lib/admissions/round-conflicts";
 import { listRowMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -81,15 +81,16 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
   }
 
   return (
-    <div className="space-y-8 pb-6">
+    <div className="pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="Round checker"
         lede="Which early plans can go together."
       />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-        <Card className="gap-4 p-6">
+      <Workbench>
+        <Pane span={5}>
+        <Card className="gap-4 p-5 sm:p-6">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Your plan</h2>
             <span className="text-label text-muted-foreground tabular-nums">{rows.length} of {MAX_ROWS}</span>
@@ -98,13 +99,16 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
           <a
             href="#round-result"
             data-testid="round-verdict"
-            className="flex min-h-12 items-center justify-between gap-3 rounded-[14px] bg-subtle px-4 shadow-[inset_0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring lg:hidden"
+            className="flex min-h-12 items-center justify-between gap-3 rounded-[14px] bg-subtle px-4 shadow-[inset_0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring md:hidden"
           >
             <span className="flex items-center gap-2.5 text-body font-semibold text-ink">
               <span aria-hidden="true" className={cn("size-2 rounded-full", errors ? "bg-bad-dot" : "bg-ok-dot")} />
               {errors === 0 ? "No conflicts" : `${errors} conflict${errors === 1 ? "" : "s"}`}
             </span>
-            <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 text-label font-medium text-muted-foreground">
+              View note
+              <ArrowDown className="size-3.5" aria-hidden="true" />
+            </span>
           </a>
           <datalist id="college-names">
             {Array.from(new Set([...Object.keys(KNOWN_RESTRICTIVE), ...colleges.map((c) => c.name)])).map((n) => (
@@ -185,8 +189,10 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
             Add a college
           </Button>
         </Card>
+        </Pane>
 
-        <Card id="round-result" className="scroll-mt-24 gap-4 p-6 lg:sticky lg:top-28" aria-live="polite" data-testid="round-result">
+        <Pane span={7} sticky>
+        <Card id="round-result" className="scroll-mt-24 gap-4 p-5 sm:p-6" aria-live="polite" data-testid="round-result">
           <div>
             <div className="text-label font-medium text-muted-foreground">Result</div>
             <div className="mt-1 flex items-center gap-3 text-[32px] leading-10 font-semibold tracking-[-0.03em] text-ink tabular-nums">
@@ -209,16 +215,18 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
               ))}
             </ul>
           )}
-          <Link
-            href={isSignedIn ? "/applications" : "/sign-in?next=%2Fapplications"}
-            className="group flex min-h-12 items-center justify-between gap-3 rounded-[14px] bg-ink px-4 text-body font-semibold text-white outline-2 outline-offset-2 outline-transparent active:scale-[0.98] focus-visible:outline-ring"
-          >
-            Track these {rows.length} deadlines
-            <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-          </Link>
-          <p className="text-caption text-muted-foreground">Each college&apos;s own rules come first.</p>
+          <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-caption text-muted-foreground">Each college&apos;s own rules come first.</p>
+            <Button asChild size="lg" className="max-sm:w-full">
+              <Link href={isSignedIn ? "/applications" : "/sign-in?next=%2Fapplications"}>
+                Track these {rows.length} deadlines
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
         </Card>
-      </div>
+        </Pane>
+      </Workbench>
 
     </div>
   );

@@ -46,7 +46,7 @@ export async function ToolPage({ children }: { children: (signedIn: boolean) => 
   return (
     <div className="min-h-screen bg-background text-ink">
       <PublicHeader />
-      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">{children(Boolean(user))}</main>
+      <main className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 sm:pb-20 lg:px-8">{children(Boolean(user))}</main>
       <PublicFooter />
     </div>
   );

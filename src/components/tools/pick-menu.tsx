@@ -36,7 +36,7 @@ export function PickMenu<T extends string>({
       <DropdownMenu.Trigger
         aria-label={`${label}: ${current.text}`}
         className={cn(
-          "group flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] bg-white px-4 text-left text-body font-semibold text-ink shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)] focus-visible:outline-ring data-[state=open]:shadow-[0_0_0_1.5px_var(--ink)]",
+          "group flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] bg-white px-4 text-left text-body font-semibold text-ink shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)] focus-visible:outline-ring data-[state=open]:shadow-[0_0_0_1.5px_var(--brand),0_0_0_4px_rgba(217,88,38,.16)]",
           className,
         )}
       >

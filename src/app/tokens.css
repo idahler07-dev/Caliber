@@ -70,6 +70,9 @@
   --color-data-high: var(--data-high);
   --color-brand: var(--brand);
   --color-brand-text: var(--brand-text);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-line: var(--brand-line);
   --color-tile: var(--tile);
   --color-soft: var(--soft);
   --color-soft-hover: var(--soft-hover);
@@ -154,41 +157,41 @@
 :root {
   --radius: 0.75rem; /* 12px: buttons and choices */
 
-  --background: #faf9f6; /* warm paper canvas (Dec 18 review) */
-  --foreground: #171717;
+  --background: #f9f8f5; /* warm paper canvas (round 6 audit: 60) */
+  --foreground: #161513;
   --card: #fff;
-  --card-foreground: #171717;
+  --card-foreground: #161513;
   --popover: #fff;
-  --popover-foreground: #171717;
-  --primary: #171717;
+  --popover-foreground: #161513;
+  --primary: #161513;
   --primary-foreground: #fff;
   --secondary: #fff;
-  --secondary-foreground: #171717;
-  --muted: #f3f3f2; /* gray 3 */
-  --muted-foreground: #6b6560; /* warm gray, AA on paper */
-  --accent: #ebebea;
-  --accent-foreground: #171717;
+  --secondary-foreground: #161513;
+  --muted: #f2efe9; /* recessed well */
+  --muted-foreground: #6b665e; /* warm meta text, AA on paper and white */
+  --accent: #eeebe4;
+  --accent-foreground: #161513;
   --destructive: #c8312a;
-  --border: #e4e4e2; /* gray 5 */
-  --input: #d0d0cd; /* gray 7 */
-  --ring: #171717;
+  --border: #e7e4dc; /* warm hairline */
+  --input: #d6d1c6; /* warm field edge */
+  --ring: #161513;
 
-  --ink: #181614; /* graphite near-black: text, main button, the dark card */
-  --ink-2: #57534e; /* body copy: muted warm charcoal */
-  --ink-hover: #2e2e2d;
-  --stage-line: #e5e0d8;
+  --ink: #161513; /* primary ink: headings, main button, key numbers. Never pure black. */
+  --ink-2: #5c5952; /* body copy: secondary warm ink, AA */
+  --ink-hover: #2a2825;
+  --stage-line: #e7e4dc;
   /* Calm data tones for performance bars only: weak, mid, strong */
-  --data-low: #b4532a;
-  --data-mid: #946200;
-  --brand-text: #c2410c; /* orange for small text, AA on paper */
-  --data-high: #2f6f4e;
-  --stage: #f3f0ea; /* warm stone stage behind landing product previews (one neutral, Dec 18) */
-  --subtle: #fafaf9; /* gray 2: sidebar, hover rows */
-  --tile: #f3f3f2; /* gray 3: tiles, inputs, table heads */
-  --soft: #ebebea; /* gray 4: soft button */
-  --soft-hover: #e3e3e1;
-  --soft-press: #d9d9d6;
-  --dis: #8d8d8a; /* gray 9: placeholders, disabled text */
+  --data-low: #c2412d; /* rust */
+  --data-mid: #b4690e; /* amber */
+  --brand-text: #b5461b; /* terracotta for small text and links, AA on white and paper */
+  --data-high: #1f7a4c; /* green */
+  --stage: #f2efe9; /* recessed well: showcase mats, muted pills */
+  --subtle: #f7f5f0; /* sidebar, hover rows, table heads */
+  --tile: #f2efe9; /* tiles, monograms, table heads */
+  --soft: #eeebe4; /* soft button */
+  --soft-hover: #e6e2da;
+  --soft-press: #dcd7cd;
+  --dis: #8a857c; /* placeholders, disabled text, footnotes */
 
   /* Status colours follow the macOS window buttons. The exact Apple colours
    * (--*-dot, --*-fill) only fill small marks: status dots and the round
@@ -234,7 +237,7 @@
   --cal-line: #ffcfa8;
   --cal-strong: #171717; /* progress, rings and charts stay graphite */
   --cal-text: #a84300; /* tangerine text on white and --cal-bg */
-  --track: #ede9e2; /* warm stone: ring and bar track */
+  --track: #ece8e0; /* warm stone: ring and bar track */
 
   /* Product-area tints and data colours (design/PUBLIC-PAGES-PLAN.md, round 3).
    * Radix indigo, grass and orange light steps. Tints fill section panels only;
@@ -260,28 +263,31 @@
   --sun-line: #f8e7a8;
   --rose-bg: #fff4f2; /* soft red stage */
   /* Essays have their own colour, so no two areas share one (Dec 18 round 3). */
-  --violet: #6e56cf; /* radix violet 9 */
-  --violet-bg: #f5f2ff; /* violet 2 */
-  --violet-text: #5746af; /* violet 11: text on white and --violet-bg */
+  --violet: #161513; /* retired (round 6 audit): essays use ink and terracotta */
+  --violet-bg: #f2efe9;
+  --violet-text: #161513;
   /* Icon system (Daler's icon sheet, Dec 18): ink, warm stone, one orange. */
-  --ci-ink: #181614;
-  --ci-stone: #8a99a8; /* Oxford slate: secondary duotone shape */
-  --ci-accent: #1e4e68; /* Oxford blue: focal detail */
-  --brand: #ea580c; /* Caliber orange: logo, urgency, hover */
+  --ci-ink: #1c1b18;
+  --ci-stone: #d95826; /* secondary duotone shape, drawn at low opacity */
+  --ci-accent: #d95826; /* terracotta focal detail */
+  --brand: #d95826; /* terracotta: focus, links, active tabs, one focal highlight */
+  --brand-hover: #bf4a1d;
+  --brand-tint: #fdf2ed;
+  --brand-line: #f4cdb9;
   /* Icon tile: white with a warm hairline so the stone parts of each icon
      read clearly (a stone tile swallowed them). Orange tint when active. */
-  --icon-tile: #f3f0ea;
-  --icon-tile-line: #e5e0d8;
-  --icon-tile-on: #fff1e8;
-  --icon-tile-line-on: #f7c9a6;
+  --icon-tile: #f5f3ee;
+  --icon-tile-line: #e8e4dc;
+  --icon-tile-on: #fdf2ed;
+  --icon-tile-line-on: #f4cdb9;
   /* English tests: the fifth tool colour, so no two tools share one. */
   --pink: #d6409f; /* radix pink 9 */
   --pink-bg: #fee9f5; /* pink 3 */
   --pink-text: #b0277d; /* text on white and --pink-bg */
 
-  --sh-xs: 0 1px 2px #1717170f;
+  --sh-xs: 0 1px 2px rgba(24,24,22,.04);
   --sh-sm: 0 1px 3px #17171714, 0 1px 2px -1px #1717170f;
-  --sh-md: 0 6px 16px -4px #1717171a, 0 2px 4px -2px #1717170f;
+  --sh-md: 0 12px 32px -8px rgba(24,24,22,.08), 0 2px 6px rgba(24,24,22,.04);
   --sh-lg: 0 20px 40px -12px #1717172e, 0 6px 12px -6px #17171714;
 
   --eo: cubic-bezier(0.16, 1, 0.3, 1); /* enter */
