@@ -14,7 +14,7 @@ export default function TermsPage() {
       <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
         <div className="space-y-3 border-b pb-8">
           <Overline className="mb-0">Legal</Overline>
-          <h1 className="font-display text-[34px] leading-10 font-semibold tracking-[-0.02em] text-ink">
+          <h1 className="text-3xl font-semibold tracking-[-0.025em] text-ink">
             Terms of Service
           </h1>
           <p className="text-sm text-ink-2">

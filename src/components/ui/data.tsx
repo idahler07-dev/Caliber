@@ -160,25 +160,21 @@ export function CollegeLogo({
   const words = name.replace(/^(The)\s+/i, "").split(/\s+/);
   const core = words.filter((w) => /^[A-Z]/.test(w) && !/^(University|College|Institute|Of)$/i.test(w));
   const initials = (core.length ? core : words).slice(0, 2).map((w) => w[0]).join("");
-  /* One frame for every college mark (round 6 audit): white, 1px warm hairline,
-     radius a quarter of the size, at least 6px of inner padding so round seals
-     (Berea, Duke) never touch the edge. Monograms use the same frame in stone. */
-  const radius = Math.round(size * 0.25);
-  const pad = Math.max(6, Math.round(size * 0.14));
+  const radius = Math.round(size * 0.26);
   const show = file && !broken;
   return (
     <span
       title={show && credit ? `${name} logo · ${credit}` : undefined}
-      className={cn("relative grid shrink-0 place-items-center overflow-hidden bg-white shadow-[inset_0_0_0_1px_var(--border)]", className)}
+      className={cn("relative grid shrink-0 place-items-center overflow-hidden bg-white", show && "shadow-[0_0_0_1px_var(--border),var(--sh-xs)]", className)}
       style={{ width: size, height: size, borderRadius: radius }}
     >
       {show ? (
-        <img src={file} alt={`${name} logo`} loading="lazy" decoding="async" className="absolute inset-0 size-full object-contain" style={{ padding: pad }} onError={() => setBroken(true)} />
+        <img src={file} alt={`${name} logo`} loading="lazy" decoding="async" className="absolute inset-0 size-full object-contain p-[12%]" onError={() => setBroken(true)} />
       ) : (
         <span
           aria-hidden="true"
-          className="grid size-full place-items-center bg-[#f4f1ea] font-semibold tracking-[-.01em] text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]"
-          style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.32 : 0.4)) }}
+          className="grid size-full place-items-center bg-tile font-semibold tracking-[-.01em] text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]"
+          style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.36 : 0.44)) }}
         >
           {initials || name[0]}
         </span>
@@ -494,7 +490,7 @@ export function WeekDots({ days, className }: { days: { label: string; done: boo
             <span className={cn("text-[10px] font-medium leading-none", d.today ? "text-ink" : "text-muted-foreground")} aria-hidden="true">
               {d.label}
             </span>
-            <span className="sr-only">{d.done ? "practiced" : d.today ? "today, not yet" : "no practice"}</span>
+            <span className="sr-only">{d.done ? "practised" : d.today ? "today, not yet" : "no practice"}</span>
           </li>
         ))}
       </ol>

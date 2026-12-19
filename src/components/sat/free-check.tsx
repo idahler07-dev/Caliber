@@ -6,8 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { AnswerChoice, AnswerGroup, Card } from "@/components/ui/controls";
 import { ArrowLeft, ArrowRight, Check } from "@/components/ui/icons";
-import { Pane, ToolHero, Workbench } from "@/components/tools/tool-hero";
-import { ShowcaseStage } from "@/components/landing/stage";
+import { ToolHero } from "@/components/tools/tool-hero";
 import { ScorePreview, SkillsPreview } from "@/components/landing/previews";
 import { PageHeader } from "@/components/ui/layout";
 import { ErrorState } from "@/components/ui/states";
@@ -180,26 +179,25 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
 
   if (stage === "intro") {
     return (
-      <div className="pb-6" data-testid="free-check">
+      <div className="space-y-8 pb-6" data-testid="free-check">
         <ToolHero
           signedIn={signedIn}
           title="Free SAT check"
           lede="A score range and your weakest skills."
           facts={[`${count} questions`, `About ${minutes} minutes`, "All 8 skill areas"]}
         />
-        <Workbench>
-          <Pane span={5} sticky>
-          <Card className="gap-5 p-5 sm:p-7">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+          <Card className="gap-5 p-6 sm:p-8">
             <h2 className="text-title font-semibold tracking-[-.01em] text-ink">What you get</h2>
             <ul className="space-y-3 text-body text-ink-2">
               {[
                 "A score range for Reading and Writing and for Math",
-                "The skills to practice first",
+                "The skills to practise first",
                 "Three questions from each area, easy to hard",
-                "No timer, and you can skip any question",
+                "No timer. Skip any question.",
               ].map((t) => (
                 <li key={t} className="flex gap-3">
-                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-tile text-ink shadow-[inset_0_0_0_1px_var(--border)]">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-tile text-ink">
                     <Check className="size-3" bold aria-hidden="true" />
                   </span>
                   {t}
@@ -207,23 +205,21 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
               ))}
             </ul>
             {error ? <p role="alert" className="text-sm text-bad-dark">{errorText[error] ?? "The check didn't start. Check your connection and try again."}</p> : null}
-            <div className="flex flex-col gap-3 border-t pt-5 sm:flex-row sm:flex-wrap">
-              <Button size="lg" onClick={start} className="max-sm:w-full">
+            <div className="flex flex-wrap gap-3 border-t pt-5">
+              <Button size="lg" onClick={start}>
                 {saved ? "Continue your check" : "Start the free check"}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Button>
-              {saved ? <Button size="lg" variant="ghost" onClick={restart} className="max-sm:w-full">Start over</Button> : null}
+              {saved ? <Button size="lg" variant="ghost" onClick={restart}>Start over</Button> : null}
             </div>
             <p className="text-caption text-muted-foreground">Answers stay in this browser until you save.</p>
           </Card>
-          </Pane>
-          <Pane span={7}>
-            <ShowcaseStage label="Sample report" note="A short check gives a range, not an official score.">
-              <ScorePreview />
-              <SkillsPreview />
-            </ShowcaseStage>
-          </Pane>
-        </Workbench>
+          <div className="dots space-y-4 rounded-[24px] p-4 shadow-[0_0_0_1px_var(--border)] sm:p-8" role="group" aria-label="Example result">
+            <ScorePreview />
+            <SkillsPreview />
+            <p className="text-center text-caption text-muted-foreground">A short check gives a range, not an official score.</p>
+          </div>
+        </div>
       </div>
     );
   }

@@ -25,7 +25,7 @@ function DimensionRow({ name, score, max, tip }: { name: string; score: number |
       </div>
       <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-track">
         <motion.div
-          className="h-full rounded-full bg-ink"
+          className="h-full rounded-full bg-violet"
           initial={false}
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.4, ease: EASE }}
@@ -50,7 +50,6 @@ export function RubricCard({
   hideType = false,
   cta,
   className,
-  openSignal,
 }: {
   content: string;
   wordLimit: number | null;
@@ -61,13 +60,8 @@ export function RubricCard({
   hideType?: boolean;
   cta?: { href: string; label: string };
   className?: string;
-  /** Bump to open the parts (the grader's "Grade draft" button). */
-  openSignal?: number;
 }) {
   const [open, setOpen] = React.useState(defaultOpen);
-  React.useEffect(() => {
-    if (openSignal) setOpen(true);
-  }, [openSignal]);
   const result = React.useMemo(() => gradeEssayRubric(content, essayType, wordLimit), [content, essayType, wordLimit]);
   const words = countWords(content);
   const empty = words < 40;
@@ -79,7 +73,7 @@ export function RubricCard({
         <div className="space-y-1.5">
           <h2 className="font-semibold text-ink">Score</h2>
           {empty ? null : (
-            <span data-testid="rubric-band" className="inline-flex rounded-full bg-stage px-2.5 py-0.5 text-caption font-semibold text-ink shadow-[inset_0_0_0_1px_var(--stage-line)]">
+            <span data-testid="rubric-band" className="inline-flex rounded-full bg-violet-bg px-2.5 py-0.5 text-caption font-semibold text-violet-text">
               {essayBand(result.total)}
             </span>
           )}

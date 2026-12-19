@@ -208,7 +208,7 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
                   <Link href="/" aria-label="Caliber home" className="inline-flex">
                     <CaliberLogo />
                   </Link>
-                  <h1 className="mt-8 font-display text-[30px] leading-9 font-semibold tracking-[-.02em]">{en.auth.heading}</h1>
+                  <h1 className="mt-8 text-[28px] leading-9 font-semibold tracking-[-.025em]">{en.auth.heading}</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">New here? Signing in creates your account.</p>
                   <Button
                     variant="secondary"
@@ -287,7 +287,7 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
                     Back
                   </Button>
                   <MailOpen className="mt-6 size-8 text-ink" aria-hidden="true" />
-                  <h1 className="mt-4 font-display text-[30px] leading-9 font-semibold tracking-[-.02em]">Check your inbox</h1>
+                  <h1 className="mt-4 text-[28px] leading-9 font-semibold tracking-[-.025em]">Check your inbox</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">
                     Enter the code we sent to <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>.
                   </p>

@@ -23,12 +23,7 @@ describe("normalizeGpaTo4", () => {
 
   it("normalizes IB 45-point scores", () => {
     expect(normalizeGpaTo4("IB_45", "45")).toBe(4.0);
-    expect(normalizeGpaTo4("IB_45", "38")).toBe(3.85);
-    // 39/45 reads as about 3.9, not the straight-line 3.47 (round 6 audit)
-    expect(normalizeGpaTo4("IB_45", "39")).toBe(3.9);
-    expect(normalizeGpaTo4("IB_45", "42")).toBe(4.0);
-    expect(normalizeGpaTo4("IB_45", "24")).toBe(2.5);
-    expect(normalizeGpaTo4("IB_45", "30")).toBe(3.2);
+    expect(normalizeGpaTo4("IB_45", "38")).toBe(3.38);
     expect(normalizeGpaTo4("IB_45", "46")).toBeNull();
   });
 

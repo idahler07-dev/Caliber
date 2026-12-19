@@ -2,12 +2,9 @@
 
 import * as React from "react";
 import { DropdownMenu } from "radix-ui";
-import { ArrowRight, Check, ChevronDown } from "@/components/ui/icons";
+import { Check, ChevronDown } from "@/components/ui/icons";
 import { Card, Input, Label, NativeSelect, Textarea } from "@/components/ui/controls";
-import { Pane, ToolHero, Workbench } from "@/components/tools/tool-hero";
-import { Button } from "@/components/ui/button";
-import { TextAction } from "@/components/ui/text-link";
-import { CaliberIcon } from "@/components/icons/CaliberIcons";
+import { ToolHero } from "@/components/tools/tool-hero";
 import { RubricCard } from "@/components/essays/rubric-card";
 import { ESSAY_TYPES, type EssayType } from "@/lib/essays/feedback";
 import { countWords } from "@/lib/essays/text";
@@ -17,42 +14,27 @@ import { cn } from "@/lib/utils";
 
 type Source = PlatformId | "COLLEGES";
 
-/* Plain names under each logo, so the rows line up like a list and never rely on a wordmark alone. */
-const NAME: Record<Source, string> = {
-  COMMON_APP: "Common App",
-  COALITION: "Coalition for College",
-  UC: "UC Personal Insight",
-  APPLYTEXAS: "ApplyTexas",
-  COLLEGES: "College supplements",
-};
+const SHORT: Partial<Record<PlatformId, string>> = { COALITION: "Coalition", UC: "UC" };
 const SOURCES: { value: Source; text: string }[] = [
-  ...PLATFORM_GROUPS.map((g) => ({ value: g.id as Source, text: NAME[g.id as Source] ?? g.name })),
-  { value: "COLLEGES", text: NAME.COLLEGES },
+  ...PLATFORM_GROUPS.map((g) => ({ value: g.id as Source, text: SHORT[g.id] ?? g.name })),
+  { value: "COLLEGES", text: "Supplements" },
 ];
 
-/*
- * One row of the application picker: the logo in a fixed 24px-high slot (so a
- * tall seal and a wide wordmark sit at the same optical size), then the name
- * in UI text. Supplements have no logo, so they get the Caliber college icon.
- */
-function SourceMark({ value }: { value: Source }) {
+/* The logo of an application, fitted inside a fixed box so every logo sits the same. */
+function SourceMark({ value, big }: { value: Source; big?: boolean }) {
+  if (value === "COLLEGES") {
+    return <span className={cn("font-semibold tracking-[-0.01em] text-ink", big ? "text-title" : "text-body")}>Supplements</span>;
+  }
   return (
-    <span className="flex min-w-0 items-center gap-3">
-      <span className="flex h-6 w-[72px] shrink-0 items-center">
-        {value === "COLLEGES" ? (
-          <CaliberIcon name="college" size={22} />
-        ) : (
-          <PlatformLogo id={value} decorative className="h-auto max-h-6 w-auto max-w-full object-contain object-left" />
-        )}
-      </span>
-      <span className="truncate text-body font-semibold text-ink">{NAME[value]}</span>
+    <span className={cn("flex items-center", big ? "h-10 w-40" : "h-7 w-28")}>
+      <PlatformLogo id={value} decorative className="h-full max-h-full w-auto max-w-full object-contain object-left" />
     </span>
   );
 }
 
 /*
- * Which application the prompt comes from: the chosen one as one card;
- * tapping it opens the list to switch.
+ * Which application the prompt comes from (Lumisource-style): the chosen one
+ * as one large card with its logo; tapping it opens the list to switch.
  */
 function SourcePicker({ value, onChange }: { value: Source; onChange: (v: Source) => void }) {
   const current = SOURCES.find((o) => o.value === value)!;
@@ -60,29 +42,33 @@ function SourcePicker({ value, onChange }: { value: Source; onChange: (v: Source
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         aria-label={`Application: ${current.text}`}
-        className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-[14px] bg-white px-4 py-3 text-left shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_var(--input)] focus-visible:outline-ring data-[state=open]:shadow-[0_0_0_1.5px_var(--brand),0_0_0_4px_rgba(217,88,38,.16)]"
+        className="group flex min-h-[76px] w-full cursor-pointer items-center justify-between gap-4 rounded-[18px] bg-white px-5 py-4 text-left shadow-[0_0_0_1px_var(--border),var(--sh-xs)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-sm)] focus-visible:outline-ring data-[state=open]:shadow-[0_0_0_1.5px_var(--violet)]"
       >
-        <SourceMark value={value} />
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-180" aria-hidden="true" />
+        <SourceMark value={value} big />
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden="true" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="start"
-          sideOffset={6}
-          className="z-50 w-[var(--radix-dropdown-menu-trigger-width)] rounded-[16px] bg-white p-1.5 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] data-[state=open]:animate-[tip-in_.15s_var(--eo)]"
+          sideOffset={8}
+          className="z-50 w-[var(--radix-dropdown-menu-trigger-width)] rounded-[18px] bg-white p-2 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] data-[state=open]:animate-[tip-in_.15s_var(--eo)]"
         >
           <DropdownMenu.RadioGroup value={value} onValueChange={(v) => onChange(v as Source)}>
-            {SOURCES.map((o) => (
+            {SOURCES.map((o, i) => (
+              <React.Fragment key={o.value}>
+              {i > 0 ? <DropdownMenu.Separator className="mx-3 h-px bg-border" /> : null}
               <DropdownMenu.RadioItem
                 key={o.value}
                 value={o.value}
-                className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 py-2 outline-none data-highlighted:bg-subtle"
+                className="flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-[12px] px-3 py-2 outline-none data-highlighted:bg-subtle"
               >
                 <SourceMark value={o.value} />
+                {o.value !== "COLLEGES" ? <span className="sr-only">{o.text}</span> : null}
                 <DropdownMenu.ItemIndicator>
-                  <Check className="size-4 text-brand" aria-hidden="true" />
+                  <Check className="size-4 text-violet-text" bold aria-hidden="true" />
                 </DropdownMenu.ItemIndicator>
               </DropdownMenu.RadioItem>
+              </React.Fragment>
             ))}
           </DropdownMenu.RadioGroup>
         </DropdownMenu.Content>
@@ -111,7 +97,6 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
   const words = countWords(content);
   const [promptKey, setPromptKey] = React.useState("");
   const [source, setSource] = React.useState<Source>("COMMON_APP");
-  const [graded, setGraded] = React.useState(0);
   const groups = PLATFORM_GROUPS.filter((g) => g.id === source);
   const colleges = source === "COLLEGES" ? COLLEGE_SUPPLEMENTS : [];
   const picked = promptKey ? findLibraryPrompt(promptKey) : undefined;
@@ -128,19 +113,16 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
     setType(p.essayType);
   }
 
-  const left = limit ? limit - words : null;
-
   return (
-    <div className="pb-6">
+    <div className="space-y-8 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="Essay grader"
         lede="Paste a draft. Get a score out of 100."
       />
 
-      <Workbench>
-        <Pane span={7}>
-        <Card className="gap-5 p-5 sm:p-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        <Card className="gap-4 p-6">
           <div className="space-y-3">
             <Label htmlFor="grader-prompt">Prompt</Label>
             <SourcePicker
@@ -170,50 +152,66 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
               ))}
             </NativeSelect>
             {picked ? (
-              <p className="rounded-[12px] bg-subtle px-4 py-3 text-sm leading-relaxed text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]" data-testid="grader-prompt-text">
-                {picked.prompt}
-              </p>
-            ) : null}
-          </div>
-          <div className={cn("grid gap-3", custom && "sm:grid-cols-[minmax(0,1fr)_7rem]")}>
-            <div className="space-y-1.5">
-              <Label htmlFor="grader-type">Essay type</Label>
-              <NativeSelect id="grader-type" value={type} onChange={(e) => setType(e.target.value as EssayType)}>
-                {ESSAY_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </NativeSelect>
-            </div>
-            {custom ? (
-              <div className="space-y-1.5">
-                <Label htmlFor="grader-limit">Word limit</Label>
-                <Input
-                  id="grader-limit"
-                  inputMode="numeric"
-                  value={limitRaw}
-                  maxLength={4}
-                  placeholder="—"
-                  onChange={(e) => setLimitRaw(e.target.value)}
-                  className="tabular-nums"
-                />
+              <div className="rounded-[14px] bg-subtle p-4">
+                {picked.group.kind === "platform" ? (
+                  <PlatformLogo id={picked.group.id} size="md" />
+                ) : (
+                  <div className="text-label font-semibold text-ink">{picked.group.name}</div>
+                )}
+                <p className="mt-2 text-sm leading-relaxed text-ink-2" data-testid="grader-prompt-text">
+                  {picked.prompt}
+                </p>
               </div>
             ) : null}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="grader-text">Draft</Label>
-            <div className="overflow-hidden rounded-[12px] bg-white shadow-[0_0_0_1px_var(--input)] transition-shadow duration-150 focus-within:shadow-[0_0_0_1.5px_var(--brand),0_0_0_4px_rgba(217,88,38,.16)]">
+            <Label htmlFor="grader-type">Essay type</Label>
+            <NativeSelect id="grader-type" value={type} onChange={(e) => setType(e.target.value as EssayType)}>
+              {ESSAY_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+          {custom ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="grader-limit">Word limit</Label>
+              <Input
+                id="grader-limit"
+                inputMode="numeric"
+                value={limitRaw}
+                maxLength={4}
+                placeholder="—"
+                onChange={(e) => setLimitRaw(e.target.value)}
+                className="w-28 tabular-nums"
+              />
+            </div>
+          ) : null}
+          <div className="space-y-1.5">
+            <div className="flex items-end justify-between gap-3">
+              <Label htmlFor="grader-text">Draft</Label>
+              {content ? null : (
+                <button
+                  type="button"
+                  onClick={() => setContent(SAMPLE)}
+                  className="-my-2 inline-flex min-h-11 cursor-pointer items-center text-label font-semibold text-violet-text underline-offset-4 hover:underline"
+                >
+                  Try a sample
+                </button>
+              )}
+            </div>
+            <div className="overflow-hidden rounded-[12px] shadow-[0_0_0_1px_var(--border)] focus-within:shadow-[0_0_0_1.5px_var(--ink)]">
               <Textarea
                 id="grader-text"
                 value={content}
                 maxLength={20000}
                 spellCheck
                 onChange={(e) => setContent(e.target.value)}
-                className="min-h-[340px] resize-none rounded-none border-0 px-4 py-3.5 text-base leading-relaxed shadow-none focus-visible:shadow-none focus-visible:outline-none"
+                className="min-h-[300px] resize-y rounded-none border-0 text-base leading-relaxed shadow-none focus-visible:shadow-none focus-visible:outline-none"
                 placeholder="Paste your draft"
               />
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-subtle px-3 py-2.5 sm:px-4">
+              <div className="flex items-center justify-end border-t bg-subtle px-3 py-2">
                 <p
                   className={cn("text-label font-semibold tabular-nums", over ? "text-bad-dark" : "text-ink-2")}
                   data-testid="grader-words"
@@ -221,42 +219,24 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
                 >
                   {words}
                   {limit ? ` / ${limit}` : ""} words
-                  {left != null && words > 0 ? <span className="font-medium text-muted-foreground"> · {left >= 0 ? `${left} left` : `${-left} over`}</span> : null}
                 </p>
-                <div className="flex items-center gap-4">
-                  {content ? null : <TextAction onClick={() => setContent(SAMPLE)}>Try a sample</TextAction>}
-                  <Button
-                    size="sm"
-                    disabled={words < 40}
-                    onClick={() => {
-                      setGraded((n) => n + 1);
-                      document.getElementById("grader-score")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                  >
-                    Grade draft
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </Button>
-                </div>
               </div>
             </div>
           </div>
         </Card>
-        </Pane>
 
-        <Pane span={5} sticky id="grader-score" className="scroll-mt-24">
-          <RubricCard
-            content={content}
-            wordLimit={limit}
-            essayType={type}
-            onTypeChange={setType}
-            hideType
-            openSignal={graded}
-            cta={{ href: isSignedIn ? "/essays" : "/sign-in?next=%2Fessays", label: "Save this draft" }}
-            defaultOpen
-            idPrefix="grader"
-          />
-        </Pane>
-      </Workbench>
+        <RubricCard
+          content={content}
+          wordLimit={limit}
+          essayType={type}
+          onTypeChange={setType}
+          hideType
+          cta={{ href: isSignedIn ? "/essays" : "/sign-in?next=%2Fessays", label: "Save this draft" }}
+          defaultOpen
+          idPrefix="grader"
+          className="lg:sticky lg:top-28"
+        />
+      </div>
     </div>
   );
 }
