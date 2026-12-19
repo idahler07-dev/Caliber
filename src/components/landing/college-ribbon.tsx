@@ -29,22 +29,33 @@ const COLLEGES: [name: string, short: string][] = [
   ["Georgia Institute of Technology-Main Campus", "Georgia Tech"],
 ];
 
+/* Width / height of each mark's file, so marks are sized by optical area, not by height alone. */
+const RATIO: Record<string, number> = { "Massachusetts Institute of Technology": 1.88 };
+
+/*
+ * Round 6 audit: the ribbon is calm and monochrome. Every mark shows in muted
+ * ink (grayscale, 55% opacity) and takes its own colour on hover. Marks are
+ * normalised by optical area: a square crest is 40px tall (48 on laptops), a
+ * wide wordmark like MIT's is shorter so it never reads twice as big.
+ */
 function Mark({ name, short, logo }: { name: string; short: string; logo: boolean }) {
   const src = logo ? collegeLogoPath(name) : undefined;
+  const r = RATIO[name] ?? 1;
+  const h = r > 1.2 ? Math.round(44 / Math.sqrt(r)) : 44;
   return (
-    <li className="flex shrink-0 items-center px-6 sm:px-10">
+    <li className="flex shrink-0 items-center px-5 sm:px-8">
       {src ? (
-        // the college's own mark alone, no name beside it; whole file shown, never cropped
         <img
           src={src}
           alt={name}
           title={`${name} logo · ${COLLEGE_LOGO_SOURCE_LABEL}`}
           loading="lazy"
           decoding="async"
-          className="h-14 w-auto max-w-28 object-contain sm:h-20 sm:max-w-40"
+          style={{ height: h, maxWidth: r > 1.2 ? 96 : 56 }}
+          className="w-auto object-contain opacity-55 grayscale transition-[filter,opacity] duration-200 hover:opacity-100 hover:grayscale-0"
         />
       ) : (
-        <span className="text-[22px] font-semibold tracking-[-0.03em] whitespace-nowrap text-muted-foreground">{short}</span>
+        <span className="text-[20px] font-semibold tracking-[-0.03em] whitespace-nowrap text-muted-foreground">{short}</span>
       )}
     </li>
   );
@@ -56,20 +67,20 @@ export function CollegeRibbon({ count }: { count: string }) {
   const logo = marks.length >= 6;
   const shown = logo ? marks : COLLEGES;
   return (
-    <section aria-labelledby="ribbon-title" className="border-y bg-subtle py-10 sm:py-12">
+    <section aria-labelledby="ribbon-title" className="border-y bg-white/50 py-9 sm:py-11">
       <h2 id="ribbon-title" className="sr-only">
         Colleges in Caliber
       </h2>
+      <p className="mx-auto mb-7 max-w-xl px-4 text-center text-label font-medium text-muted-foreground">
+        {count} US colleges, from official admissions pages
+      </p>
       <div className="ribbon-mask overflow-x-auto overscroll-x-contain outline-2 -outline-offset-2 outline-transparent focus-visible:outline-ring" tabIndex={0} aria-label="College logos, scroll sideways">
-        <ul className="flex w-max px-4">
+        <ul className="mx-auto flex w-max px-4">
           {shown.map(([name, short]) => (
             <Mark key={name} name={name} short={short} logo={logo} />
           ))}
         </ul>
       </div>
-      <p className="mx-auto mt-8 max-w-xl px-4 text-center text-body text-ink-2">
-        {count} US colleges, from official admissions pages.
-      </p>
     </section>
   );
 }

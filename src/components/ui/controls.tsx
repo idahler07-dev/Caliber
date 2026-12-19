@@ -20,7 +20,7 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
       className={cn(
         "h-10 w-full min-w-0 rounded-[10px] bg-white px-3 text-body max-sm:h-11 max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
         "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow,background-color] duration-150 ease-out",
-        "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
+        "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_1.5px_var(--brand),0_0_0_4px_rgba(217,88,38,.16)]",
         "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] aria-invalid:focus-visible:shadow-[0_0_0_2px_var(--bad),0_0_0_5px_rgba(200,49,42,.12)]",
         "disabled:cursor-not-allowed disabled:bg-muted disabled:text-dis disabled:shadow-[0_0_0_1px_var(--border)]",
         "[font-feature-settings:'tnum'_1] file:border-0 file:bg-transparent",
@@ -40,7 +40,7 @@ export function NativeSelect({ className, wrapperClassName, ...props }: React.Co
         className={cn(
           "h-10 w-full min-w-0 cursor-pointer appearance-none rounded-[10px] bg-white pr-9 pl-3 text-body text-ink outline-none max-sm:h-11 max-sm:text-field",
           "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 ease-out",
-          "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
+          "hover:shadow-[0_0_0_1px_var(--dis),var(--sh-xs)] focus-visible:shadow-[0_0_0_1.5px_var(--brand),0_0_0_4px_rgba(217,88,38,.16)]",
           "aria-invalid:shadow-[0_0_0_1.5px_var(--bad)] disabled:cursor-not-allowed disabled:bg-muted disabled:text-dis disabled:shadow-[0_0_0_1px_var(--border)]",
           className,
         )}
@@ -58,7 +58,7 @@ export function Textarea({ className, ...props }: React.ComponentProps<"textarea
       data-slot="textarea"
       className={cn(
         "flex field-sizing-content min-h-16 w-full rounded-[10px] bg-white px-3 py-2 text-body max-sm:text-field text-ink outline-none placeholder:text-muted-foreground",
-        "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
+        "shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-[box-shadow] duration-150 focus-visible:shadow-[0_0_0_1.5px_var(--brand),0_0_0_4px_rgba(217,88,38,.16)]",
         className,
       )}
       {...props}

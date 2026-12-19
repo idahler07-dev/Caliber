@@ -6,46 +6,46 @@ import { FREE_TOOLS } from "@/lib/free-tools";
 export function PublicFooter() {
   return (
     <footer className="border-t bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
-          <div className="space-y-3">
+      <div className="mx-auto max-w-6xl px-4 pt-12 pb-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-4">
+          <div className="col-span-2 space-y-3 md:col-span-1">
             <CaliberLogo size={24} />
             <p className="max-w-xs text-sm text-ink-2">
               College lists, financial aid and SAT prep for US college applicants.
             </p>
           </div>
 
-          <div className="space-y-2 text-sm">
-            <div className="text-label font-medium text-muted-foreground">
+          <div className="text-sm">
+            <div className="mb-3 text-[12px] leading-4 font-semibold tracking-[0.04em] text-ink uppercase">
               Product
             </div>
-            <ul className="space-y-1.5">
+            <ul className="space-y-2">
               <li>
-                <Link href="/colleges/explore" className="text-ink-2 hover:text-ink">
+                <Link href="/colleges/explore" className="text-muted-foreground transition-colors duration-150 hover:text-ink">
                   Explore colleges
                 </Link>
               </li>
               <li>
-                <Link href="/sat-prep" className="text-ink-2 hover:text-ink">
+                <Link href="/sat-prep" className="text-muted-foreground transition-colors duration-150 hover:text-ink">
                   SAT prep
                 </Link>
               </li>
               <li>
-                <Link href="/sign-in" className="text-ink-2 hover:text-ink">
+                <Link href="/sign-in" className="text-muted-foreground transition-colors duration-150 hover:text-ink">
                   Sign in
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="space-y-2 text-sm">
-            <div className="text-label font-medium text-muted-foreground">
+          <div className="text-sm">
+            <div className="mb-3 text-[12px] leading-4 font-semibold tracking-[0.04em] text-ink uppercase">
               Free tools
             </div>
-            <ul className="space-y-1.5">
+            <ul className="space-y-2">
               {FREE_TOOLS.map((t) => (
                 <li key={t.href}>
-                  <Link href={t.href} className="text-ink-2 hover:text-ink">
+                  <Link href={t.href} className="text-muted-foreground transition-colors duration-150 hover:text-ink">
                     {t.label}
                   </Link>
                 </li>
@@ -53,18 +53,18 @@ export function PublicFooter() {
             </ul>
           </div>
 
-          <div className="space-y-2 text-sm">
-            <div className="text-label font-medium text-muted-foreground">
+          <div className="text-sm">
+            <div className="mb-3 text-[12px] leading-4 font-semibold tracking-[0.04em] text-ink uppercase">
               Legal &amp; privacy
             </div>
-            <ul className="space-y-1.5">
+            <ul className="space-y-2">
               <li>
-                <Link href="/terms" className="text-ink-2 hover:text-ink">
+                <Link href="/terms" className="text-muted-foreground transition-colors duration-150 hover:text-ink">
                   Terms of service
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="text-ink-2 hover:text-ink">
+                <Link href="/privacy" className="text-muted-foreground transition-colors duration-150 hover:text-ink">
                   Privacy policy
                 </Link>
               </li>

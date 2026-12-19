@@ -20,7 +20,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
   const first = student.name?.split(" ")[0] ?? "your student";
   return (
     <main className="mx-auto max-w-xl space-y-6 px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-[-0.025em] text-ink">Pay for {first}&apos;s Season Pass</h1>
+      <h1 className="font-display text-[34px] leading-10 font-semibold tracking-[-0.02em] text-ink">Pay for {first}&apos;s Season Pass</h1>
       <Card>
         <p className="text-sm">
           The Season Pass gives {first} everything in Plus for one application season (6 months). One payment, no renewal.
