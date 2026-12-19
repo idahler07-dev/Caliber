@@ -5,10 +5,10 @@ import { FREE_TOOLS } from "@/lib/free-tools";
 
 export function PublicFooter() {
   return (
-    <footer className="border-t bg-white">
-      <div className="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
-          <div className="space-y-3">
+    <footer className="border-t border-line bg-surface">
+      <div className="mx-auto max-w-[1120px] px-5 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4 md:gap-8">
+          <div className="col-span-2 space-y-3 md:col-span-1">
             <CaliberLogo size={24} />
             <p className="max-w-xs text-sm text-ink-2">
               College lists, financial aid and SAT prep for US college applicants.
@@ -53,7 +53,7 @@ export function PublicFooter() {
             </ul>
           </div>
 
-          <div className="space-y-2 text-sm">
+          <div className="hidden space-y-2 text-sm md:block">
             <div className="text-label font-medium text-muted-foreground">
               Legal &amp; privacy
             </div>
@@ -72,7 +72,12 @@ export function PublicFooter() {
           </div>
         </div>
 
-        <p className="mt-10 border-t pt-6 text-caption leading-5 text-muted-foreground">
+        <div className="mt-6 flex items-center gap-4 border-t border-line pt-4 text-[13px] md:hidden">
+          <Link href="/terms" className="text-ink-2 hover:text-ink">Terms</Link>
+          <Link href="/privacy" className="text-ink-2 hover:text-ink">Privacy</Link>
+          <span className="ml-auto text-muted-foreground">© {new Date().getFullYear()} {en.brand.name}</span>
+        </div>
+        <p className="mt-4 border-t border-line pt-4 text-[12px] leading-5 text-muted-foreground md:mt-10 md:pt-6">
           {en.brand.collegeBoardDisclaimer} College and test names and logos belong to their owners, who are not affiliated with Caliber.{" "}
           {en.brand.nonAdmissionDisclaimer} © {new Date().getFullYear()} {en.brand.name}.
         </p>

@@ -155,6 +155,14 @@ export function QuestionPlayer({
     setNotesOpen(false);
   }, [q?.id]);
 
+  /* Keyboard: 1-4 or A-D pick, X cross-out mode, F flag, Enter check / next. */
+  const keysRef = React.useRef<(e: KeyboardEvent) => void>(() => {});
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keysRef.current(e);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   React.useEffect(() => {
     if (!q?.id || timerPaused || result) return;
     const id = window.setInterval(() => setElapsedSec((prev) => prev + 1), 1000);
@@ -169,7 +177,7 @@ export function QuestionPlayer({
   if (queue === null) return <QuestionSkeleton />;
   if (limited) {
     return (
-      <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]" data-testid="sat-limit">
+      <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]" data-testid="sat-limit">
         <EmptyState
           art="locked"
           title="That's today's free questions"
@@ -185,7 +193,7 @@ export function QuestionPlayer({
   }
   if (loadFailed) {
     return (
-      <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
+      <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
         <ErrorState line="We couldn't load questions. Your answers so far are saved." onRetry={() => void load()} />
       </div>
     );
@@ -245,6 +253,27 @@ export function QuestionPlayer({
       setChecking(false);
     }
   }
+  keysRef.current = (e: KeyboardEvent) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const el = e.target as HTMLElement | null;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    const key = e.key.toUpperCase();
+    if (key === "ENTER") {
+      if (el && el.tagName === "BUTTON") return;
+      e.preventDefault();
+      if (result) setI(i + 1);
+      else void check();
+      return;
+    }
+    if (key === "F") return toggleFlag();
+    if (result || q.choices.length === 0) return;
+    if (key === "X") return setCrossMode((c) => !c);
+    const idx = "1234".indexOf(key) >= 0 ? "1234".indexOf(key) : "ABCD".indexOf(key);
+    if (idx < 0 || idx >= q.choices.length) return;
+    const letter = "ABCD"[idx];
+    if (crossMode) return toggleStrike(letter);
+    if (!struck[letter]) setChosen(letter);
+  };
   async function showHint() {
     if (!q) return;
     const r = await fetch(`/api/sat/hint?questionId=${encodeURIComponent(q.id)}`).catch(() => null);
@@ -363,12 +392,18 @@ export function QuestionPlayer({
             <Lightbulb aria-hidden="true" />
             Show hint
           </Button>
+          {q.choices.length > 0 ? (
+            <p className="ml-auto hidden text-xs text-muted-foreground lg:block" aria-hidden="true">
+              <kbd className="font-sans">1–4</kbd> pick · <kbd className="font-sans">X</kbd> cross out · <kbd className="font-sans">F</kbd> flag ·{" "}
+              <kbd className="font-sans">Enter</kbd> check
+            </p>
+          ) : null}
         </div>
       ) : (
         <div
           ref={resultRef}
           tabIndex={-1}
-          className="space-y-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] outline-none max-sm:p-4"
+          className="space-y-4 rounded-[12px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] outline-none max-sm:p-4"
           data-testid="result"
         >
           <p className={cn("flex items-center gap-2 text-body font-semibold", result.correct ? "text-ok-dark" : "text-bad-dark")}>

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { collegeWhere } from "@/server/college-scope";
 
 export async function getCollegeDetailBySlug(slug: string) {
   const college = await prisma.college.findUnique({
@@ -47,6 +48,7 @@ export async function getCollegeDetailBySlug(slug: string) {
 
 export async function listCollegesForTools() {
   return prisma.college.findMany({
+    where: await collegeWhere(),
     select: {
       id: true,
       slug: true,
@@ -74,6 +76,7 @@ export async function listCollegesForTools() {
 
 export async function listAllCollegeOptions() {
   return prisma.college.findMany({
+    where: await collegeWhere(),
     select: {
       id: true,
       slug: true,

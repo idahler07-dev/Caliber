@@ -1,3 +1,4 @@
+import { DIAGNOSTIC_LABEL } from "@/lib/sat/diagnostic";
 import { desmosKey } from "@/lib/sat/desmos";
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
@@ -13,14 +14,14 @@ export const metadata = {
 };
 
 const STEPS = [
-  { n: "1", title: "Take the free check", body: "24 questions. A score range and the skills to fix first.", mock: <ScorePreview /> },
-  { n: "2", title: "Practise by skill", body: "Your weakest skills first, in the test layout.", mock: <SkillsPreview /> },
-  { n: "3", title: "Take full tests", body: "Both sections, timed, with the break and a score at the end.", mock: <FullTestPreview /> },
+  { n: "1", title: "Take the free check", body: `${DIAGNOSTIC_LABEL}. A score range and the skills to fix first.`, mock: <ScorePreview /> },
+  { n: "2", title: "Practice by skill", body: "Your weakest skills first, in the test layout.", mock: <SkillsPreview /> },
+  { n: "3", title: "Take full tests", body: "2 adaptive modules per section + 10-min break.", mock: <FullTestPreview /> },
 ];
 
 const FEATURES = [
   { title: "Timed modules", body: "Two modules per section, timed as on test day, with a review page before you submit.", mock: <TimerPreview /> },
-  { title: "Mistakes come back", body: "A missed question returns after 1, 3, 7 and 21 days.", mock: <ReviewDaysPreview /> },
+  { title: "Mistakes come back", body: "Spaced review: Day 1, 3, 7, 21", mock: <ReviewDaysPreview /> },
   /* Until NEXT_PUBLIC_DESMOS_API_KEY is set the built-in Desmos panel is a placeholder, so the card says so (Daler, Dec 19). */
   desmosKey()
     ? { title: "Test-day tools", body: "The Desmos graphing calculator and reference sheet in every Math question.", mock: <ToolsPreview />, soon: false }
@@ -56,7 +57,7 @@ export default function SatPrepPublicPage() {
             </div>
           </div>
 
-          <div className="dots relative rounded-[28px] p-6 shadow-[0_0_0_1px_var(--border)] sm:p-12">
+          <div className="dots relative rounded-[16px] p-6 shadow-[0_0_0_1px_var(--border)] sm:p-12">
             <SatPreview />
             <div className="mt-4 sm:-mb-16 sm:ml-auto sm:w-[78%]">
               <ScorePreview />
@@ -75,7 +76,7 @@ export default function SatPrepPublicPage() {
             </div>
             <ol className="mt-12 grid gap-4 md:grid-cols-3">
               {STEPS.map((s) => (
-                <li key={s.n} className="flex flex-col rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_var(--border)]">
+                <li key={s.n} className="flex flex-col rounded-[16px] bg-white p-6 shadow-[0_0_0_1px_var(--border)]">
                   <span className="grid size-8 place-items-center rounded-full bg-ink text-sm font-semibold text-white tabular-nums">{s.n}</span>
                   <h3 className="mt-4 text-title font-semibold text-ink">{s.title}</h3>
                   <p className="mt-1.5 text-body text-ink-2">{s.body}</p>
@@ -98,7 +99,7 @@ export default function SatPrepPublicPage() {
             </div>
             <div className="mt-12 grid gap-4 md:grid-cols-3">
               {FEATURES.map((f) => (
-                <div key={f.title} className="flex flex-col rounded-[24px] bg-subtle p-6 shadow-[0_0_0_1px_var(--border)]">
+                <div key={f.title} className="flex flex-col rounded-[16px] bg-subtle p-6 shadow-[0_0_0_1px_var(--border)]">
                   <div className="flex min-h-36 items-center">
                     <div className="w-full">{f.mock}</div>
                   </div>
@@ -116,9 +117,9 @@ export default function SatPrepPublicPage() {
         </section>
 
         <section className="px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8">
-          <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[28px] bg-ink px-6 py-16 text-center">
+          <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[16px] bg-ink px-6 py-16 text-center">
             <h2 className="text-[28px] leading-9 font-semibold tracking-[-0.03em] text-white sm:text-[36px] sm:leading-[42px]">Find your starting score.</h2>
-            <p className="mt-3 text-lead text-white/70">24 questions, about 25 minutes, no account.</p>
+            <p className="mt-3 text-lead text-white/70">{DIAGNOSTIC_LABEL} · no account</p>
             <Button asChild variant="secondary" size="lg" className="mt-8">
               <Link href="/free-sat-test">
                 Take the free SAT check

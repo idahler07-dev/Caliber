@@ -79,7 +79,7 @@ export async function calDailyStatus(userId: string) {
   const cap = limitsFor(tier).calMessagesPerDay;
   const row = await prisma.rateLimit.findUnique({ where: { key: `cal-day:${userId}:${dayKey()}` } });
   const used = row && row.resetAt > new Date() ? row.count : 0;
-  return { tier, cap, used, left: Math.max(0, cap - used) };
+  return { tier, cap, used, left: Math.max(0, cap - used), ai: calConfigured() };
 }
 
 export type CalReply =
@@ -112,9 +112,9 @@ export async function chat(
 
   const tier = await getTier(userId);
   const cap = limitsFor(tier).calMessagesPerDay;
-  const day = await bumpDaily(userId, cap);
-  if (!day.ok) return { ok: false, error: "cap", left: 0 };
-  const left = Math.max(0, cap - day.used);
+  // Only a model call spends the daily allowance. Commands, the essay refusal and the basic
+  // answers given while AI is off are free, so a student is never charged for a canned reply.
+  let left = (await calDailyStatus(userId)).left;
 
   const convo = input.conversationId
     ? await prisma.calConversation.findFirst({ where: { id: input.conversationId, userId } })
@@ -138,8 +138,14 @@ export async function chat(
     const overBudget =
       (await monthSpendMicro()) >= monthlyBudgetMicro() ||
       (await userMonthSpendMicro(userId)) >= userMonthlyBudgetMicro();
+    const useAi = calConfigured() && !overBudget;
+    if (useAi) {
+      const day = await bumpDaily(userId, cap);
+      if (!day.ok) return { ok: false, error: "cap", left: 0 };
+      left = Math.max(0, cap - day.used);
+    }
     const result =
-      calConfigured() && !overBudget
+      useAi
         ? await complete({
             model: CAL_MODELS.fast,
             system: CAL_SYSTEM + (input.contextPath ? `\nThe student is on the page: ${input.contextPath.slice(0, 80)}.` : ""),

@@ -191,11 +191,11 @@ export function AppFrame({
 /* Page header (PLAN 11.3): overline, H1 32/40, one-line description, actions on the right (under the title on phone). */
 export function PageHeader({ kicker, title, lede, aside }: { kicker?: string; title: string; lede?: string; aside?: React.ReactNode }) {
   return (
-    <div className="flex items-end justify-between gap-6 border-b pt-12 pb-8 max-md:flex-col max-md:items-start max-md:gap-4 max-md:pt-6 max-md:pb-6">
+    <div className="flex items-end justify-between gap-6 pt-8 pb-6 max-md:flex-col max-md:items-start max-md:gap-3 max-md:pt-5 max-md:pb-4">
       <div className="min-w-0">
-        {kicker && <div className="mb-2 text-label text-muted-foreground">{kicker}</div>}
-        <h1 className="text-[32px] font-semibold leading-10 tracking-[-.025em] text-ink max-md:text-[28px] max-md:leading-9">{title}</h1>
-        {lede && <p className="mt-2 max-w-[60ch] text-base leading-[26px] text-ink-2">{lede}</p>}
+        {kicker && <div className="num mb-1.5 text-[13px] text-muted-foreground">{kicker}</div>}
+        <h1 className="t-h1 text-ink">{title}</h1>
+        {lede && <p className="t-body mt-1.5 text-ink-2">{lede}</p>}
       </div>
       {aside && <div className="flex shrink-0 items-center gap-2">{aside}</div>}
     </div>
@@ -206,11 +206,11 @@ export function PageHeader({ kicker, title, lede, aside }: { kicker?: string; ti
 export function Section({ id, kicker, title, lede, children }: { id?: string; kicker?: string; title: string; lede?: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className="border-b py-12 last:border-b-0 max-md:py-8">
-      {kicker && <div className="mb-2 text-label font-medium text-muted-foreground">{kicker}</div>}
-      <h2 id={id ? `${id}-title` : undefined} className="text-2xl font-semibold leading-8 tracking-[-.02em] text-ink">
+      {kicker && <div className="mb-1.5 text-[13px] font-medium text-muted-foreground">{kicker}</div>}
+      <h2 id={id ? `${id}-title` : undefined} className="t-h2 text-ink">
         {title}
       </h2>
-      {lede && <p className="mt-2 max-w-[60ch] text-body leading-6 text-ink-2">{lede}</p>}
+      {lede && <p className="t-body mt-1.5 text-ink-2">{lede}</p>}
       <motion.div
         className="mt-6"
         initial={{ opacity: 0, y: 12 }}

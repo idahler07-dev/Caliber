@@ -358,7 +358,7 @@ export function CompareView({
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
+        <div className="overflow-x-auto rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b align-top">

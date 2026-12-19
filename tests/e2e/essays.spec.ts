@@ -161,8 +161,7 @@ test.describe("essays UI", () => {
 
   test("the free grader can score against an official prompt", async ({ page }) => {
     await page.goto("/tools/essay-grader");
-    await page.getByRole("button", { name: /^Application/ }).click();
-    await page.getByRole("menuitemradio", { name: "UC", exact: true }).or(page.getByTestId("pick-sheet").getByRole("radio", { name: "UC", exact: true })).click();
+    await page.getByLabel("Application", { exact: true }).selectOption({ label: "UC" });
     await page.getByLabel("Prompt", { exact: true }).selectOption("uc-6");
     await expect(page.getByTestId("grader-prompt-text")).toContainText("Think about an academic subject that inspires you.");
     await expect(page.getByTestId("grader-words")).toContainText("/ 350");

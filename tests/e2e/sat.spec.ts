@@ -168,7 +168,7 @@ test.describe("SAT", () => {
     await p.getByRole("button", { name: "Start the free check" }).click();
     await expect(p.getByText(/Question 1 of \d+/)).toBeVisible();
     await p.getByRole("radio").first().click();
-    await p.getByRole("button", { name: "Next" }).click();
+    await p.getByRole("button", { name: "Next", exact: true }).click();
     await expect(p.getByText(/Question 2 of \d+/)).toBeVisible();
     await ctx.close();
   });

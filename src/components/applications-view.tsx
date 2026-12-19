@@ -4,10 +4,10 @@ import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Bank, Calendar, Clipboard, Trash } from "@/components/ui/icons";
-import { Big, Grow, Tile } from "@/components/ui/bento";
+import { ChevronRight, Trash } from "@/components/ui/icons";
+import { Grow } from "@/components/ui/bento";
 import type { AidFormStatus, DeadlineState } from "@/lib/admissions/tracker";
-import { statusLabel } from "@/lib/admissions/tracker";
+import { nextStatuses, statusLabel } from "@/lib/admissions/tracker";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, NativeSelect } from "@/components/ui/controls";
@@ -38,17 +38,27 @@ export type ApplicationProp = {
 
 export type StartableProp = { collegeId: string; name: string };
 
-const STATUSES = [
-  "PLANNING",
-  "IN_PROGRESS",
-  "SUBMITTED",
-  "ACCEPTED",
-  "WAITLISTED",
-  "DEFERRED",
-  "REJECTED",
-] as const;
-
 const label = statusLabel;
+
+/* Status as a hairline pill with one small dot; colour lives only in the dot. */
+const STATUS_DOT: Record<string, string> = {
+  PLANNING: "shadow-[inset_0_0_0_1.5px_var(--muted-foreground)]",
+  IN_PROGRESS: "bg-ink-muted",
+  SUBMITTED: "bg-ink",
+  ACCEPTED: "bg-pass",
+  WAITLISTED: "bg-caution",
+  DEFERRED: "bg-caution",
+  REJECTED: "bg-muted-foreground",
+};
+
+function StatusPill({ status }: { status: string }) {
+  return (
+    <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 text-[12px] font-medium text-ink">
+      <span aria-hidden="true" className={cn("size-1.5 rounded-full", STATUS_DOT[status] ?? "bg-ink-muted")} />
+      {label(status)}
+    </span>
+  );
+}
 
 function DueText({ app }: { app: ApplicationProp }) {
   if (app.deadlineState === "none" || app.daysLeft == null) return <span className="text-muted-foreground">No deadline yet</span>;
@@ -104,23 +114,36 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
   const formsLeft = applications.reduce((n, a) => n + a.aidForms.filter((f) => !f.done).length, 0);
   return (
     <section aria-labelledby="tracker-title" className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Tile title="Submitted" icon={Clipboard}>
-          <Big unit={`of ${applications.length}`}>{submitted}</Big>
-        </Tile>
-        <Tile title="Due in 3 days" icon={Calendar}>
-          <Big unit={soon === 1 ? "deadline" : "deadlines"}>{soon}</Big>
-        </Tile>
-        <Tile title="Aid forms left" icon={Bank}>
-          <Big unit="ISFAA and CSS">{formsLeft}</Big>
-        </Tile>
-      </div>
-      <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
-        <h2 id="tracker-title" className="px-5 pt-4 pb-1 text-sm font-medium text-ink-2">College tracker</h2>
+      <dl className="grid grid-cols-2 overflow-hidden rounded-[12px] border border-line bg-surface sm:grid-cols-4">
+        {[
+          { k: "Applications", v: String(applications.length), sub: null },
+          { k: "Submitted", v: String(submitted), sub: `of ${applications.length}` },
+          { k: "Due in 3 days", v: String(soon), sub: null, urgent: soon > 0 },
+          { k: "Aid forms left", v: String(formsLeft), sub: null },
+        ].map((kpi, i) => (
+          <div
+            key={kpi.k}
+            className={cn(
+              "flex flex-col gap-1 px-5 py-4",
+              i % 2 === 1 && "border-l border-line",
+              i >= 2 && "border-t border-line sm:border-t-0",
+              i === 2 && "sm:border-l",
+            )}
+          >
+            <dt className="text-[13px] text-muted-foreground">{kpi.k}</dt>
+            <dd className={cn("num text-[24px] font-semibold tracking-[-.02em]", kpi.urgent ? "text-accent-brand" : "text-ink")}>
+              {kpi.v}
+              {kpi.sub ? <span className="ml-1 text-sm font-normal text-muted-foreground">{kpi.sub}</span> : null}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="overflow-hidden rounded-[12px] border border-line bg-surface">
+        <h2 id="tracker-title" className="sr-only">College tracker</h2>
         {/* laptop: a hairline table */}
         <table className="hidden w-full border-collapse text-left text-sm md:table">
           <thead>
-            <tr className="border-b text-[13px] text-muted-foreground">
+            <tr className="border-b border-line bg-subtle text-[12px] font-medium tracking-[.04em] text-muted-foreground uppercase">
               <th className="px-5 py-3 font-medium">College</th>
               <th className="px-4 py-3 font-medium">Round</th>
               <th className="px-4 py-3 font-medium">Deadline</th>
@@ -140,7 +163,7 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
                 </td>
                 <td className="px-4 py-3 text-ink-2">{app.round}</td>
                 <td className="px-4 py-3 whitespace-nowrap tabular-nums"><DueText app={app} /></td>
-                <td className="px-4 py-3 text-ink">{label(app.status)}</td>
+                <td className="px-4 py-3"><StatusPill status={app.status} /></td>
                 <td className="px-4 py-3"><Progress app={app} /></td>
                 <td className="px-5 py-3"><AidForms forms={app.aidForms} /></td>
               </tr>
@@ -154,11 +177,11 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
               <a href={`#app-${app.id}`} className="flex items-start gap-3 px-4 py-3.5 text-ink no-underline active:bg-subtle">
                 <CollegeLogo name={app.name} size={36} className="mt-0.5" />
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm">
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="truncate font-medium text-ink">{app.name}</span>
-                    <span className="shrink-0 text-[13px] text-ink-2">{label(app.status)}</span>
+                  <span className="font-medium text-ink">{app.name}</span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <StatusPill status={app.status} />
+                    <span className="text-[13px] text-muted-foreground">{app.round}</span>
                   </span>
-                  <span className="truncate text-[13px] text-muted-foreground">{app.round}</span>
                   <span className="text-[13px] tabular-nums"><DueText app={app} /></span>
                   <Progress app={app} />
                   <span className="text-[13px]"><AidForms forms={app.aidForms} /></span>
@@ -201,22 +224,27 @@ export function ApplicationsView({
   return (
     <div className="space-y-6">
       {startable.length > 0 ? (
-        <Card className="gap-3 p-5">
-          <p className="text-sm font-semibold text-ink">Start an application</p>
-          <div className="flex flex-wrap gap-2">
+        <section aria-labelledby="start-title" className="flex flex-col gap-2">
+          <h2 id="start-title" className="t-h2 text-ink">Start an application</h2>
+          <ul className="divide-y divide-line overflow-hidden rounded-[12px] border border-line bg-surface">
             {startable.map((s) => (
-              <Button
-                key={s.collegeId}
-                variant="secondary"
-                onClick={() =>
-                  run("POST", { collegeId: s.collegeId }, "Could not start that application.")
-                }
-              >
-                {s.name}
-              </Button>
+              <li key={s.collegeId}>
+                <button
+                  type="button"
+                  className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-subtle"
+                  onClick={() =>
+                    run("POST", { collegeId: s.collegeId }, "Could not start that application.")
+                  }
+                >
+                  <CollegeLogo name={s.name} size={32} />
+                  <span className="min-w-0 flex-1 text-sm font-medium text-ink">{s.name}</span>
+                  <span className="text-[13px] text-muted-foreground max-sm:hidden">Start</span>
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </button>
+              </li>
             ))}
-          </div>
-        </Card>
+          </ul>
+        </section>
       ) : null}
 
       {applications.length > 0 ? <CollegeTracker applications={applications} /> : null}
@@ -265,7 +293,7 @@ export function ApplicationsView({
                     )
                   }
                 >
-                  {STATUSES.map((s) => (
+                  {nextStatuses(app.status).map((s) => (
                     <option key={s} value={s}>
                       {label(s)}
                     </option>

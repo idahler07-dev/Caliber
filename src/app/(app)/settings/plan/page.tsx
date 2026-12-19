@@ -1,68 +1,108 @@
 import { Check } from "@/components/ui/icons";
-import { Badge, Card } from "@/components/ui/controls";
-import { PageHeader } from "@/components/ui/layout";
 import { getTier, LIMITS } from "@/server/plans";
 import { requireCurrentUser } from "@/server/session";
 import { formatInTimeZone } from "date-fns-tz";
 import { prisma } from "@/lib/db";
 import { CheckoutButton } from "@/components/billing/checkout-button";
+import { WaitlistButton } from "@/components/billing/waitlist-button";
 import { checkoutConfig } from "@/lib/checkout";
 import { ParentPayLink } from "@/components/billing/parent-pay";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Plan & billing" };
 
-const checkoutReady = () => Boolean(checkoutConfig("PLUS") || checkoutConfig("SEASON_PASS"));
+type Tier = "FREE" | "PLUS" | "SEASON_PASS";
 
 export default async function PlanSettingsPage() {
   const user = await requireCurrentUser("/settings/plan");
-  const tier = await getTier(user.id);
-  const sub = await prisma.subscription.findUnique({ where: { userId: user.id } });
+  const tier = (await getTier(user.id)) as Tier;
+  const [sub, waits] = await Promise.all([
+    prisma.subscription.findUnique({ where: { userId: user.id } }),
+    prisma.planWaitlist.findMany({ where: { userId: user.id }, select: { tier: true } }),
+  ]);
+  const waiting = new Set(waits.map((w) => w.tier));
   const f = LIMITS.FREE;
+  const open = { PLUS: Boolean(checkoutConfig("PLUS")), SEASON_PASS: Boolean(checkoutConfig("SEASON_PASS")) };
+  const renews =
+    sub?.currentPeriodEnd && tier !== "FREE"
+      ? `Renews or ends ${formatInTimeZone(sub.currentPeriodEnd, user.timeZone || "UTC", "MMM d, yyyy")}`
+      : null;
+
+  const plans: { id: Tier; name: string; term: string | null; items: string[] }[] = [
+    {
+      id: "FREE",
+      name: "Free",
+      term: null,
+      items: [
+        `Up to ${f.listColleges} colleges`,
+        `${f.essayFeedbackPerMonth} essay feedback a month`,
+        `${f.satQuestionsPerDay} SAT questions a day`,
+        `${f.practiceTests} practice test`,
+        `${f.calMessagesPerDay} Cal messages a day`,
+      ],
+    },
+    {
+      id: "PLUS",
+      name: "Plus",
+      term: "Monthly",
+      items: ["Unlimited colleges and SAT practice", "More essay feedback and Cal messages", "All practice tests"],
+    },
+    {
+      id: "SEASON_PASS",
+      name: "Season Pass",
+      term: "6 months",
+      items: ["Everything in Plus for one season", "One payment, no renewal", "A parent can pay with a link"],
+    },
+  ];
+
   return (
-    <div className="space-y-8">
-      <PageHeader kicker="Account" title="Plan & billing" lede="Priced for where you live." />
-      <Card data-testid="current-plan">
-        <p className="text-sm">
-          Current plan: <strong>{tier === "FREE" ? "Free" : tier === "PLUS" ? "Plus" : "Season Pass"}</strong>
-          {sub?.currentPeriodEnd && tier !== "FREE" ? ` · renews or ends ${formatInTimeZone(sub.currentPeriodEnd, user.timeZone || "UTC", "MMM d, yyyy")}` : ""}
-        </p>
-      </Card>
+    <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <h2 className="font-semibold">Free</h2>
-          <ul className="space-y-1 text-sm">
-            <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />Up to {f.listColleges} colleges</li>
-            <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />{f.essayFeedbackPerMonth} essay feedback a month</li>
-            <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />{f.satQuestionsPerDay} SAT questions a day</li>
-            <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />{f.practiceTests} practice test</li>
-            <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />{f.calMessagesPerDay} Cal messages a day</li>
-          </ul>
-        </Card>
-        <Card>
-          <h2 className="font-semibold">Plus <Badge>Monthly</Badge></h2>
-          <ul className="space-y-1 text-sm">
-            <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />Unlimited colleges and SAT practice</li>
-            <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />More essay feedback and Cal messages</li>
-            <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />All practice tests</li>
-          </ul>
-          {tier === "FREE" ? <CheckoutButton tier="PLUS" userId={user.id} label="Get Plus" /> : null}
-        </Card>
-        <Card>
-          <h2 className="font-semibold">Season Pass <Badge>6 months</Badge></h2>
-          <ul className="space-y-1 text-sm">
-            <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />Everything in Plus for one application season</li>
-            <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />One payment, no renewal</li>
-            <li className="flex gap-2"><Check className="size-4" aria-hidden="true" />A parent can pay with a link</li>
-          </ul>
-          {tier === "FREE" ? <CheckoutButton tier="SEASON_PASS" userId={user.id} label="Get the Season Pass" /> : null}
-        </Card>
+        {plans.map((p) => {
+          const current = p.id === tier;
+          return (
+            <section
+              key={p.id}
+              data-testid={current ? "current-plan" : undefined}
+              aria-label={p.name}
+              className={cn(
+                "flex flex-col gap-4 rounded-[12px] border bg-surface p-5",
+                current ? "border-ink" : "border-line",
+              )}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-[17px] font-semibold text-ink">{p.name}</h2>
+                {p.term ? <span className="text-[13px] text-muted-foreground">{p.term}</span> : null}
+                {current ? (
+                  <span className="ml-auto rounded-full bg-ink px-2 py-0.5 text-[12px] font-medium text-white">Current plan</span>
+                ) : null}
+              </div>
+              <ul className="flex flex-1 flex-col gap-2 text-sm text-ink-2">
+                {p.items.map((i) => (
+                  <li key={i} className="flex gap-2">
+                    <Check className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden="true" />
+                    {i}
+                  </li>
+                ))}
+              </ul>
+              {current && renews ? <p className="text-[13px] text-muted-foreground">{renews}</p> : null}
+              {p.id !== "FREE" && tier === "FREE" ? (
+                open[p.id] ? (
+                  <CheckoutButton tier={p.id} userId={user.id} label={p.id === "PLUS" ? "Get Plus" : "Get the Season Pass"} />
+                ) : (
+                  <WaitlistButton tier={p.id} initialOn={waiting.has(p.id)} label={p.id === "PLUS" ? "Join the waitlist" : "Notify me"} />
+                )
+              ) : null}
+            </section>
+          );
+        })}
       </div>
       {tier === "FREE" ? <ParentPayLink /> : null}
       <p className="text-sm text-muted-foreground" data-testid="checkout-note">
-        {checkoutReady()
+        {open.PLUS || open.SEASON_PASS
           ? "Checkout is handled securely by Paddle."
-          : "Paid plans are not open yet. Final regional prices will be shown here before checkout opens."}
+          : "Paid plans are not open yet. Regional pricing opens soon."}
       </p>
     </div>
   );

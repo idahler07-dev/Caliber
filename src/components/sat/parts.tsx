@@ -124,7 +124,7 @@ export function QuestionSkeleton({ label = "Loading questions" }: { label?: stri
 /* A panel that opens beside the work (calculator, reference, notes), with a title and a close key. */
 export function ToolPanel({ title, onClose, children, className }: { title: string; onClose: () => void; children: React.ReactNode; className?: string }) {
   return (
-    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-3 rounded-[20px] bg-white p-4 shadow-[0_0_0_1px_var(--border)]", className)}>
+    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-3 rounded-[12px] bg-white p-4 shadow-[0_0_0_1px_var(--border)]", className)}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-medium text-ink-2">{title}</h2>
         <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} aria-label={`Close ${title.toLowerCase()}`}>

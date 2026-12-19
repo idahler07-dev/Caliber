@@ -18,7 +18,7 @@ export const userSettingsSchema = z.object({
     .trim()
     .min(1)
     .max(80)
-    .refine(isValidIanaTimeZone, "Enter a valid IANA time zone (e.g. UTC or America/New_York)."),
+    .refine(isValidIanaTimeZone, "Choose a time zone from the list."),
 });
 
 export type UserSettingsInput = z.infer<typeof userSettingsSchema>;

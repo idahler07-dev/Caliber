@@ -134,7 +134,7 @@ export function CalcShowcase({ className }: { className?: string }) {
       ref={stage}
       aria-label="Example: a Digital SAT Math question solved with the graphing calculator"
       role="img"
-      className={cn("relative h-[360px] overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-md)] select-none sm:h-[400px]", className)}
+      className={cn("relative h-[360px] overflow-hidden rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-md)] select-none sm:h-[400px]", className)}
     >
       {/* test bar */}
       <div aria-hidden="true" className="flex h-11 items-center justify-between border-b px-4">

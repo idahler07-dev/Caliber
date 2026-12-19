@@ -163,7 +163,7 @@ export function PromptPicker({
                       aria-expanded={isOpen}
                       aria-controls={`supp-${s.id}`}
                       onClick={() => setOpen(isOpen ? null : s.id)}
-                      className="flex w-full cursor-pointer items-center gap-3 rounded-[20px] p-4 text-left outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring sm:p-5"
+                      className="flex w-full cursor-pointer items-center gap-3 rounded-[12px] p-4 text-left outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring sm:p-5"
                     >
                       <CollegeLogoPlaceholder name={s.name} shortName={s.shortName} size="md" />
                       <span className="min-w-0 flex-1">

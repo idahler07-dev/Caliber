@@ -30,7 +30,7 @@ export default async function TestsPage() {
 
       {open ? (
         /* The one dark tile: a test you started, with the one main action */
-        <section aria-label="Test in progress" className="flex min-w-0 flex-col gap-5 rounded-[20px] bg-ink p-6 text-white max-sm:p-5">
+        <section aria-label="Test in progress" className="flex min-w-0 flex-col gap-5 rounded-[12px] bg-ink p-6 text-white max-sm:p-5">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-sm font-medium text-white/70">Test in progress</h2>
             <span className="text-[13px] text-white/60 tabular-nums">Started {formatInTimeZone(open.startedAt, tz, "MMM d")}</span>

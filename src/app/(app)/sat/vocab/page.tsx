@@ -18,7 +18,7 @@ export default async function SatVocabPage() {
         lede="60 words from Words in Context questions."
         aside={
           <Button asChild variant="secondary" size="sm">
-            <Link href="/sat/practice?skill=craft-structure">Practise Craft and Structure</Link>
+            <Link href="/sat/practice?skill=craft-structure">Practice Craft and Structure</Link>
           </Button>
         }
       />
