@@ -22,6 +22,7 @@
     "colleges:import": "tsx scripts/import-scorecard.ts",
     "colleges:directory": "tsx scripts/build-college-directory.ts",
     "colleges:logos": "tsx scripts/fetch-college-logos.ts",
+    "colleges:site-icons": "tsx scripts/fetch-college-site-icons.ts",
     "colleges:logo-overrides": "tsx scripts/college-logo-overrides.ts"
   },
   "dependencies": {

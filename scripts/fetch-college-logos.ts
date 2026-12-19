@@ -286,6 +286,8 @@ async function main() {
   // Hand-picked files (scripts/college-logo-overrides.ts) win over the Wikidata pick.
   for (const [slug, prev] of Object.entries(previous)) {
     if (prev.kind === "override" && fs.existsSync(path.join(OUT_DIR, `${slug}.png`))) sources[slug] = prev;
+    // Icons from the college's own site (scripts/fetch-college-site-icons.ts) stay until Commons has a logo.
+    if (prev.kind === "site-icon" && !sources[slug] && fs.existsSync(path.join(OUT_DIR, `${slug}.png`))) sources[slug] = prev;
   }
 
   // Drop files from earlier runs that no longer have a logo.

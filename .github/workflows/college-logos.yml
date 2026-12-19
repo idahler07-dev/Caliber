@@ -1,4 +1,6 @@
-# Fetches a logo for every college in data/colleges (scripts/fetch-college-logos.ts)
+# Fetches a logo for every college in data/colleges: Wikimedia Commons first
+# (scripts/fetch-college-logos.ts), then the college's own site icon
+# (scripts/fetch-college-site-icons.ts),
 # and commits the files back to the branch it ran on. Needs open internet, so it
 # runs here rather than in an assistant's sandbox. Start it from the Actions tab
 # (Run workflow, pick a branch), or by changing this file on a claude-a/ branch.
@@ -20,7 +22,7 @@ concurrency:
 jobs:
   logos:
     runs-on: ubuntu-latest
-    timeout-minutes: 85
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -33,6 +35,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec prisma generate
       - run: pnpm colleges:logos
+      - run: pnpm colleges:site-icons
       - run: pnpm colleges:directory
       - name: Commit logos
         run: |
