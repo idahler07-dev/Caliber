@@ -92,27 +92,39 @@ test("practice: filters, mark for review and cross out", async ({ page }) => {
   await expect(page.getByTestId("player").or(page.getByText("No questions match"))).toBeVisible();
 });
 
-test("practice test: one question at a time, check page, then results", async ({ page }) => {
+test("practice test: Bluebook screens, timer hide, check page, then results", async ({ page }) => {
   await page.goto("/sat/tests");
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Start test", exact: true }).click();
   await expect(page).toHaveURL(/\/sat\/tests\/[^/]+$/);
   const run = page.getByTestId("test-run");
   await expect(run).toBeVisible();
   // directions first; the timer starts on Start
+  await expect(page.getByTestId("bb-intro")).toContainText("Section 1, Module 1: Reading and Writing");
   await shoot(page, "test-directions");
-  await run.getByRole("button", { name: "Start module 1" }).click();
+  await run.getByRole("button", { name: "Start module" }).click();
+  // the timer can be hidden and shown again
+  await expect(run.locator("time.bb-timer-readout")).toBeVisible();
+  await run.getByRole("button", { name: "Hide", exact: true }).click();
+  await expect(run.locator("time.bb-timer-readout")).toHaveCount(0);
+  await run.getByRole("button", { name: "Show", exact: true }).click();
+  await expect(run.locator("time.bb-timer-readout")).toBeVisible();
   await run.getByRole("radio").first().click();
   await shoot(page, "test-question");
   for (let k = 0; k < 3; k++) await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Review", exact: true }).click();
-  await expect(page.getByTestId("test-review")).toBeVisible();
+  await expect(page.getByTestId("bb-review")).toBeVisible();
   await shoot(page, "test-review");
   await page.getByRole("button", { name: "Submit with blanks" }).click();
-  // second module: open the navigator and go to the check page
-  await expect(page.getByText("Module 2 of 2")).toBeVisible();
-  await page.getByRole("button", { name: "Start module 2" }).click();
+  // second module: its directions, then the navigator and the check page
+  await expect(page.getByTestId("bb-intro")).toContainText("Module 2");
+  // module 2 runs without a timer
+  await page.getByLabel("Practice without a timer").check();
+  await page.getByRole("button", { name: "Start module" }).click();
+  await expect(run.getByText("Untimed")).toBeVisible();
+  await expect(run.locator("time.bb-timer-readout")).toHaveCount(0);
   await page.getByRole("button", { name: /Question 1 of \d+/ }).click();
-  await page.getByRole("button", { name: "Check your work" }).click();
+  await page.getByRole("button", { name: "Go to Review Page" }).click();
   await page.getByRole("button", { name: "Submit with blanks" }).click();
   await expect(page.getByTestId("test-done")).toBeVisible();
   await expect(page.getByTestId("test-done")).toContainText("of 800");

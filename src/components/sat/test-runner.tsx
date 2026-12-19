@@ -8,30 +8,23 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
 import { Big, Grow, Tile } from "@/components/ui/bento";
 import { Button } from "@/components/ui/button";
-import { AnswerChoice, AnswerGroup, ResultMark, Segmented } from "@/components/ui/controls";
+import { ResultMark, Segmented } from "@/components/ui/controls";
 import {
-  ArrowLeft,
   ArrowRight,
-  Calculator,
   ChevronDown,
   Clipboard,
   Exam,
-  Flag,
-  Formula,
   ListChecks,
   Lock,
   Play,
-  Strikethrough,
-  Highlighter,
 } from "@/components/ui/icons";
-import { HighlightText, type Mark } from "./highlight-text";
-import { cn } from "@/lib/utils";
-import { ReferenceSheet } from "./calculator";
 import { DesmosWindow } from "./desmos-window";
-import { BarDivider, CrossOutKey, TimerReadout, ToolButton, ToolPanel, formatClock } from "./parts";
+import { formatClock } from "./parts";
+import { BluebookExamShell } from "@/components/bluebook/BluebookExamShell";
+import { BluebookIntro } from "@/components/bluebook/BluebookIntro";
+import type { BluebookModule, OptionKey } from "@/components/bluebook/types";
 import { Dialog } from "@/components/ui/overlays";
 import { DomainTable } from "./score-report";
 import { domainReport, scoreRange } from "@/lib/sat/engine";
@@ -48,59 +41,11 @@ type T = {
   questions: Q[];
 };
 const LETTERS = ["A", "B", "C", "D"];
-const EASE = [0.16, 1, 0.3, 1] as const;
 const SECTION_NAME = { RW: "Reading and Writing", MATH: "Math" } as const;
 
-/* One square in the navigator: number, answered or not, marked, current. */
-function NavCell({ n, answered, flagged, current, onClick }: { n: number; answered: boolean; flagged: boolean; current: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-current={current ? "step" : undefined}
-      aria-label={`Question ${n + 1}, ${answered ? "answered" : "unanswered"}${flagged ? ", marked for review" : ""}`}
-      className={cn(
-        "relative inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-[10px] text-[13px] font-semibold tabular-nums outline-2 outline-offset-2 outline-transparent transition-[background-color,box-shadow,color] duration-150 focus-visible:outline-ring",
-        answered ? "bg-ink text-white hover:bg-ink-hover" : "bg-white text-ink-2 shadow-[inset_0_0_0_1px_var(--input)] hover:bg-subtle hover:text-ink",
-        current && "ring-2 ring-ink ring-offset-2",
-      )}
-    >
-      {n + 1}
-      {flagged ? <Flag filled className="absolute -top-1.5 -right-1 size-3.5 text-warn-dot" aria-hidden="true" /> : null}
-    </button>
-  );
-}
-
-function NavGrid({ t, flagged, current, onPick }: { t: T; flagged: Record<string, boolean>; current: number; onPick: (n: number) => void }) {
-  return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(40px,1fr))] gap-2">
-        {t.questions.map((q, n) => (
-          <NavCell key={q.id} n={n} answered={Boolean(q.chosen)} flagged={Boolean(flagged[q.id])} current={n === current} onClick={() => onPick(n)} />
-        ))}
-      </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-label text-muted-foreground" aria-label="Key">
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="size-3 rounded-[4px] bg-ink" />
-          Answered
-        </li>
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="size-3 rounded-[4px] bg-white shadow-[inset_0_0_0_1px_var(--input)]" />
-          Unanswered
-        </li>
-        <li className="flex items-center gap-1.5">
-          <Flag filled className="size-3.5 text-warn-dot" aria-hidden="true" />
-          Marked for review
-        </li>
-      </ul>
-    </div>
-  );
-}
-
-/* Directions for each section, in our own words. */
 const DIRECTIONS = {
   RW: "Each question has a short passage, or a pair of passages, and one question about it. Read the passage, then pick the best answer. Every question is multiple choice, and you can mark any question to come back to it.",
-  MATH: "Pick the best answer for each question. The graphing calculator and the reference sheet are in the top bar on every question. You can mark any question to come back to it.",
+  MATH: "Most questions are multiple choice. Some ask you to type the answer in a box: a whole number, a decimal, or a fraction like 7/2. The graphing calculator and the reference sheet are in the top bar on every question. You can mark any question to come back to it.",
 } as const;
 
 /* Module start times survive a reload, so the timer keeps counting from when you began. */
@@ -159,7 +104,7 @@ function ExamFrame({ children, label }: { children: React.ReactNode; label: stri
 function ExamCard({ kicker, title, children }: { kicker: string; title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-1 items-center justify-center overflow-auto bg-subtle p-4 sm:p-8">
-      <div className="w-full max-w-xl rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_var(--border),var(--sh-md)] sm:p-10">
+      <div className="w-full max-w-xl rounded-[16px] bg-white p-6 shadow-[0_0_0_1px_var(--border),var(--sh-md)] sm:p-10">
         <div className="text-label font-semibold text-sky-text">{kicker}</div>
         <h2 className="mt-2 text-[28px] leading-9 font-semibold tracking-[-0.025em] text-ink">{title}</h2>
         <div className="mt-4 space-y-5">{children}</div>
@@ -168,40 +113,17 @@ function ExamCard({ kicker, title, children }: { kicker: string; title: string; 
   );
 }
 
-function Facts({ items }: { items: [string, string][] }) {
-  return (
-    <dl className="grid grid-cols-3 divide-x rounded-[16px] bg-subtle py-3 shadow-[0_0_0_1px_var(--border)]">
-      {items.map(([k, v]) => (
-        <div key={k} className="flex flex-col items-center gap-0.5 px-2 text-center">
-          <dt className="text-caption text-muted-foreground">{k}</dt>
-          <dd className="text-lg font-semibold text-ink tabular-nums">{v}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 export function TestRunner({ initial, exam = false }: { initial: T; exam?: boolean }) {
   const router = useRouter();
   const [t, setT] = React.useState(initial);
   const [busy, setBusy] = React.useState(false);
-  const [tool, setTool] = React.useState<"calc" | "ref" | null>(null);
+  const [tool, setTool] = React.useState<"calc" | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const [activeIdx, setActiveIdx] = React.useState(0);
-  const [reviewing, setReviewing] = React.useState(false);
-  const [navOpen, setNavOpen] = React.useState(false);
-  const [dirOpen, setDirOpen] = React.useState(false);
   const [exitOpen, setExitOpen] = React.useState(false);
-  const [crossMode, setCrossMode] = React.useState(false);
-  const [flagged, setFlagged] = React.useState<Record<string, boolean>>({});
-  const [struckByQ, setStruckByQ] = React.useState<Record<string, Record<string, boolean>>>({});
-  const [timerHidden, setTimerHidden] = React.useState(false);
-  const [split, setSplit] = React.useState(50);
-  const [hlMode, setHlMode] = React.useState(false);
-  const [marks, setMarks] = React.useState<Record<string, Mark[]>>({});
-  const setMarksFor = React.useCallback((key: string) => (m: Mark[]) => setMarks((prev) => ({ ...prev, [key]: m })), []);
-  const bodyRef = React.useRef<HTMLDivElement>(null);
-  const paneRef = React.useRef<HTMLDivElement>(null);
+  const [untimed, setUntimed] = React.useState(false);
+  /* Answers wait a moment before saving, so typing a response doesn't send every key. */
+  const pending = React.useRef(new Map<string, string | null>());
+  const timers = React.useRef(new Map<string, number>());
 
   const isFull = t.length === "full" || t.questions.length > 8;
   const moduleSeconds = isFull ? (t.section === "RW" ? 32 * 60 : 35 * 60) : 10 * 60;
@@ -216,44 +138,62 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
   }, [inProgress, anyAnswered, clock.started]);
 
   React.useEffect(() => {
-    setActiveIdx(0);
-    setReviewing(false);
-    setNavOpen(false);
     setTool(null);
   }, [t.module]);
 
-  function toggleFlag(qid: string) {
-    setFlagged((prev) => ({ ...prev, [qid]: !prev[qid] }));
+  /* Practice without a timer is remembered for this test. */
+  React.useEffect(() => {
+    try {
+      setUntimed(localStorage.getItem(`caliber:test:${t.id}:untimed`) === "1");
+    } catch {
+      /* private mode: the choice just lasts for this visit */
+    }
+  }, [t.id]);
+  function changeUntimed(v: boolean) {
+    setUntimed(v);
+    try {
+      localStorage.setItem(`caliber:test:${t.id}:untimed`, v ? "1" : "0");
+    } catch {
+      /* private mode */
+    }
   }
 
-  function toggleStrike(qid: string, letter: string) {
-    setStruckByQ((prev) => ({
-      ...prev,
-      [qid]: { ...(prev[qid] ?? {}), [letter]: !prev[qid]?.[letter] },
-    }));
-  }
-
-  function go(n: number) {
-    setReviewing(false);
-    setNavOpen(false);
-    setActiveIdx(Math.max(0, Math.min(t.questions.length - 1, n)));
-    bodyRef.current?.scrollTo({ top: 0 });
-  }
-
-  async function choose(qid: string, letter: string) {
-    setT((p) => ({ ...p, questions: p.questions.map((q) => (q.id === qid ? { ...q, chosen: letter } : q)) }));
+  async function save(qid: string, value: string | null) {
     const r = await fetch(`/api/sat/tests/${t.id}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "answer", questionId: qid, chosen: letter }),
+      body: JSON.stringify({ action: "answer", questionId: qid, chosen: value ?? "" }),
     }).catch(() => null);
     if (!r?.ok) setError("Your answer didn't save. Pick it again to retry.");
     else setError(null);
+  }
+  function choose(qid: string, value: string | null) {
+    setT((p) => ({ ...p, questions: p.questions.map((q) => (q.id === qid ? { ...q, chosen: value } : q)) }));
+    pending.current.set(qid, value);
+    window.clearTimeout(timers.current.get(qid));
+    timers.current.set(
+      qid,
+      window.setTimeout(() => {
+        timers.current.delete(qid);
+        const v = pending.current.get(qid);
+        pending.current.delete(qid);
+        if (v !== undefined) void save(qid, v);
+      }, 350),
+    );
+  }
+  /* Before a module is submitted, send whatever is still waiting. */
+  async function flush() {
+    for (const id of timers.current.values()) window.clearTimeout(id);
+    timers.current.clear();
+    const todo = [...pending.current.entries()];
+    pending.current.clear();
+    for (const [qid, v] of todo) await save(qid, v);
   }
   async function submit() {
     setBusy(true);
     setError(null);
     try {
+      await flush();
       const r = await fetch(`/api/sat/tests/${t.id}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -270,19 +210,32 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
     }
   }
 
-  /* drag the divider between passage and question */
-  function startDrag(e: React.PointerEvent<HTMLButtonElement>) {
-    const box = paneRef.current?.getBoundingClientRect();
-    if (!box) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const move = (ev: PointerEvent) => setSplit(Math.min(70, Math.max(30, ((ev.clientX - box.left) / box.width) * 100)));
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-  }
+  const bbModule = React.useMemo<BluebookModule>(
+    () => ({
+      id: `${t.id}:m${t.module}`,
+      sectionTitle: `Section ${t.section === "MATH" ? 2 : 1}, Module ${t.module}: ${SECTION_NAME[t.section]}`,
+      directions: DIRECTIONS[t.section],
+      durationSeconds: moduleSeconds,
+      isMath: t.section === "MATH",
+      questions: t.questions.map((x, i) => ({
+        id: x.id,
+        number: i + 1,
+        type: x.choices.length === 0 ? "spr" : "mcq",
+        passage: x.passage ?? "",
+        stem: x.stem,
+        options: x.choices.map((text, k) => ({ key: LETTERS[k] as OptionKey, text })),
+      })),
+    }),
+    // The questions are fixed for a module; answers live in the shell.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t.id, t.module, t.section, moduleSeconds, t.questions.length],
+  );
+  const firstAnswers = React.useMemo(
+    () => Object.fromEntries(t.questions.filter((x) => x.chosen).map((x) => [x.id, x.chosen as string])),
+    // Read once per module; the shell keeps its own copy after that.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t.id, t.module],
+  );
 
   if (t.status === "DONE" || t.status === "DIAGNOSTIC") {
     if (exam && t.section === "RW") return <ExamBreak testId={t.id} result={<TestResult t={t} />} />;
@@ -290,18 +243,10 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
   }
 
   const n = t.questions.length;
-  const q = t.questions[activeIdx];
   const answeredCount = t.questions.filter((x) => x.chosen).length;
   const unansweredCount = n - answeredCount;
-  const flaggedCount = t.questions.filter((x) => flagged[x.id]).length;
-  const remainingSec = clock.remaining;
-  const lowTime = remainingSec <= 300;
-  const timeUp = remainingSec === 0;
   const lastModule = t.module === 2;
-  const submitLabel = unansweredCount === 0 ? (lastModule ? "Finish this section" : "Submit module 1") : "Submit with blanks";
-  const qStruck = q ? (struckByQ[q.id] ?? {}) : {};
-  const sectionNo = exam && t.section === "MATH" ? 2 : 1;
-  const sectionTitle = `${exam ? `Section ${sectionNo}: ` : ""}${SECTION_NAME[t.section]}`;
+  const submitLabel = unansweredCount === 0 ? (lastModule ? "Finish section" : "Submit module 1") : "Submit with blanks";
   const minutes = Math.round(moduleSeconds / 60);
 
   const exitDialog = (
@@ -325,304 +270,48 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
 
   /* Directions before each module; the timer starts on Start. */
   if (!clock.started) {
+    const kicker = t.module === 1 ? (exam && t.section === "MATH" ? "Break is over" : "Directions") : "Module 1 is done";
+    const lead =
+      t.module === 2 && t.route
+        ? `${t.route === "HARD" ? "How you did in module 1 decided this module: it's the harder one." : "How you did in module 1 decided this module."}\n\n`
+        : "";
     return (
       <ExamFrame label="Practice test">
-        <div className="flex h-14 items-center justify-between gap-3 border-b px-4 sm:px-6">
-          <span className="text-sm font-semibold text-ink">{sectionTitle}</span>
-          <Button variant="ghost" size="sm" onClick={() => setExitOpen(true)}>
-            Leave
-          </Button>
-        </div>
-        <ExamCard kicker={t.module === 1 ? (exam && t.section === "MATH" ? "Break is over" : "Directions") : "Module 1 is done"} title={`${SECTION_NAME[t.section]}, module ${t.module} of 2`}>
-          <Facts items={[["Questions", String(n)], ["Time", `${minutes} min`], ["Calculator", t.section === "MATH" ? "Yes" : "No"]]} />
-          <p className="text-body text-ink-2">
-            {t.module === 2
-              ? `${t.route === "HARD" ? "How you did in module 1 decided this module: it's the harder one." : t.route ? "How you did in module 1 decided this module." : ""} ${DIRECTIONS[t.section]}`.trim()
-              : DIRECTIONS[t.section]}
-          </p>
-          <p className="text-label text-muted-foreground">The timer starts when you press Start and keeps running if you leave.</p>
-          <Button size="lg" className="w-full" onClick={clock.start}>
-            Start module {t.module}
-            <ArrowRight aria-hidden="true" />
-          </Button>
-        </ExamCard>
+        <BluebookIntro
+          kicker={kicker}
+          title={bbModule.sectionTitle}
+          directions={`${lead}${DIRECTIONS[t.section]}`}
+          facts={[["Questions", String(n)], ["Time", `${minutes} min`], ["Calculator", t.section === "MATH" ? "Yes" : "No"]]}
+          untimed={untimed}
+          onUntimedChange={changeUntimed}
+          onStart={clock.start}
+          onLeave={() => setExitOpen(true)}
+        />
         {exitDialog}
       </ExamFrame>
     );
   }
 
-  const closeCalc = () => setTool(null);
-  const toolPanel =
-    tool === "ref" ? (
-      <ToolPanel title="Reference sheet" onClose={() => setTool(null)} className="mb-6">
-        <ReferenceSheet />
-      </ToolPanel>
-    ) : null;
-
-  const question = q ? (
-    <div className="min-w-0 space-y-4">
-      <div className="flex items-center justify-between gap-3 border-b-2 border-dashed border-border pb-2">
-        <div className="flex items-center gap-2">
-          <span className="grid h-7 min-w-7 place-items-center rounded-[6px] bg-ink px-1.5 text-sm font-semibold text-white tabular-nums">{activeIdx + 1}</span>
-          <h2 id={`tq-${activeIdx}`} className="sr-only">
-            Question {activeIdx + 1}
-          </h2>
-        </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => toggleFlag(q.id)}
-          aria-pressed={Boolean(flagged[q.id])}
-          className={cn(flagged[q.id] && "text-ink")}
-        >
-          <Flag className={cn("size-4", flagged[q.id] && "text-warn-dot")} filled={Boolean(flagged[q.id])} aria-hidden="true" />
-          {flagged[q.id] ? "Marked" : "Mark for review"}
-        </Button>
-      </div>
-      <HighlightText text={q.stem} marks={marks[`${q.id}:s`] ?? []} active={hlMode} onChange={setMarksFor(`${q.id}:s`)} className="whitespace-pre-line text-lead font-medium text-ink" />
-      <AnswerGroup
-        value={q.chosen ?? ""}
-        onValueChange={(v) => {
-          if (!qStruck[v]) void choose(q.id, v);
-        }}
-        aria-label={`Question ${activeIdx + 1} choices`}
-      >
-        {q.choices.map((c, k) => {
-          const letter = LETTERS[k];
-          const isStruck = Boolean(qStruck[letter]);
-          return (
-            <div key={letter} className="flex items-stretch gap-1.5">
-              <div className="min-w-0 flex-1">
-                <AnswerChoice value={letter} letter={letter} className={cn(isStruck && "text-muted-foreground opacity-60")}>
-                  <span className={cn(isStruck && "line-through decoration-ink/50 decoration-[1.5px]")}>{c}</span>
-                </AnswerChoice>
-              </div>
-              {crossMode ? (
-                <CrossOutKey
-                  letter={letter}
-                  struck={isStruck}
-                  onToggle={() => toggleStrike(q.id, letter)}
-                  label={isStruck ? `Restore choice ${letter} on question ${activeIdx + 1}` : `Cross out choice ${letter} on question ${activeIdx + 1}`}
-                />
-              ) : null}
-            </div>
-          );
-        })}
-      </AnswerGroup>
-      {error ? (
-        <p role="alert" className="text-sm text-bad-dark">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  ) : null;
-
   return (
     <ExamFrame label="Practice test">
-      {/* Top bar: section and directions, the timer, the tools */}
-      <div className="grid h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b px-3 sm:px-6">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-ink">
-            {sectionTitle}
-            <span className="font-normal text-muted-foreground max-sm:hidden"> · Module {t.module} of 2</span>
-          </p>
-          <button
-            type="button"
-            onClick={() => setDirOpen((o) => !o)}
-            aria-expanded={dirOpen}
-            className="inline-flex min-h-6 cursor-pointer items-center gap-1 text-label font-medium text-ink-2 hover:text-ink"
-          >
-            Directions
-            <ChevronDown aria-hidden="true" className={cn("size-3.5 transition-transform", dirOpen && "rotate-180")} />
-          </button>
-        </div>
-        <div className="flex flex-col items-center">
-          {!timerHidden ? <TimerReadout sec={remainingSec} low={lowTime} label="Time left in this module" /> : <span className="text-label text-muted-foreground">Timer hidden</span>}
-          <button type="button" onClick={() => setTimerHidden((h) => !h)} className="cursor-pointer rounded-full px-2 text-caption font-medium text-muted-foreground hover:text-ink">
-            {timerHidden ? "Show" : "Hide"}
-          </button>
-        </div>
-        <div className="flex items-center justify-end" role="toolbar" aria-label="Test tools">
-          {t.section === "MATH" ? (
-            <>
-              <ToolButton icon={Calculator} label="Calculator" pressed={tool === "calc"} onClick={() => setTool(tool === "calc" ? null : "calc")} />
-              <ToolButton icon={Formula} label="Reference" pressed={tool === "ref"} onClick={() => setTool(tool === "ref" ? null : "ref")} />
-            </>
-          ) : null}
-          {t.section === "RW" ? <ToolButton icon={Highlighter} label="Highlight" pressed={hlMode} onClick={() => setHlMode((m) => !m)} /> : null}
-          <ToolButton icon={Strikethrough} label="Cross out answers" pressed={crossMode} onClick={() => setCrossMode((m) => !m)} />
-          <BarDivider />
-          <Button variant="ghost" size="sm" onClick={() => setExitOpen(true)}>
-            Leave
-          </Button>
-        </div>
-      </div>
-
-      {dirOpen ? (
-        <div className="shrink-0 border-b bg-subtle px-4 py-3 sm:px-6">
-          <p className="mx-auto max-w-3xl text-sm text-ink-2">{DIRECTIONS[t.section]}</p>
-        </div>
-      ) : null}
-
-      {timeUp ? (
-        <p role="status" className="flex shrink-0 items-center justify-center gap-2 bg-bad-bg py-2 text-sm font-medium text-bad-dark">
-          Time is up. Review your answers and submit this module.
-        </p>
-      ) : null}
-
-      {/* Body */}
-      <div ref={bodyRef} className="min-h-0 flex-1 overflow-auto">
-        {reviewing ? (
-          /* Check your work, as on test day */
-          <section aria-labelledby="check-title" className="mx-auto max-w-2xl space-y-5 px-4 py-8 sm:py-12" data-testid="test-review">
-            <div className="space-y-1 text-center">
-              <h2 id="check-title" className="text-[28px] leading-9 font-semibold tracking-[-.02em] text-ink">
-                Check your work
-              </h2>
-              <p className="text-sm text-ink-2">Pick a question to go back to it, or submit when you&apos;re ready.</p>
-            </div>
-            <dl className="grid grid-cols-3 divide-x rounded-[20px] bg-white py-4 shadow-[0_0_0_1px_var(--border)]">
-              {[
-                ["Answered", answeredCount],
-                ["Unanswered", unansweredCount],
-                ["Marked", flaggedCount],
-              ].map(([label, v]) => (
-                <div key={label} className="flex flex-col items-center gap-0.5 px-2">
-                  <dt className="text-label text-muted-foreground">{label}</dt>
-                  <dd className="text-[22px] font-medium tracking-[-.02em] text-ink tabular-nums">{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="rounded-[20px] bg-white p-4 shadow-[0_0_0_1px_var(--border)]">
-              <p className="mb-3 text-sm font-semibold text-ink">
-                {SECTION_NAME[t.section]}, module {t.module}
-              </p>
-              <NavGrid t={t} flagged={flagged} current={-1} onPick={go} />
-            </div>
-            {error ? (
-              <p role="alert" className="text-sm text-bad-dark">
-                {error}
-              </p>
-            ) : null}
-            <div className="flex flex-col items-center gap-3">
-              <Button size="lg" onClick={submit} disabled={busy} aria-busy={busy} className="w-full sm:w-auto">
-                {submitLabel}
-              </Button>
-              {unansweredCount > 0 ? (
-                <p className="text-label text-muted-foreground tabular-nums">{unansweredCount} unanswered. Blank answers count as wrong.</p>
-              ) : null}
-            </div>
-          </section>
-        ) : q ? (
-          /* Questions switch instantly, as in Bluebook (motion spec: no motion inside timed questions). */
-          <article key={q.id} aria-labelledby={`tq-${activeIdx}`} className="h-full">
-              {q.passage ? (
-                <div ref={paneRef} className="flex h-full flex-col lg:flex-row">
-                  <div className="min-w-0 overflow-auto px-4 py-6 sm:px-8 lg:h-full lg:py-10" style={{ flexBasis: `${split}%` }}>
-                    <HighlightText testId="test-passage" text={q.passage} marks={marks[`${q.id}:p`] ?? []} active={hlMode} onChange={setMarksFor(`${q.id}:p`)} className="mx-auto max-w-[62ch] whitespace-pre-line text-body leading-[28px] text-ink" />
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="Resize the passage and question"
-                    onPointerDown={startDrag}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowLeft") setSplit((s) => Math.max(30, s - 5));
-                      if (e.key === "ArrowRight") setSplit((s) => Math.min(70, s + 5));
-                    }}
-                    className="group relative hidden w-3 shrink-0 cursor-col-resize items-center justify-center bg-subtle outline-none focus-visible:bg-sky-bg lg:flex"
-                  >
-                    <span aria-hidden="true" className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-border" />
-                    <span aria-hidden="true" className="relative h-10 w-1.5 rounded-full bg-input group-hover:bg-ink-2" />
-                  </button>
-                  <div className="min-w-0 flex-1 overflow-auto border-t px-4 py-6 sm:px-8 lg:h-full lg:border-t-0 lg:py-10">
-                    <div className="mx-auto max-w-[62ch]">{question}</div>
-                  </div>
-                </div>
-              ) : (
-                <div className="mx-auto max-w-3xl px-4 py-6 sm:px-8 lg:py-10">
-                  {toolPanel}
-                  {question}
-                </div>
-              )}
-          </article>
-        ) : null}
-      </div>
-
-      {/* Bottom bar: who, the navigator, Back and Next */}
-      <div className="relative shrink-0 border-t bg-white">
-        <AnimatePresence initial={false}>
-          {navOpen && !reviewing ? (
-            <motion.div
-              id="test-navigator"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              transition={{ duration: 0.2, ease: EASE }}
-              className="absolute bottom-full left-1/2 mb-3 w-[min(520px,calc(100vw-24px))] -translate-x-1/2 rounded-[20px] bg-white p-4 shadow-[0_0_0_1px_var(--border),var(--sh-lg)]"
-            >
-              <nav aria-label="Question navigator">
-                <p className="mb-3 text-sm font-semibold text-ink">
-                  {SECTION_NAME[t.section]}, module {t.module}
-                </p>
-                <NavGrid t={t} flagged={flagged} current={activeIdx} onPick={go} />
-              </nav>
-              <div className="mt-4 border-t pt-3 text-center">
-                <Button variant="secondary" size="sm" onClick={() => setReviewing(true)}>
-                  <ListChecks aria-hidden="true" />
-                  Check your work
-                </Button>
-              </div>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-        <div className="grid h-16 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 sm:px-6">
-          <span className="truncate text-label font-medium text-muted-foreground max-sm:hidden">Caliber practice test</span>
-          <span className="sm:hidden" />
-          <Button
-            variant="secondary"
-            onClick={() => (reviewing ? go(activeIdx) : setNavOpen((o) => !o))}
-            aria-expanded={reviewing ? undefined : navOpen}
-            aria-controls={reviewing ? undefined : "test-navigator"}
-            className="tabular-nums"
-          >
-            {reviewing ? (
-              <>
-                <ArrowLeft aria-hidden="true" />
-                Back to questions
-              </>
-            ) : (
-              <>
-                Question {activeIdx + 1} of {n}
-                <ChevronDown aria-hidden="true" className={cn("transition-transform duration-200", !navOpen && "rotate-180")} />
-              </>
-            )}
-          </Button>
-          <div className="flex items-center justify-end gap-2">
-            {!reviewing ? (
-              <>
-                <Button variant="secondary" onClick={() => go(activeIdx - 1)} disabled={activeIdx === 0}>
-                  <span className="max-sm:sr-only">Back</span>
-                  <ArrowLeft aria-hidden="true" className="sm:hidden" />
-                </Button>
-                {activeIdx < n - 1 ? (
-                  <Button onClick={() => go(activeIdx + 1)}>
-                    <span className="max-sm:sr-only">Next</span>
-                    <ArrowRight aria-hidden="true" className="sm:hidden" />
-                  </Button>
-                ) : (
-                  <Button onClick={() => setReviewing(true)}>Review</Button>
-                )}
-              </>
-            ) : null}
-          </div>
-        </div>
-      </div>
-
-      {/* Math tools float over the question on a passage layout too */}
-      {toolPanel && q?.passage ? <div className="fixed top-20 right-4 z-[61] w-[min(420px,calc(100vw-32px))]">{toolPanel}</div> : null}
+      <BluebookExamShell
+        key={`${t.id}:${t.module}`}
+        module={bbModule}
+        studentName="Caliber practice test"
+        initialAnswers={firstAnswers}
+        onAnswer={(qid, v) => choose(qid, v)}
+        secondsLeft={clock.remaining}
+        untimed={untimed}
+        calculatorOpen={tool === "calc"}
+        onOpenCalculator={() => setTool((c) => (c === "calc" ? null : "calc"))}
+        onSubmit={() => void submit()}
+        submitting={busy}
+        submitLabel={submitLabel}
+        error={error}
+        onLeave={() => setExitOpen(true)}
+      />
       {exitDialog}
-      {tool === "calc" ? <DesmosWindow onClose={closeCalc} /> : null}
+      {tool === "calc" ? <DesmosWindow onClose={() => setTool(null)} /> : null}
     </ExamFrame>
   );
 }

@@ -8,6 +8,7 @@ import {
   HeroShowcase,
   SkillsPreview,
 } from "@/components/landing/previews";
+import { BluebookShowcase } from "@/components/landing/bluebook-showcase";
 import { CalcShowcase } from "@/components/landing/calc-showcase";
 import { CollegeRibbon } from "@/components/landing/college-ribbon";
 import { HeroStagger, StaggerItem, StaggerList, TiltIn, WordReveal } from "@/components/landing/motion-bits";
@@ -205,6 +206,29 @@ export default function LandingPage() {
             <CalcShowcase />
             <SkillsPreview />
           </Spotlight>
+          {/* Practice tests: the Bluebook layout, played by a scripted cursor */}
+          <section aria-labelledby="mock-title" className="space-y-10 sm:space-y-14">
+            <Reveal className="max-w-[40rem]">
+              <div className="mb-5 flex items-center gap-3">
+                <ToolIcon name="sat-check" size="md" />
+                <span className="text-[20px] leading-7 font-semibold tracking-[-0.015em] text-ink">Practice tests</span>
+              </div>
+              <h2 id="mock-title" className="font-display text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance text-ink sm:text-[44px]">
+                <WordReveal text="The test, as it looks on test day." />
+              </h2>
+              <p className="mt-4 text-lead text-ink-2">
+                <WordReveal text="Two timed modules per section. A timer you can hide, the question navigator, and mark for review." />
+              </p>
+              <InlineLink href="/sat-prep" className="mt-5">
+                See practice tests
+              </InlineLink>
+            </Reveal>
+            <Reveal delay={0.12}>
+              <div className="rounded-[32px] sm:bg-stage sm:p-8 sm:shadow-[inset_0_0_0_1px_var(--stage-line)] lg:p-12">
+                <BluebookShowcase className="mx-auto max-w-[920px]" />
+              </div>
+            </Reveal>
+          </section>
           <Spotlight
             id="essays-title"
             tone="violet"
