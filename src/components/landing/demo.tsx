@@ -107,7 +107,8 @@ export function useDemo(script: (api: DemoApi) => Promise<void>, { reset }: { re
         // Start the pointer near the lower right, out of the way.
         const box = root.current?.getBoundingClientRect();
         if (box) setCursor({ x: box.width * 0.82, y: box.height * 0.9, shown: false, down: false });
-        await wait(500);
+        // Let the page settle (and the reader look) before the story starts.
+        await wait(1400);
         await scriptRef.current(api);
         await wait(700);
         api.hide();

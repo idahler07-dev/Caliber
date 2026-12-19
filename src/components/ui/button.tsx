@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /*
  * Caliber button (shadcn/ui Button, themed). One anatomy for every primary
- * action (round 6 design audit): 44px tall, label centred, an optional arrow
+ * action (round 6 design audit): 46px tall (lg), label centred, an optional arrow
  * 8px after it that nudges 2px on hover, a crisp 1px top highlight instead of
  * a blurred drop shadow. Never wider than 400px on desktop unless it sits in
  * a narrow sidebar card.
@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  * - "tactile" is the lesson key: Check answer, Continue. It sits on a 4px ink
  *   edge and sinks when pressed. Once per lesson screen, never in menus.
  * - Labels: a verb, one to three words, sentence case.
- * - Sizes: sm 32px / md 40px / lg 44px. Every button keeps a 44x44 tap area.
+ * - Sizes: sm 32px / md 40px / lg 46px (the 44px target with a safe margin). Every button keeps a 44x44 tap area.
  */
 const buttonVariants = cva(
   [
@@ -58,7 +58,7 @@ const buttonVariants = cva(
       size: {
         sm: "h-8 rounded-[10px] px-3 text-label after:absolute after:-inset-y-1.5 after:inset-x-0 [&_svg:not([class*='size-'])]:size-3.5",
         default: "h-10 rounded-[12px] px-4 text-sm",
-        lg: "h-11 rounded-[12px] px-5 text-body [--lip:5px] [&_svg:not([class*='size-'])]:size-[18px]",
+        lg: "h-[46px] rounded-[12px] px-5 text-body [--lip:5px] [&_svg:not([class*='size-'])]:size-[18px]",
         icon: "size-10 rounded-[12px]",
         "icon-sm": "size-8 rounded-[10px] after:absolute after:-inset-1.5",
       },

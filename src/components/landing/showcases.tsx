@@ -243,7 +243,7 @@ export function HeroShowcase() {
                       )}
                     >
                       {f.label}
-                      <span className={cn("tabular-nums", on ? "text-muted-foreground" : "text-dis")}>{n}</span>
+                      <span className="text-muted-foreground tabular-nums">{n}</span>
                     </button>
                   );
                 })}
@@ -346,9 +346,9 @@ export function HeroShowcase() {
                           {isOpen ? (
                             <motion.div
                               key="more"
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: "auto", opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
+                              initial={{ height: 0 }}
+                              animate={{ height: "auto" }}
+                              exit={{ height: 0 }}
                               transition={{ duration: 0.32, ease: DEMO_EASE }}
                               className="overflow-hidden"
                             >
@@ -780,9 +780,9 @@ export function SatShowcase() {
                       <AnimatePresence initial={false}>
                         {on ? (
                           <motion.span
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
+                            initial={{ height: 0 }}
+                            animate={{ height: "auto" }}
+                            exit={{ height: 0 }}
                             transition={{ duration: 0.26, ease: DEMO_EASE }}
                             className="block overflow-hidden"
                           >
