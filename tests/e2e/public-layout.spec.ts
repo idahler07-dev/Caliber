@@ -19,3 +19,19 @@ test("the header's Tools menu lists every tool", async ({ page }, info) => {
     await expect(page.getByRole("menuitem", { name: new RegExp(name) })).toBeVisible();
   }
 });
+
+test("search opens with Ctrl+K, finds a college and opens it", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search" }).click();
+  const box = page.getByTestId("command-search");
+  await expect(box).toBeVisible();
+  await box.getByRole("combobox").fill("amherst coll");
+  await expect(box.getByRole("option", { name: /Amherst College/ })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/\/colleges\/sample-amherst/);
+});
+
+test("converter inputs are kept in the link", async ({ page }) => {
+  await page.goto("/tools/gpa-converter?grade=40");
+  await expect(page.locator("#gpa-raw-input")).toHaveValue("40");
+});

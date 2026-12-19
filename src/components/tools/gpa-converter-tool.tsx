@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
 import { PickMenu } from "@/components/tools/pick-menu";
+import { useUrlState } from "@/lib/use-url-state";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
 import { en } from "@/messages/en";
 
@@ -54,8 +55,10 @@ export function GpaConverterTool({
   colleges: ToolCollegeRow[];
   isSignedIn: boolean;
 }) {
-  const [scale, setScale] = React.useState<Exclude<GradeScale, "OTHER">>("IB_45");
-  const [rawValue, setRawValue] = React.useState("39");
+  const [url, setUrl] = useUrlState({ scale: "IB_45", grade: "39" }, { scale: (v) => SCALE_OPTIONS.some((o) => o.id === v) });
+  const scale = url.scale as Exclude<GradeScale, "OTHER">;
+  const rawValue = url.grade;
+  const setRawValue = (grade: string) => setUrl({ grade });
 
   const activeScale =
     SCALE_OPTIONS.find((opt) => opt.id === scale) ?? SCALE_OPTIONS[0];
@@ -92,8 +95,7 @@ export function GpaConverterTool({
                 label="Scale"
                 value={scale}
                 onChange={(v) => {
-                  setScale(v);
-                  setRawValue(SCALE_OPTIONS.find((o) => o.id === v)?.defaultSample ?? "");
+                  setUrl({ scale: v, grade: SCALE_OPTIONS.find((o) => o.id === v)?.defaultSample ?? "" });
                 }}
                 options={SCALE_OPTIONS.map((o) => ({ value: o.id, view: o.label, text: o.label }))}
               />

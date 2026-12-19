@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CaliberLogo } from "@/components/ui/logo";
 import { ToolTile } from "@/components/landing/tool-tile";
 import { FREE_TOOLS } from "@/lib/free-tools";
+import { CommandSearch } from "@/components/command-search";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -92,6 +93,7 @@ export function PublicHeader() {
         </div>
 
         <div className="flex items-center gap-2">
+          <CommandSearch />
           <Button asChild variant="ghost" size="sm" className="min-h-11 px-3">
             <Link href="/sign-in">Sign in</Link>
           </Button>
