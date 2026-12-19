@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export type Way = { href: string; title: string; line: string; icon: Icon };
 
 /* Other ways in, as quiet link rows in one tile (never a row of buttons): icon, name, one line, arrow. */
-export function MoreWays({ ways, title = "More ways to practice", className }: { ways: Way[]; title?: string; className?: string }) {
+export function MoreWays({ ways, title = "More ways to practise", className }: { ways: Way[]; title?: string; className?: string }) {
   return (
     <Tile title={title} className={className}>
       <ul className="-mx-2 -mt-2 grid gap-x-4 sm:grid-cols-2">

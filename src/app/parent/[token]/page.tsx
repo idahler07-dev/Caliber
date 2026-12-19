@@ -26,7 +26,7 @@ export default async function ParentPage({ params }: { params: Promise<{ token: 
     <main className="mx-auto max-w-3xl space-y-6 px-6 py-12">
       <header>
         <p className="text-label font-medium text-muted-foreground">Caliber · read-only progress</p>
-        <h1 className="font-display text-[34px] leading-10 font-semibold tracking-[-0.02em] text-ink">{v.studentName}&apos;s progress</h1>
+        <h1 className="text-3xl font-semibold tracking-[-0.025em] text-ink">{v.studentName}&apos;s progress</h1>
         <p className="text-sm text-muted-foreground">
           This link shows colleges, application progress and deadlines. It never shows essays or budget.
           It expires {formatInTimeZone(v.expiresAt, v.timeZone, "MMM d, yyyy")}.

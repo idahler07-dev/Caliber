@@ -28,29 +28,17 @@ export function TiltIn({ children, className }: { children: React.ReactNode; cla
 }
 
 /* A bar that fills once when it scrolls into view: scaleX from the left, so
-   only a transform moves. `delay` is in seconds (0.06 between bars).
-   Round 6 fix: the fill no longer depends on whileInView alone (on some
-   desktop layouts the observer never fired and the bars stayed empty). It
-   watches with amount 0, and a short timer fills it anyway, so a bar can
-   never be left blank. */
+   only a transform moves. `delay` is in seconds (0.06 between bars). */
 export function FillBar({ value, fill = "bg-ink", className, delay = 0 }: { value: number; fill?: string; className?: string; delay?: number }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const seen = useInView(ref, { once: true, amount: 0 });
-  const reduce = useReducedMotion();
-  const [late, setLate] = React.useState(false);
-  React.useEffect(() => {
-    const t = window.setTimeout(() => setLate(true), 1200);
-    return () => window.clearTimeout(t);
-  }, []);
-  const on = seen || late || reduce;
   return (
-    <div ref={ref} aria-hidden="true" className={cn("h-1.5 overflow-hidden rounded-full bg-track", className)}>
+    <div aria-hidden="true" className={cn("h-1.5 overflow-hidden rounded-full bg-track", className)}>
       <div className="h-full" style={{ width: `${value}%` }}>
         <motion.div
           className={cn("h-full origin-left rounded-full", fill)}
           initial={{ scaleX: 0 }}
-          animate={{ scaleX: on ? 1 : 0 }}
-          transition={{ duration: reduce ? 0 : DURATION.data, delay: reduce ? 0 : delay, ease: EASE }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: DURATION.data, delay, ease: EASE }}
         />
       </div>
     </div>

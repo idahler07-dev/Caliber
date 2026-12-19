@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// College logos on the landing page: the ribbon shows each college's mark alone
-// and whole (Daler, Dec 17), sized by optical area so a wide wordmark like MIT's
-// never reads bigger than a crest (round 6 audit), and the logo tiles never crop a tall crest.
+// College logos on the landing page: the ribbon shows each college's mark alone,
+// large and whole (Daler, Dec 17), and the logo tiles never crop a tall crest.
 test.describe("college logos on the landing page", () => {
   test("the ribbon shows marks alone, whole and large, with no name text", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -18,8 +17,7 @@ test.describe("college logos on the landing page", () => {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       const box = (await img.boundingBox())!;
-      expect(box.height).toBeGreaterThanOrEqual(28);
-      expect(box.width).toBeLessThanOrEqual(96.5);
+      expect(box.height).toBeGreaterThanOrEqual(44);
       const liBox = (await li.boundingBox())!;
       expect(box.y).toBeGreaterThanOrEqual(liBox.y - 0.5);
       expect(box.y + box.height).toBeLessThanOrEqual(liBox.y + liBox.height + 0.5);
