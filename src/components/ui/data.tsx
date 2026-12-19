@@ -21,7 +21,7 @@ import { COLLEGE_LOGO_SOURCE_LABEL, collegeLogoPath } from "@/lib/college-logos"
 
 export function StatTile({ label, value, line, className }: { label: string; value: React.ReactNode; line?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] max-md:p-4", className)}>
+    <div className={cn("rounded-[12px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] max-md:p-4", className)}>
       <div className="text-label font-medium leading-5 text-muted-foreground">{label}</div>
       <div className="mt-1 text-[32px] font-medium leading-10 tracking-[-.025em] text-ink tabular-nums max-md:text-[26px] max-md:leading-8">{value}</div>
       {line && <div className="mt-1 text-label leading-5 text-ink-2">{line}</div>}
@@ -142,7 +142,7 @@ export function CollegeLogo({
   name,
   src,
   source,
-  size = 40,
+  size = 36,
   color,
   className,
 }: {
@@ -160,21 +160,23 @@ export function CollegeLogo({
   const words = name.replace(/^(The)\s+/i, "").split(/\s+/);
   const core = words.filter((w) => /^[A-Z]/.test(w) && !/^(University|College|Institute|Of)$/i.test(w));
   const initials = (core.length ? core : words).slice(0, 2).map((w) => w[0]).join("");
-  const radius = Math.round(size * 0.26);
+  /* One tile for every crest and monogram (Dec 19): white, 1px hairline, 8px
+     radius at 36px (scaled for larger sizes), 4px inner padding, contain. */
+  const radius = Math.max(6, Math.round(size * 0.22));
   const show = file && !broken;
   return (
     <span
       title={show && credit ? `${name} logo · ${credit}` : undefined}
-      className={cn("relative grid shrink-0 place-items-center overflow-hidden bg-white", show && "shadow-[0_0_0_1px_var(--border),var(--sh-xs)]", className)}
+      className={cn("relative grid shrink-0 place-items-center overflow-hidden border border-line bg-white", className)}
       style={{ width: size, height: size, borderRadius: radius }}
     >
       {show ? (
-        <img src={file} alt={`${name} logo`} loading="lazy" decoding="async" className="absolute inset-0 size-full object-contain p-[12%]" onError={() => setBroken(true)} />
+        <img src={file} alt={`${name} logo`} loading="lazy" decoding="async" className="absolute inset-0 size-full object-contain p-[11%]" onError={() => setBroken(true)} />
       ) : (
         <span
           aria-hidden="true"
-          className="grid size-full place-items-center bg-tile font-semibold tracking-[-.01em] text-ink-2 shadow-[inset_0_0_0_1px_var(--border)]"
-          style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.36 : 0.44)) }}
+          className="grid size-full place-items-center font-semibold tracking-[-.01em] text-ink-2"
+          style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.34 : 0.42)) }}
         >
           {initials || name[0]}
         </span>

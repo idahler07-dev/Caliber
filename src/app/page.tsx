@@ -151,7 +151,7 @@ export default function LandingPage() {
               {PARTS.map((p) => (
                 <StaggerItem
                   key={p.title}
-                  className="group relative overflow-hidden rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_var(--border),var(--sh-sm)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--border),var(--sh-lg)] sm:p-7"
+                  className="group relative overflow-hidden rounded-[16px] bg-white p-6 shadow-[0_0_0_1px_var(--border),var(--sh-sm)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--border),var(--sh-lg)] sm:p-7"
                 >
                   <div className="flex items-center gap-3.5">
                     <ToolIcon name={p.icon} size="md" />
@@ -259,7 +259,7 @@ export default function LandingPage() {
                 <StaggerItem key={t.href} className={cn("h-full", i < 3 ? "lg:col-span-2" : "lg:col-span-3")}>
                   <Link
                     href={t.href}
-                    className="group flex h-full items-center gap-4 rounded-[20px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--border),var(--sh-md)] focus-visible:outline-ring lg:p-5"
+                    className="group flex h-full items-center gap-4 rounded-[12px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--border),var(--sh-md)] focus-visible:outline-ring lg:p-5"
                   >
                     <ToolTile id={t.id} size="md" />
                     <span className="min-w-0 flex-1">

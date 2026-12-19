@@ -169,7 +169,7 @@ export function QuestionPlayer({
   if (queue === null) return <QuestionSkeleton />;
   if (limited) {
     return (
-      <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]" data-testid="sat-limit">
+      <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]" data-testid="sat-limit">
         <EmptyState
           art="locked"
           title="That's today's free questions"
@@ -185,7 +185,7 @@ export function QuestionPlayer({
   }
   if (loadFailed) {
     return (
-      <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
+      <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
         <ErrorState line="We couldn't load questions. Your answers so far are saved." onRetry={() => void load()} />
       </div>
     );
@@ -368,7 +368,7 @@ export function QuestionPlayer({
         <div
           ref={resultRef}
           tabIndex={-1}
-          className="space-y-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] outline-none max-sm:p-4"
+          className="space-y-4 rounded-[12px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] outline-none max-sm:p-4"
           data-testid="result"
         >
           <p className={cn("flex items-center gap-2 text-body font-semibold", result.correct ? "text-ok-dark" : "text-bad-dark")}>

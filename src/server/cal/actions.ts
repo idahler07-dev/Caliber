@@ -1,5 +1,6 @@
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { prisma } from "@/lib/db";
+import { collegeWhere } from "@/server/college-scope";
 import {
   isRealDate,
   isValidSatTotal,
@@ -56,7 +57,7 @@ async function saveSatScore(userId: string, score: number): Promise<CalActionRes
 }
 
 async function addCollege(userId: string, query: string): Promise<CalActionResult> {
-  const colleges = await prisma.college.findMany({ select: { id: true, slug: true, name: true, shortName: true } });
+  const colleges = await prisma.college.findMany({ where: await collegeWhere(), select: { id: true, slug: true, name: true, shortName: true } });
   const { hit, options } = matchCollege(query, colleges);
   if (!hit) {
     return {

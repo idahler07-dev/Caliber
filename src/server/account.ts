@@ -18,6 +18,7 @@ export async function exportUserData(userId: string) {
       satAttempts: { select: { questionId: true, chosen: true, correct: true, mode: true, errorCause: true, createdAt: true } },
       satTests: { select: { section: true, status: true, scoreEstimate: true, startedAt: true, finishedAt: true } },
       parentAccesses: { select: { label: true, expiresAt: true, revokedAt: true, createdAt: true } },
+      planWaitlist: { select: { tier: true, createdAt: true } },
     },
   });
   return { exportedAt: new Date().toISOString(), data: user };

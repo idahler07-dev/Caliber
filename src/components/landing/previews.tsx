@@ -41,7 +41,7 @@ function Example() {
 
 export function PreviewCard({ title, aside, className, children }: { title: string; aside?: React.ReactNode; className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-md)]", className)}>
+    <div className={cn("overflow-hidden rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-md)]", className)}>
       <div className="flex min-h-[52px] items-center justify-between gap-3 border-b px-5 py-3 sm:px-6">
         <span className="text-sm font-semibold text-ink">{title}</span>
         {aside ?? <Example />}
@@ -73,7 +73,7 @@ const NAV = [
 export function HeroShowcase() {
   return (
     <div className="relative">
-      <div className="overflow-hidden rounded-[24px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-lg)]">
+      <div className="overflow-hidden rounded-[16px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-lg)]">
         {/* window bar */}
         <div className="flex items-center justify-between gap-3 border-b px-4 py-2.5">
           <span className="flex items-center gap-2 text-label font-semibold text-ink">

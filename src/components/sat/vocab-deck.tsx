@@ -160,7 +160,7 @@ export function VocabDeck() {
   return (
     <div className="space-y-4">
       {/* Summary strip: three figures over one split bar */}
-      <section aria-label="Your progress" className="space-y-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] max-sm:p-4">
+      <section aria-label="Your progress" className="space-y-4 rounded-[12px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] max-sm:p-4">
         <dl className="grid grid-cols-3 divide-x">
           {[
             ["Mastered", masteredCount, "bg-ink"],
@@ -216,7 +216,7 @@ export function VocabDeck() {
       </div>
 
       {!card ? (
-        <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
+        <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
           <EmptyState
             art="book"
             title={statusFilter === "mastered" ? "No mastered words yet" : statusFilter === "learning" ? "Nothing marked to practise" : "No cards here"}
@@ -242,7 +242,7 @@ export function VocabDeck() {
             data-vocab-card
             onClick={() => setFlipped((f) => !f)}
             aria-label={flipped ? `${card.word}: ${card.definition}. Press to see the word only` : `${card.word}. Press to see the meaning`}
-            className="relative flex min-h-[300px] w-full cursor-pointer flex-col rounded-[20px] bg-white p-6 text-left shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-[box-shadow,transform] duration-200 ease-out hover:shadow-[0_0_0_1px_rgba(23,23,23,.08),var(--sh-md)] focus-visible:outline-ring active:scale-[.995] max-sm:min-h-[280px] max-sm:p-5"
+            className="relative flex min-h-[300px] w-full cursor-pointer flex-col rounded-[12px] bg-white p-6 text-left shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-[box-shadow,transform] duration-200 ease-out hover:shadow-[0_0_0_1px_rgba(23,23,23,.08),var(--sh-md)] focus-visible:outline-ring active:scale-[.995] max-sm:min-h-[280px] max-sm:p-5"
           >
             <span className="flex w-full items-center justify-between gap-3 text-label text-muted-foreground tabular-nums">
               <span className="truncate">{card.category.replace("&", "and")}</span>

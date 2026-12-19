@@ -52,3 +52,43 @@ export function roundLabel(roundType: string | null | undefined, roundName?: str
 export function statusLabel(status: string): string {
   return status.charAt(0) + status.slice(1).toLowerCase().replace("_", " ");
 }
+
+export const APPLICATION_STATUSES = [
+  "PLANNING",
+  "IN_PROGRESS",
+  "SUBMITTED",
+  "ACCEPTED",
+  "WAITLISTED",
+  "DEFERRED",
+  "REJECTED",
+] as const;
+export type ApplicationStatusValue = (typeof APPLICATION_STATUSES)[number];
+
+const DECISIONS: ApplicationStatusValue[] = ["ACCEPTED", "WAITLISTED", "DEFERRED", "REJECTED"];
+
+/*
+ * The states an application can move to from where it is. A decision only exists after a
+ * submission, and a submitted application can step back one state (to fix a mistaken tap) but
+ * never to Planning. Server and UI share this list, so the menu never offers a move the API refuses.
+ */
+export function nextStatuses(current: string): ApplicationStatusValue[] {
+  switch (current) {
+    case "PLANNING":
+    case "IN_PROGRESS":
+      return ["PLANNING", "IN_PROGRESS", "SUBMITTED"];
+    case "SUBMITTED":
+      return ["IN_PROGRESS", "SUBMITTED", ...DECISIONS];
+    case "DEFERRED":
+    case "WAITLISTED":
+      return ["SUBMITTED", ...DECISIONS];
+    case "ACCEPTED":
+    case "REJECTED":
+      return ["SUBMITTED", ...DECISIONS];
+    default:
+      return ["PLANNING", "IN_PROGRESS", "SUBMITTED"];
+  }
+}
+
+export function canMoveStatus(from: string, to: string): boolean {
+  return from === to || nextStatuses(from).includes(to as ApplicationStatusValue);
+}

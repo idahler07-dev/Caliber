@@ -24,7 +24,7 @@ export function EmptyState({
   return (
     <Card
       className={cn(
-        "items-center justify-center rounded-[20px] bg-white py-12 text-center shadow-[0_0_0_1px_var(--border)]",
+        "items-center justify-center rounded-[12px] bg-white py-12 text-center shadow-[0_0_0_1px_var(--border)]",
         className,
       )}
     >
@@ -59,7 +59,7 @@ export function ErrorState({
     <Card
       role="alert"
       className={cn(
-        "items-center justify-center rounded-[20px] bg-white py-12 text-center shadow-[0_0_0_1px_var(--border)]",
+        "items-center justify-center rounded-[12px] bg-white py-12 text-center shadow-[0_0_0_1px_var(--border)]",
         className,
       )}
     >

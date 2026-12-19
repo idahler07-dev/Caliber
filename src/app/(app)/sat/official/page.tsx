@@ -84,7 +84,7 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
           </ul>
         </Tile>
         {list ? (
-          <section aria-labelledby="codes" className="flex min-w-0 flex-col gap-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] max-sm:p-4 lg:col-span-3" data-testid="official-codes">
+          <section aria-labelledby="codes" className="flex min-w-0 flex-col gap-4 rounded-[12px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] max-sm:p-4 lg:col-span-3" data-testid="official-codes">
             <h2 id="codes" className="text-sm font-medium text-ink-2">
               {rows.find((r) => r.slug === skill)?.name} · {lv(level)} · {list.total} codes
             </h2>

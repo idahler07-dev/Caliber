@@ -62,7 +62,7 @@ export function PracticeClient({
       {/* One quiet filter row: selects for the lists, a switch for on and off */}
       <section
         aria-label="Choose questions"
-        className="grid grid-cols-2 gap-3 rounded-[20px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] sm:grid-cols-4 lg:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))]"
+        className="grid grid-cols-2 gap-3 rounded-[12px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] sm:grid-cols-4 lg:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))]"
       >
         <FilterField id="f-skill" label="Skill" className="col-span-2 sm:col-span-4 lg:col-span-1">
           <NativeSelect id="f-skill" value={skill ?? ""} onChange={(e) => setSkill(e.target.value || null)}>
@@ -131,7 +131,7 @@ export function PracticeClient({
         mode="PRACTICE"
         source={source}
         onEmpty={
-          <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
+          <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
             <EmptyState
               art="search"
               title="No questions match"
@@ -167,7 +167,7 @@ export function ReviewClient() {
       mode="REVIEW"
       source={source}
       onEmpty={
-        <div className="rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]" data-testid="review-empty">
+        <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]" data-testid="review-empty">
           <EmptyState
             art="done"
             title="Nothing to review right now"
