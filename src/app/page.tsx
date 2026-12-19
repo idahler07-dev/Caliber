@@ -211,7 +211,7 @@ export default function LandingPage() {
         </div>
 
         {/* Free tools: two featured, three compact, in one 6-column grid with no empty slot */}
-        <section aria-labelledby="tools-title" className="border-t bg-white/50">
+        <section aria-labelledby="tools-title" className="border-t">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
             <Reveal>
               <h2 id="tools-title" className={SECTION_H2}>
@@ -260,8 +260,8 @@ export default function LandingPage() {
         </section>
 
         {/* Closing card */}
-        <section className="px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8">
-          <Reveal className="mx-auto max-w-6xl">
+        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8">
+          <Reveal>
             <DarkCta title="Build your college list today." line="No credit card required.">
               <Button asChild size="lg" variant="secondary">
                 <Link href="/sign-in">Start free</Link>

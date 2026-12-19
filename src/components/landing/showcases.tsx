@@ -22,10 +22,10 @@ const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 const short = (n: number) => `$${Math.round(n / 1000)}k`;
 
 /* The bezel: a translucent ring around a crisp white app surface. */
-function Bezel({ children, className }: { children: React.ReactNode; className?: string }) {
+function Bezel({ children, className, fill }: { children: React.ReactNode; className?: string; fill?: boolean }) {
   return (
-    <div className={cn("rounded-[22px] bg-white/60 p-1.5 shadow-[0_0_0_1px_rgba(22,21,19,.06),0_24px_48px_-16px_rgba(24,24,22,.14)]", className)}>
-      <div className="overflow-hidden rounded-[16px] bg-white shadow-[0_0_0_1px_rgba(22,21,19,.06),0_2px_6px_rgba(24,24,22,.04)]">{children}</div>
+    <div className={cn("rounded-[22px] bg-white/60 p-1.5 shadow-[0_0_0_1px_rgba(22,21,19,.06),0_24px_48px_-16px_rgba(24,24,22,.14)]", fill && "flex flex-col", className)}>
+      <div className={cn("overflow-hidden rounded-[16px] bg-white shadow-[0_0_0_1px_rgba(22,21,19,.06),0_2px_6px_rgba(24,24,22,.04)]", fill && "flex flex-1 flex-col")}>{children}</div>
     </div>
   );
 }
@@ -402,11 +402,15 @@ export function AidShowcase() {
   const grant = AID_COST - share;
   const pct = ((income - 30000) / (150000 - 30000)) * 100;
 
-  const glideTo = (to: number, ms: number) =>
+  /* Glide the income to a value, frame by frame, stopping if the visitor takes over. */
+  const live = React.useRef(income);
+  live.current = income;
+  const glideTo = (to: number, ms: number, alive: () => boolean) =>
     new Promise<void>((res) => {
-      const from = income;
+      const from = live.current;
       const t0 = performance.now();
       const tick = (t: number) => {
+        if (!alive()) return res();
         const k = Math.min(1, (t - t0) / ms);
         const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
         setIncome(Math.round((from + (to - from) * e) / 1000) * 1000);
@@ -424,7 +428,7 @@ export function AidShowcase() {
       const at = (v: number) => ({ x: 9 + ((v - 30000) / 120000) * (w - 18) });
       await api.move(s, at(85000));
       await api.click();
-      await Promise.all([api.move(s, at(55000), 1300), glideTo(55000, 1300)]);
+      await Promise.all([api.move(s, at(55000), 1300), glideTo(55000, 1300, api.alive)]);
       await api.wait(400);
     },
     { reset: () => setIncome(85000) },
@@ -676,7 +680,7 @@ export function SatShowcase() {
   return (
     <div {...demo.rootProps} className="relative">
       <div className="grid gap-1.5 lg:grid-cols-12">
-        <Bezel className="lg:col-span-7">
+        <Bezel className="lg:col-span-7" fill>
           <CardHead
             title="Section 1, Module 2"
             aside={
@@ -685,7 +689,7 @@ export function SatShowcase() {
               </span>
             }
           />
-          <div className="px-5 py-5 sm:px-6">
+          <div className="flex flex-1 flex-col px-5 py-5 sm:px-6">
             <div className="grid grid-cols-9 gap-1.5">
               {Array.from({ length: 27 }, (_, i) => {
                 const answered = i < 14;
@@ -729,6 +733,24 @@ export function SatShowcase() {
                   </button>
                 );
               })}
+            </div>
+            {/* the question the student is on */}
+            <div className="mt-5 flex-1 rounded-[12px] bg-subtle p-4 shadow-[inset_0_0_0_1px_var(--border)]">
+              <div className="flex items-center justify-between text-caption font-medium text-muted-foreground">
+                <span>Question 15 · Craft and Structure</span>
+                <span className={cn("inline-flex items-center gap-1", marked.has(14) && "text-[#7a4a03]")}>
+                  <Bookmark className="size-3.5" aria-hidden="true" />
+                  {marked.has(14) ? "Marked" : "Mark for review"}
+                </span>
+              </div>
+              <p className="mt-2 text-sm leading-6 text-ink">Which choice completes the text with the most logical and precise word or phrase?</p>
+              <ol className="mt-3 grid grid-cols-2 gap-2 text-label">
+                {["A. ambiguous", "B. meticulous", "C. reluctant", "D. arbitrary"].map((c, i) => (
+                  <li key={c} className={cn("rounded-[8px] bg-white px-2.5 py-1.5 shadow-[0_0_0_1px_var(--border)]", i === 1 ? "font-semibold text-ink shadow-[0_0_0_1.5px_var(--ink)]" : "text-ink-2")}>
+                    {c}
+                  </li>
+                ))}
+              </ol>
             </div>
             <div className="mt-4 flex items-center justify-between gap-3 border-t pt-4 text-label text-muted-foreground tabular-nums">
               <span>14 answered</span>
@@ -827,7 +849,7 @@ const NOTES: Record<string, { part: string; ask: string }> = {
 
 export function EssayShowcase() {
   const [note, setNote] = React.useState<string | null>(null);
-  const mark = React.useRef<Record<string, HTMLButtonElement | null>>({});
+  const mark = React.useRef<Record<string, HTMLSpanElement | null>>({});
   const demo = useDemo(
     async (api) => {
       await api.move(mark.current.care, { x: 60 });
@@ -838,22 +860,34 @@ export function EssayShowcase() {
   );
   const active = note ? NOTES[note] : null;
 
-  const Mark = ({ id, children }: { id: string; children: React.ReactNode }) => (
-    <button
-      ref={(x) => {
-        mark.current[id] = x;
-      }}
-      type="button"
-      aria-pressed={note === id}
-      onClick={() => setNote(note === id ? null : id)}
-      className={cn(
-        "cursor-pointer rounded-[3px] border-b-2 px-0.5 text-left transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        note === id ? "border-brand bg-[#fbe3d6]" : "border-brand/70 bg-brand-tint hover:bg-[#fbe8dd]",
-      )}
-    >
-      {children}
-    </button>
-  );
+  /* An inline highlight that wraps across lines like a marker, not a box: a span with button semantics. */
+  const Mark = ({ id, children }: { id: string; children: React.ReactNode }) => {
+    const on = note === id;
+    const toggle = () => setNote(on ? null : id);
+    return (
+      <span
+        ref={(x) => {
+          mark.current[id] = x;
+        }}
+        role="button"
+        tabIndex={0}
+        aria-pressed={on}
+        onClick={toggle}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggle();
+          }
+        }}
+        className={cn(
+          "cursor-pointer rounded-[3px] [box-decoration-break:clone] px-0.5 underline decoration-2 underline-offset-[5px] transition-colors duration-200 outline-none [-webkit-box-decoration-break:clone] focus-visible:ring-2 focus-visible:ring-ring",
+          on ? "bg-[#fbe3d6] decoration-brand" : "bg-brand-tint decoration-brand/60 hover:bg-[#fbe8dd]",
+        )}
+      >
+        {children}
+      </span>
+    );
+  };
 
   return (
     <div {...demo.rootProps} className="relative">
@@ -863,7 +897,7 @@ export function EssayShowcase() {
           {/* the student's own words */}
           <div className="border-b px-5 py-5 md:col-span-7 md:border-r md:border-b-0 sm:px-7 sm:py-7">
             <div className="text-caption font-medium text-muted-foreground">Paragraph 3 of 5 · your words, never rewritten</div>
-            <p className="mt-3 font-display text-[18px] leading-[1.75] text-ink sm:text-[19px]">
+            <p className="mt-3 font-display text-[18px] leading-[1.8] font-normal text-ink sm:text-[19px]">
               I used to think careful people were cautious people. <Mark id="care">Now I think care is a way of paying attention to what others need before they say it.</Mark>{" "}
               Three younger students had stopped coming to the observatory club. <Mark id="saturday">I moved one session to Saturday mornings, and two of them came back.</Mark>
             </p>

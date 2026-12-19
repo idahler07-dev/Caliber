@@ -32,6 +32,8 @@ export type DemoApi = {
   click: (effect?: () => void) => Promise<void>;
   wait: (ms: number) => Promise<void>;
   hide: () => void;
+  /** False once the visitor has taken over or the demo left the view. */
+  alive: () => boolean;
 };
 
 class Stopped extends Error {}
@@ -100,6 +102,7 @@ export function useDemo(script: (api: DemoApi) => Promise<void>, { reset }: { re
       },
       wait,
       hide: () => setCursor((c) => ({ ...c, shown: false })),
+      alive: () => run.current === id,
     };
     (async () => {
       try {
@@ -178,28 +181,26 @@ function DemoCursor({ x, y, shown, down, d = MOVE_MS / 1000 }: Cursor) {
 export function RollingNumber({ value, format, className }: { value: number; format: (n: number) => string; className?: string }) {
   const reduce = useReducedMotion();
   const [shown, setShown] = React.useState(value);
-  const from = React.useRef(value);
+  const now = React.useRef(value);
   React.useEffect(() => {
     if (reduce) {
+      now.current = value;
       setShown(value);
-      from.current = value;
       return;
     }
-    const start = from.current;
+    // Roll from whatever is on screen now, so quick changes never jump.
+    const start = now.current;
     const t0 = performance.now();
     let raf = 0;
     const tick = (t: number) => {
       const k = Math.min(1, (t - t0) / 420);
       const e = 1 - Math.pow(1 - k, 3);
-      setShown(start + (value - start) * e);
+      now.current = start + (value - start) * e;
+      setShown(now.current);
       if (k < 1) raf = requestAnimationFrame(tick);
-      else from.current = value;
     };
     raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      from.current = value;
-    };
+    return () => cancelAnimationFrame(raf);
   }, [value, reduce]);
   return (
     <span className={cn("tabular-nums", className)} aria-label={format(value)}>
