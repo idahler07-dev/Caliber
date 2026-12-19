@@ -3,12 +3,12 @@
   "notice": "College logos, seals and crests are the property of each college and are used only to identify it. Caliber is not affiliated with these colleges. Most files come from Wikimedia Commons (file page, licence and author per entry); entries of kind site-icon are the icon the college's own website publishes.",
   "counts": {
     "colleges": 3856,
-    "withLogo": 2202,
+    "withLogo": 2189,
     "noLogo": 2634,
     "onlyWideWordmarks": 391,
     "sharedNameSkipped": 0,
     "failed": 6,
-    "siteIcons": 1372
+    "siteIcons": 1359
   },
   "logos": {
     "abco-technology": {
@@ -1931,16 +1931,6 @@
       "license": null,
       "author": "Bob Jones University"
     },
-    "boise-bible-college": {
-      "name": "Boise Bible College",
-      "ipeds": "142090",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://irp.cdn-website.com/c30fe05e/dms3rep/multi/Untitled-4-6ae5b4cd.png",
-      "page": "https://irp.cdn-website.com/c30fe05e/dms3rep/multi/Untitled-4-6ae5b4cd.png",
-      "license": null,
-      "author": "Boise Bible College"
-    },
     "boise-state-university": {
       "name": "Boise State University",
       "ipeds": "142115",
@@ -3761,16 +3751,6 @@
       "license": "CC BY-SA 3.0",
       "author": "David.Odgers"
     },
-    "cochran-school-of-nursing": {
-      "name": "Cochran School of Nursing",
-      "ipeds": "190071",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://cochranschoolofnursing.us/apple-touch-icon.png",
-      "page": "https://cochranschoolofnursing.us/apple-touch-icon.png",
-      "license": null,
-      "author": "Cochran School of Nursing"
-    },
     "coconino-community-college": {
       "name": "Coconino Community College",
       "ipeds": "404426",
@@ -4260,16 +4240,6 @@
       "page": "https://commons.wikimedia.org/wiki/File:CCAC_Red187a.png",
       "license": "Public domain",
       "author": "Community College of Allegheny County - Institutional Advancement & External Relations Department"
-    },
-    "community-college-of-aurora": {
-      "name": "Community College of Aurora",
-      "ipeds": "126863",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://ccaurora.edu/wp-content/uploads/2023/04/cca_logo_fixed-180x180-c-default.png",
-      "page": "https://ccaurora.edu/wp-content/uploads/2023/04/cca_logo_fixed-180x180-c-default.png",
-      "license": null,
-      "author": "Community College of Aurora"
     },
     "community-college-of-beaver-county": {
       "name": "Community College of Beaver County",
@@ -5940,16 +5910,6 @@
       "page": "https://www.fairmontstate.edu/_resources/images/apple-touch-icon.png",
       "license": null,
       "author": "Fairmont State University"
-    },
-    "faith-baptist-bible-college-and-theological-seminary": {
-      "name": "Faith Baptist Bible College and Theological Seminary",
-      "ipeds": "153320",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://faith.edu/wp-content/uploads/2024/07/cropped-Faith-Baptist-logo-icon_white-180x180.png",
-      "page": "https://faith.edu/wp-content/uploads/2024/07/cropped-Faith-Baptist-logo-icon_white-180x180.png",
-      "license": null,
-      "author": "Faith Baptist Bible College and Theological Seminary"
     },
     "farmingdale-state-college": {
       "name": "Farmingdale State College",
@@ -9291,16 +9251,6 @@
       "license": null,
       "author": "Lansing Community College"
     },
-    "larkin-university": {
-      "name": "Larkin University",
-      "ipeds": "498234",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://www.larkin.edu/wp-content/uploads/2022/06/footer_logo.svg",
-      "page": "https://www.larkin.edu/wp-content/uploads/2022/06/footer_logo.svg",
-      "license": null,
-      "author": "Larkin University"
-    },
     "las-vegas-college": {
       "name": "Las Vegas College",
       "ipeds": "182148",
@@ -9870,16 +9820,6 @@
       "page": "https://www.latech.edu/_resources/images/favicon.png",
       "license": null,
       "author": "Louisiana Tech University"
-    },
-    "louisville-presbyterian-theological-seminary": {
-      "name": "Louisville Presbyterian Theological Seminary",
-      "ipeds": "157298",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://www.lpts.edu/wp-content/uploads/2026/09/cropped-LPTS-Favicon-180x180.png",
-      "page": "https://www.lpts.edu/wp-content/uploads/2026/09/cropped-LPTS-Favicon-180x180.png",
-      "license": null,
-      "author": "Louisville Presbyterian Theological Seminary"
     },
     "loyola-marymount-university": {
       "name": "Loyola Marymount University",
@@ -10710,16 +10650,6 @@
       "page": "https://static.wixstatic.com/media/6914c4_5e2290cdfc934aeabb5a2e537c74a4c6%7Emv2_d_1500_1500_s_2.png/v1/fill/w_180%2Ch_180%2Clg_1%2Cusm_0.66_1.00_0.01/6914c4_5e2290cdfc934aeabb5a2e537c74a4c6%7Emv2_d_1500_1500_s_2.png",
       "license": null,
       "author": "Mid-South Christian College"
-    },
-    "midamerica-nazarene-university": {
-      "name": "MidAmerica Nazarene University",
-      "ipeds": "155520",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://www.mnu.edu/wp-content/uploads/2023/05/cropped-MNU-favicon-300x300.png",
-      "page": "https://www.mnu.edu/wp-content/uploads/2023/05/cropped-MNU-favicon-300x300.png",
-      "license": null,
-      "author": "MidAmerica Nazarene University"
     },
     "middle-tennessee-school-of-anesthesia-inc": {
       "name": "Middle Tennessee School of Anesthesia Inc",
@@ -14301,16 +14231,6 @@
       "license": null,
       "author": "Relay Graduate School of Education"
     },
-    "rend-lake-college": {
-      "name": "Rend Lake College",
-      "ipeds": "148256",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://rlc.edu/hubfs/rlc%20logos/2009-11-30_RLC_LOGO_FINAL_WHITE.png",
-      "page": "https://rlc.edu/hubfs/rlc%20logos/2009-11-30_RLC_LOGO_FINAL_WHITE.png",
-      "license": null,
-      "author": "Rend Lake College"
-    },
     "rensselaer-polytechnic-institute": {
       "name": "Rensselaer Polytechnic Institute",
       "ipeds": "194824",
@@ -15701,16 +15621,6 @@
       "license": null,
       "author": "Shoreline College"
     },
-    "shorter-college": {
-      "name": "Shorter College",
-      "ipeds": "107840",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://shortercollege.edu/wp-content/uploads/2024/08/ShorterCollege_Emblem_white-tagline-300x300.png",
-      "page": "https://shortercollege.edu/wp-content/uploads/2024/08/ShorterCollege_Emblem_white-tagline-300x300.png",
-      "license": null,
-      "author": "Shorter College"
-    },
     "sierra-college": {
       "name": "Sierra College",
       "ipeds": "123341",
@@ -16320,16 +16230,6 @@
       "page": "https://www.smcc.edu/wp-content/uploads/cropped-SMCCWF-Favicon-180x180.png",
       "license": null,
       "author": "Southwest Mississippi Community College"
-    },
-    "southwest-tennessee-community-college": {
-      "name": "Southwest Tennessee Community College",
-      "ipeds": "221485",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://www.southwest.tn.edu/media/southwest-tennessee-community-college/site-assets/images/favicon/apple-touch-icon.png",
-      "page": "https://www.southwest.tn.edu/media/southwest-tennessee-community-college/site-assets/images/favicon/apple-touch-icon.png",
-      "license": null,
-      "author": "Southwest Tennessee Community College"
     },
     "southwest-university-at-el-paso": {
       "name": "Southwest University at El Paso",
@@ -17441,16 +17341,6 @@
       "license": null,
       "author": "Texas Southmost College"
     },
-    "texas-state-technical-college": {
-      "name": "Texas State Technical College",
-      "ipeds": "487320",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://www.tstc.edu/wp-content/uploads/2025/08/cropped-tstc-favicon-white-180x180.png",
-      "page": "https://www.tstc.edu/wp-content/uploads/2025/08/cropped-tstc-favicon-white-180x180.png",
-      "license": null,
-      "author": "Texas State Technical College"
-    },
     "texas-state-university": {
       "name": "Texas State University",
       "ipeds": "228459",
@@ -18390,16 +18280,6 @@
       "page": "https://commons.wikimedia.org/wiki/File:United_States_Naval_Academy_insignia_2.png",
       "license": "Public domain",
       "author": "United States Navy"
-    },
-    "united-states-sports-university": {
-      "name": "United States Sports University",
-      "ipeds": "102395",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://www.ussu.edu/apple-touch-icon.png",
-      "page": "https://www.ussu.edu/apple-touch-icon.png",
-      "license": null,
-      "author": "United States Sports University"
     },
     "united-states-university": {
       "name": "United States University",
@@ -20950,16 +20830,6 @@
       "page": "https://wsco.edu/wp-content/uploads/2025/11/green-geometric-icon-180x180.png",
       "license": null,
       "author": "Washington State College of Ohio"
-    },
-    "washington-state-university": {
-      "name": "Washington State University",
-      "ipeds": "236939",
-      "wikidata": "",
-      "kind": "site-icon",
-      "file": "https://repo.wsu.edu/favicon/apple-touch-icon.png",
-      "page": "https://repo.wsu.edu/favicon/apple-touch-icon.png",
-      "license": null,
-      "author": "Washington State University"
     },
     "washington-university-in-st-louis": {
       "name": "Washington University in St Louis",

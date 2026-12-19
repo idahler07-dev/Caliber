@@ -37,7 +37,7 @@ Both are US government data and free to use. Show "Source: US College Scorecard"
 2. `python3 -m pip install openpyxl zipcodes`
 3. `pnpm colleges:build -- --release YYYY-MM-DD` with the Scorecard file's date (or `python3 -I scripts/build-colleges-data.py --scorecard data/raw/Most-Recent-Cohorts-Institution.csv --fmr data/raw/FY27_FMRs.xlsx`)
 4. `pnpm colleges:directory`, check the git diff and run `pnpm test`. The next deploy loads the new data.
-5. Logos: run the "College logos" workflow in GitHub Actions on your branch.
+5. Logos: run the "College logos" workflow in GitHub Actions on your branch. It takes the Wikimedia Commons logo (via Wikidata, by IPEDS ID) where there is one, else the icon the college's own website publishes; sources per file in `public/college-logos/sources.json`. Dec 2026: 2,189 of 3,856 colleges have one (830 Commons, 1,359 site icons); the rest show grey initials.
 
 ## Fields
 

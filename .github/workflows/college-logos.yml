@@ -3,14 +3,11 @@
 # (scripts/fetch-college-site-icons.ts),
 # and commits the files back to the branch it ran on. Needs open internet, so it
 # runs here rather than in an assistant's sandbox. Start it from the Actions tab
-# (Run workflow, pick a branch), or by changing this file on a claude-a/ branch.
+# (Run workflow, pick a branch).
 name: College logos
 
 on:
   workflow_dispatch:
-  push:
-    branches: ["claude-a/**"]
-    paths: [".github/workflows/college-logos.yml"]
 
 permissions:
   contents: write

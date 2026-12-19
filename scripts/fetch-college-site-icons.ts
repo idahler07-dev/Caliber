@@ -7,8 +7,11 @@
  *
  *   pnpm colleges:site-icons     (needs open internet; runs in the "College logos" workflow)
  *
- * Skips icons smaller than 64px (they blur at tile size) and any image that
+ * Skips icons smaller than 64px (they blur at tile size), icons that are
+ * white on transparent (invisible on the white tile) and any image that
  * several colleges share (a website builder's default icon, not the college's).
+ *
+ *   pnpm colleges:site-icons --prune   re-checks saved site icons offline and drops invisible ones
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -57,6 +60,18 @@ export function iconCandidates(html: string, base: string): string[] {
   return [...new Set(urls)];
 }
 
+/** Share of pixels that show on a white tile (not near-white once composited). */
+export async function visibleShare(png: Buffer): Promise<number> {
+  const { data, info } = await sharp(png).flatten({ background: "#ffffff" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let shown = 0;
+  for (let i = 0; i < data.length; i += info.channels) {
+    if (Math.min(data[i], data[i + 1], data[i + 2]) < 225) shown++;
+  }
+  return shown / (info.width * info.height);
+}
+
+const MIN_VISIBLE = 0.04;
+
 async function siteIcon(site: string): Promise<{ png: Buffer; src: string } | null> {
   const page = await get(site);
   const html = page ? (await page.text()).slice(0, 200_000) : "";
@@ -72,6 +87,7 @@ async function siteIcon(site: string): Promise<{ png: Buffer; src: string } | nu
         .resize(BOX, BOX, { fit: "inside", withoutEnlargement: true })
         .png({ palette: true, quality: 90, compressionLevel: 9 })
         .toBuffer();
+      if ((await visibleShare(png)) < MIN_VISIBLE) continue;
       return { png, src };
     } catch {
       /* not an image */
@@ -80,7 +96,35 @@ async function siteIcon(site: string): Promise<{ png: Buffer; src: string } | nu
   return null;
 }
 
+function writeOut(sources: Sources) {
+  const slugs = Object.keys(sources.logos).sort();
+  sources.logos = Object.fromEntries(slugs.map((s) => [s, sources.logos[s]]));
+  sources.counts = { ...(sources.counts ?? {}), withLogo: slugs.length, siteIcons: slugs.filter((s) => sources.logos[s].kind === "site-icon").length };
+  sources.notice =
+    "College logos, seals and crests are the property of each college and are used only to identify it. Caliber is not affiliated with these colleges. Most files come from Wikimedia Commons (file page, licence and author per entry); entries of kind site-icon are the icon the college's own website publishes.";
+  fs.writeFileSync(SOURCES_FILE, JSON.stringify(sources, null, 2) + "\n");
+  const index = fs.readFileSync(INDEX_FILE, "utf8").replace(/^  ".*"\.split\("\|"\)\.filter\(Boolean\),$/m, `  ${JSON.stringify(slugs.join("|"))}.split("|").filter(Boolean),`);
+  fs.writeFileSync(INDEX_FILE, index);
+  return slugs.length;
+}
+
+async function prune() {
+  const sources = JSON.parse(fs.readFileSync(SOURCES_FILE, "utf8")) as Sources;
+  let dropped = 0;
+  for (const [slug, entry] of Object.entries(sources.logos)) {
+    if (entry.kind !== "site-icon") continue;
+    const file = path.join(OUT_DIR, `${slug}.png`);
+    if (!fs.existsSync(file) || (await visibleShare(fs.readFileSync(file))) < MIN_VISIBLE) {
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+      delete sources.logos[slug];
+      dropped++;
+    }
+  }
+  console.log(`Dropped ${dropped} site icons that don't show on white. Colleges with a logo now: ${writeOut(sources)}.`);
+}
+
 async function main() {
+  if (process.argv.includes("--prune")) return prune();
   const sources = JSON.parse(fs.readFileSync(SOURCES_FILE, "utf8")) as Sources;
   const todo = loadCollegeRecords()
     .filter(isDefaultImport)
@@ -123,15 +167,8 @@ async function main() {
     written++;
   }
 
-  const slugs = Object.keys(sources.logos).sort();
-  sources.logos = Object.fromEntries(slugs.map((s) => [s, sources.logos[s]]));
-  sources.counts = { ...(sources.counts ?? {}), withLogo: slugs.length, siteIcons: slugs.filter((s) => sources.logos[s].kind === "site-icon").length };
-  sources.notice =
-    "College logos, seals and crests are the property of each college and are used only to identify it. Caliber is not affiliated with these colleges. Most files come from Wikimedia Commons (file page, licence and author per entry); entries of kind site-icon are the icon the college's own website publishes.";
-  fs.writeFileSync(SOURCES_FILE, JSON.stringify(sources, null, 2) + "\n");
-  const index = fs.readFileSync(INDEX_FILE, "utf8").replace(/^  ".*"\.split\("\|"\)\.filter\(Boolean\),$/m, `  ${JSON.stringify(slugs.join("|"))}.split("|").filter(Boolean),`);
-  fs.writeFileSync(INDEX_FILE, index);
-  console.log(`Site icons written: ${written}. Colleges with a logo now: ${slugs.length}.`);
+  const total = writeOut(sources);
+  console.log(`Site icons written: ${written}. Colleges with a logo now: ${total}.`);
 }
 
 if (require.main === module) {
