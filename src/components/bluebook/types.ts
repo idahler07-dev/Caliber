@@ -32,11 +32,27 @@ export type AnswerValue = string;
 export interface BluebookExamShellProps {
   module: BluebookModule;
   studentName?: string;
+  /** Answers already given (for a module you came back to). */
+  initialAnswers?: Record<string, AnswerValue>;
+  /** Called on every answer change; null when an answer is cleared. */
+  onAnswer?: (questionId: string, value: AnswerValue | null) => void;
+  /** Seconds left from an outside clock. When set, the shell does not count time itself. */
+  secondsLeft?: number;
+  /** Practice without a timer: no countdown, no time-up. */
+  untimed?: boolean;
+  calculatorOpen?: boolean;
   onOpenCalculator?: () => void;
   onOpenReference?: () => void;
   onGoToReviewPage?: (state: {
     answers: Record<string, AnswerValue>;
     flagged: string[];
   }) => void;
+  /** Shows a Submit button on the review page. */
+  onSubmit?: () => void;
+  submitting?: boolean;
+  submitLabel?: string;
+  error?: string | null;
+  /** Shows a Leave button in the top bar. */
+  onLeave?: () => void;
   onTimeExpired?: (answers: Record<string, AnswerValue>) => void;
 }

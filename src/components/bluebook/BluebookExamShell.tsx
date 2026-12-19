@@ -16,14 +16,25 @@ function formatClock(totalSeconds: number): string {
 export function BluebookExamShell({
   module,
   studentName = "Practice Candidate",
+  initialAnswers,
+  onAnswer,
+  secondsLeft: outsideSeconds,
+  untimed = false,
+  calculatorOpen = false,
   onOpenCalculator,
   onOpenReference,
   onGoToReviewPage,
+  onSubmit,
+  submitting = false,
+  submitLabel = "Submit",
+  error = null,
+  onLeave,
   onTimeExpired,
 }: BluebookExamShellProps) {
   // Navigation & Exam State
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, AnswerValue>>({});
+  const [answers, setAnswers] = useState<Record<string, AnswerValue>>(() => initialAnswers ?? {});
+  const [stage, setStage] = useState<"question" | "review">("question");
   const [flaggedIds, setFlaggedIds] = useState<Set<string>>(() => new Set());
   const [eliminated, setEliminated] = useState<Record<string, Set<OptionKey>>>({});
   const [elimMode, setElimMode] = useState(false);
@@ -41,7 +52,8 @@ export function BluebookExamShell({
 
   // Drift-Free Exam Timer
   const [timerHidden, setTimerHidden] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(module.durationSeconds);
+  const [ownSeconds, setOwnSeconds] = useState(module.durationSeconds);
+  const secondsLeft = untimed ? module.durationSeconds : (outsideSeconds ?? ownSeconds);
   const endsAtRef = useRef<number>(Date.now() + module.durationSeconds * 1000);
   const expiredFiredRef = useRef(false);
   const answersRef = useRef(answers);
@@ -50,26 +62,32 @@ export function BluebookExamShell({
   useEffect(() => {
     endsAtRef.current = Date.now() + module.durationSeconds * 1000;
     expiredFiredRef.current = false;
-    setSecondsLeft(module.durationSeconds);
+    setOwnSeconds(module.durationSeconds);
     setCurrentIndex(0);
   }, [module.id, module.durationSeconds]);
 
+  /* Drift-free: always measured against a fixed end time, never by adding up ticks. */
   useEffect(() => {
+    if (untimed || outsideSeconds !== undefined) return;
     const id = window.setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((endsAtRef.current - Date.now()) / 1000));
-      setSecondsLeft(remaining);
-
-      if (remaining === 0 && !expiredFiredRef.current) {
-        expiredFiredRef.current = true;
-        onTimeExpired?.(answersRef.current);
-      }
+      setOwnSeconds(Math.max(0, Math.ceil((endsAtRef.current - Date.now()) / 1000)));
     }, 250);
-
     return () => window.clearInterval(id);
-  }, [onTimeExpired]);
+  }, [untimed, outsideSeconds]);
+
+  /* Time is up: go to the review page once, as Bluebook does. */
+  useEffect(() => {
+    if (untimed || secondsLeft > 0 || expiredFiredRef.current) return;
+    expiredFiredRef.current = true;
+    setStage("review");
+    setNavigatorOpen(false);
+    onTimeExpired?.(answersRef.current);
+  }, [secondsLeft, untimed, onTimeExpired]);
+
+  const timeUp = !untimed && secondsLeft <= 0;
 
   // Bluebook rule: under 5 minutes, timer forces itself visible in red
-  const isWarningTime = secondsLeft <= 300;
+  const isWarningTime = !untimed && secondsLeft <= 300;
   const effectiveTimerHidden = timerHidden && !isWarningTime;
 
   // Close overlays on Escape
@@ -112,6 +130,7 @@ export function BluebookExamShell({
     };
   }, [isResizing]);
 
+  const answeredCount = module.questions.filter((q) => Boolean(answers[q.id])).length;
   const currentQuestion = module.questions[currentIndex];
   const totalQuestions = module.questions.length;
   const isSpr = currentQuestion?.type === "spr";
@@ -126,6 +145,7 @@ export function BluebookExamShell({
   const handleSelectOption = (key: OptionKey) => {
     if (!currentQuestion) return;
     setAnswers((prev) => ({ ...prev, [currentQuestion.id]: key }));
+    onAnswer?.(currentQuestion.id, key);
 
     // Selecting an eliminated option automatically restores it
     if (currentEliminated.has(key)) {
@@ -145,6 +165,7 @@ export function BluebookExamShell({
       else copy[currentQuestion.id] = value;
       return copy;
     });
+    onAnswer?.(currentQuestion.id, value === "" ? null : value);
   };
 
   const handleToggleEliminate = (key: OptionKey) => {
@@ -162,6 +183,7 @@ export function BluebookExamShell({
             delete copy[currentQuestion.id];
             return copy;
           });
+          onAnswer?.(currentQuestion.id, null);
         }
       }
       return { ...prev, [currentQuestion.id]: next };
@@ -182,8 +204,15 @@ export function BluebookExamShell({
     if (currentIndex < totalQuestions - 1) {
       setCurrentIndex((i) => i + 1);
     } else {
-      onGoToReviewPage?.({ answers, flagged: Array.from(flaggedIds) });
+      openReview();
     }
+  };
+
+  const openReview = () => {
+    setStage("review");
+    setNavigatorOpen(false);
+    setDirectionsOpen(false);
+    onGoToReviewPage?.({ answers, flagged: Array.from(flaggedIds) });
   };
 
   const handleBack = () => {
@@ -227,7 +256,9 @@ export function BluebookExamShell({
         </div>
 
         <div className="bb-topbar-center">
-          {effectiveTimerHidden ? (
+          {untimed ? (
+            <span className="bb-timer-readout bb-timer-off">Untimed</span>
+          ) : effectiveTimerHidden ? (
             <svg className="bb-timer-hidden-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-label="Timer hidden">
               <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
               <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -237,7 +268,7 @@ export function BluebookExamShell({
               {formatClock(secondsLeft)}
             </time>
           )}
-          {!isWarningTime && (
+          {!isWarningTime && !untimed && (
             <button type="button" className="bb-timer-toggle" onClick={() => setTimerHidden((h) => !h)}>
               {effectiveTimerHidden ? "Show" : "Hide"}
             </button>
@@ -247,7 +278,7 @@ export function BluebookExamShell({
         <div className="bb-topbar-right">
           {module.isMath ? (
             <>
-              <button type="button" className="bb-tool-btn" onClick={onOpenCalculator}>
+              <button type="button" className={`bb-tool-btn ${calculatorOpen ? "is-pressed" : ""}`} aria-pressed={calculatorOpen} onClick={onOpenCalculator}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <rect x="4" y="2.5" width="16" height="19" rx="2" stroke="currentColor" strokeWidth="1.8" />
                   <rect x="7" y="5.5" width="10" height="4" rx="1" stroke="currentColor" strokeWidth="1.5" />
@@ -283,6 +314,14 @@ export function BluebookExamShell({
               <span>Annotate</span>
             </button>
           )}
+          {onLeave && (
+            <button type="button" className="bb-tool-btn" onClick={onLeave}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>Leave</span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -305,6 +344,73 @@ export function BluebookExamShell({
       )}
 
       {/* ================= RESIZABLE SPLIT WORKSPACE ================= */}
+      {stage === "review" ? (
+        <main className="bb-review-page" aria-label="Check your work" data-testid="bb-review">
+          <div className="bb-review-inner">
+            <h2 className="bb-review-title">Check Your Work</h2>
+            {timeUp && (
+              <p className="bb-review-alert" role="status">
+                Time is up. Review your answers and submit this module.
+              </p>
+            )}
+            <p className="bb-review-sub">
+              On test day, you won&apos;t be able to move on to the next module until time expires. Here, you can submit
+              whenever you&apos;re ready.
+            </p>
+            <div className="bb-review-card">
+              <div className="bb-review-card-head">
+                <h3 className="bb-popover-title">{module.sectionTitle}</h3>
+                <span className="bb-review-count">
+                  {answeredCount} answered · {totalQuestions - answeredCount} unanswered · {flaggedIds.size} for review
+                </span>
+              </div>
+              <div className="bb-popover-legend">
+                <span className="bb-legend-item">
+                  <span className="bb-legend-box-dashed" />
+                  Unanswered
+                </span>
+                <span className="bb-legend-item">
+                  <svg width="11" height="12" viewBox="0 0 16 16" fill="#c41e3a" aria-hidden="true">
+                    <path d="M3.5 2.5h9v11.5L8 10.75 3.5 14V2.5z" />
+                  </svg>
+                  For Review
+                </span>
+              </div>
+              <div className="bb-nav-grid">
+                {module.questions.map((q, idx) => {
+                  const answered = Boolean(answers[q.id]);
+                  const flagged = flaggedIds.has(q.id);
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      disabled={timeUp}
+                      className={`bb-nav-cell ${answered ? "is-answered" : ""}`}
+                      aria-label={`Question ${q.number}${answered ? ", answered" : ", unanswered"}${flagged ? ", marked for review" : ""}`}
+                      onClick={() => {
+                        setCurrentIndex(idx);
+                        setStage("question");
+                      }}
+                    >
+                      {flagged && (
+                        <svg className="bb-cell-flag" width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                          <path d="M3.5 2.5h9v11.5L8 10.75 3.5 14V2.5z" />
+                        </svg>
+                      )}
+                      {q.number}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            {error && (
+              <p className="bb-review-error" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
+        </main>
+      ) : (
       <main ref={workspaceRef} className={`bb-workspace ${isResizing ? "is-resizing" : ""}`}>
         {/* Left Passage Pane (for SPR questions: the official directions) */}
         {expandedPane !== "right" && (
@@ -460,6 +566,7 @@ export function BluebookExamShell({
           </section>
         )}
       </main>
+      )}
 
       <div className="bb-dashed-strip" aria-hidden="true" />
 
@@ -533,10 +640,7 @@ export function BluebookExamShell({
                 <button
                   type="button"
                   className="bb-review-page-btn"
-                  onClick={() => {
-                    setNavigatorOpen(false);
-                    onGoToReviewPage?.({ answers, flagged: Array.from(flaggedIds) });
-                  }}
+                  onClick={openReview}
                 >
                   Go to Review Page
                 </button>
@@ -569,12 +673,27 @@ export function BluebookExamShell({
         </div>
 
         <div className="bb-nav-actions">
-          <button type="button" className="bb-btn-secondary" disabled={currentIndex === 0} onClick={handleBack}>
-            Back
-          </button>
-          <button type="button" className="bb-btn-primary" onClick={handleNext}>
-            {currentIndex === totalQuestions - 1 ? "Review" : "Next"}
-          </button>
+          {stage === "review" ? (
+            <>
+              <button type="button" className="bb-btn-secondary" disabled={timeUp} onClick={() => setStage("question")}>
+                Back to questions
+              </button>
+              {onSubmit && (
+                <button type="button" className="bb-btn-primary" disabled={submitting} aria-busy={submitting} onClick={onSubmit}>
+                  {submitLabel}
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <button type="button" className="bb-btn-secondary" disabled={currentIndex === 0} onClick={handleBack}>
+                Back
+              </button>
+              <button type="button" className="bb-btn-primary" onClick={handleNext}>
+                {currentIndex === totalQuestions - 1 ? "Review" : "Next"}
+              </button>
+            </>
+          )}
         </div>
       </footer>
 

@@ -2,8 +2,8 @@
 
 import { use } from "react";
 import { notFound } from "next/navigation";
-import { BluebookExamShell } from "./BluebookExamShell";
-import type { BluebookModule } from "./types";
+import { BluebookExamShell } from "@/components/bluebook/BluebookExamShell";
+import type { BluebookModule } from "@/components/bluebook/types";
 
 const RW_MODULE: BluebookModule = {
   id: "rw-mod-1",
