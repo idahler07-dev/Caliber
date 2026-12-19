@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "DATABASE_URL=${DATABASE_URL_UNPOOLED:-$DATABASE_URL} sh -c 'prisma generate && prisma db push && tsx prisma/seed.ts' && next build",
+    "vercel-build": "DATABASE_URL=${DATABASE_URL_UNPOOLED:-$DATABASE_URL} sh -c 'prisma generate && prisma db push && tsx prisma/seed.ts && (tsx scripts/import-scorecard.ts --if-changed || echo College import failed, the site still builds)' && next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
@@ -20,6 +20,7 @@
     "cb:remove": "tsx scripts/cb-remove.ts",
     "colleges:build": "python3 -I scripts/build-colleges-data.py --scorecard data/raw/Most-Recent-Cohorts-Institution.csv --fmr data/raw/FY27_FMRs.xlsx",
     "colleges:import": "tsx scripts/import-scorecard.ts",
+    "colleges:directory": "tsx scripts/build-college-directory.ts",
     "colleges:logos": "tsx scripts/fetch-college-logos.ts",
     "colleges:logo-overrides": "tsx scripts/college-logo-overrides.ts"
   },

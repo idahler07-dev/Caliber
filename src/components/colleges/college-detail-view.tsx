@@ -25,6 +25,7 @@ import type {
 } from "@/generated/prisma/client";
 import { AddRemoveButton } from "@/components/ui/add-remove-button";
 import { CollegeBento } from "./college-bento";
+import { CollegeFacts, type CollegeFactsProp } from "./college-facts";
 import { WeighingCard } from "./weighing-card";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Overline } from "@/components/ui/controls";
@@ -78,6 +79,8 @@ export type CollegeDetailProp = {
   testPolicy: TestPolicy;
   popularMajors: string[];
   websiteUrl: string | null;
+  /** College Scorecard and HUD facts (data/colleges); absent for sample colleges. */
+  facts?: CollegeFactsProp | null;
   aid: {
     intlAidPolicy: IntlAidPolicy;
     meetsFullNeedIntl: boolean;
@@ -362,7 +365,7 @@ export function CollegeDetailView({
 
       {/* Header: the college, then the kit's bento of visual tiles */}
       <header className="flex flex-wrap items-center gap-4">
-        <CollegeLogo name={college.name} size={56} />
+        <CollegeLogo name={college.name} slug={college.slug} size={56} />
         <div className="min-w-0 flex-1">
           <h1 className="text-[32px] leading-10 font-semibold tracking-[-.025em] text-ink max-md:text-[24px] max-md:leading-8">{college.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -384,6 +387,8 @@ export function CollegeDetailView({
           <span>{fit.reason}</span>
         </div>
       ) : null}
+
+      {college.facts ? <CollegeFacts facts={college.facts} /> : null}
 
       {/* Tabs */}
       <div>

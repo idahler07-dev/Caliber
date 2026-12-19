@@ -26,3 +26,8 @@ export function collegeLogoPath(name: string, slugs: ReadonlySet<string> = COLLE
   const slug = collegeLogoSlug(name);
   return slug && slugs.has(slug) ? `/college-logos/${slug}.png` : undefined;
 }
+
+/** Path of the logo file for a college slug, or undefined when Caliber has none. */
+export function collegeLogoPathBySlug(slug: string, slugs: ReadonlySet<string> = COLLEGE_LOGO_SLUGS): string | undefined {
+  return slugs.has(slug) ? `/college-logos/${slug}.png` : undefined;
+}
