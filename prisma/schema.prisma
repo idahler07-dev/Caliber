@@ -383,7 +383,7 @@ model College {
 
   // Facts from US College Scorecard + HUD Fair Market Rents (data/colleges, see its README).
   // Money in USD per year unless the name says Monthly; rates are 0 to 1.
-  scorecardId          Int?          @unique
+  scorecardId          Int?
   aliases              String[]
   zip                  String?
   countyName           String?
@@ -436,6 +436,7 @@ model College {
   essays       Essay[]
   deadlines    Deadline[]
 
+  @@index([scorecardId])
   @@index([state])
   @@index([highestDegree, currentlyOperating])
 }

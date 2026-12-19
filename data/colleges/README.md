@@ -14,7 +14,7 @@ pnpm colleges:import          # open, degree-granting colleges (about 3,850)
 pnpm colleges:import --all    # also certificate-only and closed schools (all 6,272)
 ```
 
-The import matches rows by Scorecard ID (`College.scorecardId`), so it is safe to run again. Curated aid, requirements and deadlines for top colleges (in `scripts/import-scorecard.ts`) and `data/cds-intl-aid.json` are layered on top. An aid or test policy set by hand on the Manage screen is kept unless the curated list covers that college.
+The import matches rows by Scorecard ID (`College.scorecardId`, indexed, kept unique by the import), so it is safe to run again. Curated aid, requirements and deadlines for top colleges (in `scripts/import-scorecard.ts`) and `data/cds-intl-aid.json` are layered on top. An aid or test policy set by hand on the Manage screen is kept unless the curated list covers that college.
 
 The default skips schools whose highest award is a certificate (beauty, trade, nursing-aide schools and similar). They stay in the JSON with `highestDegree: "CERTIFICATE"` or `"NONE"`.
 
