@@ -104,7 +104,7 @@ function ExamFrame({ children, label }: { children: React.ReactNode; label: stri
 function ExamCard({ kicker, title, children }: { kicker: string; title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-1 items-center justify-center overflow-auto bg-subtle p-4 sm:p-8">
-      <div className="w-full max-w-xl rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_var(--border),var(--sh-md)] sm:p-10">
+      <div className="w-full max-w-xl rounded-[16px] bg-white p-6 shadow-[0_0_0_1px_var(--border),var(--sh-md)] sm:p-10">
         <div className="text-label font-semibold text-sky-text">{kicker}</div>
         <h2 className="mt-2 text-[28px] leading-9 font-semibold tracking-[-0.025em] text-ink">{title}</h2>
         <div className="mt-4 space-y-5">{children}</div>
