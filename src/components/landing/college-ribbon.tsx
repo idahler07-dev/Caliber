@@ -67,7 +67,7 @@ export function CollegeRibbon({ count }: { count: string }) {
           ))}
         </ul>
       </div>
-      <p className="num mx-auto mt-5 max-w-xl px-4 text-center text-[13px] text-ink-muted">
+      <p className="num mx-auto mt-5 max-w-xl px-4 text-center text-[13px] text-muted-foreground">
         {count} US colleges, from official admissions pages.
       </p>
     </section>
