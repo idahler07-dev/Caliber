@@ -14,6 +14,7 @@ import {
 import { en } from "@/messages/en";
 import type { EnglishMinimumRow } from "@/server/tools";
 import { PickMenu } from "./pick-menu";
+import { useUrlState } from "@/lib/use-url-state";
 import { CollegeLogo } from "@/components/ui/data";
 import { OrgLogo } from "@/components/ui/org-logo";
 import type { OrgId } from "@/lib/org-logos";
@@ -39,8 +40,10 @@ const SAVE_NAME: Record<EnglishTest, string> = { TOEFL_BAND: "TOEFL", TOEFL_LEGA
 const fmtIelts = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
 export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMinimumRow[]; isSignedIn: boolean }) {
-  const [test, setTest] = React.useState<EnglishTest>("IELTS");
-  const [raw, setRaw] = React.useState("7");
+  const [url, setUrl] = useUrlState({ test: "IELTS", score: "7" }, { test: (v) => ENGLISH_TESTS.some((t) => t.id === v) });
+  const test = url.test as EnglishTest;
+  const raw = url.score;
+  const setRaw = (score: string) => setUrl({ score });
   const meta = ENGLISH_TESTS.find((t) => t.id === test) ?? ENGLISH_TESTS[0];
   const score = raw.trim() === "" ? NaN : Number(raw);
   const result = Number.isFinite(score) ? convertEnglishScore(test, score) : null;
@@ -64,8 +67,7 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
               label="Test"
               value={test}
               onChange={(v) => {
-                setTest(v);
-                setRaw(String(ENGLISH_TESTS.find((t) => t.id === v)?.example ?? ""));
+                setUrl({ test: v, score: String(ENGLISH_TESTS.find((t) => t.id === v)?.example ?? "") });
               }}
               options={ENGLISH_TESTS.map((t) => ({
                 value: t.id,

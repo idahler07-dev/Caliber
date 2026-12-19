@@ -25,7 +25,9 @@ import {
   Lock,
   Play,
   Strikethrough,
+  Highlighter,
 } from "@/components/ui/icons";
+import { HighlightText, type Mark } from "./highlight-text";
 import { cn } from "@/lib/utils";
 import { ReferenceSheet } from "./calculator";
 import { DesmosWindow } from "./desmos-window";
@@ -195,6 +197,9 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
   const [struckByQ, setStruckByQ] = React.useState<Record<string, Record<string, boolean>>>({});
   const [timerHidden, setTimerHidden] = React.useState(false);
   const [split, setSplit] = React.useState(50);
+  const [hlMode, setHlMode] = React.useState(false);
+  const [marks, setMarks] = React.useState<Record<string, Mark[]>>({});
+  const setMarksFor = React.useCallback((key: string) => (m: Mark[]) => setMarks((prev) => ({ ...prev, [key]: m })), []);
   const bodyRef = React.useRef<HTMLDivElement>(null);
   const paneRef = React.useRef<HTMLDivElement>(null);
 
@@ -375,7 +380,7 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
           {flagged[q.id] ? "Marked" : "Mark for review"}
         </Button>
       </div>
-      <p className="whitespace-pre-line text-lead font-medium text-ink">{q.stem}</p>
+      <HighlightText text={q.stem} marks={marks[`${q.id}:s`] ?? []} active={hlMode} onChange={setMarksFor(`${q.id}:s`)} className="whitespace-pre-line text-lead font-medium text-ink" />
       <AnswerGroup
         value={q.chosen ?? ""}
         onValueChange={(v) => {
@@ -445,6 +450,7 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
               <ToolButton icon={Formula} label="Reference" pressed={tool === "ref"} onClick={() => setTool(tool === "ref" ? null : "ref")} />
             </>
           ) : null}
+          {t.section === "RW" ? <ToolButton icon={Highlighter} label="Highlight" pressed={hlMode} onClick={() => setHlMode((m) => !m)} /> : null}
           <ToolButton icon={Strikethrough} label="Cross out answers" pressed={crossMode} onClick={() => setCrossMode((m) => !m)} />
           <BarDivider />
           <Button variant="ghost" size="sm" onClick={() => setExitOpen(true)}>
@@ -514,7 +520,7 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
               {q.passage ? (
                 <div ref={paneRef} className="flex h-full flex-col lg:flex-row">
                   <div className="min-w-0 overflow-auto px-4 py-6 sm:px-8 lg:h-full lg:py-10" style={{ flexBasis: `${split}%` }}>
-                    <p className="mx-auto max-w-[62ch] whitespace-pre-line text-body leading-[28px] text-ink">{q.passage}</p>
+                    <HighlightText testId="test-passage" text={q.passage} marks={marks[`${q.id}:p`] ?? []} active={hlMode} onChange={setMarksFor(`${q.id}:p`)} className="mx-auto max-w-[62ch] whitespace-pre-line text-body leading-[28px] text-ink" />
                   </div>
                   <button
                     type="button"

@@ -35,7 +35,7 @@ test.describe("public", () => {
     for (const id of ["toefl", "ielts", "duolingo-english-test"]) {
       await expectLoaded(page.locator(`img[data-org-logo="${id}"]`).first());
     }
-    await expect(page.getByRole("menuitemradio", { name: "IELTS Academic" })).toBeVisible();
+    await expect(page.getByRole("menuitemradio", { name: "IELTS Academic" }).or(page.getByTestId("pick-sheet").getByRole("radio", { name: "IELTS Academic" }))).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator("footer")).toContainText("not affiliated with Caliber");
   });
