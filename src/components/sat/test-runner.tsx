@@ -6,6 +6,7 @@
  * right out of total as a bar, then each question as a row with its explanation under a disclosure.
  */
 import * as React from "react";
+import { MathText } from "./math-text";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Big, Grow, Tile } from "@/components/ui/bento";
@@ -439,7 +440,7 @@ function TestResult({ t }: { t: T }) {
                     <span className="w-6 shrink-0 pt-px text-sm font-medium text-muted-foreground tabular-nums">{n + 1}</span>
                     <ResultMark result={ok ? "right" : "wrong"} className="mt-px" />
                     <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2 text-sm text-ink">{q.stem}</span>
+                      <MathText className="line-clamp-2 text-body-sm text-ink" text={q.stem} />
                       <span className="mt-0.5 block text-label text-muted-foreground tabular-nums">
                         {ok ? `You answered ${q.chosen}` : `You answered ${q.chosen ?? "nothing"} · Answer ${q.answer}`}
                       </span>
@@ -447,7 +448,7 @@ function TestResult({ t }: { t: T }) {
                     <ChevronDown aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
                     <span className="sr-only">{ok ? "Correct" : "Incorrect"}. Show the explanation</span>
                   </summary>
-                  <p className="mt-2 ml-[60px] text-sm leading-[22px] text-ink-2 max-sm:ml-9">{q.explanation}</p>
+                  <MathText as="p" className="mt-2 ml-[60px] text-body-sm text-ink-2 max-sm:ml-9" text={q.explanation} />
                 </details>
               </li>
             );

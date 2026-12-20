@@ -39,3 +39,6 @@
 .caliber-toast[data-type="error"] [data-icon] { color: var(--bad); }
 .caliber-toast [data-button] { color: var(--on-night); text-decoration: underline; text-underline-offset: 2px; margin-left: auto; }
 @media (max-width: 767px) { .caliber-toast { min-width: 0; width: calc(100vw - 40px); } }
+
+/* Inline math (KaTeX) sits on the text baseline at the text's own size. */
+.math-inline .katex { font-size: 1.06em; line-height: 1; white-space: nowrap; }

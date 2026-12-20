@@ -6,6 +6,7 @@ import { BluebookSprDirections, BluebookSprInput } from "./BluebookSprInput";
 import { BluebookPassage, type Annotation } from "./BluebookPassage";
 import { BluebookReferenceModal } from "./BluebookReferenceModal";
 import "./bluebook.css";
+import { MathText } from "@/components/sat/math-text";
 
 function formatClock(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -574,7 +575,7 @@ export function BluebookExamShell({
               )}
             </div>
 
-            <p className="bb-stem">{currentQuestion.stem}</p>
+            <MathText as="p" className="bb-stem" text={currentQuestion.stem} />
 
             {isSpr ? (
               <BluebookSprInput
@@ -598,7 +599,7 @@ export function BluebookExamShell({
                         onClick={() => handleSelectOption(opt.key)}
                       >
                         <span className="bb-option-letter">{opt.key}</span>
-                        <span>{opt.text}</span>
+                        <MathText text={opt.text} />
                       </button>
 
                       {elimMode && (
