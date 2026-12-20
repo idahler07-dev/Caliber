@@ -537,7 +537,7 @@ export function LivePreview() {
               </div>
             </div>
           </div>
-          <div className="relative mt-3 h-[300px]">
+          <div className="relative mt-3 h-[440px]">
             <CalPanel scene={shown.scene} b={shown.b} compact />
           </div>
         </div>
