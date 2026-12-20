@@ -9,7 +9,7 @@ export default async function CalPage({ searchParams }: { searchParams: Promise<
   const q = (Array.isArray(raw) ? raw[0] : raw)?.slice(0, CAL_MAX_MESSAGE_CHARS) ?? "";
   return (
     // Full height: the log scrolls, the composer stays put. 52px header on laptop; phone bars above/below.
-    <div className="flex h-[calc(100dvh-52px-4rem)] min-h-[420px] flex-col gap-4 max-lg:h-[calc(100dvh-56px-56px-3rem)]">
+    <div className="flex h-[calc(100dvh-16px-56px-3rem)] min-h-[420px] flex-col gap-4 max-md:h-[calc(100dvh-56px-56px-3rem)]">
       <div className="flex items-center gap-3">
         <CalAvatar size={36} />
         <div className="flex min-w-0 flex-col">

@@ -19,13 +19,15 @@ async function withDb<T>(fn: (db: Client) => Promise<T>): Promise<T> {
   }
 }
 
-// On a laptop the account button is named after the student's email; on a phone or tablet
-// it is "Account menu".
+// The account button is "Account menu" in the sidebar (laptop) and the top bar (phone).
 async function openAccountMenu(page: Page, email: string) {
   const button = page.getByRole("button", { name: new RegExp(`Account menu|${email.replace(/[.]/g, "\\.")}`) }).first();
   await button.click();
 }
 
+// Account items: menu items in the laptop menu, links in the phone sheet.
+const accountItem = (page: Page, name: string) =>
+  page.getByRole("menuitem", { name }).or(page.getByRole("dialog").getByRole("link", { name }));
 const tab = (page: Page, name: RegExp | string) => page.getByRole("tab", { name });
 const toast = (page: Page, text: string | RegExp) => page.locator("[data-sonner-toast]").filter({ hasText: text }).first();
 
@@ -38,8 +40,8 @@ test.describe("who can open /manage", () => {
       await expect(page.getByText("Admin access required")).toBeVisible();
       await expect(tab(page, /Colleges & editor/)).toHaveCount(0);
       await openAccountMenu(page, TEST_STUDENT);
-      await expect(page.getByRole("banner").getByRole("link", { name: "Settings" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "College admin" })).toHaveCount(0);
+      await expect(accountItem(page, "Settings")).toBeVisible();
+      await expect(accountItem(page, "College admin")).toHaveCount(0);
     });
 
     test("is refused by every admin API, read and write", async ({ request }) => {
@@ -90,7 +92,7 @@ test.describe("an administrator", () => {
     }
     // The link to /manage sits in the account menu, for admins only.
     await openAccountMenu(page, TEST_ADMIN);
-    await expect(page.getByRole("link", { name: "College admin" })).toBeVisible();
+    await expect(accountItem(page, "College admin")).toBeVisible();
   });
 
   test("creates a college, which starts as missing its sources", async ({ page }, info) => {

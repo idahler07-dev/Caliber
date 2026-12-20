@@ -189,15 +189,84 @@ export function AppFrame({
 }
 
 /* Page header (PLAN 11.3): overline, H1 32/40, one-line description, actions on the right (under the title on phone). */
-export function PageHeader({ kicker, title, lede, aside }: { kicker?: string; title: string; lede?: string; aside?: React.ReactNode }) {
+/*
+ * Page title block (spec 04, 1.3): h1 36/44 (28/34 on phones), an optional one-line
+ * description in muted ink, and up to one primary plus one secondary action on the
+ * title's baseline. 32px below. No kicker, ever: the old prop is accepted and ignored.
+ * On phones the Apply and SAT pages get their section tabs under the title (spec 04, 3).
+ */
+const APPLY_TABS = [
+  { href: "/applications", label: "Tracker" },
+  { href: "/deadlines", label: "Deadlines" },
+  { href: "/essays", label: "Essays" },
+  { href: "/money", label: "Money" },
+];
+const SAT_TABS = [
+  { href: "/sat", label: "Overview" },
+  { href: "/sat/bank", label: "Bank" },
+  { href: "/sat/practice", label: "Focus" },
+  { href: "/sat/tests", label: "Tests" },
+  { href: "/sat/review", label: "Review" },
+  { href: "/sat/progress", label: "Progress" },
+];
+
+function usePathnameSafe() {
+  const [p, setP] = React.useState("");
+  React.useEffect(() => setP(window.location.pathname), []);
+  return p;
+}
+
+export function PageHeader({
+  title,
+  lede,
+  aside,
+}: {
+  /** @deprecated Kickers are gone (spec 04, 1.3). Ignored. */
+  kicker?: string;
+  title: string;
+  lede?: string;
+  aside?: React.ReactNode;
+}) {
+  const path = usePathnameSafe();
+  const tabs = APPLY_TABS.some((t) => path === t.href || path.startsWith(`${t.href}/`))
+    ? APPLY_TABS
+    : path === "/sat" || path.startsWith("/sat/")
+      ? SAT_TABS
+      : null;
+  const current = tabs
+    ?.filter((t) => path === t.href || path.startsWith(`${t.href}/`))
+    .sort((x, y) => y.href.length - x.href.length)[0]?.href;
   return (
-    <div className="flex items-end justify-between gap-6 pt-8 pb-6 max-md:flex-col max-md:items-start max-md:gap-3 max-md:pt-5 max-md:pb-4">
-      <div className="min-w-0">
-        {kicker && <div className="num mb-1.5 text-[13px] text-muted-foreground">{kicker}</div>}
-        <h1 className="t-h1 text-ink">{title}</h1>
-        {lede && <p className="t-body mt-1.5 text-ink-2">{lede}</p>}
+    <div className="pt-2 pb-8 max-md:pb-5">
+      <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-stretch max-md:gap-4">
+        <div className="min-w-0">
+          <h1 className="t-h1 text-ink">{title}</h1>
+          {lede && <p className="mt-2 max-w-[640px] text-[15px] leading-6 text-ink-muted">{lede}</p>}
+        </div>
+        {aside && <div className="flex shrink-0 items-center gap-2 max-md:[&>*]:flex-1">{aside}</div>}
       </div>
-      {aside && <div className="flex shrink-0 items-center gap-2">{aside}</div>}
+      {tabs ? (
+        <nav
+          aria-label="Section"
+          className="no-scrollbar -mx-5 mt-4 flex h-11 gap-6 overflow-x-auto border-b border-line px-5 [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] md:hidden"
+        >
+          {tabs.map((t) => (
+            <a
+              key={t.href}
+              href={t.href}
+              aria-current={current === t.href ? "page" : undefined}
+              ref={current === t.href ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined}
+              className={cn(
+                "relative flex shrink-0 items-center text-[14px] leading-5 font-medium whitespace-nowrap no-underline",
+                current === t.href ? "text-ink" : "text-ink-muted",
+              )}
+            >
+              {t.label}
+              {current === t.href ? <span className="absolute inset-x-0 bottom-0 h-0.5 bg-ink" aria-hidden="true" /> : null}
+            </a>
+          ))}
+        </nav>
+      ) : null}
     </div>
   );
 }
