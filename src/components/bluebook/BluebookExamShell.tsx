@@ -6,7 +6,10 @@ import { BluebookSprDirections, BluebookSprInput } from "./BluebookSprInput";
 import { BluebookPassage, type Annotation } from "./BluebookPassage";
 import { BluebookReferenceModal } from "./BluebookReferenceModal";
 import "./bluebook.css";
+import { bbFonts } from "./fonts";
 import { MathText } from "@/components/sat/math-text";
+
+type MorePanel = "help" | "shortcuts" | "assistive" | "break" | null;
 
 function formatClock(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -69,6 +72,25 @@ export function BluebookExamShell({
   const [directionsOpen, setDirectionsOpen] = useState(false);
   const [navigatorOpen, setNavigatorOpen] = useState(false);
   const [referenceOpen, setReferenceOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [morePanel, setMorePanel] = useState<MorePanel>(null);
+  const [lineReader, setLineReader] = useState(false);
+  const [readerY, setReaderY] = useState<number | null>(null);
+  const [fiveMinNotice, setFiveMinNotice] = useState(false);
+  // Phone: keep the 1024-wide laptop layout and scale it to the screen
+  const [phoneFit, setPhoneFit] = useState<{ scale: number; height: number } | null>(null);
+  useEffect(() => {
+    const measure = () => {
+      const w = window.innerWidth;
+      if (w >= 768) return setPhoneFit(null);
+      const scale = w / 1024;
+      setPhoneFit({ scale, height: (window.innerHeight - 32) / scale });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  const fiveMinShownRef = useRef(false);
 
   // Resizable Split Pane (percentage for left pane, clamped 30%–70%)
   const [leftWidthPct, setLeftWidthPct] = useState(50);
@@ -136,6 +158,15 @@ export function BluebookExamShell({
   const isWarningTime = !untimed && secondsLeft <= 300;
   const effectiveTimerHidden = timerHidden && !isWarningTime;
 
+  // Bluebook shows a one-time notice when 5 minutes are left
+  useEffect(() => {
+    if (untimed || fiveMinShownRef.current || secondsLeft > 300 || secondsLeft <= 0) return;
+    fiveMinShownRef.current = true;
+    setFiveMinNotice(true);
+    const id = window.setTimeout(() => setFiveMinNotice(false), 6000);
+    return () => window.clearTimeout(id);
+  }, [secondsLeft, untimed]);
+
   // Close overlays on Escape
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -143,6 +174,8 @@ export function BluebookExamShell({
         setDirectionsOpen(false);
         setNavigatorOpen(false);
         setReferenceOpen(false);
+        setMoreOpen(false);
+        setMorePanel(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -180,6 +213,8 @@ export function BluebookExamShell({
   const currentQuestion = module.questions[currentIndex];
   const totalQuestions = module.questions.length;
   const isSpr = currentQuestion?.type === "spr";
+  /* Bluebook Math: one centred column unless the question has a passage, table or directions beside it */
+  const singleColumn = Boolean(module.isMath && !isSpr && currentQuestion && !currentQuestion.passage?.trim());
 
   const isFlagged = currentQuestion ? flaggedIds.has(currentQuestion.id) : false;
   const selectedOption = currentQuestion ? answers[currentQuestion.id] : undefined;
@@ -265,6 +300,25 @@ export function BluebookExamShell({
     if (currentIndex > 0) setCurrentIndex((i) => i - 1);
   };
 
+  // Keyboard shortcuts listed under More > Shortcuts
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || stage !== "question") return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      const k = e.key.toLowerCase();
+      if (e.key === "ArrowRight") handleNext();
+      else if (e.key === "ArrowLeft") handleBack();
+      else if (k === "m" || e.code === "KeyM") handleToggleFlag();
+      else if ((k === "e" || e.code === "KeyE") && !isSpr) setElimMode((m) => !m);
+      else if (!isSpr && /^Key[ABCD]$/.test(e.code)) handleSelectOption(e.code.slice(3) as OptionKey);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   const computedLeftWidth =
     expandedPane === "left" ? "100%" : expandedPane === "right" ? "0%" : `${leftWidthPct}%`;
   const computedRightWidth =
@@ -273,7 +327,28 @@ export function BluebookExamShell({
   if (!currentQuestion) return null;
 
   return (
-    <div className="bb-root">
+    <>
+    {phoneFit && (
+      <div className="bb-phone-notice" role="note">
+        Rotate your phone or use a laptop for the real layout.
+      </div>
+    )}
+    <div
+      className={`bb-root ${bbFonts}`}
+      style={
+        phoneFit
+          ? {
+              inset: "auto",
+              top: 32,
+              left: 0,
+              width: 1024,
+              height: phoneFit.height,
+              transform: `scale(${phoneFit.scale})`,
+              transformOrigin: "0 0",
+            }
+          : undefined
+      }
+    >
       {/* ================= TOP BAR ================= */}
       <header className="bb-topbar">
         <div className="bb-topbar-left">
@@ -304,12 +379,7 @@ export function BluebookExamShell({
         <div className="bb-topbar-center">
           {untimed ? (
             <span className="bb-timer-readout bb-timer-off">Untimed</span>
-          ) : effectiveTimerHidden ? (
-            <svg className="bb-timer-hidden-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-label="Timer hidden">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-              <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-          ) : (
+          ) : effectiveTimerHidden ? null : (
             <time className={`bb-timer-readout ${isWarningTime ? "is-warning" : ""}`} aria-live="off">
               {formatClock(secondsLeft)}
             </time>
@@ -325,7 +395,7 @@ export function BluebookExamShell({
           {module.isMath ? (
             <>
               <button type="button" className={`bb-tool-btn ${calculatorOpen ? "is-pressed" : ""}`} aria-pressed={calculatorOpen} onClick={onOpenCalculator}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <rect x="4" y="2.5" width="16" height="19" rx="2" stroke="currentColor" strokeWidth="1.8" />
                   <rect x="7" y="5.5" width="10" height="4" rx="1" stroke="currentColor" strokeWidth="1.5" />
                   <circle cx="8.5" cy="13.5" r="1" fill="currentColor" />
@@ -346,8 +416,9 @@ export function BluebookExamShell({
                   onOpenReference?.();
                 }}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 19h16L4 5v14z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 3h9l4 4v14H6z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                  <path d="M9 10.5h3M10.5 9v3M13.5 15h3M9 15.5l2.5 2.5M11.5 15.5L9 18" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
                 </svg>
                 <span>Reference</span>
               </button>
@@ -360,24 +431,103 @@ export function BluebookExamShell({
               aria-pressed={annotating}
               onClick={() => setAnnotating((v) => !v)}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M15.5 4.5l4 4L8 20H4v-4L15.5 4.5z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14.5 4.5l5 5L10 19l-5.5.5L5 14l9.5-9.5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                <path d="M12.5 6.5l5 5" stroke="currentColor" strokeWidth="1.6" />
+                <path d="M3 21.5h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
-              <span>Annotate</span>
+              <span>Highlights &amp; Notes</span>
             </button>
           )}
-          {onLeave && (
-            <button type="button" className="bb-tool-btn" onClick={onLeave}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <div className="bb-more-wrap">
+            <button
+              type="button"
+              className={`bb-tool-btn ${moreOpen ? "is-pressed" : ""}`}
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
+              onClick={() => {
+                setMoreOpen((v) => !v);
+                setDirectionsOpen(false);
+                setNavigatorOpen(false);
+              }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="5.5" r="1.7" />
+                <circle cx="12" cy="12" r="1.7" />
+                <circle cx="12" cy="18.5" r="1.7" />
               </svg>
-              <span>Leave</span>
+              <span>More</span>
             </button>
-          )}
+            {moreOpen && (
+              <>
+                <div className="bb-menu-backdrop" aria-hidden="true" onClick={() => setMoreOpen(false)} />
+                <div className="bb-more-menu" role="menu">
+                  <button type="button" role="menuitem" onClick={() => { setMorePanel("help"); setMoreOpen(false); }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" /><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><circle cx="12" cy="16.8" r="1" fill="currentColor" /></svg>
+                    Help
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => { setMorePanel("shortcuts"); setMoreOpen(false); }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2" stroke="currentColor" strokeWidth="1.6" /><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7.5 14h9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+                    Shortcuts
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => { setMorePanel("assistive"); setMoreOpen(false); }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8" stroke="currentColor" strokeWidth="1.6" /><path d="M5 8.5l7 1.5 7-1.5M12 10v5l-3 6M12 15l3 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    Assistive Technology
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={lineReader}
+                    onClick={() => { setLineReader((v) => !v); setMoreOpen(false); }}
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M3 18h18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><rect x="3" y="9.5" width="18" height="5" rx="1" stroke="currentColor" strokeWidth="1.6" /></svg>
+                    Line Reader
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => { setMorePanel("break"); setMoreOpen(false); }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" stroke="currentColor" strokeWidth="1.6" /><rect x="14" y="5" width="4" height="14" rx="1" stroke="currentColor" strokeWidth="1.6" /></svg>
+                    Unscheduled Break
+                  </button>
+                  {onLeave && (
+                    <>
+                      <div className="bb-more-sep" role="separator" />
+                      <button type="button" role="menuitem" onClick={() => { setMoreOpen(false); onLeave(); }}>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                        Save and Exit
+                      </button>
+                    </>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
       <div className="bb-dashed-strip" aria-hidden="true" />
+
+      <div className="bb-practice-banner">THIS IS A PRACTICE TEST</div>
+
+      {fiveMinNotice && (
+        <div className="bb-time-notice" role="status">
+          5 minutes remaining
+          <button type="button" aria-label="Close" onClick={() => setFiveMinNotice(false)}>×</button>
+        </div>
+      )}
+
+      {morePanel && (
+        <>
+          <div className="bb-directions-backdrop" onClick={() => setMorePanel(null)} aria-hidden="true" />
+          <section className="bb-more-panel" role="dialog" aria-label={MORE_TITLES[morePanel]}>
+            <h3>{MORE_TITLES[morePanel]}</h3>
+            {MORE_BODY[morePanel]}
+            <div className="bb-directions-footer">
+              <button type="button" className="bb-close-pill" onClick={() => setMorePanel(null)}>
+                Close
+              </button>
+            </div>
+          </section>
+        </>
+      )}
 
       {/* ================= DIRECTIONS DRAWER ================= */}
       {directionsOpen && (
@@ -463,9 +613,20 @@ export function BluebookExamShell({
           </div>
         </main>
       ) : (
-      <main ref={workspaceRef} className={`bb-workspace ${isResizing ? "is-resizing" : ""}`}>
+      <main
+        ref={workspaceRef}
+        className={`bb-workspace ${isResizing ? "is-resizing" : ""} ${singleColumn ? "is-single" : ""}`}
+        onPointerMove={(e) => {
+          if (!lineReader) return;
+          const rect = workspaceRef.current?.getBoundingClientRect();
+          if (rect) setReaderY(e.clientY - rect.top);
+        }}
+      >
+        {lineReader && readerY !== null && (
+          <div className="bb-line-reader" aria-hidden="true" style={{ ["--bb-reader-y" as string]: `${readerY}px` }} />
+        )}
         {/* Left Passage Pane (for SPR questions: the official directions) */}
-        {expandedPane !== "right" && (
+        {!singleColumn && expandedPane !== "right" && (
           <section className="bb-pane bb-pane-left" style={{ width: computedLeftWidth }} aria-label={isSpr ? "Directions" : "Passage"}>
             <div className="bb-pane-toolbar">
               <button
@@ -474,9 +635,9 @@ export function BluebookExamShell({
                 title={expandedPane === "left" ? "Restore split view" : "Expand passage"}
                 onClick={() => setExpandedPane((p) => (p === "left" ? "none" : "left"))}
               >
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path
-                    d={expandedPane === "left" ? "M10 3L6 8l4 5" : "M6 3l4 5-4 5"}
+                    d={expandedPane === "left" ? "M9.5 2.5v4h4M6.5 13.5v-4h-4M9.5 6.5l4.5-4.5M6.5 9.5L2 14" : "M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9 7M2.5 13.5L7 9"}
                     stroke="currentColor"
                     strokeWidth="1.6"
                     strokeLinecap="round"
@@ -500,7 +661,7 @@ export function BluebookExamShell({
         )}
 
         {/* Draggable Divider */}
-        {expandedPane === "none" && (
+        {!singleColumn && expandedPane === "none" && (
           <div
             role="separator"
             aria-orientation="vertical"
@@ -524,8 +685,13 @@ export function BluebookExamShell({
         )}
 
         {/* Right Question Pane */}
-        {expandedPane !== "left" && (
-          <section className="bb-pane bb-pane-right" style={{ width: computedRightWidth }} aria-label="Question">
+        {(singleColumn || expandedPane !== "left") && (
+          <section
+            className={`bb-pane bb-pane-right ${singleColumn ? "bb-pane-single" : ""}`}
+            style={singleColumn ? undefined : { width: computedRightWidth }}
+            aria-label="Question"
+          >
+            {!singleColumn && (
             <div className="bb-pane-toolbar">
               <button
                 type="button"
@@ -533,9 +699,9 @@ export function BluebookExamShell({
                 title={expandedPane === "right" ? "Restore split view" : "Expand question"}
                 onClick={() => setExpandedPane((p) => (p === "right" ? "none" : "right"))}
               >
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path
-                    d={expandedPane === "right" ? "M6 3l4 5-4 5" : "M10 3L6 8l4 5"}
+                    d={expandedPane === "right" ? "M9.5 2.5v4h4M6.5 13.5v-4h-4M9.5 6.5l4.5-4.5M6.5 9.5L2 14" : "M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9 7M2.5 13.5L7 9"}
                     stroke="currentColor"
                     strokeWidth="1.6"
                     strokeLinecap="round"
@@ -544,6 +710,8 @@ export function BluebookExamShell({
                 </svg>
               </button>
             </div>
+            )}
+            <div className={singleColumn ? "bb-single-inner" : undefined}>
 
             {/* Question Header Bar */}
             <div className="bb-q-header">
@@ -621,6 +789,7 @@ export function BluebookExamShell({
                 })}
               </div>
             )}
+            </div>
           </section>
         )}
       </main>
@@ -757,5 +926,48 @@ export function BluebookExamShell({
 
       {module.isMath && <BluebookReferenceModal open={referenceOpen} onClose={() => setReferenceOpen(false)} />}
     </div>
+    </>
   );
 }
+
+const MORE_TITLES: Record<Exclude<MorePanel, null>, string> = {
+  help: "Help",
+  shortcuts: "Shortcuts",
+  assistive: "Assistive Technology",
+  break: "Unscheduled Break",
+};
+
+const MORE_BODY: Record<Exclude<MorePanel, null>, React.ReactNode> = {
+  help: (
+    <ul className="bb-more-list">
+      <li>Choose an answer by clicking it. Click it again or choose another to change it.</li>
+      <li>Use Mark for Review to flag a question, then find it in the question list at the bottom.</li>
+      <li>Turn on ABC to cross out answers you have ruled out.</li>
+      <li>Drag the bar between the passage and the question to resize them.</li>
+    </ul>
+  ),
+  shortcuts: (
+    <table className="bb-shortcuts">
+      <tbody>
+        <tr><td>Next question</td><td><kbd>Alt</kbd> + <kbd>→</kbd></td></tr>
+        <tr><td>Previous question</td><td><kbd>Alt</kbd> + <kbd>←</kbd></td></tr>
+        <tr><td>Mark for Review</td><td><kbd>Alt</kbd> + <kbd>M</kbd></td></tr>
+        <tr><td>Answer eliminator</td><td><kbd>Alt</kbd> + <kbd>E</kbd></td></tr>
+        <tr><td>Choose A, B, C or D</td><td><kbd>Alt</kbd> + <kbd>A</kbd> to <kbd>D</kbd></td></tr>
+        <tr><td>Close a panel</td><td><kbd>Esc</kbd></td></tr>
+      </tbody>
+    </table>
+  ),
+  assistive: (
+    <p>
+      This window works with screen readers and keyboard navigation, and your browser&apos;s zoom (Ctrl or Cmd with +)
+      makes everything larger. On test day, assistive technology must be approved before the test.
+    </p>
+  ),
+  break: (
+    <p>
+      On test day, the clock keeps running during an unscheduled break. In practice you can step away at any time: your
+      answers are kept in this browser.
+    </p>
+  ),
+};
