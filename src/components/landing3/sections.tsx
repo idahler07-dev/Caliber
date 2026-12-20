@@ -22,14 +22,13 @@ const SECTION = "py-24 md:py-40";
 /* ---------- Hero ---------- */
 /* Faint handwritten admissions marks behind the hero only (OnePrep's maths watermark, ~4%). */
 const MARKS: [string, number, number, number][] = [
-  ["1450", 40, 70, -8], ["GPA 3.8", 250, 40, 4], ["EA · Nov 1", 470, 96, -5], ["√x", 700, 50, 6], ["Dear Admissions,", 860, 110, -3],
-  ["800", 1120, 46, 7], ["Reach · Target · Likely", 60, 230, 3], ["x² + 5", 360, 270, -6], ["$31k", 620, 220, 5], ["ED II", 900, 260, -4],
-  ["650 words", 1110, 230, 2], ["RD · Jan 5", 140, 400, -2], ["3.9 / 4.0", 430, 430, 6], ["✓ Essay", 760, 400, -7], ["1520", 1020, 420, 3],
+  ["1450", 40, 80, -8], ["GPA 3.8", 190, 200, 4], ["√x", 60, 330, 6], ["EA · Nov 1", 150, 450, -5], ["x² + 5", 20, 520, 3],
+  ["800", 1150, 70, 7], ["Dear Admissions,", 980, 190, -3], ["650 words", 1110, 320, 2], ["ED II", 1000, 450, -4], ["3.9 / 4.0", 1130, 520, 5],
 ];
 function HeroMarks() {
   return (
-    <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] w-full [mask-image:linear-gradient(#000_55%,transparent)]" preserveAspectRatio="xMidYMin slice" viewBox="0 0 1280 520">
-      <g className="fill-ink font-passage italic" opacity="0.045">
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 hidden h-[600px] w-full md:block [mask-image:linear-gradient(#000_60%,transparent)]" preserveAspectRatio="xMidYMin slice" viewBox="0 0 1280 600">
+      <g className="fill-ink font-passage italic" opacity="0.035">
         {MARKS.map(([t, x, y, r]) => (
           <text key={t} x={x} y={y} fontSize={t.length > 9 ? 30 : 38} transform={`rotate(${r} ${x} ${y})`}>
             {t}
