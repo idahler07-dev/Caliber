@@ -545,3 +545,6 @@
   .skeleton { animation: none !important; opacity: 0.8; }
   .arm .draw { stroke-dashoffset: 0; }
 }
+@keyframes grow-x { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes blob { 0% { d: path("M140 40C260 -10 420 10 520 90S640 300 560 400 300 520 180 470 0 360 30 230 20 90 140 40Z") } 50% { d: path("M120 70C240 0 440 30 540 120S620 330 520 430 280 500 160 450 10 330 40 210 0 140 120 70Z") } 100% { d: path("M160 30C300 0 460 40 540 140S600 360 500 440 260 520 140 460 -10 320 20 200 40 60 160 30Z") } }
