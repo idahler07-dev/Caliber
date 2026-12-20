@@ -182,9 +182,9 @@ export function Steps() {
             </div>
             <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 text-[13px]">
               {[
-                ["Personal statement", true],
+                ["Main essay", true],
                 ["Activities", true],
-                ["Teacher letter", false],
+                ["Letters", false],
                 ["Final check", false],
               ].map(([l, d]) => (
                 <li key={l as string} className={cn("flex items-center gap-2", d ? "text-ink" : "text-ink-muted")}>
@@ -299,8 +299,9 @@ function ReceiptMock() {
   const reduced = useReducedMotion();
   const total = RECEIPT.reduce((s, [, v]) => s + v, 0);
   return (
-    <Frame className="grid place-items-center bg-paper px-6 pt-8 md:px-10">
-      <div ref={ref} className="w-full max-w-[360px] overflow-hidden">
+    <Frame className="flex flex-col items-center bg-paper px-6 pt-8 md:px-10">
+      <div aria-hidden="true" className="relative z-10 h-3 w-full max-w-[392px] rounded-full bg-night shadow-[inset_0_-3px_0_rgba(255,255,255,.08)]" />
+      <div ref={ref} className="-mt-1.5 w-full max-w-[360px] overflow-hidden">
         <motion.div
           initial={false}
           animate={{ y: inView || reduced ? 0 : -240 }}
@@ -342,7 +343,7 @@ export function FeatureRows() {
     <section id="features" className="scroll-mt-16 pb-24 md:pb-40">
       <div className={cn(WRAP, "flex flex-col gap-20 md:gap-32")}>
         {FEATURES.map((f, i) => (
-          <div key={f.n} className="grid items-center gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-24">
+          <div key={f.n} className={cn("grid items-center gap-8 lg:gap-24", i % 2 === 1 ? "lg:grid-cols-[1fr_1.55fr]" : "lg:grid-cols-[1.55fr_1fr]")}>
             <Reveal className={cn(i % 2 === 1 && "lg:order-2")}>{f.mock}</Reveal>
             <Reveal delay={0.08} className={cn("max-w-[400px]", i % 2 === 1 && "lg:order-1")}>
               <p className="num text-l-num text-ink-faint">{f.n}</p>
