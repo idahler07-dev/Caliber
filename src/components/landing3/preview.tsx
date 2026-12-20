@@ -299,7 +299,6 @@ function calSteps(scene: SceneId, b: number): { open: boolean; steps: CalStep[];
   if (b >= 2) s.push({ kind: "mark", tone: "evidence", text: "the other factor", note: "Bigger parks had more flowers too." });
   if (b >= 3) s.push({ kind: "wrong", l: "A", text: "She never doubts that bees like native plants." });
   if (b >= 4) s.push({ kind: "wrong", l: "C", text: "Nothing says lawn grass harms bees." });
-  if (b >= 5) s.push({ kind: "say", text: "That leaves one choice. Which is it?" });
   return { open: true, steps: s, thinking: b < 1 };
 }
 
@@ -321,7 +320,7 @@ function CalPanel({ scene, b, compact }: { scene: SceneId; b: number; compact?: 
             <Cal size={22} mood={thinking ? "thinking" : "calm"} />
             <span className="text-[13px] font-medium text-ink">Ask Cal</span>
           </div>
-          <div className="mt-4 flex flex-1 flex-col gap-3">
+          <div className="mt-4 flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
             <AnimatePresence initial={false}>
               {steps.map((s, i) => (
                 <motion.div key={`${scene}${i}`} {...fade}>
