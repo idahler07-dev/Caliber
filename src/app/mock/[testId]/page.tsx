@@ -144,7 +144,7 @@ export default function MockPage({ params }: { params: Promise<{ testId: string 
         calculatorOpen={calc}
         onOpenCalculator={() => setCalc((c) => !c)}
         onSubmit={next}
-        submitLabel={step + 1 < flow.length ? "Next module" : "Submit"}
+        submitLabel="Next"
       />
       {mod.isMath && calc ? <DesmosWindow onClose={() => setCalc(false)} /> : null}
     </>

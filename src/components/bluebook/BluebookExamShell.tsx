@@ -556,12 +556,13 @@ export function BluebookExamShell({
               </p>
             )}
             <p className="bb-review-sub">
-              On test day, you won&apos;t be able to move on to the next module until time expires. Here, you can submit
-              whenever you&apos;re ready.
+              On test day, you won&apos;t be able to move on to the next module until time expires.
+              <br />
+              In practice, you can move on whenever you&apos;re ready.
             </p>
             <div className="bb-review-card">
               <div className="bb-review-card-head">
-                <h3 className="bb-popover-title">{module.sectionTitle}</h3>
+                <h3 className="bb-popover-title">{module.sectionTitle} Questions</h3>
                 <span className="bb-review-count">
                   {answeredCount} answered · {totalQuestions - answeredCount} unanswered · {flaggedIds.size} for review
                 </span>
@@ -801,11 +802,11 @@ export function BluebookExamShell({
       <footer className="bb-bottombar">
         <div className="bb-student-name">{studentName}</div>
 
-        <div className="bb-nav-trigger-wrap">
+        <div className="bb-nav-trigger-wrap" hidden={stage === "review"}>
           {navigatorOpen && (
             <section className="bb-popover" role="dialog" aria-label="Question navigator">
               <div className="bb-popover-header">
-                <h4 className="bb-popover-title">{module.sectionTitle}</h4>
+                <h4 className="bb-popover-title">{module.sectionTitle} Questions</h4>
                 <button type="button" className="bb-popover-close" aria-label="Close navigator" onClick={() => setNavigatorOpen(false)}>
                   ×
                 </button>
@@ -903,7 +904,7 @@ export function BluebookExamShell({
           {stage === "review" ? (
             <>
               <button type="button" className="bb-btn-secondary" disabled={timeUp} onClick={() => setStage("question")}>
-                Back to questions
+                Back
               </button>
               {onSubmit && (
                 <button type="button" className="bb-btn-primary" disabled={submitting} aria-busy={submitting} onClick={submitModule}>

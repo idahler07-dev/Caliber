@@ -697,7 +697,7 @@
   bottom: calc(100% + 14px);
   left: 50%;
   transform: translateX(-50%);
-  width: min(440px, calc(100vw - 32px));
+  width: min(560px, calc(100vw - 32px));
   background: #ffffff;
   border: 1px solid var(--bb-border);
   border-radius: 12px;
@@ -1088,7 +1088,6 @@
 .bb-root .bb-note-actions { display: flex; justify-content: space-between; }
 .bb-root .bb-note-delete { background: none; border: 0; color: var(--bb-red); font-size: 13px; font-weight: 600; cursor: pointer; }
 .bb-root .bb-note-save { background: var(--bb-blue); color: #fff; border: 0; border-radius: 999px; padding: 4px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-.bb-root .bb-tool-btn.is-pressed { color: var(--bb-blue); }
 
 /* Break and finish screens */
 .bb-root .bb-break {
@@ -1308,10 +1307,10 @@ html:has(.bb-root) {
   background: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 0.55) 0,
-    rgba(0, 0, 0, 0.55) calc(var(--bb-reader-y) - 22px),
-    transparent calc(var(--bb-reader-y) - 22px),
-    transparent calc(var(--bb-reader-y) + 22px),
-    rgba(0, 0, 0, 0.55) calc(var(--bb-reader-y) + 22px)
+    rgba(0, 0, 0, 0.55) calc(var(--bb-reader-y) - 18px),
+    transparent calc(var(--bb-reader-y) - 18px),
+    transparent calc(var(--bb-reader-y) + 18px),
+    rgba(0, 0, 0, 0.55) calc(var(--bb-reader-y) + 18px)
   );
 }
 
@@ -1503,4 +1502,27 @@ html:has(.bb-root) {
   width: 18px;
   margin-left: -18px;
   white-space: pre;
+}
+
+/* Question boxes: 36 in the navigator, 44 on the review page (Bluebook sizes) */
+.bb-popover .bb-nav-grid {
+  grid-template-columns: repeat(auto-fill, 36px);
+  justify-content: start;
+  gap: 14px 12px;
+}
+.bb-popover .bb-nav-cell {
+  height: 36px;
+}
+.bb-review-card .bb-nav-grid {
+  grid-template-columns: repeat(auto-fill, 44px);
+  justify-content: start;
+  gap: 18px 14px;
+}
+.bb-review-card .bb-nav-cell {
+  height: 44px;
+  font-size: 15px;
+}
+.bb-nav-trigger-wrap[hidden] {
+  display: flex;
+  visibility: hidden;
 }
