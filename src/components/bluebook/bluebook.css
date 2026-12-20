@@ -46,6 +46,7 @@
 .bb-root :focus-visible {
   outline: 2px solid var(--bb-blue);
   outline-offset: 2px;
+  box-shadow: none;
 }
 
 /* Signature Bluebook Dashed Divider Strip */

@@ -68,6 +68,8 @@ export function toTex(src: string): string {
     if (end < 0) break;
     s = s.slice(0, k) + `^{${s.slice(k + 2, end - 1)}}` + s.slice(end);
   }
+  // ^200, ^-3, ^1.5 -> ^{...} so the whole number goes up, not only its first digit
+  s = s.replace(/\^(-?\d+(?:\.\d+)?)(?![\d.])/g, (m, e: string) => (e.length > 1 ? `^{${e}}` : m));
   // fractions: ATOM/ATOM
   const atom = String.raw`\\sqrt\{[^{}]*\}|[A-Za-z0-9.]+(?:\^\{[^{}]*\}|\^[A-Za-z0-9])?`;
   for (let guard = 0; guard < 20; guard++) {

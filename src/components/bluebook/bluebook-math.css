@@ -108,8 +108,10 @@
   outline: none;
 }
 
+.bb-root .bb-spr-input:focus,
 .bb-root .bb-spr-input:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 
 .bb-spr-underline {

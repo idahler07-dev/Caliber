@@ -49,3 +49,11 @@ describe("variables", () => {
     expect(tex("Take a look at it.")).toEqual([]);
   });
 });
+
+describe("exponents", () => {
+  it("raises a whole multi-digit or negative exponent", () => {
+    expect(toTex("y = 4(x)^200")).toBe("y = 4(x)^{200}");
+    expect(toTex("x^-3")).toBe("x^{-3}");
+    expect(toTex("x^2")).toBe("x^2");
+  });
+});
