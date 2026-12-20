@@ -10,7 +10,7 @@ import { Cal } from "@/components/ui/cal";
 import { CaliberLogo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 import { MARQUEE_1, MARQUEE_2, TOOLS } from "./data";
-import { ToolGlyph } from "./tool-glyph";
+import { ToolTile } from "./tool-glyph";
 import {
   BluebookMini,
   BluebookPhone,
@@ -467,11 +467,9 @@ export function FreeTools() {
             <Link
               key={t.href}
               href={t.href}
-              className="group/t flex min-h-[224px] w-[280px] shrink-0 snap-start flex-col rounded-lg border border-line bg-surface p-6 transition-[transform,box-shadow,border-color] duration-(--dur-base) ease-standard hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm md:w-auto"
+              className="group group/t flex min-h-[224px] w-[280px] shrink-0 snap-start flex-col rounded-lg border border-line bg-surface p-6 transition-[transform,box-shadow,border-color] duration-(--dur-base) ease-standard hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm md:w-auto"
             >
-              <span className="grid size-12 place-items-center rounded-md bg-action-tint text-ink">
-                <ToolGlyph href={t.href} size={24} />
-              </span>
+              <ToolTile href={t.href} />
               <span className="mt-5 text-h3 text-ink">{t.title}</span>
               <span className="mt-2 line-clamp-2 text-body-sm text-ink-muted">{t.line}</span>
               <span className="mt-auto inline-flex items-center gap-1 pt-4 text-body-sm font-medium text-action">
