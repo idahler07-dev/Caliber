@@ -1,5 +1,6 @@
-// Builds every file in public/brand and public/favicon.svg from the Ivy mark,
-// the vector Cal and Geist (outlined, so no font is needed where they are used).
+// Builds every file in public/brand and public/favicon.svg from the Ivy mark
+// (the Dec 18 C with its square notch: ivy C, brass notch), the round Cal
+// (rendered from src/components/ui/cal.tsx into CAL_SVG) and Geist (outlined, so no font is needed where they are used).
 // Run: node scripts/brand/build.mjs (needs sharp, which Next brings, and opentype.js:
 // npm i --no-save opentype.js@1)
 import fs from "node:fs";
@@ -13,11 +14,8 @@ const root = process.env.CALIBER_ROOT || path.resolve(here, "../..");
 const out = (p) => path.join(root, "public", p);
 
 const IVY = "#1E4D3A";
-const IVY_DEEP = "#0F2E22";
-const TINT = "#E9F0EB";
 const PAPER = "#FAF8F3";
 const ON_NIGHT = "#F3F1EA";
-const NIGHT = "#0E1A14";
 const INK = "#141414";
 const MUTED = "#6B675F";
 
@@ -36,25 +34,22 @@ function text(font, str, size, x, y, tracking = 0) {
   return { d: parts.join(""), width: cx - x - tracking * size };
 }
 
-// Mark on a 24 grid: centre (12,12), centre-line radius 8.25, stroke 5.5, 3 o'clock -> 12 o'clock.
-const RING = "M20.25 12A8.25 8.25 0 1 1 12 3.75";
-const ring = (colour) => `<path d="${RING}" stroke="${colour}" stroke-width="5.5" stroke-linecap="round" fill="none"/>`;
+// Mark on a 24 grid: the Dec 18 C (64 box, cropped to 9.5..52.5) scaled to 24. Notch always brass.
+const BRASS = "#C8A24A";
+const C_PATH = "M37 13.15A19.5 19.5 0 1 0 50.71 37.5H41.53A11 11 0 1 1 37 22.2V13.15Z";
+const ring = (colour) =>
+  `<g transform="scale(${24 / 43}) translate(-9.5 -9.5)"><path d="${C_PATH}" fill="${colour}"/><rect x="37" y="16.5" width="11.5" height="11.5" fill="${BRASS}"/></g>`;
 
 const svg = (w, h, body, vb = `0 0 ${w} ${h}`) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb}" fill="none">${body}</svg>\n`;
 
-/** The vector Cal (calm) in a 100 box, same geometry as src/components/ui/cal.tsx. */
-function cal() {
-  const C = 50, OUTER = 48, THICK = 23, MID = OUTER - THICK / 2, HOLLOW = OUTER - THICK;
-  const R = `M${C + MID} ${C}A${MID} ${MID} 0 1 1 ${C} ${C - MID}`;
-  const EW = 3.84, EH = 8.64, GAP = 5.76, EY = 2 + 0.42 * 96, DX = GAP / 2 + EW / 2;
-  const eye = (x) => `<rect x="${x - EW / 2}" y="${EY - EH / 2}" width="${EW}" height="${EH}" rx="${EW / 2}" fill="${NIGHT}"/>`;
-  return `<defs><mask id="calshade" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="130"><rect x="-10" y="-10" width="120" height="130" fill="#fff"/><circle cx="${C - 7}" cy="${C - 7}" r="${OUTER - 1}" fill="#000"/></mask></defs>
-<ellipse cx="52" cy="103" rx="32" ry="3.2" fill="${INK}" opacity="0.1"/>
-<circle cx="${C}" cy="${C}" r="${HOLLOW + 0.5}" fill="${TINT}"/>
-<path d="${R}" stroke="${IVY}" stroke-width="${THICK}" stroke-linecap="round"/>
-<path d="${R}" stroke="${IVY_DEEP}" stroke-opacity="0.45" stroke-width="${THICK}" stroke-linecap="round" mask="url(#calshade)"/>
-${eye(C - DX)}${eye(C + DX)}`;
+/** The round Cal (calm, soft finish), rendered from the live component (see render-cal.tsx). */
+const CAL_SVG = fs.readFileSync(process.env.CAL_SVG || path.join(here, "cal-calm.svg"), "utf8");
+function cal(x, y, w) {
+  const vb = CAL_SVG.match(/viewBox="([^"]+)"/)[1];
+  const inner = CAL_SVG.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+  const [, , vw, vh] = vb.split(" ").map(Number);
+  return `<svg x="${x}" y="${y}" width="${w}" height="${(w * vh) / vw}" viewBox="${vb}" overflow="visible">${inner}</svg>`;
 }
 
 /** Lockup: mark + "Caliber". Mark height m; wordmark 19/28 of m, 10/28 gap, -2% tracking. */
@@ -74,8 +69,8 @@ async function png(svgText, file, size) {
   await sharp(Buffer.from(svgText), { density: 384 }).resize(size.w, size.h).png({ compressionLevel: 9 }).toFile(out(file));
 }
 
-// Remove the retired Tangerine files.
-for (const f of ["brand/cal-hero.svg"]) if (fs.existsSync(out(f))) fs.rmSync(out(f));
+// Cal hero (static, for emails and places with no React).
+fs.writeFileSync(out("brand/cal-hero.svg"), svg(132, 140, cal(0, 0, 132)));
 
 // Marks
 fs.writeFileSync(out("brand/mark.svg"), svg(24, 24, ring(IVY)));
@@ -119,7 +114,7 @@ await png(square(0.5), "brand/icon-maskable-512.png", { w: 512, h: 512 }); // in
 <g transform="translate(${PAD} ${PAD})">${l.body}</g>
 <path d="${h1a.d}${h1b.d}" fill="${INK}"/>
 <path d="${sub.d}" fill="${MUTED}"/>
-<g transform="translate(800 160) scale(3.1)">${cal()}</g>`;
+${cal(790, 130, 320)}`;
   await png(svg(W, H, body), "brand/og.png", { w: W, h: H });
 }
 

@@ -4,31 +4,30 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /*
- * Caliber logo, Ivy (image-prompts.md, logo): a gauge-shaped C on a 24 grid.
- * Ring outer diameter 22, thickness 5.5, opening 90 degrees facing the upper
- * right. One flat colour: --brand, or
- * --on-night on dark bands. Wordmark "Caliber" in Geist 600, -2% tracking,
- * 10 px gap at a 28 px mark.
+ * Caliber logo (Daler, Dec 20: keep the Dec 18 mark, recoloured to Ivy). The
+ * C with its square calibration notch: the C in --brand (ivy), the notch in
+ * --win (brass). Inline SVG only, never a raster. Wordmark "Caliber" in Geist
+ * 600, -2% tracking, 10 px gap at a 28 px mark.
  *
  *   CaliberMark: the C alone.
  *   CaliberLogo: the C with the wordmark.
  *
  * variant: "bare" (ivy C, default), "dark" (paper C for --night), "tile"
- * (paper C on an ivy rounded square, app icon spots).
+ * (paper C on an ivy rounded square, app icon spots). The notch is brass in all three.
  */
 
 export type LogoVariant = "tile" | "bare" | "dark";
 
-/* Ring: centre (12,12), centre-line radius 8.25, from 3 o'clock clockwise to 12 o'clock. */
-const RING = "M20.25 12A8.25 8.25 0 1 1 12 3.75";
+const C_PATH = "M37 13.15A19.5 19.5 0 1 0 50.71 37.5H41.53A11 11 0 1 1 37 22.2V13.15Z";
 
 function Glyph({ variant }: { variant: LogoVariant }) {
-  const colour = variant === "dark" || variant === "tile" ? "var(--on-night)" : "var(--brand)";
+  const letter = variant === "bare" ? "var(--brand)" : "var(--on-night)";
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="block size-full">
-      {variant === "tile" ? <rect width="24" height="24" rx="5.4" fill="var(--brand)" /> : null}
-      <g transform={variant === "tile" ? "translate(3.6 3.6) scale(0.7)" : undefined}>
-        <path d={RING} stroke={colour} strokeWidth="5.5" strokeLinecap="round" />
+    <svg viewBox="9.5 9.5 43 43" fill="none" aria-hidden="true" className="block size-full">
+      {variant === "tile" ? <rect x="9.5" y="9.5" width="43" height="43" rx="9.7" fill="var(--brand)" /> : null}
+      <g transform={variant === "tile" ? "translate(31 31) scale(0.7) translate(-31 -31)" : undefined}>
+        <path d={C_PATH} fill={letter} />
+        <rect x="37" y="16.5" width="11.5" height="11.5" fill="var(--win)" />
       </g>
     </svg>
   );
