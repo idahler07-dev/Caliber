@@ -68,7 +68,7 @@ test.describe("free tools", () => {
 
   test("landing shows the live preview, the college band and one footer note", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Get into the right college.");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Get into the right college");
     await expect(page.getByRole("img", { name: /Caliber playing by itself/ }).first()).toBeAttached();
     await expect(page.getByRole("region", { name: "Colleges in Caliber" })).toBeVisible();
     await expect(page.locator("footer")).toContainText("Not affiliated with College Board or any college.");

@@ -36,7 +36,7 @@ export default async function LandingPage() {
     <div className="min-h-screen bg-paper text-ink">
       <LandingNav />
       <main>
-        <Hero />
+        <Hero total={total} />
         <LogoBand total={total} />
         <Steps />
         <FeatureRows />

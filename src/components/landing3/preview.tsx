@@ -18,9 +18,9 @@ import { EASE, useBeats, useTyped } from "./motion";
 /* ---------- timeline ---------- */
 const BEAT = 1500;
 const SCENES = [
+  { id: "sat", beats: 8 },
   { id: "list", beats: 6 },
   { id: "essay", beats: 7 },
-  { id: "sat", beats: 6 },
 ] as const;
 const TOTAL = SCENES.reduce((n, s) => n + s.beats, 0);
 type SceneId = (typeof SCENES)[number]["id"];
@@ -30,10 +30,18 @@ function locate(beat: number): { scene: SceneId; b: number } {
     if (n < s.beats) return { scene: s.id, b: n };
     n -= s.beats;
   }
-  return { scene: "sat", b: 5 };
+  return { scene: "essay", b: 6 };
 }
 
 const fade = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 }, transition: { duration: 0.3, ease: EASE } };
+
+/* ---------- colour links: a chip in Cal's panel and the text it points at share one colour ---------- */
+const TONE = {
+  key: "bg-[#fff0b3]",
+  evidence: "bg-[#dcebff]",
+  brand: "bg-brand-tint",
+} as const;
+type Tone = keyof typeof TONE;
 
 /* ---------- atoms ---------- */
 function Ring({ value, size = 40 }: { value: number; size?: number }) {
@@ -182,11 +190,11 @@ function SceneEssay({ b, reg, compact }: { b: number; reg: Reg; compact?: boolea
           <span className="ml-auto">Draft 3</span>
         </div>
         <p className="flex-1 px-5 py-4 font-passage text-[16px] leading-[28px] text-ink">
-          <span className={cn("rounded-[3px] transition-colors duration-300", spot1 && "bg-win-tint")}>
+          <span className={cn("rounded-[3px] transition-colors duration-300", spot1 && TONE.key)}>
             {t1}
             {spot1 ? <sup className="ml-0.5 font-sans text-[10px] font-semibold text-win-ink">1</sup> : null}
           </span>
-          <span className={cn("rounded-[3px] transition-colors duration-300", spot2 && "bg-win-tint")}>
+          <span className={cn("rounded-[3px] transition-colors duration-300", spot2 && TONE.evidence)}>
             {t2}
             {spot2 ? <sup className="ml-0.5 font-sans text-[10px] font-semibold text-win-ink">2</sup> : null}
           </span>
@@ -203,62 +211,72 @@ function SceneEssay({ b, reg, compact }: { b: number; reg: Reg; compact?: boolea
   );
 }
 
-/* ---------- the SAT question ---------- */
+/* ---------- the SAT question (a Reading and Writing item, the densest screen; opens the preview) ---------- */
 const CHOICES = [
-  ["A", "10"],
-  ["B", "15"],
-  ["C", "30"],
-  ["D", "35"],
+  ["A", "She doubts that bees prefer native plants."],
+  ["B", "Park size may also explain the result."],
+  ["C", "Lawn grass harms bee species."],
+  ["D", "Other cities need to be studied."],
 ] as const;
 function SceneSat({ b, reg, clock }: { b: number; reg: Reg; clock: string }) {
-  const crossed = (l: string) => (l === "A" && b >= 2) || (l === "B" && b >= 3);
-  const picked = b >= 4;
+  const wrong = (l: string) => (l === "A" && b >= 3) || (l === "C" && b >= 4);
+  const picked = b >= 6;
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <p className="text-[22px] leading-7 font-medium tracking-[-0.02em] text-ink">Linear equations</p>
-        <span className="num rounded-full bg-surface-2 px-3 py-1 text-[13px] font-medium text-ink">{clock}</span>
+    <div className="flex h-[520px] w-[600px] flex-col">
+      <div className="flex h-11 items-center justify-between border-b border-line-subtle pb-3 text-[13px] text-ink-2">
+        <span>Directions ▾</span>
+        <span className="flex flex-col items-center">
+          <span className="num text-[15px] font-semibold text-ink">{clock}</span>
+        </span>
+        <span>Highlight</span>
       </div>
-      <div className="mt-5 flex h-10 items-center gap-3 rounded-lg bg-surface-2 pr-3">
-        <span className="grid h-10 w-10 place-items-center rounded-lg bg-action text-[15px] font-semibold text-on-night">7</span>
-        <span className="text-[13px] font-medium text-ink-2">Mark for review</span>
-      </div>
-      <p className="mt-4 font-passage text-[16px] leading-[26px] text-ink">
-        If <span className={cn("rounded-[3px] px-0.5 italic transition-colors duration-300", b >= 1 && "bg-win-tint")}>3x + 5 = 20</span>, what is the value of <i>6x</i>?
-      </p>
-      <div className="mt-4 flex flex-col gap-2.5">
-        {CHOICES.map(([l, v]) => {
-          const x = crossed(l);
-          const on = picked && l === "C";
-          return (
-            <div key={l} className="flex items-center gap-3">
-              <span
-                ref={l === "C" ? reg("choiceC") : undefined}
-                className={cn(
-                  "flex h-11 flex-1 items-center gap-3 rounded-[10px] border px-3 transition-colors duration-200",
-                  on ? "border-ink bg-win-tint" : "border-ink/80 bg-surface",
-                  x && "border-line text-ink-faint",
-                )}
-              >
-                <span className={cn("grid size-6 place-items-center rounded-full border text-[12px] font-semibold", on ? "border-ink bg-ink text-on-night" : x ? "border-line" : "border-ink")}>
-                  {on ? <Check className="size-3.5" /> : l}
+      <div className="flex min-h-0 flex-1">
+        <div className="w-[290px] shrink-0 border-r-2 border-line-subtle py-5 pr-5">
+          <p className="font-passage text-[15px] leading-[26px] text-ink">
+            In 2019, ecologist Mara Ellis studied 40 city parks. Parks planted with more native flowers drew far more bee species than parks covered mostly in lawn grass. Ellis notes,{" "}
+            <span className={cn("rounded-[3px] transition-colors duration-300", b >= 1 && TONE.key)}>however, that park size also varied widely</span>, and{" "}
+            <span className={cn("rounded-[3px] transition-colors duration-300", b >= 2 && TONE.evidence)}>larger parks tended to have more native flowers</span>.
+          </p>
+        </div>
+        <div className="min-w-0 flex-1 py-5 pl-5">
+          <div className="flex h-9 items-center gap-3 rounded-md bg-surface-2 pr-3">
+            <span className="grid h-9 w-9 place-items-center rounded-md bg-action text-[14px] font-semibold text-on-night">7</span>
+            <span className="text-[13px] font-medium text-ink-2">Mark for review</span>
+          </div>
+          <p className="mt-4 font-passage text-[15px] leading-[24px] text-ink">Which choice best describes how Ellis qualifies her finding?</p>
+          <div className="mt-4 flex flex-col gap-2.5">
+            {CHOICES.map(([l, v]) => {
+              const x = wrong(l);
+              const on = picked && l === "B";
+              return (
+                <span
+                  key={l}
+                  ref={l === "B" ? reg("choiceB") : undefined}
+                  className={cn(
+                    "flex min-h-11 items-center gap-3 rounded-[10px] border px-3 py-2 transition-colors duration-300",
+                    on ? "border-ink bg-brand-tint" : x ? "border-[#e5484d] bg-[#fdeded]" : "border-ink/70 bg-surface",
+                  )}
+                >
+                  <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border text-[12px] font-semibold", on ? "border-ink bg-ink text-on-night" : x ? "border-[#e5484d] bg-[#e5484d] text-white" : "border-ink")}>
+                    {on ? <Check className="size-3.5" /> : x ? "✕" : l}
+                  </span>
+                  <span className={cn("font-passage text-[14px] leading-5", x ? "text-[#b42318]" : "text-ink")}>{v}</span>
                 </span>
-                <span className={cn("num font-passage text-[15px]", x && "text-ink-faint")}>{v}</span>
-              </span>
-              <span className={cn("relative grid size-6 place-items-center rounded-full border text-[11px]", x ? "border-ink text-ink" : "border-line text-ink-muted")}>
-                {l}
-                <span className={cn("absolute h-px w-8 bg-current transition-opacity", x ? "opacity-100" : "opacity-40")} />
-              </span>
-            </div>
-          );
-        })}
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <div className="flex h-12 items-center justify-between border-t border-line-subtle pt-3 text-[13px]">
+        <span className="rounded-full border border-line px-3 py-1 text-ink-2">7 of 27 ▴</span>
+        <span className="text-ink-muted">Reading and Writing</span>
       </div>
     </div>
   );
 }
 
 /* ---------- Cal's panel ---------- */
-type CalStep = { kind: "ask"; text: string } | { kind: "rail"; text: string; chip?: string } | { kind: "say"; text: string } | { kind: "note"; n: number; text: string } | { kind: "cross"; l: string; text: string };
+type CalStep = { kind: "mark"; tone: Tone; text: string; note: string } | { kind: "wrong"; l: string; text: string } | { kind: "ask"; text: string } | { kind: "rail"; text: string; chip?: string } | { kind: "say"; text: string } | { kind: "note"; n: number; tone: Tone; text: string } | { kind: "cross"; l: string; text: string };
 function calSteps(scene: SceneId, b: number): { open: boolean; steps: CalStep[]; thinking: boolean } {
   if (scene === "list") {
     if (b < 3) return { open: false, steps: [], thinking: false };
@@ -272,14 +290,16 @@ function calSteps(scene: SceneId, b: number): { open: boolean; steps: CalStep[];
   if (scene === "essay") {
     if (b < 3) return { open: false, steps: [], thinking: false };
     const s: CalStep[] = [{ kind: "rail", text: "Read your draft", chip: "31 words" }];
-    if (b >= 4) s.push({ kind: "note", n: 1, text: "Strong opening. Name the argument in one detail." });
-    if (b >= 5) s.push({ kind: "note", n: 2, text: "Show one test that changed your mind, not the lesson." });
+    if (b >= 4) s.push({ kind: "note", n: 1, tone: "key", text: "Strong opening. Name the argument in one detail." });
+    if (b >= 5) s.push({ kind: "note", n: 2, tone: "evidence", text: "Show one test that changed your mind, not the lesson." });
     return { open: true, steps: s, thinking: b < 4 };
   }
-  const s: CalStep[] = [{ kind: "ask", text: "Can you guide me without the answer?" }];
-  if (b >= 1) s.push({ kind: "say", text: "Solve for 3x first, then double it." });
-  if (b >= 2) s.push({ kind: "cross", l: "A", text: "10 is 2x, not 6x." });
-  if (b >= 3) s.push({ kind: "cross", l: "B", text: "15 is 3x. One step short." });
+  const s: CalStep[] = [{ kind: "ask", text: "Can you guide me without giving the answer?" }];
+  if (b >= 1) s.push({ kind: "say", text: "Find the word that limits her claim." }, { kind: "mark", tone: "key", text: "“however”", note: "This is where Ellis holds back." });
+  if (b >= 2) s.push({ kind: "mark", tone: "evidence", text: "the other factor", note: "Bigger parks had more flowers too." });
+  if (b >= 3) s.push({ kind: "wrong", l: "A", text: "She never doubts that bees like native plants." });
+  if (b >= 4) s.push({ kind: "wrong", l: "C", text: "Nothing says lawn grass harms bees." });
+  if (b >= 5) s.push({ kind: "say", text: "That leaves one choice. Which is it?" });
   return { open: true, steps: s, thinking: b < 1 };
 }
 
@@ -316,11 +336,21 @@ function CalPanel({ scene, b, compact }: { scene: SceneId; b: number; compact?: 
                         </span>
                       ) : null}
                     </div>
+                  ) : s.kind === "mark" ? (
+                    <div>
+                      <span className={cn("inline-flex rounded-md px-2 py-0.5 text-[13px] font-medium text-ink", TONE[s.tone])}>{s.text}</span>
+                      <p className="mt-1 text-[12px] leading-[18px] text-ink-muted">{s.note}</p>
+                    </div>
+                  ) : s.kind === "wrong" ? (
+                    <div className="flex items-start gap-2.5 rounded-xl border border-[#e5484d] bg-[#fdeded] p-3">
+                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#e5484d] text-[11px] font-semibold text-white">{s.l}</span>
+                      <p className="text-[13px] leading-5 text-[#b42318]">{s.text}</p>
+                    </div>
                   ) : s.kind === "say" ? (
                     <p className="text-[13px] leading-5 text-ink">{s.text}</p>
                   ) : s.kind === "note" ? (
                     <div className="flex gap-2.5 rounded-xl border border-line-subtle p-3">
-                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-win-tint text-[11px] font-semibold text-win-ink">{s.n}</span>
+                      <span className={cn("grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-ink", TONE[s.tone])}>{s.n}</span>
                       <p className="text-[13px] leading-5 text-ink">{s.text}</p>
                     </div>
                   ) : (
@@ -435,7 +465,7 @@ export function LivePreview() {
   const reduced = useReducedMotion();
   const beat = useBeats(TOTAL, BEAT, inView);
   const { scene, b } = locate(reduced ? 0 : beat);
-  const shown = reduced ? { scene: "list" as SceneId, b: 5 } : { scene, b };
+  const shown = reduced ? { scene: "sat" as SceneId, b: 7 } : { scene, b };
   const clock = useClock(inView && !reduced && scene === "sat");
 
   /* scale the fixed stage to the column */
@@ -457,8 +487,8 @@ export function LivePreview() {
     },
     [],
   );
-  const cursorKey = scene === "list" ? (b === 1 || b === 2 ? "add" : null) : scene === "essay" ? (b === 2 || b === 3 ? "feedback" : null) : b === 4 || b === 5 ? "choiceC" : null;
-  const pressed = (scene === "list" && b === 1) || (scene === "essay" && b === 3) || (scene === "sat" && b === 4);
+  const cursorKey = scene === "list" ? (b === 1 || b === 2 ? "add" : null) : scene === "essay" ? (b === 2 || b === 3 ? "feedback" : null) : b === 5 || b === 6 ? "choiceB" : null;
+  const pressed = (scene === "list" && b === 1) || (scene === "essay" && b === 3) || (scene === "sat" && b === 6);
   const [to, setTo] = React.useState<{ x: number; y: number } | null>(null);
   React.useEffect(() => {
     if (reduced || !cursorKey) {
@@ -488,7 +518,7 @@ export function LivePreview() {
             <div className="flex h-full overflow-hidden rounded-2xl border border-line bg-surface">
               <Sidebar scene={shown.scene} />
               <div className="relative flex-1 px-8 py-7">
-                <div className="w-[560px]">
+                <div className={shown.scene === "sat" ? "w-[600px]" : "w-[560px]"}>
                   <AnimatePresence mode="wait">
                     <motion.div key={shown.scene} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: EASE }}>
                       {shown.scene === "list" ? <SceneList b={shown.b} reg={reg} /> : shown.scene === "essay" ? <SceneEssay b={shown.b} reg={reg} /> : <SceneSat b={shown.b} reg={reg} clock={clock} />}
