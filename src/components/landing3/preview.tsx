@@ -507,7 +507,7 @@ export function LivePreview() {
       {/* phone: one compact column, no cursor */}
       <div className="md:hidden">
         <div className="rounded-[24px] bg-surface-2 p-2.5">
-          <div className="min-h-[520px] rounded-2xl border border-line bg-surface p-4">
+          <div className="h-[640px] overflow-hidden rounded-2xl border border-line bg-surface p-4 [mask-image:linear-gradient(#000_calc(100%-56px),transparent)]">
             <AnimatePresence mode="wait">
               <motion.div key={shown.scene} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: EASE }}>
                 {shown.scene === "list" ? <SceneList b={shown.b} reg={noReg} compact /> : shown.scene === "essay" ? <SceneEssay b={shown.b} reg={noReg} compact /> : <SceneSat b={shown.b} reg={noReg} clock={clock} />}
