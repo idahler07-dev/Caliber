@@ -46,7 +46,7 @@ export function Hero() {
         <FloatTile name="gpa" className="top-[8px] left-[60px] -rotate-6" delay={0} />
         <FloatTile name="compare" className="top-[200px] left-[150px] rotate-3" delay={1.3} />
         <FloatTile name="essay" className="top-[24px] right-[70px] rotate-6" delay={0.7} />
-        <FloatTile name="rounds" className="top-[214px] right-[160px] -rotate-3" delay={2} />
+        <FloatTile name="rounds" className="top-[176px] right-[210px] -rotate-3" delay={2} />
         <motion.h1 className="mx-auto max-w-[760px] text-l-display-sm text-ink md:text-l-display" {...enter(0)}>
           Get into the <Underlined>right</Underlined> college.
         </motion.h1>
