@@ -111,8 +111,8 @@ test("practice test: Bluebook screens, timer hide, check page, then results", as
   await expect(run.locator("time.bb-timer-readout")).toBeVisible();
   await run.getByRole("radio").first().click();
   await shoot(page, "test-question");
-  for (let k = 0; k < 3; k++) await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("button", { name: "Review", exact: true }).click();
+  // as in Bluebook, Next on the last question opens the review page
+  for (let k = 0; k < 4; k++) await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByTestId("bb-review")).toBeVisible();
   await shoot(page, "test-review");
   await page.getByRole("button", { name: "Submit with blanks" }).click();
