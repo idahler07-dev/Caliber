@@ -194,6 +194,18 @@ model User {
   satTests       SatTest[]
   subscription   Subscription?
   parentAccesses ParentAccess[]
+  planWaitlist   PlanWaitlist[]
+}
+
+/// A student asked to hear when a paid plan opens (checkout not live yet). One row per plan.
+model PlanWaitlist {
+  id        String           @id @default(cuid())
+  userId    String
+  tier      SubscriptionTier
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tier])
 }
 
 model Account {
@@ -250,6 +262,8 @@ model StudentProfile {
   country           String?
   intendedMajor     String?
   budgetBand        BudgetBand?
+  /// Yearly amount the family can pay, USD. One store for Profile and Money & Aid; budgetBand is derived from it. Never shown on parent links.
+  budgetUsd         Int?
   satStatus         SatStatus?
   satTakenScore     Int?
   satTargetScore    Int?
@@ -415,6 +429,11 @@ model College {
   roomBoardOnCampus    Int?
   booksSupplies        Int?
   netPriceUsFederalAid Int?
+  netPrice0to30k       Int?
+  netPrice30to48k      Int?
+  netPrice48to75k      Int?
+  netPrice75to110k     Int?
+  netPrice110kPlus     Int?
   medianEarnings10yr   Int?
   medianDebt           Int?
   pellPercent          Float?
@@ -423,6 +442,9 @@ model College {
   rentStudioMonthly    Int?
   rentOneBedMonthly    Int?
   rentTwoBedMonthly    Int?
+  rentThreeBedMonthly  Int?
+  // True when testPolicy comes from Caliber's checked list for the 2026-27 cycle, not IPEDS.
+  testPolicyVerified   Boolean       @default(false)
   rentAreaName         String?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
@@ -835,4 +857,11 @@ model AidOutcome {
   college College @relation(fields: [collegeId], references: [id], onDelete: Cascade)
 
   @@index([collegeId])
+}
+
+// Which version of a bundled data set is loaded (scripts/import-scorecard.ts --if-changed).
+model DataImport {
+  key        String   @id
+  hash       String
+  importedAt DateTime @default(now())
 }

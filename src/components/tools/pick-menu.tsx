@@ -32,7 +32,7 @@ function usePhone() {
 }
 
 const TRIGGER =
-  "group flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] bg-white px-4 text-left text-body font-semibold text-ink shadow-[0_0_0_1px_var(--border)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-150 hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)] focus-visible:outline-ring data-[state=open]:shadow-[0_0_0_1.5px_var(--ink)]";
+  "press group flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-[8px] bg-white px-3.5 text-left text-body font-semibold text-ink shadow-[inset_0_0_0_1px_var(--border-default)] transition-shadow duration-150 hover:shadow-[inset_0_0_0_1px_var(--border-strong)] data-[state=open]:shadow-[inset_0_0_0_1.5px_var(--ink)]";
 
 /*
  * One chosen value shown large; tap to switch from a short list (Daler, Dec 18:
@@ -78,7 +78,7 @@ export function PickMenu<T extends string>({
             <D.Portal forceMount>
               <D.Overlay forceMount asChild>
                 <motion.div
-                  className="fixed inset-0 z-[70] bg-ink/40"
+                  className="fixed inset-0 z-[70] bg-[rgba(17,17,17,0.32)]"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1, transition: { duration: 0.2, ease: EO } }}
                   exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -87,7 +87,7 @@ export function PickMenu<T extends string>({
               <D.Content forceMount asChild aria-describedby={undefined}>
                 <motion.div
                   data-testid="pick-sheet"
-                  className="fixed inset-x-0 bottom-0 z-[70] max-h-[80dvh] overflow-y-auto rounded-t-[24px] bg-white px-3 pt-2.5 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[var(--sh-lg)] outline-none"
+                  className="fixed inset-x-0 bottom-0 z-[70] max-h-[75dvh] overflow-y-auto rounded-t-[20px] bg-white px-3 pt-2.5 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[var(--sh-lg)] outline-none"
                   initial={still ? { opacity: 0 } : { y: "100%" }}
                   animate={{ y: 0, opacity: 1, transition: { duration: 0.28, ease: EO } }}
                   exit={still ? { opacity: 0 } : { y: "100%", transition: { duration: 0.18, ease: [0.7, 0, 0.84, 0] } }}
@@ -110,7 +110,7 @@ export function PickMenu<T extends string>({
                               setOpen(false);
                             }}
                             className={cn(
-                              "flex min-h-14 w-full cursor-pointer items-center justify-between gap-6 rounded-[12px] px-3 text-left text-body font-medium text-ink outline-none active:bg-subtle focus-visible:bg-subtle",
+                              "flex min-h-12 w-full cursor-pointer items-center justify-between gap-6 rounded-[8px] px-3 text-left text-body font-medium text-ink outline-none active:bg-subtle focus-visible:bg-subtle",
                               on && "font-semibold",
                               rowClassName,
                             )}
@@ -140,7 +140,7 @@ export function PickMenu<T extends string>({
         <DropdownMenu.Content
           align="start"
           sideOffset={6}
-          className="z-50 min-w-[var(--radix-dropdown-menu-trigger-width)] rounded-[16px] bg-white p-1.5 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] origin-[var(--radix-dropdown-menu-content-transform-origin)] data-[state=open]:animate-[menu-in_140ms_cubic-bezier(0.16,1,0.3,1)]"
+          className="z-50 max-h-[300px] overflow-y-auto min-w-[var(--radix-dropdown-menu-trigger-width)] rounded-[12px] border border-line bg-white p-1 shadow-[var(--sh-lg)] origin-[var(--radix-dropdown-menu-content-transform-origin)] data-[state=open]:animate-[menu-in_140ms_cubic-bezier(0.16,1,0.3,1)]"
         >
           <DropdownMenu.RadioGroup value={value} onValueChange={(v) => onChange(v as T)}>
             {options.map((o, i) => (
@@ -150,7 +150,7 @@ export function PickMenu<T extends string>({
                   value={o.value}
                   aria-label={o.text}
                   className={cn(
-                    "flex min-h-14 cursor-pointer items-center justify-between gap-6 rounded-[10px] px-3 text-body font-medium text-ink outline-none data-highlighted:bg-subtle data-[state=checked]:font-semibold",
+                    "flex min-h-11 cursor-pointer items-center justify-between gap-6 rounded-[8px] px-3 text-body font-medium text-ink outline-none data-highlighted:bg-subtle data-[state=checked]:font-semibold",
                     rowClassName,
                   )}
                 >

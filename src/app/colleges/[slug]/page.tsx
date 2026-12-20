@@ -9,12 +9,13 @@ import {
 } from "@/components/colleges/college-detail-view";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
-import { computeProfileCompletion } from "@/lib/admissions/profile";
+import { profileStrength } from "@/server/profile-strength";
 import { evaluateCollegeFitDetailed } from "@/lib/admissions/suggestions";
 import { daysLeft, resolveRoundDeadline, urgency } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
 import { getCollegeDetailBySlug } from "@/server/colleges";
 import { getCurrentUser } from "@/server/session";
+import { collegeFactsFromRow } from "@/server/college-facts";
 
 export const dynamic = "force-dynamic";
 
@@ -168,6 +169,7 @@ export default async function CollegeDetailPage({
     testPolicy: college.testPolicy,
     popularMajors: college.popularMajors,
     websiteUrl: college.websiteUrl,
+    facts: collegeFactsFromRow(college),
     aid: college.aid
       ? {
           intlAidPolicy: college.aid.intlAidPolicy,
@@ -261,25 +263,6 @@ export default async function CollegeDetailPage({
   );
 
   if (isSignedInOnboarded && user) {
-    const profileSummary = computeProfileCompletion({
-      ageConfirmedAt: user.ageConfirmedAt,
-      preferredName: user.profile?.preferredName ?? user.name,
-      gradeLevel: user.profile?.gradeLevel,
-      graduationYear: user.profile?.graduationYear,
-      country: user.profile?.country,
-      budgetBand: user.profile?.budgetBand,
-      intendedMajor: user.profile?.intendedMajor,
-      satStatus: user.profile?.satStatus,
-      satTakenScore: user.profile?.satTakenScore,
-      satTargetScore: user.profile?.satTargetScore,
-      gpaNormalized4: user.profile?.gpaNormalized4,
-      gpaRaw: user.profile?.gpaRaw,
-      englishTestType: user.profile?.englishTestType,
-      studyWindow: user.profile?.studyWindow,
-      activitiesCount: user.activities.length,
-      honorsCount: user.honors.length,
-      listCount: user._count.listEntries,
-    });
 
     return (
       <AppShell
@@ -287,7 +270,7 @@ export default async function CollegeDetailPage({
           name: user.profile?.preferredName ?? user.name ?? "Student",
           email: user.email,
           tier: user.subscription?.tier ?? "FREE",
-          profilePercent: profileSummary.percent,
+          profilePercent: await profileStrength(user),
         }}
       >
         {content}

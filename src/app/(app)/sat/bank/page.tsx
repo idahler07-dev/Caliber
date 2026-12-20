@@ -38,7 +38,7 @@ export default async function SatBankPage({
   const levelTotal = Math.max(1, level.easy + level.medium + level.hard);
   const href = (slug: string, extra = "") => `/sat/practice?source=${activeSource}&skill=${slug}${extra}`;
 
-  // one row per skill: name, the easy, medium and hard split drawn to scale, the count, and Practise
+  // one row per skill: name, the easy, medium and hard split drawn to scale, the count, and Practice
   const renderSection = (title: string, items: typeof rwSkills) => (
     <Tile title={`${title} · ${sum(items).toLocaleString("en-US")} questions`} icon={title === "Math" ? Calculator : Book} className="sm:col-span-2 lg:col-span-3">
       <ul className="-mt-1 flex flex-col divide-y">
@@ -67,8 +67,8 @@ export default async function SatBankPage({
                   <Link href={href(s.slug, "&status=unseen")}>Unseen</Link>
                 </Button>
                 <Button asChild variant="secondary" size="sm">
-                  <Link href={href(s.slug)} aria-label={`Practise ${s.name}`}>
-                    Practise
+                  <Link href={href(s.slug)} aria-label={`Practice ${s.name}`}>
+                    Practice
                   </Link>
                 </Button>
               </span>
@@ -84,7 +84,7 @@ export default async function SatBankPage({
       <PageHeader
         kicker="SAT"
         title="Question bank"
-        lede="Pick a skill. Practise by level."
+        lede="Pick a skill. Practice by level."
         aside={
           <Button asChild variant="secondary" size="sm">
             <Link href="/sat/tests">Practice tests</Link>
@@ -116,7 +116,7 @@ export default async function SatBankPage({
         {activeSource === "cb" && !summary.cbEnabled ? (
           <Tile title="Official bank is off" icon={Info} className="sm:col-span-2 lg:col-span-3">
             <p className="text-sm text-ink-2">
-              The official practice bank is switched off for now. Practise with Caliber Original, or{" "}
+              The official practice bank is switched off for now. Practice with Caliber Original, or{" "}
               <Link href="/sat/official" className="font-medium text-ink underline underline-offset-4">
                 look up official question codes
               </Link>

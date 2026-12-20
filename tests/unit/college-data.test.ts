@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   collegeColumns,
@@ -32,5 +34,11 @@ describe("committed college data (data/colleges)", () => {
     expect(cols.state).toBe("MA");
     expect(cols.sat25).toBeGreaterThanOrEqual(1400);
     expect(cols.rentOneBedMonthly).toBeGreaterThan(0);
+  });
+
+  it("ships a directory export for every default college", () => {
+    const file = path.resolve(process.cwd(), "data/colleges/directory/colleges-index.json");
+    const index = JSON.parse(fs.readFileSync(file, "utf8")) as { colleges: { slug: string }[] };
+    expect(index.colleges.length).toBe(records.filter(isDefaultImport).length);
   });
 });

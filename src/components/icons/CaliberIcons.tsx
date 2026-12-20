@@ -139,10 +139,32 @@ const PATHS: Record<CaliberIconName, React.ReactNode> = {
   ),
 };
 
-export function CaliberIcon({ name, size = 24, className }: { name: CaliberIconName; size?: number; className?: string }) {
+/*
+ * The orange part of every icon sits in its own <g class="caliber-icon-accent">
+ * (transform-box: fill-box), so hover motion moves only that part, from its
+ * own centre, and never clips.
+ */
+function withAccentGroup(node: React.ReactNode): React.ReactNode {
+  const el = node as React.ReactElement<{ children?: React.ReactNode }>;
+  const parts = React.Children.toArray(el.props.children) as React.ReactElement<{ fill?: string }>[];
+  const base = parts.filter((p) => p.props.fill !== ACCENT);
+  const accent = parts.filter((p) => p.props.fill === ACCENT);
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true" className={cn("shrink-0", className)}>
-      {PATHS[name]}
+    <>
+      {base}
+      {accent.length ? <g className="caliber-icon-accent">{accent}</g> : null}
+    </>
+  );
+}
+export const TILE_PATHS = Object.fromEntries(
+  Object.entries(PATHS).map(([k, v]) => [k, withAccentGroup(v)]),
+) as Record<CaliberIconName, React.ReactNode>;
+
+/** The bare glyph on the 48 grid, no tile. */
+export function CaliberGlyph({ name, size = 24, className }: { name: CaliberIconName; size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true" className={cn("caliber-icon shrink-0 overflow-visible", className)}>
+      {TILE_PATHS[name]}
     </svg>
   );
 }
@@ -163,19 +185,19 @@ export function ToolIcon({
   active?: boolean;
   className?: string;
 }) {
-  const box = size === "lg" ? "size-14 rounded-[16px]" : size === "sm" ? "size-10 rounded-[12px]" : "size-12 rounded-[14px]";
+  const box = size === "lg" ? "size-14 rounded-[16px]" : size === "sm" ? "size-10 rounded-[10px]" : "size-12 rounded-[12px]";
   const icon = size === "lg" ? 36 : size === "sm" ? 28 : 32;
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "grid shrink-0 place-items-center border border-icon-tile-line bg-icon-tile transition-colors duration-150 ease-out group-hover:border-icon-tile-line-on group-hover:bg-icon-tile-on",
+        "group/icon grid shrink-0 place-items-center border border-icon-tile-line bg-icon-tile transition-colors duration-150 ease-out group-hover:border-line-strong [&_.caliber-icon-accent]:group-hover:scale-[1.08]",
         active && "border-icon-tile-line-on bg-icon-tile-on",
         box,
         className,
       )}
     >
-      <CaliberIcon name={name} size={icon} />
+      <CaliberGlyph name={name} size={icon} />
     </span>
   );
 }

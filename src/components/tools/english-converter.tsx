@@ -13,11 +13,9 @@ import {
 } from "@/lib/admissions/english-converter";
 import { en } from "@/messages/en";
 import type { EnglishMinimumRow } from "@/server/tools";
-import { PickMenu } from "./pick-menu";
 import { useUrlState } from "@/lib/use-url-state";
 import { CollegeLogo } from "@/components/ui/data";
-import { OrgLogo } from "@/components/ui/org-logo";
-import type { OrgId } from "@/lib/org-logos";
+import { cn } from "@/lib/utils";
 
 const STATUS = {
   meets: { variant: "ok", text: "Meets minimum" },
@@ -26,14 +24,49 @@ const STATUS = {
   none: { variant: "muted", text: "No minimum" },
 } as const;
 
-/** Each test shows its maker's logo alone; the name stays for screen readers. TOEFL has two scales, so those two carry a short word. */
-const TEST_ORG: Record<EnglishTest, OrgId> = {
-  TOEFL_BAND: "toefl",
-  TOEFL_LEGACY: "toefl",
-  IELTS: "ielts",
-  DET: "duolingo-english-test",
+/*
+ * Plain monochrome labels with each scale's range (overhaul pass 3.3): no maker logos or colours.
+ * Three families in a segmented toggle; TOEFL has two scales, picked under it.
+ */
+const SCALE_LABEL: Record<EnglishTest, string> = {
+  IELTS: "IELTS Academic (0–9)",
+  TOEFL_LEGACY: "TOEFL iBT Total (0–120)",
+  TOEFL_BAND: "TOEFL iBT Band (1–6)",
+  DET: "Duolingo (10–160)",
 };
-const TEST_NOTE: Partial<Record<EnglishTest, string>> = { TOEFL_BAND: "Band score", TOEFL_LEGACY: "Total score" };
+type Family = "IELTS" | "TOEFL" | "DET";
+const FAMILY: { id: Family; label: string }[] = [
+  { id: "IELTS", label: "IELTS" },
+  { id: "TOEFL", label: "TOEFL" },
+  { id: "DET", label: "Duolingo" },
+];
+const familyOf = (t: EnglishTest): Family => (t === "IELTS" ? "IELTS" : t === "DET" ? "DET" : "TOEFL");
+
+function Segmented<T extends string>({ label, value, options, onChange, small }: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; small?: boolean }) {
+  return (
+    <div role="radiogroup" aria-label={label} className={cn("inline-flex w-full rounded-[10px] bg-subtle p-1", small && "w-auto")}>
+      {options.map((o) => {
+        const on = o.id === value;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(o.id)}
+            className={cn(
+              "flex-1 rounded-[8px] px-3 font-medium whitespace-nowrap transition-colors",
+              small ? "h-8 text-[13px]" : "h-10 text-sm",
+              on ? "bg-surface text-ink shadow-[0_0_0_1px_var(--border-default)]" : "text-ink-2 hover:text-ink",
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 const SAVE_NAME: Record<EnglishTest, string> = { TOEFL_BAND: "TOEFL", TOEFL_LEGACY: "TOEFL", IELTS: "IELTS", DET: "Duolingo" };
 
@@ -51,39 +84,41 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
   const withMins = colleges.filter((c) => c.ielts != null || c.toefl != null || c.det != null);
 
   return (
-    <div className="mx-auto max-w-[840px] space-y-8 pb-6">
+    <div className="mx-auto max-w-[880px] space-y-8 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="English converter"
-        lede="TOEFL, IELTS and Duolingo, side by side."
-        facts={["TOEFL, IELTS and Duolingo", "College minimums"]}
-      />
+        lede="Convert IELTS, TOEFL iBT, and DET scores against college minimums."
+              />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <Card className="gap-5 p-6">
           <div className="space-y-2">
-            <Label>Test</Label>
-            <PickMenu
+            <Segmented
               label="Test"
-              value={test}
-              onChange={(v) => {
-                setUrl({ test: v, score: String(ENGLISH_TESTS.find((t) => t.id === v)?.example ?? "") });
+              value={familyOf(test)}
+              options={FAMILY}
+              onChange={(f) => {
+                const next: EnglishTest = f === "IELTS" ? "IELTS" : f === "DET" ? "DET" : "TOEFL_LEGACY";
+                setUrl({ test: next, score: String(ENGLISH_TESTS.find((t) => t.id === next)?.example ?? "") });
               }}
-              options={ENGLISH_TESTS.map((t) => ({
-                value: t.id,
-                text: t.label,
-                view: (
-                  <span className="flex items-center gap-3">
-                    <OrgLogo id={TEST_ORG[t.id]} size="sm" decorative />
-                    {TEST_NOTE[t.id] ? <span className="text-label font-medium text-muted-foreground">{TEST_NOTE[t.id]}</span> : null}
-                  </span>
-                ),
-              }))}
             />
+            {familyOf(test) === "TOEFL" ? (
+              <Segmented
+                small
+                label="TOEFL scale"
+                value={test}
+                options={[
+                  { id: "TOEFL_LEGACY", label: "Total (0–120)" },
+                  { id: "TOEFL_BAND", label: "Band (1–6)" },
+                ]}
+                onChange={(v) => setUrl({ test: v, score: String(ENGLISH_TESTS.find((t) => t.id === v)?.example ?? "") })}
+              />
+            ) : null}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="english-score">Overall score</Label>
+            <Label htmlFor="english-score">Overall score <span className="font-normal text-muted-foreground">· {SCALE_LABEL[test]}</span></Label>
             <Input
               id="english-score"
               inputMode="decimal"
@@ -91,7 +126,7 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
               onChange={(e) => setRaw(e.target.value)}
               placeholder={String(meta.example)}
               aria-invalid={invalid || undefined}
-              className="max-w-xs tabular-nums"
+              className="num max-w-xs text-base"
             />
             <FieldError msg={invalid ? `Enter a ${meta.short} score from ${meta.min} to ${meta.max}, in steps of ${meta.step}.` : undefined} />
           </div>
@@ -104,18 +139,8 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
             <dl className="divide-y">
               {result.equivalents.filter((e) => e.test !== "CEFR").map((e) => (
                 <div key={e.test} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
-                  <dt className="min-w-0">
-                    <span className="flex items-center gap-2 text-sm text-muted-foreground" title={e.source}>
-                      {e.test in TEST_ORG ? (
-                        <>
-                          <OrgLogo id={TEST_ORG[e.test as EnglishTest]} size="md" decorative />
-                          <span className="sr-only">{e.label}</span>
-                          {TEST_NOTE[e.test as EnglishTest] ? <span>{TEST_NOTE[e.test as EnglishTest]}</span> : null}
-                        </>
-                      ) : (
-                        e.label
-                      )}
-                    </span>
+                  <dt className="min-w-0 text-sm text-ink-2" title={e.source}>
+                    {e.test in SCALE_LABEL ? SCALE_LABEL[e.test as EnglishTest] : e.label}
                   </dt>
                   <dd className="shrink-0 text-right text-sm font-semibold text-ink tabular-nums">{e.value}</dd>
                 </div>
@@ -156,21 +181,20 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
             {withMins.slice(0, 3).map((c) => {
               const status = result ? STATUS[checkMinimum(test, result.score, c)] : null;
               return (
-                <li key={c.slug} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex min-w-0 items-center gap-3">
-                  <CollegeLogo name={c.name} size={48} />
-                  <div className="min-w-0 space-y-0.5">
-                    <Link href={`/colleges/${c.slug}`} className="text-sm font-semibold text-ink underline-offset-4 hover:underline">
-                      {c.name}
-                    </Link>
-                    <div className="text-label text-muted-foreground tabular-nums">
-                      IELTS {c.ielts != null ? fmtIelts(c.ielts) : en.brand.notVerified} · TOEFL {c.toefl ?? en.brand.notVerified} · Duolingo{" "}
-                      {c.det ?? en.brand.notVerified}
+                <li key={c.slug} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+                  <CollegeLogo name={c.name} size={36} />
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <Link href={`/colleges/${c.slug}`} className="text-sm font-semibold text-ink underline-offset-4 hover:underline">
+                        {c.name}
+                      </Link>
+                      {status ? <Badge variant={status.variant} className="shrink-0">{status.text}</Badge> : null}
+                    </div>
+                    <div className="num text-[13px] text-muted-foreground">
+                      IELTS {c.ielts != null ? fmtIelts(c.ielts) : "—"} · TOEFL {c.toefl ?? "—"} · Duolingo {c.det ?? "—"}
                       {c.waiver ? " · Waiver possible" : ""}
                     </div>
                   </div>
-                  </div>
-                  {status ? <Badge variant={status.variant}>{status.text}</Badge> : null}
                 </li>
               );
             })}

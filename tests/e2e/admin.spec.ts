@@ -38,7 +38,7 @@ test.describe("who can open /manage", () => {
       await expect(page.getByText("Admin access required")).toBeVisible();
       await expect(tab(page, /Colleges & editor/)).toHaveCount(0);
       await openAccountMenu(page, TEST_STUDENT);
-      await expect(page.getByRole("link", { name: "Settings" })).toBeVisible();
+      await expect(page.getByRole("banner").getByRole("link", { name: "Settings" })).toBeVisible();
       await expect(page.getByRole("link", { name: "College admin" })).toHaveCount(0);
     });
 

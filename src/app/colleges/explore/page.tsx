@@ -2,10 +2,11 @@ import { AppShell } from "@/components/app-shell";
 import { ExploreView, type ExploreCollegeRow } from "@/components/colleges/explore-view";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
-import { computeProfileCompletion } from "@/lib/admissions/profile";
+import { profileStrength } from "@/server/profile-strength";
 import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/server/session";
+import { collegeWhere, dedupeColleges } from "@/server/college-scope";
 
 export const dynamic = "force-dynamic";
 
@@ -16,13 +17,16 @@ export const metadata = {
 };
 
 export default async function ExploreCollegesPage() {
-  const [user, colleges] = await Promise.all([
+  const where = await collegeWhere();
+  const [user, all] = await Promise.all([
     getCurrentUser(),
     prisma.college.findMany({
+      where,
       include: { aid: true, requirements: true },
       orderBy: { name: "asc" },
     }),
   ]);
+  const colleges = dedupeColleges(all);
 
   const isSignedInOnboarded = Boolean(
     user && user.ageConfirmedAt && user.onboardedAt,
@@ -81,10 +85,15 @@ export default async function ExploreCollegesPage() {
       state: c.state,
       control: c.control,
       undergradCount: c.undergradCount,
+      satAverage: c.satAverage,
+      tuitionOutOfState: c.tuition,
+      medianEarnings10yr: c.medianEarnings10yr,
+      testPolicy2027: c.testPolicyVerified && c.testPolicy !== "UNKNOWN" ? c.testPolicy : null,
       admitRate: c.admitRate,
       sat25: c.sat25,
       sat75: c.sat75,
       costOfAttendance: c.costOfAttendance,
+      avgIntlAwardUsd: c.aid?.avgIntlAwardUsd ?? null,
       testPolicy: c.testPolicy,
       popularMajors: c.popularMajors,
       aidPolicy: c.aid?.intlAidPolicy ?? "UNKNOWN",
@@ -101,25 +110,6 @@ export default async function ExploreCollegesPage() {
     const initialListIds = (
       await prisma.listEntry.findMany({ where: { userId: user.id }, select: { collegeId: true } })
     ).map((e) => e.collegeId);
-    const profileSummary = computeProfileCompletion({
-      ageConfirmedAt: user.ageConfirmedAt,
-      preferredName: user.profile?.preferredName ?? user.name,
-      gradeLevel: user.profile?.gradeLevel,
-      graduationYear: user.profile?.graduationYear,
-      country: user.profile?.country,
-      budgetBand: user.profile?.budgetBand,
-      intendedMajor: user.profile?.intendedMajor,
-      satStatus: user.profile?.satStatus,
-      satTakenScore: user.profile?.satTakenScore,
-      satTargetScore: user.profile?.satTargetScore,
-      gpaNormalized4: user.profile?.gpaNormalized4,
-      gpaRaw: user.profile?.gpaRaw,
-      englishTestType: user.profile?.englishTestType,
-      studyWindow: user.profile?.studyWindow,
-      activitiesCount: user.activities.length,
-      honorsCount: user.honors.length,
-      listCount: user._count.listEntries,
-    });
 
     return (
       <AppShell
@@ -127,7 +117,7 @@ export default async function ExploreCollegesPage() {
           name: user.profile?.preferredName ?? user.name ?? "Student",
           email: user.email,
           tier: user.subscription?.tier ?? "FREE",
-          profilePercent: profileSummary.percent,
+          profilePercent: await profileStrength(user),
         }}
       >
         <ExploreView colleges={rows} isSignedIn initialListIds={initialListIds} />

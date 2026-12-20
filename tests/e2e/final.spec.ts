@@ -92,6 +92,14 @@ test("parent pay link: made by a student, opens signed out, shows no private det
 
 test("plan page shows checkout as not open without Paddle config", async ({ page }) => {
   await page.goto("/settings/plan");
-  await expect(page.getByRole("button", { name: /Get Plus \(not open yet\)/ })).toBeDisabled();
+  // No Paddle config: no checkout button, a real waitlist toggle instead.
+  await expect(page.getByRole("button", { name: /Get Plus/ })).toHaveCount(0);
+  const join = page.getByRole("button", { name: "Join the waitlist" });
+  await join.click();
+  await expect(page.getByRole("button", { name: /We.ll email you/ }).first()).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.getByRole("button", { name: /We.ll email you/ }).first()).toBeVisible();
+  await page.getByRole("button", { name: /We.ll email you/ }).first().click();
+  await expect(page.getByRole("button", { name: "Join the waitlist" })).toBeVisible();
   await expect(page.getByTestId("checkout-note")).toContainText("not open yet");
 });
