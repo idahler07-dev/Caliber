@@ -4,7 +4,7 @@
  * The real app look, playing by itself: three scenes (My list, Essay, SAT), a cursor that
  * clicks, and Cal's panel overlapping the frame. Cal's steps appear as chips on a thin rail
  * and the thing Cal is reading lights up while the rest dims (the spotlight).
- * Desktop draws a fixed 1200 x 640 stage scaled to fit; phone shows the scene alone at a readable size with Cal's panel under it.
+ * Desktop draws a fixed 1200 x 580 stage scaled to fit; phone shows the scene alone at a readable size with Cal's panel under it.
  */
 import * as React from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
@@ -234,24 +234,24 @@ export function NoteDot({ n }: { n: number }) {
     <span className="relative -top-px ml-1 inline-grid size-[18px] place-items-center rounded-full bg-ink align-middle font-sans text-[10px] leading-none font-semibold text-on-night">{n}</span>
   );
 }
-function SceneSat({ b, reg, clock }: { b: number; reg: Reg; clock: string }) {
+function SceneSat({ b, reg, clock, stacked }: { b: number; reg: Reg; clock: string; stacked?: boolean }) {
   const wrong = (l: string) => (l === "A" && b >= 3) || (l === "C" && b >= 4);
   const picked = b >= 6;
   return (
-    <div className="w-[600px]">
+    <div className={stacked ? "w-full" : "w-[600px]"}>
       <div className="flex h-12 items-center justify-between border-b border-line-subtle">
         <span className="text-[15px] font-medium text-ink">Question 7</span>
         <span className="num text-[15px] font-semibold text-ink">{clock}</span>
       </div>
-      <div className="flex">
-        <div className="w-[284px] shrink-0 border-r border-line-subtle py-6 pr-6">
+      <div className={stacked ? "flex flex-col" : "flex"}>
+        <div className={stacked ? "border-b border-line-subtle py-5" : "w-[284px] shrink-0 border-r border-line-subtle py-6 pr-6"}>
           <p className="font-passage text-[16px] leading-[28px] text-ink">
             In 2019, ecologist Mara Ellis studied 40 city parks. Parks planted with more native flowers drew far more bee species than parks covered mostly in lawn grass. Ellis notes,{" "}
             <span className={cn("rounded-[3px] transition-colors duration-300", b >= 1 && TONE.key)}>however, that park size also varied widely</span>, and{" "}
             <span className={cn("rounded-[3px] transition-colors duration-300", b >= 2 && TONE.evidence)}>larger parks tended to have more native flowers</span>.
           </p>
         </div>
-        <div className="min-w-0 flex-1 py-6 pl-6">
+        <div className={stacked ? "pt-5" : "min-w-0 flex-1 py-6 pl-6"}>
           <p className="font-passage text-[16px] leading-[26px] text-ink">Which choice best describes how Ellis qualifies her finding?</p>
           <div className="mt-5 flex flex-col gap-2.5">
             {CHOICES.map(([l, v]) => {
@@ -323,7 +323,7 @@ function CalPanel({ scene, b, compact }: { scene: SceneId; b: number; compact?: 
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 6, transition: { duration: 0.2 } }}
           transition={{ duration: 0.4, ease: EASE }}
-          className={cn("flex flex-col rounded-2xl bg-surface shadow-float", compact ? "absolute inset-0 p-4" : "absolute top-0 right-0 h-[520px] w-[340px] p-5")}
+          className={cn("flex flex-col rounded-2xl bg-surface shadow-float", compact ? "absolute inset-0 p-4" : "absolute top-0 right-0 h-[480px] w-[340px] p-5")}
           aria-hidden="true"
         >
           <div className="flex items-center gap-2 border-b border-line-subtle pb-3">
@@ -381,16 +381,14 @@ function CalPanel({ scene, b, compact }: { scene: SceneId; b: number; compact?: 
               </div>
             ) : null}
           </div>
-          {compact ? null : (
-            <div className="flex h-11 items-center justify-between rounded-xl bg-surface-2 px-3.5 text-[13px] text-ink-muted">
-              Ask anything
-              <span className="grid size-7 place-items-center rounded-full bg-action text-on-night">
-                <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                  <path d="M8 13V3M4 7l4-4 4 4" />
-                </svg>
-              </span>
-            </div>
-          )}
+          <div className="flex h-11 shrink-0 items-center justify-between rounded-xl bg-surface-2 px-3.5 text-[13px] text-ink-muted">
+            Ask anything
+            <span className="grid size-7 place-items-center rounded-full bg-action text-on-night">
+              <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                <path d="M8 13V3M4 7l4-4 4 4" />
+              </svg>
+            </span>
+          </div>
         </motion.aside>
       ) : null}
     </AnimatePresence>
@@ -470,10 +468,9 @@ function useClock(run: boolean) {
 }
 
 const STAGE_W = 1200;
-const STAGE_H = 640;
-/* phone: the scene alone at a readable size, Cal's panel under it at a fixed height */
-const PHONE_W = 632;
-const PHONE_H = 500;
+const STAGE_H = 580;
+/* phone: the scene alone, laid out for a narrow screen, with Cal's panel under it */
+const PHONE_W = 472;
 
 export function LivePreview() {
   const wrap = React.useRef<HTMLDivElement>(null);
@@ -488,6 +485,15 @@ export function LivePreview() {
   /* scale the fixed stage to the column */
   const [scale, setScale] = React.useState(1);
   const [phone, setPhone] = React.useState(false);
+  /* phone: the frame follows the scene's own height, so there is never empty space under it */
+  const [sceneH, setSceneH] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const el = stage.current;
+    if (!phone || !el) return;
+    const ro = new ResizeObserver(() => setSceneH(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [phone]);
   React.useLayoutEffect(() => {
     const el = wrap.current;
     if (!el) return;
@@ -537,11 +543,11 @@ export function LivePreview() {
       {phone ? (
         <div>
           <div className="rounded-[20px] border border-brand-tint-line bg-brand-tint p-2">
-            <div className="overflow-hidden rounded-xl border border-line bg-surface" style={{ height: PHONE_H * scale }}>
+            <div className="overflow-hidden rounded-xl border border-line bg-surface transition-[height] duration-300 ease-out" style={{ height: sceneH ? sceneH * scale : undefined }}>
               <div ref={stage} className="origin-top-left p-4" style={{ width: PHONE_W, transform: `scale(${scale})` }}>
                 <AnimatePresence mode="wait">
                   <motion.div key={shown.scene} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: EASE }}>
-                    {shown.scene === "list" ? <SceneList b={shown.b} reg={reg} /> : shown.scene === "essay" ? <SceneEssay b={shown.b} reg={reg} /> : <SceneSat b={shown.b} reg={reg} clock={clock} />}
+                    {shown.scene === "list" ? <SceneList b={shown.b} reg={reg} compact /> : shown.scene === "essay" ? <SceneEssay b={shown.b} reg={reg} compact /> : <SceneSat b={shown.b} reg={reg} clock={clock} stacked />}
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -554,7 +560,7 @@ export function LivePreview() {
       ) : (
         <div style={{ height: STAGE_H * scale }}>
         <div ref={stage} className="relative origin-top-left" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
-          <div className="absolute top-[36px] left-0 h-[600px] w-[1160px] rounded-[24px] border border-brand-tint-line bg-brand-tint p-3">
+          <div className="absolute top-[36px] left-0 h-[540px] w-[1160px] rounded-[24px] border border-brand-tint-line bg-brand-tint p-3">
             <div className="flex h-full overflow-hidden rounded-2xl border border-line bg-surface">
               <Sidebar scene={shown.scene} />
               <div className="relative flex-1 px-8 py-7">
