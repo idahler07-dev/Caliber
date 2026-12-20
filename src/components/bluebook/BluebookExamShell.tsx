@@ -917,7 +917,7 @@ export function BluebookExamShell({
                 Back
               </button>
               <button type="button" className="bb-btn-primary" onClick={handleNext}>
-                {currentIndex === totalQuestions - 1 ? "Review" : "Next"}
+                Next
               </button>
             </>
           )}

@@ -33,3 +33,12 @@ describe("mathRuns", () => {
     expect(out).toContain(", what is x?");
   });
 });
+
+describe("spacing", () => {
+  it("keeps the space after a single letter that is not math", () => {
+    const runs = mathRuns("To explain how a deep-sea species locates vents.");
+    expect(runs.map((r) => (r.type === "text" ? r.value : r.tex)).join("")).toBe(
+      "To explain how a deep-sea species locates vents.",
+    );
+  });
+});

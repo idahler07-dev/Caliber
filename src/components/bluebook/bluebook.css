@@ -326,7 +326,7 @@
   max-width: 68ch;
   font-family: var(--bb-font-passage);
   font-size: 16px;
-  line-height: 1.65;
+  line-height: 1.5;
   color: var(--bb-text);
   white-space: pre-line;
 }
@@ -467,7 +467,7 @@
 .bb-stem {
   font-family: var(--bb-font-passage);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.5;
   margin: 0 0 22px;
   color: var(--bb-text);
 }
@@ -490,7 +490,7 @@
   display: flex;
   align-items: flex-start;
   align-items: center;
-  gap: 22px;
+  gap: 16px;
   width: 100%;
   min-height: 60px;
   text-align: left;
@@ -1492,4 +1492,15 @@ html:has(.bb-root) {
     border-top: 1px solid #3a3a3a;
     padding: 32px 24px 40px;
   }
+}
+
+/* Notes lists: Bluebook indents bullets with a hanging indent */
+.bb-passage .bb-li {
+  padding-left: 46px;
+}
+.bb-passage .bb-li-dot {
+  display: inline-block;
+  width: 18px;
+  margin-left: -18px;
+  white-space: pre;
 }

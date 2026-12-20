@@ -136,7 +136,8 @@ export function mathRuns(text: string): MathRun[] {
   const flushMath = () => {
     if (!buf.length) return;
     // trim leading/trailing whitespace and trailing punctuation back to text
-    while (buf.length && /^\s+$/.test(buf[buf.length - 1]!)) buf.pop();
+    let tailSpace = "";
+    while (buf.length && /^\s+$/.test(buf[buf.length - 1]!)) tailSpace = buf.pop()! + tailSpace;
     let joined = buf.join("");
     const trail = TRAIL.exec(joined)?.[0] ?? "";
     joined = joined.slice(0, joined.length - trail.length);
@@ -145,6 +146,7 @@ export function mathRuns(text: string): MathRun[] {
     if (joined && STRONG.test(joined) && !isPlainNumber(joined) && !lone && !prose && balanced(joined)) runs.push({ type: "math", tex: toTex(joined) });
     else flushText(joined);
     flushText(trail);
+    flushText(tailSpace);
     buf = [];
   };
   for (const p of parts) {
