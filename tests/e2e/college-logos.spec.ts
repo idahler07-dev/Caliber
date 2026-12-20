@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-// College logos on the landing page: the ribbon shows each college's mark alone and whole,
-// as a quiet grayscale trust strip at 24px (overhaul brief, Dec 19), and logo tiles never crop a tall crest.
+// College logos on the landing page: the dark band shows each college's seal, whole, with its name
+// beside it (landing redesign, Dec 20), and logo tiles never crop a tall crest.
 test.describe("college logos on the landing page", () => {
-  test("the ribbon shows marks alone, whole, at trust-strip size, with no name text", async ({ page }) => {
+  test("the band shows each seal whole, at trust-strip size, with the college name", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const ribbon = page.getByRole("region", { name: "Colleges in Caliber" });
@@ -13,7 +13,8 @@ test.describe("college logos on the landing page", () => {
     for (const li of await marks.all()) {
       const img = li.locator("img");
       await expect(img).toHaveCount(1);
-      await expect(li).toHaveText(""); // the mark alone, no short name beside it
+      const name = ((await img.getAttribute("alt")) ?? "").replace(/ logo$/, "");
+      await expect(li).toHaveText(name); // the seal and the college's name, nothing else
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       const box = (await img.boundingBox())!;
@@ -26,6 +27,7 @@ test.describe("college logos on the landing page", () => {
   });
 
   test("a college logo stays inside its tile", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // the band scrolls by itself otherwise
     await page.goto("/");
     const logos = page.locator('main img[alt$=" logo"]');
     expect(await logos.count()).toBeGreaterThan(0);

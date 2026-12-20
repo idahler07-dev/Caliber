@@ -113,7 +113,7 @@ function StepCard({ n, title, line, children, delay }: { n: string; title: strin
         <div className="rounded-2xl border border-brand-tint-line bg-surface shadow-[0_1px_2px_rgba(17,17,17,.04)]">{children}</div>
       </div>
       <div className="border-t border-line-subtle p-7 md:p-8">
-        <p className="num text-l-num text-ink-faint">{n}</p>
+        <p className="num text-l-num text-ink-muted">{n}</p>
         <p className="mt-3 text-[22px] leading-7 font-medium tracking-[-0.015em] text-ink">{title}</p>
         <p className="mt-2 text-[16px] leading-6 text-ink-muted">{line}</p>
       </div>
@@ -267,7 +267,7 @@ function CompareScreen() {
     )],
   ];
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Compare three colleges">
       <div className="min-w-[640px] p-6 md:p-10">
         <div className="flex items-center justify-between">
           <p className="text-[24px] font-medium tracking-[-0.02em] text-ink">Compare</p>
@@ -369,7 +369,7 @@ function ScoreCard() {
     <FloatCard>
       <p className="text-[13px] text-ink-muted">Draft 3 score</p>
       <p className="num mt-1 text-[36px] leading-10 font-medium tracking-[-0.03em] text-ink">
-        7.5<span className="text-[18px] text-ink-faint"> / 10</span>
+        7.5<span className="text-[18px] text-ink-muted"> / 10</span>
       </p>
       <div className="mt-4 flex flex-col gap-3">
         {[["Voice", 82], ["Specific detail", 70], ["Structure", 64]].map(([l, v], i) => (
