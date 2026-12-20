@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Browser } from "@playwright/test";
+import { seriousViolations } from "./axe-report";
 import { Client } from "pg";
 
 // Issue #57: the three free tools, Cal's save actions, and the rubric in the essay editor.
@@ -18,8 +19,7 @@ async function db<T>(fn: (c: Client) => Promise<T>): Promise<T> {
 }
 
 async function serious(page: import("@playwright/test").Page) {
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
-  return violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.help}`);
+  return seriousViolations(await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze());
 }
 
 test.describe("free tools", () => {

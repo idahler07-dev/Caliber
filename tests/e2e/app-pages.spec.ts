@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { seriousViolations } from "./axe-report";
 import { adminPages, appPages, ADMIN_STORAGE, STORAGE } from "./routes";
 
 // Same "Every page" checks as pages.spec.ts, for signed-in pages (TESTING.md).
@@ -32,9 +33,8 @@ for (const page of pages) {
 
     test("has no serious accessibility problems", async ({ page: p }) => {
       await p.goto(page.path);
-      const { violations } = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
-      const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      expect(serious.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+      const results = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+      expect(seriousViolations(results)).toEqual([]);
     });
   });
 }

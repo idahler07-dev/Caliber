@@ -62,7 +62,7 @@ export function Textarea({ className, maxLength, showCount, value, defaultValue,
     />
   );
   if (!showCount || !maxLength) return box;
-  const tone = len > maxLength ? "text-bad-ink" : len >= maxLength * 0.9 ? "text-warn-ink" : "text-ink-faint";
+  const tone = len > maxLength ? "text-bad-ink" : len >= maxLength * 0.9 ? "text-warn-ink" : "text-ink-muted";
   return (
     <div className="relative">
       {box}

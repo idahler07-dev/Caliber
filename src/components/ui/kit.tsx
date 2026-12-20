@@ -170,7 +170,7 @@ export function MenuItem({
     >
       {icon ? <span className={cn("[&_svg]:size-4", danger ? "text-bad-ink" : "text-ink-muted")}>{icon}</span> : null}
       <span className="flex-1 truncate">{children}</span>
-      {shortcut ? <span className="font-mono text-caption text-ink-faint">{shortcut}</span> : null}
+      {shortcut ? <span className="font-mono text-caption text-ink-muted">{shortcut}</span> : null}
     </MenuPrimitive.Item>
   );
 }
@@ -553,7 +553,7 @@ export function RangeBar({ low, high, you, min = 400, max = 1600, className }: {
         <span className="absolute inset-y-0 rounded-full bg-viz-5" style={{ left: pct(low), width: `calc(${pct(high)} - ${pct(low)})` }} />
         {you != null ? <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-action ring-2 ring-surface" style={{ left: pct(you) }} /> : null}
       </div>
-      <div className="num mt-1.5 flex justify-between text-caption text-ink-faint">
+      <div className="num mt-1.5 flex justify-between text-caption text-ink-muted">
         <span>{min}</span>
         <span>{max}</span>
       </div>

@@ -471,7 +471,7 @@ function Sidebar({
           <button
             type="button"
             onClick={onSearch}
-            className="press flex h-9 w-full cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-surface pr-2 pl-2.5 text-left text-[14px] leading-5 text-ink-faint hover:border-line-strong"
+            className="press flex h-9 w-full cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-surface pr-2 pl-2.5 text-left text-[14px] leading-5 text-ink-muted hover:border-line-strong"
           >
             <Search className="size-4 text-ink-muted" aria-hidden="true" />
             Search
