@@ -32,6 +32,7 @@ export const appPages = [
   { name: "settings", path: "/settings" },
   { name: "plan", path: "/settings/plan" },
   { name: "parent access", path: "/settings/parent" },
+  { name: "your data", path: "/settings/data" },
   { name: "money", path: "/money" },
   { name: "compare", path: "/colleges/compare" },
 ];

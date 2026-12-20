@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CaliberLogo } from "@/components/ui/logo";
 import { ToolTile } from "@/components/landing/tool-tile";
 import { FREE_TOOLS } from "@/lib/free-tools";
+import { CommandSearch } from "@/components/command-search";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -92,23 +93,22 @@ export function PublicHeader() {
         </div>
 
         <div className="flex items-center gap-2">
+          <CommandSearch />
           <Button asChild variant="ghost" size="sm" className="min-h-11 px-3">
             <Link href="/sign-in">Sign in</Link>
           </Button>
           <Button asChild size="sm" className="hidden min-h-11 px-4 sm:inline-flex">
             <Link href="/sign-in">Start free</Link>
           </Button>
-          <Button
+          <button
             type="button"
-            variant="secondary"
-            size="icon"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className="size-11 md:hidden"
+            className="hitbox-44 press relative grid size-10 place-items-center rounded-[8px] text-ink hover:bg-subtle md:hidden"
           >
-            {open ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}
-          </Button>
+            {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+          </button>
         </div>
       </div>
 
@@ -135,19 +135,16 @@ export function PublicHeader() {
                 Tools
                 <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open/tools:rotate-180" aria-hidden="true" />
               </summary>
-              <div className="mb-3 flex flex-col gap-0.5 rounded-[16px] bg-stage p-2">
+              <div className="mb-3 grid grid-cols-2 gap-2">
                 {FREE_TOOLS.map((t) => (
                   <Link
                     key={t.href}
                     href={t.href}
                     onClick={() => setOpen(false)}
-                    className="group flex min-h-14 items-center gap-3 rounded-[12px] px-2 transition-colors duration-150 hover:bg-background"
+                    className="flex min-h-14 items-center gap-2.5 rounded-[12px] border border-line bg-surface px-2.5"
                   >
-                    <ToolTile id={t.id} size="sm" className="border-stage-line bg-background" />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-ink">{t.label}</span>
-                      <span className="block text-label text-muted-foreground">{t.line}</span>
-                    </span>
+                    <ToolTile id={t.id} size="sm" />
+                    <span className="min-w-0 text-[13px] font-medium text-ink">{t.label}</span>
                   </Link>
                 ))}
               </div>

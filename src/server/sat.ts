@@ -238,7 +238,7 @@ export async function updateReviewTx(tx: TxClient, userId: string, questionId: s
     }
     return;
   }
-  // Only advance once the item is due; practising early does not skip a stage.
+  // Only advance once the item is due; practicing early does not skip a stage.
   if (correct && item.dueAt > now && !item.doneAt) return;
   const n = nextReview(item.stage, correct, now);
   await tx.satReviewItem.update({
@@ -308,14 +308,22 @@ export const MODULE_SIZE = 4;
 export type TestLength = "short" | "full";
 export const FULL_MODULE_SIZE = { RW: 27, MATH: 22 } as const;
 
+/* Math modules end with student-produced responses, about a quarter of them, as on test day. */
+const SPR_SHARE = 0.27;
+
 async function pickQuestionsTx(tx: TxClient, section: Section, difficulties: number[], exclude: string[], n: number) {
   const skills = SKILL_SLUGS.filter((s) => sectionOf(s) === section);
   const pool = await tx.satQuestion.findMany({
     where: { active: true, ...cbFilter(), skill: { in: skills }, difficulty: { in: difficulties }, id: { notIn: exclude } },
     select: { id: true, choicesJson: true },
   });
-  const mcq = pool.filter((q) => Array.isArray(q.choicesJson) && q.choicesJson.length === 4);
-  return shuffle(mcq).slice(0, n).map((q) => q.id);
+  const mcq = shuffle(pool.filter((q) => Array.isArray(q.choicesJson) && q.choicesJson.length === 4));
+  if (section !== "MATH") return mcq.slice(0, n).map((q) => q.id);
+  const spr = shuffle(pool.filter((q) => Array.isArray(q.choicesJson) && q.choicesJson.length === 0));
+  const wantSpr = Math.min(spr.length, Math.floor(n * SPR_SHARE));
+  const mcqPicked = mcq.slice(0, n - wantSpr);
+  const sprPicked = spr.slice(0, n - mcqPicked.length);
+  return [...mcqPicked, ...sprPicked].map((q) => q.id);
 }
 
 export async function startTest(userId: string, section: Section, length: TestLength = "short") {
@@ -389,14 +397,21 @@ export async function getTest(userId: string, id: string) {
 }
 
 export async function answerTest(userId: string, id: string, questionId: string, chosen: string) {
-  if (!["A", "B", "C", "D"].includes(chosen)) return { ok: false as const, error: "bad_choice" as const };
+  const given = chosen.trim();
+  if (given.length > 6) return { ok: false as const, error: "bad_choice" as const };
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sat-test:${id}`}::text))`;
     const t = await tx.satTest.findFirst({ where: { id, userId, status: "IN_PROGRESS" } });
     if (!t) return { ok: false as const, error: "not_found" as const };
     const live = ((t.m2Json as string[] | null) ?? (t.m1Json as string[]));
     if (!live.includes(questionId)) return { ok: false as const, error: "not_in_module" as const };
-    const answers = { ...(t.answersJson as Record<string, string>), [questionId]: chosen };
+    const q = await tx.satQuestion.findUnique({ where: { id: questionId }, select: { choicesJson: true } });
+    const isGridIn = Array.isArray(q?.choicesJson) && q.choicesJson.length === 0;
+    /* An empty answer clears it, so a response you erased isn't graded. */
+    if (given && (isGridIn ? !/^-?[0-9./]{1,5}$/.test(given) : !["A", "B", "C", "D"].includes(given))) return { ok: false as const, error: "bad_choice" as const };
+    const answers = { ...(t.answersJson as Record<string, string>) };
+    if (given) answers[questionId] = given;
+    else delete answers[questionId];
     await tx.satTest.update({ where: { id }, data: { answersJson: answers } });
     return { ok: true as const };
   });
@@ -410,14 +425,21 @@ export async function submitModule(userId: string, id: string) {
     const answers = t.answersJson as Record<string, string>;
     const m1 = t.m1Json as string[];
     const m2 = t.m2Json as string[] | null;
+    /* One check for both kinds: a letter must match; a typed response matches by value (7/2 = 3.5). */
     const keyTx = async (ids: string[]) => {
-      const rows = await tx.satQuestion.findMany({ where: { id: { in: ids } }, select: { id: true, answer: true } });
-      return new Map(rows.map((r) => [r.id, r.answer]));
+      const rows = await tx.satQuestion.findMany({ where: { id: { in: ids } }, select: { id: true, answer: true, choicesJson: true } });
+      const key = new Map(rows.map((r) => [r.id, r]));
+      return (qid: string, given: string | undefined | null) => {
+        const r = key.get(qid);
+        if (!r || !given) return false;
+        const grid = Array.isArray(r.choicesJson) && r.choicesJson.length === 0;
+        return grid ? isGridInCorrect(given, r.answer) : given === r.answer;
+      };
     };
 
     if (!m2) {
       const k = await keyTx(m1);
-      const correct = m1.filter((q) => answers[q] && answers[q] === k.get(q)).length;
+      const correct = m1.filter((q) => k(q, answers[q])).length;
       const route = routeModule2(correct, m1.length);
       const target = Math.max(MODULE_SIZE, m1.length);
       let next = await pickQuestionsTx(tx, t.section as Section, route === "HARD" ? [3, 2] : [1, 2], m1, target);
@@ -432,13 +454,13 @@ export async function submitModule(userId: string, id: string) {
 
     const all = [...m1, ...m2];
     const k = await keyTx(all);
-    const correctIds = all.filter((q) => answers[q] && answers[q] === k.get(q));
+    const correctIds = all.filter((q) => k(q, answers[q]));
     const score = estimateSectionScore(correctIds.length, all.length, (t.route as "HARD" | "EASY") ?? "EASY");
     const now = new Date();
     await tx.satTest.update({ where: { id }, data: { status: "DONE", finishedAt: now, scoreEstimate: score } });
     for (const q of all) {
       const chosen = answers[q] ?? null;
-      const correct = chosen !== null && chosen === k.get(q);
+      const correct = k(q, chosen);
       await tx.satAttempt.create({ data: { userId, questionId: q, chosen, correct, mode: "TEST", testId: id } });
       await updateReviewTx(tx, userId, q, correct, now);
     }

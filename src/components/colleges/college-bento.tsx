@@ -145,11 +145,11 @@ function AdmitTile({ college }: { college: CollegeDetailProp }) {
   const text = oneIn(college.admitRate);
   return (
     <Tile title="Admit rate" icon={Funnel}>
-      {text ? <Big unit="get in">{text}</Big> : <Big>—</Big>}
+      {text ? <Big unit="admit rate">{text}</Big> : <Big>—</Big>}
       <div className="mt-auto flex flex-col gap-2">
         {p != null ? (
           <>
-            <div role="img" aria-label={`${Math.round(p)}% of applicants get in`} className="relative h-3 overflow-hidden rounded-full bg-track">
+            <div role="img" aria-label={`${Math.round(p)}% admit rate`} className="relative h-3 overflow-hidden rounded-full bg-track">
               <Grow to={p} className="bg-ink" />
             </div>
             <div className="text-[13px] text-muted-foreground">

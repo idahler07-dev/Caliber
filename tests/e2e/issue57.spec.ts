@@ -25,8 +25,7 @@ async function serious(page: import("@playwright/test").Page) {
 test.describe("free tools", () => {
   test("English converter compares a Duolingo score", async ({ page }) => {
     await page.goto("/tools/english-converter");
-    await page.getByRole("button", { name: /^Test:/ }).click();
-    await page.getByRole("menuitemradio", { name: /Duolingo English Test/ }).click();
+    await page.getByRole("radiogroup", { name: "Test" }).getByRole("radio", { name: "Duolingo" }).click();
     await page.getByLabel("Overall score").fill("125");
     await expect(page.getByTestId("english-result")).not.toContainText("CEFR");
     await expect(page.getByTestId("english-result")).toContainText("93–97");
@@ -67,11 +66,13 @@ test.describe("free tools", () => {
     for (const p of ["/tools/english-converter", "/tools/round-checker", "/tools/essay-grader"]) expect(xml).toContain(p);
   });
 
-  test("landing shows the three parts, the college ribbon and one footer note", async ({ page }) => {
+  test("landing shows the demo tabs, the college ribbon and one footer note", async ({ page }) => {
     await page.goto("/");
-    for (const name of ["Colleges", "Applications", "SAT® prep"]) {
-      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+    const tabs = page.getByRole("tablist", { name: "Product demo" });
+    for (const name of ["Colleges & aid", "Deadlines", "SAT® + Desmos", "Essay rubric"]) {
+      await expect(tabs.getByRole("tab", { name, exact: true })).toBeVisible();
     }
+    await expect(page.getByRole("heading", { name: "Applications", exact: true })).toBeVisible();
     await expect(page.getByRole("region", { name: "Colleges in Caliber" })).toBeVisible();
     await expect(page.locator("footer")).toContainText("not affiliated with Caliber");
     await expect(page.getByText("Caliber is not affiliated with these colleges.")).toHaveCount(0);

@@ -272,7 +272,7 @@ export function CalChat({
   };
 
   return (
-    <div className={cn("flex h-[420px] w-[min(380px,100%)] flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-lg)]", className)}>
+    <div className={cn("flex h-[420px] w-[min(380px,100%)] flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_0_0_1px_var(--border),var(--sh-lg)]", className)}>
       <div className="flex h-[60px] shrink-0 items-center gap-2.5 border-b px-4">
         <WindowDots className="mr-1.5 max-md:hidden" />
         <span className={cn("grid size-7 place-items-center", seat && "invisible")}>
@@ -312,7 +312,7 @@ export function CalChat({
         </AnimatePresence>
       </div>
       <div className="p-3 pt-0">
-        <div className="flex items-end gap-2 rounded-[22px] bg-white p-1.5 pl-3.5 shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-shadow duration-150 focus-within:shadow-[0_0_0_2px_var(--ink)]">
+        <div className="flex items-end gap-2 rounded-[16px] bg-white p-1.5 pl-3.5 shadow-[0_0_0_1px_var(--input),var(--sh-xs)] transition-shadow duration-150 focus-within:shadow-[0_0_0_2px_var(--ink)]">
           <Textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

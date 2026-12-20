@@ -123,10 +123,10 @@ test.describe("essays UI", () => {
     await expect(picker.getByText(/Official wording from/).first()).toBeVisible();
 
     await picker.getByRole("button", { name: /^Application:/ }).click();
-    await page.getByRole("menuitemradio", { name: "Coalition on Scoir" }).click();
+    await page.getByRole("menuitemradio", { name: "Coalition on Scoir" }).or(page.getByTestId("pick-sheet").getByRole("radio", { name: "Coalition on Scoir" })).click();
     await expect(picker.getByText("Submit an essay on a topic of your choice.")).toBeVisible();
     await picker.getByRole("button", { name: /^Application:/ }).click();
-    await page.getByRole("menuitemradio", { name: /University of California/ }).click();
+    await page.getByRole("menuitemradio", { name: /University of California/ }).or(page.getByTestId("pick-sheet").getByRole("radio", { name: /University of California/ })).click();
     await expect(picker.getByText("What have you done to make your school or your community a better place?")).toBeVisible();
 
     await picker.getByRole("radio", { name: /Supplements/ }).click();
@@ -161,8 +161,7 @@ test.describe("essays UI", () => {
 
   test("the free grader can score against an official prompt", async ({ page }) => {
     await page.goto("/tools/essay-grader");
-    await page.getByRole("button", { name: /^Application/ }).click();
-    await page.getByRole("menuitemradio", { name: "UC", exact: true }).click();
+    await page.getByLabel("Application", { exact: true }).selectOption({ label: "UC" });
     await page.getByLabel("Prompt", { exact: true }).selectOption("uc-6");
     await expect(page.getByTestId("grader-prompt-text")).toContainText("Think about an academic subject that inspires you.");
     await expect(page.getByTestId("grader-words")).toContainText("/ 350");

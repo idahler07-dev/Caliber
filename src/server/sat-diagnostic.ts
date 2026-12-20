@@ -4,8 +4,8 @@ import { SKILLS, type Section } from "@/lib/sat/skills";
 import { cbFilter, ensureBank, PUBLIC_Q, toPublic, updateReviewTx, type PublicQuestion } from "@/server/sat";
 
 /** Free SAT check (issue 62): 3 questions per domain, one of each difficulty where the bank has it. 24 in all. */
-export const DIAGNOSTIC_PER_SKILL = 3;
-export const DIAGNOSTIC_MINUTES = 25;
+import { DIAGNOSTIC_PER_SKILL } from "@/lib/sat/diagnostic";
+export { DIAGNOSTIC_MINUTES, DIAGNOSTIC_PER_SKILL } from "@/lib/sat/diagnostic";
 
 export type DiagnosticResult = {
   sections: { section: Section; range: ScoreRange; label: string; correct: number; total: number }[];

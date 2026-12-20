@@ -1,3 +1,4 @@
+import { canMoveStatus } from "@/lib/admissions/tracker";
 import { prisma } from "@/lib/db";
 import { buildChecklist } from "@/lib/admissions/checklist";
 import { resolveRoundDeadline } from "@/lib/deadlines";
@@ -157,6 +158,11 @@ export async function setApplicationStatus(
     | "DEFERRED"
     | "REJECTED",
 ) {
+  const current = await prisma.application.findFirst({
+    where: { id: applicationId, userId },
+    select: { status: true },
+  });
+  if (!current || !canMoveStatus(current.status, status)) return false;
   const res = await prisma.application.updateMany({
     where: { id: applicationId, userId },
     data: { status },

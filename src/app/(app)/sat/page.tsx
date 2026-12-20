@@ -30,7 +30,7 @@ export default async function SatOverviewPage() {
       <PageHeader
         kicker="Prepare · SAT"
         title="SAT overview"
-        lede="Practise daily. Review what you miss."
+        lede="Practice daily. Review what you miss."
         aside={
           <Button asChild>
             <Link href="/sat/practice"><Play className="size-4" aria-hidden="true" />Practice</Link>

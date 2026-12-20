@@ -184,7 +184,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
           signedIn={signedIn}
           title="Free SAT check"
           lede="A score range and your weakest skills."
-          facts={[`${count} questions`, `About ${minutes} minutes`, "All 8 skill areas"]}
+          facts={[`${count} questions`, `~${minutes} min`, "All 8 skill areas"]}
         />
         <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
           <Card className="gap-5 p-6 sm:p-8">
@@ -192,8 +192,8 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
             <ul className="space-y-3 text-body text-ink-2">
               {[
                 "A score range for Reading and Writing and for Math",
-                "The skills to practise first",
-                "Three questions from each area, easy to hard",
+                "Priority skills to target first",
+                "3 questions per skill area, easy to hard",
                 "No timer. Skip any question.",
               ].map((t) => (
                 <li key={t} className="flex gap-3">
@@ -214,7 +214,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
             </div>
             <p className="text-caption text-muted-foreground">Answers stay in this browser until you save.</p>
           </Card>
-          <div className="dots space-y-4 rounded-[24px] p-4 shadow-[0_0_0_1px_var(--border)] sm:p-8" role="group" aria-label="Example result">
+          <div className="dots space-y-4 rounded-[16px] p-4 shadow-[0_0_0_1px_var(--border)] sm:p-8" role="group" aria-label="Example result">
             <ScorePreview />
             <SkillsPreview />
             <p className="text-center text-caption text-muted-foreground">A short check gives a range, not an official score.</p>
@@ -293,7 +293,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
           onRetry={error === "expired" ? restart : () => { setError(null); void fetchQuestion(saved.token, index); }}
         />
       ) : !q || loadingQ ? (
-        <Card className="items-center justify-center py-16" aria-busy="true"><Spinner className="size-5" /><span className="sr-only">Loading question</span></Card>
+        <Card aria-busy="true"><span className="skeleton h-4 w-1/3" /><span className="skeleton mt-4 h-5 w-full" /><span className="skeleton mt-2 h-5 w-4/5" /><div className="mt-6 space-y-2">{[0, 1, 2, 3].map((i) => <span key={i} className="skeleton h-12 w-full rounded-[8px]" />)}</div><span className="sr-only">Loading question</span></Card>
       ) : (
         <Card className="gap-4 p-6">
           {q.passage ? <p className="whitespace-pre-line text-base leading-relaxed text-ink">{q.passage}</p> : null}

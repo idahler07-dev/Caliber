@@ -8,16 +8,28 @@ import type { NarrativeCheck, ProfileEvaluation } from "@/lib/admissions/evaluat
  * big number, each of the four parts as a true-scale bar out of 25 with its next step, then one
  * sentence on the story the application tells. Readiness, never a chance of admission.
  */
+/* Where each part is improved: the bars are links, so a low score is one tap from its fix. */
+const DIMENSION_HREF: Record<string, string> = {
+  academics: "#academics",
+  testing: "#testing",
+  activities: "#activities",
+  readiness: "/applications",
+};
+
 export function ProfileEvaluationCard({ evaluation }: { evaluation: ProfileEvaluation }) {
   return (
-    <Tile icon={Target} title="Profile evaluation" className="lg:col-span-2">
+    <Tile icon={Target} title="Profile strength" className="lg:col-span-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <Big unit="of 100">{evaluation.total}</Big>
-        <span className="text-[13px] text-muted-foreground">Four parts, 25 points each</span>
+        <Big unit="/ 100">{evaluation.total}</Big>
+        <span className="text-[13px] text-muted-foreground">4 parts · 25 each</span>
       </div>
       <ul className="flex flex-col divide-y border-t">
         {evaluation.dimensions.map((d) => (
-          <li key={d.id} className="flex flex-col gap-2 py-3 last:pb-0">
+          <li key={d.id}>
+            <Link
+              href={DIMENSION_HREF[d.id] ?? "#academics"}
+              className="group -mx-2 flex flex-col gap-2 rounded-[8px] px-2 py-3 transition-colors hover:bg-subtle"
+            >
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-sm text-ink">{d.label}</span>
               <span className="text-sm font-medium text-ink tabular-nums">
@@ -32,7 +44,8 @@ export function ProfileEvaluationCard({ evaluation }: { evaluation: ProfileEvalu
             >
               <Grow to={(d.score / 25) * 100} className={d.score >= 20 ? "bg-ink" : "bg-ink-2"} />
             </div>
-            {d.tips[0] ? <p className="text-[13px] text-muted-foreground">{d.tips[0]}</p> : null}
+            {d.tips[0] ? <p className="text-[13px] text-muted-foreground group-hover:text-ink-2">{d.tips[0]}</p> : null}
+            </Link>
           </li>
         ))}
       </ul>
@@ -45,7 +58,7 @@ const COHESION_LABEL: Record<NarrativeCheck["cohesion"], string> = {
   strong: "Clear thread",
   some: "Partly connected",
   thin: "Not connected yet",
-  unknown: "Too early to tell",
+  unknown: "Add 3 activities to unlock your narrative review.",
 };
 
 export function NarrativeCheckCard({ check }: { check: NarrativeCheck }) {
@@ -70,7 +83,7 @@ export function NarrativeCheckCard({ check }: { check: NarrativeCheck }) {
         </ul>
       ) : null}
       {check.pieces < 3 ? (
-        <Link href="#act-title" className="text-sm text-ink underline underline-offset-4">
+        <Link href="#activities" className="text-sm text-ink underline underline-offset-4">
           Add an activity
         </Link>
       ) : null}

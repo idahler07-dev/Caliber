@@ -2,41 +2,43 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Compass, Globe } from "@/components/ui/icons";
 import { toast } from "sonner";
+import { Compass } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
-import { Card, Input, Label, NativeSelect } from "@/components/ui/controls";
+import { Input, Label } from "@/components/ui/controls";
+import { SelectSheet, type SelectOption } from "@/components/ui/SelectSheet";
 
-const COMMON_TIME_ZONES = [
-  "UTC",
-  "America/New_York",
-  "America/Chicago",
-  "America/Denver",
-  "America/Los_Angeles",
-  "America/Toronto",
-  "America/Sao_Paulo",
-  "Europe/London",
-  "Europe/Berlin",
-  "Europe/Istanbul",
-  "Africa/Lagos",
-  "Africa/Cairo",
-  "Asia/Dubai",
-  "Asia/Karachi",
-  "Asia/Kolkata",
-  "Asia/Dhaka",
-  "Asia/Almaty",
-  "Asia/Bangkok",
-  "Asia/Singapore",
-  "Asia/Shanghai",
-  "Asia/Seoul",
-  "Asia/Tokyo",
-  "Australia/Sydney",
-] as const;
+/* "GMT+5" for a zone, now. */
+function offsetOf(zone: string, now: Date): string {
+  try {
+    const part = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "shortOffset" })
+      .formatToParts(now)
+      .find((p) => p.type === "timeZoneName");
+    return part?.value.replace("GMT", "UTC") || "UTC";
+  } catch {
+    return "";
+  }
+}
 
+function zoneOptions(): SelectOption<string>[] {
+  const now = new Date();
+  const all: string[] =
+    typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : ["UTC"];
+  const zones = all.includes("UTC") ? all : ["UTC", ...all];
+  return zones.map((z) => {
+    const city = z.split("/").pop()!.replace(/_/g, " ");
+    const off = offsetOf(z, now);
+    return { value: z, label: z === "UTC" ? "UTC" : `${city} (${z.split("/")[0]})`, hint: off, keywords: `${z} ${off}` };
+  });
+}
+
+/* General settings as one card: email, display name, time zone. */
 export function SettingsForm({
+  email,
   initialName,
   initialTimeZone,
 }: {
+  email: string;
   initialName: string;
   initialTimeZone: string;
 }) {
@@ -44,38 +46,32 @@ export function SettingsForm({
   const [name, setName] = React.useState(initialName);
   const [timeZone, setTimeZone] = React.useState(initialTimeZone || "UTC");
   const [saving, setSaving] = React.useState(false);
+  const options = React.useMemo(zoneOptions, []);
+  const dirty = name.trim() !== initialName.trim() || timeZone !== initialTimeZone;
 
-  const isPreset = (COMMON_TIME_ZONES as readonly string[]).includes(timeZone);
-
-  function detectBrowserZone() {
+  function detect() {
     try {
-      const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (detected) {
-        setTimeZone(detected);
-        toast(`Detected ${detected}. Click Save to apply.`);
-      }
+      const z = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (z) setTimeZone(z);
     } catch {
-      toast.error("Could not detect browser time zone.");
+      toast.error("Could not detect your time zone.");
     }
   }
 
-  async function handleSave(e: React.FormEvent) {
+  async function save(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     try {
       const res = await fetch("/api/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...(name.trim() ? { name: name.trim() } : {}),
-          timeZone: timeZone.trim() || "UTC",
-        }),
+        body: JSON.stringify({ ...(name.trim() ? { name: name.trim() } : {}), timeZone }),
       });
       if (!res.ok) {
-        toast.error("Enter a valid IANA time zone (e.g. UTC or America/New_York).");
+        toast.error("Could not save. Check the time zone and try again.");
         return;
       }
-      toast.success("Settings saved and deadlines updated to your time zone.");
+      toast.success("Saved. Deadlines now show in your time zone.");
       router.refresh();
     } finally {
       setSaving(false);
@@ -83,92 +79,67 @@ export function SettingsForm({
   }
 
   return (
-    <Card className="p-6">
-      <form onSubmit={handleSave} className="space-y-5">
-        <div className="space-y-1">
-          <h2 className="text-body font-semibold tracking-[-.01em] text-ink">Display name &amp; time zone</h2>
-          <p className="text-sm text-ink-2">
-            Deadlines, home greetings, and email reminders use this time zone. Updating it
-            recalculates Applicant Local deadlines right away.
-          </p>
+    <form onSubmit={save} className="overflow-hidden rounded-[12px] border border-line bg-surface">
+      <dl className="divide-y divide-line">
+        <div className="grid gap-1.5 px-5 py-4 sm:grid-cols-[200px_1fr] sm:items-center">
+          <dt className="text-sm font-medium text-ink">Email</dt>
+          <dd className="min-w-0 text-sm break-all text-ink-2">{email}</dd>
         </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
+        <div className="grid gap-1.5 px-5 py-4 sm:grid-cols-[200px_1fr] sm:items-center">
+          <dt>
             <Label htmlFor="settings-name">Display name</Label>
+          </dt>
+          <dd>
             <Input
               id="settings-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Preferred name"
               maxLength={80}
+              className="max-w-md"
             />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="settings-tz-preset">Common time zones</Label>
-            <NativeSelect
-       id="settings-tz-preset"
-       
-       value={isPreset ? timeZone : "__custom__"}
-       onChange={(e) => {
-                if (e.target.value !== "__custom__") {
-                  setTimeZone(e.target.value);
-                }
-              }}
+          </dd>
+        </div>
+        <div className="grid gap-1.5 px-5 py-4 sm:grid-cols-[200px_1fr] sm:items-start">
+          <dt className="pt-2.5">
+            <span className="text-sm font-medium text-ink">Time zone</span>
+            <span className="block text-[13px] text-muted-foreground">Deadlines and reminders</span>
+          </dt>
+          <dd className="flex max-w-md flex-col gap-2">
+            <SelectSheet
+              label="Time zone"
+              value={timeZone}
+              options={options}
+              onChange={setTimeZone}
+              searchable
+              searchPlaceholder="City or UTC offset"
+              data-testid="tz-select"
+              footer={
+                <button
+                  type="button"
+                  onClick={detect}
+                  className="flex min-h-11 w-full items-center gap-2 rounded-[8px] px-3 text-sm font-medium text-ink hover:bg-subtle"
+                >
+                  <Compass className="size-4" aria-hidden="true" />
+                  Detect automatically
+                </button>
+              }
+            />
+            <button
+              type="button"
+              onClick={detect}
+              className="hitbox-44 self-start text-[13px] text-ink-2 underline underline-offset-4 hover:text-ink"
             >
-              {COMMON_TIME_ZONES.map((z) => (
-                <option key={z} value={z}>
-                  {z}
-                </option>
-              ))}
-              <option value="__custom__">Other IANA time zone...</option>
-            </NativeSelect>
-          </div>
+              Detect automatically
+            </button>
+          </dd>
         </div>
-
-        <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-          <div className="space-y-1.5">
-            <Label htmlFor="settings-tz-iana">IANA time zone identifier</Label>
-            <div className="relative">
-              <Globe
-                className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                id="settings-tz-iana"
-                value={timeZone}
-                onChange={(e) => setTimeZone(e.target.value)}
-                placeholder="UTC"
-                className="pl-9"
-                maxLength={80}
-                required
-              />
-            </div>
-          </div>
-
-          <Button
-            type="button"
-            variant="secondary"
-            className="min-h-11 px-4"
-            onClick={detectBrowserZone}
-          >
-            <Compass className="size-4" aria-hidden="true" />
-            Use my browser time zone
-          </Button>
-        </div>
-
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            disabled={saving}
-            aria-busy={saving}
-            className="min-h-11 px-5"
-          >
-            {saving ? "Saving..." : "Save settings"}
-          </Button>
-        </div>
-      </form>
-    </Card>
+      </dl>
+      <div className="flex justify-end border-t border-line bg-subtle px-5 py-3">
+        <Button type="submit" disabled={saving || !dirty} aria-busy={saving}>
+          {saving ? "Saving…" : "Save"}
+        </Button>
+      </div>
+    </form>
   );
 }

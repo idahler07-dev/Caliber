@@ -922,7 +922,7 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
               )}
               {q?.picker && <ScorePicker key={q.key} {...q.picker} start={Number(given(answers, q.key)) || q.picker.start} onDone={(v) => void answer(String(v))} onLook={look} />}
               {q?.typed && (
-                <motion.form variants={RISE} noValidate className="flex flex-col gap-3 rounded-[22px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]" onSubmit={submitName}>
+                <motion.form variants={RISE} noValidate className="flex flex-col gap-3 rounded-[16px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]" onSubmit={submitName}>
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="onboarding-name">{q.typed.label}</Label>
                     <Input
@@ -997,7 +997,7 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
                       Skipped: {skipped.map((k) => SKIP_NAMES[k]).join(", ")}. You can add {skipped.length === 1 ? "it" : "them"} in your profile.
                     </motion.p>
                   )}
-                  <motion.ol data-recap variants={RISE} aria-label="Your plan, from today to college" className="relative flex flex-col rounded-[22px] bg-white px-5 py-2 shadow-[0_0_0_1px_var(--border)]">
+                  <motion.ol data-recap variants={RISE} aria-label="Your plan, from today to college" className="relative flex flex-col rounded-[16px] bg-white px-5 py-2 shadow-[0_0_0_1px_var(--border)]">
                     {planSteps(answers).map((st, n, all) => (
                       <li key={st.title} className="relative flex gap-4 py-3">
                         {n < all.length - 1 && <span aria-hidden className="absolute top-[30px] bottom-[-14px] left-[5px] w-[2px] rounded-full bg-track" />}

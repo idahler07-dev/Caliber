@@ -1,15 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { DropdownMenu } from "radix-ui";
-import { Check, ChevronDown } from "@/components/ui/icons";
 import { Card, Input, Label, NativeSelect, Textarea } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
 import { RubricCard } from "@/components/essays/rubric-card";
 import { ESSAY_TYPES, type EssayType } from "@/lib/essays/feedback";
 import { countWords } from "@/lib/essays/text";
 import { COLLEGE_SUPPLEMENTS, PLATFORM_GROUPS, findLibraryPrompt, type PlatformId } from "@/lib/essays/library";
-import { PlatformLogo } from "@/components/essays/platform-logo";
 import { cn } from "@/lib/utils";
 
 type Source = PlatformId | "COLLEGES";
@@ -19,63 +16,6 @@ const SOURCES: { value: Source; text: string }[] = [
   ...PLATFORM_GROUPS.map((g) => ({ value: g.id as Source, text: SHORT[g.id] ?? g.name })),
   { value: "COLLEGES", text: "Supplements" },
 ];
-
-/* The logo of an application, fitted inside a fixed box so every logo sits the same. */
-function SourceMark({ value, big }: { value: Source; big?: boolean }) {
-  if (value === "COLLEGES") {
-    return <span className={cn("font-semibold tracking-[-0.01em] text-ink", big ? "text-title" : "text-body")}>Supplements</span>;
-  }
-  return (
-    <span className={cn("flex items-center", big ? "h-10 w-40" : "h-7 w-28")}>
-      <PlatformLogo id={value} decorative className="h-full max-h-full w-auto max-w-full object-contain object-left" />
-    </span>
-  );
-}
-
-/*
- * Which application the prompt comes from (Lumisource-style): the chosen one
- * as one large card with its logo; tapping it opens the list to switch.
- */
-function SourcePicker({ value, onChange }: { value: Source; onChange: (v: Source) => void }) {
-  const current = SOURCES.find((o) => o.value === value)!;
-  return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger
-        aria-label={`Application: ${current.text}`}
-        className="group flex min-h-[76px] w-full cursor-pointer items-center justify-between gap-4 rounded-[18px] bg-white px-5 py-4 text-left shadow-[0_0_0_1px_var(--border),var(--sh-xs)] outline-2 outline-offset-2 outline-transparent transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(23,23,23,.2),var(--sh-sm)] focus-visible:outline-ring data-[state=open]:shadow-[0_0_0_1.5px_var(--violet)]"
-      >
-        <SourceMark value={value} big />
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden="true" />
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          align="start"
-          sideOffset={8}
-          className="z-50 w-[var(--radix-dropdown-menu-trigger-width)] rounded-[18px] bg-white p-2 shadow-[0_0_0_1px_var(--border),var(--sh-lg)] origin-[var(--radix-dropdown-menu-content-transform-origin)] data-[state=open]:animate-[menu-in_140ms_cubic-bezier(0.16,1,0.3,1)]"
-        >
-          <DropdownMenu.RadioGroup value={value} onValueChange={(v) => onChange(v as Source)}>
-            {SOURCES.map((o, i) => (
-              <React.Fragment key={o.value}>
-              {i > 0 ? <DropdownMenu.Separator className="mx-3 h-px bg-border" /> : null}
-              <DropdownMenu.RadioItem
-                key={o.value}
-                value={o.value}
-                className="flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-[12px] px-3 py-2 outline-none data-highlighted:bg-subtle"
-              >
-                <SourceMark value={o.value} />
-                {o.value !== "COLLEGES" ? <span className="sr-only">{o.text}</span> : null}
-                <DropdownMenu.ItemIndicator>
-                  <Check className="size-4 text-violet-text" bold aria-hidden="true" />
-                </DropdownMenu.ItemIndicator>
-              </DropdownMenu.RadioItem>
-              </React.Fragment>
-            ))}
-          </DropdownMenu.RadioGroup>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
-  );
-}
 
 /* A short sample so a visitor on a phone can see the score without pasting a draft. Written for Caliber. */
 const SAMPLE = `My grandmother counts every receipt twice. When I was nine I thought she did not trust the shopkeepers in our Tashkent bazaar. Last winter, helping her sort a shoebox of them, I asked why.
@@ -118,62 +58,67 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
       <ToolHero
         signedIn={isSignedIn}
         title="Essay grader"
-        lede="Paste a draft. Get a score out of 100."
+        lede="Rubric scoring and focused questions, without rewriting your voice."
       />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)] lg:items-start">
         <Card className="gap-4 p-6">
-          <div className="space-y-3">
-            <Label htmlFor="grader-prompt">Prompt</Label>
-            <SourcePicker
-              value={source}
-              onChange={(v) => {
-                setSource(v);
-                setPromptKey("");
-              }}
-            />
-            <NativeSelect id="grader-prompt" value={promptKey} onChange={(e) => pickPrompt(e.target.value)}>
-              <option value="">Any prompt</option>
-              {groups.map((g) =>
-                g.prompts.map((p) => (
-                  <option key={p.key} value={p.key}>
-                    {p.title}
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="grader-app">Application</Label>
+              <NativeSelect
+                id="grader-app"
+                value={source}
+                onChange={(e) => {
+                  setSource(e.target.value as Source);
+                  setPromptKey("");
+                }}
+              >
+                {SOURCES.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.text}
                   </option>
-                )),
-              )}
-              {colleges.map((c) => (
-                <optgroup key={c.id} label={c.shortName ?? c.name}>
-                  {c.sections.flatMap((sec) => sec.prompts).map((p) => (
+                ))}
+              </NativeSelect>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="grader-prompt">Prompt</Label>
+              <NativeSelect id="grader-prompt" value={promptKey} onChange={(e) => pickPrompt(e.target.value)}>
+                <option value="">Any prompt</option>
+                {groups.map((g) =>
+                  g.prompts.map((p) => (
                     <option key={p.key} value={p.key}>
                       {p.title}
                     </option>
-                  ))}
-                </optgroup>
-              ))}
-            </NativeSelect>
-            {picked ? (
-              <div className="rounded-[14px] bg-subtle p-4">
-                {picked.group.kind === "platform" ? (
-                  <PlatformLogo id={picked.group.id} size="md" />
-                ) : (
-                  <div className="text-label font-semibold text-ink">{picked.group.name}</div>
+                  )),
                 )}
-                <p className="mt-2 text-sm leading-relaxed text-ink-2" data-testid="grader-prompt-text">
-                  {picked.prompt}
-                </p>
-              </div>
-            ) : null}
+                {colleges.map((c) => (
+                  <optgroup key={c.id} label={c.shortName ?? c.name}>
+                    {c.sections.flatMap((sec) => sec.prompts).map((p) => (
+                      <option key={p.key} value={p.key}>
+                        {p.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </NativeSelect>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="grader-type">Essay type</Label>
+              <NativeSelect id="grader-type" value={type} onChange={(e) => setType(e.target.value as EssayType)}>
+                {ESSAY_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="grader-type">Essay type</Label>
-            <NativeSelect id="grader-type" value={type} onChange={(e) => setType(e.target.value as EssayType)}>
-              {ESSAY_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
+          {picked ? (
+            <p className="rounded-[8px] bg-subtle px-3.5 py-3 text-sm leading-relaxed text-ink-2" data-testid="grader-prompt-text">
+              {picked.prompt}
+            </p>
+          ) : null}
           {custom ? (
             <div className="space-y-1.5">
               <Label htmlFor="grader-limit">Word limit</Label>
@@ -195,9 +140,9 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
                 <button
                   type="button"
                   onClick={() => setContent(SAMPLE)}
-                  className="-my-2 inline-flex min-h-11 cursor-pointer items-center text-label font-semibold text-violet-text underline-offset-4 hover:underline"
+                  className="hitbox-44 relative rounded-full border border-line px-2.5 py-0.5 text-[12px] font-medium text-ink-2 hover:border-line-strong hover:text-ink"
                 >
-                  Try a sample
+                  Load sample
                 </button>
               )}
             </div>
@@ -213,12 +158,13 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
               />
               <div className="flex items-center justify-end border-t bg-subtle px-3 py-2">
                 <p
-                  className={cn("text-label font-semibold tabular-nums", over ? "text-bad-dark" : "text-ink-2")}
+                  className={cn("text-label font-semibold tabular-nums", over ? "text-accent-brand-hover" : "text-ink-2")}
                   data-testid="grader-words"
                   aria-live="polite"
                 >
                   {words}
                   {limit ? ` / ${limit}` : ""} words
+                  <span className="font-normal text-muted-foreground"> · {words ? Math.max(1, Math.round(words / 200)) : 0} min read</span>
                 </p>
               </div>
             </div>

@@ -246,3 +246,32 @@ export async function sendDueReminders(
   }
   return { checked: due.length, sent, skipped };
 }
+
+/*
+ * Upcoming round deadlines for the colleges on a student's list, for Home
+ * when no tracked deadline exists yet (Dec 19: the panel said "Add colleges"
+ * while colleges were already on the list). The chosen round when there is
+ * one, else every upcoming round of that college.
+ */
+export async function upcomingListRoundDeadlines(userId: string, now = new Date(), take = 4) {
+  const entries = await prisma.listEntry.findMany({
+    where: { userId },
+    select: {
+      roundId: true,
+      college: {
+        select: {
+          id: true,
+          slug: true,
+          name: true,
+          rounds: { where: { deadlineAt: { gte: now } }, orderBy: { deadlineAt: "asc" }, select: { id: true, name: true, deadlineAt: true } },
+        },
+      },
+    },
+  });
+  const rows = entries.flatMap((e) =>
+    e.college.rounds
+      .filter((r) => !e.roundId || r.id === e.roundId)
+      .map((r) => ({ id: `${e.college.id}-${r.id}`, title: `${e.college.name} — ${r.name}`, category: "Application", dueAt: r.deadlineAt, slug: e.college.slug })),
+  );
+  return { listCount: entries.length, rows: rows.sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime()).slice(0, take) };
+}

@@ -3,19 +3,18 @@
  * Caliber's icons, one system (Daler, Dec 18):
  * - 12 core tool icons: components/icons/CaliberIcons.tsx (inline SVG, bulk
  *   duotone, ink/stone/orange), shown inside the warm-stone ToolIcon tile.
- * - Every other icon: Solar Bold Duotone, below. Sizes: 16 in text and small
+ * - Every other icon: a Caliber glyph (components/icons/glyphs.ts). Sizes: 16 in text and small
  *   buttons, 18 to 20 in navigation.
  * Icons are for scanning and acting, never decoration next to a label.
  * Screens import from here, never from the icon library, so the set changes
  * in one place.
  */
 import * as React from "react";
-import { Icon as IconifyIcon } from "@iconify/react";
-import { SOLAR, type SolarName } from "@/components/icons/solar-data";
+import { GLYPHS, type GlyphName } from "@/components/icons/glyphs";
 
 export type IconProps = Omit<React.SVGProps<SVGSVGElement>, "ref"> & {
   size?: number | string;
-  /** Kept so old call sites compile; Solar Bold Duotone has one weight. */
+  /** Active state: the glyph's accent part turns orange. */
   filled?: boolean;
   bold?: boolean;
   duo?: boolean;
@@ -23,32 +22,46 @@ export type IconProps = Omit<React.SVGProps<SVGSVGElement>, "ref"> & {
 export type Icon = React.ComponentType<IconProps>;
 
 /*
- * Utility icons (arrows, chevrons, close, check, trash, add, menu) use Solar
- * Bold Duotone through @iconify/react, from data copied into the repo by
- * scripts/solar-icons.mjs, so nothing loads at runtime (Daler's icon system,
- * Dec 18). The 12 core Caliber icons live in components/icons/CaliberIcons.tsx.
+ * Every icon is a Caliber glyph (components/icons/glyphs.ts): one 24 grid,
+ * 1.75 rounded strokes, one optional accent part. `filled` marks the icon
+ * active: the accent part turns the logo orange. Nothing loads at runtime.
  */
-/* Solar arrows fill only the middle of their 24 box, so they
-   read tiny next to text at the old Phosphor sizes; draw them a step larger. */
-const SCALE: Partial<Record<SolarName, number>> = {
-  arrowRight: 1.25, arrowLeft: 1.25,
-};
-const solar = (n: SolarName, name: string): Icon => {
-  const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, ...p }, ref) => {
-    const px = typeof size === "number" ? Math.round(size * (SCALE[n] ?? 1)) : size;
-    return (
-    <IconifyIcon
-      ref={ref as React.Ref<SVGSVGElement>}
-      icon={SOLAR[n]}
-      width={px}
-      height={px}
+const circ = ([cx, cy, r]: [number, number, number], i: number, fill: boolean) => (
+  <circle key={i} cx={cx} cy={cy} r={r} fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : undefined} />
+);
+const solar = (n: GlyphName, name: string): Icon => {
+  const g = GLYPHS[n] as import("@/components/icons/glyphs").Glyph;
+  const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, filled, ...p }, ref) => (
+    <svg
+      ref={ref}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className={className}
       style={style}
-      aria-hidden={p["aria-hidden"]}
+      aria-hidden={p["aria-hidden"] ?? true}
       aria-label={p["aria-label"]}
-    />
-    );
-  });
+      data-glyph={n}
+    >
+      {g.s ? <path d={g.s} /> : null}
+      {g.c?.map((c, i) => circ(c, i, false))}
+      {g.f ? <path d={g.f} fill="currentColor" stroke="none" /> : null}
+      {g.fc?.map((c, i) => circ(c, i, true))}
+      {g.as || g.af || g.ac || g.afc ? (
+        <g className="caliber-icon-accent" style={filled ? { color: "var(--accent-brand)" } : undefined}>
+          {g.as ? <path d={g.as} /> : null}
+          {g.ac?.map((c, i) => circ(c, i, false))}
+          {g.af ? <path d={g.af} fill="currentColor" stroke="none" /> : null}
+          {g.afc?.map((c, i) => circ(c, i, true))}
+        </g>
+      ) : null}
+    </svg>
+  ));
   I.displayName = name;
   return I as unknown as Icon;
 };
@@ -68,7 +81,7 @@ const stroke = (d: string, name: string): Icon => {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2.25}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -89,7 +102,7 @@ const solidCheck = (name: string): Icon => {
   const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, ...p }, ref) => (
     <svg ref={ref} width={size} height={size} viewBox="0 0 24 24" className={className} style={style} aria-hidden={p["aria-hidden"] ?? true} aria-label={p["aria-label"]}>
       <circle cx="12" cy="12" r="10" fill="currentColor" />
-      <path d="M7.6 12.3l2.9 2.9 5.9-6.1" fill="none" stroke="#fff" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M7.6 12.3l2.9 2.9 5.9-6.1" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ));
   I.displayName = name;
@@ -187,6 +200,8 @@ export const Pause = solar("Pause", "Pause");
 export const Eye = solar("Eye", "Eye");
 export const EyeSlash = solar("EyeSlash", "EyeSlash");
 export const Strikethrough = solar("Strikethrough", "Strikethrough");
+export const Highlighter = solar("Highlighter", "Highlighter");
+export const SearchLine = stroke("M10.75 17.5a6.75 6.75 0 1 0 0-13.5 6.75 6.75 0 0 0 0 13.5zM15.6 15.6l4.15 4.15", "Search");
 export const Formula = solar("Formula", "Formula");
 export const Shuffle = solar("Shuffle", "Shuffle");
 export const Cards = solar("Cards", "Cards");
@@ -194,3 +209,10 @@ export const Exam = solar("Exam", "Exam");
 export const Timer = solar("Timer", "Timer");
 export const Lightbulb = solar("Lightbulb", "Lightbulb");
 export const Navigator = solar("Navigator", "Navigator");
+// Navigation glyphs (Dec 19 overhaul)
+export const CalGlyph = solar("Cal", "CalGlyph");
+export const Receipt = solar("Receipt", "Receipt");
+export const Tools = solar("Tools", "Tools");
+export const Export = solar("Export", "Export");
+export const Send = solar("Send", "Send");
+export const SidebarToggle = solar("SidebarToggle", "SidebarToggle");

@@ -15,7 +15,8 @@ import type {
 } from "@/generated/prisma/client";
 import { Badge, Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
 import { Button } from "@/components/ui/button";
-import { BUDGET_BAND_META, POPULAR_MAJORS } from "@/lib/admissions/countries";
+import { POPULAR_MAJORS } from "@/lib/admissions/countries";
+import { formatBudget, parseUsd } from "@/lib/budget";
 import { evaluateEnglishValidity } from "@/lib/admissions/english-expiry";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
 import { analyzeActivity, COMMON_APP_LIMITS } from "@/lib/admissions/evaluation";
@@ -31,6 +32,7 @@ export type ProfileEditorInitialProps = {
     gpaNormalized4: number | null;
     intendedMajor: string;
     budgetBand: BudgetBand | "";
+    budgetUsd: number | null;
     satStatus: SatStatus | "";
     satTakenScore: string;
     satTargetScore: string;
@@ -149,9 +151,7 @@ export function ProfileEditor({
   const [intendedMajor, setIntendedMajor] = React.useState(
     initial.academics.intendedMajor,
   );
-  const [budgetBand, setBudgetBand] = React.useState<BudgetBand | "">(
-    initial.academics.budgetBand,
-  );
+  const [budgetText, setBudgetText] = React.useState(formatBudget(initial.academics.budgetUsd));
   const [satStatus, setSatStatus] = React.useState<SatStatus | "">(
     initial.academics.satStatus,
   );
@@ -249,7 +249,7 @@ export function ProfileEditor({
         gpaNormalized4Manual:
           manualNum !== null && Number.isFinite(manualNum) ? manualNum : null,
         intendedMajor: intendedMajor.trim() || null,
-        budgetBand: budgetBand || null,
+        budgetUsd: parseUsd(budgetText),
         satStatus: satStatus || null,
         satTakenScore:
           takenNum !== null && Number.isFinite(takenNum) ? takenNum : null,
@@ -392,7 +392,7 @@ export function ProfileEditor({
   return (
     <div className="space-y-6">
       {/* 1. Academics, GPA, Major, Budget, SAT & English */}
-      <Card className="p-6">
+      <Card id="academics" className="scroll-mt-20 p-6">
         <form onSubmit={saveAcademics} className="space-y-6">
           <div className="space-y-1">
             <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
@@ -503,24 +503,27 @@ export function ProfileEditor({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="prof-budget">Annual family budget (private)</Label>
-              <NativeSelect
-        id="prof-budget"
-        
-        value={budgetBand}
-        onChange={(e) => setBudgetBand(e.target.value as BudgetBand | "")}
-              >
-                <option value="">Select budget band</option>
-                {(Object.keys(BUDGET_BAND_META) as BudgetBand[]).map((band) => (
-                  <option key={band} value={band}>
-                    {BUDGET_BAND_META[band].label}
-                  </option>
-                ))}
-              </NativeSelect>
+              <Label htmlFor="prof-budget">Family budget</Label>
+              <div className="relative">
+                <Input
+                  id="prof-budget"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={budgetText}
+                  onChange={(e) => {
+                    const usd = parseUsd(e.target.value);
+                    setBudgetText(usd == null ? "" : formatBudget(usd));
+                  }}
+                  placeholder="$20,000"
+                  className="num pr-12"
+                />
+                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground">/ yr</span>
+              </div>
+              <p className="text-[13px] text-muted-foreground">Same number as Money &amp; Aid. Private.</p>
             </div>
           </div>
 
-          <div className="border-t pt-5">
+          <div id="testing" className="scroll-mt-20 border-t pt-5">
             <h3 className="mb-3 text-sm font-semibold text-ink">SAT® details</h3>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
@@ -693,7 +696,7 @@ export function ProfileEditor({
       </Card>
 
       {/* 2. Activities (up to 10) */}
-      <Card className="space-y-5 p-6">
+      <Card id="activities" className="scroll-mt-20 space-y-5 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
@@ -704,6 +707,15 @@ export function ProfileEditor({
             </p>
           </div>
         </div>
+
+        {initial.activities.length < 3 ? (
+          <div className="flex items-start gap-3 rounded-[12px] border border-accent-brand-border bg-accent-brand-tint px-4 py-3">
+            <span className="num mt-0.5 text-sm font-semibold text-accent-brand-hover">{initial.activities.length}/3</span>
+            <p className="text-sm text-ink">
+              Add {3 - initial.activities.length} more {3 - initial.activities.length === 1 ? "activity" : "activities"}. Three is the minimum for a fair fit score and story check.
+            </p>
+          </div>
+        ) : null}
 
         {initial.activities.length > 0 ? (
           <ul className="divide-y">

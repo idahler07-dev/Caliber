@@ -6,7 +6,7 @@ import {
   GpaConverterTool,
   type ToolCollegeRow,
 } from "@/components/tools/gpa-converter-tool";
-import { computeProfileCompletion } from "@/lib/admissions/profile";
+import { profileStrength } from "@/server/profile-strength";
 import { listCollegesForTools } from "@/server/colleges";
 import { getCurrentUser } from "@/server/session";
 
@@ -46,25 +46,6 @@ export default async function GpaConverterPage() {
   );
 
   if (isSignedInOnboarded && user) {
-    const profileSummary = computeProfileCompletion({
-      ageConfirmedAt: user.ageConfirmedAt,
-      preferredName: user.profile?.preferredName ?? user.name,
-      gradeLevel: user.profile?.gradeLevel,
-      graduationYear: user.profile?.graduationYear,
-      country: user.profile?.country,
-      budgetBand: user.profile?.budgetBand,
-      intendedMajor: user.profile?.intendedMajor,
-      satStatus: user.profile?.satStatus,
-      satTakenScore: user.profile?.satTakenScore,
-      satTargetScore: user.profile?.satTargetScore,
-      gpaNormalized4: user.profile?.gpaNormalized4,
-      gpaRaw: user.profile?.gpaRaw,
-      englishTestType: user.profile?.englishTestType,
-      studyWindow: user.profile?.studyWindow,
-      activitiesCount: user.activities.length,
-      honorsCount: user.honors.length,
-      listCount: user._count.listEntries,
-    });
 
     return (
       <AppShell
@@ -72,7 +53,7 @@ export default async function GpaConverterPage() {
           name: user.profile?.preferredName ?? user.name ?? "Student",
           email: user.email,
           tier: user.subscription?.tier ?? "FREE",
-          profilePercent: profileSummary.percent,
+          profilePercent: await profileStrength(user),
         }}
       >
         <GpaConverterTool colleges={colleges} isSignedIn />
