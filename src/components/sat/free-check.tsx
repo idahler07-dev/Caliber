@@ -5,20 +5,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { AnswerChoice, AnswerGroup, Card } from "@/components/ui/controls";
-import { ArrowLeft, ArrowRight, Check } from "@/components/ui/icons";
+import { ArrowLeft, ArrowRight, Calculator, Check } from "@/components/ui/icons";
 import { ToolHero } from "@/components/tools/tool-hero";
 import { ScorePreview, SkillsPreview } from "@/components/landing/previews";
 import { PageHeader } from "@/components/ui/layout";
 import { ErrorState } from "@/components/ui/states";
 import { Spinner } from "@/components/ui/c-ring";
 import type { DomainRow, ScoreRange } from "@/lib/sat/engine";
-import type { Section } from "@/lib/sat/skills";
+import { sectionOf, type Section } from "@/lib/sat/skills";
 import { DomainTable, SectionRanges } from "./score-report";
 import { FREE_CHECK_RESULT_KEY } from "./claim-free-check";
+import { DesmosWindow } from "./desmos-window";
 
 /** Free SAT check before sign-in (issue 62). Answers stay in this browser until the student saves them. */
 
-type Q = { id: string; passage: string | null; stem: string; choices: string[] };
+type Q = { id: string; skill: string; passage: string | null; stem: string; choices: string[] };
 type Result = {
   sections: { section: Section; range: ScoreRange; label: string; correct: number; total: number }[];
   total: { range: ScoreRange; label: string } | null;
@@ -43,6 +44,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
   const [saved, setSaved] = React.useState<Saved | null>(null);
   const [index, setIndex] = React.useState(0);
   const [questions, setQuestions] = React.useState<Record<number, Q>>({});
+  const [calcOpen, setCalcOpen] = React.useState(false);
   const [loadingQ, setLoadingQ] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<Result | null>(null);
@@ -266,6 +268,9 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
   const chosen = q ? saved.answers[q.id] ?? "" : "";
   const answered = Object.keys(saved.answers).length;
   const last = index === saved.count - 1;
+  const isMath = q ? sectionOf(q.skill) === "MATH" : false;
+  // Reading and Writing has no calculator, as on test day: close it when the question changes section.
+  if (q && !isMath && calcOpen) setCalcOpen(false);
 
   return (
     <div className="space-y-6" data-testid="free-check-run">
@@ -274,7 +279,14 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
           Question {index + 1} of {saved.count}
           <span className="text-muted-foreground"> · {answered} answered</span>
         </p>
-        <Button variant="ghost" size="sm" onClick={restart}>Leave the check</Button>
+        <div className="flex items-center gap-2">
+          {isMath ? (
+            <Button variant="secondary" size="sm" aria-pressed={calcOpen} onClick={() => setCalcOpen((o) => !o)}>
+              <Calculator className="size-4" aria-hidden="true" />Calculator
+            </Button>
+          ) : null}
+          <Button variant="ghost" size="sm" onClick={restart}>Leave the check</Button>
+        </div>
       </div>
       <div
         role="progressbar"
@@ -330,6 +342,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
       <p className="text-caption text-muted-foreground">
         <Link className="underline" href="/sat-prep">About Caliber&apos;s SAT prep</Link>
       </p>
+      {calcOpen && isMath ? <DesmosWindow onClose={() => setCalcOpen(false)} /> : null}
     </div>
   );
 }
