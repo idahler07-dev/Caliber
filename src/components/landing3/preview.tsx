@@ -4,7 +4,7 @@
  * The real app look, playing by itself: three scenes (My list, Essay, SAT), a cursor that
  * clicks, and Cal's panel overlapping the frame. Cal's steps appear as chips on a thin rail
  * and the thing Cal is reading lights up while the rest dims (the spotlight).
- * Desktop draws a fixed 1200 x 640 stage scaled to fit; phone shows the same stage in miniature, as OnePrep does.
+ * Desktop draws a fixed 1200 x 640 stage scaled to fit; phone shows the scene alone at a readable size with Cal's panel under it.
  */
 import * as React from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
@@ -313,7 +313,7 @@ function CalPanel({ scene, b, compact }: { scene: SceneId; b: number; compact?: 
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 6, transition: { duration: 0.2 } }}
           transition={{ duration: 0.4, ease: EASE }}
-          className={cn("flex flex-col rounded-2xl bg-surface shadow-float", compact ? "mt-3 p-4" : "absolute top-0 right-0 h-[520px] w-[340px] p-5")}
+          className={cn("flex flex-col rounded-2xl bg-surface shadow-float", compact ? "absolute inset-0 p-4" : "absolute top-0 right-0 h-[520px] w-[340px] p-5")}
           aria-hidden="true"
         >
           <div className="flex items-center gap-2 border-b border-line-subtle pb-3">
@@ -461,6 +461,9 @@ function useClock(run: boolean) {
 
 const STAGE_W = 1200;
 const STAGE_H = 640;
+/* phone: the scene alone at a readable size, Cal's panel under it at a fixed height */
+const PHONE_W = 632;
+const PHONE_H = 540;
 
 export function LivePreview() {
   const wrap = React.useRef<HTMLDivElement>(null);
@@ -474,10 +477,16 @@ export function LivePreview() {
 
   /* scale the fixed stage to the column */
   const [scale, setScale] = React.useState(1);
+  const [phone, setPhone] = React.useState(false);
   React.useLayoutEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setScale(Math.min(1, el.clientWidth / STAGE_W)));
+    const ro = new ResizeObserver(() => {
+      const w = el.clientWidth;
+      const isPhone = w < 640;
+      setPhone(isPhone);
+      setScale(isPhone ? Math.min(1, (w - 18) / PHONE_W) : Math.min(1, w / STAGE_W));
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -495,7 +504,7 @@ export function LivePreview() {
   const pressed = (scene === "list" && b === 1) || (scene === "essay" && b === 3) || (scene === "sat" && b === 6);
   const [to, setTo] = React.useState<{ x: number; y: number } | null>(null);
   React.useEffect(() => {
-    if (reduced || !cursorKey) {
+    if (reduced || !cursorKey || phone) {
       setTo(null);
       return;
     }
@@ -509,14 +518,31 @@ export function LivePreview() {
       setTo({ x: (a.left - s.left + a.width * 0.6) / k, y: (a.top - s.top + a.height * 0.55) / k });
     });
     return () => window.cancelAnimationFrame(id);
-  }, [cursorKey, reduced, beat]);
+  }, [cursorKey, reduced, beat, phone]);
 
   const label = "Caliber playing by itself: adding a college to My list, getting essay feedback from Cal, and solving an SAT question with Cal's help.";
 
   return (
     <div ref={wrap} className="relative w-full" role="img" aria-label={label}>
-      {/* every width: the same fixed stage, scaled to fit (phone shows the real layout in miniature) */}
-      <div style={{ height: STAGE_H * scale }}>
+      {phone ? (
+        <div>
+          <div className="rounded-[20px] border border-brand-tint-line bg-brand-tint p-2">
+            <div className="overflow-hidden rounded-xl border border-line bg-surface" style={{ height: PHONE_H * scale }}>
+              <div ref={stage} className="origin-top-left p-4" style={{ width: PHONE_W, transform: `scale(${scale})` }}>
+                <AnimatePresence mode="wait">
+                  <motion.div key={shown.scene} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: EASE }}>
+                    {shown.scene === "list" ? <SceneList b={shown.b} reg={reg} /> : shown.scene === "essay" ? <SceneEssay b={shown.b} reg={reg} /> : <SceneSat b={shown.b} reg={reg} clock={clock} />}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+          <div className="relative mt-3 h-[300px]">
+            <CalPanel scene={shown.scene} b={shown.b} compact />
+          </div>
+        </div>
+      ) : (
+        <div style={{ height: STAGE_H * scale }}>
         <div ref={stage} className="relative origin-top-left" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
           <div className="absolute top-[36px] left-0 h-[600px] w-[1160px] rounded-[24px] border border-brand-tint-line bg-brand-tint p-3">
             <div className="flex h-full overflow-hidden rounded-2xl border border-line bg-surface">
@@ -535,7 +561,8 @@ export function LivePreview() {
           <CalPanel scene={shown.scene} b={shown.b} />
           <Cursor to={to} pressed={pressed} />
         </div>
-      </div>
+        </div>
+      )}
 
     </div>
   );
