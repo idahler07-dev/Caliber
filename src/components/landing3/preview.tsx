@@ -4,7 +4,7 @@
  * The real app look, playing by itself: three scenes (My list, Essay, SAT), a cursor that
  * clicks, and Cal's panel overlapping the frame. Cal's steps appear as chips on a thin rail
  * and the thing Cal is reading lights up while the rest dims (the spotlight).
- * Desktop draws a fixed 1200 x 640 stage scaled to fit; phone draws a compact single column.
+ * Desktop draws a fixed 1200 x 640 stage scaled to fit; phone shows the same stage in miniature, as OnePrep does.
  */
 import * as React from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
@@ -77,7 +77,6 @@ const ROWS = [
 const MICHIGAN = { name: "University of Michigan", city: "Ann Arbor, MI", logo: "/college-logos/university-of-michigan-ann-arbor.png", band: "Target", fit: 72, cost: "$31k" };
 
 type Reg = (key: string) => (el: HTMLElement | null) => void;
-const noReg: Reg = () => () => {};
 
 function CollegeRow({ c, dim, lit, compact }: { c: typeof MICHIGAN; dim?: boolean; lit?: boolean; compact?: boolean }) {
   return (
@@ -482,16 +481,16 @@ export function LivePreview() {
 
   return (
     <div ref={wrap} className="relative w-full" role="img" aria-label={label}>
-      {/* desktop and tablet: the fixed stage, scaled */}
-      <div className="hidden md:block" style={{ height: STAGE_H * scale }}>
+      {/* every width: the same fixed stage, scaled to fit (phone shows the real layout in miniature) */}
+      <div style={{ height: STAGE_H * scale }}>
         <div ref={stage} className="relative origin-top-left" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
-          <div className="absolute top-[36px] left-0 h-[600px] w-[1160px] rounded-[24px] bg-surface-2 p-3">
+          <div className="absolute top-[36px] left-0 h-[600px] w-[1160px] rounded-[24px] border border-brand-tint-line bg-brand-tint p-3">
             <div className="flex h-full overflow-hidden rounded-2xl border border-line bg-surface">
               <Sidebar scene={shown.scene} />
               <div className="relative flex-1 px-8 py-7">
                 <div className="w-[560px]">
                   <AnimatePresence mode="wait">
-                    <motion.div key={shown.scene} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: EASE }}>
+                    <motion.div key={shown.scene} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: EASE }}>
                       {shown.scene === "list" ? <SceneList b={shown.b} reg={reg} /> : shown.scene === "essay" ? <SceneEssay b={shown.b} reg={reg} /> : <SceneSat b={shown.b} reg={reg} clock={clock} />}
                     </motion.div>
                   </AnimatePresence>
@@ -504,19 +503,6 @@ export function LivePreview() {
         </div>
       </div>
 
-      {/* phone: one compact column, no cursor */}
-      <div className="md:hidden">
-        <div className="rounded-[24px] bg-surface-2 p-2.5">
-          <div className="h-[640px] overflow-hidden rounded-2xl border border-line bg-surface p-4 [mask-image:linear-gradient(#000_calc(100%-56px),transparent)]">
-            <AnimatePresence mode="wait">
-              <motion.div key={shown.scene} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: EASE }}>
-                {shown.scene === "list" ? <SceneList b={shown.b} reg={noReg} compact /> : shown.scene === "essay" ? <SceneEssay b={shown.b} reg={noReg} compact /> : <SceneSat b={shown.b} reg={noReg} clock={clock} />}
-              </motion.div>
-            </AnimatePresence>
-            <CalPanel scene={shown.scene} b={shown.b} compact />
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

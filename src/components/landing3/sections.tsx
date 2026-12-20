@@ -20,20 +20,23 @@ const WRAP = "mx-auto w-full max-w-[1240px] px-5 md:px-10";
 const SECTION = "py-24 md:py-40";
 
 /* ---------- Hero ---------- */
-function FloatTile({ name, className, delay }: { name: CaliberIconName; className: string; delay: number }) {
-  const reduced = useReducedMotion();
+/* Faint handwritten admissions marks behind the hero only (OnePrep's maths watermark, ~4%). */
+const MARKS: [string, number, number, number][] = [
+  ["1450", 40, 70, -8], ["GPA 3.8", 250, 40, 4], ["EA · Nov 1", 470, 96, -5], ["√x", 700, 50, 6], ["Dear Admissions,", 860, 110, -3],
+  ["800", 1120, 46, 7], ["Reach · Target · Likely", 60, 230, 3], ["x² + 5", 360, 270, -6], ["$31k", 620, 220, 5], ["ED II", 900, 260, -4],
+  ["650 words", 1110, 230, 2], ["RD · Jan 5", 140, 400, -2], ["3.9 / 4.0", 430, 430, 6], ["✓ Essay", 760, 400, -7], ["1520", 1020, 420, 3],
+];
+function HeroMarks() {
   return (
-    <motion.div
-      className={cn("pointer-events-none absolute hidden xl:block", className)}
-      initial={{ opacity: 0, y: 12 }}
-      animate={reduced ? { opacity: 1, y: 0 } : { opacity: 1, y: [0, -6, 0] }}
-      transition={reduced ? { duration: 0.2 } : { opacity: { duration: 0.6, delay: 0.3 + delay * 0.2 }, y: { duration: 4.6, repeat: Infinity, ease: "easeInOut", delay } }}
-      aria-hidden="true"
-    >
-      <span className="block rounded-[20px] bg-surface p-1.5 shadow-float">
-        <ToolIcon name={name} size="lg" className="border-0" />
-      </span>
-    </motion.div>
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] w-full [mask-image:linear-gradient(#000_55%,transparent)]" preserveAspectRatio="xMidYMin slice" viewBox="0 0 1280 520">
+      <g className="fill-ink font-passage italic" opacity="0.045">
+        {MARKS.map(([t, x, y, r]) => (
+          <text key={t} x={x} y={y} fontSize={t.length > 9 ? 30 : 38} transform={`rotate(${r} ${x} ${y})`}>
+            {t}
+          </text>
+        ))}
+      </g>
+    </svg>
   );
 }
 
@@ -41,17 +44,14 @@ export function Hero() {
   const reduced = useReducedMotion();
   const enter = (d: number) => ({ initial: { opacity: 0, y: reduced ? 0 : 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EASE, delay: d } });
   return (
-    <section className="relative pt-14 md:pt-24">
+    <section className="relative overflow-hidden pt-14 md:pt-24">
+      <HeroMarks />
       <div className={cn(WRAP, "relative text-center")}>
-        <FloatTile name="gpa" className="top-[8px] left-[60px] -rotate-6" delay={0} />
-        <FloatTile name="compare" className="top-[200px] left-[150px] rotate-3" delay={1.3} />
-        <FloatTile name="essay" className="top-[24px] right-[70px] rotate-6" delay={0.7} />
-        <FloatTile name="rounds" className="top-[176px] right-[210px] -rotate-3" delay={2} />
-        <motion.h1 className="mx-auto max-w-[760px] text-l-display-sm text-ink md:text-l-display" {...enter(0)}>
+        <motion.h1 className="mx-auto max-w-[900px] text-l-display-sm text-ink md:text-l-display" {...enter(0)}>
           Get into the <Underlined>right</Underlined> college.
         </motion.h1>
-        <motion.p className="mx-auto mt-5 max-w-[560px] text-l-lead-sm text-ink-muted md:mt-6 md:text-l-lead" {...enter(0.08)}>
-          Your list, essays, deadlines and SAT prep, in one calm place.
+        <motion.p className="mx-auto mt-5 max-w-[600px] text-l-lead-sm text-ink-muted md:mt-6 md:text-l-lead" {...enter(0.08)}>
+          Your college list, essays, deadlines and SAT prep in one place, with Cal guiding every step.
         </motion.p>
         <motion.div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row" {...enter(0.16)}>
           <Button asChild size="lg" shape="round" className="h-12 px-6 text-[16px]">
@@ -72,9 +72,12 @@ export function Hero() {
 /* ---------- Logo band (the one dark band) ---------- */
 function MarkLi({ c, hidden }: { c: MarqueeCollege; hidden?: boolean }) {
   return (
-    <li className="flex h-[22px] shrink-0 items-center md:h-7" aria-hidden={hidden || undefined}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- small static marks */}
-      <img src={c.logo} alt={hidden ? "" : `${c.name} logo`} className="block h-full w-auto select-none" draggable={false} />
+    <li className="flex shrink-0 items-center gap-3" aria-hidden={hidden || undefined}>
+      <span className="flex h-[22px] items-center md:h-7">
+        {/* eslint-disable-next-line @next/next/no-img-element -- small static marks */}
+        <img src={c.logo} alt={hidden ? "" : `${c.name} logo`} className="block h-full w-auto select-none" draggable={false} />
+      </span>
+      <span className="font-passage text-[18px] leading-none whitespace-nowrap text-on-night md:text-[22px]">{c.name}</span>
     </li>
   );
 }
@@ -125,8 +128,8 @@ export function LogoBand({ total }: { total: string }) {
 function StepCard({ n, title, line, children, delay }: { n: string; title: string; line: string; children: React.ReactNode; delay: number }) {
   return (
     <Reveal delay={delay} className="overflow-hidden rounded-[20px] border border-line bg-surface">
-      <div className="relative h-[208px] overflow-hidden bg-surface-2 px-7 pt-7 md:h-[220px] md:px-8 md:pt-8">
-        <div className="rounded-2xl border border-line bg-surface p-5">{children}</div>
+      <div className="relative h-[236px] overflow-hidden bg-brand-tint px-6 pt-7 md:h-[248px] md:px-8 md:pt-8">
+        <div className="rounded-2xl border border-brand-tint-line bg-surface shadow-[0_1px_2px_rgba(17,17,17,.04)]">{children}</div>
       </div>
       <div className="border-t border-line-subtle p-7 md:p-8">
         <p className="num text-l-num text-ink-faint">{n}</p>
@@ -136,6 +139,20 @@ function StepCard({ n, title, line, children, delay }: { n: string; title: strin
     </Reveal>
   );
 }
+function Bar({ label, v }: { label: string; v: number }) {
+  return (
+    <div>
+      <div className="flex justify-between text-[13px]">
+        <span className="text-ink-2">{label}</span>
+        <span className="num text-ink-muted">{v}%</span>
+      </div>
+      <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-line-subtle">
+        <motion.span className="block h-full rounded-full bg-brand" initial={{ width: 0 }} whileInView={{ width: `${v}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} />
+      </span>
+    </div>
+  );
+}
+const KIND_TONE: Record<string, string> = { Reach: "bg-win-tint text-win-ink", Target: "bg-surface-2 text-ink-2", Likely: "bg-surface-2 text-ink-2" };
 export function Steps() {
   return (
     <section id="how" className={cn(SECTION, "scroll-mt-16")}>
@@ -143,56 +160,59 @@ export function Steps() {
         <SectionHead title={<>Three steps to your <Underlined>offer</Underlined>.</>} />
         <div className="mt-12 grid gap-4 md:mt-14 lg:grid-cols-3">
           <StepCard n="01" title="Tell us about you" line="Grades, scores, budget and what you want to study." delay={0}>
-            <div className="flex items-center gap-4">
-              <div className="flex-1">
-                <p className="text-[12px] text-ink-muted">Your profile</p>
-                <p className="mt-1 text-[14px] font-medium text-ink">GPA 3.8 · SAT 1450</p>
-                <p className="text-[12px] text-ink-muted">Computer science · $35k a year</p>
+            <div className="p-5">
+              <p className="text-[13px] text-ink-muted">Your profile</p>
+              <div className="mt-1 flex items-baseline gap-5">
+                <p className="num text-[40px] leading-[44px] font-medium tracking-[-0.03em] text-ink">1450</p>
+                <div className="text-[13px] leading-5 text-ink-muted">
+                  <p>SAT</p>
+                  <p className="num text-ink">GPA 3.8</p>
+                </div>
               </div>
-              <span className="relative grid size-16 place-items-center">
-                <svg viewBox="0 0 64 64" className="absolute inset-0 -rotate-90" aria-hidden="true">
-                  <circle cx="32" cy="32" r="28" fill="none" stroke="var(--line-subtle)" strokeWidth="5" />
-                  <circle cx="32" cy="32" r="28" fill="none" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" strokeDasharray="176" strokeDashoffset="44" />
-                </svg>
-                <span className="num text-[15px] font-medium">75%</span>
-              </span>
+              <div className="mt-4 flex flex-col gap-3">
+                <Bar label="Grades" v={86} />
+                <Bar label="Test scores" v={78} />
+                <Bar label="Activities" v={61} />
+              </div>
             </div>
           </StepCard>
           <StepCard n="02" title="Get a balanced list" line="Reach, target and likely colleges that fit your budget." delay={0.08}>
-            <div className="grid grid-cols-3 gap-2">
+            <ul className="divide-y divide-line-subtle">
               {[
-                ["Reach", 18, "/college-logos/stanford-university.png", "Stanford"],
-                ["Target", 63, "/college-logos/university-of-michigan-ann-arbor.png", "Michigan"],
-                ["Likely", 82, "/college-logos/purdue-university-main-campus.png", "Purdue"],
-              ].map(([k, v, src, nm]) => (
-                <div key={k as string} className="rounded-xl border border-line-subtle px-2 py-3 text-center">
-                  <span className="flex justify-center">
-                    <Logo name={nm as string} src={src as string} size={28} />
+                ["Stanford", "/college-logos/stanford-university.png", "Reach", "$18k"],
+                ["Michigan", "/college-logos/university-of-michigan-ann-arbor.png", "Target", "$31k"],
+                ["Purdue", "/college-logos/purdue-university-main-campus.png", "Likely", "$34k"],
+              ].map(([nm, src, k, cost], i) => (
+                <li key={nm} className="flex items-center gap-3 px-4 py-3.5">
+                  <Logo name={nm} src={src} size={28} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] font-medium text-ink">{nm}</p>
+                    <p className="num text-[12px] text-ink-muted">{cost} after aid</p>
+                  </div>
+                  <span className={cn("rounded-md px-2 py-0.5 text-[12px] font-medium", KIND_TONE[k])}>{k}</span>
+                  <span className={cn("grid size-7 place-items-center rounded-full", i < 2 ? "bg-ink text-on-night" : "border border-line-strong text-ink-muted")} aria-hidden="true">
+                    {i < 2 ? <Check className="size-3.5" /> : <span className="text-[16px] leading-none">+</span>}
                   </span>
-                  <p className="num mt-2 text-[18px] font-medium text-ink">{v}%</p>
-                  <p className="text-[11px] text-ink-muted">{k}</p>
-                </div>
-              ))}
-            </div>
-          </StepCard>
-          <StepCard n="03" title="Apply on time" line="Every essay, form and deadline, one checklist." delay={0.16}>
-            <div className="flex items-center justify-between">
-              <p className="text-[14px] font-medium text-ink">Application plan</p>
-              <p className="text-[12px] text-ink-muted">6 of 9 done</p>
-            </div>
-            <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 text-[13px]">
-              {[
-                ["Main essay", true],
-                ["Activities", true],
-                ["Letters", false],
-                ["Final check", false],
-              ].map(([l, d]) => (
-                <li key={l as string} className={cn("flex items-center gap-2", d ? "text-ink" : "text-ink-muted")}>
-                  <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-full", d ? "bg-ink text-on-night" : "border border-line-strong")}>{d ? <Check className="size-3" /> : null}</span>
-                  {l}
                 </li>
               ))}
             </ul>
+          </StepCard>
+          <StepCard n="03" title="Apply on time" line="Every essay, form and deadline, one checklist." delay={0.16}>
+            <div className="flex flex-col">
+              {[
+                { t: "Personal statement", d: "Draft 3 · 612 words", a: "Continue", icon: "essay" as CaliberIconName },
+                { t: "Michigan · Early action", d: "Due Nov 1 · 12 days left", a: "Open", icon: "rounds" as CaliberIconName },
+              ].map((r, i) => (
+                <div key={r.t} className={cn("relative overflow-hidden p-5", i > 0 && "border-t border-line-subtle")}>
+                  <p className="text-[15px] font-medium text-ink">{r.t}</p>
+                  <p className="mt-0.5 text-[13px] text-ink-muted">{r.d}</p>
+                  <span className="mt-3 inline-flex h-7 items-center rounded-full bg-surface-2 px-3 text-[12px] font-medium text-ink-2">{r.a}</span>
+                  <span className="absolute right-4 bottom-3 opacity-90" aria-hidden="true">
+                    <ToolIcon name={r.icon} size="md" />
+                  </span>
+                </div>
+              ))}
+            </div>
           </StepCard>
         </div>
       </div>
@@ -219,7 +239,7 @@ function CompareMock() {
     ["Admit rate", (c) => c.admit],
     ["Cost after aid", (c) => c.cost],
     ["SAT middle 50%", (c) => c.sat],
-    ["Your fit", (c) => <span className="inline-flex items-center gap-2"><span className="h-1 w-12 overflow-hidden rounded-full bg-line-subtle"><motion.span className="block h-full rounded-full bg-ink" initial={{ width: 0 }} whileInView={{ width: `${c.fit}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} /></span>{c.fit}%</span>],
+    ["Your fit", (c) => <span className="inline-flex items-center gap-2"><span className="h-1 w-12 overflow-hidden rounded-full bg-line-subtle"><motion.span className="block h-full rounded-full bg-brand" initial={{ width: 0 }} whileInView={{ width: `${c.fit}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} /></span>{c.fit}%</span>],
   ];
   return (
     <Frame className="p-5 md:p-7">
@@ -481,7 +501,7 @@ function BankDemo() {
         <div key={t as string} className="mt-3 flex items-center gap-3">
           <p className="flex-1 truncate text-[12px] text-ink-2">{t}</p>
           <span className="h-1 w-16 overflow-hidden rounded-full bg-line-subtle">
-            <motion.span className="block h-full rounded-full bg-ink" initial={{ width: 0 }} whileInView={{ width: `${((a as number) / (n as number)) * 100}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} />
+            <motion.span className="block h-full rounded-full bg-brand" initial={{ width: 0 }} whileInView={{ width: `${((a as number) / (n as number)) * 100}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} />
           </span>
           <span className="num w-12 text-right text-[11px] text-ink-muted">
             {a}/{n}

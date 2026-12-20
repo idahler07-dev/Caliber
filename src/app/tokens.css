@@ -38,6 +38,8 @@
   --color-brand-deep: var(--brand-deep);
   --color-win: var(--win);
   --color-win-tint: var(--win-tint);
+  --color-brand-tint: #fdf1e8;
+  --color-brand-tint-line: #f7ddca;
   --color-win-ink: var(--win-ink);
   --color-ok: var(--ok);
   --color-ok-ink: var(--ok-ink);
@@ -70,8 +72,8 @@
 
   /* Type (spec 2). Phone steps come from :root below. */
   /* Landing type (PLAN-v3 section 1): calm display weight 500, phone sizes are the -sm steps. */
-  --text-l-display: 56px;
-  --text-l-display--line-height: 64px;
+  --text-l-display: 64px;
+  --text-l-display--line-height: 72px;
   --text-l-display--letter-spacing: -0.03em;
   --text-l-display--font-weight: 500;
   --text-l-display-sm: 36px;
