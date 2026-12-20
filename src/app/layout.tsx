@@ -6,8 +6,8 @@ import { en } from "@/messages/en";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-/* Serif only for the hero H1 and major section H2s (Daler, Dec 18). */
-const serif = Source_Serif_4({ subsets: ["latin"], weight: ["600"], variable: "--font-serif-display", display: "swap" });
+/* Serif only inside SAT reading passages (Bluebook parity, spec 01 section 2). */
+const serif = Source_Serif_4({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-serif-passage", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
@@ -42,15 +42,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable} ${serif.variable}`}>
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+      <body className="min-h-screen bg-paper font-sans text-ink antialiased">
         <MotionProvider>
           {children}
           <Toaster
-            position="bottom-right"
-            toastOptions={{
-              className:
-                "rounded-[14px] border border-border bg-white text-ink shadow-[var(--sh-md)] font-sans text-sm",
-            }}
+            position="bottom-center"
+            visibleToasts={1}
+            duration={4000}
+            toastOptions={{ unstyled: true, className: "caliber-toast" }}
           />
         </MotionProvider>
       </body>

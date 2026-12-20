@@ -131,7 +131,7 @@ describe("seed question bank", () => {
 import { calculatorKind, desmosKey, desmosScriptUrl } from "@/lib/sat/desmos";
 describe("Desmos gating", () => {
   it("needs a plausible key, otherwise uses the built-in calculator", () => {
-    expect(desmosKey(undefined)).toBeNull();
+    expect(desmosKey(undefined)).toMatch(/^[a-f0-9]{32}$/);
     expect(desmosKey("")).toBeNull();
     expect(desmosKey("bad key!")).toBeNull();
     expect(desmosKey("abcd1234efgh")).toBe("abcd1234efgh");

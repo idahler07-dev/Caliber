@@ -24,3 +24,18 @@
   from { transform: translate(-50%, -50%) scale(0.4); opacity: 0.45; }
   to { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
 }
+
+/* Toast (spec 02 section 19): ink, white 14/20, radius 10, padding 12 16, 320 to 480 wide. */
+.caliber-toast {
+  display: flex; align-items: center; gap: 10px;
+  min-width: 320px; max-width: 480px;
+  padding: 12px 16px; border-radius: 10px;
+  background: var(--ink); color: #fff;
+  font: 400 14px/20px var(--font-sans);
+  box-shadow: var(--shadow-lg);
+}
+.caliber-toast [data-icon] svg { width: 16px; height: 16px; }
+.caliber-toast[data-type="success"] [data-icon] { color: var(--ok); }
+.caliber-toast[data-type="error"] [data-icon] { color: var(--bad); }
+.caliber-toast [data-button] { color: var(--on-night); text-decoration: underline; text-underline-offset: 2px; margin-left: auto; }
+@media (max-width: 767px) { .caliber-toast { min-width: 0; width: calc(100vw - 40px); } }
