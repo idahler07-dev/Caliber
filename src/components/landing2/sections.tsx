@@ -362,7 +362,7 @@ export function FeatureRows() {
     <section className="py-20 md:py-32">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-20 px-5 md:gap-32 md:px-10 xl:px-0">
         {FEATURES.map((f, k) => (
-          <div id={f.id} key={f.id} className="grid scroll-mt-20 items-center gap-8 lg:grid-cols-[440px_640px] lg:justify-between lg:gap-[120px]">
+          <div id={f.id} key={f.id} className={cn("grid scroll-mt-20 items-center gap-8 lg:justify-between lg:gap-[120px]", k % 2 === 1 ? "lg:grid-cols-[640px_440px]" : "lg:grid-cols-[440px_640px]")}>
             <div className={cn(k % 2 === 1 && "lg:order-2")}>
               <Kicker>{f.kicker}</Kicker>
               <h3 className="mt-3 text-[34px] leading-10 font-semibold tracking-[-0.03em] text-ink md:text-[44px] md:leading-12">{f.title}</h3>
@@ -434,7 +434,13 @@ export function NumbersBand({ numbers }: { numbers: { value: number; suffix: str
   if (!numbers.length) return null;
   return (
     <section className="py-16 md:py-24">
-      <div className={cn("mx-auto grid max-w-[1200px] grid-cols-2 px-5 md:px-10 xl:px-0", numbers.length === 4 ? "md:grid-cols-4" : numbers.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
+      {/* Columns keep the width of a 4-up band, so two or three numbers sit centred instead of stretching. */}
+      <div
+        className={cn(
+          "mx-auto grid grid-cols-2 px-5 md:px-10 xl:px-0",
+          numbers.length === 4 ? "max-w-[1200px] md:grid-cols-4" : numbers.length === 3 ? "max-w-[900px] md:grid-cols-3" : "max-w-[600px] md:grid-cols-2",
+        )}
+      >
         {numbers.map((n, k) => (
           <div key={n.label} className={cn("border-line px-4 py-6 md:px-8 md:py-0", k > 0 && "md:border-l", k % 2 === 1 && "max-md:border-l", k >= 2 && "max-md:border-t", numbers.length === 3 && k === 2 && "max-md:col-span-2")}>
             <p className="num text-num-l text-ink md:text-num-xl">
@@ -452,7 +458,7 @@ export function NumbersBand({ numbers }: { numbers: { value: number; suffix: str
 /* ---------- 8. Free tools ---------- */
 export function FreeTools() {
   return (
-    <section className="py-20 md:py-32">
+    <section className="pt-10 pb-12 md:pt-16 md:pb-8">
       <div className="mx-auto max-w-[1200px] md:px-10 xl:px-0">
         <div className="px-5 md:px-0">
           <Kicker>Free tools</Kicker>
@@ -532,7 +538,7 @@ export function Pricing() {
             ]}
           />
         </div>
-        <div className="mt-10 flex flex-col gap-3 text-left md:mt-12 lg:flex-row lg:items-start lg:justify-center lg:gap-4">
+        <div className="mt-10 flex flex-col gap-3 text-left md:mt-12 lg:flex-row lg:items-stretch lg:justify-center lg:gap-4">
           {plans.map((p) => (
             <div key={p.name} className={cn("relative rounded-xl border bg-surface p-8 lg:w-[368px]", p.primary ? "border-action max-lg:order-first" : "border-line")}>
               {p.primary ? (
@@ -649,9 +655,9 @@ export function LandingFooter() {
   return (
     <footer className="border-t border-line bg-paper pt-16 pb-10">
       <div className="mx-auto max-w-[1200px] px-5 md:px-10 xl:px-0">
-        <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
+        <div className="flex flex-col items-start gap-10 lg:flex-row lg:justify-between">
           <CaliberLogo size={28} />
-          <div className="grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-0">
+          <div className="grid w-full grid-cols-2 gap-8 md:grid-cols-4 md:gap-0 lg:w-auto">
             {cols.map(([title, links]) => (
               <div key={title} className="md:w-40">
                 <p className="text-label font-semibold text-ink">{title}</p>

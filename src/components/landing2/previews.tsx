@@ -408,15 +408,15 @@ export function MiniCollege() {
           <p className="text-caption text-ink-muted">Boston, MA</p>
         </div>
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line-subtle bg-line-subtle sm:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line-subtle bg-line-subtle">
         {[
           ["14%", "Admit rate"],
           ["$84,000", "Full cost"],
           ["1450–1540", "SAT middle 50%"],
           ["Need-aware", "International aid"],
         ].map(([v, l]) => (
-          <div key={l} className="bg-surface p-3">
-            <p className="num text-num-s text-ink">{v}</p>
+          <div key={l} className="bg-surface px-4 py-3">
+            <p className="num text-num-s whitespace-nowrap text-ink">{v}</p>
             <p className="mt-0.5 text-caption text-ink-muted">{l}</p>
           </div>
         ))}

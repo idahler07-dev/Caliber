@@ -268,7 +268,7 @@ export function Segmented<T extends string>({
         <ToggleGroupPrimitive.Item
           key={o.value}
           value={o.value}
-          className="relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3.5 text-label text-ink-muted transition-colors duration-(--dur-fast) hover:text-ink-2 data-[state=on]:text-ink [&_svg]:size-4"
+          className="relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3.5 text-label whitespace-nowrap text-ink-muted transition-colors duration-(--dur-fast) hover:text-ink-2 data-[state=on]:text-ink [&_svg]:size-4"
         >
           {value === o.value && (
             <motion.span
