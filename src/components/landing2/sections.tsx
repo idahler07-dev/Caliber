@@ -462,19 +462,19 @@ export function FreeTools() {
           <Kicker>Free tools</Kicker>
           <h2 className="mt-3 text-[34px] leading-10 font-semibold tracking-[-0.03em] text-ink md:text-[44px] md:leading-12">Useful before you sign up.</h2>
         </div>
-        <div className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 md:mt-16 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 lg:grid-cols-4">
+        <div className="no-scrollbar mt-10 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:mt-16 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 lg:grid-cols-4">
           {TOOLS.map((t) => (
             <Link
               key={t.href}
               href={t.href}
-              className="group/t flex h-[200px] w-[280px] shrink-0 snap-start flex-col rounded-lg border border-line bg-surface p-6 transition-[transform,box-shadow,border-color] duration-(--dur-base) ease-standard hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm md:h-[220px] md:w-auto"
+              className="group/t flex min-h-[224px] w-[280px] shrink-0 snap-start flex-col rounded-lg border border-line bg-surface p-6 transition-[transform,box-shadow,border-color] duration-(--dur-base) ease-standard hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm md:w-auto"
             >
               <span className="grid size-12 place-items-center rounded-md bg-action-tint text-ink">
                 <ToolGlyph href={t.href} size={24} />
               </span>
               <span className="mt-5 text-h3 text-ink">{t.title}</span>
               <span className="mt-2 line-clamp-2 text-body-sm text-ink-muted">{t.line}</span>
-              <span className="mt-auto inline-flex items-center gap-1 text-body-sm font-medium text-action">
+              <span className="mt-auto inline-flex items-center gap-1 pt-4 text-body-sm font-medium text-action">
                 Open
                 <span className="transition-transform duration-(--dur-base) group-hover/t:translate-x-0.5">→</span>
               </span>
