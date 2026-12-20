@@ -23,7 +23,18 @@ for (const page of publicPages) {
     });
 
     test("has no serious accessibility problems", async ({ page: p }) => {
+      // axe measures colour at one instant, so a fade caught halfway reads as low contrast.
+      // Check the settled page: reduced motion, every reveal scrolled into view, then back to the top.
+      await p.emulateMedia({ reducedMotion: "reduce" });
       await p.goto(page.path);
+      await p.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 60));
+        }
+        window.scrollTo(0, 0);
+      });
+      await p.waitForTimeout(600);
       const results = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
       expect(seriousViolations(results)).toEqual([]);
     });
