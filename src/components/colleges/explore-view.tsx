@@ -37,6 +37,11 @@ export type ExploreCollegeRow = {
   state: string;
   control: string;
   undergradCount: number | null;
+  satAverage?: number | null;
+  tuitionOutOfState?: number | null;
+  medianEarnings10yr?: number | null;
+  /** Testing policy from Caliber's checked list for 2026-27; null when unchecked. */
+  testPolicy2027?: "REQUIRED" | "TEST_OPTIONAL" | "TEST_BLIND" | null;
   admitRate: number | null;
   sat25: number | null;
   sat75: number | null;
@@ -306,7 +311,7 @@ export function ExploreView({
                     )}
                   >
                     <div role="cell" className="flex min-w-0 items-center gap-3">
-                      <CollegeLogo name={c.name} size={36} />
+                      <CollegeLogo name={c.name} slug={c.slug} size={36} />
                       <div className="min-w-0">
                         <Link href={`/colleges/${c.slug}`} className="t-row block text-ink no-underline underline-offset-4 hover:underline">
                           {c.name}
@@ -341,7 +346,7 @@ export function ExploreView({
                 return (
                   <li key={c.id} className="border-b border-line-subtle px-4 py-3 last:border-b-0">
                     <div className="flex items-start gap-3">
-                      <CollegeLogo name={c.name} size={36} />
+                      <CollegeLogo name={c.name} slug={c.slug} size={36} />
                       <Link href={`/colleges/${c.slug}`} className="t-row line-clamp-2 min-w-0 flex-1 pt-0.5 text-ink no-underline active:opacity-70">
                         {c.name}
                       </Link>

@@ -1,11 +1,10 @@
 /*
- * Fetch a small square logo for every college Caliber imports from College
- * Scorecard (same filter as scripts/import-scorecard.ts: mainly bachelor's
- * colleges with 500+ undergraduates).
+ * Fetch a small square logo for every college Caliber imports
+ * (data/colleges, open degree-granting colleges, about 3,850).
  *
- *   pnpm colleges:logos
+ *   pnpm colleges:logos       (needs open internet; runs in the "College logos" GitHub workflow)
  *
- * 1. College Scorecard: each college's government ID (IPEDS unit ID) and name.
+ * 1. data/colleges: each college's government ID (IPEDS unit ID), name and slug.
  * 2. Wikidata: the college item with that IPEDS ID (property P1771) and its
  *    logo (P154), icon (P2910), coat of arms (P94) and seal (P158) files.
  * 3. Wikimedia Commons: each file's size and licence; we keep the one that
@@ -13,14 +12,12 @@
  * 4. Writes public/college-logos/<slug>.png (fits 96x96, 2x the largest tile),
  *    public/college-logos/sources.json (file page, licence, author per logo)
  *    and src/lib/college-logo-index.ts (which slugs have a logo).
- *
- * Needs open internet. Set COLLEGE_SCORECARD_API_KEY for a higher Scorecard
- * rate limit (falls back to DEMO_KEY).
  */
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { slugifyCollegeName } from "../src/lib/admissions/scorecard";
+import { isDefaultImport, loadCollegeRecords } from "../src/lib/admissions/college-data";
 import {
   commonsFileFromWikidataValue,
   commonsFilePage,
@@ -74,79 +71,12 @@ export async function fetchWithRetry(url: string, init: RequestInit = {}, tries 
   throw last instanceof Error ? last : new Error(String(last));
 }
 
-async function loadScorecardApi(out: College[]): Promise<College[]> {
-  const key = process.env.COLLEGE_SCORECARD_API_KEY || "DEMO_KEY";
-  for (let page = 0; ; page++) {
-    const params = new URLSearchParams({
-      api_key: key,
-      "school.degrees_awarded.predominant": "3",
-      "latest.student.size__range": "500..",
-      sort: "latest.student.size:desc",
-      per_page: "100",
-      page: String(page),
-      fields: "id,school.name,school.state",
-    });
-    const res = await fetchWithRetry(`https://api.data.gov/ed/collegescorecard/v1/schools.json?${params}`);
-    if (!res.ok) throw new Error(`Scorecard HTTP ${res.status} on page ${page}`);
-    const body = (await res.json()) as {
-      metadata: { total: number; per_page: number };
-      results: { id: number | null; "school.name": string | null; "school.state": string | null }[];
-    };
-    for (const r of body.results) {
-      const name = (r["school.name"] ?? "").trim();
-      if (!r.id || !name) continue;
-      out.push({ ipeds: String(r.id), name, state: (r["school.state"] ?? "").trim(), slug: slugifyCollegeName(name) });
-    }
-    console.log(`  Scorecard page ${page + 1}: ${out.length} colleges so far`);
-    if ((page + 1) * body.metadata.per_page >= body.metadata.total || body.results.length === 0) break;
-  }
-  return out;
-}
-
-/*
- * Fallback when the Scorecard API is rate limited (DEMO_KEY is shared): the
- * Urban Institute's copy of the IPEDS directory, which carries the same
- * institution names Scorecard uses. It has every institution, so the logo set
- * is wider than Caliber's 1,520; extra files are simply never shown.
- */
-async function loadIpedsDirectory(): Promise<College[]> {
-  for (const year of [2023, 2022, 2021]) {
-    const out: College[] = [];
-    let url: string | null = `https://educationdata.urban.org/api/v1/college-university/ipeds/directory/${year}/`;
-    try {
-      while (url) {
-        const res = await fetchWithRetry(url);
-        if (!res.ok) throw new Error(`Urban HTTP ${res.status}`);
-        const body = (await res.json()) as {
-          next: string | null;
-          results: { unitid: number; inst_name: string | null; state_abbr: string | number | null; degree_granting?: number | null }[];
-        };
-        for (const r of body.results) {
-          const name = (r.inst_name ?? "").trim();
-          if (!r.unitid || !name || r.degree_granting === 0) continue;
-          out.push({ ipeds: String(r.unitid), name, state: String(r.state_abbr ?? ""), slug: slugifyCollegeName(name) });
-        }
-        console.log(`  IPEDS ${year}: ${out.length} institutions so far`);
-        url = body.next;
-      }
-      if (out.length > 0) return out;
-    } catch (err) {
-      console.warn(`  IPEDS directory ${year} failed: ${err instanceof Error ? err.message : String(err)}`);
-    }
-  }
-  throw new Error("No college list: Scorecard and the IPEDS directory both failed");
-}
-
-/** The college list, and the IPEDS IDs Scorecard confirmed (Caliber's own colleges, fetched first). */
+/** Caliber's colleges (data/colleges, same set as the default import), named by their slug. */
 async function loadScorecard(): Promise<{ colleges: College[]; caliber: Set<string> }> {
-  const partial: College[] = [];
-  try {
-    const colleges = await loadScorecardApi(partial);
-    return { colleges, caliber: new Set(colleges.map((c) => c.ipeds)) };
-  } catch (err) {
-    console.warn(`Scorecard API failed after ${partial.length} colleges (${err instanceof Error ? err.message : String(err)}); using the IPEDS directory.`);
-    return { colleges: await loadIpedsDirectory(), caliber: new Set(partial.map((c) => c.ipeds)) };
-  }
+  const colleges = loadCollegeRecords()
+    .filter(isDefaultImport)
+    .map((c) => ({ ipeds: String(c.scorecardId), name: c.name, state: c.state, slug: c.slug }));
+  return { colleges, caliber: new Set(colleges.map((c) => c.ipeds)) };
 }
 
 export type SourceEntry = { name: string; ipeds: string; wikidata: string; kind: string; file: string; page: string; license: string | null; author: string | null };
@@ -356,6 +286,8 @@ async function main() {
   // Hand-picked files (scripts/college-logo-overrides.ts) win over the Wikidata pick.
   for (const [slug, prev] of Object.entries(previous)) {
     if (prev.kind === "override" && fs.existsSync(path.join(OUT_DIR, `${slug}.png`))) sources[slug] = prev;
+    // Icons from the college's own site (scripts/fetch-college-site-icons.ts) stay until Commons has a logo.
+    if (prev.kind === "site-icon" && !sources[slug] && fs.existsSync(path.join(OUT_DIR, `${slug}.png`))) sources[slug] = prev;
   }
 
   // Drop files from earlier runs that no longer have a logo.

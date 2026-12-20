@@ -15,6 +15,7 @@ import { daysLeft, resolveRoundDeadline, urgency } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
 import { getCollegeDetailBySlug } from "@/server/colleges";
 import { getCurrentUser } from "@/server/session";
+import { collegeFactsFromRow } from "@/server/college-facts";
 
 export const dynamic = "force-dynamic";
 
@@ -168,6 +169,7 @@ export default async function CollegeDetailPage({
     testPolicy: college.testPolicy,
     popularMajors: college.popularMajors,
     websiteUrl: college.websiteUrl,
+    facts: collegeFactsFromRow(college),
     aid: college.aid
       ? {
           intlAidPolicy: college.aid.intlAidPolicy,

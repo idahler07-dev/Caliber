@@ -83,16 +83,18 @@ describe("logo files in the repo", () => {
   const dir = path.resolve(__dirname, "../../public/college-logos");
   const sourcesFile = path.join(dir, "sources.json");
 
-  it("every listed logo has its PNG and a source entry with a Commons page", () => {
+  it("every listed logo has its PNG and a source entry with its page", () => {
     if (COLLEGE_LOGO_SLUGS.size === 0) return; // before the first import
     const sources = JSON.parse(fs.readFileSync(sourcesFile, "utf8")) as {
       notice: string;
-      logos: Record<string, { page: string; file: string }>;
+      logos: Record<string, { page: string; file: string; kind: string }>;
     };
     expect(sources.notice).toMatch(/not affiliated/i);
     for (const slug of COLLEGE_LOGO_SLUGS) {
       expect(fs.existsSync(path.join(dir, `${slug}.png`)), slug).toBe(true);
-      expect(sources.logos[slug]?.page, slug).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      // Commons files link their file page; site icons link the icon on the college's own site.
+      const entry = sources.logos[slug];
+      expect(entry?.page, slug).toMatch(entry?.kind === "site-icon" ? /^https?:\/\// : /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     }
   });
 
