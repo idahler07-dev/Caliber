@@ -69,6 +69,39 @@
   --color-scrim: var(--scrim);
 
   /* Type (spec 2). Phone steps come from :root below. */
+  /* Landing type (PLAN-v3 section 1): calm display weight 500, phone sizes are the -sm steps. */
+  --text-l-display: 56px;
+  --text-l-display--line-height: 64px;
+  --text-l-display--letter-spacing: -0.03em;
+  --text-l-display--font-weight: 500;
+  --text-l-display-sm: 36px;
+  --text-l-display-sm--line-height: 42px;
+  --text-l-display-sm--letter-spacing: -0.03em;
+  --text-l-display-sm--font-weight: 500;
+  --text-l-h2: 44px;
+  --text-l-h2--line-height: 52px;
+  --text-l-h2--letter-spacing: -0.025em;
+  --text-l-h2--font-weight: 500;
+  --text-l-h2-sm: 30px;
+  --text-l-h2-sm--line-height: 36px;
+  --text-l-h2-sm--letter-spacing: -0.025em;
+  --text-l-h2-sm--font-weight: 500;
+  --text-l-h3: 32px;
+  --text-l-h3--line-height: 38px;
+  --text-l-h3--letter-spacing: -0.02em;
+  --text-l-h3--font-weight: 500;
+  --text-l-h3-sm: 24px;
+  --text-l-h3-sm--line-height: 30px;
+  --text-l-h3-sm--letter-spacing: -0.02em;
+  --text-l-h3-sm--font-weight: 500;
+  --text-l-lead: 20px;
+  --text-l-lead--line-height: 30px;
+  --text-l-lead-sm: 17px;
+  --text-l-lead-sm--line-height: 26px;
+  --text-l-num: 28px;
+  --text-l-num--line-height: 32px;
+  --text-l-num--font-weight: 300;
+  --shadow-float: 0 12px 40px rgba(17, 17, 17, 0.1), 0 0 0 1px rgba(17, 17, 17, 0.04);
   --text-display-xl: var(--fs-display-xl);
   --text-display-xl--line-height: var(--lh-display-xl);
   --text-display-xl--letter-spacing: -0.035em;

@@ -59,22 +59,19 @@ test.describe("free tools", () => {
   test("tools are in the footer and the sitemap", async ({ page, request }) => {
     await page.goto("/");
     const footer = page.locator("footer");
-    for (const name of ["English converter", "Round checker", "Essay grader"]) {
+    for (const name of ["English test converter", "Round checker", "Essay grader"]) {
       await expect(footer.getByRole("link", { name })).toBeVisible();
     }
     const xml = await (await request.get("/sitemap.xml")).text();
     for (const p of ["/tools/english-converter", "/tools/round-checker", "/tools/essay-grader"]) expect(xml).toContain(p);
   });
 
-  test("landing shows the demo tabs, the college ribbon and one footer note", async ({ page }) => {
+  test("landing shows the live preview, the college band and one footer note", async ({ page }) => {
     await page.goto("/");
-    const tabs = page.getByRole("tablist", { name: "Product demo" });
-    for (const name of ["Colleges & aid", "Deadlines", "SAT® + Desmos", "Essay rubric"]) {
-      await expect(tabs.getByRole("tab", { name, exact: true })).toBeVisible();
-    }
-    await expect(page.getByRole("heading", { name: "Applications", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Get into the right college.");
+    await expect(page.getByRole("img", { name: /Caliber playing by itself/ }).first()).toBeAttached();
     await expect(page.getByRole("region", { name: "Colleges in Caliber" })).toBeVisible();
-    await expect(page.locator("footer")).toContainText("not affiliated with Caliber");
+    await expect(page.locator("footer")).toContainText("Not affiliated with College Board or any college.");
     await expect(page.getByText("Caliber is not affiliated with these colleges.")).toHaveCount(0);
   });
 });

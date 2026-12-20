@@ -1,12 +1,12 @@
-import { LandingNav } from "@/components/landing2/nav";
-import { FeatureRows, FinalCta, FreeTools, Hero, LandingFooter, Marquee, NumbersBand, PracticeShowcase, Pricing, Questions, ScrollStory } from "@/components/landing2/sections";
+import { LandingNav } from "@/components/landing3/nav";
+import { Everything, FeatureRows, FinalCta, Hero, LandingFooter, LogoBand, NumbersBand, Pricing, Questions, Steps } from "@/components/landing3/sections";
 import { prisma } from "@/lib/db";
 import { countColleges } from "@/server/college-scope";
 
 /*
- * Landing page (spec 03 layout, approved warm-stone look): nav, hero with the real Home screen in
- * a product frame, college marquee, pinned scroll story, feature rows, practice
- * showcase, numbers band, free tools, pricing, questions, final call, footer.
+ * Landing page (PLAN-v3 section 3): nav, centred hero with the live product preview,
+ * dark college band, three steps, four feature rows, numbers, bento, pricing,
+ * questions, final call, footer.
  * Every number on the page comes from the database; a number that isn't real
  * is dropped, never invented.
  */
@@ -37,12 +37,11 @@ export default async function LandingPage() {
       <LandingNav />
       <main>
         <Hero />
-        <Marquee total={total} />
-        <ScrollStory />
+        <LogoBand total={total} />
+        <Steps />
         <FeatureRows />
-        <PracticeShowcase />
         <NumbersBand numbers={band} />
-        <FreeTools />
+        <Everything />
         <Pricing />
         <Questions />
         <FinalCta />
