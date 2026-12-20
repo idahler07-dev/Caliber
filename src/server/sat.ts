@@ -238,7 +238,7 @@ export async function updateReviewTx(tx: TxClient, userId: string, questionId: s
     }
     return;
   }
-  // Only advance once the item is due; practising early does not skip a stage.
+  // Only advance once the item is due; practicing early does not skip a stage.
   if (correct && item.dueAt > now && !item.doneAt) return;
   const n = nextReview(item.stage, correct, now);
   await tx.satReviewItem.update({

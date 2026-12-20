@@ -21,7 +21,7 @@ function Overlay() {
   return (
     <D.Overlay forceMount asChild>
       <motion.div
-        className="fixed inset-0 z-[70] bg-ink/40 backdrop-blur-[2px]"
+        className="fixed inset-0 z-[70] bg-[rgba(17,17,17,0.32)]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, transition: { duration: 0.2, ease: EO } }}
         exit={{ opacity: 0, transition: { duration: 0.15, ease: EI } }}
@@ -60,7 +60,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
             <Overlay />
             <D.Content forceMount asChild>
               <motion.div
-                className="fixed top-1/2 left-1/2 z-[70] w-[min(440px,calc(100vw-32px))] rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(23,23,23,.06),var(--sh-lg)] outline-none"
+                className="fixed top-1/2 left-1/2 z-[70] w-[min(440px,calc(100vw-32px))] rounded-[16px] border border-line bg-white p-6 shadow-[var(--sh-lg)] outline-none"
                 style={{ x: "-50%", y: "-50%" }}
                 initial={{ opacity: 0, scale: still ? 1 : 0.96 }}
                 animate={{ opacity: 1, scale: 1, transition: { duration: 0.2, ease: EO } }}
@@ -99,7 +99,7 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
               <motion.div
                 className={cn(
                   "fixed z-[70] flex flex-col bg-white shadow-[var(--sh-lg)] outline-none",
-                  phone ? "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[28px] pb-[env(safe-area-inset-bottom)]" : "inset-y-0 right-0 w-[420px] rounded-l-[20px]",
+                  phone ? "inset-x-0 bottom-0 max-h-[75dvh] rounded-t-[20px] pb-[env(safe-area-inset-bottom)]" : "inset-y-0 right-0 w-[420px] rounded-l-[20px]",
                 )}
                 initial={still ? { opacity: 0 } : from}
                 animate={{ x: 0, y: 0, opacity: 1, transition: { duration: 0.3, ease: EO } }}

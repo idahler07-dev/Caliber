@@ -22,7 +22,6 @@ import { signOut } from "next-auth/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   CalGlyph,
-  CalendarClock,
   CheckSquare,
   ChevronDown,
   CreditCard,
@@ -42,7 +41,7 @@ import {
 } from "@/components/ui/icons";
 import type { Icon as IconType } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/controls";
-import { CaliberLogo, CaliberMark } from "@/components/ui/logo";
+import { CaliberLogo } from "@/components/ui/logo";
 import { ToolTile } from "@/components/landing/tool-tile";
 import { FREE_TOOLS, type ToolId } from "@/lib/free-tools";
 import { cn } from "@/lib/utils";
@@ -146,6 +145,7 @@ const TITLES: [string, string, string?][] = [
   ["/profile", "Profile"],
   ["/settings/plan", "Plan & billing", "Settings"],
   ["/settings/parent", "Parent access", "Settings"],
+  ["/settings/data", "Your data", "Settings"],
   ["/settings", "Settings"],
   ["/manage", "College admin"],
   ["/home", "Home"],
@@ -157,6 +157,7 @@ const QUICK_LINKS: Hit[] = [
   { href: "/profile", label: "Profile", group: "Pages" },
   { href: "/settings", label: "Settings", group: "Pages" },
   { href: "/settings/plan", label: "Plan & billing", group: "Pages" },
+  { href: "/settings/data", label: "Your data", group: "Pages" },
   { href: "/settings/parent", label: "Parent access", group: "Pages" },
   ...FREE_TOOLS.map((t) => ({ href: t.href, label: t.label, group: "Tools" as const, tool: t.id })),
 ];
@@ -356,11 +357,11 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
               )}
             >
               <User filled={isMatch(pathname, ["/profile"])} className="size-[18px] shrink-0 text-ink-muted group-aria-[current=page]/link:text-ink" aria-hidden="true" />
-              {collapsed ? <Tip>Profile {user.profilePercent}%</Tip> : (
+              {collapsed ? <Tip>Profile strength {user.profilePercent}/100</Tip> : (
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="flex items-center justify-between text-sm">
                     Profile
-                    <span className="num text-xs font-medium text-muted-foreground">{user.profilePercent}%</span>
+                    <span className="num text-xs font-medium text-muted-foreground">{user.profilePercent}/100</span>
                   </span>
                   <span className="h-1 overflow-hidden rounded-full bg-soft" aria-hidden="true">
                     <span className="block h-full rounded-full bg-ink" style={{ width: `${Math.min(100, Math.max(0, user.profilePercent))}%` }} />
@@ -464,10 +465,10 @@ function NavGroup({ title, collapsed, children }: { title: string | null; collap
   );
 }
 
-/* Labels fade out in 90ms before the sidebar narrows, and back in after it widens. */
+/* Labels drop out at once; the width then closes after 90ms, so nothing wraps mid-collapse. */
 function Label({ collapsed, children }: { collapsed: boolean; children: React.ReactNode }) {
   if (collapsed) return null;
-  return <span className="relative truncate motion-safe:animate-[label-in_160ms_ease-out_120ms_both]">{children}</span>;
+  return <span className="relative truncate">{children}</span>;
 }
 
 /* Right-side tooltip for the closed sidebar, after 120ms. */

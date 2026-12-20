@@ -194,6 +194,18 @@ model User {
   satTests       SatTest[]
   subscription   Subscription?
   parentAccesses ParentAccess[]
+  planWaitlist   PlanWaitlist[]
+}
+
+/// A student asked to hear when a paid plan opens (checkout not live yet). One row per plan.
+model PlanWaitlist {
+  id        String           @id @default(cuid())
+  userId    String
+  tier      SubscriptionTier
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tier])
 }
 
 model Account {
@@ -250,6 +262,8 @@ model StudentProfile {
   country           String?
   intendedMajor     String?
   budgetBand        BudgetBand?
+  /// Yearly amount the family can pay, USD. One store for Profile and Money & Aid; budgetBand is derived from it. Never shown on parent links.
+  budgetUsd         Int?
   satStatus         SatStatus?
   satTakenScore     Int?
   satTargetScore    Int?

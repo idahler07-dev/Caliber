@@ -19,5 +19,8 @@
 /* Menus and popovers open from just above, slightly small, in 140ms (design/LAYOUT-PLAN.md). */
 @keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.985); } }
 
-/* Sidebar labels come back after the width has opened (app-shell.tsx). */
-@keyframes label-in { from { opacity: 0; } }
+/* ShowcaseStage click ring: 0.4 → 1.8, fading out (pass 3.2) */
+@keyframes demo-ripple {
+  from { transform: translate(-50%, -50%) scale(0.4); opacity: 0.45; }
+  to { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
+}

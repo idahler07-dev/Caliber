@@ -1029,3 +1029,87 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+/* ---------- Annotate: highlights, underline, notes (pass 4) ---------- */
+.bb-root .bb-annot-wrap { position: relative; }
+.bb-root .bb-passage.is-annotating { cursor: text; }
+.bb-root .bb-passage.is-annotating ::selection { background: #fde68a; }
+.bb-root .bb-hl { color: inherit; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; cursor: pointer; }
+.bb-root .bb-hl-yellow { background: #fde68a; }
+.bb-root .bb-hl-pink { background: #fbcfe8; }
+.bb-root .bb-hl-blue { background: #bfdbfe; }
+.bb-root .bb-hl-underline { background: transparent; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.bb-root .bb-hl.has-note { box-shadow: inset 0 -2px 0 var(--bb-ink); }
+.bb-root .bb-hl-toolbar,
+.bb-root .bb-note-pop {
+  position: absolute;
+  z-index: 40;
+  transform: translate(-50%, calc(-100% - 8px));
+  background: #fff;
+  border: 1px solid var(--bb-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  font-family: var(--bb-font-ui);
+}
+.bb-root .bb-hl-toolbar { display: flex; align-items: center; gap: 6px; padding: 6px; }
+.bb-root .bb-hl-swatch { width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--bb-border); cursor: pointer; }
+.bb-root .bb-hl-swatch[aria-pressed="true"] { outline: 2px solid var(--bb-blue); outline-offset: 1px; }
+.bb-root .bb-hl-swatch-yellow { background: #fde68a; }
+.bb-root .bb-hl-swatch-pink { background: #fbcfe8; }
+.bb-root .bb-hl-swatch-blue { background: #bfdbfe; }
+.bb-root .bb-hl-swatch-underline { background: #fff linear-gradient(var(--bb-ink), var(--bb-ink)) center 70% / 12px 2px no-repeat; }
+.bb-root .bb-hl-note-btn { height: 24px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--bb-border); background: #fff; font-size: 12px; font-weight: 600; color: var(--bb-ink); cursor: pointer; }
+.bb-root .bb-note-pop { width: 260px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.bb-root .bb-note-styles { display: flex; gap: 6px; }
+.bb-root .bb-note-input { width: 100%; min-height: 72px; resize: vertical; border: 1px solid var(--bb-border); border-radius: 6px; padding: 6px 8px; font: 16px/1.4 var(--bb-font-ui); color: var(--bb-ink); }
+@media (min-width: 768px) { .bb-root .bb-note-input { font-size: 14px; } }
+.bb-root .bb-note-actions { display: flex; justify-content: space-between; }
+.bb-root .bb-note-delete { background: none; border: 0; color: var(--bb-red); font-size: 13px; font-weight: 600; cursor: pointer; }
+.bb-root .bb-note-save { background: var(--bb-blue); color: #fff; border: 0; border-radius: 999px; padding: 4px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.bb-root .bb-tool-btn.is-pressed { color: var(--bb-blue); }
+
+/* Break and finish screens */
+.bb-root .bb-break {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  background: var(--bb-bg);
+  color: var(--bb-ink);
+}
+.bb-root .bb-break-kicker {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bb-muted);
+}
+.bb-root .bb-break-title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.bb-root .bb-break-clock {
+  font-size: 56px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.bb-root .bb-break-note {
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--bb-muted);
+}
+.bb-root a.bb-btn-primary {
+  text-decoration: none;
+  display: inline-block;
+}
+
+/* The exam fills the window: no reserved scrollbar gutter from the app's page rules. */
+html:has(.bb-root) {
+  scrollbar-gutter: auto;
+  overflow: hidden;
+}

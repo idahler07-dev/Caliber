@@ -48,13 +48,13 @@ test.describe("Cal", () => {
     expect(d.reply).toMatch(/can't write or rewrite your essay/i);
   });
 
-  test("Free plan stops after 5 messages a day", async ({ request }) => {
-    for (let i = 0; i < 5; i++) {
+  test("basic answers (no API key) never spend the daily allowance", async ({ request }) => {
+    const before = (await (await request.get("/api/cal")).json()).status;
+    expect(before.ai).toBe(false);
+    for (let i = 0; i < 6; i++) {
       expect((await request.post("/api/cal", { data: { message: `question ${i}` } })).status()).toBe(200);
     }
-    const sixth = await request.post("/api/cal", { data: { message: "one more" } });
-    expect(sixth.status()).toBe(402);
-    expect((await (await request.get("/api/cal")).json()).status.left).toBe(0);
+    expect((await (await request.get("/api/cal")).json()).status.left).toBe(before.left);
   });
 
   test("a user cannot open another user's conversation", async ({ request, browser }) => {

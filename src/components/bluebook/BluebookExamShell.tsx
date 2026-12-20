@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AnswerValue, BluebookExamShellProps, OptionKey } from "./types";
 import { BluebookSprDirections, BluebookSprInput } from "./BluebookSprInput";
+import { BluebookPassage, type Annotation } from "./BluebookPassage";
 import { BluebookReferenceModal } from "./BluebookReferenceModal";
 import "./bluebook.css";
 
@@ -39,6 +40,30 @@ export function BluebookExamShell({
   const [eliminated, setEliminated] = useState<Record<string, Set<OptionKey>>>({});
   const [elimMode, setElimMode] = useState(false);
 
+  // Annotate: highlights and notes per question, kept in this browser per module
+  const [annotating, setAnnotating] = useState(false);
+  const [notes, setNotes] = useState<Record<string, Annotation[]>>({});
+  const notesKey = `bb-notes:${module.id}`;
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(notesKey);
+      setNotes(raw ? JSON.parse(raw) : {});
+    } catch {
+      setNotes({});
+    }
+  }, [notesKey]);
+  const setNotesFor = useCallback(
+    (qid: string) => (next: Annotation[]) =>
+      setNotes((prev) => {
+        const all = { ...prev, [qid]: next };
+        try {
+          window.localStorage.setItem(notesKey, JSON.stringify(all));
+        } catch {}
+        return all;
+      }),
+    [notesKey],
+  );
+
   // Chrome Overlays
   const [directionsOpen, setDirectionsOpen] = useState(false);
   const [navigatorOpen, setNavigatorOpen] = useState(false);
@@ -60,9 +85,17 @@ export function BluebookExamShell({
   answersRef.current = answers;
 
   useEffect(() => {
-    endsAtRef.current = Date.now() + module.durationSeconds * 1000;
+    // moduleEndsAt survives a reload: read it back if this module is still running
+    const key = `bb-ends:${module.id}`;
+    let ends = Date.now() + module.durationSeconds * 1000;
+    try {
+      const saved = Number(window.localStorage.getItem(key));
+      if (saved > Date.now() && saved <= ends) ends = saved;
+      else window.localStorage.setItem(key, String(ends));
+    } catch {}
+    endsAtRef.current = ends;
     expiredFiredRef.current = false;
-    setOwnSeconds(module.durationSeconds);
+    setOwnSeconds(Math.max(0, Math.ceil((ends - Date.now()) / 1000)));
     setCurrentIndex(0);
   }, [module.id, module.durationSeconds]);
 
@@ -79,10 +112,22 @@ export function BluebookExamShell({
   useEffect(() => {
     if (untimed || secondsLeft > 0 || expiredFiredRef.current) return;
     expiredFiredRef.current = true;
+    try {
+      window.localStorage.removeItem(`bb-ends:${module.id}`);
+    } catch {}
     setStage("review");
     setNavigatorOpen(false);
     onTimeExpired?.(answersRef.current);
-  }, [secondsLeft, untimed, onTimeExpired]);
+  }, [secondsLeft, untimed, onTimeExpired, module.id]);
+
+  /* A submitted module starts fresh next time: drop its saved end time and notes. */
+  const submitModule = useCallback(() => {
+    try {
+      window.localStorage.removeItem(`bb-ends:${module.id}`);
+      window.localStorage.removeItem(`bb-notes:${module.id}`);
+    } catch {}
+    onSubmit?.();
+  }, [module.id, onSubmit]);
 
   const timeUp = !untimed && secondsLeft <= 0;
 
@@ -307,7 +352,13 @@ export function BluebookExamShell({
               </button>
             </>
           ) : (
-            <button type="button" className="bb-tool-btn" aria-label="Highlights and Notes">
+            <button
+              type="button"
+              className={`bb-tool-btn ${annotating ? "is-pressed" : ""}`}
+              aria-label="Highlights and Notes"
+              aria-pressed={annotating}
+              onClick={() => setAnnotating((v) => !v)}
+            >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M15.5 4.5l4 4L8 20H4v-4L15.5 4.5z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
               </svg>
@@ -436,7 +487,13 @@ export function BluebookExamShell({
             {isSpr ? (
               <BluebookSprDirections defaultOpen />
             ) : (
-              <div className="bb-passage">{currentQuestion.passage}</div>
+              <BluebookPassage
+                key={currentQuestion.id}
+                text={currentQuestion.passage}
+                annotations={notes[currentQuestion.id] ?? []}
+                active={annotating}
+                onChange={setNotesFor(currentQuestion.id)}
+              />
             )}
           </section>
         )}
@@ -679,7 +736,7 @@ export function BluebookExamShell({
                 Back to questions
               </button>
               {onSubmit && (
-                <button type="button" className="bb-btn-primary" disabled={submitting} aria-busy={submitting} onClick={onSubmit}>
+                <button type="button" className="bb-btn-primary" disabled={submitting} aria-busy={submitting} onClick={submitModule}>
                   {submitLabel}
                 </button>
               )}

@@ -10,6 +10,7 @@ import {
 } from "@/generated/prisma/client";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
 import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
+import { bandForUsd } from "@/lib/budget";
 import { prisma } from "@/lib/db";
 
 export const MAX_ACTIVITIES = 10;
@@ -31,6 +32,7 @@ export const academicsSchema = z.object({
   gpaNormalized4Manual: z.number().min(0).max(4).nullable().optional(),
   intendedMajor: z.string().trim().min(1).max(80).nullable().optional(),
   budgetBand: z.nativeEnum(BudgetBand).nullable().optional(),
+  budgetUsd: z.number().int().min(0).max(1_000_000).nullable().optional(),
   satStatus: z.nativeEnum(SatStatus).nullable().optional(),
   satTakenScore: z.number().int().min(400).max(1600).nullable().optional(),
   satTargetScore: z.number().int().min(400).max(1600).nullable().optional(),
@@ -41,6 +43,21 @@ export const academicsSchema = z.object({
   englishTestDate: optionalDateString,
   englishWaiverNote: z.string().trim().max(240).nullable().optional(),
 });
+
+export const budgetSchema = z.object({
+  section: z.literal("budget"),
+  budgetUsd: z.number().int().min(0).max(1_000_000).nullable(),
+});
+
+/** Save the family budget (Money & Aid and Profile share it) and refresh college fit. */
+export async function updateBudget(userId: string, budgetUsd: number | null) {
+  await prisma.studentProfile.upsert({
+    where: { userId },
+    update: { budgetUsd, budgetBand: bandForUsd(budgetUsd) },
+    create: { userId, budgetUsd, budgetBand: bandForUsd(budgetUsd) },
+  });
+  await refreshUserListFit(userId);
+}
 
 export const preferencesSchema = z.object({
   section: z.literal("preferences"),
@@ -197,6 +214,7 @@ export async function updateAcademicsAndTests(
       intendedMajor: input.intendedMajor || null,
     }),
     ...(input.budgetBand !== undefined && { budgetBand: input.budgetBand }),
+    ...(input.budgetUsd !== undefined && { budgetUsd: input.budgetUsd, budgetBand: bandForUsd(input.budgetUsd) }),
     ...(input.satStatus !== undefined && { satStatus: input.satStatus }),
     ...(input.satTakenScore !== undefined && {
       satTakenScore: input.satTakenScore,

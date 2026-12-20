@@ -147,7 +147,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
       ) : null}
 
       {/* the colleges as rows: name, fit, round, order */}
-      <section aria-label="Colleges on your list" className="overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_var(--border)]">
+      <section aria-label="Colleges on your list" className="overflow-hidden rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
         <ul className="divide-y">
           {items.map((item, index) => (
             <li key={item.collegeId} className="flex flex-col gap-3 px-5 py-4 max-sm:px-4">

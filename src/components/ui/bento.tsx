@@ -13,8 +13,8 @@ export const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function Tile({ title, icon: I, className, children }: { title: string; icon?: Icon; className?: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[20px] bg-white p-5 max-sm:p-4 shadow-[0_0_0_1px_var(--border)]", className)}>
-      <h2 className="flex items-center gap-2 text-sm font-medium text-ink-2">
+    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[12px] border border-line bg-white p-5 max-sm:p-4", className)}>
+      <h2 className="t-h2 flex items-center gap-2 text-ink">
         {I && <I className="size-[18px] text-muted-foreground" aria-hidden="true" />}
         {title}
       </h2>

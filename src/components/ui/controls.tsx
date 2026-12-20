@@ -330,7 +330,7 @@ export function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
 /* Card at rest: 20px corners and a hairline, no shadow. Shadows belong only to the one dark
    Next step card and to things that float (menus, dialogs, the chat). Plan update, Dec 15. */
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card" className={cn("flex flex-col gap-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--border)]", className)} {...props} />;
+  return <div data-slot="card" className={cn("flex flex-col gap-6 rounded-[12px] border border-line bg-white p-5", className)} {...props} />;
 }
 
 /* Grey tile that lifts to white on hover. */
@@ -338,7 +338,7 @@ export function Tile({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "rounded-[20px] bg-tile transition-[background-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_0_0_1px_rgba(23,23,23,.05),var(--sh-md)]",
+        "rounded-[12px] bg-tile transition-colors duration-200 ease-out hover:bg-pressed",
         className,
       )}
       {...props}

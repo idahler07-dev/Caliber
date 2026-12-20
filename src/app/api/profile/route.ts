@@ -6,6 +6,8 @@ import {
   activityCreateSchema,
   addActivity,
   addHonor,
+  budgetSchema,
+  updateBudget,
   deleteActivity,
   deleteHonor,
   honorCreateSchema,
@@ -17,6 +19,7 @@ import {
 const patchBodySchema = z.discriminatedUnion("section", [
   academicsSchema,
   preferencesSchema,
+  budgetSchema,
 ]);
 
 const postBodySchema = z.discriminatedUnion("kind", [
@@ -42,6 +45,11 @@ export async function PATCH(request: Request) {
       { error: "validation_error", issues: parsed.error.issues },
       { status: 400 },
     );
+  }
+
+  if (parsed.data.section === "budget") {
+    await updateBudget(session.user.id, parsed.data.budgetUsd);
+    return NextResponse.json({ ok: true, budgetUsd: parsed.data.budgetUsd });
   }
 
   if (parsed.data.section === "academics") {

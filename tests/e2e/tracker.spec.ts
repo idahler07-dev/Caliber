@@ -68,8 +68,8 @@ test("Home shows the admissions roadmap and Add on matched colleges", async ({ p
 
 test("Profile shows the four-part evaluation, the story check and Common App counters", async ({ page }) => {
   await page.goto("/profile");
-  const evaluation = page.getByRole("region", { name: "Profile evaluation" });
-  await expect(evaluation.getByText("of 100")).toBeVisible();
+  const evaluation = page.getByRole("region", { name: "Profile strength" });
+  await expect(evaluation.getByText("/ 100")).toBeVisible();
   for (const part of ["Academics", "Testing", "Activities & Honors", "Application Readiness"]) {
     await expect(evaluation.getByText(part, { exact: true })).toBeVisible();
   }

@@ -78,7 +78,7 @@ export function GpaConverterTool({
   }, [colleges, converted]);
 
   return (
-    <div className="mx-auto max-w-[840px] space-y-8 pb-6">
+    <div className="mx-auto max-w-[880px] space-y-8 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="GPA converter"
@@ -86,7 +86,7 @@ export function GpaConverterTool({
         facts={["IB, A-level, 100%, 4.0, 5.0", "Colleges near your GPA"]}
       />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] md:items-start">
         <Card className="gap-6 p-6">
           <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3">
             <div className="space-y-2">
@@ -126,7 +126,7 @@ export function GpaConverterTool({
         <Card className="gap-4 p-6" data-testid="gpa-result">
           <div className="text-label font-medium text-muted-foreground">Your US GPA</div>
           <div className="tabular-nums">
-            <span className="text-[48px] leading-[52px] font-semibold tracking-[-0.03em] text-ink">{converted !== null ? converted.toFixed(2) : "—"}</span>
+            <span className="num text-[48px] leading-[52px] font-semibold tracking-[-0.03em] text-ink">{converted !== null ? converted.toFixed(2) : "—"}</span>
             {converted !== null ? <span className="text-lead text-muted-foreground"> / 4.0</span> : null}
           </div>
           <p className="text-sm text-ink-2">
@@ -172,7 +172,7 @@ export function GpaConverterTool({
             return (
               <div key={c.id} className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
-                  <CollegeLogo name={c.name} size={48} />
+                  <CollegeLogo name={c.name} size={36} />
                   <div className="min-w-0 space-y-0.5">
                     <Link href={`/colleges/${c.slug}`} className="text-sm font-semibold text-ink underline-offset-4 hover:underline">
                       {c.name}

@@ -195,7 +195,7 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
 
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }} className="w-full max-w-[420px]">
-        <Card className="relative gap-0 rounded-[24px] p-8 max-sm:p-6">
+        <Card className="relative gap-0 rounded-[16px] p-8 max-sm:p-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={step}
