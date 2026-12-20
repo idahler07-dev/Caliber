@@ -217,14 +217,12 @@ function StoryState({ i, compact }: { i: number; compact?: boolean }) {
 
 function MorphCard({ i, compact }: { i: number; compact?: boolean }) {
   return (
-    <motion.div layout transition={GENTLE} className={cn("overflow-hidden rounded-lg border border-[rgba(20,20,20,0.06)] bg-surface shadow-sm", compact ? "w-[calc(100%-32px)] max-w-[318px]" : "w-[520px]")}>
-      {/* mode="wait": old state fades out, then the card resizes (layout) and the new state fades in.
-          popLayout left the old state stuck on screen when scrolling quickly. */}
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={i} layout="position" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.18, ease: EASE_OUT } }} exit={{ opacity: 0, y: -4, transition: { duration: 0.1 } }}>
-          <StoryState i={i} compact={compact} />
-        </motion.div>
-      </AnimatePresence>
+    <motion.div layout transition={GENTLE} className={cn("overflow-hidden rounded-lg border border-[rgba(20,20,20,0.06)] bg-surface shadow-sm", compact ? "w-[calc(100%-24px)] max-w-[358px]" : "w-[520px]")}>
+      {/* No exit step: a fast scroll can pass several steps, and waiting on exits made the
+          card lag behind the step list. Each state simply fades in over the last one. */}
+      <motion.div key={i} layout="position" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE_OUT } }}>
+        <StoryState i={i} compact={compact} />
+      </motion.div>
     </motion.div>
   );
 }
@@ -282,13 +280,11 @@ export function ScrollStory() {
           {/* phone and tablet */}
           <div className="sticky top-14 flex h-[calc(100vh-56px)] flex-col px-5 pt-4 lg:hidden">
             <div className="h-[132px]">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
-                  <p className="num text-caption font-semibold text-action">0{i + 1}</p>
-                  <h3 className="mt-1.5 text-h2 text-ink">{STEPS[i]!.t}</h3>
-                  <p className="mt-1.5 text-body text-ink-muted">{STEPS[i]!.b}</p>
-                </motion.div>
-              </AnimatePresence>
+              <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: EASE_OUT }}>
+                <p className="num text-caption font-semibold text-action">0{i + 1}</p>
+                <h3 className="mt-1.5 text-h2 text-ink">{STEPS[i]!.t}</h3>
+                <p className="mt-1.5 text-body text-ink-muted">{STEPS[i]!.b}</p>
+              </motion.div>
             </div>
             <div className="mt-2 flex gap-1.5" aria-hidden="true">
               {STEPS.map((s, k) => (

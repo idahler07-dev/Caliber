@@ -191,7 +191,7 @@ export function HomeScreenDesktop() {
 /* ---------- Home (phone) ---------- */
 export function HomeScreenPhone() {
   return (
-    <div className="w-[350px] bg-surface p-5 text-left">
+    <div className="w-full bg-surface p-5 text-left">
       <p className="text-h1 text-ink">Good morning, Alex</p>
       <p className="mt-1 text-body-sm text-ink-muted">Friday, October 16</p>
       <span className="mt-4 flex h-12 items-center justify-center rounded-md bg-action text-[15px] font-medium text-on-action shadow-button">Continue Rice supplement</span>
@@ -281,14 +281,14 @@ export function StoryList({ compact }: { compact?: boolean }) {
         ))}
       </div>
       {ALEX_LIST.slice(0, compact ? 4 : 6).map((c, i) => (
-        <div key={c.name} className="flex h-14 animate-[rise_240ms_var(--ease-out)_both] items-center gap-3 border-b border-line-subtle px-5 last:border-0" style={{ animationDelay: `${Math.min(i, 5) * 40}ms` }}>
+        <div key={c.name} className={cn("flex h-14 animate-[rise_240ms_var(--ease-out)_both] items-center gap-3 border-b border-line-subtle last:border-0", compact ? "px-4" : "px-5")} style={{ animationDelay: `${Math.min(i, 5) * 40}ms` }}>
           <Logo name={c.name} src={c.logo} size={32} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] leading-[22px] font-medium text-ink">{c.name}</p>
             <p className="text-caption text-ink-muted">{c.city}</p>
           </div>
           <span className="num text-body-sm font-medium text-ink">{c.fit}</span>
-          <FitRing value={c.fit} />
+          {compact ? null : <FitRing value={c.fit} />}
           <StatusChip className="ml-1.5">{c.band}</StatusChip>
         </div>
       ))}
