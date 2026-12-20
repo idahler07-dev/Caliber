@@ -1,6 +1,6 @@
 import { CaliberGlyph, ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
 
-/* The free tools use Daler's solid icon set (components/icons/CaliberIcons.tsx), accent in ivy. */
+/* The free tools use Daler's solid icon set (components/icons/CaliberIcons.tsx), accent in the logo orange. */
 const NAME: Record<string, CaliberIconName> = {
   "/tools/gpa-converter": "gpa",
   "/tools/english-converter": "english",

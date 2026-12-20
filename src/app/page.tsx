@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { countColleges } from "@/server/college-scope";
 
 /*
- * Landing page, Ivy redesign (spec 03): nav, hero with the real Home screen in
+ * Landing page (spec 03 layout, approved warm-stone look): nav, hero with the real Home screen in
  * a product frame, college marquee, pinned scroll story, feature rows, practice
  * showcase, numbers band, free tools, pricing, questions, final call, footer.
  * Every number on the page comes from the database; a number that isn't real

@@ -1,14 +1,14 @@
 /*
- * Caliber design tokens: palette "Ivy" (Daler, Dec 20, 2026).
+ * Caliber design tokens (Daler, Dec 20, 2026: Ivy dropped, keep the approved
+ * look). Warm stone surfaces, ink #111 for actions and data, and one orange,
+ * the logo's #EA580C, for the logo, Cal, Ask Cal and wins (--brand, --win).
  * Source of truth: caliber-design/spec/01-foundations.md. Every value below
  * is from that file; components use these tokens only.
  *
- * Ivy: deep ivy green for actions, warm paper, brass for wins only.
  * macOS red/yellow/green appear only as dots and icons (--bad/--warn/--ok).
  *
  * The block marked "Legacy names" maps names from the earlier
- * warm-stone/tangerine system onto Ivy so pages not yet rebuilt still render
- * in Ivy. Each alias is deleted once no page uses it.
+ * warm-stone system onto the new names so pages not yet rebuilt still render. Each alias is deleted once no page uses it.
  */
 
 @theme inline {
@@ -240,9 +240,9 @@
   --color-pink-bg: var(--surface-2);
   --color-pink-text: var(--ink-2);
   --color-icon-tile: var(--surface);
-  --color-icon-tile-on: var(--action-tint);
+  --color-icon-tile-on: var(--win-tint);
   --color-icon-tile-line: var(--line);
-  --color-icon-tile-line-on: var(--action-line);
+  --color-icon-tile-line-on: var(--accent-brand-border);
   --radius-tile: 16px;
   --radius-card: 16px;
   --radius-control: 10px;
@@ -256,29 +256,29 @@
 }
 
 :root {
-  /* Palette "Ivy" (spec 1.2) */
-  --paper: #faf8f3;
+  /* Palette: warm stone, ink and the logo orange (as on main, Dec 19) */
+  --paper: #faf9f5;
   --surface: #ffffff;
-  --surface-2: #f4f1ea;
-  --surface-3: #ece8df;
-  --line-subtle: #efebe3;
-  --line: #e4dfd4;
-  --line-strong: #cfc8ba;
-  --ink: #141414;
-  --ink-2: #3b3833;
-  --ink-muted: #6b675f;
-  --ink-faint: #9a958b;
-  --action: #1e4d3a;
-  --action-hover: #183f30;
-  --action-press: #123124;
-  --action-tint: #e9f0eb;
-  --action-line: #bfd3c6;
+  --surface-2: #f3f1eb;
+  --surface-3: #eae7df;
+  --line-subtle: #eceae3;
+  --line: #e2e0da;
+  --line-strong: #c9c5bc;
+  --ink: #111111;
+  --ink-2: #4a4843;
+  --ink-muted: #6b6862;
+  --ink-faint: #a19d95;
+  --action: #111111;
+  --action-hover: #2a2926;
+  --action-press: #000000;
+  --action-tint: #f3f1eb;
+  --action-line: #c9c5bc;
   --on-action: #ffffff;
-  --brand: #1e4d3a;
-  --brand-deep: #0f2e22;
-  --win: #c8a24a;
-  --win-tint: #f7efd9;
-  --win-ink: #7a5e1c;
+  --brand: #ea580c;
+  --brand-deep: #c2410c;
+  --win: #ea580c;
+  --win-tint: #fdf2ee;
+  --win-ink: #a84300;
   --ok: #28c840;
   --ok-ink: #17692c;
   --ok-bg: #eaf8ed;
@@ -291,20 +291,20 @@
   --bad-ink: #b42318;
   --bad-bg: #ffeeec;
   --bad-line: #f7c8c3;
-  --tint-sage: #edf2ec;
+  --tint-sage: #f0efe9;
   --tint-sand: #f6f0e3;
   --tint-mist: #edf1f3;
   --tint-blush: #f7ece7;
   --tint-stone: #f0eee9;
-  --night: #0e1a14;
-  --night-2: #16251d;
-  --on-night: #f3f1ea;
-  --on-night-muted: #9da79f;
+  --night: #141311;
+  --night-2: #1f1d1a;
+  --on-night: #faf9f5;
+  --on-night-muted: #a19d95;
   --night-line: rgba(243, 241, 234, 0.1);
-  --viz-1: #141414;
-  --viz-2: #1e4d3a;
-  --viz-3: #7f9c8b;
-  --viz-4: #c8a24a;
+  --viz-1: #111111;
+  --viz-2: #ea580c;
+  --viz-3: #a19d95;
+  --viz-4: #f2a874;
   --viz-5: #b9b3a7;
   --scrim: rgba(14, 26, 20, 0.32);
 
@@ -371,9 +371,9 @@
   --cal: var(--brand);
   --cal-strong: var(--ink);
   --streak: var(--ink);
-  --accent-brand: var(--action);
-  --accent-brand-tint: var(--action-tint);
-  --accent-brand-border: var(--action-line);
+  --accent-brand: var(--brand);
+  --accent-brand-tint: var(--win-tint);
+  --accent-brand-border: #f5c7b8;
   --ok-dot: var(--ok);
   --ok-lip: var(--ok-ink);
   --bad-dot: var(--bad);
@@ -381,7 +381,7 @@
   --warn-dot: var(--warn);
   --ci-ink: var(--ink);
   --ci-stone: var(--ink-muted);
-  --ci-accent: var(--action);
+  --ci-accent: var(--brand);
   --sh-xs: 0 1px 2px rgba(20, 20, 20, 0.05);
   --sh-sm: 0 1px 2px rgba(20, 20, 20, 0.04), 0 2px 8px rgba(20, 20, 20, 0.05);
   --sh-md: 0 0 0 1px rgba(20, 20, 20, 0.05), 0 4px 12px rgba(20, 20, 20, 0.08), 0 1px 3px rgba(20, 20, 20, 0.06);

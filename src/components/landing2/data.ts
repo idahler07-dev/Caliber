@@ -10,8 +10,19 @@ export const ALEX_LIST: DemoCollege[] = [
   { name: "Purdue University", short: "Purdue", city: "West Lafayette, IN", logo: "/college-logos/purdue-university-main-campus.png", fit: 88, band: "Likely" },
 ];
 
-export const MARQUEE_1 = ["Harvard", "MIT", "Stanford", "Yale", "Princeton", "Columbia", "Penn", "Duke", "Brown", "Cornell"];
-export const MARQUEE_2 = ["Dartmouth", "Johns Hopkins", "Northwestern", "UChicago", "Amherst", "Williams", "Rice", "Michigan", "NYU", "Georgia Tech"];
+/* Marquee logos: white single-colour marks in public/college-logos/mono (made from the colour logos, 56 px tall for 2x at 28). */
+export type MarqueeCollege = { name: string; logo: string };
+const m = (name: string, slug: string): MarqueeCollege => ({ name, logo: `/college-logos/mono/${slug}.png` });
+export const MARQUEE_1: MarqueeCollege[] = [
+  m("Harvard", "harvard-university"), m("MIT", "massachusetts-institute-of-technology"), m("Stanford", "stanford-university"),
+  m("Yale", "yale-university"), m("Princeton", "princeton-university"), m("Columbia", "columbia-university-in-the-city-of-new-york"),
+  m("Penn", "university-of-pennsylvania"), m("Duke", "duke-university"), m("Brown", "brown-university"), m("Cornell", "cornell-university"),
+];
+export const MARQUEE_2: MarqueeCollege[] = [
+  m("Dartmouth", "dartmouth-college"), m("Johns Hopkins", "johns-hopkins-university"), m("Northwestern", "northwestern-university"),
+  m("UChicago", "university-of-chicago"), m("Amherst", "amherst-college"), m("Williams", "williams-college"), m("Rice", "rice-university"),
+  m("Michigan", "university-of-michigan-ann-arbor"), m("NYU", "new-york-university"), m("Georgia Tech", "georgia-institute-of-technology-main-campus"),
+];
 
 export const TOOLS = [
   { href: "/tools/gpa-converter", title: "GPA converter", line: "Convert grades from any country to a US 4.0 scale.", menu: "Convert any grade to US GPA" },

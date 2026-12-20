@@ -1,43 +1,53 @@
 "use client";
 
-import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /*
- * Caliber logo (Daler, Dec 20: keep the Dec 18 mark, recoloured to Ivy). The
- * C with its square calibration notch: the C in --brand (ivy), the notch in
- * --win (brass). Inline SVG only, never a raster. Wordmark "Caliber" in Geist
- * 600, -2% tracking, 10 px gap at a 28 px mark.
+ * Caliber's logo (Daler, Dec 18: the final mark). Inline SVG only, never a
+ * raster. The C is the paper-coloured letter; the orange square is the
+ * calibration notch. Geometry and tokens are the brief's own.
  *
- *   CaliberMark: the C alone.
- *   CaliberLogo: the C with the wordmark.
+ *   CaliberMark: the C alone (icon-only spots: nav, empty states, chat).
+ *   CaliberLogo: the C with the lowercase "caliber" wordmark.
  *
- * variant: "bare" (ivy C, default), "dark" (paper C for --night), "tile"
- * (paper C on an ivy rounded square, app icon spots). The notch is brass in all three.
+ * variant: "tile" (charcoal square behind the C), "bare" (charcoal C on light
+ * surfaces, the default), "dark" (paper C for dark backgrounds).
  */
 
 export type LogoVariant = "tile" | "bare" | "dark";
 
+const INK = "#181614";
+const PAPER = "#FAF9F6";
+const ORANGE = "#EA580C";
+
 const C_PATH = "M37 13.15A19.5 19.5 0 1 0 50.71 37.5H41.53A11 11 0 1 1 37 22.2V13.15Z";
 
-function Glyph({ variant }: { variant: LogoVariant }) {
-  const letter = variant === "bare" ? "var(--brand)" : "var(--on-night)";
+/* Static on load (Dec 18 motion overhaul): no mount animation. On hover the
+   notch nudges 1 unit right with a 150 ms CSS transform, inside the viewBox. */
+function Glyph({ variant, animate }: { variant: LogoVariant; animate: boolean }) {
+  const letter = variant === "dark" ? PAPER : INK;
   return (
-    <svg viewBox="9.5 9.5 43 43" fill="none" aria-hidden="true" className="block size-full">
-      {variant === "tile" ? <rect x="9.5" y="9.5" width="43" height="43" rx="9.7" fill="var(--brand)" /> : null}
-      <g transform={variant === "tile" ? "translate(31 31) scale(0.7) translate(-31 -31)" : undefined}>
-        <path d={C_PATH} fill={letter} />
-        <rect x="37" y="16.5" width="11.5" height="11.5" fill="var(--win)" />
-      </g>
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" className="block size-full overflow-visible">
+      {variant === "tile" ? <rect width="64" height="64" rx="14" fill={INK} /> : null}
+      <path d={C_PATH} fill={variant === "tile" ? PAPER : letter} />
+      <rect
+        x="37"
+        y="16.5"
+        width="11.5"
+        height="11.5"
+        fill={ORANGE}
+        className={animate ? "transition-transform duration-150 ease-out motion-safe:group-hover/logo:translate-x-px" : undefined}
+      />
     </svg>
   );
 }
 
-/** The C alone. `size` sets the square in px. */
+/** The C alone. `size` sets the square in px; className can still override. */
 export function CaliberMark({
   size = 28,
   variant = "bare",
   className,
+  animate = false,
 }: {
   size?: number;
   variant?: LogoVariant;
@@ -46,17 +56,18 @@ export function CaliberMark({
 }) {
   return (
     <span className={cn("inline-block shrink-0", className)} style={{ width: size, height: size }} data-caliber-mark="">
-      <Glyph variant={variant} />
+      <Glyph variant={variant} animate={animate} />
     </span>
   );
 }
 
-/** The C and the wordmark. Mark 28 pairs with 19/24 type; mark 24 with 17/22. */
+/** The C and the lowercase wordmark. */
 export function CaliberLogo({
   size = 28,
   variant = "bare",
   showWordmark = true,
   className,
+  animate = true,
 }: {
   size?: number;
   variant?: LogoVariant;
@@ -64,18 +75,21 @@ export function CaliberLogo({
   className?: string;
   animate?: boolean;
 }) {
-  const word = variant === "dark" ? "text-on-night" : "text-ink";
-  const type = size >= 28 ? "text-[19px] leading-6" : "text-[17px] leading-[22px]";
+  const word = variant === "dark" ? PAPER : INK;
   return (
     <span
       role={showWordmark ? "img" : undefined}
       aria-label={showWordmark ? "Caliber" : undefined}
-      className={cn("inline-flex items-center", size >= 28 ? "gap-2.5" : "gap-2", className)}
+      className={cn("group/logo inline-flex items-center gap-1.5", className)}
     >
-      <CaliberMark size={size} variant={variant} />
+      <CaliberMark size={size} variant={variant} animate={animate} />
       {showWordmark ? (
-        <span aria-hidden="true" className={cn("font-semibold tracking-[-0.02em] select-none", type, word)}>
-          Caliber
+        <span
+          aria-hidden="true"
+          className="font-sans leading-none font-semibold tracking-[-0.03em] select-none"
+          style={{ fontSize: size * 0.78, color: word }}
+        >
+          caliber
         </span>
       ) : null}
     </span>

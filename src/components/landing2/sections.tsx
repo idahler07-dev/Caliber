@@ -9,7 +9,7 @@ import { CountUp } from "@/components/ui/kit";
 import { Cal } from "@/components/ui/cal";
 import { CaliberLogo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
-import { MARQUEE_1, MARQUEE_2, TOOLS } from "./data";
+import { MARQUEE_1, MARQUEE_2, type MarqueeCollege, TOOLS } from "./data";
 import { ToolTile } from "./tool-glyph";
 import {
   BluebookMini,
@@ -141,9 +141,18 @@ export function Hero() {
 }
 
 /* ---------- 3. College marquee ---------- */
-function MarqueeRow({ names, dir, speed, paused }: { names: string[]; dir: 1 | -1; speed: number; paused: boolean }) {
+/* Spec 03 section 3: white single-colour logos, 28 high (22 on phone), gap 64 (40 on phone), no name text. */
+function Logo({ c, hidden }: { c: MarqueeCollege; hidden?: boolean }) {
+  return (
+    <li className="flex h-[22px] shrink-0 items-center md:h-7" aria-hidden={hidden || undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- tiny static marks, no optimisation needed */}
+      <img src={c.logo} alt={hidden ? "" : `${c.name} logo`} className="block h-full w-auto select-none" draggable={false} />
+    </li>
+  );
+}
+function MarqueeRow({ items, dir, speed, paused }: { items: MarqueeCollege[]; dir: 1 | -1; speed: number; paused: boolean }) {
   const x = useMotionValue(0);
-  const track = React.useRef<HTMLDivElement>(null);
+  const track = React.useRef<HTMLUListElement>(null);
   const v = React.useRef(speed);
   useAnimationFrame((_, delta) => {
     const target = paused ? 0 : speed;
@@ -156,13 +165,11 @@ function MarqueeRow({ names, dir, speed, paused }: { names: string[]; dir: 1 | -
     x.set(nx);
   });
   return (
-    <motion.div ref={track} style={{ x }} className="flex w-max gap-10 md:gap-16">
-      {[...names, ...names].map((n, i) => (
-        <span key={i} className="shrink-0 text-[20px] leading-[22px] font-semibold tracking-[-0.01em] whitespace-nowrap text-on-night md:text-[24px] md:leading-7" aria-hidden={i >= names.length}>
-          {n}
-        </span>
+    <motion.ul ref={track} style={{ x }} className="flex w-max gap-10 pr-10 md:gap-16 md:pr-16">
+      {[...items, ...items].map((c, i) => (
+        <Logo key={i} c={c} hidden={i >= items.length} />
       ))}
-    </motion.div>
+    </motion.ul>
   );
 }
 
@@ -170,21 +177,19 @@ export function Marquee({ total }: { total: string }) {
   const [paused, setPaused] = React.useState(false);
   const reduced = useReducedMotion();
   return (
-    <section className="relative -mt-24 bg-night pt-[136px] pb-10 md:-mt-40 md:pt-[200px] md:pb-14" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-label="Colleges">
+    <section className="relative -mt-24 bg-night pt-[136px] pb-10 md:-mt-40 md:pt-[200px] md:pb-14" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-label="Colleges in Caliber">
       <p className="text-center text-label text-on-night-muted md:text-body-sm md:font-medium">Plan for {total} US colleges</p>
       {reduced ? (
-        <div className="mx-auto mt-8 grid max-w-[960px] grid-cols-3 gap-x-10 gap-y-6 px-5 text-center md:grid-cols-6">
-          {[...MARQUEE_1.slice(0, 6), ...MARQUEE_2.slice(0, 6)].map((n) => (
-            <span key={n} className="text-[20px] font-semibold text-on-night">
-              {n}
-            </span>
+        <ul className="mx-auto mt-8 grid max-w-[960px] grid-cols-3 place-items-center gap-x-10 gap-y-8 px-5 md:grid-cols-6">
+          {[...MARQUEE_1.slice(0, 6), ...MARQUEE_2.slice(0, 6)].map((c) => (
+            <Logo key={c.name} c={c} />
           ))}
-        </div>
+        </ul>
       ) : (
         <div className="mt-8 flex flex-col gap-8 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_48px,#000_calc(100%-48px),transparent)] md:[mask-image:linear-gradient(to_right,transparent,#000_160px,#000_calc(100%-160px),transparent)]">
-          <MarqueeRow names={MARQUEE_1} dir={1} speed={40} paused={paused} />
+          <MarqueeRow items={MARQUEE_1} dir={1} speed={40} paused={paused} />
           <div className="hidden md:block">
-            <MarqueeRow names={MARQUEE_2} dir={-1} speed={40} paused={paused} />
+            <MarqueeRow items={MARQUEE_2} dir={-1} speed={40} paused={paused} />
           </div>
         </div>
       )}
@@ -194,11 +199,11 @@ export function Marquee({ total }: { total: string }) {
 
 /* ---------- 4. Scroll story ---------- */
 const STEPS = [
-  { t: "Tell us where you stand", b: "Grades, scores, activities and budget. Five minutes, once.", tint: "var(--tint-stone)" },
-  { t: "Get a balanced list", b: "Reach, target and likely colleges that admit international students and fit your budget.", tint: "var(--tint-sage)" },
-  { t: "See every deadline coming", b: "Every round, form and score report on one calendar, with what's left to do.", tint: "var(--tint-sand)" },
-  { t: "Raise your SAT score", b: "Short focused practice on your weakest skills, and full tests that feel like test day.", tint: "var(--tint-mist)" },
-  { t: "Write essays that sound like you", b: "Clear feedback on each draft, ranked by what matters most.", tint: "var(--tint-blush)" },
+  { t: "Tell us where you stand", b: "Grades, scores and budget. Five minutes.", tint: "var(--tint-stone)" },
+  { t: "Get a balanced list", b: "Reach, target and likely colleges you can afford.", tint: "var(--tint-sage)" },
+  { t: "See every deadline coming", b: "Every deadline on one calendar.", tint: "var(--tint-sand)" },
+  { t: "Raise your SAT score", b: "Practice your weak skills. Take real-style tests.", tint: "var(--tint-mist)" },
+  { t: "Write essays that sound like you", b: "A score and the top fixes for each draft.", tint: "var(--tint-blush)" },
 ];
 
 function StoryState({ i, compact }: { i: number; compact?: boolean }) {
@@ -308,7 +313,7 @@ const FEATURES = [
     id: "colleges",
     kicker: "Colleges",
     title: "Know your real chances.",
-    body: "Every college page shows what international students actually face: aid, test policy, and how many get in.",
+    body: "Aid, test policy and admit rates for international students.",
     bullets: ["Admit rates for international applicants", "Real cost after aid, for your budget", "Test-optional rules, explained per college"],
     link: ["Explore colleges", "/sign-in?next=/colleges"],
     tint: "bg-tint-sage",
@@ -318,7 +323,7 @@ const FEATURES = [
     id: "applications",
     kicker: "Applications",
     title: "Every deadline, one calendar.",
-    body: "Rounds, forms, letters and score reports in one place, with what's left for each.",
+    body: "Rounds, forms and letters, with what's left.",
     bullets: ["Countdown to your next deadline", "Checklist per college", "Reminders before every date"],
     link: ["See the tracker", "/sign-in?next=/applications"],
     tint: "bg-tint-sand",
@@ -328,7 +333,7 @@ const FEATURES = [
     id: "sat",
     kicker: "SAT",
     title: "Practice that finds your gaps.",
-    body: "Short focused sets on the skills you miss most, and full tests that feel like test day.",
+    body: "Short sets on what you miss. Full tests like test day.",
     bullets: ["Adaptive full-length practice tests", "20-question drills on your weakest skills", "Step-by-step explanations for every question"],
     link: ["Start practicing", "/sat-prep"],
     tint: "bg-tint-mist",
@@ -338,7 +343,7 @@ const FEATURES = [
     id: "essays",
     kicker: "Essays",
     title: "Feedback that tells you what to fix.",
-    body: "Each draft gets a score and a short list of fixes, worst first.",
+    body: "A score and three fixes, worst first.",
     bullets: ["Ranked fixes with a suggested rewrite", "Word count and prompt check", "Your voice stays yours"],
     link: ["Try the essay grader", "/tools/essay-grader"],
     tint: "bg-tint-blush",
@@ -396,7 +401,7 @@ export function PracticeShowcase() {
         <Kicker>Practice</Kicker>
         <h2 className="mt-3 text-display text-ink">Feels like test day.</h2>
         <p className="mt-5 max-w-[560px] text-body-lg text-ink-muted md:mx-auto">
-          Full tests in an exam window that matches the real digital SAT. Short sets in a calmer player that keeps your notes and tools close.
+          Full tests in the real exam layout. Short sets in a calmer player.
         </p>
         <div className="mt-10 flex md:mt-16 md:justify-center">
           <Segmented
@@ -568,12 +573,12 @@ export function Pricing() {
 
 /* ---------- 10. Questions ---------- */
 const FAQ = [
-  ["Is Caliber only for the SAT?", "No. The SAT is one part. Caliber covers your college list, deadlines, essays and costs too."],
-  ["Do I need an SAT score?", "Many colleges are test-optional. Each college page shows its current policy for international applicants."],
-  ["How are fit scores worked out?", "From your grades, scores and budget compared with each college's recent admits. They're a guide, not a promise."],
-  ["Can my parents see my plan?", "Yes, if you invite them. They get a read-only link you can turn off."],
-  ["Which countries' grades work?", "The GPA converter covers the most common grading systems. You can always enter a US GPA directly."],
-  ["Can I cancel anytime?", "Yes. Plus stops at the end of the period you paid for."],
+  ["Is Caliber only for the SAT?", "No. It covers your list, deadlines, essays and costs too."],
+  ["Do I need an SAT score?", "Many colleges are test-optional. Each college page shows its policy."],
+  ["How are fit scores worked out?", "Your grades, scores and budget against each college's recent admits."],
+  ["Can my parents see my plan?", "Yes. Invite them with a read-only link."],
+  ["Which countries' grades work?", "Most systems are covered. You can also enter a US GPA."],
+  ["Can I cancel anytime?", "Yes, any time."],
 ];
 
 export function Questions() {
