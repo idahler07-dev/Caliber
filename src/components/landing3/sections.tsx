@@ -14,7 +14,7 @@ import { BluebookMini } from "@/components/landing2/previews";
 import { MARQUEE_1, MARQUEE_2, TOOLS, type MarqueeCollege } from "@/components/landing2/data";
 import { cn } from "@/lib/utils";
 import { EASE, Reveal, SectionHead, Underlined, useBeats } from "./motion";
-import { LivePreview } from "./preview";
+import { LivePreview, NoteDot } from "./preview";
 
 const WRAP = "mx-auto w-full max-w-[1240px] px-5 md:px-10";
 const SECTION = "py-24 md:py-40";
@@ -339,8 +339,8 @@ function EssayScreen() {
           </div>
         </div>
         <p className="mt-6 font-passage text-[16px] leading-[30px] text-ink">
-          My grandmother sold bread before sunrise, and I sold it with her. <mark className="rounded-[3px] bg-[#fff0b3] px-0.5 text-ink">She knew every customer by the bread they bought, and they came back for her, not the bread.<sup className="ml-0.5 font-sans text-[10px] font-semibold">1</sup></mark> By ten I could count change faster than the adults.{" "}
-          <mark className="rounded-[3px] bg-[#dcebff] px-0.5 text-ink">This experience taught me many valuable lessons about life.<sup className="ml-0.5 font-sans text-[10px] font-semibold">2</sup></mark> Now, when our robotics team argues, I think about her counter first.
+          My grandmother sold bread before sunrise, and I sold it with her. <mark className="rounded-[3px] bg-[#fff0b3] px-0.5 text-ink">She knew every customer by the bread they bought, and they came back for her, not the bread.<NoteDot n={1} /></mark> By ten I could count change faster than the adults.{" "}
+          <mark className="rounded-[3px] bg-[#dcebff] px-0.5 text-ink">This experience taught me many valuable lessons about life.<NoteDot n={2} /></mark> Now, when our robotics team argues, I think about her counter first.
         </p>
       </div>
       <div className="flex flex-col gap-3 border-t border-line-subtle bg-paper p-6 md:border-t-0 md:border-l">

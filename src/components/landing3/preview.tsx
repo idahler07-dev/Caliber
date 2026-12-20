@@ -11,7 +11,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/rea
 import { Cal } from "@/components/ui/cal";
 import { CaliberLogo } from "@/components/ui/logo";
 import { Logo } from "@/components/ui/kit";
-import { Calendar, Check, Compass, Home, PenNib, Pencil, Wallet, BookOpenText, TrendUp, Clipboard } from "@/components/ui/icons";
+import { Calendar, Compass, Home, PenNib, Pencil, Wallet, BookOpenText, TrendUp, Clipboard } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { EASE, useBeats, useTyped } from "./motion";
 
@@ -192,11 +192,11 @@ function SceneEssay({ b, reg, compact }: { b: number; reg: Reg; compact?: boolea
         <p className="flex-1 px-5 py-4 font-passage text-[16px] leading-[28px] text-ink">
           <span className={cn("rounded-[3px] transition-colors duration-300", spot1 && TONE.key)}>
             {t1}
-            {spot1 ? <sup className="ml-0.5 font-sans text-[10px] font-semibold text-win-ink">1</sup> : null}
+            {spot1 ? <NoteDot n={1} /> : null}
           </span>
           <span className={cn("rounded-[3px] transition-colors duration-300", spot2 && TONE.evidence)}>
             {t2}
-            {spot2 ? <sup className="ml-0.5 font-sans text-[10px] font-semibold text-win-ink">2</sup> : null}
+            {spot2 ? <NoteDot n={2} /> : null}
           </span>
           {!done ? <span className="ml-px inline-block h-[18px] w-px translate-y-[3px] animate-pulse bg-ink" /> : null}
         </p>
@@ -218,33 +218,42 @@ const CHOICES = [
   ["C", "Lawn grass harms bee species."],
   ["D", "Other cities need to be studied."],
 ] as const;
+function Mark({ kind }: { kind: "x" | "check" }) {
+  return (
+    <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {kind === "x" ? <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /> : <path d="M3.5 8.5l3 3 6-7" />}
+    </svg>
+  );
+}
+/* right and wrong, shared with Cal's panel so both read as one system */
+const OK = { line: "border-[#2f9e5b]", fill: "bg-[#ebf7ef]", dot: "bg-[#2f9e5b]" };
+const NO = { line: "border-[#e5484d]", fill: "bg-[#fdeded]", dot: "bg-[#e5484d]", text: "text-[#b42318]" };
+/* the note number inside a text, matched to Cal's note: a small dark disc that sits on the line */
+export function NoteDot({ n }: { n: number }) {
+  return (
+    <span className="relative -top-px ml-1 inline-grid size-[18px] place-items-center rounded-full bg-ink align-middle font-sans text-[10px] leading-none font-semibold text-on-night">{n}</span>
+  );
+}
 function SceneSat({ b, reg, clock }: { b: number; reg: Reg; clock: string }) {
   const wrong = (l: string) => (l === "A" && b >= 3) || (l === "C" && b >= 4);
   const picked = b >= 6;
   return (
-    <div className="flex h-[520px] w-[600px] flex-col">
-      <div className="flex h-11 items-center justify-between border-b border-line-subtle pb-3 text-[13px] text-ink-2">
-        <span>Directions ▾</span>
-        <span className="flex flex-col items-center">
-          <span className="num text-[15px] font-semibold text-ink">{clock}</span>
-        </span>
-        <span>Highlight</span>
+    <div className="w-[600px]">
+      <div className="flex h-12 items-center justify-between border-b border-line-subtle">
+        <span className="text-[15px] font-medium text-ink">Question 7</span>
+        <span className="num text-[15px] font-semibold text-ink">{clock}</span>
       </div>
-      <div className="flex min-h-0 flex-1">
-        <div className="w-[290px] shrink-0 border-r-2 border-line-subtle py-5 pr-5">
-          <p className="font-passage text-[15px] leading-[26px] text-ink">
+      <div className="flex">
+        <div className="w-[284px] shrink-0 border-r border-line-subtle py-6 pr-6">
+          <p className="font-passage text-[16px] leading-[28px] text-ink">
             In 2019, ecologist Mara Ellis studied 40 city parks. Parks planted with more native flowers drew far more bee species than parks covered mostly in lawn grass. Ellis notes,{" "}
             <span className={cn("rounded-[3px] transition-colors duration-300", b >= 1 && TONE.key)}>however, that park size also varied widely</span>, and{" "}
             <span className={cn("rounded-[3px] transition-colors duration-300", b >= 2 && TONE.evidence)}>larger parks tended to have more native flowers</span>.
           </p>
         </div>
-        <div className="min-w-0 flex-1 py-5 pl-5">
-          <div className="flex h-9 items-center gap-3 rounded-md bg-surface-2 pr-3">
-            <span className="grid h-9 w-9 place-items-center rounded-md bg-action text-[14px] font-semibold text-on-night">7</span>
-            <span className="text-[13px] font-medium text-ink-2">Mark for review</span>
-          </div>
-          <p className="mt-4 font-passage text-[15px] leading-[24px] text-ink">Which choice best describes how Ellis qualifies her finding?</p>
-          <div className="mt-4 flex flex-col gap-2.5">
+        <div className="min-w-0 flex-1 py-6 pl-6">
+          <p className="font-passage text-[16px] leading-[26px] text-ink">Which choice best describes how Ellis qualifies her finding?</p>
+          <div className="mt-5 flex flex-col gap-2.5">
             {CHOICES.map(([l, v]) => {
               const x = wrong(l);
               const on = picked && l === "B";
@@ -253,23 +262,24 @@ function SceneSat({ b, reg, clock }: { b: number; reg: Reg; clock: string }) {
                   key={l}
                   ref={l === "B" ? reg("choiceB") : undefined}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-[10px] border px-3 py-2 transition-colors duration-300",
-                    on ? "border-ink bg-brand-tint" : x ? "border-[#e5484d] bg-[#fdeded]" : "border-ink/70 bg-surface",
+                    "flex min-h-12 items-center gap-3 rounded-xl border-[1.5px] px-3.5 py-2.5 transition-colors duration-300",
+                    on ? cn(OK.line, OK.fill) : x ? cn(NO.line, NO.fill) : "border-line-strong bg-surface",
                   )}
                 >
-                  <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border text-[12px] font-semibold", on ? "border-ink bg-ink text-on-night" : x ? "border-[#e5484d] bg-[#e5484d] text-white" : "border-ink")}>
-                    {on ? <Check className="size-3.5" /> : x ? "✕" : l}
+                  <span
+                    className={cn(
+                      "grid size-6 shrink-0 place-items-center rounded-full text-[12px] leading-none font-semibold",
+                      on ? cn(OK.dot, "text-white") : x ? cn(NO.dot, "text-white") : "border-[1.5px] border-ink-2 text-ink",
+                    )}
+                  >
+                    {on ? <Mark kind="check" /> : x ? <Mark kind="x" /> : l}
                   </span>
-                  <span className={cn("font-passage text-[14px] leading-5", x ? "text-[#b42318]" : "text-ink")}>{v}</span>
+                  <span className={cn("font-passage text-[15px] leading-[22px]", x ? NO.text : "text-ink")}>{v}</span>
                 </span>
               );
             })}
           </div>
         </div>
-      </div>
-      <div className="flex h-12 items-center justify-between border-t border-line-subtle pt-3 text-[13px]">
-        <span className="rounded-full border border-line px-3 py-1 text-ink-2">7 of 27 ▴</span>
-        <span className="text-ink-muted">Reading and Writing</span>
       </div>
     </div>
   );
@@ -341,9 +351,9 @@ function CalPanel({ scene, b, compact }: { scene: SceneId; b: number; compact?: 
                       <p className="mt-1 text-[12px] leading-[18px] text-ink-muted">{s.note}</p>
                     </div>
                   ) : s.kind === "wrong" ? (
-                    <div className="flex items-start gap-2.5 rounded-xl border border-[#e5484d] bg-[#fdeded] p-3">
-                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#e5484d] text-[11px] font-semibold text-white">{s.l}</span>
-                      <p className="text-[13px] leading-5 text-[#b42318]">{s.text}</p>
+                    <div className={cn("flex items-start gap-2.5 rounded-xl border p-3", NO.line, NO.fill)}>
+                      <span className={cn("grid size-5 shrink-0 place-items-center rounded-full text-[11px] leading-none font-semibold text-white", NO.dot)}>{s.l}</span>
+                      <p className={cn("text-[13px] leading-5", NO.text)}>{s.l} is out. {s.text}</p>
                     </div>
                   ) : s.kind === "say" ? (
                     <p className="text-[13px] leading-5 text-ink">{s.text}</p>
@@ -463,7 +473,7 @@ const STAGE_W = 1200;
 const STAGE_H = 640;
 /* phone: the scene alone at a readable size, Cal's panel under it at a fixed height */
 const PHONE_W = 632;
-const PHONE_H = 540;
+const PHONE_H = 500;
 
 export function LivePreview() {
   const wrap = React.useRef<HTMLDivElement>(null);
