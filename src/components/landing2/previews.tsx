@@ -26,7 +26,7 @@ export function WindowFrame({ url = "caliber.app/home", className, children }: {
           <span className="size-3 rounded-full bg-[#FEBC2E]" />
           <span className="size-3 rounded-full bg-[#28C840]" />
         </span>
-        <span className="absolute left-1/2 flex h-7 w-80 -translate-x-1/2 items-center justify-center gap-1.5 rounded-full bg-surface text-caption text-ink-muted">
+        <span className="absolute left-1/2 flex h-7 w-[min(320px,calc(100%-180px))] -translate-x-1/2 items-center justify-center gap-1.5 rounded-full bg-surface text-caption text-ink-muted">
           <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">
             <rect x="2.5" y="5.5" width="7" height="5" rx="1" />
             <path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" />
