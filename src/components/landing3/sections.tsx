@@ -224,10 +224,11 @@ function FeatureSection({ icon, label, title, line, cta, href, children, overlap
         </Reveal>
       </div>
       <Reveal delay={0.12} className="relative mt-10 md:mt-14">
-        <div className="rounded-[24px] bg-surface-2 p-2.5 md:p-3">
+        <div className={cn("rounded-[24px] bg-surface-2 p-2.5 md:p-3", overlap && "lg:mr-[236px]")}>
           <div className="overflow-hidden rounded-2xl border border-line bg-surface">{children}</div>
         </div>
-        {overlap ? <div className="absolute -top-8 right-6 hidden w-[300px] lg:block xl:-right-6">{overlap}</div> : null}
+        {/* The card sits in its own gutter and only covers the frame's edge, never the data. */}
+        {overlap ? <div className="absolute top-12 right-0 hidden w-[280px] lg:block">{overlap}</div> : null}
       </Reveal>
     </div>
   );
@@ -390,8 +391,8 @@ function ScoreCard() {
 /* 03 Mock tests */
 function TestScreen() {
   return (
-    <div className="relative h-[340px] md:h-[560px]">
-      <div className="absolute top-0 left-0 w-[1000px] origin-top-left scale-[0.34] md:scale-[0.85] lg:scale-[1.1] [&>div]:h-[520px]">
+    <div className="relative h-[180px] md:h-[360px] lg:h-[450px]">
+      <div className="absolute top-0 left-0 w-[1000px] origin-top-left scale-[0.34] md:scale-[0.68] lg:scale-[0.86] [&>div]:h-[520px]">
         <BluebookMini />
       </div>
     </div>
@@ -402,7 +403,7 @@ function ReportCard() {
     <FloatCard>
       <p className="text-[13px] text-ink-muted">Practice test 2 · score</p>
       <p className="num mt-1 text-[40px] leading-[44px] font-medium tracking-[-0.03em] text-ink">
-        <CountUp from={1200} to={1450} />
+        <CountUp from={1200} to={1450} format={(n) => String(Math.round(n))} />
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {[["Reading and Writing", 720], ["Math", 730]].map(([l, v]) => (
@@ -506,7 +507,7 @@ export function FeatureRows() {
 export function NumbersBand({ numbers }: { numbers: { value: number; suffix: string; label: string }[] }) {
   if (!numbers.length) return null;
   return (
-    <section className="bg-surface-2 py-20 md:py-28">
+    <section className="py-12 md:py-16">
       <div className={cn("mx-auto grid gap-10 px-5 text-center md:px-10", numbers.length >= 3 ? "max-w-[1000px] md:grid-cols-3" : "max-w-[640px] md:grid-cols-2")}>
         {numbers.map((n) => (
           <Reveal key={n.label}>
