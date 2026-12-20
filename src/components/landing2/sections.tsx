@@ -13,6 +13,7 @@ import { MARQUEE_1, MARQUEE_2, TOOLS } from "./data";
 import { ToolGlyph } from "./tool-glyph";
 import {
   BluebookMini,
+  BluebookPhone,
   FocusMini,
   HomeScreenDesktop,
   HomeScreenPhone,
@@ -35,7 +36,7 @@ function Kicker({ children, className }: { children: React.ReactNode; className?
 }
 
 /** Enters once when 20% visible; content already in view on first paint is never hidden. */
-function Reveal({ children, className, y = 24, delay = 0, amount = 0.2 }: { children: React.ReactNode; className?: string; y?: number; delay?: number; amount?: number }) {
+function Reveal({ children, className, y = 16, delay = 0, amount = 0.1 }: { children: React.ReactNode; className?: string; y?: number; delay?: number; amount?: number }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount });
   const reduced = useReducedMotion();
@@ -51,7 +52,7 @@ function Reveal({ children, className, y = 24, delay = 0, amount = 0.2 }: { chil
       className={className}
       initial={false}
       animate={{ opacity: hidden ? 0 : 1, y: hidden && !reduced ? y : 0 }}
-      transition={{ duration: reduced ? 0.12 : 0.6, ease: EASE_OUT, delay }}
+      transition={{ duration: reduced ? 0.12 : 0.5, ease: EASE_OUT, delay }}
     >
       {children}
     </motion.div>
@@ -414,7 +415,8 @@ export function PracticeShowcase() {
             <div className="relative h-[600px] overflow-hidden md:h-[596px]">
               <AnimatePresence initial={false}>
                 <motion.div key={mode} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24 }}>
-                  <div className="h-full w-[1120px] origin-top-left max-md:scale-[0.3125] max-md:h-[1907px]">{mode === "full" ? <BluebookMini /> : <FocusMini />}</div>
+                  <div className="hidden h-full w-[1120px] md:block">{mode === "full" ? <BluebookMini /> : <FocusMini />}</div>
+                  <div className="h-full md:hidden">{mode === "full" ? <BluebookPhone /> : <FocusMini />}</div>
                 </motion.div>
               </AnimatePresence>
             </div>

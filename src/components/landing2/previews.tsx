@@ -438,22 +438,28 @@ export function MiniTracker() {
   ] as const;
   return (
     <div className="overflow-hidden rounded-lg border border-[rgba(20,20,20,0.06)] bg-surface shadow-sm">
-      <div className="grid h-10 grid-cols-[1.6fr_0.6fr_0.9fr_1fr] items-center bg-surface-2 px-4 text-caption font-medium text-ink-muted">
+      <div className="grid h-10 grid-cols-[1fr_auto] items-center bg-surface-2 px-4 text-caption font-medium text-ink-muted sm:grid-cols-[1.6fr_0.6fr_0.9fr_1fr]">
         <span>College</span>
-        <span>Round</span>
-        <span>Due</span>
+        <span className="hidden sm:block">Round</span>
+        <span className="hidden sm:block">Due</span>
         <span>Status</span>
       </div>
       {rows.map(([n, logo, round, due, rel, tone, status]) => (
-        <div key={n} className="grid min-h-[52px] grid-cols-[1.6fr_0.6fr_0.9fr_1fr] items-center gap-2 border-t border-line-subtle px-4 py-1.5">
+        <div key={n} className="grid min-h-[56px] grid-cols-[1fr_auto] items-center gap-3 border-t border-line-subtle px-4 py-2 sm:min-h-[52px] sm:grid-cols-[1.6fr_0.6fr_0.9fr_1fr] sm:gap-2 sm:py-1.5">
           <span className="flex min-w-0 items-center gap-2.5">
             <Logo name={n} src={logo} size={28} />
-            <span className="truncate text-body-sm font-medium text-ink">{n}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-body-sm font-medium text-ink">{n}</span>
+              {/* phone: round and date fold under the name */}
+              <span className="num block text-caption text-ink-muted sm:hidden">
+                {round} · {due} · {rel}
+              </span>
+            </span>
           </span>
-          <span>
+          <span className="hidden sm:block">
             <RoundChip round={round} />
           </span>
-          <span>
+          <span className="hidden sm:block">
             <span className="num block text-body-sm text-ink-2">{due}</span>
             <span className="block text-caption text-ink-muted">{rel}</span>
           </span>
@@ -561,11 +567,55 @@ export function BluebookMini() {
   );
 }
 
+/* Phone version of the exam window for the landing showcase (spec 03 section 6:
+   "frame 350 x 600 showing the phone versions"). Same parts as BluebookMini,
+   stacked: passage above the question, so nothing is scaled down to unreadable. */
+export function BluebookPhone() {
+  return (
+    <div className="flex h-full flex-col bg-white text-left font-[system-ui] text-[#1E1E1E]">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-dashed border-[#D0D5DD] px-4">
+        <div className="min-w-0">
+          <p className="truncate text-[13px] font-semibold">Section 1, Module 1</p>
+          <p className="text-[11px] text-[#525866]">Reading and Writing</p>
+        </div>
+        <p className="num text-[17px] font-semibold">23:41</p>
+        <span className="text-[12px] text-[#525866]">More</span>
+      </div>
+      <div className="flex-1 overflow-hidden px-4 pt-4">
+        <p className="sat-passage text-[15px] leading-[24px] text-[#1E1E1E]">
+          In 1923 the committee released a report on the city&apos;s housing reforms. Although the reforms had been praised in the press, the report found that rents had changed very little.
+        </p>
+        <div className="mt-4 flex items-center gap-3 border-b border-dashed border-[#D0D5DD] bg-[#F4F6FA] pr-2">
+          <span className="grid size-7 place-items-center bg-[#1E1E1E] text-[13px] font-semibold text-white">7</span>
+          <span className="text-[12px]">Mark for Review</span>
+          <span className="ml-auto rounded-sm border border-[#4B5563] px-1 text-[10px] font-semibold">ABC</span>
+        </div>
+        <p className="mt-3 text-[14px] leading-[21px]">Which choice best states the main finding of the report?</p>
+        <div className="mt-3 flex flex-col gap-2">
+          {["The reforms had limited effects on rents.", "Rents rose sharply after the reforms.", "The press criticized the reforms.", "The committee proposed new reforms."].map((c, i) => (
+            <div key={c} className={cn("flex min-h-[44px] items-center gap-2.5 rounded-lg border px-2.5 text-[13px]", i === 0 ? "border-[3px] border-[#2F5BEA]" : "border-[#4B5563]")}>
+              <span className={cn("grid size-[22px] shrink-0 place-items-center rounded-full border text-[11px] font-semibold", i === 0 ? "border-[#2F5BEA] bg-[#2F5BEA] text-white" : "border-[#4B5563]")}>{"ABCD"[i]}</span>
+              {c}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex h-14 shrink-0 items-center justify-between border-t border-dashed border-[#D0D5DD] px-4">
+        <span className="rounded-full bg-[#1E1E1E] px-3 py-1.5 text-[12px] font-semibold text-white">7 of 27 ▴</span>
+        <span className="flex gap-1.5">
+          <span className="rounded-full bg-[#2F5BEA] px-4 py-2 text-[12px] font-semibold text-white">Back</span>
+          <span className="rounded-full bg-[#2F5BEA] px-4 py-2 text-[12px] font-semibold text-white">Next</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function FocusMini() {
   return (
     <div className="flex h-full flex-col bg-surface text-left">
-      <div className="flex h-14 items-center gap-4 border-b border-line-subtle px-6">
-        <span className="text-body-sm font-medium text-ink">Inferences · 20 questions</span>
+      <div className="flex h-14 items-center gap-4 border-b border-line-subtle px-4 md:px-6">
+        <span className="hidden text-body-sm font-medium text-ink md:inline">Inferences · 20 questions</span>
         <div className="flex flex-1 gap-[3px]">
           {Array.from({ length: 20 }, (_, i) => (
             <span key={i} className={cn("h-1 flex-1 rounded-full", i < 6 ? "bg-ink-2" : i === 6 ? "bg-action" : i === 3 ? "bg-warn" : "bg-surface-3")} />
@@ -573,7 +623,7 @@ export function FocusMini() {
         </div>
         <span className="num text-body-sm text-ink-muted">7 of 20</span>
       </div>
-      <div className="mx-auto w-full max-w-[640px] flex-1 px-6 py-8">
+      <div className="mx-auto w-full max-w-[640px] flex-1 px-4 py-5 md:px-6 md:py-8">
         <div className="flex items-center gap-3">
           <span className="grid size-7 place-items-center rounded-sm bg-ink text-body-sm font-semibold text-on-action">7</span>
           <StatusChip>Inferences</StatusChip>
