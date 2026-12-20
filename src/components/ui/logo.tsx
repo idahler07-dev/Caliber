@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /*
  * Caliber logo, Ivy (image-prompts.md, logo): a gauge-shaped C on a 24 grid.
  * Ring outer diameter 22, thickness 5.5, opening 90 degrees facing the upper
- * right, a 1.5 x 2 tick notch at 12 o'clock. One flat colour: --brand, or
+ * right. One flat colour: --brand, or
  * --on-night on dark bands. Wordmark "Caliber" in Geist 600, -2% tracking,
  * 10 px gap at a 28 px mark.
  *
@@ -23,17 +23,12 @@ export type LogoVariant = "tile" | "bare" | "dark";
 const RING = "M20.25 12A8.25 8.25 0 1 1 12 3.75";
 
 function Glyph({ variant }: { variant: LogoVariant }) {
-  const id = React.useId().replace(/:/g, "");
   const colour = variant === "dark" || variant === "tile" ? "var(--on-night)" : "var(--brand)";
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="block size-full">
       {variant === "tile" ? <rect width="24" height="24" rx="5.4" fill="var(--brand)" /> : null}
-      <mask id={`n${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-        <rect width="24" height="24" fill="#fff" />
-        <rect x="11.25" y="0.5" width="1.5" height="2.5" fill="#000" />
-      </mask>
       <g transform={variant === "tile" ? "translate(3.6 3.6) scale(0.7)" : undefined}>
-        <path d={RING} stroke={colour} strokeWidth="5.5" strokeLinecap="round" mask={`url(#n${id})`} />
+        <path d={RING} stroke={colour} strokeWidth="5.5" strokeLinecap="round" />
       </g>
     </svg>
   );

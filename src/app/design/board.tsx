@@ -591,11 +591,11 @@ export function DesignBoard() {
               <DateTile date={new Date(Date.now() - 2 * 86400000)} state="overdue" />
               <span className="inline-flex items-center gap-2 text-body-sm text-ink-2">
                 <Calendar className="size-4 text-ink-muted" />
-                Thu, Jan 1
+                Fri, Jan 1
               </span>
             </Row>
             <div className="mt-2 grid gap-4 md:grid-cols-2">
-              <CountdownCard label="Early Action at Rice" date={new Date(Date.now() + 12 * 86400000)} parts={{ done: 3, total: 5 }} />
+              <CountdownCard label="Regular Decision at Rice" date={new Date(Date.now() + 12 * 86400000)} parts={{ done: 3, total: 5 }} />
             </div>
           </Section>
 

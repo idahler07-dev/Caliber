@@ -96,7 +96,7 @@ Interface glyphs (section 5) stay conventional where a convention exists (home, 
 
 The owner chose the gauge-shaped Cal (Dec 20, 2026). Use only this design.
 
-**Cal description (paste where a prompt says [Cal]):** Cal is a soft rounded ring shaped like the letter C, the same shape as the Caliber logo mark: a thick torus-like C covering about 270 degrees of a ring, with rounded ends and the opening facing the upper right. Material: matte soft-touch vinyl in deep ivy green #1E4D3A, lighter ivy #3E7A5E where the light hits, dark ivy #0F2E22 in the shade. The hollow centre holds a flat disc of pale sage-green #E9F0EB, and on it sit Cal's two eyes: vertical capsules in near-black green #0E1A14, each 9% of the ring's outer diameter tall and 4% wide, 6% apart, slightly above centre. On the outer edge at 12 o'clock is one small notch like a gauge tick. No mouth, no nose, no eyebrows, no legs, no ears; arms only when a pose asks for a small rounded nub in the same ivy vinyl.
+**Cal description (paste where a prompt says [Cal]):** Cal is a soft rounded ring shaped like the letter C, the same shape as the Caliber logo mark: a thick torus-like C covering about 270 degrees of a ring, with rounded ends and the opening facing the upper right. Material: matte soft-touch vinyl in deep ivy green #1E4D3A, lighter ivy #3E7A5E where the light hits, dark ivy #0F2E22 in the shade. The hollow centre holds a flat disc of pale sage-green #E9F0EB, and on it sit Cal's two eyes: vertical capsules in near-black green #0E1A14, each 9% of the ring's outer diameter tall and 4% wide, 6% apart, slightly above centre. No notch or tick on the ring. No mouth, no nose, no eyebrows, no legs, no ears; arms only when a pose asks for a small rounded nub in the same ivy vinyl.
 
 Proportions: height 1 unit; eyes at 0.42 from the top; ring thickness 24% of the outer diameter; eyes are perfect capsules with fully rounded ends, never ovals, never with highlights.
 
@@ -376,8 +376,8 @@ Grid 24 x 24, live area 20 x 20, stroke 1.5, round caps and joins, inner radius 
 ---
 
 ## 7. Logo (exploration only; the final mark is drawn as vector by hand)
-> A logo concept sheet for a college admissions app, 2400 x 1600, 3 by 2 grid, each mark at 360 px on warm paper #FAF8F3 with the same mark at 32 px below it. Six variations of one idea: a bold letter C drawn as a gauge or calliper, a single thick ring covering about 270 degrees with rounded ends and one small tick notch at 12 o'clock. One flat colour deep ivy green #1E4D3A, no gradients, no shading, no outlines, perfectly geometric, works at 16 pixels. Variations: ring thickness 22%, 26% and 30% of the diameter; opening facing right, upper right, lower right. No wordmark, no text.
-- Vector master: 24 x 24, ring outer diameter 22, thickness 5.5, opening 90 degrees centred at 45 degrees (upper right), tick notch 1.5 wide x 2 deep at 12 o'clock. Wordmark "Caliber" in Geist 600, tracking -2%.
+> A logo concept sheet for a college admissions app, 2400 x 1600, 3 by 2 grid, each mark at 360 px on warm paper #FAF8F3 with the same mark at 32 px below it. Six variations of one idea: a bold letter C drawn as a gauge or calliper, a single thick ring covering about 270 degrees with rounded ends and nothing else. One flat colour deep ivy green #1E4D3A, no gradients, no shading, no outlines, perfectly geometric, works at 16 pixels. Variations: ring thickness 22%, 26% and 30% of the diameter; opening facing right, upper right, lower right. No wordmark, no text.
+- Vector master: 24 x 24, ring outer diameter 22, thickness 5.5, opening 90 degrees centred at 45 degrees (upper right), no notch (Dec 20: the notch sat on the ring's end cap and read as a defect, so it was dropped). Wordmark "Caliber" in Geist 600, tracking -2%.
 
 ---
 

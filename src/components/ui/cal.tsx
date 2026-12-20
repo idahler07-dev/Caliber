@@ -4,7 +4,7 @@
  * and spec 02 section 24.
  *
  * A thick ivy C ring (270 degrees, ends rounded, opening to the upper right,
- * ring thickness 24% of the diameter) with one tick notch at 12 o'clock. The
+ * ring thickness 24% of the diameter). The
  * hollow is a pale sage disc; two near-black capsule eyes sit on it at 0.42 of
  * the height, 9% tall and 4% wide, 6% apart. No mouth.
  *
@@ -156,6 +156,7 @@ export function Cal({
 }) {
   const reduced = useReducedMotion();
   const live = (alive ?? size >= 40) && !reduced;
+  const uid = React.useId().replace(/:/g, "");
   const [blink, setBlink] = React.useState(false);
   const [pointer, setPointer] = React.useState({ x: 0, y: 0 });
   const host = React.useRef<HTMLSpanElement>(null);
@@ -211,6 +212,12 @@ export function Cal({
       style={{ width: size, height: size }}
     >
       <svg viewBox={showShadow ? "0 0 100 108" : "0 0 100 100"} className="block size-full overflow-visible" fill="none">
+        <defs>
+          <mask id={`shade${uid}`} maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="130">
+            <rect x="-10" y="-10" width="120" height="130" fill="#fff" />
+            <circle cx={C - 7} cy={C - 7} r={OUTER - 1} fill="#000" />
+          </mask>
+        </defs>
         {showShadow ? (
           <ellipse cx="52" cy="103" rx={raised ? 26 : 32} ry="3.2" fill="var(--ink)" opacity={raised ? 0.06 : 0.1} />
         ) : null}
@@ -224,18 +231,8 @@ export function Cal({
         >
           <circle cx={C} cy={C} r={HOLLOW + 0.5} fill="var(--action-tint)" />
           <path d={RING} stroke="var(--brand)" strokeWidth={THICK} strokeLinecap="round" />
-          {/* shade on the lower right of the ring */}
-          <path
-            d={`M${C + MID * Math.cos(0.15)} ${C + MID * Math.sin(0.15)}A${MID} ${MID} 0 0 1 ${C + MID * Math.cos(1.6)} ${C + MID * Math.sin(1.6)}`}
-            stroke="var(--brand-deep)"
-            strokeOpacity="0.35"
-            strokeWidth={THICK * 0.42}
-            strokeLinecap="round"
-            transform={`translate(${THICK * 0.18} ${THICK * 0.18})`}
-            style={{ mixBlendMode: "multiply" }}
-          />
-          {/* gauge tick at 12 o'clock */}
-          <rect x={C - 1.5} y={C - OUTER - 0.5} width="3" height="5" rx="1" fill="var(--action-tint)" />
+          {/* Shade: the same ring in brand-deep, masked to a soft crescent on the lower right. */}
+          <path d={RING} stroke="var(--brand-deep)" strokeOpacity="0.45" strokeWidth={THICK} strokeLinecap="round" mask={`url(#shade${uid})`} />
           <Eye x={C - EYE_DX} shape={eyes[0]} blink={blink && !eyes[0].arc} look={l} />
           <Eye x={C + EYE_DX} shape={eyes[1]} blink={blink && !eyes[1].arc} look={l} />
           {m === "love" ? (
