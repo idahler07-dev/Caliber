@@ -116,13 +116,13 @@ export function HomeScreenDesktop() {
           <div className="flex items-end justify-between">
             <div>
               <p className="text-h2 text-ink">Good morning, Alex</p>
-              <p className="mt-1.5 text-body-sm text-ink-muted">Thursday, October 16</p>
+              <p className="mt-1.5 text-body-sm text-ink-muted">Friday, October 16</p>
             </div>
             <span className="inline-flex h-10 items-center rounded-md bg-action px-4 text-body-sm font-medium text-on-action shadow-button">Continue Rice supplement</span>
           </div>
           <div className="mt-6 grid grid-cols-12 gap-4">
             <div className="col-span-4">
-              <CountdownMini label="Early Action at Rice" days={16} date="Fri, Nov 1" />
+              <CountdownMini label="Early Action at Rice" days={16} date="Sun, Nov 1" />
             </div>
             <div className="col-span-4 rounded-lg border border-line bg-surface p-6">
               <div className="flex items-center justify-between">
@@ -193,10 +193,10 @@ export function HomeScreenPhone() {
   return (
     <div className="w-[350px] bg-surface p-5 text-left">
       <p className="text-h1 text-ink">Good morning, Alex</p>
-      <p className="mt-1 text-body-sm text-ink-muted">Thursday, October 16</p>
+      <p className="mt-1 text-body-sm text-ink-muted">Friday, October 16</p>
       <span className="mt-4 flex h-12 items-center justify-center rounded-md bg-action text-[15px] font-medium text-on-action shadow-button">Continue Rice supplement</span>
       <div className="mt-4 flex flex-col gap-3">
-        <CountdownMini label="Early Action at Rice" days={16} date="Fri, Nov 1" />
+        <CountdownMini label="Early Action at Rice" days={16} date="Sun, Nov 1" />
         <div className="rounded-lg border border-line p-5">
           <p className="text-title text-ink">Next steps</p>
           {["Finish Common App activities", "Ask Ms. Park for a letter", "Draft Rice supplement 2"].map((t) => (
@@ -312,7 +312,7 @@ export function StoryDeadlines({ compact }: { compact?: boolean }) {
           <CountUp from={30} to={16} className="text-num-xl text-ink" />
           <span className="text-h3 text-ink">days</span>
         </p>
-        <p className="text-body-sm text-ink-2">Fri, Nov 1</p>
+        <p className="text-body-sm text-ink-2">Sun, Nov 1</p>
       </div>
       {rows.slice(0, compact ? 3 : 4).map(([d, name, round, chip]) => (
         <div key={name} className="flex min-h-16 items-center gap-3 border-t border-line-subtle px-5 py-2">

@@ -111,7 +111,7 @@ export function Hero() {
           />
         </svg>
         {/* desktop frame */}
-        <div className="relative mx-auto hidden max-w-[1120px] px-10 [perspective:1600px] md:block xl:px-0">
+        <div className="relative z-10 mx-auto hidden max-w-[1120px] px-10 [perspective:1600px] md:block xl:px-0">
           <motion.div
             style={reduced ? undefined : { rotateX, scale, y, transformOrigin: "top center" }}
             initial={{ opacity: 0 }}
@@ -128,7 +128,7 @@ export function Hero() {
           </motion.div>
         </div>
         {/* phone frame */}
-        <motion.div className="relative mx-5 md:hidden" style={reduced ? undefined : { y: yPhone }}>
+        <motion.div className="relative z-10 mx-5 md:hidden" style={reduced ? undefined : { y: yPhone }}>
           <div className="relative h-[560px] overflow-hidden rounded-xl bg-surface shadow-frame">
             <HomeScreenPhone />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-surface" />
@@ -218,8 +218,10 @@ function StoryState({ i, compact }: { i: number; compact?: boolean }) {
 function MorphCard({ i, compact }: { i: number; compact?: boolean }) {
   return (
     <motion.div layout transition={GENTLE} className={cn("overflow-hidden rounded-lg border border-[rgba(20,20,20,0.06)] bg-surface shadow-sm", compact ? "w-[calc(100%-32px)] max-w-[318px]" : "w-[520px]")}>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.16, ease: EASE_OUT, delay: 0.06 } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+      {/* mode="wait": old state fades out, then the card resizes (layout) and the new state fades in.
+          popLayout left the old state stuck on screen when scrolling quickly. */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={i} layout="position" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.18, ease: EASE_OUT } }} exit={{ opacity: 0, y: -4, transition: { duration: 0.1 } }}>
           <StoryState i={i} compact={compact} />
         </motion.div>
       </AnimatePresence>
