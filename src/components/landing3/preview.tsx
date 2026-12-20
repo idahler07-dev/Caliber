@@ -307,8 +307,8 @@ function calSteps(scene: SceneId, b: number): { open: boolean; steps: CalStep[];
   const s: CalStep[] = [{ kind: "ask", text: "Can you guide me without giving the answer?" }];
   if (b >= 1) s.push({ kind: "say", text: "Find the word that limits her claim." }, { kind: "mark", tone: "key", text: "“however”", note: "This is where Ellis holds back." });
   if (b >= 2) s.push({ kind: "mark", tone: "evidence", text: "the other factor", note: "Bigger parks had more flowers too." });
-  if (b >= 3) s.push({ kind: "wrong", l: "A", text: "She never doubts that bees like native plants." });
-  if (b >= 4) s.push({ kind: "wrong", l: "C", text: "Nothing says lawn grass harms bees." });
+  if (b >= 3) s.push({ kind: "wrong", l: "A", text: "Ellis never doubts the bees." });
+  if (b >= 4) s.push({ kind: "wrong", l: "C", text: "Nothing says grass harms bees." });
   return { open: true, steps: s, thinking: b < 1 };
 }
 
@@ -323,7 +323,7 @@ function CalPanel({ scene, b, compact }: { scene: SceneId; b: number; compact?: 
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 6, transition: { duration: 0.2 } }}
           transition={{ duration: 0.4, ease: EASE }}
-          className={cn("flex flex-col rounded-2xl bg-surface shadow-float", compact ? "absolute inset-0 p-4" : "absolute top-0 right-0 h-[480px] w-[340px] p-5")}
+          className={cn("flex flex-col rounded-2xl bg-surface shadow-float", compact ? "absolute inset-0 p-4" : "absolute top-0 right-0 h-[500px] w-[340px] p-5")}
           aria-hidden="true"
         >
           <div className="flex items-center gap-2 border-b border-line-subtle pb-3">
@@ -353,7 +353,7 @@ function CalPanel({ scene, b, compact }: { scene: SceneId; b: number; compact?: 
                   ) : s.kind === "wrong" ? (
                     <div className={cn("flex items-start gap-2.5 rounded-xl border p-3", NO.line, NO.fill)}>
                       <span className={cn("grid size-5 shrink-0 place-items-center rounded-full text-[11px] leading-none font-semibold text-white", NO.dot)}>{s.l}</span>
-                      <p className={cn("text-[13px] leading-5", NO.text)}>{s.l} is out. {s.text}</p>
+                      <p className={cn("text-[13px] leading-5", NO.text)}>{s.text}</p>
                     </div>
                   ) : s.kind === "say" ? (
                     <p className="text-[13px] leading-5 text-ink">{s.text}</p>
