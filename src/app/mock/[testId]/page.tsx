@@ -146,7 +146,7 @@ export default function MockPage({ params }: { params: Promise<{ testId: string 
         onSubmit={next}
         submitLabel="Next"
       />
-      {mod.isMath && calc ? <DesmosWindow onClose={() => setCalc(false)} /> : null}
+      {mod.isMath && calc ? <DesmosWindow exam onClose={() => setCalc(false)} /> : null}
     </>
   );
 }

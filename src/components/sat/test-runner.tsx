@@ -312,7 +312,7 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
         onLeave={() => setExitOpen(true)}
       />
       {exitDialog}
-      {tool === "calc" ? <DesmosWindow onClose={() => setTool(null)} /> : null}
+      {tool === "calc" ? <DesmosWindow exam onClose={() => setTool(null)} /> : null}
     </ExamFrame>
   );
 }

@@ -343,7 +343,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
       <p className="text-caption text-muted-foreground">
         <Link className="underline" href="/sat-prep">About Caliber&apos;s SAT prep</Link>
       </p>
-      {calcOpen && isMath ? <DesmosWindow onClose={() => setCalcOpen(false)} /> : null}
+      {calcOpen && isMath ? <DesmosWindow exam onClose={() => setCalcOpen(false)} /> : null}
     </div>
   );
 }

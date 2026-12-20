@@ -153,11 +153,11 @@ function useIsPhone() {
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi));
 
 /** The floating calculator window. Rendered in a portal above the test. */
-export function DesmosWindow({ onClose }: { onClose: () => void }) {
+export function DesmosWindow({ onClose, exam = false }: { onClose: () => void; /** Bluebook placement: over the passage, 480 x 600 */ exam?: boolean }) {
   const [mode, setMode] = React.useState<CalcMode>("graphing");
   const [docked, setDocked] = React.useState(false);
   const [pos, setPos] = React.useState<{ x: number; y: number } | null>(null);
-  const [size, setSize] = React.useState({ w: W, h: H });
+  const [size, setSize] = React.useState({ w: W, h: exam ? 600 : H });
   const [dragging, setDragging] = React.useState(false);
   const sizeRef = React.useRef(size);
   sizeRef.current = size;
@@ -170,7 +170,10 @@ export function DesmosWindow({ onClose }: { onClose: () => void }) {
 
   React.useEffect(() => {
     setMounted(true);
-    setPos({ x: Math.max(16, window.innerWidth - W - 24), y: 88 });
+    if (exam) {
+      setSize((sz) => ({ w: sz.w, h: Math.min(sz.h, window.innerHeight - 88 - 80) }));
+      setPos({ x: 24, y: 88 });
+    } else setPos({ x: Math.max(16, window.innerWidth - W - 24), y: 88 });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
     const onResize = () => {
       setSize((s) => ({ w: clamp(s.w, MIN_W, window.innerWidth), h: clamp(s.h, MIN_H, window.innerHeight) }));
@@ -182,7 +185,7 @@ export function DesmosWindow({ onClose }: { onClose: () => void }) {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
     };
-  }, []);
+  }, [exam]);
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (phone || docked || !pos) return;
