@@ -17,8 +17,8 @@ describe("toTex", () => {
 
 describe("mathRuns", () => {
   it("finds formulas inside prose", () => {
-    expect(tex("If 2^(x + 1) = 32, what is the value of x?")).toEqual(["2^{x + 1} = 32"]);
-    expect(tex("The function f is defined by f(x) = x^2 - 4x + 3. What is f(5)?")).toEqual(["f(x) = x^2 - 4x + 3", "f(5)"]);
+    expect(tex("If 2^(x + 1) = 32, what is the value of x?")).toEqual(["2^{x + 1} = 32", "x"]);
+    expect(tex("The function f is defined by f(x) = x^2 - 4x + 3. What is f(5)?")).toEqual(["f", "f(x) = x^2 - 4x + 3", "f(5)"]);
     expect(tex("What is the value of (x + 1)/(x - 3) when x = 5?")).toEqual(["\\frac{x + 1}{x - 3}", "x = 5"]);
   });
   it("leaves prose alone", () => {
@@ -30,7 +30,7 @@ describe("mathRuns", () => {
     const s = "If 3x + 5 = 20, what is x?";
     const out = mathRuns(s).map((r) => (r.type === "text" ? r.value : "§")).join("");
     expect(out).toContain("If ");
-    expect(out).toContain(", what is x?");
+    expect(out).toBe("If §, what is §?");
   });
 });
 
@@ -40,5 +40,12 @@ describe("spacing", () => {
     expect(runs.map((r) => (r.type === "text" ? r.value : r.tex)).join("")).toBe(
       "To explain how a deep-sea species locates vents.",
     );
+  });
+});
+
+describe("variables", () => {
+  it("sets a lone variable as math but keeps the words a and i as text", () => {
+    expect(tex("what is the value of x?")).toEqual(["x"]);
+    expect(tex("Take a look at it.")).toEqual([]);
   });
 });

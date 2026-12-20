@@ -14,7 +14,7 @@
   --bb-border-strong: #4b5563;
   --bb-divider: #8a8a8a;
   --bb-grip: #4d4d4d;
-  --bb-rule: #2b2b2b;
+  --bb-rule: #35363a;
   --bb-blue: #324dc7;
   --bb-blue-hover: #2a40a8;
   --bb-blue-tint: #e6eaf9;
@@ -57,9 +57,9 @@
   background-image: repeating-linear-gradient(
     to right,
     var(--bb-rule) 0px,
-    var(--bb-rule) 18px,
-    transparent 18px,
-    transparent 22px
+    var(--bb-rule) 20px,
+    transparent 20px,
+    transparent 24px
   );
 }
 
@@ -394,9 +394,9 @@
   background-image: repeating-linear-gradient(
     to right,
     var(--bb-rule) 0px,
-    var(--bb-rule) 18px,
-    transparent 18px,
-    transparent 22px
+    var(--bb-rule) 20px,
+    transparent 20px,
+    transparent 24px
   );
 }
 
@@ -798,12 +798,14 @@
 }
 
 .bb-nav-cell.is-current {
-  box-shadow: 0 0 0 2px #111111;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
 }
 
 .bb-cell-pin {
   position: absolute;
-  top: -12px;
+  top: -16px;
   left: 50%;
   transform: translateX(-50%);
   color: #111111;
@@ -812,8 +814,8 @@
 
 .bb-cell-flag {
   position: absolute;
-  top: -5px;
-  right: -4px;
+  top: -1px;
+  right: -7px;
   color: var(--bb-red);
   pointer-events: none;
 }
@@ -826,11 +828,11 @@
 .bb-review-page-btn {
   background: #ffffff;
   color: var(--bb-blue);
-  border: 1.5px solid var(--bb-blue);
+  border: 1px solid var(--bb-blue);
   border-radius: 999px;
-  padding: 8px 20px;
-  font-size: 13px;
-  font-weight: 700;
+  padding: 9px 22px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -1236,6 +1238,7 @@ html:has(.bb-root) {
 
 .bb-more-list {
   padding-left: 20px;
+  list-style: disc;
 }
 
 .bb-more-list li + li {
@@ -1429,6 +1432,7 @@ html:has(.bb-root) {
 .bb-break-right ol {
   margin: 0;
   padding-left: 22px;
+  list-style: decimal;
 }
 
 .bb-break-right li + li {
@@ -1525,4 +1529,26 @@ html:has(.bb-root) {
 .bb-nav-trigger-wrap[hidden] {
   display: flex;
   visibility: hidden;
+}
+
+/* Navigator header: title centred, close at the right (Bluebook) */
+.bb-popover .bb-popover-header {
+  position: relative;
+  justify-content: center;
+  padding: 0 32px;
+}
+.bb-popover .bb-popover-title {
+  font-size: 17px;
+  text-align: center;
+}
+.bb-popover .bb-popover-close {
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--bb-ink);
+  font-size: 24px;
+}
+.bb-popover .bb-nav-grid {
+  padding-top: 10px;
 }

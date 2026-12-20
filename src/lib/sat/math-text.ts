@@ -143,7 +143,9 @@ export function mathRuns(text: string): MathRun[] {
     joined = joined.slice(0, joined.length - trail.length);
     const lone = /^[+\-−*×·=<>≤≥]{1,2}$/.test(joined.trim());
     const prose = /^\d+s$/.test(joined.trim());
-    if (joined && STRONG.test(joined) && !isPlainNumber(joined) && !lone && !prose && balanced(joined)) runs.push({ type: "math", tex: toTex(joined) });
+    // a lone lowercase letter other than "a" and "i" is a variable: "the value of x"
+    const variable = /^[b-hj-z]$/.test(joined);
+    if (joined && (STRONG.test(joined) || variable) && !isPlainNumber(joined) && !lone && !prose && balanced(joined)) runs.push({ type: "math", tex: toTex(joined) });
     else flushText(joined);
     flushText(trail);
     flushText(tailSpace);
