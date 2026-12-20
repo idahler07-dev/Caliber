@@ -238,7 +238,7 @@ export function DesmosWindow({ onClose }: { onClose: () => void }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, ease: EASE_EDITORIAL }}
       style={style}
-      className={cn("fixed z-[70] flex flex-col overflow-hidden bg-white shadow-[0_0_0_1px_rgba(0,0,0,.12),0_12px_40px_-8px_rgba(0,0,0,.35)]", frame)}
+      className={cn("fixed z-[110] flex flex-col overflow-hidden bg-white shadow-[0_0_0_1px_rgba(0,0,0,.12),0_12px_40px_-8px_rgba(0,0,0,.35)]", frame)}
       data-testid="calculator-window"
     >
       <header
