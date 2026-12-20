@@ -318,7 +318,7 @@ function CalPanel({ scene, b, compact }: { scene: SceneId; b: number; compact?: 
           aria-hidden="true"
         >
           <div className="flex items-center gap-2 border-b border-line-subtle pb-3">
-            <Cal size={22} mood="calm" />
+            <Cal size={22} mood={thinking ? "thinking" : "calm"} />
             <span className="text-[13px] font-medium text-ink">Ask Cal</span>
           </div>
           <div className="mt-4 flex flex-1 flex-col gap-3">
@@ -365,7 +365,12 @@ function CalPanel({ scene, b, compact }: { scene: SceneId; b: number; compact?: 
                 </motion.div>
               ))}
             </AnimatePresence>
-            {thinking ? <p className="animate-pulse text-[12px] text-ink-muted">Thinking…</p> : null}
+            {thinking ? (
+              <div className="flex items-center gap-2.5">
+                <Cal size={28} loading />
+                <span className="text-[12px] text-ink-muted">{scene === "list" ? "Reading your list…" : scene === "essay" ? "Reading your draft…" : "Reading the question…"}</span>
+              </div>
+            ) : null}
           </div>
           {compact ? null : (
             <div className="flex h-11 items-center justify-between rounded-xl bg-surface-2 px-3.5 text-[13px] text-ink-muted">

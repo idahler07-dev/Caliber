@@ -250,14 +250,12 @@ const COMPARE = [
   { name: "Michigan", place: "Ann Arbor, MI", logo: "/college-logos/university-of-michigan-ann-arbor.png", admit: "18%", sat: "1350–1530", cost: "$31k", aid: "Yes", fit: 72 },
   { name: "NYU", place: "New York, NY", logo: "/college-logos/new-york-university.png", admit: "8%", sat: "1470–1570", cost: "$44k", aid: "Limited", fit: 61 },
   { name: "Purdue", place: "West Lafayette, IN", logo: "/college-logos/purdue-university-main-campus.png", admit: "50%", sat: "1190–1430", cost: "$34k", aid: "Merit only", fit: 88 },
-  { name: "Rice", place: "Houston, TX", logo: "/college-logos/rice-university.png", admit: "8%", sat: "1500–1570", cost: "$29k", aid: "Yes", fit: 58 },
 ];
 function CompareScreen() {
   const rows: [string, (c: (typeof COMPARE)[number]) => React.ReactNode][] = [
     ["Admit rate", (c) => c.admit],
     ["SAT middle 50%", (c) => c.sat],
     ["Cost after aid", (c) => c.cost],
-    ["Aid for internationals", (c) => c.aid],
     ["Your fit", (c) => (
       <span className="flex items-center gap-2.5">
         <span className="w-16">
@@ -269,12 +267,12 @@ function CompareScreen() {
   ];
   return (
     <div className="overflow-x-auto">
-      <div className="min-w-[760px] p-6 md:p-8">
+      <div className="min-w-[640px] p-6 md:p-10">
         <div className="flex items-center justify-between">
           <p className="text-[24px] font-medium tracking-[-0.02em] text-ink">Compare</p>
           <span className="rounded-full border border-line px-3 py-1.5 text-[13px] text-ink-2">+ Add college</span>
         </div>
-        <div className="mt-6 grid grid-cols-[1.2fr_repeat(4,1fr)] gap-4 border-b border-line-subtle pb-5">
+        <div className="mt-6 grid grid-cols-[1.2fr_repeat(3,1fr)] gap-4 border-b border-line-subtle pb-5">
           <span />
           {COMPARE.map((c) => (
             <div key={c.name} className="flex items-center gap-3">
@@ -287,7 +285,7 @@ function CompareScreen() {
           ))}
         </div>
         {rows.map(([label, get]) => (
-          <div key={label} className="grid grid-cols-[1.2fr_repeat(4,1fr)] items-center gap-4 border-b border-line-subtle py-4 last:border-b-0">
+          <div key={label} className="grid grid-cols-[1.2fr_repeat(3,1fr)] items-center gap-4 border-b border-line-subtle py-5 last:border-b-0">
             <p className="text-[14px] text-ink-muted">{label}</p>
             {COMPARE.map((c) => (
               <div key={c.name} className="num text-[15px] text-ink">
