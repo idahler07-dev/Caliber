@@ -29,6 +29,7 @@ export default async function AuthenticatedAppLayout({
         role: user.role,
         tier: user.subscription?.tier ?? "FREE",
         profilePercent: await profileStrength(user),
+        classOf: user.profile?.graduationYear ?? null,
       }}
     >
       <ClaimFreeCheck />

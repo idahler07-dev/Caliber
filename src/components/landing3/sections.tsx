@@ -1,0 +1,852 @@
+"use client";
+/* Landing sections (PLAN-v3 section 3). Short copy, real components, calm motion. */
+import * as React from "react";
+import Link from "next/link";
+import { AnimatePresence, motion, useAnimationFrame, useInView, useMotionValue, useReducedMotion } from "motion/react";
+import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/ui/controls";
+import { CountUp, Logo } from "@/components/ui/kit";
+import { Cal } from "@/components/ui/cal";
+import { CaliberLogo } from "@/components/ui/logo";
+import { Check } from "@/components/ui/icons";
+import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
+import { BluebookMini } from "@/components/landing2/previews";
+import { MARQUEE_1, MARQUEE_2, TOOLS, type MarqueeCollege } from "@/components/landing2/data";
+import { cn } from "@/lib/utils";
+import { EASE, Reveal, SectionHead, Underlined, useBeats } from "./motion";
+import { LivePreview, NoteDot } from "./preview";
+
+const WRAP = "mx-auto w-full max-w-[1240px] px-5 md:px-10";
+const SECTION = "py-24 md:py-40";
+
+/* ---------- Hero ---------- */
+export function Hero({ total }: { total: string }) {
+  const reduced = useReducedMotion();
+  const enter = (d: number) => ({ initial: { opacity: 0, y: reduced ? 0 : 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EASE, delay: d } });
+  return (
+    <section className="relative overflow-hidden pt-14 md:pt-24">
+      <div className={cn(WRAP, "relative text-center")}>
+        <motion.h1 className="mx-auto max-w-[900px] text-l-display-sm text-ink md:text-l-display" {...enter(0)}>
+          Get into the <Underlined>right</Underlined> college,
+          <br />
+          with one calm plan.
+        </motion.h1>
+        <motion.p className="mx-auto mt-5 max-w-[600px] text-l-lead-sm text-ink-muted md:mt-6 md:text-l-lead" {...enter(0.08)}>
+          Your list, essays, deadlines and SAT prep in one place, with Cal guiding every step.
+        </motion.p>
+        <motion.div className="mt-8 flex flex-col items-center gap-4" {...enter(0.16)}>
+          <Button asChild size="lg" shape="round" className="h-12 w-full px-7 text-[16px] sm:w-auto">
+            <Link href="/sign-in?start=1">Start free</Link>
+          </Button>
+          <Link href="/colleges/explore" className="text-[15px] font-medium text-ink-2 underline-offset-4 transition-colors hover:text-ink hover:underline">
+            or explore {total} colleges →
+          </Link>
+        </motion.div>
+      </div>
+      <motion.div className="mx-auto mt-14 w-full max-w-[1240px] px-5 md:mt-16 md:px-10" initial={{ opacity: 0, y: reduced ? 0 : 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.25 }}>
+        <LivePreview />
+      </motion.div>
+    </section>
+  );
+}
+
+/* ---------- Logo band (the one dark band) ---------- */
+function MarkLi({ c, hidden }: { c: MarqueeCollege; hidden?: boolean }) {
+  return (
+    <li className="flex shrink-0 items-center gap-3" aria-hidden={hidden || undefined}>
+      <span className="flex h-[22px] items-center md:h-7">
+        {/* eslint-disable-next-line @next/next/no-img-element -- small static marks */}
+        <img src={c.logo} alt={hidden ? "" : `${c.name} logo`} className="block h-full w-auto select-none" draggable={false} />
+      </span>
+      <span className="font-passage text-[18px] leading-none whitespace-nowrap text-on-night md:text-[22px]">{c.name}</span>
+    </li>
+  );
+}
+function Row({ items, dir, speed, paused }: { items: MarqueeCollege[]; dir: 1 | -1; speed: number; paused: boolean }) {
+  const x = useMotionValue(0);
+  const track = React.useRef<HTMLUListElement>(null);
+  const v = React.useRef(speed);
+  useAnimationFrame((_, delta) => {
+    v.current += ((paused ? 0 : speed) - v.current) * Math.min(1, delta / 400);
+    const w = (track.current?.scrollWidth ?? 0) / 2;
+    if (!w) return;
+    let nx = x.get() - (dir * v.current * delta) / 1000;
+    if (nx <= -w) nx += w;
+    if (nx > 0) nx -= w;
+    x.set(nx);
+  });
+  return (
+    <motion.ul ref={track} style={{ x }} className="flex w-max gap-12 pr-12 md:gap-20 md:pr-20">
+      {[...items, ...items].map((c, i) => (
+        <MarkLi key={i} c={c} hidden={i >= items.length} />
+      ))}
+    </motion.ul>
+  );
+}
+export function LogoBand({ total }: { total: string }) {
+  const [paused, setPaused] = React.useState(false);
+  const reduced = useReducedMotion();
+  return (
+    <section aria-label="Colleges in Caliber" className="mt-24 bg-night py-14 md:mt-32 md:py-20" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <p className="text-center text-[15px] text-on-night-muted md:text-[18px]">{total} US colleges, all in one place</p>
+      {reduced ? (
+        <ul className="mx-auto mt-10 grid max-w-[960px] grid-cols-3 place-items-center gap-x-10 gap-y-8 px-5 md:grid-cols-6">
+          {[...MARQUEE_1.slice(0, 6), ...MARQUEE_2.slice(0, 6)].map((c) => (
+            <MarkLi key={c.name} c={c} />
+          ))}
+        </ul>
+      ) : (
+        <div className="mt-10 flex flex-col gap-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_80px,#000_calc(100%-80px),transparent)]">
+          <Row items={MARQUEE_1} dir={1} speed={36} paused={paused} />
+          <Row items={MARQUEE_2} dir={-1} speed={30} paused={paused} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ---------- Three steps ---------- */
+function StepCard({ n, title, line, children, delay }: { n: string; title: string; line: string; children: React.ReactNode; delay: number }) {
+  return (
+    <Reveal delay={delay} className="overflow-hidden rounded-[20px] border border-line bg-surface">
+      <div className="relative h-[236px] overflow-hidden bg-brand-tint px-6 pt-7 md:h-[248px] md:px-8 md:pt-8">
+        <div className="rounded-2xl border border-brand-tint-line bg-surface shadow-[0_1px_2px_rgba(17,17,17,.04)]">{children}</div>
+      </div>
+      <div className="border-t border-line-subtle p-7 md:p-8">
+        <p className="num text-l-num text-ink-muted">{n}</p>
+        <p className="mt-3 text-[22px] leading-7 font-medium tracking-[-0.015em] text-ink">{title}</p>
+        <p className="mt-2 text-[16px] leading-6 text-ink-muted">{line}</p>
+      </div>
+    </Reveal>
+  );
+}
+function Bar({ label, v }: { label: string; v: number }) {
+  return (
+    <div>
+      <div className="flex justify-between text-[13px]">
+        <span className="text-ink-2">{label}</span>
+        <span className="num text-ink-muted">{v}%</span>
+      </div>
+      <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-line-subtle">
+        <motion.span className="block h-full rounded-full bg-brand" initial={{ width: 0 }} whileInView={{ width: `${v}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} />
+      </span>
+    </div>
+  );
+}
+const KIND_TONE: Record<string, string> = { Reach: "bg-win-tint text-win-ink", Target: "bg-surface-2 text-ink-2", Likely: "bg-surface-2 text-ink-2" };
+export function Steps() {
+  return (
+    <section id="how" className={cn(SECTION, "scroll-mt-16")}>
+      <div className={WRAP}>
+        <SectionHead title={<>Three steps to your <Underlined>offer</Underlined>.</>} />
+        <div className="mt-12 grid gap-4 md:mt-14 lg:grid-cols-3">
+          <StepCard n="01" title="Tell us about you" line="Grades, scores, budget and what you want to study." delay={0}>
+            <div className="p-5">
+              <p className="text-[13px] text-ink-muted">Your profile</p>
+              <div className="mt-1 flex items-baseline gap-5">
+                <p className="num text-[40px] leading-[44px] font-medium tracking-[-0.03em] text-ink">1450</p>
+                <div className="text-[13px] leading-5 text-ink-muted">
+                  <p>SAT</p>
+                  <p className="num text-ink">GPA 3.8</p>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-col gap-3">
+                <Bar label="Grades" v={86} />
+                <Bar label="Test scores" v={78} />
+                <Bar label="Activities" v={61} />
+              </div>
+            </div>
+          </StepCard>
+          <StepCard n="02" title="Get a balanced list" line="Reach, target and likely colleges that fit your budget." delay={0.08}>
+            <ul className="divide-y divide-line-subtle">
+              {[
+                ["Stanford", "/college-logos/stanford-university.png", "Reach", "$18k"],
+                ["Michigan", "/college-logos/university-of-michigan-ann-arbor.png", "Target", "$31k"],
+                ["Purdue", "/college-logos/purdue-university-main-campus.png", "Likely", "$34k"],
+              ].map(([nm, src, k, cost], i) => (
+                <li key={nm} className="flex items-center gap-3 px-4 py-3.5">
+                  <Logo name={nm} src={src} size={28} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] font-medium text-ink">{nm}</p>
+                    <p className="num text-[12px] text-ink-muted">{cost} after aid</p>
+                  </div>
+                  <span className={cn("rounded-md px-2 py-0.5 text-[12px] font-medium", KIND_TONE[k])}>{k}</span>
+                  <span className={cn("grid size-7 place-items-center rounded-full", i < 2 ? "bg-ink text-on-night" : "border border-line-strong text-ink-muted")} aria-hidden="true">
+                    {i < 2 ? <Check className="size-3.5" /> : <span className="text-[16px] leading-none">+</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </StepCard>
+          <StepCard n="03" title="Apply on time" line="Every essay, form and deadline, one checklist." delay={0.16}>
+            <div className="flex flex-col">
+              {[
+                { t: "Personal statement", d: "Draft 3 · 612 words", a: "Continue", icon: "essay" as CaliberIconName },
+                { t: "Michigan · Early action", d: "Due Nov 1 · 12 days left", a: "Open", icon: "rounds" as CaliberIconName },
+              ].map((r, i) => (
+                <div key={r.t} className={cn("relative overflow-hidden p-5", i > 0 && "border-t border-line-subtle")}>
+                  <p className="text-[15px] font-medium text-ink">{r.t}</p>
+                  <p className="mt-0.5 text-[13px] text-ink-muted">{r.d}</p>
+                  <span className="mt-3 inline-flex h-7 items-center rounded-full bg-surface-2 px-3 text-[12px] font-medium text-ink-2">{r.a}</span>
+                  <span className="absolute right-4 bottom-3 opacity-90" aria-hidden="true">
+                    <ToolIcon name={r.icon} size="md" />
+                  </span>
+                </div>
+              ))}
+            </div>
+          </StepCard>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Feature rows ---------- */
+
+/* Feature section (OnePrep College page pattern): icon chip + label, big title left,
+   short line + small button right, then a full-width real screen with one card overlapping it. */
+function FeatureSection({ icon, label, title, line, cta, href, children, overlap }: { icon: CaliberIconName; label: string; title: React.ReactNode; line: string; cta: string; href: string; children: React.ReactNode; overlap?: React.ReactNode }) {
+  return (
+    <div>
+      <Reveal className="flex items-center gap-3">
+        <ToolIcon name={icon} size="sm" />
+        <p className="text-[20px] text-ink-muted md:text-[22px]">{label}</p>
+      </Reveal>
+      <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-16">
+        <Reveal delay={0.05}>
+          <h3 className="text-l-h2-sm text-ink md:text-[52px] md:leading-[58px] md:tracking-[-0.03em] md:font-medium">{title}</h3>
+        </Reveal>
+        <Reveal delay={0.1} className="lg:pt-2">
+          <p className="text-l-lead-sm text-ink-muted md:text-[22px] md:leading-[32px]">{line}</p>
+          <Button asChild size="sm" shape="round" className="mt-6 h-10 px-5 text-[14px]">
+            <Link href={href}>{cta}</Link>
+          </Button>
+        </Reveal>
+      </div>
+      <Reveal delay={0.12} className="relative mt-10 md:mt-14">
+        <div className={cn("rounded-[24px] bg-surface-2 p-2.5 md:p-3", overlap && "lg:mr-[236px]")}>
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface">{children}</div>
+        </div>
+        {/* The card sits in its own gutter and only covers the frame's edge, never the data. */}
+        {overlap ? <div className="absolute top-12 right-0 hidden w-[280px] lg:block">{overlap}</div> : null}
+      </Reveal>
+    </div>
+  );
+}
+
+function FloatCard({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-2xl border border-line bg-surface p-5 shadow-float">{children}</div>;
+}
+
+function FitBar({ v, delay = 0 }: { v: number; delay?: number }) {
+  return (
+    <span className="block h-1.5 w-full overflow-hidden rounded-full bg-line-subtle">
+      <motion.span className="block h-full rounded-full bg-brand" initial={{ width: 0 }} whileInView={{ width: `${v}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE, delay }} />
+    </span>
+  );
+}
+
+/* 01 Compare */
+const COMPARE = [
+  { name: "Michigan", place: "Ann Arbor, MI", logo: "/college-logos/university-of-michigan-ann-arbor.png", admit: "18%", sat: "1350–1530", cost: "$31k", aid: "Yes", fit: 72 },
+  { name: "NYU", place: "New York, NY", logo: "/college-logos/new-york-university.png", admit: "8%", sat: "1470–1570", cost: "$44k", aid: "Limited", fit: 61 },
+  { name: "Purdue", place: "West Lafayette, IN", logo: "/college-logos/purdue-university-main-campus.png", admit: "50%", sat: "1190–1430", cost: "$34k", aid: "Merit only", fit: 88 },
+];
+function CompareScreen() {
+  const rows: [string, (c: (typeof COMPARE)[number]) => React.ReactNode][] = [
+    ["Admit rate", (c) => c.admit],
+    ["SAT middle 50%", (c) => c.sat],
+    ["Cost after aid", (c) => c.cost],
+    ["Your fit", (c) => (
+      <span className="flex items-center gap-2.5">
+        <span className="w-16">
+          <FitBar v={c.fit} />
+        </span>
+        <span className="num">{c.fit}%</span>
+      </span>
+    )],
+  ];
+  return (
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Compare three colleges">
+      <div className="min-w-[640px] p-6 md:p-10">
+        <div className="flex items-center justify-between">
+          <p className="text-[24px] font-medium tracking-[-0.02em] text-ink">Compare</p>
+          <span className="rounded-full border border-line px-3 py-1.5 text-[13px] text-ink-2">+ Add college</span>
+        </div>
+        <div className="mt-6 grid grid-cols-[1.2fr_repeat(3,1fr)] gap-4 border-b border-line-subtle pb-5">
+          <span />
+          {COMPARE.map((c) => (
+            <div key={c.name} className="flex items-center gap-3">
+              <Logo name={c.name} src={c.logo} size={32} />
+              <div className="min-w-0">
+                <p className="text-[15px] font-medium text-ink">{c.name}</p>
+                <p className="truncate text-[12px] text-ink-muted">{c.place}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        {rows.map(([label, get]) => (
+          <div key={label} className="grid grid-cols-[1.2fr_repeat(3,1fr)] items-center gap-4 border-b border-line-subtle py-5 last:border-b-0">
+            <p className="text-[14px] text-ink-muted">{label}</p>
+            {COMPARE.map((c) => (
+              <div key={c.name} className="num text-[15px] text-ink">
+                {get(c)}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+function FitCard() {
+  return (
+    <FloatCard>
+      <div className="flex items-center gap-3">
+        <Logo name="Michigan" src="/college-logos/university-of-michigan-ann-arbor.png" size={28} />
+        <div>
+          <p className="text-[14px] font-medium text-ink">Your fit at Michigan</p>
+          <p className="text-[12px] text-ink-muted">Target</p>
+        </div>
+        <p className="num ml-auto text-[28px] font-medium tracking-[-0.02em] text-ink">72%</p>
+      </div>
+      <div className="mt-4 flex flex-col gap-3">
+        {[["Academics", 84], ["Budget", 76], ["Your major", 61]].map(([l, v], i) => (
+          <div key={l as string}>
+            <div className="flex justify-between text-[12px]">
+              <span className="text-ink-2">{l}</span>
+              <span className="num text-ink-muted">{v}%</span>
+            </div>
+            <span className="mt-1 block">
+              <FitBar v={v as number} delay={0.2 + i * 0.1} />
+            </span>
+          </div>
+        ))}
+      </div>
+    </FloatCard>
+  );
+}
+
+/* 02 Essays */
+function EssayScreen() {
+  return (
+    <div className="grid md:grid-cols-[1.5fr_1fr]">
+      <div className="p-6 md:p-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[24px] font-medium tracking-[-0.02em] text-ink">Personal statement</p>
+            <p className="mt-1 text-[13px] text-ink-muted">Common App · Draft 3 · 612 of 650 words</p>
+          </div>
+        </div>
+        <p className="mt-6 font-passage text-[16px] leading-[30px] text-ink">
+          My grandmother sold bread before sunrise, and I sold it with her. <mark className="rounded-[3px] bg-[#fff0b3] px-0.5 text-ink">She knew every customer by the bread they bought, and they came back for her, not the bread.<NoteDot n={1} /></mark> By ten I could count change faster than the adults.{" "}
+          <mark className="rounded-[3px] bg-[#dcebff] px-0.5 text-ink">This experience taught me many valuable lessons about life.<NoteDot n={2} /></mark> Now, when our robotics team argues, I think about her counter first.
+        </p>
+      </div>
+      <div className="flex flex-col gap-3 border-t border-line-subtle bg-paper p-6 md:border-t-0 md:border-l">
+        <div className="flex items-center gap-2">
+          <Cal size={22} />
+          <p className="text-[14px] font-medium text-ink">Cal&apos;s notes</p>
+        </div>
+        {[
+          ["1", "Keep", "A real moment. Build the essay around her.", "bg-[#fff0b3]"],
+          ["2", "Cut", "Says nothing new. Show one thing you changed instead.", "bg-[#dcebff]"],
+        ].map(([n, k, t, tone], i) => (
+          <Reveal key={n} delay={0.2 + i * 0.15} className="rounded-xl border border-line-subtle bg-surface p-3.5">
+            <div className="flex items-center gap-2">
+              <span className={cn("grid size-5 place-items-center rounded-full text-[11px] font-semibold text-ink", tone)}>{n}</span>
+              <span className="text-[13px] font-medium text-ink">{k}</span>
+            </div>
+            <p className="mt-1.5 text-[14px] leading-5 text-ink-2">{t}</p>
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  );
+}
+function ScoreCard() {
+  return (
+    <FloatCard>
+      <p className="text-[13px] text-ink-muted">Draft 3 score</p>
+      <p className="num mt-1 text-[36px] leading-10 font-medium tracking-[-0.03em] text-ink">
+        7.5<span className="text-[18px] text-ink-muted"> / 10</span>
+      </p>
+      <div className="mt-4 flex flex-col gap-3">
+        {[["Voice", 82], ["Specific detail", 70], ["Structure", 64]].map(([l, v], i) => (
+          <div key={l as string}>
+            <div className="flex justify-between text-[12px]">
+              <span className="text-ink-2">{l}</span>
+              <span className="num text-ink-muted">{v}%</span>
+            </div>
+            <span className="mt-1 block">
+              <FitBar v={v as number} delay={0.2 + i * 0.1} />
+            </span>
+          </div>
+        ))}
+      </div>
+    </FloatCard>
+  );
+}
+
+/* 03 Mock tests */
+function TestScreen() {
+  return (
+    <div className="relative h-[180px] md:h-[360px] lg:h-[450px]">
+      <div className="absolute top-0 left-0 w-[1000px] origin-top-left scale-[0.34] md:scale-[0.68] lg:scale-[0.86] [&>div]:h-[520px]">
+        <BluebookMini />
+      </div>
+    </div>
+  );
+}
+function ReportCard() {
+  return (
+    <FloatCard>
+      <p className="text-[13px] text-ink-muted">Practice test 2 · score</p>
+      <p className="num mt-1 text-[40px] leading-[44px] font-medium tracking-[-0.03em] text-ink">
+        <CountUp from={1200} to={1450} format={(n) => String(Math.round(n))} />
+      </p>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        {[["Reading and Writing", 720], ["Math", 730]].map(([l, v]) => (
+          <div key={l as string} className="rounded-xl bg-surface-2 p-3">
+            <p className="text-[12px] leading-4 text-ink-muted">{l}</p>
+            <p className="num mt-1 text-[20px] font-medium text-ink">{v}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-[12px] text-ink-muted">
+        <span className="font-medium text-win-ink">+90</span> since your last test
+      </p>
+    </FloatCard>
+  );
+}
+
+/* 04 Cost: grey panel, copy left, receipt printing right (OnePrep College cost section) */
+const RECEIPT = [
+  ["Tuition and fees", 62000],
+  ["Housing and food", 14500],
+  ["Grants", -38000],
+  ["Scholarship", -7500],
+] as const;
+function Receipt() {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.4 });
+  const reduced = useReducedMotion();
+  const total = RECEIPT.reduce((s, [, v]) => s + v, 0);
+  return (
+    <div className="flex flex-col items-center">
+      <div aria-hidden="true" className="relative z-10 h-3.5 w-full max-w-[400px] rounded-full bg-night" />
+      <div ref={ref} className="-mt-1.5 w-full max-w-[360px] overflow-hidden">
+        <motion.div
+          initial={false}
+          animate={{ y: inView || reduced ? 0 : -300 }}
+          transition={{ duration: 1.8, ease: EASE }}
+          className="border border-t-0 border-line bg-surface px-6 pt-7 pb-9 [mask-image:linear-gradient(#000_calc(100%-12px),transparent)]"
+        >
+          <div className="flex items-center justify-between border-b border-dashed border-line pb-4">
+            <CaliberLogo size={18} />
+            <span className="text-[12px] text-ink-muted">Michigan · first year</span>
+          </div>
+          <ul className="mt-4 flex flex-col gap-3">
+            {RECEIPT.map(([l, v]) => (
+              <li key={l} className="flex justify-between text-[14px]">
+                <span className="text-ink-2">{l}</span>
+                <span className={cn("num", v < 0 ? "text-win-ink" : "text-ink")}>{v < 0 ? `− $${(-v).toLocaleString("en-US")}` : `$${v.toLocaleString("en-US")}`}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 border-t border-dashed border-line pt-4">
+            <p className="num text-[40px] leading-[44px] font-medium tracking-[-0.03em] text-ink">
+              {inView || reduced ? <CountUp from={76500} to={total} format={(n) => `$${Math.round(n).toLocaleString("en-US")}`} /> : "$76,500"}
+            </p>
+            <p className="mt-1 text-[13px] text-ink-muted">What you would pay for your first year</p>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+function CostSection() {
+  return (
+    <Reveal className="grid items-center gap-10 overflow-hidden rounded-[28px] bg-surface-2 px-6 py-12 md:grid-cols-2 md:px-14 md:py-16">
+      <div>
+        <div className="flex items-center gap-3">
+          <ToolIcon name="aid" size="sm" />
+          <p className="text-[20px] text-ink-muted md:text-[22px]">Cost</p>
+        </div>
+        <h3 className="mt-6 text-l-h2-sm text-ink md:text-[52px] md:leading-[58px] md:font-medium md:tracking-[-0.03em]">See what college will really cost</h3>
+        <p className="mt-5 max-w-[440px] text-l-lead-sm text-ink-muted md:text-[20px] md:leading-[30px]">Sticker price, grants and scholarships, down to what your family pays.</p>
+        <Button asChild size="sm" shape="round" className="mt-6 h-10 px-5 text-[14px]">
+          <Link href="/colleges/explore">Check a college</Link>
+        </Button>
+      </div>
+      <Receipt />
+    </Reveal>
+  );
+}
+
+export function FeatureRows() {
+  return (
+    <section id="features" className="scroll-mt-16 pb-24 md:pb-40">
+      <div className={cn(WRAP, "flex flex-col gap-28 md:gap-44")}>
+        <FeatureSection icon="compare" label="Compare" title="Know where you stand before you apply" line="Admit rate, test scores, real cost after aid and your fit, side by side." cta="Compare colleges" href="/colleges/explore" overlap={<FitCard />}>
+          <CompareScreen />
+        </FeatureSection>
+        <FeatureSection icon="essay" label="Essays" title="Know exactly what to fix" line="Cal points at the sentence and tells you what to do with it." cta="Try the essay grader" href="/tools/essay-grader" overlap={<ScoreCard />}>
+          <EssayScreen />
+        </FeatureSection>
+        <FeatureSection icon="sat-check" label="SAT" title="Practice tests that feel like test day" line="The same test window, timer and calculator you will see on the real thing." cta="Start SAT prep" href="/sat-prep" overlap={<ReportCard />}>
+          <TestScreen />
+        </FeatureSection>
+        <CostSection />
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Numbers ---------- */
+export function NumbersBand({ numbers }: { numbers: { value: number; suffix: string; label: string }[] }) {
+  if (!numbers.length) return null;
+  return (
+    <section className="py-12 md:py-16">
+      <div className={cn("mx-auto grid gap-10 px-5 text-center md:px-10", numbers.length >= 3 ? "max-w-[1000px] md:grid-cols-3" : "max-w-[640px] md:grid-cols-2")}>
+        {numbers.map((n) => (
+          <Reveal key={n.label}>
+            <p className="num text-[44px] leading-[48px] font-medium tracking-[-0.03em] text-ink md:text-[56px] md:leading-[60px]">
+              <CountUp to={n.value} />
+              {n.suffix}
+            </p>
+            <p className="mt-2 text-[16px] text-ink-muted">{n.label}</p>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Bento ---------- */
+function Bento({ title, line, className, children, delay = 0 }: { title: string; line: string; className?: string; children: React.ReactNode; delay?: number }) {
+  return (
+    <Reveal delay={delay} className={cn("flex flex-col rounded-[24px] bg-surface-2 p-2.5", className)}>
+      <div className="relative h-[220px] overflow-hidden rounded-2xl border border-line bg-surface">{children}</div>
+      <div className="px-4 pt-4 pb-3">
+        <p className="text-[18px] leading-6 font-medium text-ink">{title}</p>
+        <p className="mt-1 text-[14px] leading-5 text-ink-muted">{line}</p>
+      </div>
+    </Reveal>
+  );
+}
+
+function CalChatDemo() {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.4 });
+  const b = useBeats(4, 1600, inView);
+  return (
+    <div ref={ref} className="flex h-full flex-col justify-end gap-2.5 p-5">
+      <p className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-surface-2 px-3.5 py-2 text-[13px] text-ink">Which of my colleges give aid to internationals?</p>
+      <AnimatePresence mode="popLayout">
+        {b === 0 ? (
+          <motion.p key="t" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2 text-[12px] text-ink-muted">
+            <Cal size={18} loading /> Thinking…
+          </motion.p>
+        ) : (
+          <motion.div key="a" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }} className="flex gap-2.5">
+            <Cal size={20} />
+            <div className="text-[13px] leading-5 text-ink">
+              <p>Three of your five do.</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {["Michigan", "Rice", "Purdue"].slice(0, b).map((c) => (
+                  <motion.span key={c} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="rounded-md bg-surface-2 px-2 py-0.5 text-[12px] font-medium text-ink-2">
+                    {c}
+                  </motion.span>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+const TOOL_ICON: Record<string, CaliberIconName> = { "/tools/gpa-converter": "gpa", "/tools/english-converter": "english", "/tools/round-checker": "rounds", "/tools/essay-grader": "essay" };
+function ToolsDemo() {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.4 });
+  const b = useBeats(TOOLS.length, 2000, inView);
+  return (
+    <div ref={ref} className="flex h-full flex-col items-center justify-center gap-6">
+      <div className="flex items-center gap-4">
+        {TOOLS.map((t, i) => (
+          <motion.span key={t.href} animate={{ scale: i === b ? 1.12 : 0.92, opacity: i === b ? 1 : 0.45, y: i === b ? -4 : 0 }} transition={{ duration: 0.4, ease: EASE }}>
+            <ToolIcon name={TOOL_ICON[t.href] ?? "gpa"} size="md" />
+          </motion.span>
+        ))}
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.span key={b} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-full border border-line px-3.5 py-1.5 text-[13px] text-ink-2">
+          {TOOLS[b]?.title}
+        </motion.span>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function DeadlinesDemo() {
+  return (
+    <div className="flex h-full flex-col justify-center gap-2.5 px-5">
+      {[
+        ["Nov", "1", "Michigan", "Early action", 12],
+        ["Jan", "5", "Rice", "Regular", 77],
+        ["Jan", "15", "Purdue", "Regular", 87],
+      ].map(([m, d, c, r, left], i) => (
+        <div key={c as string} className="flex items-center gap-3">
+          <span className="grid w-11 shrink-0 rounded-lg border border-line text-center">
+            <span className="text-[10px] leading-4 text-ink-muted uppercase">{m}</span>
+            <span className="num text-[16px] leading-5 font-medium text-ink">{d}</span>
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-medium text-ink">{c}</p>
+            <p className="text-[11px] text-ink-muted">{r}</p>
+          </div>
+          <span className={cn("rounded-md px-2 py-0.5 text-[12px] font-medium", i === 0 ? "bg-win-tint text-win-ink" : "bg-surface-2 text-ink-2")}>{left} days</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function BankDemo() {
+  return (
+    <div className="flex h-full flex-col justify-center px-5">
+      <p className="text-[13px] font-medium text-ink">Algebra</p>
+      {[
+        ["Linear equations", 42, 159],
+        ["Linear functions", 55, 225],
+        ["Systems of equations", 30, 161],
+      ].map(([t, a, n]) => (
+        <div key={t as string} className="mt-3 flex items-center gap-3">
+          <p className="flex-1 truncate text-[12px] text-ink-2">{t}</p>
+          <span className="h-1 w-16 overflow-hidden rounded-full bg-line-subtle">
+            <motion.span className="block h-full rounded-full bg-brand" initial={{ width: 0 }} whileInView={{ width: `${((a as number) / (n as number)) * 100}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} />
+          </span>
+          <span className="num w-12 text-right text-[11px] text-ink-muted">
+            {a}/{n}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TimerDemo() {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.4 });
+  const reduced = useReducedMotion();
+  const [s, setS] = React.useState(0);
+  React.useEffect(() => {
+    if (!inView || reduced) return;
+    const id = window.setInterval(() => setS((v) => (v + 1) % 60), 1000);
+    return () => window.clearInterval(id);
+  }, [inView, reduced]);
+  const c = 2 * Math.PI * 44;
+  return (
+    <div ref={ref} className="flex h-full items-center justify-center gap-6">
+      <span className="relative grid size-[104px] place-items-center">
+        <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="var(--line-subtle)" strokeWidth="6" />
+          <circle cx="50" cy="50" r="44" fill="none" stroke="var(--brand)" strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - s / 60)} style={{ transition: "stroke-dashoffset 1s linear" }} />
+        </svg>
+        <span className="num text-[22px] font-medium text-ink">0:{String(s).padStart(2, "0")}</span>
+      </span>
+      <div className="flex flex-col gap-1.5 text-[12px]">
+        {["Under 30s", "Under 60s", "Under 90s"].map((t, i) => (
+          <span key={t} className={cn("rounded-lg px-3 py-1.5", i === 0 ? "bg-surface-2 font-medium text-ink" : "text-ink-muted")}>
+            {t}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function Everything() {
+  return (
+    <section className={SECTION}>
+      <div className={WRAP}>
+        <SectionHead title="And everything else." line="Small tools that save you hours." />
+        <div className="mt-12 grid gap-4 md:mt-14 md:grid-cols-3">
+          <Bento title="Ask Cal" line="Answers from your own list, essays and scores." className="md:col-span-2">
+            <CalChatDemo />
+          </Bento>
+          <Bento title="Free tools" line="GPA, English tests, rounds and essays." delay={0.08}>
+            <ToolsDemo />
+          </Bento>
+          <Bento title="Deadlines" line="Every date, with days left." delay={0}>
+            <DeadlinesDemo />
+          </Bento>
+          <Bento title="Question bank" line="Thousands of questions by skill." delay={0.08}>
+            <BankDemo />
+          </Bento>
+          <Bento title="Timed practice" line="Short sets that build your pace." delay={0.16}>
+            <TimerDemo />
+          </Bento>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Pricing ---------- */
+export function Pricing() {
+  const [cycle, setCycle] = React.useState<"m" | "y">("m");
+  const plans = [
+    { name: "Free", price: "$0", per: "", line: "To get started", cta: ["Start free", "/sign-in?start=1"], primary: false, features: ["College search", "Deadline calendar", "10 questions a day", "1 essay review a month", "All free tools"] },
+    {
+      name: "Plus",
+      price: cycle === "m" ? "$14.99" : "$99",
+      per: cycle === "m" ? "/ month" : "/ year",
+      line: "Everything to apply",
+      cta: ["Get Plus", "/sign-in?plan=plus"],
+      primary: true,
+      features: ["Everything in Free", "Unlimited practice and tests", "Unlimited essay reviews", "Cal, your admissions assistant", "Fit for every college"],
+    },
+    { name: "Test-date pass", price: "$49", per: "once", line: "SAT only, until your test", cta: ["Get the pass", "/sign-in?plan=pass"], primary: false, features: ["All SAT practice and tests", "Every explanation", "No renewal"] },
+  ];
+  return (
+    <section id="pricing" className={cn(SECTION, "scroll-mt-16")}>
+      <div className={WRAP}>
+        <SectionHead title="Start free. Upgrade when it counts." />
+        <div className="mt-8 flex justify-center">
+          <Segmented label="Billing" value={cycle} onChange={setCycle} options={[{ value: "m", label: "Monthly" }, { value: "y", label: "Yearly" }]} />
+        </div>
+        <div className="mx-auto mt-10 grid max-w-[1120px] gap-4 lg:grid-cols-3">
+          {plans.map((p, i) => (
+            <Reveal key={p.name} delay={i * 0.08} className={cn("flex flex-col rounded-[24px] border bg-surface p-8", p.primary ? "border-ink" : "border-line", p.primary && "max-lg:order-first")}>
+              <p className="text-[20px] leading-7 font-medium text-ink">{p.name}</p>
+              <p className="mt-1 text-[14px] text-ink-muted">{p.line}</p>
+              <p className="mt-6 flex items-baseline gap-1.5">
+                <span className="num text-[44px] leading-[48px] font-medium tracking-[-0.03em] text-ink">{p.price}</span>
+                {p.per ? <span className="text-[15px] text-ink-muted">{p.per}</span> : null}
+              </p>
+              <Button asChild size="lg" variant={p.primary ? "default" : "secondary"} shape="round" className="mt-6 w-full">
+                <Link href={p.cta[1]!}>{p.cta[0]}</Link>
+              </Button>
+              <ul className="mt-7 flex flex-col gap-3">
+                {p.features.map((f) => (
+                  <li key={f} className="flex items-center gap-2.5 text-[15px] text-ink-2">
+                    <Check className="size-4 shrink-0 text-ink" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Questions ---------- */
+const FAQ = [
+  ["Is Caliber only for the SAT?", "No. It covers your list, deadlines, essays and costs too."],
+  ["Do I need an SAT score?", "Many colleges are test-optional. Each college page shows its policy."],
+  ["How is my fit worked out?", "Your grades, scores and budget against each college's recent admits."],
+  ["Can my parents see my plan?", "Yes. Invite them with a read-only link."],
+  ["Do grades from my country work?", "Most grading systems are covered. You can also enter a US GPA."],
+  ["Can I cancel anytime?", "Yes, any time."],
+];
+export function Questions() {
+  const [open, setOpen] = React.useState<number | null>(0);
+  return (
+    <section className="pb-24 md:pb-40">
+      <div className={cn(WRAP, "max-w-[860px]")}>
+        <SectionHead title="Questions" />
+        <div className="mt-10 md:mt-12">
+          {FAQ.map(([q, a], k) => {
+            const on = open === k;
+            return (
+              <div key={q} className="border-b border-line">
+                <button type="button" aria-expanded={on} onClick={() => setOpen(on ? null : k)} className="flex w-full items-center justify-between gap-6 py-5 text-left text-[18px] leading-7 font-medium text-ink md:py-6">
+                  {q}
+                  <svg viewBox="0 0 20 20" className={cn("size-5 shrink-0 text-ink-muted transition-transform duration-200", on && "rotate-45")} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                    <path d="M10 4v12M4 10h12" />
+                  </svg>
+                </button>
+                <AnimatePresence initial={false}>
+                  {on ? (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} className="overflow-hidden">
+                      <p className="pb-6 text-[16px] leading-6 text-ink-muted">{a}</p>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Final call ---------- */
+export function FinalCta() {
+  return (
+    <section className="pb-24 md:pb-32">
+      <div className={WRAP}>
+        <Reveal className="relative overflow-hidden rounded-[32px] bg-surface-2 px-6 py-16 text-center md:py-24">
+          <div className="flex justify-center">
+            <Cal size={96} mood="wave" alive />
+          </div>
+          <h2 className="mx-auto mt-6 max-w-[640px] text-l-h2-sm text-ink md:text-l-h2">
+            Start with your <Underlined>list</Underlined> today.
+          </h2>
+          <p className="mt-4 text-l-lead-sm text-ink-muted md:text-l-lead">Five minutes to your first college list.</p>
+          <div className="mt-8 flex justify-center">
+            <Button asChild size="lg" shape="round" className="h-12 px-6 text-[16px]">
+              <Link href="/sign-in?start=1">Start free</Link>
+            </Button>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Footer ---------- */
+export function LandingFooter() {
+  const cols: [string, [string, string][]][] = [
+    ["Product", [["Colleges", "/colleges/explore"], ["SAT", "/sat-prep"], ["Essays", "/tools/essay-grader"], ["Pricing", "/#pricing"]]],
+    ["Free tools", TOOLS.map((t) => [t.title, t.href] as [string, string])],
+    ["Company", [["Contact", "mailto:hello@caliberadmissions.com"], ["Terms", "/terms"], ["Privacy", "/privacy"]]],
+  ];
+  return (
+    <footer className="border-t border-line pt-14 pb-10 md:pt-16">
+      <div className={WRAP}>
+        <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
+          <div>
+            <CaliberLogo size={26} />
+            <p className="mt-3 max-w-[260px] text-[15px] text-ink-muted">Your path to a US college, in one place.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-10 md:grid-cols-3 md:gap-16">
+            {cols.map(([title, links]) => (
+              <div key={title}>
+                <p className="text-[14px] text-ink-muted">{title}</p>
+                <ul className="mt-4 flex flex-col gap-3">
+                  {links.map(([l, h]) => (
+                    <li key={l}>
+                      <Link href={h} className="text-[15px] text-ink transition-colors hover:text-ink-2">
+                        {l}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="mt-14 border-t border-line-subtle pt-6 text-[13px] text-ink-muted">© 2026 Caliber. Not affiliated with College Board or any college.</p>
+      </div>
+    </footer>
+  );
+}

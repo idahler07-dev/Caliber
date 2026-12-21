@@ -4,51 +4,48 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /*
- * Caliber button (shadcn/ui Button, themed). Rules from the kit:
- * - One primary (default) button per screen; everything else steps down.
- * - "tactile" is the lesson key: Check answer, Continue. It sits on a 4px ink
- *   edge (5px on lg) and sinks when pressed. Once per lesson screen, never in menus.
- * - Labels: a verb, one to three words, sentence case.
- * - Sizes: sm 32px / md 40px / lg 48px, radius 10 / 12 / 14. Every button keeps a 44x44 tap area.
- * - Depth (Dec 19 overhaul): flat. Primary is solid ink, secondary a white
- *   button on a 1px hairline, ghost has no edge until hovered. No drop
- *   shadows. All press the same way: scale 0.98 in 120ms.
+ * Button (spec 02 section 1).
+ * Sizes: sm 32 / default 40 (44 on phone) / lg 48 / xl 56 pill (landing hero and final CTA only).
+ * Variants: default (primary, one per screen), secondary, ghost, link, danger, night.
+ * "destructive", "soft" and "tactile" are older names kept so pages not yet
+ * rebuilt still compile; they render as danger, secondary and primary.
+ * Loading: label keeps its width, a 16 px spinner sits before it, aria-busy.
  */
 const buttonVariants = cva(
   [
-    "group/btn relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap font-semibold",
-    "outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring",
-    "transition-[background-color,color,transform,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:not-disabled:scale-[.98] active:duration-[120ms]",
-    "disabled:pointer-events-none disabled:cursor-not-allowed aria-busy:cursor-progress",
+    "group/btn relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap font-medium",
+    "transition-[background-color,border-color,color,transform,opacity] duration-(--dur-fast) ease-standard",
+    "active:not-disabled:scale-[.98] active:duration-(--dur-instant)",
+    "disabled:pointer-events-none disabled:cursor-not-allowed aria-busy:pointer-events-none",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   ],
   {
     variants: {
       variant: {
-        default: "bg-ink text-white hover:bg-ink-hover active:bg-black disabled:bg-soft disabled:text-dis",
-        secondary: [
-          "bg-white text-ink shadow-[inset_0_0_0_1px_var(--border-default)]",
-          "hover:bg-subtle hover:shadow-[inset_0_0_0_1px_var(--border-strong)] active:bg-pressed",
-          "disabled:text-dis",
-        ],
-        soft: "bg-soft text-ink hover:bg-soft-hover active:bg-soft-press disabled:bg-muted disabled:text-dis",
-        ghost: "bg-transparent font-medium text-ink-2 hover:bg-soft hover:text-ink active:bg-soft-hover disabled:text-dis",
-        destructive: "bg-bad text-white hover:bg-bad-hover active:bg-bad-dark disabled:bg-soft disabled:text-dis",
-        link: "h-auto! px-0! text-ink underline decoration-ink/25 decoration-[1.5px] underline-offset-4 hover:decoration-current active:scale-100",
-        tactile: [
-          "[--lip:4px] bg-ink text-white hover:bg-ink-hover",
-          "shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_var(--lip)_0_var(--ink),0_calc(var(--lip)+3px)_10px_-3px_rgba(23,23,23,.4)]",
-          "mb-[var(--lip)] duration-150 ease-out active:scale-100 active:translate-y-(--lip) active:duration-[34ms]",
-          "active:shadow-[inset_0_1px_0_rgba(255,255,255,.1),0_0_0_var(--ink)]",
-          "disabled:translate-y-0 disabled:bg-muted disabled:text-dis disabled:shadow-[0_var(--lip)_0_var(--input)]",
-        ],
+        default:
+          "bg-action text-on-action shadow-button hover:bg-action-hover active:bg-action-press disabled:bg-surface-3 disabled:text-ink-faint disabled:shadow-none",
+        secondary:
+          "border border-line bg-surface text-ink shadow-xs hover:border-line-strong hover:bg-surface-2 active:bg-surface-3 disabled:border-line-subtle disabled:text-ink-faint disabled:shadow-none",
+        ghost: "bg-transparent text-ink-2 hover:bg-surface-2 hover:text-ink active:bg-surface-3 disabled:text-ink-faint",
+        link: "h-auto! px-0! text-action underline-offset-[3px] decoration-1 hover:underline active:scale-100 active:opacity-80 disabled:text-ink-faint",
+        danger:
+          "border border-bad-line bg-surface text-bad-ink hover:bg-bad-bg active:bg-[color-mix(in_srgb,var(--bad-bg),var(--bad-ink)_4%)] disabled:border-line-subtle disabled:text-ink-faint",
+        night: "bg-on-night text-night hover:opacity-92 disabled:opacity-40",
+        /* older names */
+        destructive:
+          "border border-bad-line bg-surface text-bad-ink hover:bg-bad-bg disabled:border-line-subtle disabled:text-ink-faint",
+        soft: "border border-line bg-surface text-ink shadow-xs hover:border-line-strong hover:bg-surface-2 active:bg-surface-3 disabled:text-ink-faint",
+        tactile:
+          "bg-action text-on-action shadow-button hover:bg-action-hover active:bg-action-press disabled:bg-surface-3 disabled:text-ink-faint disabled:shadow-none",
       },
       size: {
-        sm: "h-8 rounded-[8px] px-3 text-label after:absolute after:-inset-y-1.5 after:inset-x-0 [&_svg:not([class*='size-'])]:size-3.5",
-        default: "h-10 rounded-[8px] px-4 text-sm",
-        lg: "h-12 rounded-[10px] px-5 text-body [--lip:5px] [&_svg:not([class*='size-'])]:size-[18px]",
-        icon: "size-10 rounded-[8px] after:absolute after:-inset-0.5",
-        "icon-sm": "size-8 rounded-[8px] after:absolute after:-inset-1.5",
+        sm: "h-8 gap-1.5 rounded-sm px-3 text-label",
+        default: "h-11 gap-2 rounded-md px-4 text-body-sm md:h-10",
+        lg: "h-12 gap-2 rounded-md px-5 text-[15px] leading-6 [&_svg:not([class*='size-'])]:size-5",
+        xl: "h-14 gap-2.5 rounded-full px-7 text-[16px] leading-6 [&_svg:not([class*='size-'])]:size-5",
+        icon: "size-11 rounded-md md:size-10 [&_svg:not([class*='size-'])]:size-5",
+        "icon-md": "size-11 rounded-sm md:size-9 [&_svg:not([class*='size-'])]:size-5",
+        "icon-sm": "size-8 rounded-sm after:absolute after:-inset-1.5",
       },
       shape: {
         default: "",
@@ -60,19 +57,56 @@ const buttonVariants = cva(
 );
 
 type ButtonProps = React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & { asChild?: boolean };
+  VariantProps<typeof buttonVariants> & { asChild?: boolean; loading?: boolean };
 
-function Button({ className, variant, size, shape, asChild = false, ...props }: ButtonProps) {
+function Spinner({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={cn("csp size-4", className)} fill="none" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" />
+      <path d="M8 1.75A6.25 6.25 0 0 1 14.25 8 6.25 6.25 0 0 1 8 14.25 6.25 6.25 0 0 1 1.75 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Button({ className, variant, size, shape, asChild = false, loading = false, children, ...props }: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button";
   return (
     <Comp
       data-slot="button"
       data-variant={variant ?? "default"}
+      aria-busy={loading || undefined}
       className={cn(buttonVariants({ variant, size, shape }), className)}
       {...props}
-    />
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {loading ? <Spinner /> : null}
+          {children}
+        </>
+      )}
+    </Comp>
   );
 }
 
-export { Button, buttonVariants };
+/** Trailing arrow that nudges 2 px on hover (landing CTAs and "Start" buttons only). */
+function ButtonArrow() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className="size-4 transition-transform duration-(--dur-base) ease-standard group-hover/btn:translate-x-0.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 8h10M9 4l4 4-4 4" />
+    </svg>
+  );
+}
+
+export { Button, ButtonArrow, Spinner, buttonVariants };
 export type { ButtonProps };

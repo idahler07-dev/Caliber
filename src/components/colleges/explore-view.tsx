@@ -181,7 +181,7 @@ export function ExploreView({
       </header>
 
       {/* Laptop toolbar */}
-      <div className="sticky top-[52px] z-20 -mx-1 hidden bg-background px-1 md:block">
+      <div className="sticky top-14 z-20 -mx-1 hidden bg-surface px-1 md:block">
         <div className="flex h-12 items-center gap-2 border-b border-line">
           {!phone ? <SearchBox value={search} onChange={setSearch} className="w-[280px]" /> : <span className="w-[280px]" />}
           <FilterMenu label="Aid" options={AID} value={aid} onChange={setAid} />
@@ -210,7 +210,7 @@ export function ExploreView({
       </div>
 
       {/* Phone toolbar */}
-      <div className="sticky top-[52px] z-20 -mx-4 border-b border-line bg-background px-4 pt-1 pb-2 md:hidden">
+      <div className="sticky top-14 z-20 -mx-5 border-b border-line bg-surface px-5 pt-1 pb-2 md:hidden">
         {/* one search input on the page: the laptop toolbar owns it until the phone layout mounts */}
         {phone ? <SearchBox value={search} onChange={setSearch} className="h-11 w-full" /> : <div className="h-11" />}
         <div className="mt-2 flex items-center gap-2">
@@ -339,7 +339,7 @@ export function ExploreView({
             </div>
 
             {/* Phone: full-width white rows on hairlines, names never cut */}
-            <ul className="-mx-4 border-y border-line bg-white md:hidden">
+            <ul className="-mx-5 border-y border-line bg-surface md:hidden">
               {visible.map((c) => {
                 const facts = [`${c.city}, ${c.state}`, formatAdmitRate(c.admitRate) ? `${formatAdmitRate(c.admitRate)} admit` : null, c.costOfAttendance != null ? `${usd(c.costOfAttendance)} COA` : null].filter(Boolean);
                 const badges = [c.fitCategory ? FIT[c.fitCategory] : null, c.aidPolicy === "NEED_BLIND" ? "Need-blind" : null, c.meetsFullNeedIntl ? "Full need" : null, c.isfaaAccepted ? "ISFAA" : null].filter(Boolean) as string[];

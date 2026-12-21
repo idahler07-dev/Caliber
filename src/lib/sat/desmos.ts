@@ -1,11 +1,13 @@
 /*
- * Desmos is only used when NEXT_PUBLIC_DESMOS_API_KEY is set (Vercel > Settings >
- * Environment Variables). The key is public by design: Desmos sends it to the
- * browser with the script, so it is read from the environment and never written
- * into the code. Desmos's own "powered by desmos" mark stays visible, as their
- * API terms ask: none of the options below hide it.
+ * Desmos API key (Daler, Dec 20). A Desmos key is public by design: the
+ * browser sends it with the calculator script on every page that loads it.
+ * NEXT_PUBLIC_DESMOS_API_KEY overrides it when set in Vercel. Desmos's own
+ * "powered by desmos" mark stays visible, as their API terms ask: none of the
+ * options below hide it.
  */
-export function desmosKey(env: string | undefined = process.env.NEXT_PUBLIC_DESMOS_API_KEY): string | null {
+export const DESMOS_PUBLIC_KEY = "deb18055a50a439d97349f75f7575177";
+
+export function desmosKey(env: string | undefined = process.env.NEXT_PUBLIC_DESMOS_API_KEY || DESMOS_PUBLIC_KEY): string | null {
   const k = env?.trim();
   return k && /^[A-Za-z0-9]{8,64}$/.test(k) ? k : null;
 }

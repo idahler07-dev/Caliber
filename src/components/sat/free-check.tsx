@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { MathText } from "./math-text";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -309,14 +310,14 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
       ) : (
         <Card className="gap-4 p-6">
           {q.passage ? <p className="whitespace-pre-line text-base leading-relaxed text-ink">{q.passage}</p> : null}
-          <p className="font-medium text-ink">{q.stem}</p>
+          <MathText as="p" className="text-body-lg text-ink" text={q.stem} />
           <AnswerGroup
             value={chosen}
             onValueChange={(v) => persist({ ...saved, answers: { ...saved.answers, [q.id]: v }, at: saved.at })}
             aria-label={`Question ${index + 1} choices`}
           >
             {q.choices.map((c, k) => (
-              <AnswerChoice key={LETTERS[k]} value={LETTERS[k]} letter={LETTERS[k]}>{c}</AnswerChoice>
+              <AnswerChoice key={LETTERS[k]} value={LETTERS[k]} letter={LETTERS[k]}><MathText text={c} /></AnswerChoice>
             ))}
           </AnswerGroup>
         </Card>
@@ -342,7 +343,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
       <p className="text-caption text-muted-foreground">
         <Link className="underline" href="/sat-prep">About Caliber&apos;s SAT prep</Link>
       </p>
-      {calcOpen && isMath ? <DesmosWindow onClose={() => setCalcOpen(false)} /> : null}
+      {calcOpen && isMath ? <DesmosWindow exam onClose={() => setCalcOpen(false)} /> : null}
     </div>
   );
 }

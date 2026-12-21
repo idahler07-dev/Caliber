@@ -15,13 +15,13 @@ test("the header's Tools menu lists every tool", async ({ page }, info) => {
   test.skip(info.project.name !== "laptop", "the menu is in the laptop header");
   await page.goto("/");
   await page.getByRole("button", { name: "Tools" }).click();
-  for (const name of ["SAT® check", "GPA converter", "English converter", "Round checker", "Essay grader"]) {
+  for (const name of ["GPA converter", "English test converter", "Round checker", "Essay grader"]) {
     await expect(page.getByRole("menuitem", { name: new RegExp(name) })).toBeVisible();
   }
 });
 
 test("search opens with Ctrl+K, finds a college and opens it", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/colleges/explore");
   await page.getByRole("button", { name: "Search" }).click();
   const box = page.getByTestId("command-search");
   await expect(box).toBeVisible();

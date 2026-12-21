@@ -1,26 +1,22 @@
-import { CalAvatar, CalChat } from "@/components/cal-chat";
-import { CAL_MAX_MESSAGE_CHARS } from "@/lib/cal-rules";
+import { CalChat } from "@/components/cal-chat";
+import { CAL_MAX_MESSAGE_CHARS, suggestedPrompts } from "@/lib/cal-rules";
+import { getCurrentUser } from "@/server/session";
 
 export const metadata = { title: "Cal" };
 
-export default async function CalPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+export default async function CalPage({ searchParams }: { searchParams: Promise<{ q?: string | string[]; c?: string | string[] }> }) {
   // ?q= prefills the box (e.g. "Ask Cal about this question" on an SAT question). Never sent on its own.
-  const raw = (await searchParams).q;
+  const sp = await searchParams;
+  const raw = sp.q;
   const q = (Array.isArray(raw) ? raw[0] : raw)?.slice(0, CAL_MAX_MESSAGE_CHARS) ?? "";
+  const user = await getCurrentUser().catch(() => null);
+  const firstName = (user?.profile?.preferredName ?? user?.name ?? "").trim().split(/\s+/)[0] || undefined;
   return (
-    // Full height: the log scrolls, the composer stays put. 52px header on laptop; phone bars above/below.
-    <div className="flex h-[calc(100dvh-52px-4rem)] min-h-[420px] flex-col gap-4 max-lg:h-[calc(100dvh-56px-56px-3rem)]">
-      <div className="flex items-center gap-3">
-        <CalAvatar size={36} />
-        <div className="flex min-w-0 flex-col">
-          <h1 className="flex items-center gap-2 t-h1 text-ink">
-            Cal
-            <span className="rounded-full border border-line px-2 py-0.5 text-[12px] font-medium tracking-normal text-ink-2">Beta</span>
-          </h1>
-          <p className="text-[13px] text-muted-foreground">Counselor and SAT tutor</p>
-        </div>
-      </div>
-      <CalChat initialText={q} />
+    // Fills the page: the conversation scrolls, the ask box stays at the bottom.
+    // Laptop: panel height less its 56px bar; the main's bottom padding is taken back. Phone: between the top bar and the tabs.
+    <div className="flex h-[calc(100dvh-56px-56px-env(safe-area-inset-bottom))] min-h-[460px] flex-col max-md:-mb-6 md:-mb-16 md:h-[calc(100dvh-16px-56px-2px)] md:pb-5">
+      <h1 className="sr-only">Cal</h1>
+      <CalChat initialText={q} firstName={firstName} starters={suggestedPrompts("/cal")} openChat={Boolean(sp.c)} />
     </div>
   );
 }

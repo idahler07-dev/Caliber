@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 
 /* Band colour for a percent: under 50 red, under 75 yellow, else green. */
 const band = (v: number) => (v < 50 ? "bg-data-low" : v < 75 ? "bg-data-mid" : "bg-data-high");
-const bandText = (v: number) => (v < 50 ? "text-data-low" : v < 75 ? "text-data-mid" : "text-data-high");
+const bandText = (v: number) => (v < 75 ? "text-ink-muted" : "text-data-high");
 
 export function Bar({ value, className, fill, delay }: { value: number; className?: string; fill?: string; delay?: number }) {
   return <FillBar value={value} fill={fill ?? band(value)} className={className} delay={delay} />;

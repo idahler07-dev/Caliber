@@ -24,3 +24,36 @@
   from { transform: translate(-50%, -50%) scale(0.4); opacity: 0.45; }
   to { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
 }
+
+/* Toast (spec 02 section 19): ink, white 14/20, radius 10, padding 12 16, 320 to 480 wide. */
+.caliber-toast {
+  display: flex; align-items: center; gap: 10px;
+  min-width: 320px; max-width: 480px;
+  padding: 12px 16px; border-radius: 10px;
+  background: var(--ink); color: #fff;
+  font: 400 14px/20px var(--font-sans);
+  box-shadow: var(--shadow-lg);
+}
+.caliber-toast [data-icon] svg { width: 16px; height: 16px; }
+.caliber-toast[data-type="success"] [data-icon] { color: var(--ok); }
+.caliber-toast[data-type="error"] [data-icon] { color: var(--bad); }
+.caliber-toast [data-button] { color: var(--on-night); text-decoration: underline; text-underline-offset: 2px; margin-left: auto; }
+@media (max-width: 767px) { .caliber-toast { min-width: 0; width: calc(100vw - 40px); } }
+
+/* Inline math (KaTeX) sits on the text baseline at the text's own size. */
+.math-inline .katex { font-size: 1.06em; line-height: 1; white-space: nowrap; }
+
+/* Cal page: "Thinking…" with a slow light passing over it (both greys meet AA). */
+@keyframes cal-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.cal-thinking {
+  color: var(--ink-muted);
+  background: linear-gradient(90deg, var(--ink-muted) 0%, var(--ink-muted) 35%, var(--ink-2) 50%, var(--ink-muted) 65%, var(--ink-muted) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: cal-shimmer 1.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal-thinking { animation: none; -webkit-text-fill-color: currentColor; background: none; }
+}

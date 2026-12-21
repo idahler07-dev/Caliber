@@ -104,9 +104,7 @@ export function BluebookSprInput({ value, onChange, disabled = false }: Bluebook
   };
 
   const renderPreview = () => {
-    if (!value) {
-      return <span className="bb-spr-preview-empty">Your answer will appear here</span>;
-    }
+    if (!value) return null;
 
     const isNegative = value.startsWith("-");
     const body = isNegative ? value.slice(1) : value;
@@ -117,26 +115,24 @@ export function BluebookSprInput({ value, onChange, disabled = false }: Bluebook
         <span className="bb-frac" aria-label={value}>
           {isNegative && <span className="bb-frac-sign">−</span>}
           <span className="bb-frac-stack">
-            <span className="bb-frac-num">{num || "?"}</span>
-            <span className="bb-frac-den">{den || "?"}</span>
+            <span className="bb-frac-num">{num || "\u00a0"}</span>
+            <span className="bb-frac-den">{den || "\u00a0"}</span>
           </span>
         </span>
       );
     }
 
     // Render the proper mathematical minus sign (−) instead of a hyphen (-)
-    const displayText = isNegative ? `−${body}` : body;
-    return <span>{displayText}</span>;
+    return <span>{isNegative ? `−${body}` : body}</span>;
   };
 
   const activeError = validation.error ?? rejectedMsg;
 
+  /* Bluebook: a small rounded box with a short underline, then "Answer Preview:" in the
+     passage serif with the typed answer set as math beside it. No label, hint or counter. */
   return (
     <div className="bb-spr-wrap">
-      <div className="bb-spr-input-group">
-        <label htmlFor="bb-spr-field" className="bb-spr-label">
-          Answer
-        </label>
+      <div className={`bb-spr-box ${!validation.isValid ? "is-invalid" : ""}`}>
         <input
           id="bb-spr-field"
           type="text"
@@ -147,129 +143,103 @@ export function BluebookSprInput({ value, onChange, disabled = false }: Bluebook
           disabled={disabled}
           value={value}
           onChange={handleChange}
-          placeholder="Type your answer"
+          aria-label="Answer"
           aria-invalid={!validation.isValid}
-          className={`bb-spr-input ${!validation.isValid ? "is-invalid" : ""}`}
+          aria-describedby={activeError ? "bb-spr-error" : undefined}
+          className="bb-spr-input"
         />
-        <div className="bb-spr-meta">
-          <span className={activeError ? "bb-spr-error" : undefined}>
-            {activeError ??
-              (validation.isIncomplete ? "Finish entering your value." : "Up to 5 characters (6 if negative)")}
-          </span>
-          <span>
-            {value.length}/{validation.maxLength}
-          </span>
-        </div>
+        <span className="bb-spr-underline" aria-hidden="true" />
       </div>
+      {activeError && (
+        <p id="bb-spr-error" className="bb-spr-error" role="alert">
+          {activeError}
+        </p>
+      )}
 
-      <div className="bb-spr-preview-box" aria-live="polite">
+      <div className="bb-spr-preview" aria-live="polite">
         <span className="bb-spr-preview-label">Answer Preview:</span>
-        <div className="bb-spr-preview-value">{renderPreview()}</div>
+        <span className="bb-spr-preview-value">{renderPreview()}</span>
       </div>
     </div>
   );
 }
 
 /**
- * Official Student-Produced Response Directions card (mounts in the left pane
- * on Math grid-in questions).
+ * Student-produced response directions, shown in the left pane on Math grid-in questions
+ * exactly as Bluebook lays them out: a serif heading, a bulleted list, then examples.
  */
-export function BluebookSprDirections({ defaultOpen = true }: { defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen);
-
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function BluebookSprDirections(_props: { defaultOpen?: boolean } = {}) {
   return (
-    <aside className="bb-spr-directions" aria-label="Student-Produced Response Directions">
-      <button
-        type="button"
-        className="bb-spr-dir-header"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <span>Student-Produced Response Directions</span>
-        <svg
-          className={`bb-chevron ${open ? "is-open" : ""}`}
-          width="12"
-          height="12"
-          viewBox="0 0 12 12"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M2.5 4.5L6 8L9.5 4.5"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
+    <aside className="bb-spr-directions" aria-label="Student-produced response directions">
+      <h3 className="bb-spr-dir-title">Student-produced response directions</h3>
+      <ul className="bb-spr-dir-list">
+        <li>
+          If you find <strong>more than one correct answer</strong>, enter only one answer.
+        </li>
+        <li>
+          You can enter up to 5 characters for a <strong>positive</strong> answer and up to 6 characters (including
+          the negative sign) for a <strong>negative</strong> answer.
+        </li>
+        <li>
+          If your answer is a <strong>fraction</strong> that doesn&apos;t fit in the provided space, enter the decimal
+          equivalent.
+        </li>
+        <li>
+          If your answer is a <strong>decimal</strong> that doesn&apos;t fit in the provided space, enter it by
+          truncating or rounding at the fourth digit.
+        </li>
+        <li>
+          If your answer is a <strong>mixed number</strong> (such as 3
+          <span className="bb-mini-frac">
+            <span>1</span>
+            <span>2</span>
+          </span>
+          ), enter it as an improper fraction (7/2) or its decimal equivalent (3.5).
+        </li>
+        <li>
+          Don&apos;t enter <strong>symbols</strong> such as a percent sign, comma, or dollar sign.
+        </li>
+      </ul>
 
-      {open && (
-        <div className="bb-spr-dir-body">
-          <ul className="bb-spr-dir-list">
-            <li>If you find more than one correct answer, enter only one answer.</li>
-            <li>
-              You can enter up to <strong>5 characters</strong> for a positive answer and up to{" "}
-              <strong>6 characters</strong> (including the negative sign) for a negative answer.
-            </li>
-            <li>
-              If your answer is a fraction that doesn&apos;t fit in the provided space, enter the
-              decimal equivalent.
-            </li>
-            <li>
-              If your answer is a decimal that doesn&apos;t fit in the provided space, enter it by
-              truncating or rounding at the fourth digit.
-            </li>
-            <li>
-              If your answer is a mixed number (such as 3½), enter it as an improper fraction (
-              <code>7/2</code>) or its decimal equivalent (<code>3.5</code>).
-            </li>
-            <li>
-              Don&apos;t enter symbols such as a percent sign, comma, or dollar sign.
-            </li>
-          </ul>
-
-          <table className="bb-spr-table">
-            <thead>
-              <tr>
-                <th>Answer</th>
-                <th>Acceptable ways to enter</th>
-                <th>Unacceptable (no credit)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>3.5</td>
-                <td>
-                  <code>3.5</code>, <code>3.50</code>, <code>7/2</code>
-                </td>
-                <td>
-                  <code>31/2</code>, <code>3 1/2</code>
-                </td>
-              </tr>
-              <tr>
-                <td>2/3</td>
-                <td>
-                  <code>2/3</code>, <code>.6666</code>, <code>.6667</code>, <code>0.666</code>,{" "}
-                  <code>0.667</code>
-                </td>
-                <td>
-                  <code>0.66</code>, <code>.66</code>, <code>0.67</code>, <code>.67</code>
-                </td>
-              </tr>
-              <tr>
-                <td>−1/3</td>
-                <td>
-                  <code>-1/3</code>, <code>-.3333</code>, <code>-0.333</code>
-                </td>
-                <td>
-                  <code>-.33</code>, <code>-0.33</code>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      )}
+      <p className="bb-spr-dir-examples">Examples</p>
+      <table className="bb-spr-table">
+        <thead>
+          <tr>
+            <th scope="col">Answer</th>
+            <th scope="col">Acceptable ways to enter answer</th>
+            <th scope="col">Unacceptable: will NOT receive credit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>3.5</td>
+            <td>3.5<br />3.50<br />7/2</td>
+            <td>31/2<br />3 1/2</td>
+          </tr>
+          <tr>
+            <td>
+              <span className="bb-mini-frac is-big">
+                <span>2</span>
+                <span>3</span>
+              </span>
+            </td>
+            <td>2/3<br />.6666<br />.6667<br />0.666<br />0.667</td>
+            <td>0.66<br />.66<br />0.67<br />.67</td>
+          </tr>
+          <tr>
+            <td>
+              −
+              <span className="bb-mini-frac is-big">
+                <span>1</span>
+                <span>3</span>
+              </span>
+            </td>
+            <td>−1/3<br />−.3333<br />−0.333</td>
+            <td>−.33<br />−0.33</td>
+          </tr>
+        </tbody>
+      </table>
     </aside>
   );
 }

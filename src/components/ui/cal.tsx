@@ -21,7 +21,7 @@ import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion,
 import { cn } from "@/lib/utils";
 
 const EYE = "#2B1203";
-export type CalMood = "calm" | "thinking" | "wow" | "focused" | "oops" | "love" | "happy" | "giggle" | "content" | "wink" | "excited" | "sad";
+export type CalMood = "calm" | "thinking" | "wow" | "focused" | "oops" | "love" | "happy" | "giggle" | "content" | "wink" | "excited" | "sad" | "sleepy" | "wave";
 export type CalReaction = "right" | "wrong" | "dizzy" | null;
 
 /*
@@ -126,9 +126,11 @@ function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
   switch (look) {
     case "smile":
     case "happy":
+    case "wave":
       // happy arcs: the eye pushed up by a smile
       return <path d="M-8.5 4.5C-7.6-1.6-4.6-4.8 0-4.8S7.6-1.6 8.5 4.5" {...ink} strokeWidth="7.5" />;
     case "content":
+    case "sleepy":
       // relaxed, gently closed: arcs that hang down
       return <path d="M-8-1.5C-6.5 3.8-3.4 5.6 0 5.6S6.5 3.8 8-1.5" {...ink} strokeWidth="6.5" />;
     case "giggle":

@@ -39,7 +39,7 @@ const solar = (n: GlyphName, name: string): Icon => {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
+      strokeWidth={Number(size) <= 16 ? 1.875 : 1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -53,7 +53,7 @@ const solar = (n: GlyphName, name: string): Icon => {
       {g.f ? <path d={g.f} fill="currentColor" stroke="none" /> : null}
       {g.fc?.map((c, i) => circ(c, i, true))}
       {g.as || g.af || g.ac || g.afc ? (
-        <g className="caliber-icon-accent" style={filled ? { color: "var(--accent-brand)" } : undefined}>
+        <g className="caliber-icon-accent" data-active={filled || undefined}>
           {g.as ? <path d={g.as} /> : null}
           {g.ac?.map((c, i) => circ(c, i, false))}
           {g.af ? <path d={g.af} fill="currentColor" stroke="none" /> : null}
@@ -81,7 +81,7 @@ const stroke = (d: string, name: string): Icon => {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}

@@ -6,6 +6,7 @@
  * cross-out keys only while Cross out is on; one tactile Check answer; the kit's calm result.
  */
 import * as React from "react";
+import { MathText } from "./math-text";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { AnswerChoice, AnswerGroup, Chip, Input, ResultMark, Textarea } from "@/components/ui/controls";
@@ -312,9 +313,7 @@ export function QuestionPlayer({
 
   const question = (
     <div className="min-w-0 space-y-4">
-      <p className="whitespace-pre-line text-lead font-medium text-ink" data-testid="stem">
-        {q.stem}
-      </p>
+      <MathText as="p" className="max-w-[640px] whitespace-pre-line text-body-lg text-ink" text={q.stem} data-testid="stem" />
       {q.choices.length > 0 ? (
         <AnswerGroup value={chosen} onValueChange={(v) => !result && !struck[v] && setChosen(v)} aria-label="Answer choices">
           {q.choices.map((c, k) => {
@@ -332,7 +331,7 @@ export function QuestionPlayer({
                     disabled={Boolean(result)}
                     className={cn(isStruck && "text-muted-foreground opacity-60")}
                   >
-                    <span className={cn(isStruck && "line-through decoration-ink/50 decoration-[1.5px]")}>{c}</span>
+                    <MathText className={cn(isStruck && "text-ink-faint")} text={c} />
                   </AnswerChoice>
                 </div>
                 {showCross ? (
@@ -378,7 +377,7 @@ export function QuestionPlayer({
           <Lightbulb className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <p className="text-sm leading-[22px] text-ink-2">
             <span className="font-medium text-ink">Hint. </span>
-            {hint}
+            <MathText text={hint} />
           </p>
         </div>
       ) : null}
@@ -410,7 +409,7 @@ export function QuestionPlayer({
             <ResultMark result={result.correct ? "right" : "wrong"} />
             <span>{result.correct ? "Correct" : `Not quite. The answer is ${result.answer}.`}</span>
           </p>
-          <p className="text-sm leading-[22px] text-ink-2">{result.explanation}</p>
+          <MathText as="p" className="text-body text-ink-2" text={result.explanation} />
           {!result.correct ? (
             <fieldset className="space-y-2 border-t pt-4">
               <legend className="mb-2 text-label font-medium text-muted-foreground">Why did you miss it?</legend>

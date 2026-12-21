@@ -2,12 +2,12 @@
 
 /* Caliber's own practice-test interface. Runs on this device only: no scores are saved.
    /mock/full runs Reading and Writing, a 10-minute break, then Math. */
-import { use, useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { use, useCallback, useState } from "react";
 import { notFound } from "next/navigation";
 import { BluebookExamShell } from "@/components/bluebook/BluebookExamShell";
 import type { BluebookModule } from "@/components/bluebook/types";
 import { DesmosWindow } from "@/components/sat/desmos-window";
+import { BluebookBreakScreen, BluebookFinishedScreen } from "@/components/bluebook/BluebookScreens";
 import "@/components/bluebook/bluebook.css";
 
 const RW_MODULE: BluebookModule = {
@@ -43,6 +43,19 @@ const RW_MODULE: BluebookModule = {
         { key: "D", text: "It provides a historical example of successful highway expansion." },
       ],
     },
+    {
+      id: "q3",
+      number: 3,
+      passage:
+        "While researching a topic, a student has taken the following notes:\n• Tide pools form where rock basins hold seawater at low tide.\n• Water in a tide pool can heat up quickly in the afternoon sun.\n• The ochre sea star lives in tide pools along the Pacific coast.\n• It can survive several hours out of water.\n• The purple sea urchin also lives in Pacific tide pools.\n• It shelters in hollows it grinds into the rock.",
+      stem: "The student wants to emphasize a similarity between the two animals. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      options: [
+        { key: "A", text: "The ochre sea star and the purple sea urchin both live in tide pools along the Pacific coast." },
+        { key: "B", text: "The ochre sea star can survive out of water, while the purple sea urchin shelters in rock hollows." },
+        { key: "C", text: "Tide pools form where rock basins hold seawater at low tide." },
+        { key: "D", text: "Water in a tide pool can heat up quickly, so animals there must shelter or survive drying out." },
+      ],
+    },
   ],
 };
 
@@ -63,6 +76,18 @@ const MATH_MODULE: BluebookModule = {
       stem: "If 3x − 5 = 2x + 7, what is the value of x?",
       options: [],
     },
+    {
+      id: "m2",
+      number: 2,
+      passage: "",
+      stem: "Two variables, x and y, are related such that for each increase of 1 in the value of x, the value of y increases by a factor of 4. When x = 0, y = 200. Which equation represents this relationship?",
+      options: [
+        { key: "A", text: "y = 4(x)^200" },
+        { key: "B", text: "y = 4(200)^x" },
+        { key: "C", text: "y = 200(x)^4" },
+        { key: "D", text: "y = 200(4)^x" },
+      ],
+    },
   ],
 };
 
@@ -78,52 +103,6 @@ const FLOWS: Record<string, BluebookModule[]> = {
 
 const BREAK_SECONDS = 10 * 60;
 
-function clock(s: number) {
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}
-
-/* The 10-minute break between sections, measured against a fixed end time. */
-function BreakScreen({ onResume }: { onResume: () => void }) {
-  const [endsAt] = useState(() => Date.now() + BREAK_SECONDS * 1000);
-  const [left, setLeft] = useState(BREAK_SECONDS);
-  useEffect(() => {
-    const id = window.setInterval(() => setLeft(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))), 250);
-    return () => window.clearInterval(id);
-  }, [endsAt]);
-  return (
-    <div className="bb-root">
-      <main className="bb-break">
-        <p className="bb-break-kicker">Reading and Writing is done</p>
-        <h1 className="bb-break-title">Take a 10-minute break</h1>
-        <div className="bb-break-clock" role="timer" aria-label="Break time left">
-          {clock(left)}
-        </div>
-        <p className="bb-break-note">Stand up, drink water, rest your eyes. Math comes next.</p>
-        <button type="button" className="bb-btn-primary" onClick={onResume}>
-          {left === 0 ? "Start Math" : "Resume testing"}
-        </button>
-      </main>
-    </div>
-  );
-}
-
-function DoneScreen({ answered, total }: { answered: number; total: number }) {
-  return (
-    <div className="bb-root">
-      <main className="bb-break">
-        <p className="bb-break-kicker">Caliber practice test</p>
-        <h1 className="bb-break-title">Test submitted</h1>
-        <p className="bb-break-note">
-          {answered} of {total} questions answered. This interface demo doesn&apos;t save a score; scored tests live in SAT® practice.
-        </p>
-        <Link href="/sat" className="bb-btn-primary">
-          Go to SAT® practice
-        </Link>
-      </main>
-    </div>
-  );
-}
-
 export default function MockPage({ params }: { params: Promise<{ testId: string }> }) {
   const { testId } = use(params);
   const flow = FLOWS[testId];
@@ -132,14 +111,21 @@ export default function MockPage({ params }: { params: Promise<{ testId: string 
   const [calc, setCalc] = useState(false);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const record = useCallback((qid: string, v: unknown) => setAnswers((a) => ({ ...a, [qid]: v })), []);
+  const endBreak = useCallback(() => setOnBreak(false), []);
   if (!flow) notFound();
 
   const total = flow.reduce((n, m) => n + m.questions.length, 0);
   if (step >= flow.length) {
     const answered = Object.values(answers).filter((v) => v !== null && v !== undefined && v !== "").length;
-    return <DoneScreen answered={answered} total={total} />;
+    return (
+      <BluebookFinishedScreen
+        message={`You answered ${answered} of ${total} questions. This practice window doesn't keep a score; scored tests and your report are in SAT practice.`}
+        actionLabel="Return to Home"
+        href="/sat"
+      />
+    );
   }
-  if (onBreak) return <BreakScreen onResume={() => setOnBreak(false)} />;
+  if (onBreak) return <BluebookBreakScreen seconds={BREAK_SECONDS} studentName="Caliber practice test" onResume={endBreak} />;
 
   const mod = flow[step];
   const next = () => {
@@ -158,9 +144,9 @@ export default function MockPage({ params }: { params: Promise<{ testId: string 
         calculatorOpen={calc}
         onOpenCalculator={() => setCalc((c) => !c)}
         onSubmit={next}
-        submitLabel={step + 1 < flow.length ? "Next module" : "Submit"}
+        submitLabel="Next"
       />
-      {mod.isMath && calc ? <DesmosWindow onClose={() => setCalc(false)} /> : null}
+      {mod.isMath && calc ? <DesmosWindow exam onClose={() => setCalc(false)} /> : null}
     </>
   );
 }

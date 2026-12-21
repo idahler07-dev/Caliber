@@ -86,23 +86,46 @@ export function BluebookPassage({
   const [noteAt, setNoteAt] = React.useState({ x: 0, y: 0 });
   const open = annotations.find((a) => a.id === openId) ?? null;
 
-  const parts: React.ReactNode[] = [];
-  let at = 0;
-  for (const a of annotations) {
-    if (a.start > at) parts.push(text.slice(at, a.start));
-    parts.push(
-      <mark
-        key={a.id}
-        className={`bb-hl bb-hl-${a.style}${a.note ? " has-note" : ""}`}
-        data-hl={a.style}
-        onClick={(e) => openMark(a, e.currentTarget)}
-      >
-        {text.slice(a.start, a.end)}
-      </mark>,
+  /* One block per line so notes lists render as Bluebook's indented bullets. Every character of
+     `text` (newlines included) stays in the DOM, so selection offsets still match the text. */
+  const lines: React.ReactNode[] = [];
+  let ls = 0;
+  while (ls < text.length) {
+    const nl = text.indexOf("\n", ls);
+    const le = nl === -1 ? text.length : nl + 1;
+    const bullet = /^\s*[•·–]\s/.test(text.slice(ls, le));
+    const parts: React.ReactNode[] = [];
+    let at = ls;
+    for (const a of annotations) {
+      const s0 = Math.max(a.start, ls);
+      const e0 = Math.min(a.end, le);
+      if (e0 <= s0) continue;
+      if (s0 > at) parts.push(text.slice(at, s0));
+      parts.push(
+        <mark
+          key={`${a.id}-${ls}`}
+          className={`bb-hl bb-hl-${a.style}${a.note ? " has-note" : ""}`}
+          data-hl={a.style}
+          onClick={(e) => openMark(a, e.currentTarget)}
+        >
+          {text.slice(s0, e0)}
+        </mark>,
+      );
+      at = e0;
+    }
+    if (at < le) parts.push(text.slice(at, le));
+    if (bullet && typeof parts[0] === "string") {
+      const first = parts[0] as string;
+      const m = /^(\s*[•·–]\s)/.exec(first);
+      if (m) parts.splice(0, 1, <span key="dot" className="bb-li-dot">{m[1]}</span>, first.slice(m[1].length));
+    }
+    lines.push(
+      <div key={ls} className={bullet ? "bb-li" : "bb-line"}>
+        {parts}
+      </div>,
     );
-    at = a.end;
+    ls = le;
   }
-  if (at < text.length) parts.push(text.slice(at));
 
   return (
     <div ref={wrap} className="bb-annot-wrap">
@@ -113,7 +136,7 @@ export function BluebookPassage({
         onPointerUp={() => window.setTimeout(capture, 0)}
         onKeyUp={(e) => e.shiftKey && capture()}
       >
-        {parts}
+        {lines}
       </div>
 
       {pending ? (

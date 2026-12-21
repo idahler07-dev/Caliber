@@ -59,6 +59,8 @@ export function suggestedPrompts(path: string | null | undefined): string[] {
       return ["How should I plan 8 weeks of SAT practice?", "Give me a hint on the question I'm stuck on."];
     case "deadlines":
       return ["What is the difference between Early Action and Early Decision?", "Which deadline should I do first?"];
+    case "cal":
+      return ["What should I do this week?", "Is my college list balanced?", "How should I plan my SAT prep?", "Early Action or Early Decision?"];
     default:
       return ["What should I do this week?", "How many colleges should be on my list?"];
   }
