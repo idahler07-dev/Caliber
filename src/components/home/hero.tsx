@@ -71,18 +71,18 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
         </div>
 
         {/* Cal's stage: warm light, a soft floor, one line from him */}
-        <div className="relative flex min-h-[272px] items-end justify-center pb-6 max-md:min-h-[260px] max-md:border-t max-md:border-brand-tint-line">
+        <div className="relative flex min-h-[272px] items-end justify-center pb-6 max-md:min-h-0 max-md:flex-row-reverse max-md:items-center max-md:justify-end max-md:gap-1 max-md:border-t max-md:border-brand-tint-line max-md:py-3 max-md:pr-5 max-md:pl-1">
           <span aria-hidden="true" className="absolute top-1/2 left-1/2 size-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,163,102,0.35),rgba(253,241,232,0)_70%)]" />
           <span aria-hidden="true" className="absolute bottom-6 left-1/2 h-6 w-[200px] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(168,67,0,0.14),transparent)]" />
           <motion.p
-            className="absolute top-6 right-6 left-6 z-10 mx-auto max-w-[260px] rounded-[14px] border border-line bg-surface px-3.5 py-2.5 text-[14px] leading-5 text-ink shadow-[0_8px_20px_-12px_rgba(17,17,17,0.25)] after:absolute after:-bottom-[7px] after:left-1/2 after:size-3 after:-translate-x-1/2 after:rotate-45 after:border-r after:border-b after:border-line after:bg-surface"
+            className="relative z-10 min-w-0 flex-1 rounded-[14px] border border-line bg-surface px-3.5 py-2.5 text-[14px] leading-5 text-ink shadow-[0_8px_20px_-12px_rgba(17,17,17,0.25)] after:absolute after:size-3 after:border-r after:border-b after:border-line after:bg-surface max-md:after:top-1/2 max-md:after:-left-[7px] max-md:after:-translate-y-1/2 max-md:after:rotate-[135deg] md:absolute md:top-6 md:right-6 md:left-6 md:mx-auto md:max-w-[260px] md:flex-none md:after:-bottom-[7px] md:after:left-1/2 md:after:-translate-x-1/2 md:after:rotate-45"
             initial={reduced ? false : { opacity: 0, y: 6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.35, ease: EASE, delay: 0.6 }}
           >
             {say}
           </motion.p>
-          <div className="relative">
+          <div className="relative shrink-0 max-md:-my-6 max-md:-mr-4 max-md:-ml-2 max-md:scale-[0.62]">
             <CalStage stage={cal} title="Cal" />
           </div>
         </div>
