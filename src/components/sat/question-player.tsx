@@ -141,6 +141,7 @@ export function QuestionPlayer({
 
   const load = React.useCallback(async () => {
     setLoadFailed(false);
+    setQueue(null);
     try {
       const r = await source();
       setLimited(Boolean(r.limited));
@@ -174,10 +175,11 @@ export function QuestionPlayer({
   /* Keyboard: 1-4 or A-D pick, X cross-out mode, F flag, Enter check / next. */
   const keysRef = React.useRef<(e: KeyboardEvent) => void>(() => {});
   React.useEffect(() => {
+    if (!q || limited) return;
     const onKey = (e: KeyboardEvent) => keysRef.current(e);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [q, limited]);
 
   React.useEffect(() => {
     if (!q?.id || timerPaused || result) return;
@@ -251,8 +253,14 @@ export function QuestionPlayer({
     if (chosen === letter) setChosen("");
   }
 
+  function advance() {
+    if (!queue) return;
+    if (i + 1 >= queue.length) void load();
+    else setI(i + 1);
+  }
+
   async function check() {
-    if (!chosen || !q) return;
+    if (!chosen || !q || checking || result) return;
     setError(null);
     setChecking(true);
     try {
@@ -278,24 +286,25 @@ export function QuestionPlayer({
     }
   }
   keysRef.current = (e: KeyboardEvent) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
     if (focus && e.key === "Escape") {
       if (explainOpen) return setExplainOpen(false);
       if (tool) return setTool(null);
       return onExit?.();
     }
+    if (document.querySelector('[role="dialog"]')) return;
     const el = e.target as HTMLElement | null;
     if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
     const key = e.key.toUpperCase();
     if (key === "ENTER") {
-      if (el && el.tagName === "BUTTON") return;
+      if (el?.closest("button, a, [role=button]")) return;
       e.preventDefault();
-      if (result) setI(i + 1);
+      if (result) advance();
       else void check();
       return;
     }
     if (key === "F") return toggleFlag();
-    if (result || q.choices.length === 0) return;
+    if (result || checking || q.choices.length === 0) return;
     if (key === "X") return setCrossMode((c) => !c);
     const idx = "1234".indexOf(key) >= 0 ? "1234".indexOf(key) : "ABCD".indexOf(key);
     if (idx < 0 || idx >= q.choices.length) return;
@@ -328,9 +337,9 @@ export function QuestionPlayer({
     }).catch(() => null);
   }
   const last = i >= (queue?.length ?? 0) - 1;
-  const calPrompt = result
-    ? `Walk me through this SAT ${skillName} question (${result.correct ? "I got it right" : `I picked ${chosen}, answer is ${result.answer}`}): ${q.stem.slice(0, 220)}`
-    : "";
+  const calHref = result
+    ? `/cal?attempt=${encodeURIComponent(result.attemptId)}`
+    : `/cal?q=${encodeURIComponent(`Help me with this SAT ${skillName} question, without giving the answer: ${q.stem.slice(0, 220)}`)}`;
 
   const toolPanel =
     tool === "ref" ? (
@@ -343,7 +352,7 @@ export function QuestionPlayer({
     <div className="min-w-0 space-y-4">
       <MathText as="p" className="max-w-[640px] whitespace-pre-line text-body-lg text-ink" text={q.stem} data-testid="stem" />
       {q.choices.length > 0 ? (
-        <AnswerGroup value={chosen} onValueChange={(v) => !result && !struck[v] && setChosen(v)} aria-label="Answer choices">
+        <AnswerGroup value={chosen} onValueChange={(v) => !result && !checking && !struck[v] && setChosen(v)} aria-label="Answer choices">
           {q.choices.map((c, k) => {
             const letter = LETTERS[k];
             const r = result ? (letter === result.answer ? "right" : letter === chosen ? "wrong" : undefined) : undefined;
@@ -356,7 +365,7 @@ export function QuestionPlayer({
                     letter={letter}
                     result={r}
                     resultLabel={r === "right" ? "Correct answer" : r === "wrong" ? "Your answer" : undefined}
-                    disabled={Boolean(result)}
+                    disabled={Boolean(result) || checking}
                     className={cn(isStruck && "text-muted-foreground opacity-60")}
                   >
                     <MathText className={cn(isStruck && "text-ink-faint")} text={c} />
@@ -384,8 +393,8 @@ export function QuestionPlayer({
             type="text"
             inputMode="decimal"
             value={chosen}
-            onChange={(e) => !result && setChosen(e.target.value)}
-            disabled={Boolean(result)}
+            onChange={(e) => !result && !checking && setChosen(e.target.value)}
+            disabled={Boolean(result) || checking}
             placeholder="403 or 3/4"
             aria-describedby="grid-in-hint"
           />
@@ -452,16 +461,16 @@ export function QuestionPlayer({
           ) : null}
           <div className="flex flex-wrap items-center gap-2 border-t pt-4">
             {!last ? (
-              <Button variant="tactile" onClick={() => setI(i + 1)} className="max-sm:flex-1">
+              <Button variant="tactile" onClick={advance} className="max-sm:flex-1">
                 Next question
               </Button>
             ) : (
-              <Button variant="tactile" onClick={() => void load()} className="max-sm:flex-1">
+              <Button variant="tactile" onClick={advance} className="max-sm:flex-1">
                 More questions
               </Button>
             )}
             <Button asChild variant="secondary">
-              <Link href={`/cal?q=${encodeURIComponent(calPrompt)}`}>
+              <Link href={calHref}>
                 <Chat aria-hidden="true" />
                 Ask Cal about this question
               </Link>
@@ -478,7 +487,7 @@ export function QuestionPlayer({
   if (focus) {
     const choices =
       q.choices.length > 0 ? (
-        <AnswerGroup value={chosen} onValueChange={(v) => !result && !struck[v] && setChosen(v)} aria-label="Answer choices" className="gap-3">
+        <AnswerGroup value={chosen} onValueChange={(v) => !result && !checking && !struck[v] && setChosen(v)} aria-label="Answer choices" className="gap-3">
           {q.choices.map((c, k) => {
             const letter = LETTERS[k];
             const r = result ? (letter === result.answer ? "right" : letter === chosen ? "wrong" : undefined) : undefined;
@@ -491,7 +500,7 @@ export function QuestionPlayer({
                     letter={letter}
                     result={r}
                     resultLabel={r === "right" ? "Correct answer" : r === "wrong" ? "Your answer" : undefined}
-                    disabled={Boolean(result)}
+                    disabled={Boolean(result) || checking}
                     className={cn("rounded-[12px] font-passage text-[16px] leading-6", isStruck && "opacity-60")}
                   >
                     <MathText className={cn(isStruck && "text-ink-faint line-through decoration-ink-faint")} text={c} />
@@ -519,8 +528,8 @@ export function QuestionPlayer({
             type="text"
             inputMode="decimal"
             value={chosen}
-            onChange={(e) => !result && setChosen(e.target.value)}
-            disabled={Boolean(result)}
+            onChange={(e) => !result && !checking && setChosen(e.target.value)}
+            disabled={Boolean(result) || checking}
             placeholder="403 or 3/4"
             aria-describedby="grid-in-hint"
           />
@@ -555,7 +564,7 @@ export function QuestionPlayer({
             <button
               type="button"
               onClick={() => setCrossMode((m) => !m)}
-              disabled={Boolean(result)}
+              disabled={Boolean(result) || checking}
               aria-pressed={crossMode}
               aria-label="Cross out answers"
               title="Cross out answers (X)"
@@ -629,7 +638,7 @@ export function QuestionPlayer({
                 <button
                   type="button"
                   onClick={() => setTimerPaused((p) => !p)}
-                  disabled={Boolean(result)}
+                  disabled={Boolean(result) || checking}
                   aria-label={timerPaused ? "Resume timer" : "Pause timer"}
                   className="press grid size-7 cursor-pointer place-items-center rounded-full text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink disabled:opacity-40"
                 >
@@ -666,7 +675,7 @@ export function QuestionPlayer({
             </span>
             <div className="ml-auto flex items-center gap-2">
               <Button asChild variant="secondary" className="max-sm:hidden">
-                <Link href={`/cal?q=${encodeURIComponent(result ? calPrompt : `Help me with this SAT ${skillName} question, without giving the answer: ${q.stem.slice(0, 220)}`)}`}>
+                <Link href={calHref}>
                   <Cal size={20} alive={false} shadow={false} />
                   Ask Cal
                 </Link>
@@ -680,9 +689,9 @@ export function QuestionPlayer({
                   Check answer
                 </Button>
               ) : !last ? (
-                <Button onClick={() => setI(i + 1)}>Next</Button>
+                <Button onClick={advance}>Next</Button>
               ) : (
-                <Button onClick={() => void load()}>More questions</Button>
+                <Button onClick={advance}>More questions</Button>
               )}
             </div>
           </>
@@ -745,7 +754,7 @@ export function QuestionPlayer({
               ) : null}
               <div className="flex flex-wrap items-center gap-2 border-t border-line-subtle pt-4">
                 <Button asChild variant="secondary" size="sm">
-                  <Link href={`/cal?q=${encodeURIComponent(calPrompt)}`}>
+                  <Link href={calHref}>
                     <Chat aria-hidden="true" />
                     Ask Cal about it
                   </Link>
@@ -789,13 +798,13 @@ export function QuestionPlayer({
             icon={timerPaused ? Play : Pause}
             label={timerPaused ? "Resume timer" : "Pause timer"}
             onClick={() => setTimerPaused((p) => !p)}
-            disabled={Boolean(result)}
+            disabled={Boolean(result) || checking}
           />
           <ToolButton icon={timerHidden ? Eye : EyeSlash} label={timerHidden ? "Show timer" : "Hide timer"} onClick={() => setTimerHidden((h) => !h)} />
           <BarDivider />
           <ToolButton icon={Flag} filled={isFlagged} label={isFlagged ? "Marked for review" : "Mark for review"} pressed={isFlagged} onClick={toggleFlag} />
           {q.choices.length > 0 ? (
-            <ToolButton icon={Strikethrough} label="Cross out answers" pressed={crossMode} onClick={() => setCrossMode((m) => !m)} disabled={Boolean(result)} />
+            <ToolButton icon={Strikethrough} label="Cross out answers" pressed={crossMode} onClick={() => setCrossMode((m) => !m)} disabled={Boolean(result) || checking} />
           ) : null}
           {q.passage ? <ToolButton icon={Pencil} label={noteValue ? "Notes, saved" : "Notes"} pressed={notesOpen} onClick={() => setNotesOpen((o) => !o)} /> : null}
           {isMath ? (

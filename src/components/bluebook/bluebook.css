@@ -1,11 +1,8 @@
-/* Isolated 1:1 Digital SAT Bluebook Shell. Every selector is prefixed bb- so
-   no Caliber styles reach the exam, and none of these leak out. */
 .bb-root {
   --bb-bg: #ffffff;
-  /* Measured from Bluebook practice-test captures (references/bluebook/*.png) */
-  --bb-chrome: #e9edf9;
-  --bb-header-strip: #f2f0f3;
-  --bb-banner: #1a1d60;
+  --bb-chrome: #f6f4ef;
+  --bb-header-strip: #f1eee7;
+  --bb-banner: #231f1c;
   --bb-ink: #1e1e1e;
   --bb-text: #2b2b2b;
   --bb-muted: #525866;
@@ -15,13 +12,13 @@
   --bb-divider: #8a8a8a;
   --bb-grip: #4d4d4d;
   --bb-rule: #35363a;
-  --bb-blue: #324dc7;
-  --bb-blue-hover: #2a40a8;
-  --bb-blue-tint: #e6eaf9;
+  --bb-blue: #a9380b;
+  --bb-blue-hover: #852b08;
+  --bb-blue-tint: #fff0e6;
   --bb-red: #c41e3a;
   --bb-red-tint: #fef2f2;
-  --bb-font-ui: var(--bb-font-sans, "Roboto"), -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  --bb-font-passage: var(--bb-font-serif, "Noto Serif"), Georgia, "Times New Roman", serif;
+  --bb-font-ui: var(--font-geist), system-ui, sans-serif;
+  --bb-font-passage: Georgia, "Times New Roman", serif;
 
   position: fixed;
   inset: 0;
@@ -66,8 +63,8 @@
 
 /* ================= TOP BAR ================= */
 .bb-topbar {
-  height: 72px;
-  padding: 0 24px;
+  height: 68px;
+  padding: 0 38px;
   background: var(--bb-chrome);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -168,17 +165,20 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 4px;
 }
 
 .bb-tool-btn {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   background: transparent;
   border: none;
   padding: 4px 6px;
+  min-width: 40px;
+  min-height: 40px;
+  justify-content: center;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 500;
@@ -286,16 +286,19 @@
 .bb-pane {
   height: 100%;
   overflow-y: auto;
-  padding: 32px 44px 48px;
+  padding: 34px 49px 48px;
+  min-width: 0;
   position: relative;
 }
 
 .bb-pane-left {
   background: #ffffff;
+  padding-right: 42px;
 }
 
 .bb-pane-right {
   background: #ffffff;
+  padding-left: 42px;
 }
 
 .bb-pane-toolbar {
@@ -318,16 +321,23 @@
   cursor: pointer;
 }
 
+/* Keep pane controls available to keyboard and touch without extra desktop chrome. */
+@media (hover: hover) {
+  .bb-pane:not(:hover) .bb-expand-btn:not(:focus-visible) {
+    opacity: 0;
+  }
+}
+
 .bb-expand-btn:hover {
   background: rgba(0, 0, 0, 0.06);
   color: var(--bb-ink);
 }
 
 .bb-passage {
-  max-width: 68ch;
+  max-width: 100%;
   font-family: var(--bb-font-passage);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.35;
   color: var(--bb-text);
   white-space: pre-line;
 }
@@ -335,6 +345,7 @@
 /* Resizable Vertical Divider */
 .bb-divider {
   width: 14px;
+  touch-action: none;
   flex-shrink: 0;
   position: relative;
   cursor: col-resize;
@@ -379,9 +390,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 32px;
+  min-height: 28px;
   background: var(--bb-header-strip);
-  margin-bottom: 22px;
+  margin-bottom: 14px;
   position: relative;
 }
 
@@ -390,14 +401,14 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -3px;
-  height: 3px;
+  bottom: -2px;
+  height: 2px;
   background-image: repeating-linear-gradient(
     to right,
     var(--bb-rule) 0px,
     var(--bb-rule) 20px,
     transparent 20px,
-    transparent 24px
+    transparent 22px
   );
 }
 
@@ -408,8 +419,8 @@
 }
 
 .bb-q-badge {
-  width: 32px;
-  height: 32px;
+  width: 25px;
+  height: 28px;
   background: #000000;
   color: #ffffff;
   font-size: 17px;
@@ -426,7 +437,8 @@
   gap: 6px;
   background: transparent;
   border: none;
-  padding: 6px 4px;
+  padding: 2px 4px;
+  min-height: 28px;
   border-radius: 4px;
   font-size: 14px;
   font-weight: 400;
@@ -443,8 +455,8 @@
 }
 
 .bb-abc-btn {
-  margin-right: 4px;
-  width: 28px;
+  margin-right: 8px;
+  width: 26px;
   height: 24px;
   padding: 0;
   border-radius: 4px;
@@ -453,10 +465,19 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
+  position: relative;
+  font-style: italic;
   color: var(--bb-ink);
   cursor: pointer;
+}
+
+.bb-abc-btn::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(-36deg);
 }
 
 .bb-abc-btn.is-active {
@@ -469,33 +490,34 @@
   font-family: var(--bb-font-passage);
   font-size: 16px;
   line-height: 1.5;
-  margin: 0 0 22px;
+  margin: 0 0 12px;
   color: var(--bb-text);
 }
 
 .bb-options-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .bb-option-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
 }
 
 .bb-option-card {
   position: relative;
   flex: 1;
   display: flex;
-  align-items: flex-start;
   align-items: center;
   gap: 16px;
   width: 100%;
-  min-height: 60px;
+  min-height: 44px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   text-align: left;
-  padding: 10px 16px 10px 12px;
+  padding: 9px 16px 9px 12px;
   border-radius: 8px;
   border: 1px solid var(--bb-choice-border);
   background: #ffffff;
@@ -553,8 +575,8 @@
 }
 
 .bb-elim-btn {
-  min-width: 36px;
-  height: 32px;
+  min-width: 40px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -599,8 +621,8 @@
 
 /* ================= BOTTOM BAR & NAVIGATOR ================= */
 .bb-bottombar {
-  height: 72px;
-  padding: 0 24px;
+  height: 60px;
+  padding: 0 38px;
   background: var(--bb-chrome);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -634,7 +656,7 @@
   color: #ffffff;
   border: none;
   border-radius: 6px;
-  padding: 8px 14px;
+  padding: 6px 14px;
   font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -657,7 +679,7 @@
   color: #ffffff;
   border: none;
   border-radius: 999px;
-  padding: 10px 24px;
+  padding: 8px 24px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -677,7 +699,7 @@
   color: #ffffff;
   border: none;
   border-radius: 999px;
-  padding: 10px 24px;
+  padding: 8px 24px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -855,7 +877,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 12px;
-  background: #e9edf9;
+  background: #f6f4ef;
   color: #1e1e1e;
   font: 500 12px/16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   text-align: center;
@@ -1141,8 +1163,8 @@ html:has(.bb-root) {
 /* ================= PRACTICE BANNER, MORE MENU, NOTICES (from the captures) ================= */
 .bb-practice-banner {
   flex-shrink: 0;
-  margin: 0 36px;
-  height: 26px;
+  margin: 0 38px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1151,7 +1173,7 @@ html:has(.bb-root) {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 14px 14px;
   position: relative;
   z-index: 5;
 }
@@ -1325,6 +1347,7 @@ html:has(.bb-root) {
 
 .bb-pane-single {
   width: 100%;
+  padding-inline: 48px;
 }
 
 .bb-single-inner {
@@ -1341,7 +1364,7 @@ html:has(.bb-root) {
   padding: 0 26px;
   border-radius: 999px;
   border: 1px solid #1e1e1e;
-  background: #fedb00;
+  background: #ff9554;
   color: #1e1e1e;
   font: 600 14px/1 var(--bb-font-ui);
   text-decoration: none;
@@ -1350,7 +1373,7 @@ html:has(.bb-root) {
 }
 
 .bb-yellow-btn:hover {
-  background: #f0cc00;
+  background: #ffab78;
 }
 
 .bb-root.bb-break-root {
@@ -1552,4 +1575,213 @@ html:has(.bb-root) {
 }
 .bb-popover .bb-nav-grid {
   padding-top: 10px;
+}
+
+
+/* Timed practice uses the Caliber palette and adapts to the available width. */
+.caliber-exam .bb-topbar {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 24px;
+  padding-inline: clamp(16px, 4vw, 56px);
+  background: #fff;
+}
+
+.caliber-exam .bb-practice-banner {
+  justify-content: flex-start;
+  height: auto;
+  min-height: 34px;
+  margin: 0;
+  padding: 7px clamp(16px, 4vw, 56px);
+  border: solid #e7ddd1;
+  border-width: 1px 0;
+  border-radius: 0;
+  background: #fff0e6;
+  color: #80300f;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.caliber-exam .bb-workspace {
+  background: #f6f4ef;
+}
+
+.caliber-exam .bb-pane {
+  padding: clamp(20px, 3vw, 44px);
+}
+
+.caliber-exam .bb-pane-left {
+  background: #f6f4ef;
+}
+
+.caliber-exam .bb-divider {
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+}
+
+.caliber-exam .bb-divider::before {
+  width: 1px;
+}
+
+.caliber-exam .bb-passage {
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.caliber-exam .bb-stem, .caliber-exam .bb-option-card {
+  font-family: var(--bb-font-ui);
+}
+
+.caliber-exam .bb-stem {
+  font-size: 18px;
+  font-weight: 550;
+  margin-bottom: 20px;
+}
+
+.caliber-exam .bb-option-card {
+  min-height: 52px;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.caliber-exam .bb-q-header {
+  background: transparent;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #dfd9cf;
+}
+
+.caliber-exam .bb-q-header::after {
+  display: none;
+}
+
+.caliber-exam .bb-q-badge {
+  border-radius: 8px;
+}
+
+.caliber-exam .bb-abc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 0 9px;
+  font: 600 13px/1 var(--bb-font-ui);
+  border: 1px solid var(--bb-choice-border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.caliber-exam .bb-abc-btn.is-active {
+  background: var(--bb-blue-tint);
+  color: var(--bb-blue);
+  border-color: var(--bb-blue);
+}
+
+.caliber-exam .bb-abc-btn::after {
+  display: none;
+}
+
+.caliber-exam .bb-bottombar {
+  border-top: 1px solid #dfd9cf;
+}
+
+.caliber-exam .bb-btn-primary,
+.caliber-exam .bb-btn-secondary,
+.caliber-exam .bb-nav-trigger {
+  min-height: 44px;
+}
+
+.caliber-exam .bb-btn-secondary {
+  background: #fff;
+  color: #1e1e1e;
+  border: 1px solid var(--bb-choice-border);
+}
+
+.caliber-exam .bb-btn-secondary:hover:not(:disabled) {
+  background: #f1eee7;
+}
+
+@media (max-width: 767px) {
+  .caliber-exam .bb-topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+    height: auto;
+    padding-block: 8px;
+  }
+
+  .caliber-exam .bb-topbar-right {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  .caliber-exam .bb-tool-btn,
+  .caliber-exam .bb-review-btn {
+    min-height: 44px;
+  }
+
+  .caliber-exam .bb-workspace {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .caliber-exam .bb-pane {
+    width: 100% !important;
+    height: auto;
+    overflow: visible;
+    padding: 20px 16px;
+  }
+
+  .caliber-exam .bb-pane-left {
+    border-bottom: 1px solid #dfd9cf;
+  }
+
+  .caliber-exam .bb-divider,
+  .caliber-exam .bb-pane-toolbar,
+  .caliber-exam .bb-student-name {
+    display: none;
+  }
+
+  .caliber-exam .bb-bottombar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    height: auto;
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .caliber-exam .bb-nav-trigger-wrap {
+    justify-content: flex-start;
+  }
+
+  .caliber-exam .bb-nav-trigger {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+
+  .caliber-exam .bb-nav-actions {
+    grid-column: 2;
+    gap: 6px;
+  }
+
+  .caliber-exam .bb-nav-actions button {
+    padding-inline: 14px;
+  }
+
+  .caliber-exam .bb-popover {
+    position: fixed;
+    bottom: max(64px, calc(env(safe-area-inset-bottom) + 56px));
+    max-height: 65dvh;
+    overflow-y: auto;
+  }
+
+  .caliber-exam .bb-more-wrap {
+    position: static;
+  }
+
+  .caliber-exam .bb-more-menu {
+    top: 100%;
+    left: 16px;
+    right: auto;
+  }
 }
