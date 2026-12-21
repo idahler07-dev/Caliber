@@ -129,23 +129,44 @@ export async function bankSummary() {
   };
 }
 
+/** Per skill: questions this student has answered at least once, and how many of those they last got right. */
+export async function bankProgress(userId: string) {
+  const rows = await prisma.satAttempt.findMany({
+    where: { userId, question: { active: true, ...cbFilter() } },
+    orderBy: { createdAt: "desc" },
+    select: { questionId: true, correct: true, question: { select: { skill: true } } },
+  });
+  const seen = new Set<string>();
+  const out: Record<string, { done: number; right: number; attempts: number }> = {};
+  for (const r of rows) {
+    const b = (out[r.question.skill] ??= { done: 0, right: 0, attempts: 0 });
+    b.attempts++;
+    if (seen.has(r.questionId)) continue;
+    seen.add(r.questionId);
+    b.done++;
+    if (r.correct) b.right++;
+  }
+  return out;
+}
+
 /** Next practice questions: unseen first, then those missed most recently, never test-only ones. */
 export async function nextQuestions(
   userId: string,
-  skill: string | null,
+  skill: string | string[] | null,
   count: number,
-  opts: { source?: BankSource; difficulty?: number | null; status?: BankStatus; excludeBluebook?: boolean } = {},
+  opts: { source?: BankSource; difficulty?: number | number[] | null; status?: BankStatus; excludeBluebook?: boolean } = {},
 ) {
   await ensureBank();
   const source = opts.source ?? "all";
   const status = opts.status ?? "all";
-  const difficulty = opts.difficulty ?? null;
+  const skills = skill === null ? [] : Array.isArray(skill) ? skill : [skill];
+  const difficulties = opts.difficulty == null ? [] : Array.isArray(opts.difficulty) ? opts.difficulty : [opts.difficulty];
   const excludeBluebook = opts.excludeBluebook ?? false;
   const where = {
     active: true,
     ...cbFilter(source),
-    ...(skill ? { skill } : {}),
-    ...(difficulty ? { difficulty } : {}),
+    ...(skills.length ? { skill: { in: skills } } : {}),
+    ...(difficulties.length ? { difficulty: { in: difficulties } } : {}),
   };
   const raw = await prisma.satQuestion.findMany({ where, select: { ...PUBLIC_Q, ref: true } });
   const all = excludeBluebook ? raw.filter((q) => !isActiveBluebookRef(q.ref)) : raw;
