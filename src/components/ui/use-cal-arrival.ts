@@ -19,7 +19,7 @@ function arrive(node: HTMLElement, from?: DOMRect) {
   const place = node.dataset.calPlace;
   const log = node.closest<HTMLElement>("[data-testid=cal-log]");
   const bounds = log?.getBoundingClientRect();
-  const duration = place === "greeting" ? 390 : 310;
+  const duration = place === "greeting" ? 720 : 480;
   const dock = place === "dock";
   let x = 0;
   let y = 0;
@@ -52,7 +52,7 @@ function arrive(node: HTMLElement, from?: DOMRect) {
     { transform: `translate(${x * 0.42}px, ${Math.min(0, y * 0.42) - rise}px) scale(${0.55 + scale * 0.45})`, offset: 0.44 },
     { transform: "translateY(1px) scale(1.025, 0.97)", offset: 0.82 },
     { transform: "none" },
-  ], { duration, easing: "cubic-bezier(.3,0,.25,1)" });
+  ], { duration, easing: "cubic-bezier(.42,0,.5,1)" });
   animations.push(travel);
   const stop = () => animations.forEach((animation) => animation.cancel());
   const events = new AbortController();

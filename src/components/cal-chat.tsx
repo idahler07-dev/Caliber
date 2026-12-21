@@ -207,21 +207,21 @@ export function CalChat({
         { transform: `translate(0, -${lift}px)`, offset: 0.74 },
         { transform: "translateY(1px) scale(1.03, .97)", offset: 0.89 },
         { transform: "none" },
-      ], { duration: 330, easing: "cubic-bezier(.32,0,.28,1)" });
+      ], { duration: 520, easing: "cubic-bezier(.42,0,.5,1)" });
       travel.current = animation;
       // Share the travel timeline so a late first paint can't reveal a
       // card through Cal. At 74% progress he's fully in the avatar column.
       for (const card of log.querySelectorAll("[data-role=user], [data-cal-thinking]")) {
         reveals.push(card.animate([
           { opacity: 0 }, { opacity: 0, offset: 0.74 }, { opacity: 1 },
-        ], { duration: 330, fill: "backwards" }));
+        ], { duration: 520, fill: "backwards" }));
       }
     } else if (!busy && fresh !== null) {
       animation = node.animate([
         { transform: "none" },
         { transform: "translateY(2px) rotate(4deg)" },
         { transform: "none" },
-      ], { duration: 260, easing: "ease-in-out" });
+      ], { duration: 450, easing: "ease-in-out" });
     } else {
       return;
     }
