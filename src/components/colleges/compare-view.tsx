@@ -363,7 +363,7 @@ export function CompareView({
             <thead>
               <tr className="border-b align-top">
                 <th className="sticky left-0 z-10 w-48 bg-white px-5 py-4 max-sm:w-28 max-sm:px-2 text-[13px] font-medium text-muted-foreground">
-                  Fact
+                  <span className="sr-only">Fact</span>
                 </th>
                 {colleges.map((c) => (
                   <th key={c.id} className="min-w-[204px] px-4 py-4 max-sm:px-2">
@@ -399,9 +399,6 @@ export function CompareView({
             </thead>
             <tbody className="divide-y">
               {COMPARE_ROWS.map((row) => {
-                const differs =
-                  colleges.length > 1 &&
-                  new Set(colleges.map((c) => row.keyForDiff(c))).size > 1;
                 const best = findBestSlugs(row, colleges);
                 return (
                   <tr
@@ -414,15 +411,6 @@ export function CompareView({
                     >
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span>{row.label}</span>
-                        {differs ? (
-                          <>
-                            <span
-                              aria-hidden="true"
-                              className="size-1.5 rounded-full bg-muted-foreground"
-                            />
-                            <span className="sr-only">Values differ</span>
-                          </>
-                        ) : null}
                       </div>
                     </th>
                     {colleges.map((c) => {

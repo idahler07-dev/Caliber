@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { ArrowRight } from "@/components/ui/icons";
 import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
 import { ToolHero } from "@/components/tools/tool-hero";
@@ -150,13 +151,12 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
             <p className="text-sm text-muted-foreground">—</p>
           )}
           {result ? (
-            <Link
-              href={isSignedIn ? "/profile" : "/sign-in?next=%2Fprofile"}
-              className="group mt-1 flex min-h-12 items-center justify-between gap-3 rounded-[14px] bg-ink px-4 text-body font-semibold text-white outline-2 outline-offset-2 outline-transparent active:scale-[0.98] focus-visible:outline-ring"
-            >
-              Save {SAVE_NAME[test]} {raw.trim()}
-              <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
+            <Button asChild className="min-h-11 w-full mt-1">
+              <Link href={isSignedIn ? "/profile" : "/sign-in?next=%2Fprofile"}>
+                Save {SAVE_NAME[test]} {raw.trim()}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
           ) : null}
         </Card>
       </div>

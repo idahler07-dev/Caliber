@@ -263,14 +263,16 @@ function ApplyTile({ college }: { college: CollegeDetailProp }) {
     <Tile icon={Clipboard} title="What they ask for" className="sm:col-span-2 lg:col-span-3">
       <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] bg-border shadow-[0_0_0_1px_var(--border)] lg:grid-cols-4">
         {needs.map((n, i) => (
-          <motion.li key={n.label} className="flex flex-col gap-1 bg-white p-4" initial={{ opacity: 0, y: 6 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07, duration: 0.5, ease: EASE }}>
-            <span className="flex items-center gap-2 text-sm text-ink-2">
-              <span aria-hidden="true" className={cn("size-2 rounded-full", n.required ? "bg-ink" : "shadow-[inset_0_0_0_1.5px_var(--muted-foreground)]")} />
-              {n.label}
-            </span>
-            <span className={cn("text-[22px] font-medium tracking-[-.02em]", n.required ? "text-ink" : "text-ink-2")}>{n.value}</span>
-            <span className="text-[13px] text-muted-foreground">{n.sub}</span>
-          </motion.li>
+          <li key={n.label} className="bg-white">
+            <motion.div className="flex h-full flex-col gap-1 p-4" initial={{ opacity: 0, y: 6 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07, duration: 0.5, ease: EASE }}>
+              <span className="flex items-center gap-2 text-sm text-ink-2">
+                <span aria-hidden="true" className={cn("size-2 rounded-full", n.required ? "bg-ink" : "shadow-[inset_0_0_0_1.5px_var(--muted-foreground)]")} />
+                {n.label}
+              </span>
+              <span className={cn("text-[22px] font-medium tracking-[-.02em]", n.required ? "text-ink" : "text-ink-2")}>{n.value}</span>
+              <span className="text-[13px] text-muted-foreground">{n.sub}</span>
+            </motion.div>
+          </li>
         ))}
       </ul>
       <div className="flex gap-4 text-[13px] text-muted-foreground">

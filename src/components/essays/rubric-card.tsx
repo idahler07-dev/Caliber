@@ -79,7 +79,7 @@ export function RubricCard({
           )}
         </div>
         <p className="shrink-0 whitespace-nowrap text-right tabular-nums">
-          <span data-testid="rubric-total" className="text-[28px] font-semibold leading-8 tracking-[-.02em] text-ink">
+          <span data-testid="rubric-total" className={cn("text-[28px] leading-8 tracking-[-.02em]", empty ? "font-normal text-ink-faint" : "font-semibold text-ink")}>
             {empty ? "—" : result.total}
           </span>
           <span className="text-sm font-medium text-muted-foreground"> / 100</span>

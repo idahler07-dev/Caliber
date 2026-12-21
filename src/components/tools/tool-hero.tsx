@@ -19,7 +19,7 @@ export function ToolHero({ title, lede, aside }: { title: string; lede: string; 
     <div className="flex items-end justify-between gap-6 pt-14 pb-10 max-md:flex-col max-md:items-start max-md:gap-5 max-md:pt-8 max-md:pb-6">
       <div className="min-w-0">
         {/* The same icon tile the landing and the Free tools menu use for this tool. */}
-        {icon ? <ToolIcon name={icon} size="sm" className="mb-5 max-md:mb-4" /> : null}
+        {icon ? <ToolIcon name={icon} size="lg" className="mb-5 border border-line bg-surface shadow-xs max-md:mb-4 max-md:size-12 max-md:rounded-[14px]" /> : null}
         <h1 className="text-[40px] leading-[44px] font-semibold tracking-[-0.035em] text-balance text-ink max-md:text-[30px] max-md:leading-9">{title}</h1>
         <p className="mt-3 max-w-[52ch] text-lead text-ink-2">{lede}</p>
       </div>

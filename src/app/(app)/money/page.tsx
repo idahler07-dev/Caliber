@@ -47,7 +47,7 @@ export default async function MoneyPage() {
 
   return (
     <div className="pb-14">
-      <PageHeader title="Money & Aid" lede="What each college on your list may cost, and the aid forms it needs." />
+      <PageHeader title="Money & aid" lede="What each college on your list may cost, and the aid forms it needs." />
       {rows.length === 0 ? (
         <EmptyState
           art="costs"

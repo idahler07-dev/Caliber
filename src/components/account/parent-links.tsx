@@ -57,31 +57,33 @@ export function ParentLinks({ links }: { links: LinkRow[] }) {
           </div>
         ) : null}
       </Card>
-      <Card className="gap-1 py-2 empty:hidden">
-        <ul className="flex flex-col divide-y" data-testid="parent-links">
-          {links.map((l) => {
-            const expired = new Date(l.expiresAt).getTime() <= now;
-            const status = l.revokedAt ? "Revoked" : expired ? "Expired" : "Active";
-            return (
-              <li key={l.id} className="flex items-center gap-3 py-3">
-                <span className={cn("size-2 shrink-0 rounded-full", status === "Active" ? "bg-ok-dot" : "bg-input")} aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-ink">{l.label || "Parent link"}</span>
-                  <span className="block truncate text-[13px] text-muted-foreground">
-                    {status}
-                    {l.lastViewedAt ? ` · last viewed ${new Date(l.lastViewedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}
+      {links.length > 0 ? (
+        <Card className="gap-1 py-2">
+          <ul className="flex flex-col divide-y" data-testid="parent-links">
+            {links.map((l) => {
+              const expired = new Date(l.expiresAt).getTime() <= now;
+              const status = l.revokedAt ? "Revoked" : expired ? "Expired" : "Active";
+              return (
+                <li key={l.id} className="flex items-center gap-3 py-3">
+                  <span className={cn("size-2 shrink-0 rounded-full", status === "Active" ? "bg-ok-dot" : "bg-input")} aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-ink">{l.label || "Parent link"}</span>
+                    <span className="block truncate text-[13px] text-muted-foreground">
+                      {status}
+                      {l.lastViewedAt ? ` · last viewed ${new Date(l.lastViewedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}
+                    </span>
                   </span>
-                </span>
-                {status === "Active" ? (
-                  <Button variant="ghost" size="sm" onClick={() => void revoke(l.id)}>
-                    Revoke
-                  </Button>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      </Card>
+                  {status === "Active" ? (
+                    <Button variant="ghost" size="sm" onClick={() => void revoke(l.id)}>
+                      Revoke
+                    </Button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      ) : null}
     </div>
   );
 }
