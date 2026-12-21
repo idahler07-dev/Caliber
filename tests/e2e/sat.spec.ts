@@ -217,7 +217,7 @@ test.describe("SAT pages", () => {
     await page.getByRole("button", { name: "Check answer" }).click();
     await expect(page.getByTestId("result")).toBeVisible();
     await expect(page.getByTestId("result")).toContainText(/Correct|Not quite/);
-    await page.getByRole("button", { name: "Explanation" }).click();
+    await page.getByRole("button", { name: "Explanation", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Explanation" })).toContainText("Correct answer");
   });
 
