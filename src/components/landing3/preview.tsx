@@ -667,7 +667,7 @@ function PhoneDemo({scene, b}: {scene: SceneId; b: number}) {
   return (
     <div className="mx-auto max-w-lg rounded-3xl border border-line bg-surface p-5 text-left">
       <AnimatePresence initial={false} mode="popLayout">
-      <motion.div key={scene} initial={{opacity:0,y:16,filter:"blur(4px)"}} animate={{opacity:1,y:0,filter:"blur(0px)"}} exit={{opacity:0,y:-12,filter:"blur(4px)"}} transition={{duration:0.5,ease:EASE}} className="min-h-64">
+      <motion.div key={scene} initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration:0.5,ease:EASE}} className="min-h-64">
         {scene === "list" ? <>
           <h3 className="mb-3 text-xl font-semibold">My list</h3>
           {[...ROWS, ...(added ? [MICHIGAN] : [])].map(c => <motion.div initial={{opacity:0}} animate={{opacity:1}} key={c.name} className="flex items-center justify-between gap-3 border-t border-line-subtle py-3 text-sm">
@@ -711,7 +711,7 @@ const RANGES = SCENES.reduce<{ from: number; to: number }[]>((acc, s) => {
   return acc;
 }, []);
 
-/** One scene layer: crossfades, drifts and un-blurs with scroll instead of cutting. */
+/** One scene layer: crossfades and drifts with scroll. Opacity and transform only, so it stays on the GPU. */
 function SceneLayer({ index, progress, children }: { index: number; progress: MotionValue<number>; children: React.ReactNode }) {
   const { from, to } = RANGES[index]!;
   const f = 0.035; /* overlap on each side of a cut */
@@ -724,11 +724,9 @@ function SceneLayer({ index, progress, children }: { index: number; progress: Mo
   const opacity = useTransform(progress, [inA, inB, outA, outB], [0, 1, 1, 0]);
   const y = useTransform(progress, [inA, inB, outA, outB], [28, 0, 0, -28]);
   const scale = useTransform(progress, [inA, inB, outA, outB], [0.985, 1, 1, 0.985]);
-  const blur = useTransform(progress, [inA, inB, outA, outB], [6, 0, 0, 6]);
-  const filter = useTransform(blur, (v) => (v < 0.2 ? "none" : `blur(${v}px)`));
   const pointer = useTransform(opacity, (o) => (o > 0.5 ? "auto" : "none"));
   return (
-    <motion.div className="absolute inset-0 origin-top will-change-transform" style={{ opacity, y, scale, filter, pointerEvents: pointer }}>
+    <motion.div className="absolute inset-0 origin-top will-change-transform" style={{ opacity, y, scale, pointerEvents: pointer }}>
       {children}
     </motion.div>
   );
@@ -737,8 +735,9 @@ function SceneLayer({ index, progress, children }: { index: number; progress: Mo
 
 function ChapterFill({ index, progress }: { index: number; progress: MotionValue<number> }) {
   const { from, to } = RANGES[index]!;
-  const width = useTransform(progress, [from, to], ["0%", "100%"], { clamp: true });
-  return <motion.span className="absolute inset-y-0 left-0 bg-brand" style={{ width }} />;
+  /* transform only: filling by width would re-run layout on every scroll frame */
+  const scaleX = useTransform(progress, [from, to], [0, 1], { clamp: true });
+  return <motion.span className="absolute inset-0 origin-left bg-brand will-change-transform" style={{ scaleX }} />;
 }
 
 export function LivePreview() {
