@@ -13,7 +13,7 @@ import * as React from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useReducedMotion } from "@/components/ui/use-reduced-motion";
-import { ChatTopicIcon } from "@/components/icons/chat-topics";
+import Image from "next/image";
 import { ArrowRight, ArrowUp, Check, Info, Plus } from "@/components/ui/icons";
 import { CalStage, useCalStage } from "@/components/ui/cal-stage";
 import type { CalActionResult } from "@/lib/cal-actions";
@@ -383,13 +383,18 @@ export function CalChat({
                           onBlur={() => big.lookAt(null)}
                           onClick={() => void send(s)}
                           disabled={busy || capped}
-                          className="group flex h-full w-full cursor-pointer flex-col items-start gap-3 [@media(max-height:700px)]:gap-1.5 [@media(max-height:700px)]:p-2.5 rounded-[18px] border border-line bg-surface p-3.5 text-left text-[14px] leading-5 font-medium tracking-[-0.012em] text-ink shadow-xs transition-colors hover:border-brand hover:bg-brand-tint/30 disabled:cursor-not-allowed disabled:opacity-60 sm:gap-4 sm:p-5 sm:text-base"
+                          className="group relative flex h-full w-full cursor-pointer flex-col items-start overflow-hidden rounded-[18px] border border-line bg-surface p-3.5 pb-0 text-left text-[14px] leading-5 font-medium tracking-[-0.012em] text-ink shadow-xs transition-colors hover:border-line-strong hover:bg-surface-2/50 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[132px] sm:p-5 sm:pr-[100px] sm:text-[17px] sm:leading-[23px] [@media(max-height:700px)]:pt-2.5"
                         >
-                          <span className="flex h-8 w-full items-center justify-between sm:h-9">
-                            <ChatTopicIcon topic={TOPICS[i]} />
-                            <ArrowRight aria-hidden="true" className="size-4 -rotate-45 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
-                          </span>
-                          {s}
+                          <span className="text-balance">{s}</span>
+                          <ArrowRight aria-hidden="true" className="absolute bottom-4 left-3.5 size-[18px] -rotate-45 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none sm:bottom-5 sm:left-5" />
+                          <Image
+                            src={`/cal/${TOPICS[i]}.svg`}
+                            alt=""
+                            width={80}
+                            height={60}
+                            unoptimized
+                            className="mt-auto mb-2.5 w-[68px] self-end pt-2 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-1 sm:absolute sm:right-2 sm:bottom-4 sm:m-0 sm:w-[88px] sm:pt-0 [@media(max-height:700px)_and_(max-width:639px)]:mb-1.5 [@media(max-height:700px)_and_(max-width:639px)]:w-[56px] [@media(max-height:700px)_and_(max-width:639px)]:pt-1"
+                          />
                         </button>
                       </li>
                     );
