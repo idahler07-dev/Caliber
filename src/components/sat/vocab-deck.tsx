@@ -7,7 +7,6 @@ import { EmptyState } from "@/components/ui/feedback";
 import { ArrowLeft, ArrowRight, Check, Shuffle } from "@/components/ui/icons";
 import { SAT_VOCAB_DECK, type VocabCategory, type VocabCard } from "@/lib/sat/vocab";
 import { cn } from "@/lib/utils";
-import { StudyArt } from "@/components/icons/study-art";
 
 const VOCAB_KEY = "caliber:sat:vocab";
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -213,7 +212,6 @@ export function VocabDeck() {
               </span>
             </span>
 
-            {!flipped && <StudyArt name="cards" className="absolute -right-3 -bottom-4 -z-10 size-24 rotate-12 opacity-[.18] sm:size-36" />}
             <AnimatePresence mode="wait" initial={false}>
               {!flipped ? (
                 <motion.span

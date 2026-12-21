@@ -3,7 +3,7 @@ import { Tile } from "@/components/ui/bento";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/controls";
 import { EmptyState } from "@/components/ui/feedback";
-import { ArrowRight, ListChecks } from "@/components/ui/icons";
+import { ArrowRight } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/layout";
 import { StartTest } from "@/components/sat/test-runner";
 import { limitsFor } from "@/server/plans";
@@ -51,9 +51,9 @@ export default async function TestsPage() {
         <StartTest disabledReason={reason} />
       )}
 
-      <Tile title="Your tests" icon={ListChecks}>
+      <Tile title="Your tests" art="chart">
         {tests.length === 0 ? (
-          <EmptyState art="tests" artSize="sm" title="No tests yet" line="Your scores land here after each test, with every question to look back on." className="py-6" />
+          <EmptyState art="tests" title="No tests yet" line="Your scores land here after each test, with every question to look back on." className="py-6" />
         ) : (
           <ul className="-mt-1 flex flex-col divide-y" data-testid="test-list">
             {tests.map((t) => {

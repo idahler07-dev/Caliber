@@ -9,14 +9,15 @@ import { motion } from "motion/react";
 import type { Icon } from "./icons";
 import { cn } from "@/lib/utils";
 import { IconChip } from "./icon-chip";
+import { IconArt, type IconArtName } from "@/components/icons/icon-art";
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
-export function Tile({ title, icon: I, className, children }: { title: string; icon?: Icon; className?: string; children: React.ReactNode }) {
+export function Tile({ title, icon: I, art, className, children }: { title: string; icon?: Icon; art?: IconArtName; className?: string; children: React.ReactNode }) {
   return (
     <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[16px] border border-line bg-white p-5 max-sm:p-4", className)}>
       <h2 className="t-h2 flex items-center gap-2.5 text-ink">
-        {I && <IconChip icon={I} />}
+        {art ? <IconArt name={art} className="size-8" /> : I ? <IconChip icon={I} /> : null}
         {title}
       </h2>
       {children}

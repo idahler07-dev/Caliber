@@ -9,7 +9,6 @@ import { Badge, Card, Input, Label, Textarea, NativeSelect } from "@/components/
 import { MeterBar } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/states";
 import { SectionHead } from "@/components/ui/section-head";
-import { FileText } from "@/components/ui/icons";
 import { PromptPicker } from "./prompt-picker";
 import { PlatformLogo, PlatformLogoChoice, platformIdForStored } from "./platform-logo";
 import { findLibraryPromptByText, platformLabel } from "@/lib/essays/library";
@@ -78,7 +77,7 @@ export function EssayLibrary({
         <SectionHead id="my-essays" icon="essay" title="My essays" />
         {essays.length === 0 ? (
           <EmptyState
-            icon={<FileText className="size-5" aria-hidden="true" />}
+            art="essay"
             title="No essays yet"
             description="Pick a prompt below, or start from your memories."
             action={
@@ -128,7 +127,7 @@ export function EssayLibrary({
       </section>
 
       <section aria-labelledby="start">
-        <SectionHead id="start" icon="reference" title="Start from a prompt" />
+        <SectionHead id="start" icon="prompts" title="Start from a prompt" />
         <PromptPicker
           listCollegeNames={listColleges.map((c) => c.name)}
           busyKey={busy}
