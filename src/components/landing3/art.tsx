@@ -8,187 +8,157 @@ import { EASE, useReducedMotion } from "./motion";
 
 export type ArtId = "list" | "essay" | "sat" | "compare" | "cost" | "gpa" | "english" | "rounds" | "grader";
 
-const RED = { chip: "#fde3e0", dot: "#e5675d", ink: "#b42318" };
-const AMBER = { chip: "#fbefcd", dot: "#e9b43c" };
-const GREEN = { chip: "#dcf1e3", dot: "#4fae6c", ink: "#1e6b3a", strong: "#2f9e55" };
-const T = { fontFamily: "var(--font-sans)", fontWeight: 600 } as const;
+const orange = "var(--brand)";
+const tint = "#fdf1e8";
+const ink = "var(--ink)";
+const edge = "var(--line-strong)";
 
+function Page({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+  return <>
+    <rect x={x + 1} y={y + 2} width={w} height={h} rx="5" opacity=".09" />
+    <rect x={x} y={y} width={w} height={h} rx="5" fill="white" stroke={edge} />
+  </>;
+}
+
+function Lines({ x, y, widths }: { x: number; y: number; widths: number[] }) {
+  return <g opacity=".65">
+    {widths.map((w, i) => <rect key={i} x={x} y={y + 5 * i} width={w} height="2" rx="1" />)}
+  </g>;
+}
+
+function Campus({ x, y }: { x: number; y: number }) {
+  return <path transform={`translate(${x} ${y})`} d="M0 4 6 0l6 4ZM1 5h2v5H1zm4 0h2v5H5zm4 0h2v5H9zM0 11h12v1H0Z" />;
+}
+
+// Keep static rotations on the outer groups so the entrance can't overwrite them.
 export function ChapterArt({ id, on, className }: { id: ArtId | string; on: boolean; className?: string }) {
   const reduced = useReducedMotion();
   const pop = (i: number) => ({
     initial: false as const,
-    animate: { opacity: on ? 1 : 0.55, x: on || reduced ? 0 : -3 },
-    transition: { duration: 0.45, ease: EASE, delay: on ? 0.05 + i * 0.07 : 0 },
+    animate: { opacity: on ? 1 : 0.6, x: on || reduced ? 0 : -3 },
+    transition: { duration: reduced ? 0 : 0.42, ease: EASE, delay: on && !reduced ? i * 0.075 : 0 },
   });
   return (
-    <svg viewBox="0 0 76 52" className={cn("h-[44px] w-[64px] shrink-0 md:h-[52px] md:w-[76px]", className)} aria-hidden="true">
-      <rect x="0.5" y="0.5" width="75" height="51" rx="9" fill="var(--paper)" stroke="var(--line)" />
+    <svg viewBox="0 0 76 52" className={cn("h-[44px] w-[64px] shrink-0 md:h-[52px] md:w-[76px]", className)}
+      fill={ink} strokeLinecap="round" strokeLinejoin="round" fontWeight="650" aria-hidden="true">
       {id === "list" ? (
-        <>
-          {[
-            { y: 9, ...RED },
-            { y: 22, ...AMBER },
-            { y: 35, ...GREEN },
-          ].map((r, i) => (
-            <motion.g key={i} {...pop(i)}>
-              <circle cx="12" cy={r.y + 4} r="4" fill="#fff" stroke="var(--line)" />
-              <rect x="20" y={r.y + 1.5} width="26" height="3" rx="1.5" fill="var(--ink)" opacity="0.75" />
-              <rect x="20" y={r.y + 6} width="16" height="2" rx="1" fill="var(--ink-muted)" opacity="0.45" />
-              <rect x="52" y={r.y} width="16" height="8" rx="3" fill={r.chip} />
-              <circle cx="56" cy={r.y + 4} r="1.6" fill={r.dot} />
+        <g transform="rotate(-5 38 26)">
+          <path d="M7 10q0-5 5-5h17l5 5h29q5 0 5 5v28H7Z" fill={orange} />
+          {[10, 22, 34].map((y, i) => (
+            <motion.g key={y} {...pop(i)}>
+              <Page x={11} y={y} w={60} h={12} />
+              <circle cx="18" cy={y+6} r="3.5" fill={["#e5675d","#e9b43c","#4fae6c"][i]} />
+              <rect x="25" y={y+4.5} width={23-i*3} height="3" rx="1.5" />
+              <path d={`M56 ${y+6}h9`} stroke={edge} strokeWidth="3" />
             </motion.g>
           ))}
-        </>
-      ) : id === "essay" ? (
+        </g>
+      ) : id === "essay" || id === "grader" ? (
         <>
-          <motion.rect x="14" y="6" width="48" height="40" rx="4" fill="#fff" stroke="var(--line)" {...pop(0)} />
-          <motion.rect x="19" y="12" width="34" height="5" rx="1.5" fill="#fff0b3" {...pop(1)} />
-          <motion.rect x="19" y="13.5" width="30" height="2" rx="1" fill="var(--ink)" opacity="0.7" {...pop(1)} />
-          <motion.rect x="19" y="21" width="38" height="5" rx="1.5" fill="#dcebff" {...pop(2)} />
-          <motion.rect x="19" y="22.5" width="34" height="2" rx="1" fill="var(--ink)" opacity="0.7" {...pop(2)} />
-          <motion.g {...pop(3)}>
-            <rect x="19" y="31.5" width="36" height="2" rx="1" fill="var(--ink-muted)" opacity="0.4" />
-            <rect x="19" y="37.5" width="24" height="2" rx="1" fill="var(--ink-muted)" opacity="0.4" />
-          </motion.g>
-          <CalDot x={60} y={10} {...pop(4)} />
+          <g transform="rotate(-7 32 26)">
+            <rect x="9" y="7" width="40" height="39" rx="4" fill={tint} stroke={orange} />
+            <Page x={14} y={5} w={40} h={41} />
+            <motion.g {...pop(0)}>
+              <path d="M20 13h14" stroke={ink} strokeWidth="3" />
+              <path d="M21 25h22" stroke={orange} opacity=".35" strokeWidth="6" />
+              <Lines x={20} y={19} widths={[28,23,27,18]} />
+            </motion.g>
+            <motion.path {...pop(1)} d="M20 40q7-2 14 0" stroke={orange} strokeWidth="2" fill="none" />
+          </g>
+          {id === "essay" ? (
+            <g transform="rotate(33 55 25)">
+              <motion.g {...pop(2)}>
+                <rect x="50" y="5" width="10" height="31" rx="2" fill={orange} />
+                <path d="M50 11h10v4H50Zm0 25h10l-5 10Z" />
+              </motion.g>
+            </g>
+          ) : (
+            <motion.g {...pop(2)}>
+              <circle cx="57" cy="30" r="15" fill="white" stroke={tint} strokeWidth="4" />
+              <circle cx="57" cy="30" r="15" fill="none" stroke={orange} strokeWidth="4" strokeDasharray="71 95" transform="rotate(-90 57 30)" />
+              <text x="57" y="34" textAnchor="middle" fontSize="12">7.5</text>
+            </motion.g>
+          )}
         </>
       ) : id === "sat" ? (
-        <>
-          {[
-            { y: 7, fill: "#fff", stroke: "var(--line)", mark: null },
-            { y: 18, fill: "#eefaf2", stroke: "#9fd3b0", mark: "ok" },
-            { y: 29, fill: "#fef3f2", stroke: "#f3b8b3", mark: "x" },
-            { y: 40, fill: "#fff", stroke: "var(--line)", mark: null },
-          ].map((r, i) => (
-            <motion.g key={i} {...pop(i)}>
-              <rect x="10" y={r.y} width="56" height="8" rx="4" fill={r.fill} stroke={r.stroke} strokeWidth="0.8" />
-              <circle cx="15" cy={r.y + 4} r="2.4" fill={r.mark === "ok" ? GREEN.strong : r.mark === "x" ? RED.dot : "#fff"} stroke={r.mark ? "none" : "var(--ink-muted)"} strokeWidth="0.7" />
-              {r.mark === "ok" ? <path d={`M13.9 ${r.y + 4}l.9.9 1.6-1.8`} stroke="#fff" strokeWidth="0.8" fill="none" strokeLinecap="round" /> : null}
-              <rect x="21" y={r.y + 3} width={i === 1 ? 32 : 26 - i * 2} height="2" rx="1" fill={r.mark === "ok" ? GREEN.ink : r.mark === "x" ? RED.ink : "var(--ink)"} opacity="0.7" />
+        <g transform="rotate(4 38 26)">
+          <Page x={9} y={5} w={54} h={41} />
+          <path d="M16 12h30" stroke={ink} strokeWidth="3" />
+          {[16,25,34].map((y,i) => (
+            <motion.g key={y} {...pop(i)}>
+              <rect x="15" y={y} width="42" height="7" rx="3.5" fill={i===1 ? tint : "var(--paper)"} stroke={i===1 ? orange : edge} />
+              <circle cx="20" cy={y+3.5} r="2" fill={i===1 ? orange : edge} />
+              <rect x="25" y={y+2.5} width={22-i*3} height="2" rx="1" />
             </motion.g>
           ))}
-        </>
-      ) : id === "compare" ? (
-        <>
-          <motion.g {...pop(0)}>
-            {[30, 46, 62].map((x) => (
-              <circle key={x} cx={x} cy="10" r="4" fill="#fff" stroke="var(--line)" />
-            ))}
+          <motion.g {...pop(3)}>
+            <circle cx="61" cy="14" r="11" fill={orange} stroke="white" strokeWidth="2" />
+            <path d="m56 14 3 3 6-7" stroke="white" fill="none" strokeWidth="2.4" />
           </motion.g>
-          {[
-            { y: 20, w: [9, 11, 7] },
-            { y: 29, w: [7, 5, 9] },
-            { y: 38, w: [8, 6, 11] },
-          ].map((r, i) => (
-            <motion.g key={i} {...pop(i + 1)}>
-              <rect x="8" y={r.y} width="12" height="2" rx="1" fill="var(--ink-muted)" opacity="0.5" />
-              {r.w.map((w, j) => (
-                <g key={j}>
-                  <rect x={25 + j * 16} y={r.y - 0.5} width="11" height="3" rx="1.5" fill="var(--line-subtle)" />
-                  <rect x={25 + j * 16} y={r.y - 0.5} width={w} height="3" rx="1.5" fill={i === 2 ? "var(--brand)" : "var(--ink)"} opacity={i === 2 ? 1 : 0.6} />
-                </g>
-              ))}
+        </g>
+      ) : id === "compare" ? (
+        [0,1].map(i => (
+          <g key={i} transform={i ? "translate(38 8) rotate(6 15 19)" : "translate(7 5) rotate(-6 15 19)"}>
+            <motion.g {...pop(i)}>
+              <Page x={0} y={0} w={30} h={37} />
+              <g fill={i ? ink : orange}><Campus x={9} y={5} /></g>
+              {[20,25,30].map((y,j) => <rect key={y} x="5" y={y} width={i ? [16,12,20][j] : [12,20,15][j]} height="3" rx="1.5" fill={j===1 ? orange : ink} opacity={j===1 ? 1 : .55}/>)}
             </motion.g>
-          ))}
-        </>
+          </g>
+        ))
       ) : id === "cost" ? (
         <>
-          <motion.path d="M20 6h36v38l-3-2-3 2-3-2-3 2-3-2-3 2-3-2-3 2-3-2-3 2-3-2-3 2z" fill="#fff" stroke="var(--line)" strokeLinejoin="round" {...pop(0)} />
+          <g transform="rotate(-8 31 26)">
+            <path d="M13 4h38v42l-5-3-5 3-5-3-5 3-5-3-5 3-4-3-4 3Z" stroke={edge} fill="white" />
+            <motion.g {...pop(0)}>
+              <Lines x={19} y={11} widths={[14,11,16]} /><Lines x={39} y={11} widths={[7,7,7]} />
+              <path d="M18 28h28" stroke={ink} strokeDasharray="2 3" />
+              <rect x="19" y="33" width="21" height="4" rx="2"/>
+            </motion.g>
+          </g>
           <motion.g {...pop(1)}>
-            <rect x="25" y="12" width="14" height="2" rx="1" fill="var(--ink)" opacity="0.6" />
-            <rect x="44" y="12" width="7" height="2" rx="1" fill="var(--ink)" opacity="0.6" />
-            <rect x="25" y="18" width="12" height="2" rx="1" fill="var(--ink)" opacity="0.6" />
-            <rect x="45" y="18" width="6" height="2" rx="1" fill="var(--ink)" opacity="0.6" />
-          </motion.g>
-          <motion.g {...pop(2)}>
-            <rect x="25" y="24" width="10" height="2" rx="1" fill="var(--brand-deep)" opacity="0.8" />
-            <rect x="43" y="24" width="8" height="2" rx="1" fill="var(--brand-deep)" />
-          </motion.g>
-          <motion.g {...pop(3)}>
-            <path d="M25 30.5h26" stroke="var(--line)" strokeDasharray="1.5 1.5" />
-            <rect x="25" y="34" width="18" height="4" rx="1.5" fill="var(--ink)" />
+            <circle cx="55" cy="32" r="15" fill={orange} stroke="white" strokeWidth="2" />
+            <text x="55" y="38" fontSize="18" textAnchor="middle" fill="white">$</text>
           </motion.g>
         </>
       ) : id === "gpa" ? (
         <>
-          <motion.g {...pop(0)}>
-            <rect x="7" y="14" width="24" height="24" rx="6" fill="#fff" stroke="var(--line)" />
-            <text x="19" y="30" textAnchor="middle" fontSize="10" fill="var(--ink)" style={T}>
-              18
-            </text>
-            <rect x="12" y="33" width="14" height="1.6" rx="0.8" fill="var(--ink-muted)" opacity="0.5" />
-          </motion.g>
-          <motion.path d="M34 26h7m-2.5-3 3 3-3 3" stroke="var(--brand)" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" {...pop(1)} />
-          <motion.g {...pop(2)}>
-            <rect x="45" y="14" width="24" height="24" rx="6" fill="#fdf1e8" stroke="#f6dcc7" />
-            <text x="57" y="30" textAnchor="middle" fontSize="10" fill="var(--brand-deep)" style={T}>
-              3.8
-            </text>
-            <rect x="50" y="33" width="14" height="1.6" rx="0.8" fill="var(--brand-deep)" opacity="0.4" />
+          <g transform="rotate(-8 25 23)">
+            <Page x={8} y={5} w={34} h={38}/>
+            <Lines x={14} y={13} widths={[20,14,17]}/>
+            <motion.path {...pop(0)} d="M15 34l4-5 4 2 7-7" stroke={orange} strokeWidth="2.5" fill="none"/>
+          </g>
+          <motion.g {...pop(1)}>
+            <rect x="32" y="17" width="39" height="29" rx="8" fill={ink} />
+            <text x="51" y="35" textAnchor="middle" fill="white" fontSize="16">3.8</text>
+            <path d="M43 40h17" stroke={orange} strokeWidth="3" />
           </motion.g>
         </>
       ) : id === "english" ? (
         <>
-          {[
-            { y: 8, w: 40, c: "var(--ink)" },
-            { y: 21, w: 46, c: "var(--brand)" },
-            { y: 34, w: 34, c: "var(--ink)" },
-          ].map((r, i) => (
-            <motion.g key={i} {...pop(i)}>
-              <rect x="9" y={r.y} width="10" height="10" rx="3" fill={i === 1 ? "#fdf1e8" : "#fff"} stroke={i === 1 ? "#f6dcc7" : "var(--line)"} />
-              <rect x="23" y={r.y + 4} width="44" height="2.4" rx="1.2" fill="var(--line-subtle)" />
-              <rect x="23" y={r.y + 4} width={r.w} height="2.4" rx="1.2" fill={r.c} opacity={i === 1 ? 1 : 0.55} />
-            </motion.g>
-          ))}
-        </>
-      ) : id === "rounds" ? (
-        <>
           <motion.g {...pop(0)}>
-            <rect x="10" y="8" width="56" height="36" rx="5" fill="#fff" stroke="var(--line)" />
-            <path d="M10 16h56" stroke="var(--line)" />
-            <rect x="10" y="8" width="56" height="8" rx="5" fill="#fdf1e8" />
-            <path d="M22 5v6M54 5v6" stroke="var(--ink)" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M6 12Q6 5 13 5h32q7 0 7 7v12q0 7-7 7H23l-10 7v-7q-7 0-7-7Z" fill="white" stroke={edge} />
+            <text x="14" y="23" fontSize="14">7.5</text>
           </motion.g>
-          {[
-            { x: 15, ...GREEN },
-            { x: 32, ...AMBER },
-            { x: 49, ...RED },
-          ].map((c, i) => (
-            <motion.g key={i} {...pop(i + 1)}>
-              <rect x={c.x} y="24" width="12" height="12" rx="3" fill={c.chip} />
-              <circle cx={c.x + 6} cy="30" r="2" fill={c.dot} />
-            </motion.g>
-          ))}
+          <motion.g {...pop(1)}>
+            <path d="M35 27q0-7 7-7h22q7 0 7 7v10q0 6-7 6v7l-10-7H42q-7 0-7-7Z" fill={orange}/>
+            <text x="53" y="36" textAnchor="middle" fontSize="13" fill="white">110</text>
+          </motion.g>
         </>
       ) : (
-        /* grader */
-        <>
-          <motion.rect x="9" y="6" width="36" height="40" rx="4" fill="#fff" stroke="var(--line)" {...pop(0)} />
-          <motion.g {...pop(1)}>
-            {[13, 19, 25, 31, 37].map((y, i) => (
-              <rect key={y} x="14" y={y} width={i === 4 ? 14 : 26 - (i % 2) * 5} height="2" rx="1" fill="var(--ink-muted)" opacity="0.45" />
-            ))}
-          </motion.g>
-          <motion.g {...pop(2)}>
-            <circle cx="56" cy="26" r="11" fill="#fff" stroke="var(--line-subtle)" strokeWidth="3" />
-            <circle cx="56" cy="26" r="11" fill="none" stroke="var(--brand)" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${2 * Math.PI * 11 * 0.75} 999`} transform="rotate(-90 56 26)" />
-            <text x="56" y="29.5" textAnchor="middle" fontSize="9" fill="var(--ink)" style={T}>
-              7.5
-            </text>
-          </motion.g>
-        </>
+        <g transform="rotate(-5 38 26)">
+          <Page x={11} y={8} w={54} h={37}/>
+          <path d="M11 18v-5q0-5 5-5h44q5 0 5 5v5Z" fill={orange} />
+          <path d="M23 5v7m30-7v7" stroke={ink} strokeWidth="4" />
+          {["#4fae6c","#e9b43c","#e5675d"].map((color,i) => (
+            <motion.g key={color} {...pop(i)}>
+              <circle cx={23+i*15} cy="30" r="5" fill={color} />
+              <rect x={19+i*15} y="38" width="8" height="2" rx="1" opacity=".45" />
+            </motion.g>
+          ))}
+        </g>
       )}
     </svg>
-  );
-}
-
-function CalDot({ x, y, ...rest }: { x: number; y: number } & React.ComponentProps<typeof motion.g>) {
-  return (
-    <motion.g {...rest}>
-      <circle cx={x} cy={y} r="5.5" fill="var(--brand)" />
-      <rect x={x - 2.4} y={y - 1.2} width="1.6" height="2.4" rx="0.8" fill="#fff" />
-      <rect x={x + 0.8} y={y - 1.2} width="1.6" height="2.4" rx="0.8" fill="#fff" />
-    </motion.g>
   );
 }
 

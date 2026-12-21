@@ -212,7 +212,7 @@ function Scrap({ i, L, progress, children: s }: { i: number; L: Layout; progress
   return (
     <motion.div className="absolute top-0 left-0 origin-top-left" style={{ x, y, rotate, scale, width: CARD_W, height: CARD_H, zIndex: 10 + i }}>
       <motion.div className="absolute inset-0" style={{ opacity: messyO, rotateY: messyTurn, transformPerspective: 900 }}>
-        <div className="absolute" style={{ left: f.x, top: f.y, width: f.w, height: f.h }}>
+        <div className="absolute drop-shadow-[0_5px_5px_rgba(17,17,17,0.14)]" style={{ left: f.x, top: f.y, width: f.w, height: f.h }}>
           {s.mess}
         </div>
         <motion.span className="absolute z-10 -mt-[7px] -ml-[7px] size-[14px] rounded-full shadow-[0_2px_3px_rgba(17,17,17,0.35)]" style={{ left: f.x + f.w / 2, top: f.y + 9, background: PINS[i], scale: pin }}>
@@ -229,36 +229,135 @@ function Scrap({ i, L, progress, children: s }: { i: number; L: Layout; progress
 
 /* ---------- the six scraps ---------- */
 const CHIP = { Reach: "bg-[#fef3f2] text-[#b42318]", Target: "bg-[#fff8e6] text-[#8a5a00]", Likely: "bg-[#eefaf2] text-[#1e6b3a]" } as const;
-const Hand = ({ children, className }: { children: React.ReactNode; className?: string }) => <p className={cn("font-medium tracking-[-0.01em] italic", className)}>{children}</p>;
-const Line = ({ w, className }: { w: string; className?: string }) => <span className={cn("block h-[7px] rounded-full bg-[#e6e2d9]", className)} style={{ width: w }} />;
-const PAPER = "h-full w-full bg-[#fffefb] shadow-[0_6px_14px_rgba(60,40,10,0.14),0_1px_2px_rgba(60,40,10,0.12)]";
-/* a pen circle, drawn loosely, around something the student was unsure about */
-const Ring = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 80 34" className={cn("pointer-events-none absolute", className)} aria-hidden="true">
-    <path d="M8 18C10 6 64 2 74 13c8 10-12 18-38 18C14 31 2 24 9 12" fill="none" stroke={STRING} strokeWidth="2" strokeLinecap="round" />
-  </svg>
-);
+const pen = "var(--brand-deep)";
+const peach = "#fdf1e8";
+
+function Paper({ index, children }: { index: number; children: React.ReactNode }) {
+  const { w, h } = FACE[index];
+  return (
+    <svg aria-hidden="true" width={w} height={h} viewBox={`0 0 ${w} ${h}`} fill="var(--ink)"
+      fontSize="13" fontWeight="500" strokeLinejoin="round" strokeLinecap="round" className="block">
+      {children}
+    </svg>
+  );
+}
+
+function Printout() {
+  return (
+    <Paper index={0}>
+      <rect width="256" height="160" rx="3" fill="white"/>
+      <path d="M19 0v160" stroke="var(--line)" strokeDasharray="3 3"/>
+      {[16,48,80,112,144].map(y => <circle key={y} cx="9" cy={y} r="3.5" fill="var(--line)"/>)}
+      <text x="29" y="27" fontWeight="700">colleges_FINAL_v3 (1).xlsx</text>
+      <rect x="26" y="36" width="222" height="22" fill="var(--paper)"/>
+      <path d="M26 36H248V146H26ZM26 58h222M26 80h222M26 102h222M26 124h222M109 36v110m73-110v110" stroke="var(--line)" fill="none"/>
+      {["College","Cost?","Due","Michigan","$$$","Nov 1?","Purdue","ask aid","—","Rice??","—","Jan","NYU","too much","?"].map((cell,i) => (
+        <text key={i} x={[32,114,188][i%3]} y={52+22*Math.floor(i/3)} fontSize="12" fontWeight={i<3 ? 700 : 500}>{cell}</text>
+      ))}
+      <path d="M28 115c1-15 69-15 66-1s-71 15-66-1m83 25 65-6" stroke={pen} fill="none" strokeWidth="2"/>
+    </Paper>
+  );
+}
+
+function Note() {
+  return (
+    <Paper index={1}>
+      <path d="M0 0h184v125l-32 31H0Z" fill={peach}/>
+      <path d="M0 0h184v24H0Zm152 156v-31h32Z" fill="var(--brand)" opacity=".24"/>
+      <g transform="rotate(-4 92 80)" fontStyle="italic">
+        <text x="16" y="53" fontSize="15" fill={pen}>Essay idea</text>
+        <text x="16" y="78" fontSize="19" fontWeight="650">Grandma’s</text>
+        <text x="16" y="100" fontSize="19" fontWeight="650">bread stall?</text>
+        <path d="M15 106q58-5 108 0l-37 2" stroke="var(--brand)" strokeWidth="2" fill="none"/>
+        <text x="16" y="133" fontSize="14">650 words max!</text>
+      </g>
+    </Paper>
+  );
+}
+
+function Mail() {
+  return (
+    <Paper index={2}>
+      <rect width="244" height="144" rx="6" fill="white"/>
+      <circle cx="24" cy="33" r="14" fill={peach}/>
+      <path d="M16 28h16v11H16Zm0 0 8 6 8-6" stroke={pen} strokeWidth="1.6" fill="none"/>
+      <text x="45" y="30" fontWeight="700">Re: Fwd: deadlines??</text>
+      <text x="45" y="46" fontSize="11" fill="var(--ink-muted)">Counselor → me, Mom</text>
+      <path d="M12 56h220" stroke="var(--line)"/>
+      <text x="15" y="78">Just a reminder…</text>
+      <path d="M14 96l127-3" stroke="var(--brand)" strokeWidth="17" opacity=".19"/>
+      <text x="15" y="100" fontWeight="650">Early action is Nov 1</text>
+      <path d="M16 116h186m-186 11h117" stroke="var(--line)" strokeWidth="5"/>
+      <path d="M224 98q-9-14-50-4l8-7m-8 7 12 4" stroke={pen} strokeWidth="2" fill="none"/>
+    </Paper>
+  );
+}
+
+function Guide() {
+  return (
+    <Paper index={3}>
+      <path d="M0 0h164l32 32v144H0Z" fill="white"/>
+      <path d="M164 0v32h32Z" fill="var(--line)"/>
+      <rect x="14" y="17" width="35" height="19" rx="4" fill={pen}/>
+      <text x="20" y="31" fill="white" fontSize="12" fontWeight="700">PDF</text>
+      <text x="57" y="31" fill="var(--ink-muted)" fontSize="12">1 of 41</text>
+      <text x="14" y="62" fontWeight="700" fontSize="20">CSS Profile</text>
+      <text x="14" y="80">A guide for families</text>
+      <path d="M15 113l116-3M15 146l79-2" stroke="var(--brand)" strokeWidth="11" opacity=".23"/>
+      {[160,109,153,142,76].map((w,i) => <rect key={w} x="15" y={98+i*11} width={w} height="4" rx="2" opacity=".38"/>)}
+      <path d="M160 101q17 6 5 24l-4-8m4 8 8-5" stroke={pen} strokeWidth="2" fill="none"/>
+    </Paper>
+  );
+}
+
+function NotesPhone() {
+  return (
+    <Paper index={4}>
+      <rect width="112" height="176" rx="20"/>
+      <rect x="5" y="5" width="102" height="166" rx="16" fill="var(--paper)"/>
+      <rect x="36" y="6" width="40" height="10" rx="5"/>
+      <text x="14" y="35" fontWeight="650" fill={pen}>‹ Notes</text>
+      <circle cx="98" cy="16" r="11" fill="#b42318"/>
+      <text x="98" y="20" textAnchor="middle" fill="white">9</text>
+      <text x="14" y="58" fontSize="16" fontWeight="700">SAT plan</text>
+      <text x="14" y="79" fontSize="14" fontStyle="italic">1290 → 1450</text>
+      <path d="M65 84q15-4 31-2" stroke="var(--brand)" strokeWidth="2"/>
+      <g fontSize="12">
+        <text x="29" y="106">Test 9am</text>
+        <path d="M27 102h61" stroke="var(--ink)"/>
+        <text x="29" y="126">Redo math</text>
+        <text x="29" y="142">module 2</text>
+      </g>
+      <g fill="none" stroke={pen} strokeWidth="1.5">
+        <circle cx="19" cy="102" r="5"/><circle cx="19" cy="122" r="5"/>
+        <path d="m17 102 2 2 3-4"/>
+      </g>
+      <rect x="38" y="161" width="36" height="3" rx="1.5"/>
+    </Paper>
+  );
+}
+
+function November() {
+  return (
+    <Paper index={5}>
+      <rect y="8" width="208" height="160" rx="6" fill="white"/>
+      <path d="M0 40V14q0-6 6-6h196q6 0 6 6v26Z" fill={pen}/>
+      {[22,186].map(x => <rect key={x} x={x-4} y="1" width="8" height="18" rx="4" stroke="white" strokeWidth="2"/>)}
+      <text x="104" y="31" fontWeight="700" textAnchor="middle" letterSpacing="2" fill="white">NOVEMBER</text>
+      {Array.from({ length: 30 }, (_, i) => (
+        <text key={i} x={22+27*(i%7)} y={60+21*Math.floor(i/7)} textAnchor="middle">{i+1}</text>
+      ))}
+      {[55,97].map(y => <path key={y} transform={`translate(22 ${y})`} d="M-12 2C-13-10 11-12 12-2S-12 14-12 1l3-6" fill="none" stroke={pen} strokeWidth="2"/>)}
+      <text x="82" y="151" transform="rotate(-5 82 151)" fontSize="15" fontStyle="italic" fill={pen}>Which first?</text>
+    </Paper>
+  );
+}
 
 const SCRAPS = [
   {
     id: "sheet",
     label: "Colleges",
-    mess: (
-      <div className={cn(PAPER, "relative overflow-hidden rounded-[3px]")}>
-        <div className="flex h-7 items-center gap-2 border-b border-[#e6e2d9] px-3 text-[11px] text-ink-2">
-          <span className="size-2.5 rounded-[2px] bg-[#2f7d4f]" />
-          colleges_FINAL_v3 (1).xlsx
-        </div>
-        <div className="grid grid-cols-[1fr_1fr_0.8fr] text-[12px] text-ink-2">
-          {["College", "Cost?", "Due", "Mich", "$$$", "Nov 1?", "Purdue", "ask aid", "", "Rice??", "", "Jan", "NYU", "too much", "?"].map((c, k) => (
-            <span key={k} className={cn("h-[25px] truncate border-r border-b border-[#efebe3] px-2 leading-[25px]", k < 3 && "bg-[#f6f3ec] font-medium text-ink-muted", k === 13 && "text-[#b42318] line-through")}>
-              {c}
-            </span>
-          ))}
-        </div>
-        <Ring className="top-[90px] left-[0px] w-[74px]" />
-      </div>
-    ),
+    mess: <Printout />,
     neat: (
       <ul className="flex flex-col gap-2.5">
         {(
@@ -279,13 +378,7 @@ const SCRAPS = [
   {
     id: "sticky",
     label: "Essays",
-    mess: (
-      <div className="relative h-full w-full bg-[#ffec8a] p-5 pt-7 shadow-[0_10px_16px_-6px_rgba(90,70,0,0.35)] [clip-path:polygon(0_0,100%_0,100%_82%,86%_100%,0_100%)]">
-        <Hand className="text-[18px] leading-6 text-[#4d3d00]">essay idea: grandma&apos;s bread stall??</Hand>
-        <Hand className="mt-2 text-[14px] text-[#6e5a08]">650 words max!!</Hand>
-        <span className="absolute right-0 bottom-0 size-[26px] bg-[#f2d65a] [clip-path:polygon(0_0,100%_0,0_100%)]" />
-      </div>
-    ),
+    mess: <Note />,
     neat: (
       <div>
         <p className="text-[16px] font-medium text-ink">Personal statement</p>
@@ -300,21 +393,7 @@ const SCRAPS = [
   {
     id: "email",
     label: "Deadlines",
-    mess: (
-      <div className={cn(PAPER, "rounded-[3px] px-4 pt-5 pb-4")}>
-        <p className="text-[13px] font-medium text-ink">Re: Re: Fwd: deadlines??</p>
-        <p className="mt-1 text-[11px] text-ink-muted">From: Counselor · To: me, Mom</p>
-        <div className="mt-3 flex flex-col gap-2">
-          <Line w="94%" />
-          <Line w="82%" />
-          <span className="flex items-center gap-1.5">
-            <Line w="40%" />
-            <span className="rounded-sm bg-[#ffec8a] px-1 text-[11px] font-medium text-[#4d3d00]">EA is Nov 1</span>
-          </span>
-          <Line w="66%" />
-        </div>
-      </div>
-    ),
+    mess: <Mail />,
     neat: (
       <div>
         <p className="text-[15px] text-ink">Michigan · Early action</p>
@@ -328,23 +407,7 @@ const SCRAPS = [
   {
     id: "pdf",
     label: "Cost",
-    mess: (
-      <div className={cn(PAPER, "relative px-4 pt-6 [clip-path:polygon(0_0,84%_0,100%_11%,100%_100%,0_100%)]")}>
-        <span className="absolute top-0 right-0 size-[32px] bg-[#ebe6dc] [clip-path:polygon(0_0,0_100%,100%_100%)]" />
-        <div className="flex items-center gap-2">
-          <span className="rounded-[3px] bg-[#fef3f2] px-1.5 py-0.5 text-[10px] font-semibold text-[#b42318]">PDF</span>
-          <span className="text-[11px] text-ink-muted">page 1 of 41</span>
-        </div>
-        <p className="mt-2 text-[13px] leading-4 font-medium text-ink">CSS Profile: a guide for families</p>
-        <div className="mt-3 flex flex-col gap-2">
-          <Line w="96%" />
-          <Line w="88%" className="bg-[#ffe27a]" />
-          <Line w="92%" />
-          <Line w="54%" className="bg-[#ffe27a]" />
-          <Line w="80%" />
-        </div>
-      </div>
-    ),
+    mess: <Guide />,
     neat: (
       <div>
         <p className="text-[15px] text-ink">Michigan, first year</p>
@@ -356,18 +419,7 @@ const SCRAPS = [
   {
     id: "phone",
     label: "SAT",
-    mess: (
-      <div className="relative h-full w-full rounded-[22px] bg-[#1c1b19] p-[5px] shadow-[0_10px_18px_rgba(17,17,17,0.28)]">
-        <div className="h-full w-full overflow-hidden rounded-[18px] bg-[#fbfaf6] px-2.5 pt-5">
-          <span className="absolute top-[9px] left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-[#1c1b19]" />
-          <p className="text-[10px] font-semibold text-[#b7791f]">Notes</p>
-          <Hand className="mt-1.5 text-[13px] leading-4 text-ink">SAT 1290 → 1450???</Hand>
-          <Hand className="mt-1.5 text-[11px] text-ink-muted line-through">test sat 9am</Hand>
-          <Hand className="mt-1 text-[11px] text-ink-muted">redo math mod 2</Hand>
-        </div>
-        <span className="absolute -top-1.5 -right-1.5 grid size-[22px] place-items-center rounded-full bg-[#e5484d] text-[11px] font-semibold text-white ring-2 ring-[#efe4d3]">9</span>
-      </div>
-    ),
+    mess: <NotesPhone />,
     neat: (
       <div>
         <p className="text-[15px] text-ink">Practice test 2</p>
@@ -381,21 +433,7 @@ const SCRAPS = [
   {
     id: "calendar",
     label: "Checklist",
-    mess: (
-      <div className={cn(PAPER, "relative overflow-hidden rounded-[4px]")}>
-        <div className="flex h-8 items-end justify-start bg-[#d9483b] pb-1 pl-3 text-[11px] font-semibold tracking-[0.2em] text-white">NOVEMBER</div>
-        <div className="grid grid-cols-7 gap-y-1 px-3 pt-2 text-center text-[11px] text-ink-2">
-          {Array.from({ length: 28 }, (_, d) => (
-            <span key={d} className="relative leading-[22px]">
-              {d + 1}
-            </span>
-          ))}
-        </div>
-        <Ring className="top-[34px] left-[6px] w-[34px]" />
-        <Ring className="top-[88px] left-[6px] w-[36px]" />
-        <Hand className="absolute right-3 bottom-2 text-[12px] text-[#b42318]">which first??</Hand>
-      </div>
-    ),
+    mess: <November />,
     neat: (
       <ul className="flex flex-col gap-2.5 text-[14px]">
         {[
