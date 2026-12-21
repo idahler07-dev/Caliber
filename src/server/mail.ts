@@ -115,7 +115,7 @@ export async function sendOtpEmail({
   const text = [
     newAccount ? `Welcome to Caliber. Your code is: ${code}` : `Your Caliber sign-in code is: ${code}`,
     "",
-    "This code expires in 10 minutes.",
+    lead,
     `Or continue with this link: ${signInUrl}`,
     "",
     "If you didn't request this, you can safely ignore this email.",
