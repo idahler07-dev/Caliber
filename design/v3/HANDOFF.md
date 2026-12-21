@@ -11,14 +11,11 @@ For whoever picks up the Caliber redesign next (ChatGPT Codex, or a new Claude s
 - Everything else in the app still has the old look and gets redone, page by page.
 
 ## Next job: SAT pages, in this order
-1. **Question bank** (`/sat/bank`). Started, not finished. The unfinished work is on branch `claude-a/sat-bank-wip` (not reviewed, not merged):
-   - The practice API and page take several skills and levels: `/sat/practice?skills=algebra,geometry&difficulty=1,3`.
-   - `bankProgress(userId)` in `src/server/sat.ts` gives questions done and right per skill.
-   - `src/components/sat/bank-art.tsx` has drawn card art (a page of text for Reading and Writing, a plotted curve for Math).
-   - Planned layout, from OnePrep's question bank (`references/oneprep/question-bank-1440.png`, `math-topic-list-1440.png`):
-     - `/sat/bank`: title, two big dark section cards with that art, "X of N solved", a progress bar and an Open pill. Under them, a 4-cell stats strip (answered, accuracy, to review, day streak), accuracy by domain for each section, and a short "more ways to practice" row.
-     - `/sat/bank/[section]`: back link, title, filter chips (Difficulty with checkboxes, Questions: all / not seen / missed, Source), a "Practice all topics" card, and a topic table (checkbox, name, progress bar, done/total; phone shows the count only). Ticking topics shows a floating dark pill at the bottom: "N topics selected · M questions · Shuffle · Start".
-   - Our bank has only 8 skills (the domains) for now. Daler's own question bank, with finer skills, isn't in the repo yet, so keep the table ready for groups and sub-skills.
+1. **Question bank** (`/sat/bank`, `/sat/bank/math`, `/sat/bank/reading-writing`): built by Claude on Dec 21 from OnePrep's question bank, in PR "SAT question bank" (branch `claude-a/sat-bank-wip`). Waiting on Daler's OK. If he asks for changes, make them on that branch.
+   - `/sat/bank`: two dark section cards with drawn art (`components/sat/bank-art.tsx`), solved count and progress, a 4-cell stats strip, accuracy by domain, and a "more ways to practice" row.
+   - `/sat/bank/[section]`: filter chips, a "Practice all topics" card, a topic list with checkboxes and progress, and a dark Start bar that appears when topics are ticked (`components/sat/bank-topics.tsx`).
+   - Practice takes several skills and levels: `/sat/practice?skills=algebra,geometry&difficulty=1,3`. `bankProgress(userId)` in `src/server/sat.ts` gives done and right per skill.
+   - Our bank has only 8 skills (the domains) for now. Daler's own question bank, with finer skills, isn't in the repo yet, so keep the list ready for groups and sub-skills.
 2. **Practice player** (`/sat/practice`): OnePrep quality for simple practice (`references/oneprep/player-1440.png`, `player-phone.png`). Bluebook-accurate only for full mocks (`references/bluebook/`).
 3. **Answer explanation** (`references/oneprep/player-explanation-1440.png`).
 4. **Progress and analytics** (`/sat/progress`; `references/oneprep/analytics-*.png`).
