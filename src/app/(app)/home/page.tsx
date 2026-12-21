@@ -215,7 +215,7 @@ export default async function HomePage() {
             ) : (
               <>
                 <p className="mt-1 text-[15px] font-medium text-ink">No test date yet.</p>
-                <Link href="/profile" className="mt-2.5 inline-flex h-9 items-center rounded-[10px] bg-surface-2 px-3.5 text-[14px] font-medium text-ink no-underline hover:bg-surface-3">
+                <Link href="/profile" className="mt-2.5 inline-flex h-9 items-center rounded-full bg-surface-2 px-4 text-[14px] font-medium text-ink no-underline hover:bg-surface-3">
                   Choose your SAT date
                 </Link>
               </>
@@ -235,7 +235,7 @@ export default async function HomePage() {
               {sessions.map((s) => (
                 <li key={s.key}>
                   <Link href={s.href} className="group flex items-center gap-4 px-5 py-4 no-underline hover:bg-surface-2/60 max-sm:px-4">
-                    <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", s.done ? "bg-ink text-on-night" : "border-[1.5px] border-line-strong")}>
+                    <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", s.done ? "bg-ok text-white" : "border-[1.5px] border-line-strong")}>
                       {s.done ? <Check className="size-3" aria-hidden="true" /> : null}
                     </span>
                     <span className="min-w-0 flex-1">
@@ -245,7 +245,7 @@ export default async function HomePage() {
                       </span>
                       <span className="mt-0.5 block truncate text-[13px] text-ink-muted">{s.detail}</span>
                     </span>
-                    <span className="hidden h-8 shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 text-[13px] font-medium text-ink group-hover:bg-ink group-hover:text-on-night sm:inline-flex">
+                    <span className="hidden h-8 shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 text-[13px] font-medium text-ink group-hover:bg-action group-hover:text-on-action sm:inline-flex">
                       {s.done ? "Again" : "Start"}
                       <ChevronRight className="size-3.5" aria-hidden="true" />
                     </span>
@@ -407,7 +407,7 @@ export default async function HomePage() {
               return (
                 <li key={stage.id} className="relative flex items-center gap-3 md:flex-col md:items-center md:gap-2.5 md:px-2 md:text-center">
                   {stage.done ? (
-                    <span className="relative grid size-6 shrink-0 place-items-center rounded-full bg-ink text-on-night">
+                    <span className="relative grid size-6 shrink-0 place-items-center rounded-full bg-ok text-white">
                       <Check className="size-3.5" aria-hidden="true" />
                     </span>
                   ) : (

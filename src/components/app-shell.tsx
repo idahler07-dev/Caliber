@@ -6,7 +6,7 @@
  * 1280+: a 232px sidebar on the paper and the page in an inset panel
  *   (margin 8 8 8 0, radius 16, surface, hairline), which scrolls on its own.
  *   The sidebar can collapse to a 64px rail (kept in localStorage, Cmd/Ctrl+\).
- * 768 to 1279: the rail and the inset panel. The Focus player always uses the rail.
+ * 768 to 1279: the rail and the inset panel; the rail opens to the full sidebar on request.
  * Under 768: no panel. A 56px top bar (title or back link, search, avatar),
  *   the content on the surface, and a five-tab bottom bar.
  */
@@ -230,10 +230,12 @@ function useScrollTop(panel: React.RefObject<HTMLDivElement | null>, pathname: s
 
 export function AppShell({ user, children }: { user: AppShellUser; children: React.ReactNode }) {
   const pathname = usePathname();
-  const [userCollapsed, toggleCollapsed] = useCollapsed();
+  const [userCollapsed, toggleWide] = useCollapsed();
   const wide = useWide();
-  const focus = pathname.startsWith("/sat/practice");
-  const rail = !wide || userCollapsed || focus;
+  /* 768 to 1279: the rail by default, and it opens to the full sidebar on request (not kept). */
+  const [midOpen, setMidOpen] = React.useState(false);
+  const toggleCollapsed = React.useCallback(() => (wide ? toggleWide() : setMidOpen((o) => !o)), [wide, toggleWide]);
+  const rail = wide ? userCollapsed : !midOpen;
   const panelRef = React.useRef<HTMLDivElement>(null);
   const scrollTop = useScrollTop(panelRef, pathname);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
@@ -260,6 +262,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
   React.useEffect(() => {
     setPaletteOpen(false);
     setSheetOpen(false);
+    setMidOpen(false);
     panelRef.current?.scrollTo({ top: 0 });
   }, [pathname]);
 
@@ -317,7 +320,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
           initials={initials}
           pathname={pathname}
           rail={rail}
-          canExpand={wide && !focus}
+          canExpand
           onToggle={toggleCollapsed}
           onSearch={() => setPaletteOpen(true)}
         />
@@ -878,7 +881,7 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-[80] flex items-start justify-center bg-[rgba(17,17,17,0.32)] px-3 pt-[12vh]"
+          className="fixed inset-0 z-[80] flex items-start justify-center bg-[rgba(17,17,17,0.32)] px-3 pt-3 md:pt-[12vh]"
           onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}
         >
           <motion.div
@@ -916,9 +919,14 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
                 aria-expanded="true"
                 aria-controls="qs-list"
                 aria-activedescendant={hits[active] ? `qs-${active}` : undefined}
-                className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-dis md:text-sm"
+                className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-sm"
               />
-              <Kbd>Esc</Kbd>
+              <span className="hidden md:inline-flex">
+                <Kbd>Esc</Kbd>
+              </span>
+              <button type="button" onClick={() => setOpen(false)} className="-mr-1 cursor-pointer rounded-[8px] px-2 py-1 text-[15px] font-medium text-ink-2 md:hidden">
+                Cancel
+              </button>
             </div>
             <div id="qs-list" role="listbox" className="max-h-[min(60dvh,380px)] overflow-y-auto p-1">
               {hits.length === 0 ? (

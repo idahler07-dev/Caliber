@@ -303,9 +303,9 @@
   --ink-2: #4a4843;
   --ink-muted: #6b6862;
   --ink-faint: #a19d95;
-  --action: #111111;
-  --action-hover: #2a2926;
-  --action-press: #000000;
+  --action: #2b2a27;
+  --action-hover: #3a3935;
+  --action-press: #1f1e1c;
   --action-tint: #f3f1eb;
   --action-line: #c9c5bc;
   --on-action: #ffffff;
@@ -476,6 +476,13 @@
     outline: 2px solid var(--action);
     outline-offset: 2px;
     box-shadow: var(--focus-halo);
+  }
+  /* Text fields draw their own focus (the field border). A bare input inside a
+     search bar or palette keeps no ring and no grey halo box. */
+  input:focus-visible,
+  textarea:focus-visible,
+  [contenteditable]:focus-visible {
+    box-shadow: none;
   }
   .on-night :focus-visible {
     outline-color: var(--on-night);
