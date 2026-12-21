@@ -60,12 +60,7 @@
 
 nav .caliber-icon-accent[data-active] { color: var(--brand-deep); }
 nav [aria-current="page"] svg[data-glyph] { stroke-width: 2; }
-@keyframes caliber-arrive {
-  from { opacity: .4; }
-  to { opacity: 1; }
-}
 @media (prefers-reduced-motion: no-preference) {
-  #main > :first-child { animation: caliber-arrive .22s ease-out; }
   :where(button, a)[class]:active:not(:disabled) { scale: .985; }
   :where(button, a)[class] { transition: color .16s, background-color .16s, scale .16s; }
   nav a:hover svg[data-glyph] { translate: 0 -1px; }

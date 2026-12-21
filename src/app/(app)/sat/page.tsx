@@ -55,7 +55,7 @@ export default async function SatOverviewPage() {
         </Link>
         <Link href="/sat/tests" className="relative isolate overflow-hidden rounded-2xl bg-surface-2 p-5 pr-16 no-underline hover:bg-surface-3">
           <StudyArt name="progress" className="absolute -right-2 -bottom-1 -z-10 size-16 opacity-40" />
-          <h2 className="font-medium">{ranges.total ? "Estimated score" : "Your score"}</h2>
+          <h2 className="font-medium">{ranges.total ? (ranges.fromCheck ? "Current estimate, from your free check" : "Estimated score") : "Your score"}</h2>
           <p className="num my-2 text-2xl font-semibold">{currentLabel ?? "—"} {currentLabel && <span className="text-sm font-normal text-ink-muted">/ 1600</span>}</p>
           <span data-testid="plan-message" className="text-sm">{p?.satTargetScore ? `Target ${p.satTargetScore}` : "Take a practice test →"}</span>
         </Link>

@@ -79,11 +79,10 @@ const MICHIGAN = { name: "University of Michigan", city: "Ann Arbor, MI", logo: 
 
 type Reg = (key: string) => (el: HTMLElement | null) => void;
 
-function CollegeRow({ c, dim, lit, compact }: { c: typeof MICHIGAN; dim?: boolean; lit?: boolean; compact?: boolean }) {
+function CollegeRow({ c, lit, compact }: { c: typeof MICHIGAN; lit?: boolean; compact?: boolean }) {
   return (
     <motion.div
       layout
-      animate={{ opacity: dim ? 0.35 : 1 }}
       transition={{ duration: 0.3, ease: EASE }}
       className={cn("flex items-center gap-3 border-b border-line-subtle px-4 last:border-b-0", compact ? "h-[60px]" : "h-[64px]", lit && "bg-win-tint/60")}
     >
@@ -127,7 +126,7 @@ function SceneList({ b, reg, compact }: { b: number; reg: Reg; compact?: boolean
         <AnimatePresence initial={false}>
           {rows.map((c) => (
             <motion.div key={c.name} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.4, ease: EASE }}>
-              <CollegeRow c={c} compact={compact} dim={spot && c !== MICHIGAN} lit={spot && c === MICHIGAN} />
+              <CollegeRow c={c} compact={compact} lit={spot && c === MICHIGAN} />
             </motion.div>
           ))}
         </AnimatePresence>
@@ -607,7 +606,7 @@ export function LivePreview() {
               <Sidebar scene={shown.scene} />
               <div className="relative flex-1 px-8 py-7">
                 <div className={shown.scene === "sat" ? "w-[600px]" : "w-[560px]"}>
-                  <AnimatePresence mode="wait">
+                  <AnimatePresence initial={false} mode="wait">
                     <motion.div key={shown.scene} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduced ? 0 : 0.22, ease: EASE }}>
                       {shown.scene === "list" ? <SceneList b={shown.b} reg={reg} /> : shown.scene === "essay" ? <SceneEssay b={shown.b} reg={reg} /> : <SceneSat b={shown.b} reg={reg} clock={clock} />}
                     </motion.div>

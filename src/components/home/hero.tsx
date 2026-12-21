@@ -30,8 +30,8 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
                 className={!expanded && s.id !== (next ?? steps[0]?.id) ? "max-lg:hidden" : ""}
                 onPointerEnter={(e) => cal.lookAt(e.currentTarget)}
                 onPointerLeave={() => cal.lookAt(null)}
-                initial={reduced ? false : { opacity: 0, x: -6 }}
-                animate={{ opacity: 1, x: 0 }}
+                initial={reduced ? false : { x: -6 }}
+                animate={{ x: 0 }}
                 transition={{ duration: 0.35, ease: EASE, delay: 0.15 + i * 0.06 }}
               >
                 <Link href={s.href} className="group flex items-center gap-3 text-[15px] leading-6 no-underline">
