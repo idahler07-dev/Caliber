@@ -432,6 +432,9 @@ function Sidebar({
   const still = useReducedMotion();
   const [menuOpen, setMenuOpen] = React.useState(false);
   React.useEffect(() => setMenuOpen(false), [pathname]);
+  /* Shortcut keys follow the platform: the Mac key on Apple devices, Ctrl everywhere else. */
+  const [mac, setMac] = React.useState(true);
+  React.useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)), []);
 
   return (
     <motion.aside
@@ -450,7 +453,7 @@ function Sidebar({
             type="button"
             onClick={onToggle}
             aria-label="Collapse sidebar"
-            title="Collapse sidebar ⌘\"
+            title={mac ? "Collapse sidebar ⌘\\" : "Collapse sidebar Ctrl+\\"}
             className="press grid size-8 cursor-pointer place-items-center rounded-[8px] text-ink-muted hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)] hover:text-ink"
           >
             <SidebarToggle className="size-4" aria-hidden="true" />
@@ -479,7 +482,7 @@ function Sidebar({
             <Search className="size-4 text-ink-muted" aria-hidden="true" />
             Search
             <span className="ml-auto flex gap-1" aria-hidden="true">
-              <Kbd>⌘</Kbd>
+              <Kbd>{mac ? "⌘" : "Ctrl"}</Kbd>
               <Kbd>K</Kbd>
             </span>
           </button>

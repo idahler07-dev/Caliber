@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 
 /*
  * Button (spec 02 section 1).
- * Sizes: sm 32 / default 40 (44 on phone) / lg 48 / xl 56 pill (landing hero and final CTA only).
+ * Sizes: sm 32 / default 40 (44 on phone) / lg 48 / xl 56. Text buttons are pills on every
+ * page, as on the landing and Home (polish round 7); icon buttons keep their square.
  * Variants: default (primary, one per screen), secondary, ghost, link, danger, night.
  * "destructive", "soft" and "tactile" are older names kept so pages not yet
  * rebuilt still compile; they render as danger, secondary and primary.
@@ -39,9 +40,9 @@ const buttonVariants = cva(
           "bg-action text-on-action shadow-button hover:bg-action-hover active:bg-action-press disabled:bg-surface-3 disabled:text-ink-faint disabled:shadow-none",
       },
       size: {
-        sm: "h-8 gap-1.5 rounded-sm px-3 text-label",
-        default: "h-11 gap-2 rounded-md px-4 text-body-sm md:h-10",
-        lg: "h-12 gap-2 rounded-md px-5 text-[15px] leading-6 [&_svg:not([class*='size-'])]:size-5",
+        sm: "h-8 gap-1.5 rounded-full px-3.5 text-label",
+        default: "h-11 gap-2 rounded-full px-5 text-body-sm md:h-10",
+        lg: "h-12 gap-2 rounded-full px-6 text-[15px] leading-6 [&_svg:not([class*='size-'])]:size-5",
         xl: "h-14 gap-2.5 rounded-full px-7 text-[16px] leading-6 [&_svg:not([class*='size-'])]:size-5",
         icon: "size-11 rounded-md md:size-10 [&_svg:not([class*='size-'])]:size-5",
         "icon-md": "size-11 rounded-sm md:size-9 [&_svg:not([class*='size-'])]:size-5",

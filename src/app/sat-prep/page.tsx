@@ -3,6 +3,7 @@ import { desmosKey } from "@/lib/sat/desmos";
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 import { PublicFooter } from "@/components/public-footer";
+import { ToolIcon } from "@/components/icons/CaliberIcons";
 import { PublicHeader } from "@/components/public-header";
 import { FullTestPreview, ReviewDaysPreview, SatPreview, ScorePreview, SkillsPreview, TimerPreview, ToolsPreview } from "@/components/landing/previews";
 import { Button } from "@/components/ui/button";
@@ -35,10 +36,13 @@ export default function SatPrepPublicPage() {
 
       <main>
         {/* Hero: message on the left, the player on the right */}
-        <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 pt-16 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-24">
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-16 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-24">
           <div>
-            <div className="mb-4 text-label font-semibold text-muted-foreground">Digital SAT prep</div>
-            <h1 className="text-[36px] leading-[42px] font-semibold tracking-[-0.035em] text-ink sm:text-[52px] sm:leading-[58px]">
+            <div className="mb-5 flex items-center gap-3">
+              <ToolIcon name="sat-check" size="sm" />
+              <p className="text-[18px] text-ink-muted">Digital SAT prep</p>
+            </div>
+            <h1 className="text-[36px] leading-[42px] font-medium tracking-[-0.03em] text-ink sm:text-[52px] sm:leading-[58px]">
               Digital SAT® practice that finds your weak spots.
             </h1>
             <p className="mt-4 max-w-[46ch] text-lead text-ink-2">
@@ -67,10 +71,10 @@ export default function SatPrepPublicPage() {
 
         {/* How it works */}
         <section aria-labelledby="how-title" className="border-y bg-subtle py-16 sm:py-24">
-          <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
               <div className="mb-3 text-label font-semibold text-muted-foreground">How it works</div>
-              <h2 id="how-title" className="text-[30px] leading-9 font-semibold tracking-[-0.03em] text-balance text-ink sm:text-[42px] sm:leading-[48px]">
+              <h2 id="how-title" className="text-[30px] leading-9 font-medium tracking-[-0.03em] text-balance text-ink sm:text-[42px] sm:leading-[48px]">
                 From your first check to your target score.
               </h2>
             </div>
@@ -91,9 +95,9 @@ export default function SatPrepPublicPage() {
 
         {/* What's inside */}
         <section aria-labelledby="inside-title" className="py-16 sm:py-24">
-          <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
-              <h2 id="inside-title" className="text-[30px] leading-9 font-semibold tracking-[-0.03em] text-balance text-ink sm:text-[42px] sm:leading-[48px]">
+              <h2 id="inside-title" className="text-[30px] leading-9 font-medium tracking-[-0.03em] text-balance text-ink sm:text-[42px] sm:leading-[48px]">
                 Practice that feels like test day.
               </h2>
             </div>
@@ -118,7 +122,7 @@ export default function SatPrepPublicPage() {
 
         <section className="px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8">
           <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[16px] bg-ink px-6 py-16 text-center">
-            <h2 className="text-[28px] leading-9 font-semibold tracking-[-0.03em] text-white sm:text-[36px] sm:leading-[42px]">Find your starting score.</h2>
+            <h2 className="text-[28px] leading-9 font-medium tracking-[-0.03em] text-white sm:text-[36px] sm:leading-[42px]">Find your starting score.</h2>
             <p className="mt-3 text-lead text-white/70">{DIAGNOSTIC_LABEL} · no account</p>
             <Button asChild variant="secondary" size="lg" className="mt-8">
               <Link href="/free-sat-test">

@@ -109,7 +109,7 @@ export function GpaConverterTool({
                   onChange={(e) => setRawValue(e.target.value)}
                   placeholder={activeScale.placeholder}
                   aria-invalid={invalidInput || undefined}
-                  className="min-h-14 pr-16 text-body font-semibold tabular-nums"
+                  className="h-12 pr-16 text-body font-semibold tabular-nums md:h-12"
                 />
                 {activeScale.suffix ? (
                   <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-body text-muted-foreground">
@@ -151,7 +151,8 @@ export function GpaConverterTool({
         </div>
       </div>
 
-      {/* Three colleges near this GPA */}
+      {/* Three colleges near this GPA (hidden when there are none to show, never an empty card) */}
+      {comparedColleges.length > 0 ? (
       <Card className="gap-4 p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -196,6 +197,7 @@ export function GpaConverterTool({
           })}
         </div>
       </Card>
+      ) : null}
     </div>
   );
 }

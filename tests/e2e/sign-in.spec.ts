@@ -4,9 +4,11 @@ import { publicPages } from "./routes";
 // PLAN.md 5.1
 const signIn = publicPages.find((p) => p.name === "sign-in")!.path;
 
-test("offers Google and email, with the age and terms lines", async ({ page }) => {
+test("offers email (and Google once it is on), with the age and terms lines", async ({ page }) => {
   await page.goto(signIn);
-  await expect(page.getByRole("button", { name: /continue with google/i })).toBeVisible();
+  // Google shows only when it is configured; a greyed-out button with a note is gone (polish round 7).
+  const google = page.getByRole("button", { name: /continue with google/i });
+  if (await google.count()) await expect(google).toBeEnabled();
   await expect(page.getByRole("button", { name: /continue with email/i })).toBeVisible();
   await expect(page.getByText(/By continuing, you agree to the Terms and Privacy Policy/)).toBeVisible();
   await expect(page.getByText(/For students 13 and older/)).toBeVisible();

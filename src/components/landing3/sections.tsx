@@ -111,6 +111,8 @@ function StepCard({ n, title, line, children, delay }: { n: string; title: strin
     <Reveal delay={delay} className="overflow-hidden rounded-[20px] border border-line bg-surface">
       <div className="relative h-[236px] overflow-hidden bg-brand-tint px-6 pt-7 md:h-[248px] md:px-8 md:pt-8">
         <div className="rounded-2xl border border-brand-tint-line bg-surface shadow-[0_1px_2px_rgba(17,17,17,.04)]">{children}</div>
+        {/* The preview is cut by the frame; fade it into the tint so no row stops halfway. */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-b from-transparent to-brand-tint" aria-hidden="true" />
       </div>
       <div className="border-t border-line-subtle p-7 md:p-8">
         <p className="num text-l-num text-ink-muted">{n}</p>
@@ -343,7 +345,7 @@ function EssayScreen() {
           <mark className="rounded-[3px] bg-[#dcebff] px-0.5 text-ink">This experience taught me many valuable lessons about life.<NoteDot n={2} /></mark> Now, when our robotics team argues, I think about her counter first.
         </p>
       </div>
-      <div className="flex flex-col gap-3 border-t border-line-subtle bg-paper p-6 md:border-t-0 md:border-l">
+      <div className="flex flex-col gap-3 border-t border-line-subtle bg-paper p-6 md:border-t-0 md:border-l lg:pr-16">
         <div className="flex items-center gap-2">
           <Cal size={22} />
           <p className="text-[14px] font-medium text-ink">Cal&apos;s notes</p>
@@ -407,9 +409,9 @@ function ReportCard() {
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {[["Reading and Writing", 720], ["Math", 730]].map(([l, v]) => (
-          <div key={l as string} className="rounded-xl bg-surface-2 p-3">
+          <div key={l as string} className="flex flex-col justify-between gap-1 rounded-xl bg-surface-2 p-3">
             <p className="text-[12px] leading-4 text-ink-muted">{l}</p>
-            <p className="num mt-1 text-[20px] font-medium text-ink">{v}</p>
+            <p className="num text-[20px] leading-7 font-medium text-ink">{v}</p>
           </div>
         ))}
       </div>
@@ -814,7 +816,7 @@ export function FinalCta() {
 }
 
 /* ---------- Footer ---------- */
-export function LandingFooter() {
+export function LandingFooter({ note = "© 2026 Caliber. Not affiliated with College Board or any college.", inner }: { note?: React.ReactNode; inner?: string } = {}) {
   const cols: [string, [string, string][]][] = [
     ["Product", [["Colleges", "/colleges/explore"], ["SAT", "/sat-prep"], ["Essays", "/tools/essay-grader"], ["Pricing", "/#pricing"]]],
     ["Free tools", TOOLS.map((t) => [t.title, t.href] as [string, string])],
@@ -822,11 +824,11 @@ export function LandingFooter() {
   ];
   return (
     <footer className="border-t border-line pt-14 pb-10 md:pt-16">
-      <div className={WRAP}>
+      <div className={inner ? cn("mx-auto w-full", inner) : WRAP}>
         <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
           <div>
             <CaliberLogo size={26} />
-            <p className="mt-3 max-w-[260px] text-[15px] text-ink-muted">Your path to a US college, in one place.</p>
+            <p className="mt-3 max-w-[320px] text-[15px] text-balance text-ink-muted">Your path to a US college, in one place.</p>
           </div>
           <div className="grid grid-cols-2 gap-10 md:grid-cols-3 md:gap-16">
             {cols.map(([title, links]) => (
@@ -845,7 +847,7 @@ export function LandingFooter() {
             ))}
           </div>
         </div>
-        <p className="mt-14 border-t border-line-subtle pt-6 text-[13px] text-ink-muted">© 2026 Caliber. Not affiliated with College Board or any college.</p>
+        <p className="mt-14 border-t border-line-subtle pt-6 text-[13px] leading-5 text-pretty text-ink-muted">{note}</p>
       </div>
     </footer>
   );
