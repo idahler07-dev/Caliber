@@ -140,7 +140,7 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
         </div>
         <Link
           href={href(topics.map((t) => t.slug))}
-          className="group inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-[14px] font-medium text-white no-underline transition-colors hover:bg-ink-2"
+          className="group inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-[14px] font-medium text-white no-underline transition-colors hover:bg-ink-2"
         >
           Start
           <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -166,13 +166,13 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
           const on = selected.includes(t.slug);
           const id = `topic-${t.slug}`;
           return (
-            <li key={t.slug} className={cn("flex items-center gap-3 border-b border-line py-3.5 transition-colors", on && "bg-surface-2/60")}>
+            <li key={t.slug} className={cn("flex flex-wrap items-center gap-3 border-b border-line py-3.5 transition-colors", on && "bg-surface-2/60")}>
               <Checkbox id={id} checked={on} onCheckedChange={() => toggle(t.slug)} />
               <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
                 <span className="block text-[15px] leading-6 text-ink">{t.name}</span>
                 <span className="block text-[13px] leading-5 text-ink-muted">{t.blurb}</span>
               </label>
-              <span className="h-1.5 w-24 shrink-0 overflow-hidden rounded-full bg-surface-2 max-sm:hidden" role="img" aria-label={`${pct}% done`}>
+              <span className="h-1.5 w-24 shrink-0 overflow-hidden rounded-full bg-surface-2 max-sm:order-last max-sm:ml-8 max-sm:w-[calc(100%-2rem)]" role="img" aria-label={`${pct}% done`}>
                 <span className="block h-full rounded-full bg-ink" style={{ width: `${Math.max(pct, t.done ? 3 : 0)}%` }} />
               </span>
               <span className="num w-16 shrink-0 text-right text-[13px] text-ink-muted">
@@ -202,7 +202,7 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
               </span>
               <Link
                 href={href(chosen.map((t) => t.slug))}
-                className="group inline-flex h-10 items-center gap-1.5 rounded-full bg-brand-deep px-4 text-[14px] font-medium text-white no-underline transition-colors hover:bg-[#9a3412]"
+                className="group inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-deep px-4 text-[14px] font-medium text-white no-underline transition-colors hover:bg-[#9a3412]"
               >
                 Start
                 <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />

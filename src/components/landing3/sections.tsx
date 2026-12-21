@@ -2,50 +2,51 @@
 /* Landing sections (PLAN-v3 section 3). Short copy, real components, calm motion. */
 import * as React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useAnimationFrame, useInView, useMotionValue, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useAnimationFrame, useInView, useMotionValue } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/controls";
 import { CountUp, Logo } from "@/components/ui/kit";
 import { Cal } from "@/components/ui/cal";
 import { CaliberLogo } from "@/components/ui/logo";
 import { Check } from "@/components/ui/icons";
+import { StudyArt } from "@/components/icons/study-art";
 import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
 import { BluebookMini } from "@/components/landing2/previews";
 import { MARQUEE_1, MARQUEE_2, TOOLS, type MarqueeCollege } from "@/components/landing2/data";
 import { cn } from "@/lib/utils";
-import { EASE, Reveal, SectionHead, Underlined, useBeats } from "./motion";
+import { EASE, useReducedMotion, Reveal, SectionHead, Underlined, useBeats } from "./motion";
 import { LivePreview, NoteDot } from "./preview";
 
 const WRAP = "mx-auto w-full max-w-[1240px] px-5 md:px-10";
-const SECTION = "py-24 md:py-40";
+const SECTION = "py-16 md:py-24";
 
 /* ---------- Hero ---------- */
 export function Hero({ total }: { total: string }) {
   const reduced = useReducedMotion();
   const enter = (d: number) => ({ initial: { opacity: 0, y: reduced ? 0 : 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EASE, delay: d } });
   return (
-    <section className="relative overflow-hidden pt-14 md:pt-24">
+    <section className="relative overflow-clip pt-9 md:pt-16">
       <div className={cn(WRAP, "relative text-center")}>
         <motion.h1 className="mx-auto max-w-[900px] text-l-display-sm text-ink md:text-l-display" {...enter(0)}>
-          Get into the <Underlined>right</Underlined> college,
+          Your <Underlined>US college</Underlined> plan,
           <br />
-          with one calm plan.
+          from search to SAT.
         </motion.h1>
         <motion.p className="mx-auto mt-5 max-w-[600px] text-l-lead-sm text-ink-muted md:mt-6 md:text-l-lead" {...enter(0.08)}>
-          Your list, essays, deadlines and SAT prep in one place, with Cal guiding every step.
+          Compare costs, improve your essays and practice for the SAT with Cal, your admissions assistant.
         </motion.p>
-        <motion.div className="mt-8 flex flex-col items-center gap-4" {...enter(0.16)}>
+        <motion.div className="mt-7 flex flex-wrap justify-center items-center gap-4" {...enter(0.16)}>
           <Button asChild size="lg" shape="round" className="h-12 w-full px-7 text-[16px] sm:w-auto">
             <Link href="/sign-in?start=1">Start free</Link>
           </Button>
           <Link href="/colleges/explore" className="text-[15px] font-medium text-ink-2 underline-offset-4 transition-colors hover:text-ink hover:underline">
-            or explore {total} colleges →
+            Explore {total} colleges →
           </Link>
         </motion.div>
       </div>
-      <motion.div className="mx-auto mt-14 w-full max-w-[1240px] px-5 md:mt-16 md:px-10" initial={{ opacity: 0, y: reduced ? 0 : 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.25 }}>
+      <div className="mx-auto mt-9 w-full max-w-[1240px] px-4 md:mt-12 md:px-10">
         <LivePreview />
-      </motion.div>
+      </div>
     </section>
   );
 }
@@ -84,23 +85,25 @@ function Row({ items, dir, speed, paused }: { items: MarqueeCollege[]; dir: 1 | 
   );
 }
 export function LogoBand({ total }: { total: string }) {
+  const [stopped, setStopped] = React.useState(false);
   const [paused, setPaused] = React.useState(false);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion(true);
   return (
-    <section aria-label="Colleges in Caliber" className="mt-24 bg-night py-14 md:mt-32 md:py-20" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <section aria-label="Colleges in Caliber" className="mt-24 bg-night py-14 md:mt-32 md:py-20" >
       <p className="text-center text-[15px] text-on-night-muted md:text-[18px]">{total} US colleges, all in one place</p>
       {reduced ? (
-        <ul className="mx-auto mt-10 grid max-w-[960px] grid-cols-3 place-items-center gap-x-10 gap-y-8 px-5 md:grid-cols-6">
+        <ul className="mx-auto mt-10 grid max-w-[960px] grid-cols-2 place-items-center gap-x-4 sm:grid-cols-3 gap-y-8 px-5 md:grid-cols-6">
           {[...MARQUEE_1.slice(0, 6), ...MARQUEE_2.slice(0, 6)].map((c) => (
             <MarkLi key={c.name} c={c} />
           ))}
         </ul>
       ) : (
-        <div className="mt-10 flex flex-col gap-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_80px,#000_calc(100%-80px),transparent)]">
-          <Row items={MARQUEE_1} dir={1} speed={36} paused={paused} />
-          <Row items={MARQUEE_2} dir={-1} speed={30} paused={paused} />
+        <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} className="mt-10 flex flex-col gap-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_80px,#000_calc(100%-80px),transparent)]">
+          <Row items={MARQUEE_1} dir={1} speed={36} paused={paused || stopped} />
+          <Row items={MARQUEE_2} dir={-1} speed={30} paused={paused || stopped} />
         </div>
       )}
+      {!reduced && <button className="mx-auto mt-6 block min-h-11 px-4 text-sm text-on-night underline underline-offset-4" onClick={() => setStopped(!stopped)}>{stopped ? "Play" : "Pause"} college logos</button>}
     </section>
   );
 }
@@ -211,7 +214,7 @@ function FeatureSection({ icon, label, title, line, cta, href, children, overlap
   return (
     <div>
       <Reveal className="flex items-center gap-3">
-        <ToolIcon name={icon} size="sm" />
+        <StudyArt name={icon === "essay" ? "essay" : icon === "compare" ? "campus" : "timer"} className="size-10" />
         <p className="text-[20px] text-ink-muted md:text-[22px]">{label}</p>
       </Reveal>
       <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-16">
@@ -472,7 +475,7 @@ function CostSection() {
     <Reveal className="grid items-center gap-10 overflow-hidden rounded-[28px] bg-surface-2 px-6 py-12 md:grid-cols-2 md:px-14 md:py-16">
       <div>
         <div className="flex items-center gap-3">
-          <ToolIcon name="aid" size="sm" />
+          <StudyArt name="wallet" className="size-10" />
           <p className="text-[20px] text-ink-muted md:text-[22px]">Cost</p>
         </div>
         <h3 className="mt-6 text-l-h2-sm text-ink md:text-[52px] md:leading-[58px] md:font-medium md:tracking-[-0.03em]">See what college will really cost</h3>
@@ -723,7 +726,7 @@ export function Pricing() {
         </div>
         <div className="mx-auto mt-10 grid max-w-[1120px] gap-4 lg:grid-cols-3">
           {plans.map((p, i) => (
-            <Reveal key={p.name} delay={i * 0.08} className={cn("flex flex-col rounded-[24px] border bg-surface p-8", p.primary ? "border-ink" : "border-line", p.primary && "max-lg:order-first")}>
+            <Reveal key={p.name} delay={i * 0.08} className={cn("flex flex-col rounded-[24px] border bg-surface p-8", p.primary ? "border-ink" : "border-line")}>
               <p className="text-[20px] leading-7 font-medium text-ink">{p.name}</p>
               <p className="mt-1 text-[14px] text-ink-muted">{p.line}</p>
               <p className="mt-6 flex items-baseline gap-1.5">
@@ -769,7 +772,7 @@ export function Questions() {
             const on = open === k;
             return (
               <div key={q} className="border-b border-line">
-                <button type="button" aria-expanded={on} onClick={() => setOpen(on ? null : k)} className="flex w-full items-center justify-between gap-6 py-5 text-left text-[18px] leading-7 font-medium text-ink md:py-6">
+                <button type="button" aria-expanded={on} aria-controls={on ? `faq-${k}` : undefined} onClick={() => setOpen(on ? null : k)} className="flex w-full items-center justify-between gap-6 py-5 text-left text-[18px] leading-7 font-medium text-ink md:py-6">
                   {q}
                   <svg viewBox="0 0 20 20" className={cn("size-5 shrink-0 text-ink-muted transition-transform duration-200", on && "rotate-45")} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
                     <path d="M10 4v12M4 10h12" />
@@ -777,7 +780,7 @@ export function Questions() {
                 </button>
                 <AnimatePresence initial={false}>
                   {on ? (
-                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} className="overflow-hidden">
+                    <motion.div id={`faq-${k}`} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} className="overflow-hidden">
                       <p className="pb-6 text-[16px] leading-6 text-ink-muted">{a}</p>
                     </motion.div>
                   ) : null}

@@ -1,26 +1,19 @@
 "use client";
-/*
- * Hero live preview (PLAN-v3 section 3.2, aspects 31-37, 44a).
- * The real app look, playing by itself: three scenes (My list, Essay, SAT), a cursor that
- * clicks, and Cal's panel overlapping the frame. Cal's steps appear as chips on a thin rail
- * and the thing Cal is reading lights up while the rest dims (the spotlight).
- * Desktop draws a fixed 1200 x 580 stage scaled to fit; phone shows the scene alone at a readable size with Cal's panel under it.
- */
 import * as React from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView } from "motion/react";
 import { Cal } from "@/components/ui/cal";
 import { CaliberLogo } from "@/components/ui/logo";
 import { Logo } from "@/components/ui/kit";
 import { Calendar, Compass, Home, PenNib, Pencil, Wallet, BookOpenText, TrendUp, Clipboard } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
-import { EASE, useBeats, useTyped } from "./motion";
+import { EASE, useReducedMotion, useTyped } from "./motion";
 
 /* ---------- timeline ---------- */
-const BEAT = 1500;
+
 const SCENES = [
-  { id: "sat", beats: 8 },
   { id: "list", beats: 6 },
   { id: "essay", beats: 7 },
+  { id: "sat", beats: 8 },
 ] as const;
 const TOTAL = SCENES.reduce((n, s) => n + s.beats, 0);
 type SceneId = (typeof SCENES)[number]["id"];
@@ -86,11 +79,10 @@ const MICHIGAN = { name: "University of Michigan", city: "Ann Arbor, MI", logo: 
 
 type Reg = (key: string) => (el: HTMLElement | null) => void;
 
-function CollegeRow({ c, dim, lit, compact }: { c: typeof MICHIGAN; dim?: boolean; lit?: boolean; compact?: boolean }) {
+function CollegeRow({ c, lit, compact }: { c: typeof MICHIGAN; lit?: boolean; compact?: boolean }) {
   return (
     <motion.div
       layout
-      animate={{ opacity: dim ? 0.35 : 1 }}
       transition={{ duration: 0.3, ease: EASE }}
       className={cn("flex items-center gap-3 border-b border-line-subtle px-4 last:border-b-0", compact ? "h-[60px]" : "h-[64px]", lit && "bg-win-tint/60")}
     >
@@ -119,7 +111,7 @@ function SceneList({ b, reg, compact }: { b: number; reg: Reg; compact?: boolean
   return (
     <div className="relative">
       <p className="text-[22px] leading-7 font-medium tracking-[-0.02em] text-ink">My list</p>
-      <p className="mt-1 text-[13px] text-ink-muted">{added ? "4 colleges, one of each kind" : "3 colleges, no target yet"}</p>
+      <p className="mt-1 text-[13px] text-ink-muted">{added ? "4 colleges across 3 categories" : "3 colleges, no target yet"}</p>
       <div className="mt-5 grid grid-cols-3 overflow-hidden rounded-xl border border-line">
         {(["Reach", "Target", "Likely"] as const).map((k, i) => (
           <div key={k} className={cn("px-4 py-3", i > 0 && "border-l border-line-subtle")}>
@@ -134,7 +126,7 @@ function SceneList({ b, reg, compact }: { b: number; reg: Reg; compact?: boolean
         <AnimatePresence initial={false}>
           {rows.map((c) => (
             <motion.div key={c.name} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.4, ease: EASE }}>
-              <CollegeRow c={c} compact={compact} dim={spot && c !== MICHIGAN} lit={spot && c === MICHIGAN} />
+              <CollegeRow c={c} compact={compact} lit={spot && c === MICHIGAN} />
             </motion.div>
           ))}
         </AnimatePresence>
@@ -299,7 +291,7 @@ function calSteps(scene: SceneId, b: number): { open: boolean; steps: CalStep[];
   }
   if (scene === "essay") {
     if (b < 3) return { open: false, steps: [], thinking: false };
-    const s: CalStep[] = [{ kind: "rail", text: "Read your draft", chip: "31 words" }];
+    const s: CalStep[] = [{ kind: "rail", text: "Read your draft", chip: "Personal statement" }];
     if (b >= 4) s.push({ kind: "note", n: 1, tone: "key", text: "Strong opening. Name the argument in one detail." });
     if (b >= 5) s.push({ kind: "note", n: 2, tone: "evidence", text: "Show one test that changed your mind, not the lesson." });
     return { open: true, steps: s, thinking: b < 4 };
@@ -470,38 +462,99 @@ function useClock(run: boolean) {
 const STAGE_W = 1200;
 const STAGE_H = 580;
 /* phone: the scene alone, laid out for a narrow screen, with Cal's panel under it */
-const PHONE_W = 472;
+function PhoneDemo({scene, b}: {scene: SceneId; b: number}) {
+  const added = b >= 2;
+  const tip = scene === "list" ? (added ? "Michigan gives you a target. Compare its cost with Purdue next." : "You have two reaches and a likely school. Try adding a target.") :
+    scene === "essay" ? (b >= 4 ? "Which test changed your mind? Give the reader one detail." : "Your first line puts us in the middle of a disagreement.") :
+    (b >= 2 ? "Larger parks also had more flowers. Can we separate the effects?" : "Look for the word that limits the claim.");
+  return (
+    <div className="mx-auto max-w-lg rounded-3xl border border-line bg-surface p-5 text-left">
+      <motion.div key={scene} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className="min-h-64">
+        {scene === "list" ? <>
+          <h3 className="mb-3 text-xl font-semibold">My list</h3>
+          {[...ROWS, ...(added ? [MICHIGAN] : [])].map(c => <motion.div initial={{opacity:0}} animate={{opacity:1}} key={c.name} className="flex items-center justify-between gap-3 border-t border-line-subtle py-3 text-sm">
+            <span className="font-medium">{c.name}</span><span className={c === MICHIGAN ? "text-brand-deep" : "text-ink-muted"}>{c.band}</span>
+          </motion.div>)}
+        </> : scene === "essay" ? <>
+          <h3 className="mb-3 text-xl font-semibold">Personal statement</h3>
+          <p className="font-passage text-lg leading-relaxed"><span className={b>=4 ? TONE.key : ""}>{S1}</span><span className={b>=5 ? TONE.evidence : ""}>{S2}</span></p>
+        </> : <>
+          <h3 className="mb-3 text-xl font-semibold">Reading and Writing</h3>
+          <p className="font-passage text-lg leading-relaxed">Parks with more native flowers attracted more bee species. <span className={b>=1 ? TONE.key : ""}>However,</span> <span className={b>=2 ? TONE.evidence : ""}>larger parks tended to have more flowers.</span></p>
+          <p className="mt-4 text-sm font-medium">{b>=6 ? "✓ Park size may explain the difference." : "What else might explain this finding?"}</p>
+        </>}
+      </motion.div>
+      <div className="flex min-h-24 items-center gap-3 border-t border-line pt-3">
+        <Cal size={38} mood={added ? "happy" : "calm"} />
+        <motion.p key={tip} initial={{opacity:0}} animate={{opacity:1}} className="flex-1 text-sm leading-5">{tip}</motion.p>
+      </div>
+    </div>
+  );
+}
 
 export function LivePreview() {
   const wrap = React.useRef<HTMLDivElement>(null);
   const stage = React.useRef<HTMLDivElement>(null);
   const inView = useInView(wrap, { amount: 0.2 });
   const reduced = useReducedMotion();
-  const beat = useBeats(TOTAL, BEAT, inView);
-  const { scene, b } = locate(reduced ? 0 : beat);
-  const shown = reduced ? { scene: "sat" as SceneId, b: 7 } : { scene, b };
+  const story = React.useRef<HTMLDivElement>(null);
+  const [beat,setBeat] = React.useState(0);
+  const [pinned,setPinned] = React.useState(false);
+  const [manual,setManual] = React.useState(0);
+  React.useEffect(() => {
+    const el = story.current;
+    const frame = wrap.current;
+    if (!el || !frame || reduced) return;
+    let raf = 0;
+    function update() {
+      raf = 0;
+      if (!el || !frame) return;
+      const height = frame.offsetHeight;
+      setPinned(height + 108 <= window.innerHeight);
+      const distance = el.offsetHeight - height;
+      if (distance > 0) {
+        const fraction = (88 - el.getBoundingClientRect().top) / distance;
+        setBeat(Math.max(0, Math.min(TOTAL - 1, Math.floor(fraction * TOTAL))));
+      }
+    }
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(el);
+    observer.observe(frame);
+    window.addEventListener("scroll", schedule, {passive:true});
+    window.addEventListener("resize", schedule);
+    update();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll",schedule);
+      window.removeEventListener("resize",schedule);
+    };
+  }, [reduced]);
+  const scroll = pinned && !reduced;
+  const shown = scroll ? locate(beat) : { scene: SCENES[manual].id, b: SCENES[manual].beats - 1 };
+  const {scene,b} = shown;
+  function select(index:number) {
+    setManual(index);
+    const el = story.current;
+    if (!scroll || !el || !wrap.current) return;
+    const last = SCENES.slice(0,index + 1).reduce((n,item)=>n+item.beats,0) - .65;
+    const top = window.scrollY + el.getBoundingClientRect().top - 88;
+    window.scrollTo({top: top + (el.offsetHeight - wrap.current.offsetHeight) * last / TOTAL, behavior:"smooth"});
+  }
   const clock = useClock(inView && !reduced && scene === "sat");
 
   /* scale the fixed stage to the column */
   const [scale, setScale] = React.useState(1);
-  const [phone, setPhone] = React.useState(false);
-  /* phone: the frame follows the scene's own height, so there is never empty space under it */
-  const [sceneH, setSceneH] = React.useState(0);
-  React.useLayoutEffect(() => {
-    const el = stage.current;
-    if (!phone || !el) return;
-    const ro = new ResizeObserver(() => setSceneH(el.offsetHeight));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [phone]);
+  const [phone, setPhone] = React.useState<boolean | null>(null);
   React.useLayoutEffect(() => {
     const el = wrap.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
       const w = el.clientWidth;
-      const isPhone = w < 640;
+      const isPhone = w < 760;
       setPhone(isPhone);
-      setScale(isPhone ? Math.min(1, (w - 18) / PHONE_W) : Math.min(1, w / STAGE_W));
+      setScale(Math.min(1, w / STAGE_W));
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -536,28 +589,16 @@ export function LivePreview() {
     return () => window.cancelAnimationFrame(id);
   }, [cursorKey, reduced, beat, phone]);
 
-  const label = "Caliber playing by itself: adding a college to My list, getting essay feedback from Cal, and solving an SAT question with Cal's help.";
-
   return (
-    <div ref={wrap} className="relative w-full" role="img" aria-label={label}>
-      {phone ? (
-        <div>
-          <div className="rounded-[20px] border border-brand-tint-line bg-brand-tint p-2">
-            <div className="overflow-hidden rounded-xl border border-line bg-surface transition-[height] duration-300 ease-out" style={{ height: sceneH ? sceneH * scale : undefined }}>
-              <div ref={stage} className="origin-top-left p-4" style={{ width: PHONE_W, transform: `scale(${scale})` }}>
-                <AnimatePresence mode="wait">
-                  <motion.div key={shown.scene} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: EASE }}>
-                    {shown.scene === "list" ? <SceneList b={shown.b} reg={reg} compact /> : shown.scene === "essay" ? <SceneEssay b={shown.b} reg={reg} compact /> : <SceneSat b={shown.b} reg={reg} clock={clock} stacked />}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </div>
-          </div>
-          <div className="relative mt-3 h-[440px]">
-            <CalPanel scene={shown.scene} b={shown.b} compact />
-          </div>
-        </div>
-      ) : (
+    <div ref={story}>
+    <div ref={wrap} className={cn("w-full", scroll && "sticky top-[88px]")} role="region" aria-label="Product preview">
+      <div className="mx-auto mb-5 flex w-fit max-w-full items-center gap-1 rounded-full bg-surface-2 p-1">
+        {SCENES.map(({id},i) => <button key={id} disabled={phone === null} aria-pressed={scene === id} onClick={()=>select(i)}
+          className="relative min-h-11 rounded-full px-4 text-sm font-medium transition-colors aria-pressed:bg-ink aria-pressed:text-white">
+          {["Colleges","Essays","SAT"][i]}
+        </button>)}
+      </div>
+      {phone !== false ? <PhoneDemo scene={scene} b={b}/> : (
         <div style={{ height: STAGE_H * scale }}>
         <div ref={stage} className="relative origin-top-left" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
           <div className="absolute top-[36px] left-0 h-[540px] w-[1160px] rounded-[24px] border border-brand-tint-line bg-brand-tint p-3">
@@ -565,8 +606,8 @@ export function LivePreview() {
               <Sidebar scene={shown.scene} />
               <div className="relative flex-1 px-8 py-7">
                 <div className={shown.scene === "sat" ? "w-[600px]" : "w-[560px]"}>
-                  <AnimatePresence mode="wait">
-                    <motion.div key={shown.scene} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: EASE }}>
+                  <AnimatePresence initial={false} mode="wait">
+                    <motion.div key={shown.scene} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduced ? 0 : 0.22, ease: EASE }}>
                       {shown.scene === "list" ? <SceneList b={shown.b} reg={reg} /> : shown.scene === "essay" ? <SceneEssay b={shown.b} reg={reg} /> : <SceneSat b={shown.b} reg={reg} clock={clock} />}
                     </motion.div>
                   </AnimatePresence>
@@ -580,6 +621,8 @@ export function LivePreview() {
         </div>
       )}
 
+    </div>
+    {scroll && <div aria-hidden="true" className="h-[190svh]" />}
     </div>
   );
 }

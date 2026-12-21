@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { officialBankEnabled } from "@/lib/sat/official";
-import { Cards, Clock, Exam, FileSearch, Layers, Play, Target, TrendUp } from "@/components/ui/icons";
+import { Cards, Exam, FileSearch, Layers, Play, TrendUp } from "@/components/ui/icons";
 import { MoreWays } from "@/components/sat/more-ways";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/controls";
-import { CardTitle, FocusStat, MeterBar } from "@/components/ui/data";
+import { StudyArt } from "@/components/icons/study-art";
+import { MeterBar } from "@/components/ui/data";
 import { PageHeader } from "@/components/ui/layout";
 import { SectionHead } from "@/components/ui/section-head";
 import { progress, latestRanges, practiceQuota, reviewCounts } from "@/server/sat";
@@ -36,63 +37,42 @@ export default async function SatOverviewPage() {
           </Button>
         }
       />
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="gap-4 p-5">
-          <CardTitle icon={Target} title="Today" />
-          <FocusStat
-            label="Questions today"
-            value={Number.isFinite(quota.limit) ? quota.left : quota.used}
-            unit={Number.isFinite(quota.limit) ? `of ${quota.limit} left` : "answered"}
-            line={
-              <span data-testid="today-left">
-                {Number.isFinite(quota.limit) ? `${quota.left} of ${quota.limit} on the free plan` : `${quota.used} answered`}
-              </span>
-            }
-          />
-          {/* Today's questions as a bar, so the card shows progress instead of empty space */}
-          {Number.isFinite(quota.limit) && quota.limit > 0 ? (
-            <MeterBar value={(quota.used / quota.limit) * 100} label="Questions used today" tone="brand" className="mt-auto" />
-          ) : null}
-        </Card>
-        <Card className="gap-4 p-5">
-          <CardTitle icon={Clock} title="Review" />
-          <FocusStat
-            label="Spaced review"
-            value={review.due}
-            unit="due now"
-            line={`${review.total} waiting`}
-          />
-          <div className="mt-auto">
-            <Button asChild variant="secondary" size="sm" className="w-full"><Link href="/sat/review">Open review</Link></Button>
-          </div>
-        </Card>
-        <Card className="gap-4 p-5">
-          <CardTitle icon={TrendUp} title="Your score" />
-          <FocusStat
-            label={ranges.total ? (ranges.fromCheck ? "Current estimate, from your free check" : "Current estimate") : "Current score"}
-            value={currentLabel ?? "—"}
-            unit={currentLabel != null ? "/ 1600" : undefined}
-            line={
-              <span data-testid="plan-message">
-                {p?.satTargetScore ? `Your target: ${p.satTargetScore}` : "Take a practice test to narrow your range."}
-              </span>
-            }
-          />
-        </Card>
+      <div className="grid gap-3 lg:grid-cols-3">
+        <section className="relative isolate overflow-hidden rounded-2xl bg-surface-2 p-5 pr-16">
+          <StudyArt name="today" className="absolute -right-2 bottom-0 -z-10 size-20 opacity-60" />
+          <h2 className="font-medium">Today</h2>
+          <p data-testid="today-left" className="my-2 text-sm text-ink-2">
+            <strong className="num text-2xl text-ink">{Number.isFinite(quota.limit) ? quota.left : quota.used}</strong>{" "}
+            {Number.isFinite(quota.limit) ? `of ${quota.limit} questions left` : "answered"}
+          </p>
+          {Number.isFinite(quota.limit) && quota.limit > 0 && <MeterBar value={quota.left / quota.limit * 100} label="Questions remaining today" tone="brand" className="max-w-[60%]" />}
+        </section>
+        <Link href="/sat/review" className="relative isolate overflow-hidden rounded-2xl bg-surface-2 p-5 pr-16 no-underline hover:bg-surface-3">
+          <StudyArt name="review" className="absolute -right-2 -bottom-2 -z-10 size-20 opacity-45" />
+          <h2 className="font-medium">Review</h2>
+          <p className="my-2 text-sm"><strong className="num text-2xl">{review.due}</strong> due now</p>
+          <span className="text-sm font-medium">Open review →</span>
+        </Link>
+        <Link href="/sat/tests" className="relative isolate overflow-hidden rounded-2xl bg-surface-2 p-5 pr-16 no-underline hover:bg-surface-3">
+          <StudyArt name="progress" className="absolute -right-2 -bottom-1 -z-10 size-16 opacity-40" />
+          <h2 className="font-medium">{ranges.total ? (ranges.fromCheck ? "Current estimate, from your free check" : "Estimated score") : "Your score"}</h2>
+          <p className="num my-2 text-2xl font-semibold">{currentLabel ?? "—"} {currentLabel && <span className="text-sm font-normal text-ink-muted">/ 1600</span>}</p>
+          <span data-testid="plan-message" className="text-sm">{p?.satTargetScore ? `Target ${p.satTargetScore}` : "Take a practice test →"}</span>
+        </Link>
       </div>
       <section aria-labelledby="skills">
-        <SectionHead id="skills" icon="review" title="Skills" href="/sat/progress" cta="Progress" />
+        <SectionHead id="skills" icon="skills" title="Skills" href="/sat/progress" cta="Progress" />
         <Card className="gap-0 p-0">
           <ul className="divide-y" data-testid="skills">
             {prog.bySkill.map((s) => (
               <li key={s.slug}>
-                <Link href={`/sat/practice?skill=${s.slug}`} className="group grid grid-cols-[minmax(0,1fr)_160px_112px] items-center gap-5 px-5 py-3.5 text-ink no-underline hover:bg-subtle max-sm:grid-cols-[minmax(0,1fr)_auto]">
+                <Link href={`/sat/practice?skill=${s.slug}`} className="group grid grid-cols-[minmax(0,1fr)_160px_112px] items-center gap-5 px-5 py-3.5 text-ink no-underline hover:bg-subtle max-md:grid-cols-1 max-md:gap-1 max-md:px-4">
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium group-hover:underline group-hover:underline-offset-4">{s.name}</span>
-                    <span className="block truncate text-[13px] text-muted-foreground">{s.blurb}</span>
+                    <span className="block text-sm font-medium group-hover:underline group-hover:underline-offset-4">{s.name}</span>
+                    <span className="block text-[13px] text-muted-foreground">{s.blurb}</span>
                   </span>
-                  <MeterBar value={s.pct ?? 0} label={s.name} tone="brand" className="max-sm:hidden" />
-                  <span className="text-right text-[13px] text-muted-foreground tabular-nums">
+                  <MeterBar value={s.pct ?? 0} label={s.name} tone="brand" className="max-md:hidden" />
+                  <span className="md:text-right text-[13px] text-muted-foreground tabular-nums">
                     {s.pct === null ? "Not started" : <><span className="font-semibold text-ink">{s.pct}%</span> · {s.label}</>}
                   </span>
                 </Link>

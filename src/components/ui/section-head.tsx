@@ -1,23 +1,34 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "@/components/ui/icons";
-import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
+import { CaliberGlyph, type CaliberIconName } from "@/components/icons/CaliberIcons";
+import { StudyArt } from "@/components/icons/study-art";
 
-/*
- * A section heading outside its card, OnePrep style: icon tile, grey title, one quiet action.
- * Made for Home (approved Dec 21) and shared with the other app pages in polish round 8, so
- * every section title on the site reads the same.
- */
-export function SectionHead({ icon, title, aside, href, cta, id }: { icon: CaliberIconName; title: string; aside?: ReactNode; href?: string; cta?: string; id?: string }) {
+const illustrations = {
+  deadlines: "calendar",
+  college: "campus",
+  shortlist: "campus",
+  review: "review",
+  analytics: "progress",
+  skills: "books",
+  application: "checklist",
+  "sat-check": "target",
+  timed: "timer",
+} as const;
+
+export function SectionHead({ icon, title, aside, href, cta, id }: { icon: CaliberIconName | keyof typeof illustrations; title: string; aside?: ReactNode; href?: string; cta?: string; id?: string }) {
+  const art = Object.hasOwn(illustrations, icon) ? illustrations[icon as keyof typeof illustrations] : null;
   return (
-    <div className="mb-3 flex h-9 items-center gap-2.5">
-      <ToolIcon name={icon} size="sm" className="size-8 rounded-[9px] [&_svg]:size-[22px]" />
-      <h2 id={id} className="text-[18px] leading-6 font-medium tracking-[-0.01em] text-ink-2">{title}</h2>
-      {aside ? <span className="num text-[13px] text-ink-muted">{aside}</span> : null}
+    <div className="mb-2 flex min-h-10 items-center gap-2.5">
+      {art ? <StudyArt name={art} className="size-6 shrink-0" /> : <CaliberGlyph name={icon as CaliberIconName} size={22} />}
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+        <h2 id={id} className="text-[17px] leading-6 font-semibold tracking-tight text-ink">{title}</h2>
+        {aside ? <span className="num text-[13px] leading-5 text-ink-muted">{aside}</span> : null}
+      </div>
       {href && cta ? (
-        <Link href={href} className="group ml-auto inline-flex h-8 items-center gap-1 rounded-full border border-line bg-surface px-3 text-[13px] font-medium text-ink no-underline hover:border-line-strong hover:bg-surface-2">
+        <Link href={href} className="group ml-auto inline-flex min-h-11 shrink-0 items-center gap-1 text-[14px] font-medium text-ink-2 no-underline hover:text-ink">
           {cta}
-          <ChevronRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </Link>
       ) : null}
     </div>

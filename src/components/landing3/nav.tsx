@@ -24,6 +24,20 @@ export function LandingNav({ search = false, inner = "max-w-[1240px] px-5 md:px-
   const [scrolled, setScrolled] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const reduced = useReducedMotion();
+  const opener = React.useRef<HTMLButtonElement>(null);
+  const menu = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (!open) return;
+    const trigger = opener.current;
+    menu.current?.querySelector("button")?.focus();
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const close = () => setOpen(false);
+    desktop.addEventListener("change", close);
+    return () => {
+      desktop.removeEventListener("change", close);
+      trigger?.focus({preventScroll: true});
+    };
+  }, [open]);
   React.useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);
     on();
@@ -94,10 +108,10 @@ export function LandingNav({ search = false, inner = "max-w-[1240px] px-5 md:px-
             <Button asChild shape="round" className="hidden px-5 md:inline-flex">
               <Link href="/sign-in?start=1">Start free</Link>
             </Button>
-            <Button asChild size="sm" shape="round" className="md:hidden">
+            <Button asChild size="sm" shape="round" className={cn("md:hidden", !scrolled && !search && "hidden")}>
               <Link href="/sign-in?start=1">Start free</Link>
             </Button>
-            <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="grid size-11 place-items-center rounded-sm text-ink lg:hidden">
+            <button ref={opener} aria-expanded={open} type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="grid size-11 place-items-center rounded-sm text-ink lg:hidden">
               <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
                 <path d="M3 6h14M3 10h14M3 14h14" />
               </svg>
@@ -109,6 +123,20 @@ export function LandingNav({ search = false, inner = "max-w-[1240px] px-5 md:px-
       <AnimatePresence>
         {open ? (
           <motion.div
+            ref={menu}
+            onKeyDown={e => {
+              if (e.key === "Escape") setOpen(false);
+              if (e.key !== "Tab") return;
+              const links = e.currentTarget.querySelectorAll<HTMLElement>("button,a[href]");
+              const first = links[0], last = links[links.length - 1];
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
+            }}
             role="dialog"
             aria-modal="true"
             aria-label="Menu"

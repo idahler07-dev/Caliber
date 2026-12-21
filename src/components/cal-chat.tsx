@@ -77,22 +77,13 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-/* The arrow on a starter row: up and to the right. */
-function Diagonal({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 11l6-6M6.5 5H11v4.5" />
-    </svg>
-  );
-}
-
 /* Writes the newest answer in a few words at a time: about a second, however long it is. */
 function useTypewriter(text: string | null, on: boolean) {
   const words = React.useMemo(() => (text ? text.split(/(\s+)/) : []), [text]);
   const [n, setN] = React.useState(0);
   React.useEffect(() => {
-    if (!text || !on) return;
     setN(0);
+    if (!text || !on) return;
     const step = Math.max(1, Math.ceil(words.length / 50));
     const id = window.setInterval(() => {
       setN((v) => {
@@ -132,7 +123,7 @@ export function CalChat({
   const [capped, setCapped] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [fresh, setFresh] = React.useState<number | null>(null); // the answer that is writing itself in
-  const answerArrived = React.useRef(false);
+
   const jump = React.useRef(false); // an old chat just loaded: start at its end, no smooth scroll
   const logRef = React.useRef<HTMLDivElement>(null);
   const boxRef = React.useRef<HTMLTextAreaElement>(null);
@@ -169,14 +160,6 @@ export function CalChat({
     el.style.height = `${Math.min(el.scrollHeight, 168)}px`;
   }, [text]);
 
-  // a reply just landed: it is the one that writes itself in
-  React.useEffect(() => {
-    if (answerArrived.current) {
-      answerArrived.current = false;
-      setFresh(messages.length - 1);
-    }
-  }, [messages.length]);
-
   const lastAnswer = messages.map((m) => m.role).lastIndexOf("assistant");
   const typing = useTypewriter(fresh !== null ? (messages[fresh]?.content ?? null) : null, !reduced);
 
@@ -199,24 +182,51 @@ export function CalChat({
     }
   }, [fresh, landed]);
 
-  // on the start screen Cal waves hello once, then idles (blinks, glances, follows the pointer)
-  const waveRef = React.useRef(big.wave);
-  waveRef.current = big.wave;
-  const started0 = messages.length > 0;
-  React.useEffect(() => {
-    if (!loaded || started0) return;
-    const t = window.setTimeout(() => void waveRef.current(1), 700);
-    return () => window.clearTimeout(t);
-  }, [loaded, started0]);
+  // Measure the greeting before React swaps it for the reply. Animate the
+  // actual reply avatar, so it stays attached to its row during scrolling.
+  const origin = React.useRef<DOMRect | null>(null);
+  const flight = React.useRef<Promise<void> | null>(null);
+  const avatar = small.root;
+  React.useLayoutEffect(() => {
+    const from = origin.current;
+    const node = avatar.current;
+    const log = logRef.current;
+    if (!from || !node || !log || !busy) return;
+    origin.current = null;
+    log.scrollTop = log.scrollHeight;
+    const to = node.getBoundingClientRect();
+    const bounds = log.getBoundingClientRect();
+    if (reduced || from.top < bounds.top || from.bottom > bounds.bottom || to.top < bounds.top) return;
+    const dx = from.x - to.x + (from.width - to.width) / 2;
+    const dy = from.y - to.y + (from.height - to.height) / 2;
+    const scale = from.width / to.width;
+    const lift = Math.min(48, from.top - bounds.top);
+    const motion = node.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, offset: 0 },
+      { transform: `translate(${dx * 0.63}px, ${dy - lift}px) scale(${scale * 0.74})`, offset: 0.34 },
+      { transform: "translateY(2px) scale(1.08, .91)", offset: 0.84 },
+      { transform: "none" },
+    ], { duration: 540, easing: "cubic-bezier(.32,0,.24,1)" });
+    // Capture the current promise before a resize can cancel the animation.
+    flight.current = motion.finished.then(() => undefined, () => undefined);
+    const stop = () => motion.cancel();
+    window.addEventListener("resize", stop);
+    return () => {
+      window.removeEventListener("resize", stop);
+      stop();
+    };
+  }, [avatar, busy, reduced]);
 
   async function send(message: string) {
     if (!message.trim() || busy) return;
+    flight.current = null;
+    origin.current = big.root.current?.getBoundingClientRect() ?? null;
     setBusy(true);
     setError(null);
     setFresh(null);
     setMessages((m) => [...m, { role: "user", content: message }]);
     setText("");
-    small.setLoading(true);
+    const loader = window.setTimeout(() => small.setLoading(true), origin.current && !reduced ? 540 : 0);
     try {
       const res = await fetch("/api/cal", {
         method: "POST",
@@ -224,6 +234,7 @@ export function CalChat({
         body: JSON.stringify({ message, conversationId: convoId, contextPath: path }),
       });
       const d = await res.json().catch(() => ({}));
+      await flight.current;
       if (res.status === 402) {
         setCapped(true);
         setLeft(0);
@@ -242,11 +253,12 @@ export function CalChat({
         u.searchParams.delete("attempt");
         window.history.replaceState(window.history.state, "", u);
       }
-      answerArrived.current = true;
+      setFresh(messages.length + 1);
       setMessages((m) => [...m, { role: "assistant", content: d.reply, ...(Array.isArray(d.actions) ? { actions: d.actions } : {}) }]);
     } catch {
       setError("Cal could not answer. Try again.");
     } finally {
+      window.clearTimeout(loader);
       small.setLoading(false);
       setBusy(false);
     }
@@ -269,18 +281,21 @@ export function CalChat({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div ref={logRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto" aria-live="polite" data-testid="cal-log">
-        <AnimatePresence mode="wait" initial={false}>
+      <div className="sr-only" role="status">{busy ? "Cal is thinking" : fresh === null ? "" : messages[fresh]?.content}</div>
+      <div ref={logRef} className="relative isolate flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain [overflow-wrap:anywhere]" data-testid="cal-log">
+
           {!loaded ? null : !started ? (
             <motion.div
               key="start"
-              className="m-auto flex w-full max-w-[520px] flex-col items-center py-8 text-center"
+              className="m-auto flex w-full max-w-[520px] flex-col items-center py-5 text-center"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, y: -8, transition: { duration: 0.18 } }}
               transition={{ duration: 0.3, ease: EASE }}
             >
-              <CalStage stage={big} title="Cal" />
+              <button type="button" aria-label="Say hi to Cal" className="grid shrink-0 cursor-pointer rounded-full" onClick={() => void big.play("wiggle")}>
+                <CalStage stage={big} title="Cal" />
+              </button>
               <p className="mt-6 text-[22px] leading-[30px] font-semibold tracking-[-0.01em] text-ink max-sm:mt-5 max-sm:text-[20px] max-sm:leading-7">{hi}</p>
               <p className="mt-1.5 text-[15px] leading-6 text-ink-muted">Ask about colleges, deadlines, essays or the SAT.</p>
               {suggestions.length > 0 ? (
@@ -289,12 +304,16 @@ export function CalChat({
                     <li key={s} className={cn(i > 0 && "border-t border-line-subtle")}>
                       <button
                         type="button"
+                        onPointerEnter={(e) => !reduced && big.lookAt(e.currentTarget)}
+                        onPointerLeave={() => big.lookAt(null)}
+                        onFocus={(e) => !reduced && big.lookAt(e.currentTarget)}
+                        onBlur={() => big.lookAt(null)}
                         onClick={() => void send(s)}
                         disabled={busy || capped}
-                        className="group flex h-12 w-full cursor-pointer items-center justify-between gap-4 px-5 text-left text-[15px] text-ink transition-colors duration-150 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="group flex min-h-12 w-full py-2 cursor-pointer items-center justify-between gap-4 px-5 text-left text-[15px] text-ink transition-colors duration-150 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60"
                       >
-                        <span className="truncate">{s}</span>
-                        <Diagonal className="size-4 shrink-0 text-ink-muted transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
+                        <span>{s}</span>
+                        <ArrowRight className="size-4 shrink-0 text-ink-muted transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-ink" />
                       </button>
                     </li>
                   ))}
@@ -302,7 +321,7 @@ export function CalChat({
               ) : null}
             </motion.div>
           ) : (
-            <motion.ol key="chat" className="mx-auto flex w-full max-w-[720px] flex-col gap-6 pt-6 pb-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+            <motion.ol key="chat" className="mx-auto flex w-full max-w-[720px] flex-col gap-6 pt-6 pb-4" initial={false}>
               {messages.map((m, i) =>
                 m.role === "user" ? (
                   <motion.li
@@ -311,7 +330,7 @@ export function CalChat({
                     className="max-w-[80%] self-end rounded-[18px] bg-surface-2 px-4 py-2.5 text-[15px] leading-6 whitespace-pre-line text-ink"
                     initial={reduced ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, ease: EASE }}
+                    transition={{ duration: 0.25, ease: EASE, delay: busy && i === 0 && !reduced ? 0.38 : 0 }}
                   >
                     {m.content}
                   </motion.li>
@@ -331,7 +350,7 @@ export function CalChat({
                     className="min-w-0 flex-1 rounded-[16px] border border-line bg-surface px-5 py-4"
                     initial={reduced ? false : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, ease: EASE, delay: 0.1 }}
+                    transition={{ duration: 0.25, ease: EASE, delay: messages.length === 1 && !reduced ? 0.45 : 0.1 }}
                   >
                     <p className="text-[12px] leading-4 font-medium text-ink-muted">Cal</p>
                     <p className="cal-thinking mt-1.5 text-[15px] leading-6">Thinking…</p>
@@ -340,12 +359,11 @@ export function CalChat({
               ) : null}
             </motion.ol>
           )}
-        </AnimatePresence>
       </div>
 
       <div className="mx-auto w-full max-w-[720px] shrink-0 pt-3">
         {error ? (
-          <p role="alert" className="mb-2 text-[14px] text-bad">
+          <p role="alert" className="mb-2 text-[14px] text-bad-ink">
             {error}
           </p>
         ) : null}
@@ -394,9 +412,12 @@ export function CalChat({
                 value={text}
                 maxLength={2000}
                 rows={1}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  if (!started && !text && e.target.value) void big.play("nod");
+                  setText(e.target.value);
+                }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault();
                     void send(text);
                   }
@@ -408,7 +429,7 @@ export function CalChat({
                 type="submit"
                 aria-label="Send"
                 disabled={busy || !text.trim()}
-                className="press grid size-9 shrink-0 cursor-pointer place-items-center rounded-[10px] bg-brand text-white transition-colors duration-150 hover:bg-brand-deep disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-muted"
+                className="press grid size-11 shrink-0 cursor-pointer place-items-center rounded-[10px] bg-brand-deep text-white transition-colors duration-150 hover:bg-ink disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-muted"
               >
                 <ArrowUp className="size-[18px]" aria-hidden="true" />
               </button>

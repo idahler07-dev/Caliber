@@ -108,7 +108,7 @@ export function ExploreView({
   const [tests, setTests] = React.useState<Set<TestKey>>(new Set());
   const [state, setState] = React.useState<string>("ALL");
   const [sort, setSort] = React.useState<SortKey>("best");
-  const [visibleCount, setVisibleCount] = React.useState(50);
+  const [visibleCount, setVisibleCount] = React.useState(12);
   const [sheetOpen, setSheetOpen] = React.useState(false);
 
   const states = React.useMemo(() => [...new Set(colleges.map((c) => c.state))].sort(), [colleges]);
@@ -139,7 +139,7 @@ export function ExploreView({
     });
   }, [ordered, search, aid, fit, tests, state]);
 
-  React.useEffect(() => setVisibleCount(50), [search, aid, fit, tests, state, sort]);
+  React.useEffect(() => setVisibleCount(12), [search, aid, fit, tests, state, sort]);
   const visible = filtered.slice(0, visibleCount);
   const fullNeed = filtered.filter((c) => c.meetsFullNeedIntl).length;
   const isfaa = filtered.filter((c) => c.isfaaAccepted).length;
@@ -188,17 +188,17 @@ export function ExploreView({
           {isSignedIn ? <FilterMenu label="Fit" options={FIT} value={fit} onChange={setFit} /> : null}
           <FilterMenu label="Testing" options={TEST} value={tests} onChange={setTests} />
           <div className="w-[132px]">
-            <SelectSheet label="State" value={state} options={stateOptions} onChange={setState} searchable searchPlaceholder="Search states" className={cn("h-8", state !== "ALL" && "shadow-[inset_0_0_0_1.5px_var(--ink)]")} triggerView={state === "ALL" ? "State" : state} />
+            <SelectSheet label="State" value={state} options={stateOptions} onChange={setState} searchable searchPlaceholder="Search states" className={cn("h-10", state !== "ALL" && "shadow-[inset_0_0_0_1.5px_var(--ink)]")} triggerView={state === "ALL" ? "State" : state} />
           </div>
           <div className="ml-auto flex items-center gap-3">
             {counts}
             <div className="w-[168px]">
-              <SelectSheet label="Sort" value={sort} options={(Object.keys(SORT) as SortKey[]).map((k) => ({ value: k, label: SORT[k] }))} onChange={setSort} align="end" className="h-8" triggerView={<span><span className="text-muted-foreground">Sort: </span>{SORT[sort]}</span>} />
+              <SelectSheet label="Sort" value={sort} options={(Object.keys(SORT) as SortKey[]).map((k) => ({ value: k, label: SORT[k] }))} onChange={setSort} align="end" className="h-10" triggerView={<span><span className="text-muted-foreground">Sort: </span>{SORT[sort]}</span>} />
             </div>
           </div>
         </div>
         {chips.length ? (
-          <div className="flex h-8 items-center gap-1.5 py-1">
+          <div className="flex h-10 items-center gap-1.5 py-1">
             {chips.map((c) => (
               <ActiveChip key={c.key} label={c.label} onClear={c.clear} />
             ))}
@@ -217,7 +217,7 @@ export function ExploreView({
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="press flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-3 text-[13px] font-semibold text-white"
+            className="press flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-3 text-[13px] font-semibold text-white"
           >
             <Sliders className="size-3.5" aria-hidden="true" />
             Filters{chips.length ? <span className="num">· {chips.length}</span> : null}
@@ -347,12 +347,12 @@ export function ExploreView({
                   <li key={c.id} className="border-b border-line-subtle px-4 py-3 last:border-b-0">
                     <div className="flex items-start gap-3">
                       <CollegeLogo name={c.name} slug={c.slug} size={36} />
-                      <Link href={`/colleges/${c.slug}`} className="t-row line-clamp-2 min-w-0 flex-1 pt-0.5 text-ink no-underline active:opacity-70">
+                      <Link href={`/colleges/${c.slug}`} className="t-row min-w-0 flex-1 pt-0.5 text-ink no-underline active:opacity-70">
                         {c.name}
                       </Link>
                       {isSignedIn ? <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} /> : null}
                     </div>
-                    <p className="num mt-1.5 text-[13px] text-muted-foreground">{facts.join(" · ")}</p>
+                    <p className="num mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-2">{facts.map(f => <span key={f}>{f}</span>)}</p>
                     {badges.length ? (
                       <div className="mt-1.5 flex flex-wrap gap-1">
                         {badges.map((b) => (
@@ -370,8 +370,8 @@ export function ExploreView({
                 Showing {visible.length.toLocaleString("en-US")} of {filtered.length.toLocaleString("en-US")}
               </span>
               {visible.length < filtered.length ? (
-                <Button variant="secondary" size="sm" onClick={() => setVisibleCount((n) => n + 50)}>
-                  Show 50 more
+                <Button variant="secondary" size="sm" onClick={() => setVisibleCount((n) => n + 12)}>
+                  Show {Math.min(12, filtered.length - visible.length)} more
                 </Button>
               ) : null}
             </div>
@@ -395,7 +395,7 @@ function toggled<T>(set: Set<T>, k: T): Set<T> {
 
 function SearchBox({ value, onChange, className }: { value: string; onChange: (v: string) => void; className?: string }) {
   return (
-    <label className={cn("relative flex h-8 items-center", className)}>
+    <label className={cn("relative flex h-10 items-center", className)}>
       <span className="sr-only">Search colleges or majors</span>
       <Search className="pointer-events-none absolute left-2.5 size-4 text-ink-muted" aria-hidden="true" />
       <input
@@ -403,8 +403,8 @@ function SearchBox({ value, onChange, className }: { value: string; onChange: (v
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search colleges, states, majors"
-        aria-label="Search colleges or majors"
-        className="size-full rounded-[8px] bg-white pr-2.5 pl-8 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none placeholder:text-dis focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm"
+        aria-label="Search colleges or majors, cities or states"
+        className="size-full rounded-[8px] bg-white pr-2.5 pl-8 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none placeholder:text-ink-muted focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm"
       />
     </label>
   );
@@ -413,7 +413,7 @@ function SearchBox({ value, onChange, className }: { value: string; onChange: (v
 function FilterMenu<K extends string>({ label, options, value, onChange }: { label: string; options: Record<K, string>; value: Set<K>; onChange: (v: Set<K>) => void }) {
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger className={cn(SELECT_TRIGGER, "h-8 w-auto gap-1.5 px-2.5 text-[13px]", value.size > 0 && "shadow-[inset_0_0_0_1.5px_var(--ink)]")}>
+      <DropdownMenu.Trigger className={cn(SELECT_TRIGGER, "h-10 w-auto gap-1.5 px-2.5 text-[13px]", value.size > 0 && "shadow-[inset_0_0_0_1.5px_var(--ink)]")}>
         {label}
         {value.size ? <span className="num grid size-[18px] place-items-center rounded-full bg-ink text-[11px] font-semibold text-white">{value.size}</span> : null}
         <ChevronDown className="size-3.5 text-ink-muted transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
@@ -465,7 +465,7 @@ function RailChip({ on, onClick, children }: { on: boolean; onClick: () => void;
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "press inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap",
+        "press inline-flex h-10 shrink-0 cursor-pointer items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap",
         on ? "bg-ink text-white" : "bg-white text-ink-2 shadow-[inset_0_0_0_1px_var(--border-default)]",
       )}
     >

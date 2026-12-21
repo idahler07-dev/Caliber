@@ -204,6 +204,7 @@ const APPLY_TABS = [
 const SAT_TABS = [
   { href: "/sat", label: "Overview" },
   { href: "/sat/bank", label: "Bank" },
+  { href: "/sat/vocab", label: "Vocab" },
   { href: "/sat/practice", label: "Focus" },
   { href: "/sat/tests", label: "Tests" },
   { href: "/sat/review", label: "Review" },
@@ -237,7 +238,7 @@ export function PageHeader({
     ?.filter((t) => path === t.href || path.startsWith(`${t.href}/`))
     .sort((x, y) => y.href.length - x.href.length)[0]?.href;
   return (
-    <div className="pt-2 pb-8 max-md:pb-5">
+    <div className="pt-2 pb-2">
       <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-stretch max-md:gap-4">
         <div className="min-w-0">
           <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">{title}</h1>

@@ -10,7 +10,7 @@ export type Way = { href: string; title: string; line: string; icon: Icon };
 export function MoreWays({ ways, title = "More ways to practice", className }: { ways: Way[]; title?: string; className?: string }) {
   return (
     <Tile title={title} className={className}>
-      <ul className="-mx-2 -mt-2 grid gap-x-4 sm:grid-cols-2">
+      <ul className="-mx-2 -mt-2 grid grid-cols-1 gap-x-4 sm:grid-cols-2">
         {ways.map((w) => (
           <li key={w.href}>
             <Link
@@ -19,8 +19,8 @@ export function MoreWays({ ways, title = "More ways to practice", className }: {
             >
               <IconChip icon={w.icon} size="lg" className="size-9 rounded-[10px]" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-ink">{w.title}</span>
-                <span className="block truncate text-[13px] text-muted-foreground">{w.line}</span>
+                <span className="block text-sm font-medium text-ink">{w.title}</span>
+                <span className="block text-[13px] text-muted-foreground">{w.line}</span>
               </span>
               <ArrowRight aria-hidden="true" className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5")} />
             </Link>

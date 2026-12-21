@@ -16,7 +16,7 @@ export function SettingsNav() {
   const path = usePathname();
   return (
     <nav aria-label="Settings" className="no-scrollbar -mx-4 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0">
-      <ul className="flex gap-6">
+      <ul className="flex justify-between gap-2 sm:justify-start sm:gap-6">
         {TABS.map((t) => {
           const on = path === t.href;
           return (
@@ -25,7 +25,7 @@ export function SettingsNav() {
                 href={t.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex h-11 items-center text-sm whitespace-nowrap transition-colors",
+                  "relative inline-flex h-11 items-center text-[13px] whitespace-nowrap sm:text-sm transition-colors",
                   on ? "font-medium text-ink" : "text-ink-2 hover:text-ink",
                 )}
               >

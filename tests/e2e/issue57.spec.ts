@@ -66,10 +66,24 @@ test.describe("free tools", () => {
     for (const p of ["/tools/english-converter", "/tools/round-checker", "/tools/essay-grader"]) expect(xml).toContain(p);
   });
 
+  test("the product story is selectable without scrolling through animation", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const preview = page.getByRole("region", { name: "Product preview" });
+    await preview.getByRole("button", { name: "Essays", exact: true }).click();
+    await expect(preview.getByText("Personal statement", { exact: true }).first()).toBeVisible();
+    await preview.getByRole("button", { name: "SAT", exact: true }).click();
+    await expect(preview.getByText(/park size|larger parks/i).first()).toBeVisible();
+  });
+
   test("landing shows the live preview, the college band and one footer note", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Get into the right college");
-    await expect(page.getByRole("img", { name: /Caliber playing by itself/ }).first()).toBeAttached();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your US college plan");
+    const preview = page.getByRole("region", { name: "Product preview" });
+    await expect(preview).toBeVisible();
+    for (const name of ["Colleges", "Essays", "SAT"]) {
+      await expect(preview.getByRole("button", { name, exact: true })).toBeVisible();
+    }
     await expect(page.getByRole("region", { name: "Colleges in Caliber" })).toBeVisible();
     await expect(page.locator("footer")).toContainText("Not affiliated with College Board or any college.");
     await expect(page.getByText("Caliber is not affiliated with these colleges.")).toHaveCount(0);

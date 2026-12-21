@@ -17,7 +17,8 @@
  * vector-sharp at every size. Rule: never more than one Cal on a screen.
  */
 import * as React from "react";
-import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue, type Transition } from "motion/react";
+import { useReducedMotion } from "./use-reduced-motion";
+import { animate, motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, type MotionValue, type Transition } from "motion/react";
 import { cn } from "@/lib/utils";
 
 const EYE = "#2B1203";
