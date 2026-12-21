@@ -4,13 +4,14 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Check } from "@/components/ui/icons";
 import { CalStage, useCalStage } from "@/components/ui/cal-stage";
+import { RouteArt } from "./route-art";
 import { cn } from "@/lib/utils";
 
 type Step = { id: string; title: string; href: string; done: boolean; minutes?: number };
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function HomeHero({ title, steps, cta, say }: { title: string; steps: Step[]; cta: { label: string; href: string }; say: string }) {
-  const cal = useCalStage(94);
+  const cal = useCalStage(88);
   const reduced = useReducedMotion();
   const [expanded, setExpanded] = React.useState(false);
   const current = steps.find((s) => !s.done);
@@ -22,14 +23,14 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
       className="relative overflow-hidden rounded-[20px] border border-line bg-surface"
     >
       <div className="@container">
-        <div className="relative isolate flow-root bg-[#fffaef]">
-          <div className="absolute inset-x-0 bottom-0 h-[clamp(148px,40cqw,208px)] @min-[580px]:left-[34%] @min-[580px]:h-full">
-            <div className="absolute inset-0 bg-[url('/quad.webp')] bg-cover bg-right-bottom [mask-image:linear-gradient(transparent,black_27%)] @min-[580px]:[mask-image:linear-gradient(to_right,transparent_8%,black_44%)]" />
-            <button type="button" aria-label="Say hello to Cal" className="absolute bottom-[6%] left-[24%] origin-bottom rounded-full scale-75 @min-[580px]:scale-100" onClick={() => void cal.play("wiggle")}>
+        <div className="relative isolate flow-root bg-[#faf8f1]">
+          <div className="absolute right-0 bottom-0 aspect-[500/220] w-full max-w-[470px] @min-[580px]:w-[52%] @min-[580px]:max-w-none">
+            <RouteArt />
+            <button type="button" aria-label="Say hello to Cal" className="absolute bottom-[11%] left-[40%] -translate-x-1/2 origin-bottom scale-[0.72] rounded-full @min-[780px]:scale-100" onClick={() => void cal.play("wiggle")}>
               <CalStage stage={cal} title="Cal" />
             </button>
           </div>
-          <div className="relative mb-[clamp(148px,40cqw,208px)] w-full p-5 pb-0 @min-[580px]:mb-0 @min-[580px]:w-[49%] @min-[580px]:p-6 @min-[820px]:p-8">
+          <div className="relative mb-[clamp(125px,44cqw,207px)] w-full p-5 pb-0 @min-[580px]:mb-0 @min-[580px]:w-[49%] @min-[580px]:p-6 @min-[820px]:p-8">
             {current && <p className="mb-2 text-[13px] font-medium text-[#745337]">{title}{current.minutes ? ` · ${current.minutes} min` : ""}</p>}
             <h2 className="text-[24px] leading-tight font-semibold tracking-tight text-balance text-[#231e19] @min-[820px]:text-[28px]">{current?.title ?? title}</h2>
             <p className="mt-2 max-w-[37ch] text-[15px] leading-[22px] text-[#53483c]">{say}</p>

@@ -3,6 +3,7 @@ import { formatInTimeZone } from "date-fns-tz";
 import { Check, ChevronRight } from "@/components/ui/icons";
 import { CountUp } from "@/components/ui/kit";
 import { CollegeLogo } from "@/components/ui/data";
+import { AskCalLink } from "@/components/ui/ask-cal-link";
 import { CardHeading } from "@/components/home/card-heading";
 import { HomeMark } from "@/components/home/marks";
 import { SectionHead } from "@/components/ui/section-head";
@@ -188,7 +189,7 @@ export default async function HomePage() {
     <div className="relative pb-20">
       <div className="@container relative mx-auto max-w-[1000px] pt-4 md:pt-6">
         {/* greeting and the SAT countdown */}
-        <header className="flex flex-wrap items-start justify-between gap-x-10 gap-y-1">
+        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
             <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-ink max-md:text-[28px] max-md:leading-9">
               {greeting}, <span className="text-ink-muted">{firstName}</span>
@@ -198,6 +199,7 @@ export default async function HomePage() {
               {classOf ? <span className="num rounded-full border border-line bg-surface px-2 py-px text-[12px] text-ink-2">Class of &rsquo;{String(classOf).slice(-2)}</span> : null}
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-3">
           <section aria-label="SAT countdown" className="shrink-0">
             {satDate && <p className="text-sm text-ink-muted">SAT countdown</p>}
             {satDate ? (
@@ -212,12 +214,14 @@ export default async function HomePage() {
               </>
             ) : (
               <>
-                <Link href="/profile" className="mt-2.5 inline-flex h-9 items-center rounded-full bg-surface-2 px-4 text-[14px] font-medium text-ink no-underline hover:bg-surface-3">
-                  Choose your SAT date
+                <Link href="/profile" className="inline-flex h-11 items-center rounded-full bg-surface-2 px-4 text-[14px] font-medium text-ink no-underline hover:bg-surface-3">
+                  Set SAT date
                 </Link>
               </>
             )}
           </section>
+          <AskCalLink />
+          </div>
         </header>
 
         <div className="mt-5">
@@ -343,14 +347,23 @@ export default async function HomePage() {
               </div>
             ) : (
               <Link href="/colleges/explore" className={cn(CARD, "group block no-underline hover:border-line-strong")}>
-                <div className="px-5 pt-5">
-                  <p className="text-lg font-semibold tracking-tight text-ink">Build your college list</p>
-                  <p className="mt-1 max-w-[36ch] text-sm leading-5 text-ink-muted">Save schools to see how many are a reach, a match or a safety.</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ink group-hover:underline">
-                    Find colleges <ChevronRight className="size-4" aria-hidden="true" />
-                  </span>
+                <div className="flex items-center justify-between gap-4 p-5">
+                  <div>
+                    <p className="text-lg font-semibold tracking-tight text-ink">Build your college list</p>
+                    <p className="mt-1 max-w-[34ch] text-sm leading-5 text-ink-muted">Save schools to see your reach, match and safety mix.</p>
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ink group-hover:underline">
+                      Find colleges <ChevronRight className="size-4" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <svg aria-hidden="true" viewBox="0 0 90 92" className="w-1/4 max-w-24 shrink-0">
+                    <rect x="11" y="12" width="54" height="70" rx="8" transform="rotate(-12 38 47)" fill="#dae6df" />
+                    <g transform="rotate(9 51 47)">
+                      <rect x="24" y="11" width="54" height="70" rx="8" fill="#fffaf2" stroke="#dedbd0" strokeWidth="2"/>
+                      <path d="M55 10h13v27l-6.5-5-6.5 5Z" fill="#e48a54" />
+                      <path d="M36 48h29M36 57h20" stroke="#b5c7bd" strokeLinecap="round" strokeWidth="4" />
+                    </g>
+                  </svg>
                 </div>
-                <div aria-hidden="true" className="aspect-[3/1] bg-[url('/campus.webp')] bg-cover bg-bottom [mask-image:linear-gradient(transparent,black_14%)]" />
               </Link>
             )}
           </section>

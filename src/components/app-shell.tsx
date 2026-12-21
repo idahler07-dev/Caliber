@@ -30,7 +30,7 @@ import {
 import { Home, Campus, Checklist, Pen, Wallet, Book, Chat, Search } from "@/components/icons/navigation";
 import type { Icon as IconType } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/controls";
-import { Cal } from "@/components/ui/cal";
+import { AskCalLink } from "@/components/ui/ask-cal-link";
 import { CaliberLogo, CaliberMark } from "@/components/ui/logo";
 import { ToolTile } from "@/components/landing/tool-tile";
 import { FREE_TOOLS, type ToolId } from "@/lib/free-tools";
@@ -327,7 +327,8 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
         >
           <div
             className={cn(
-              "sticky top-0 z-30 hidden h-14 items-center gap-3 border-b px-6 transition-[border-color] duration-200 md:flex xl:px-8",
+              pathname !== "/home" && "md:flex",
+              "sticky top-0 z-30 hidden h-14 items-center gap-3 border-b px-6 transition-[border-color] duration-200 xl:px-8",
               "bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-blur-[12px]",
               scrollTop > 4 ? "border-line-subtle" : "border-transparent",
             )}
@@ -341,16 +342,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                 <span className="truncate font-medium text-ink" aria-current="page">{title[1]}</span>
               </nav>
             ) : null}
-            {/* On the Cal page itself Cal is already here: no second Cal in the bar */}
-            {isMatch(pathname, ["/cal"]) ? null : (
-            <Link
-              href="/cal"
-              className="press ml-auto inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-line bg-surface pr-3 pl-1.5 text-[13px] leading-[18px] font-medium text-ink no-underline shadow-xs hover:border-line-strong hover:bg-surface-2"
-            >
-              <Cal size={20} alive={false} shadow={false} />
-              Ask Cal
-            </Link>
-            )}
+            {!isMatch(pathname, ["/cal", "/home"]) && <div className="ml-auto"><AskCalLink /></div>}
           </div>
 
           <main id="main" className="mx-auto w-full max-w-[1200px] min-w-0 px-5 pb-[calc(80px+env(safe-area-inset-bottom))] md:px-6 md:pb-16 xl:px-10">
