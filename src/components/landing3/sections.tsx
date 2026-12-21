@@ -44,7 +44,7 @@ export function Hero({ total }: { total: string }) {
           </Link>
         </motion.div>
       </div>
-      <div className="mx-auto mt-9 w-full max-w-[1240px] px-4 md:mt-12 md:px-10">
+      <div className="mx-auto mt-9 w-full max-w-[1360px] px-4 md:mt-12 md:px-10">
         <LivePreview />
       </div>
     </section>
