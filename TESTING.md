@@ -141,7 +141,7 @@ Each phase merges only when its own gates pass, on top of "Every page" above.
 
 Signed-in page tests use the app's demo sign-in (`DEMO_MODE=true`), which the app turns off whenever `VERCEL_ENV` is `production`. `tests/e2e/auth.setup.ts` signs in a test student once, finishes onboarding through `/api/onboarding` (time zone Asia/Tashkent, so times are never checked only in UTC), and saves the session for every signed-in test.
 
-The email-code tests still need a test mailbox or the `outbox` mail transport read from disk; they stay `fixme` until then.
+Email codes are tested for real in `tests/e2e/sign-in.spec.ts`: CI runs with `MAIL_TRANSPORT=outbox`, so the server writes each email to `.data/outbox`, and the tests read the 6-digit code from there. They cover sign-up (new email: "Confirm your email", code creates the account, opens onboarding), sign-in (existing account: "Your sign-in code", opens Home) and a wrong code. Expired code and too many tries are still `fixme`.
 
 ## Open questions
 

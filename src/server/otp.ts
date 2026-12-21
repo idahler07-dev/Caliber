@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { isDisposableEmail, normalizeEmail } from "@/lib/disposable-emails";
 import { safeNextPath } from "@/lib/safe-redirect";
-import { sendOtpEmail } from "@/server/mail";
+import { MailSendError, sendOtpEmail } from "@/server/mail";
 import {
   checkAndIncrementRateLimit,
   checkRateLimit,
@@ -43,7 +43,7 @@ export type RequestOtpResult =
   | { ok: true; email: string; resendAfterSeconds: number }
   | {
       ok: false;
-      reason: "invalid_email" | "disposable_email" | "cooldown" | "rate_limited";
+      reason: "invalid_email" | "disposable_email" | "cooldown" | "rate_limited" | "send_failed";
       retryAfterSeconds?: number;
     };
 
@@ -118,14 +118,28 @@ export async function requestEmailOtp({
     }),
   ]);
 
+  // The link in the email. On Vercel without AUTH_URL, use the project's production address, never localhost.
+  const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
   const baseUrl =
     process.env.AUTH_URL ??
     process.env.NEXT_PUBLIC_APP_URL ??
-    "http://localhost:3000";
+    (vercelUrl ? `https://${vercelUrl}` : "http://localhost:3000");
   const safeNext = safeNextPath(nextPath, "/home");
   const signInUrl = `${baseUrl}/sign-in?email=${encodeURIComponent(email)}&next=${encodeURIComponent(safeNext)}`;
 
-  await sendOtpEmail({ to: email, code, signInUrl });
+  // No account with this email yet means the code creates one (sign-up), so the email says so.
+  const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+
+  try {
+    await sendOtpEmail({ to: email, code, signInUrl, newAccount: !existing });
+  } catch (error) {
+    if (!(error instanceof MailSendError)) throw error;
+    // The email never left: drop the unused code and the 30 s wait so the student can try again at once.
+    console.error("OTP email not sent:", error.message);
+    await prisma.verificationToken.deleteMany({ where: { identifier } });
+    await resetRateLimit(`otp:cooldown:${email}`);
+    return { ok: false, reason: "send_failed" };
+  }
 
   return { ok: true, email, resendAfterSeconds: 30 };
 }
