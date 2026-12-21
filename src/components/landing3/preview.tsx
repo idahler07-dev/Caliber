@@ -930,8 +930,8 @@ export function LivePreview() {
             aria-pressed={on}
             onClick={() => select(i)}
             className={cn(
-              "group relative flex flex-col items-center gap-1.5 overflow-hidden rounded-2xl border bg-surface p-2 pb-2.5 text-center transition-[border-color,box-shadow,opacity] duration-300 md:flex-row md:gap-3 md:p-2.5 md:pr-4 md:text-left",
-              on ? "border-line shadow-md" : "border-line-subtle opacity-80 hover:opacity-100",
+              "group relative flex flex-col items-center gap-1.5 overflow-hidden rounded-2xl border bg-surface p-2 pb-2.5 text-center transition-[border-color,box-shadow] duration-300 md:flex-row md:gap-3 md:p-2.5 md:pr-4 md:text-left",
+              on ? "border-line shadow-md" : "border-line-subtle hover:border-line",
             )}
           >
             <ChapterArt id={c.id} on={on} />
