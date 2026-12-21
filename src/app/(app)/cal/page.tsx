@@ -14,7 +14,7 @@ export default async function CalPage({ searchParams }: { searchParams: Promise<
   return (
     // Fills the page: the conversation scrolls, the ask box stays at the bottom.
     // Laptop: panel height less its 56px bar; the main's bottom padding is taken back. Phone: between the top bar and the tabs.
-    <div className="flex h-[calc(100dvh-56px-80px-env(safe-area-inset-bottom))] min-h-[460px] flex-col md:-mb-16 md:h-[calc(100dvh-16px-56px-2px)] md:pb-5">
+    <div className="flex h-[calc(100dvh-56px-56px-env(safe-area-inset-bottom))] min-h-[460px] flex-col max-md:-mb-6 md:-mb-16 md:h-[calc(100dvh-16px-56px-2px)] md:pb-5">
       <h1 className="sr-only">Cal</h1>
       <CalChat initialText={q} firstName={firstName} starters={suggestedPrompts("/cal")} openChat={Boolean(sp.c)} />
     </div>
