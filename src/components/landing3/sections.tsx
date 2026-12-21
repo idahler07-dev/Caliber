@@ -2,7 +2,7 @@
 /* Landing sections (PLAN-v3 section 3). Short copy, real components, calm motion. */
 import * as React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useAnimationFrame, useInView, useMotionValue, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useAnimationFrame, useInView, useMotionValue } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/controls";
 import { CountUp, Logo } from "@/components/ui/kit";
@@ -14,7 +14,7 @@ import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons"
 import { BluebookMini } from "@/components/landing2/previews";
 import { MARQUEE_1, MARQUEE_2, TOOLS, type MarqueeCollege } from "@/components/landing2/data";
 import { cn } from "@/lib/utils";
-import { EASE, Reveal, SectionHead, Underlined, useBeats } from "./motion";
+import { EASE, useReducedMotion, Reveal, SectionHead, Underlined, useBeats } from "./motion";
 import { LivePreview, NoteDot } from "./preview";
 
 const WRAP = "mx-auto w-full max-w-[1240px] px-5 md:px-10";
@@ -87,7 +87,7 @@ function Row({ items, dir, speed, paused }: { items: MarqueeCollege[]; dir: 1 | 
 export function LogoBand({ total }: { total: string }) {
   const [stopped, setStopped] = React.useState(false);
   const [paused, setPaused] = React.useState(false);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion(true);
   return (
     <section aria-label="Colleges in Caliber" className="mt-24 bg-night py-14 md:mt-32 md:py-20" >
       <p className="text-center text-[15px] text-on-night-muted md:text-[18px]">{total} US colleges, all in one place</p>

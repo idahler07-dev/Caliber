@@ -486,7 +486,7 @@ export function CountUp({ to, from = 0, format = (n: number) => Math.round(n).to
   const ref = React.useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const reduced = useReducedMotion();
-  const [n, setN] = React.useState(reduced ? to : from);
+  const [n, setN] = React.useState(from);
   React.useEffect(() => {
     if (!inView || reduced) {
       if (reduced) setN(to);

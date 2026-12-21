@@ -1,8 +1,11 @@
 "use client";
 /* Shared landing motion (PLAN-v3 aspects 5, 33, 38, 44). */
 import * as React from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { cn } from "@/lib/utils";
+
+import { useReducedMotion } from "../ui/use-reduced-motion";
+export { useReducedMotion };
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 

@@ -1,12 +1,12 @@
 "use client";
 import * as React from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView } from "motion/react";
 import { Cal } from "@/components/ui/cal";
 import { CaliberLogo } from "@/components/ui/logo";
 import { Logo } from "@/components/ui/kit";
 import { Calendar, Compass, Home, PenNib, Pencil, Wallet, BookOpenText, TrendUp, Clipboard } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
-import { EASE, useTyped } from "./motion";
+import { EASE, useReducedMotion, useTyped } from "./motion";
 
 /* ---------- timeline ---------- */
 
@@ -547,7 +547,7 @@ export function LivePreview() {
 
   /* scale the fixed stage to the column */
   const [scale, setScale] = React.useState(1);
-  const [phone, setPhone] = React.useState(false);
+  const [phone, setPhone] = React.useState<boolean | null>(null);
   React.useLayoutEffect(() => {
     const el = wrap.current;
     if (!el) return;
@@ -594,12 +594,12 @@ export function LivePreview() {
     <div ref={story}>
     <div ref={wrap} className={cn("w-full", scroll && "sticky top-[88px]")} role="region" aria-label="Product preview">
       <div className="mx-auto mb-5 flex w-fit max-w-full items-center gap-1 rounded-full bg-surface-2 p-1">
-        {SCENES.map(({id},i) => <button key={id} aria-pressed={scene === id} onClick={()=>select(i)}
+        {SCENES.map(({id},i) => <button key={id} disabled={phone === null} aria-pressed={scene === id} onClick={()=>select(i)}
           className="relative min-h-11 rounded-full px-4 text-sm font-medium transition-colors aria-pressed:bg-ink aria-pressed:text-white">
           {["Colleges","Essays","SAT"][i]}
         </button>)}
       </div>
-      {phone ? <PhoneDemo scene={scene} b={b}/> : (
+      {phone !== false ? <PhoneDemo scene={scene} b={b}/> : (
         <div style={{ height: STAGE_H * scale }}>
         <div ref={stage} className="relative origin-top-left" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
           <div className="absolute top-[36px] left-0 h-[540px] w-[1160px] rounded-[24px] border border-brand-tint-line bg-brand-tint p-3">
