@@ -11,10 +11,12 @@ For whoever picks up the Caliber redesign next (ChatGPT Codex, or a new Claude s
 - Everything else in the app still has the old look and gets redone, page by page.
 
 ## Your queue
+Before each issue, open `design/v3/references/INDEX.md`: it lists the screenshots and motion clips to study for that issue.
+
 GitHub issues #108 to #121, labelled `owner:codex`, one per page, in build order. Take them in number order, one at a time, and wait for Daler's OK on each before the next.
 
 ## Next job: SAT pages, in this order
-1. **Question bank** (`/sat/bank`, `/sat/bank/math`, `/sat/bank/reading-writing`): built by Claude on Dec 21 from OnePrep's question bank, in PR "SAT question bank" (branch `claude-a/sat-bank-wip`). Waiting on Daler's OK. If he asks for changes, make them on that branch.
+1. **Question bank** (`/sat/bank`, `/sat/bank/math`, `/sat/bank/reading-writing`): built by Claude on Dec 21 from OnePrep's question bank. Daler approved it ("Looks good") and it is merged into `main` (PR #107). Don't redo it.
    - `/sat/bank`: two cards, Caliber Bank (our C mark on a tile over a ruler) and College Board Bank (a certificate with a seal, not their logo), then a 4-cell stats strip, accuracy by domain, and a "more ways to practice" row. Daler asked for this split on Dec 21.
    - `/sat/bank/[bank]` (`caliber` or `college-board`): a Reading and Writing card and a Math card for that bank (`components/sat/bank-card.tsx`, art in `bank-art.tsx`). Banks are defined in `src/lib/sat/banks.ts`.
    - `/sat/bank/[bank]/[section]`: filter chips, a "Practice all topics" card, a topic list with checkboxes and progress, and a dark Start bar that appears when topics are ticked (`components/sat/bank-topics.tsx`). Practice stays inside that bank.
