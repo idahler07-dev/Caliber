@@ -23,7 +23,7 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
       className="relative overflow-hidden rounded-[20px] border border-line bg-surface"
     >
       <div className="@container">
-        <div className="relative isolate flow-root bg-[#faf8f1]">
+        <div className="relative isolate flow-root bg-white">
           <div className="absolute right-0 bottom-0 aspect-[500/220] w-full max-w-[470px] @min-[580px]:w-[52%] @min-[580px]:max-w-none">
             <RouteArt />
             <button type="button" aria-label="Say hello to Cal" className="absolute bottom-[11%] left-[40%] -translate-x-1/2 origin-bottom scale-[0.72] rounded-full @min-[780px]:scale-100" onClick={() => void cal.play("wiggle")}>
@@ -31,9 +31,9 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
             </button>
           </div>
           <div className="relative mb-[clamp(125px,44cqw,207px)] w-full p-5 pb-0 @min-[580px]:mb-0 @min-[580px]:w-[49%] @min-[580px]:p-6 @min-[820px]:p-8">
-            {current && <p className="mb-2 text-[13px] font-medium text-[#745337]">{title}{current.minutes ? ` · ${current.minutes} min` : ""}</p>}
-            <h2 className="text-[24px] leading-tight font-semibold tracking-tight text-balance text-[#231e19] @min-[820px]:text-[28px]">{current?.title ?? title}</h2>
-            <p className="mt-2 max-w-[37ch] text-[15px] leading-[22px] text-[#53483c]">{say}</p>
+            {current && <p className="mb-2 text-[13px] font-medium text-[#46566a]">{title}{current.minutes ? ` · ${current.minutes} min` : ""}</p>}
+            <h2 className="text-[24px] leading-tight font-semibold tracking-tight text-balance text-[#1b2c3b] @min-[820px]:text-[28px]">{current?.title ?? title}</h2>
+            <p className="mt-2 max-w-[37ch] text-[15px] leading-[22px] text-[#405063]">{say}</p>
             <div className="mt-5 flex flex-wrap items-center gap-x-4" onPointerEnter={e => cal.lookAt(e.currentTarget)} onPointerLeave={() => cal.lookAt(null)}>
                 <Link
                   href={cta.href}
@@ -42,7 +42,7 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
                   {cta.label}
                   <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
-                {steps.length > 1 && <button aria-expanded={expanded} className="min-h-11 text-sm font-medium text-[#44362b] hover:underline" onClick={() => {
+                {steps.length > 1 && <button aria-expanded={expanded} className="min-h-11 text-sm font-medium text-[#1b2c3b] hover:underline" onClick={() => {
                   setExpanded(!expanded);
                   void cal.play(expanded ? "nod" : "wiggle");
                 }}>{expanded ? "Show less" : "All steps"}</button>}

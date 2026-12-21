@@ -1,10 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "@/components/ui/icons";
-
-const ink = "#1b2c3b";
-const orange = "#fa5b0b";
-const ice = "#b8d7ff";
-const apricot = "#ffdbb2";
+import { apricot, ice, ink, orange, SpeedLines } from "./art";
 
 const scenes = {
   practice: (
@@ -44,9 +40,7 @@ const scenes = {
   ),
   deadlines: (
     <>
-      <path d="M16 41h47l-4 8H8Z" fill={orange} />
-      <path d="M19 56h37l-2 8H12Z" fill={apricot} />
-      <path d="M24 71h31l2 8H17Z" fill={ice} />
+      <SpeedLines />
       <g transform="translate(120 55) skewX(-12)">
         <circle r="48" fill={ink} />
         <circle r="40" className="fill-surface" />
