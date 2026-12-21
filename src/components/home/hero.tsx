@@ -1,7 +1,8 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/components/ui/use-reduced-motion";
 import { ArrowRight, Check } from "@/components/ui/icons";
 import { CalStage, useCalStage } from "@/components/ui/cal-stage";
 import { cn } from "@/lib/utils";
@@ -28,8 +29,8 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
               <motion.li
                 key={s.id}
                 className={!expanded && s.id !== (next ?? steps[0]?.id) ? "max-lg:hidden" : ""}
-                onPointerEnter={(e) => cal.lookAt(e.currentTarget)}
-                onPointerLeave={() => cal.lookAt(null)}
+                onFocus={(e) => e.target.matches(":focus-visible") && cal.lookAt(e.currentTarget)}
+                onBlur={() => cal.lookAt(null)}
                 initial={reduced ? false : { x: -6 }}
                 animate={{ x: 0 }}
                 transition={{ duration: 0.35, ease: EASE, delay: 0.15 + i * 0.06 }}
@@ -62,13 +63,13 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
           </Link>
           {steps.length > 1 && <button aria-expanded={expanded} className="ml-3 min-h-11 text-sm font-medium text-ink-2 hover:underline lg:hidden" onClick={() => {
             setExpanded(!expanded);
-            void cal.play(expanded ? "nod" : "wiggle");
+            void cal.play("nod");
           }}>{expanded ? "Show less" : "All steps"}</button>}
         </div>
         <div className="relative isolate flex items-center justify-center gap-3 px-4 py-4 max-lg:border-t max-lg:border-line-subtle lg:flex-col-reverse lg:gap-8 lg:py-8">
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[url('/campus.webp')] bg-size-[auto_55%] bg-bottom-right bg-no-repeat opacity-90 [mask-image:linear-gradient(to_right,transparent,black_22%)] max-lg:hidden" />
-          <button type="button" aria-label="Say hello to Cal" className="shrink-0 rounded-full" onClick={() => void cal.play("wiggle")}>
-            <CalStage stage={cal} title="Cal" />
+          <button type="button" aria-label="Say hello to Cal" className="grid shrink-0 cursor-pointer rounded-full" onClick={() => void cal.play("greet")}>
+            <CalStage stage={cal} title="Cal" place="home" />
           </button>
           <p className="max-w-64 text-sm leading-5 text-ink lg:rounded-2xl lg:border lg:border-line lg:bg-surface lg:px-4 lg:py-3 lg:text-center">{say}</p>
         </div>

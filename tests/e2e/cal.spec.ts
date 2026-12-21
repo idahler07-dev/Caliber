@@ -65,6 +65,31 @@ test.describe("Cal", () => {
     await other.close();
   });
 
+  test("Cal stays clear of the greeting and reply on a small phone", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/home");
+    await expect(page.locator("[data-cal-place]:visible")).toHaveCount(1);
+    await page.locator('nav[aria-label="Tabs"] a[href="/cal"]').click();
+    const log = page.getByTestId("cal-log");
+    const greeting = log.locator('[data-cal-place="greeting"]');
+    await expect(greeting).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("[data-cal-place]:visible")).toHaveCount(1);
+    expect(await greeting.evaluate((node) => node.getAnimations().length)).toBe(0);
+    const hello = await greeting.boundingBox();
+    const intro = await log.locator("[data-cal-intro]").first().boundingBox();
+    expect(hello!.y + hello!.height).toBeLessThanOrEqual(intro!.y);
+
+    await page.getByLabel("Message Cal").fill("How many colleges should I apply to?");
+    await page.getByRole("button", { name: "Send" }).click();
+    const reply = log.locator('[data-role="assistant"]');
+    await expect(reply).toContainText("6 to 10");
+    await expect(log.getByRole("img", { name: "Cal" })).toHaveCount(1);
+    const avatar = await reply.getByRole("img", { name: "Cal" }).boundingBox();
+    const card = await reply.locator(":scope > div").last().boundingBox();
+    expect(avatar!.x + avatar!.width).toBeLessThanOrEqual(card!.x);
+  });
+
   test("the /cal page lets you ask and shows the answer", async ({ page }) => {
     await page.goto("/cal");
     await page.getByLabel("Message Cal").fill("How many colleges should I apply to?");

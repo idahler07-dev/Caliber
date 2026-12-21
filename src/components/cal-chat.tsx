@@ -3,17 +3,16 @@
  * The Cal page (PLAN-v3 section 7, modelled on 1609's Plusy).
  * - Start: Cal idles in the middle, says hi by name, one grey line, and four
  *   starter questions in one rounded card. The ask box sits at the bottom.
- * - Ask: the start screen fades, your question appears on the right, and Cal
- *   sits beside one bordered card that reads "Thinking…" while his loader
- *   spins. The answer then writes itself in and Cal hops once as the first
- *   words land.
+ * - Ask: Cal moves to the avatar column as the question appears on the
+ *   right, then nods when the answer starts.
  * - One Cal on screen: only the newest answer has him; earlier answers keep
  *   their card without a face.
  * Reduced motion: no hop, the answer appears whole.
  */
 import * as React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "@/components/ui/use-reduced-motion";
 import { ArrowRight, ArrowUp, Check, Info, Plus } from "@/components/ui/icons";
 import { CalStage, useCalStage } from "@/components/ui/cal-stage";
 import type { CalActionResult } from "@/lib/cal-actions";
@@ -128,7 +127,15 @@ export function CalChat({
   const logRef = React.useRef<HTMLDivElement>(null);
   const boxRef = React.useRef<HTMLTextAreaElement>(null);
   const reduced = useReducedMotion();
-  const big = useCalStage(112);
+  const [compact, setCompact] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const media = window.matchMedia("(max-height: 740px), (max-width: 480px)");
+    const update = () => setCompact(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  const big = useCalStage(compact ? 88 : 112);
   const small = useCalStage(36);
 
   // Like 1609: /cal opens on a fresh start screen; a chat keeps its own address (?c=) so a reload brings it back.
@@ -163,78 +170,99 @@ export function CalChat({
   const lastAnswer = messages.map((m) => m.role).lastIndexOf("assistant");
   const typing = useTypewriter(fresh !== null ? (messages[fresh]?.content ?? null) : null, !reduced);
 
-  React.useEffect(() => {
-    const el = logRef.current;
-    if (!el) return;
-    el.scrollTo({ top: el.scrollHeight, behavior: reduced || jump.current ? "auto" : "smooth" });
-    jump.current = false;
-  }, [messages.length, busy, typing.shown.length, reduced]);
-
-  // Cal hops once as the first words of an answer land
-  const hopped = React.useRef<number | null>(null);
-  const playRef = React.useRef(small.play);
-  playRef.current = small.play;
-  const landed = typing.shown.length > 0;
-  React.useEffect(() => {
-    if (fresh !== null && landed && hopped.current !== fresh) {
-      hopped.current = fresh;
-      void playRef.current("hop");
-    }
-  }, [fresh, landed]);
-
-  // Measure the greeting before React swaps it for the reply. Animate the
-  // actual reply avatar, so it stays attached to its row during scrolling.
-  const origin = React.useRef<DOMRect | null>(null);
-  const flight = React.useRef<Promise<void> | null>(null);
-  const avatar = small.root;
+  // Keep the transcript anchored unless the reader has scrolled back up.
+  const followReply = React.useRef(true);
   React.useLayoutEffect(() => {
-    const from = origin.current;
+    const log = logRef.current;
+    if (!log || (!followReply.current && !jump.current)) return;
+    log.scrollTop = messages.length ? log.scrollHeight : 0;
+    jump.current = false;
+  }, [messages.length, busy, typing.shown.length]);
+
+  const origin = React.useRef<DOMRect | null>(null);
+  const avatar = small.root;
+  const travel = React.useRef<Animation | null>(null);
+  const request = React.useRef<AbortController | null>(null);
+  React.useEffect(() => () => request.current?.abort(), []);
+
+  React.useLayoutEffect(() => {
     const node = avatar.current;
     const log = logRef.current;
-    if (!from || !node || !log || !busy) return;
+    const from = origin.current;
     origin.current = null;
-    log.scrollTop = log.scrollHeight;
+    if (!node || !log || reduced) return;
     const to = node.getBoundingClientRect();
     const bounds = log.getBoundingClientRect();
-    if (reduced || from.top < bounds.top || from.bottom > bounds.bottom || to.top < bounds.top) return;
-    const dx = from.x - to.x + (from.width - to.width) / 2;
-    const dy = from.y - to.y + (from.height - to.height) / 2;
-    const scale = from.width / to.width;
-    const lift = Math.min(48, from.top - bounds.top);
-    const motion = node.animate([
-      { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, offset: 0 },
-      { transform: `translate(${dx * 0.63}px, ${dy - lift}px) scale(${scale * 0.74})`, offset: 0.34 },
-      { transform: "translateY(2px) scale(1.08, .91)", offset: 0.84 },
-      { transform: "none" },
-    ], { duration: 540, easing: "cubic-bezier(.32,0,.24,1)" });
-    // Capture the current promise before a resize can cancel the animation.
-    flight.current = motion.finished.then(() => undefined, () => undefined);
-    const stop = () => motion.cancel();
+    if (to.top < bounds.top || to.bottom > bounds.bottom) return;
+    let animation: Animation;
+    const reveals: Animation[] = [];
+    if (busy && from && from.top >= bounds.top && from.bottom <= bounds.bottom) {
+      const dx = from.x - to.x + (from.width - to.width) / 2;
+      const dy = from.y - to.y + (from.height - to.height) / 2;
+      // Settle in the left gutter before revealing either message. The
+      // horizontal travel finishes while Cal is still above his new seat.
+      const lift = Math.min(16, to.top - bounds.top);
+      animation = node.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width})` },
+        { transform: `translate(0, -${lift}px)`, offset: 0.74 },
+        { transform: "translateY(1px) scale(1.03, .97)", offset: 0.89 },
+        { transform: "none" },
+      ], { duration: 330, easing: "cubic-bezier(.32,0,.28,1)" });
+      travel.current = animation;
+      // Share the travel timeline so a late first paint can't reveal a
+      // card through Cal. At 74% progress he's fully in the avatar column.
+      for (const card of log.querySelectorAll("[data-role=user], [data-cal-thinking]")) {
+        reveals.push(card.animate([
+          { opacity: 0 }, { opacity: 0, offset: 0.74 }, { opacity: 1 },
+        ], { duration: 330, fill: "backwards" }));
+      }
+    } else if (!busy && fresh !== null) {
+      animation = node.animate([
+        { transform: "none" },
+        { transform: "translateY(2px) rotate(4deg)" },
+        { transform: "none" },
+      ], { duration: 260, easing: "ease-in-out" });
+    } else {
+      return;
+    }
+    const stop = () => {
+      animation.cancel();
+      reveals.forEach((fade) => fade.cancel());
+    };
     window.addEventListener("resize", stop);
+    log.addEventListener("wheel", stop);
+    log.addEventListener("touchmove", stop);
     return () => {
+      if (travel.current === animation) travel.current = null;
       window.removeEventListener("resize", stop);
+      log.removeEventListener("wheel", stop);
+      log.removeEventListener("touchmove", stop);
       stop();
     };
-  }, [avatar, busy, reduced]);
+  }, [avatar, busy, fresh, reduced]);
 
   async function send(message: string) {
     if (!message.trim() || busy) return;
-    flight.current = null;
+    followReply.current = true;
+    const controller = new AbortController();
+    request.current = controller;
     origin.current = big.root.current?.getBoundingClientRect() ?? null;
     setBusy(true);
     setError(null);
     setFresh(null);
     setMessages((m) => [...m, { role: "user", content: message }]);
     setText("");
-    const loader = window.setTimeout(() => small.setLoading(true), origin.current && !reduced ? 540 : 0);
+    small.setMood("thinking");
     try {
       const res = await fetch("/api/cal", {
+        signal: controller.signal,
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ message, conversationId: convoId, contextPath: path }),
       });
       const d = await res.json().catch(() => ({}));
-      await flight.current;
+      await travel.current?.finished.catch(() => undefined);
+      if (controller.signal.aborted) return;
       if (res.status === 402) {
         setCapped(true);
         setLeft(0);
@@ -256,16 +284,17 @@ export function CalChat({
       setFresh(messages.length + 1);
       setMessages((m) => [...m, { role: "assistant", content: d.reply, ...(Array.isArray(d.actions) ? { actions: d.actions } : {}) }]);
     } catch {
-      setError("Cal could not answer. Try again.");
+      if (!controller.signal.aborted) setError("Cal could not answer. Try again.");
     } finally {
-      window.clearTimeout(loader);
-      small.setLoading(false);
+      request.current = null;
+      small.setMood("calm");
       setBusy(false);
     }
   }
 
   function newChat() {
     if (busy) return;
+    followReply.current = true;
     setMessages([]);
     setConvoId(null);
     setFresh(null);
@@ -282,31 +311,31 @@ export function CalChat({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="sr-only" role="status">{busy ? "Cal is thinking" : fresh === null ? "" : messages[fresh]?.content}</div>
-      <div ref={logRef} className="relative isolate flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain [overflow-wrap:anywhere]" data-testid="cal-log">
+      <div
+        ref={logRef}
+        onScroll={(event) => {
+          const log = event.currentTarget;
+          followReply.current = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
+        }}
+        className="relative isolate flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain [overflow-wrap:anywhere]" data-testid="cal-log">
 
           {!loaded ? null : !started ? (
-            <motion.div
+            <div
               key="start"
               className="m-auto flex w-full max-w-[520px] flex-col items-center py-5 text-center"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, y: -8, transition: { duration: 0.18 } }}
-              transition={{ duration: 0.3, ease: EASE }}
             >
-              <button type="button" aria-label="Say hi to Cal" className="grid shrink-0 cursor-pointer rounded-full" onClick={() => void big.play("wiggle")}>
-                <CalStage stage={big} title="Cal" />
+              <button type="button" aria-label="Say hi to Cal" className="grid shrink-0 cursor-pointer rounded-full" onClick={() => void big.play("greet")}>
+                <CalStage stage={big} title="Cal" place="greeting" />
               </button>
-              <p className="mt-6 text-[22px] leading-[30px] font-semibold tracking-[-0.01em] text-ink max-sm:mt-5 max-sm:text-[20px] max-sm:leading-7">{hi}</p>
-              <p className="mt-1.5 text-[15px] leading-6 text-ink-muted">Ask about colleges, deadlines, essays or the SAT.</p>
+              <p data-cal-intro="" className="mt-6 text-[22px] leading-[30px] font-semibold tracking-[-0.01em] text-ink max-sm:mt-5 max-sm:text-[20px] max-sm:leading-7">{hi}</p>
+              <p data-cal-intro="" className="mt-1.5 text-[15px] leading-6 text-ink-muted">Ask about colleges, deadlines, essays or the SAT.</p>
               {suggestions.length > 0 ? (
-                <ul className="mt-8 w-full overflow-hidden rounded-[18px] border border-line bg-surface text-left">
+                <ul data-cal-intro="" className="mt-8 w-full overflow-hidden rounded-[18px] border border-line bg-surface text-left">
                   {suggestions.slice(0, 4).map((s, i) => (
                     <li key={s} className={cn(i > 0 && "border-t border-line-subtle")}>
                       <button
                         type="button"
-                        onPointerEnter={(e) => !reduced && big.lookAt(e.currentTarget)}
-                        onPointerLeave={() => big.lookAt(null)}
-                        onFocus={(e) => !reduced && big.lookAt(e.currentTarget)}
+                        onFocus={(e) => e.currentTarget.matches(":focus-visible") && big.lookAt(e.currentTarget)}
                         onBlur={() => big.lookAt(null)}
                         onClick={() => void send(s)}
                         disabled={busy || capped}
@@ -319,7 +348,7 @@ export function CalChat({
                   ))}
                 </ul>
               ) : null}
-            </motion.div>
+            </div>
           ) : (
             <motion.ol key="chat" className="mx-auto flex w-full max-w-[720px] flex-col gap-6 pt-6 pb-4" initial={false}>
               {messages.map((m, i) =>
@@ -328,9 +357,9 @@ export function CalChat({
                     key={i}
                     data-role="user"
                     className="max-w-[80%] self-end rounded-[18px] bg-surface-2 px-4 py-2.5 text-[15px] leading-6 whitespace-pre-line text-ink"
-                    initial={reduced ? false : { opacity: 0, y: 8 }}
+                    initial={reduced || i === 0 ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, ease: EASE, delay: busy && i === 0 && !reduced ? 0.38 : 0 }}
+                    transition={{ duration: 0.25, ease: EASE }}
                   >
                     {m.content}
                   </motion.li>
@@ -342,15 +371,16 @@ export function CalChat({
                 ),
               )}
               {busy ? (
-                <li className="flex gap-3 sm:gap-4">
+                <li key={messages.length} className="flex gap-3 sm:gap-4">
                   <div className="w-9 shrink-0 pt-1">
                     <CalStage stage={small} follow={false} title="Cal is thinking" />
                   </div>
                   <motion.div
                     className="min-w-0 flex-1 rounded-[16px] border border-line bg-surface px-5 py-4"
-                    initial={reduced ? false : { opacity: 0, y: 6 }}
+                    data-cal-thinking=""
+                    initial={reduced || messages.length === 1 ? false : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, ease: EASE, delay: messages.length === 1 && !reduced ? 0.45 : 0.1 }}
+                    transition={{ duration: 0.25, ease: EASE }}
                   >
                     <p className="text-[12px] leading-4 font-medium text-ink-muted">Cal</p>
                     <p className="cal-thinking mt-1.5 text-[15px] leading-6">Thinking…</p>
