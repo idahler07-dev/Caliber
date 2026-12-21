@@ -3,6 +3,7 @@ import { formatInTimeZone } from "date-fns-tz";
 import { Check, ChevronRight } from "@/components/ui/icons";
 import { CountUp } from "@/components/ui/kit";
 import { CollegeLogo } from "@/components/ui/data";
+import { CardHeading } from "@/components/home/card-heading";
 import { HomeMark } from "@/components/home/marks";
 import { SectionHead } from "@/components/ui/section-head";
 import { HomeHero } from "@/components/home/hero";
@@ -225,9 +226,9 @@ export default async function HomePage() {
 
         <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-6 @min-[630px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           {/* this week's practice */}
-          <section aria-label="Weekly practice">
-            <SectionHead icon={<HomeMark name="practice" />} title="Weekly practice" aside={`${week.doneCount} of ${week.sessions.length} done`} href="/sat" cta="SAT" />
-            <ul className={cn(CARD, "divide-y divide-line-subtle")}>
+          <section aria-label="Weekly practice" className={CARD}>
+            <CardHeading scene="practice" title="Weekly practice" detail={`${week.doneCount} of ${week.sessions.length} done`} href="/sat" action="SAT" />
+            <ul className="divide-y divide-line-subtle">
               {sessions.map((s, index) => (
                 <li key={s.key}>
                   <Link href={s.href} className="group flex items-center gap-3 px-4 py-3 no-underline hover:bg-surface-2/60 max-sm:px-4">
@@ -252,9 +253,9 @@ export default async function HomePage() {
 
           {/* scores and analytics */}
           <div className="flex flex-col gap-5">
-            <section aria-label="SAT scores">
-              <SectionHead icon={<HomeMark name="scores" />} title="Scores" href="/sat/progress" cta="Progress" />
-              <div className={cn(CARD, "grid grid-cols-[1.15fr_1fr] divide-x divide-line-subtle")}>
+            <section aria-label="SAT scores" className={CARD}>
+              <CardHeading scene="scores" title="Scores" href="/sat/progress" action="Progress" />
+              <div className="grid grid-cols-[1.15fr_1fr] divide-x divide-line-subtle">
                 <Link href={estimate ? "/sat/progress" : "/sat/tests"} className="flex flex-col justify-center gap-1 p-4 no-underline hover:bg-surface-2">
                   <p className="text-sm text-ink-muted">Estimate</p>
                   {estimate ? <p className="num text-[clamp(18px,2.6cqw,26px)] font-semibold tracking-tight text-ink">{estimate}</p> :
@@ -267,9 +268,9 @@ export default async function HomePage() {
                 </Link>
               </div>
             </section>
-            <section aria-label="Analytics">
-              <SectionHead icon={<HomeMark name="analytics" />} title="Analytics" />
-              <div className={cn(CARD, "grid grid-cols-2 overflow-hidden")}>
+            <section aria-label="Analytics" className={CARD}>
+              <CardHeading scene="analytics" title="Analytics" href="/sat/review" action="Review mistakes" />
+              <div className="grid grid-cols-2">
                 {stats.map((t, i) => {
                   const body = (
                     <>
@@ -356,10 +357,10 @@ export default async function HomePage() {
 
           {/* upcoming deadlines, then three questions for Cal */}
           <div className="flex flex-col gap-5">
-          <section aria-label="Upcoming deadlines">
-            <SectionHead icon={<HomeMark name="deadlines" />} title="Deadlines" href="/deadlines" cta="All" />
+          <section aria-label="Upcoming deadlines" className={CARD}>
+            <CardHeading scene="deadlines" title="Deadlines" href="/deadlines" action="View all" />
             {upcoming.length ? (
-              <ul className={cn(CARD, "divide-y divide-line-subtle")}>
+              <ul className="divide-y divide-line-subtle">
                 {upcoming.map((d) => (
                   <li key={d.id}>
                     <Link href="/deadlines" className="flex items-center gap-4 px-5 py-3 no-underline hover:bg-surface-2/60 max-sm:px-4">
@@ -376,7 +377,7 @@ export default async function HomePage() {
                 ))}
               </ul>
             ) : (
-              <div className={cn(CARD, "flex items-center gap-4 p-5")}>
+              <div className="flex items-center gap-4 p-5">
                 <p className="text-[15px] text-ink-2">{listRounds.listCount > 0 ? "None coming up for your colleges." : "Save colleges and their deadlines show here."}</p>
               </div>
             )}
