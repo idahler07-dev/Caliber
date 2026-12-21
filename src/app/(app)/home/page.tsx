@@ -63,6 +63,8 @@ function SectionHead({ icon, title, aside, href, cta }: { icon: CaliberIconName;
   );
 }
 
+const ASK = ["Is my college list balanced?", "What should I do this week?", "How do I raise my Reading score?"];
+
 const SAY: Record<string, string> = {
   gpa: "Add your GPA and I'll sort your list into reach, match and safety.",
   sat: "Add your SAT score, or take my 10-minute check for an estimate.",
@@ -201,7 +203,7 @@ export default async function HomePage() {
   return (
     <div className="relative pb-20">
       {/* warm light behind the greeting: colour only, no pattern */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-14 h-[340px] bg-[radial-gradient(60%_80%_at_85%_0%,rgba(255,163,102,0.20),transparent_70%),radial-gradient(50%_70%_at_10%_10%,rgba(253,241,232,0.9),transparent_70%)] max-md:-mx-5 md:-mx-6 xl:-mx-10" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[360px] [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_55%,transparent)] bg-[radial-gradient(60%_80%_at_85%_0%,rgba(255,163,102,0.20),transparent_70%),radial-gradient(50%_70%_at_10%_10%,rgba(253,241,232,0.9),transparent_70%)] max-md:-mx-5 md:-mx-6 xl:-mx-10" />
 
       <div className="relative mx-auto max-w-[940px] pt-6 md:pt-10">
         {/* greeting and the SAT countdown */}
@@ -366,7 +368,8 @@ export default async function HomePage() {
             )}
           </section>
 
-          {/* upcoming deadlines */}
+          {/* upcoming deadlines, then three questions for Cal */}
+          <div className="flex flex-col gap-10 max-md:gap-8">
           <section aria-label="Upcoming deadlines">
             <SectionHead icon="deadlines" title="Deadlines" href="/deadlines" cta="All" />
             {upcoming.length ? (
@@ -393,6 +396,22 @@ export default async function HomePage() {
               </div>
             )}
           </section>
+          <section aria-label="Ask Cal">
+            <SectionHead icon="interviews" title="Ask Cal" href="/cal" cta="Open" />
+            <ul className={cn(CARD, "divide-y divide-line-subtle overflow-hidden")}>
+              {ASK.map((q) => (
+                <li key={q}>
+                  <Link href={`/cal?q=${encodeURIComponent(q)}`} className="group flex h-12 items-center justify-between gap-4 px-5 text-[15px] text-ink no-underline hover:bg-surface-2/60 max-sm:px-4">
+                    <span className="truncate">{q}</span>
+                    <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 11l6-6M6.5 5H11v4.5" />
+                    </svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          </div>
         </div>
 
         {/* admissions roadmap: six stages across */}
