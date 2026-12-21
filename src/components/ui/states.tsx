@@ -4,6 +4,7 @@ import { Button } from "./button";
 import { Card } from "./controls";
 import { Illustration, type IllustrationName } from "./illustration";
 import { cn } from "@/lib/utils";
+import { ICON_CHIP } from "@/components/ui/icon-chip";
 
 export function EmptyState({
   icon,
@@ -24,14 +25,14 @@ export function EmptyState({
   return (
     <Card
       className={cn(
-        "items-center justify-center rounded-[12px] bg-white py-12 text-center shadow-[0_0_0_1px_var(--border)]",
+        "items-center justify-center rounded-[16px] bg-white py-12 text-center",
         className,
       )}
     >
       {art ? (
         <Illustration name={art} />
       ) : icon ? (
-        <div className="grid size-11 place-items-center rounded-xl bg-tile text-ink-2">{icon}</div>
+        <div className={cn(ICON_CHIP, "size-11 rounded-[12px]")}>{icon}</div>
       ) : null}
       <div className="max-w-md space-y-1.5">
         <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">{title}</h2>
@@ -59,7 +60,7 @@ export function ErrorState({
     <Card
       role="alert"
       className={cn(
-        "items-center justify-center rounded-[12px] bg-white py-12 text-center shadow-[0_0_0_1px_var(--border)]",
+        "items-center justify-center rounded-[16px] bg-white py-12 text-center",
         className,
       )}
     >

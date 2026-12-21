@@ -17,6 +17,7 @@ import { Check, HelpCircle, Info, type Icon } from "./icons";
 import { Badge } from "./controls";
 import { Tooltip } from "./overlays";
 import { cn } from "@/lib/utils";
+import { IconChip } from "@/components/ui/icon-chip";
 import { COLLEGE_LOGO_SOURCE_LABEL, collegeLogoPath, collegeLogoPathBySlug } from "@/lib/college-logos";
 
 export function StatTile({ label, value, line, className }: { label: string; value: React.ReactNode; line?: React.ReactNode; className?: string }) {
@@ -326,9 +327,7 @@ export function DateTile({ date, soon, className }: { date: string; soon?: boole
 export function CardTitle({ icon: I, title, aside, className }: { icon: Icon; title: string; aside?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
-      <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-lg bg-tile text-ink-2">
-        <I className="size-4" />
-      </span>
+      <IconChip icon={I} />
       <h2 className="min-w-0 flex-1 truncate text-body font-semibold tracking-[-.01em] text-ink">{title}</h2>
       {aside}
     </div>

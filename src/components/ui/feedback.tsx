@@ -13,6 +13,7 @@ import { Offline, Undo, type Icon } from "./icons";
 import { Button } from "./button";
 import { Illustration, type IllustrationName } from "./illustration";
 import { cn } from "@/lib/utils";
+import { IconChip } from "./icon-chip";
 
 export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -61,9 +62,7 @@ export function EmptyState({
       {art ? (
         <Illustration name={art} size={artSize} className="-mb-1" />
       ) : Icon ? (
-        <div className="grid size-12 place-items-center rounded-[14px] bg-tile text-ink-2 shadow-[inset_0_0_0_1px_rgba(23,23,23,.04)]">
-          <Icon className="size-[22px]" aria-hidden="true" />
-        </div>
+        <IconChip icon={Icon} size="lg" className="size-12 rounded-[14px]" />
       ) : null}
       <h3 className="mt-4 text-base font-semibold leading-6 tracking-[-.01em] text-ink">{title}</h3>
       <p className="mt-1 max-w-[36ch] text-sm leading-[22px] text-muted-foreground">{line}</p>

@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { officialBankEnabled } from "@/lib/sat/official";
 import { Cards, Clock, Exam, FileSearch, Layers, Play, Target, TrendUp } from "@/components/ui/icons";
@@ -6,8 +5,8 @@ import { MoreWays } from "@/components/sat/more-ways";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/controls";
 import { CardTitle, FocusStat, MeterBar } from "@/components/ui/data";
-import { TONE_TEXT, bandTone } from "@/lib/tone";
 import { PageHeader } from "@/components/ui/layout";
+import { SectionHead } from "@/components/ui/section-head";
 import { progress, latestRanges, practiceQuota, reviewCounts } from "@/server/sat";
 import { ScoreImport } from "@/components/sat/score-import";
 import { requireCurrentUser } from "@/server/session";
@@ -50,6 +49,10 @@ export default async function SatOverviewPage() {
               </span>
             }
           />
+          {/* Today's questions as a bar, so the card shows progress instead of empty space */}
+          {Number.isFinite(quota.limit) && quota.limit > 0 ? (
+            <MeterBar value={(quota.used / quota.limit) * 100} label="Questions used today" tone="brand" className="mt-auto" />
+          ) : null}
         </Card>
         <Card className="gap-4 p-5">
           <CardTitle icon={Clock} title="Review" />
@@ -77,20 +80,20 @@ export default async function SatOverviewPage() {
           />
         </Card>
       </div>
-      <section aria-labelledby="skills" className="space-y-3">
-        <h2 id="skills" className="text-body font-semibold tracking-[-.01em] text-ink">Skills</h2>
+      <section aria-labelledby="skills">
+        <SectionHead id="skills" icon="review" title="Skills" href="/sat/progress" cta="Progress" />
         <Card className="gap-0 p-0">
           <ul className="divide-y" data-testid="skills">
             {prog.bySkill.map((s) => (
               <li key={s.slug}>
-                <Link href={`/sat/practice?skill=${s.slug}`} className="group grid grid-cols-[minmax(0,1fr)_96px_88px] items-center gap-4 px-5 py-3.5 text-ink no-underline hover:bg-subtle max-sm:grid-cols-[minmax(0,1fr)_auto]">
+                <Link href={`/sat/practice?skill=${s.slug}`} className="group grid grid-cols-[minmax(0,1fr)_160px_112px] items-center gap-5 px-5 py-3.5 text-ink no-underline hover:bg-subtle max-sm:grid-cols-[minmax(0,1fr)_auto]">
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium group-hover:underline group-hover:underline-offset-4">{s.name}</span>
                     <span className="block truncate text-[13px] text-muted-foreground">{s.blurb}</span>
                   </span>
-                  <MeterBar value={s.pct ?? 0} label={s.name} tone="band" className="max-sm:hidden" />
+                  <MeterBar value={s.pct ?? 0} label={s.name} tone="brand" className="max-sm:hidden" />
                   <span className="text-right text-[13px] text-muted-foreground tabular-nums">
-                    {s.pct === null ? "Not started" : <><span className={cn("font-semibold", TONE_TEXT[bandTone(s.pct)])}>{s.pct}%</span> · {s.label}</>}
+                    {s.pct === null ? "Not started" : <><span className="font-semibold text-ink">{s.pct}%</span> · {s.label}</>}
                   </span>
                 </Link>
               </li>

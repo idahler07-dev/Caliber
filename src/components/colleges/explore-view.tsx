@@ -324,7 +324,7 @@ export function ExploreView({
                     {isSignedIn ? <div role="cell">{c.fitCategory ? <CategoryTag category={c.fitCategory} /> : <span className="text-dis">—</span>}</div> : null}
                     <div role="cell" className="num text-right text-sm font-medium text-ink">{formatAdmitRate(c.admitRate) ?? <span className="text-dis">—</span>}</div>
                     <div role="cell" className="text-[13px] leading-tight">
-                      <span className={c.meetsFullNeedIntl ? "font-medium text-ink" : "text-ink-2"}>{aidPolicyShort(c.aidPolicy) ?? <span className="text-dis">{en.brand.notVerified}</span>}</span>
+                      <span className={c.meetsFullNeedIntl ? "font-medium text-ink" : "text-ink-2"}>{aidPolicyShort(c.aidPolicy) ?? <span className="text-muted-foreground">{en.brand.notVerified}</span>}</span>
                       {c.meetsFullNeedIntl ? <span className="block text-muted-foreground">Full need</span> : null}
                     </div>
                     <div role="cell" className="num text-right text-sm font-medium text-ink">{net != null ? usd(net) : <span className="text-dis">—</span>}</div>

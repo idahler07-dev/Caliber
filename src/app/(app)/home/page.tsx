@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { formatInTimeZone } from "date-fns-tz";
 import { Check, ChevronRight } from "@/components/ui/icons";
 import { CountUp } from "@/components/ui/kit";
 import { CollegeLogo } from "@/components/ui/data";
 import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
+import { SectionHead } from "@/components/ui/section-head";
 import { HomeHero } from "@/components/home/hero";
 import { buildAdmissionsRoadmap } from "@/lib/admissions/evaluation";
 import { computeProfileCompletion } from "@/lib/admissions/profile";
@@ -45,23 +45,6 @@ function clock(timeZone: string) {
 
 const CARD = "rounded-[16px] border border-line bg-surface";
 const when = (d: number) => (d < 0 ? "Overdue" : d === 0 ? "Today" : d === 1 ? "Tomorrow" : `In ${d} days`);
-
-/* A section heading outside its card, OnePrep style: icon tile, grey title, one quiet action. */
-function SectionHead({ icon, title, aside, href, cta }: { icon: CaliberIconName; title: string; aside?: ReactNode; href?: string; cta?: string }) {
-  return (
-    <div className="mb-3 flex h-9 items-center gap-2.5">
-      <ToolIcon name={icon} size="sm" className="size-8 rounded-[9px] [&_svg]:size-[22px]" />
-      <h2 className="text-[18px] leading-6 font-medium tracking-[-0.01em] text-ink-2">{title}</h2>
-      {aside ? <span className="num text-[13px] text-ink-muted">{aside}</span> : null}
-      {href && cta ? (
-        <Link href={href} className="group ml-auto inline-flex h-8 items-center gap-1 rounded-full border border-line bg-surface px-3 text-[13px] font-medium text-ink no-underline hover:border-line-strong hover:bg-surface-2">
-          {cta}
-          <ChevronRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-        </Link>
-      ) : null}
-    </div>
-  );
-}
 
 const ASK = ["Is my college list balanced?", "What should I do this week?", "How do I raise my Reading score?"];
 

@@ -8,14 +8,15 @@ import * as React from "react";
 import { motion } from "motion/react";
 import type { Icon } from "./icons";
 import { cn } from "@/lib/utils";
+import { IconChip } from "./icon-chip";
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function Tile({ title, icon: I, className, children }: { title: string; icon?: Icon; className?: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[12px] border border-line bg-white p-5 max-sm:p-4", className)}>
-      <h2 className="t-h2 flex items-center gap-2 text-ink">
-        {I && <I className="size-[18px] text-muted-foreground" aria-hidden="true" />}
+    <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[16px] border border-line bg-white p-5 max-sm:p-4", className)}>
+      <h2 className="t-h2 flex items-center gap-2.5 text-ink">
+        {I && <IconChip icon={I} />}
         {title}
       </h2>
       {children}

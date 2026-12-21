@@ -105,9 +105,10 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
 
   const share = (n: number) => (items.length ? (n / items.length) * 100 : 0);
   const KINDS = [
-    ["REACH", "Reach", "bg-ink"],
-    ["MATCH", "Match", "bg-muted-foreground"],
-    ["SAFETY", "Safety", "bg-input"],
+    /* The same red, yellow and green dots as the Reach, Match and Safety tags on each row. */
+    ["REACH", "Reach", "bg-bad-dot"],
+    ["MATCH", "Match", "bg-warn-dot"],
+    ["SAFETY", "Safety", "bg-ok-dot"],
   ] as const;
 
   return (
