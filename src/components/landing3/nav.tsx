@@ -9,6 +9,7 @@ import { Menu, MenuContent, MenuTrigger } from "@/components/ui/kit";
 import { DropdownMenu } from "radix-ui";
 import { ToolGlyph } from "@/components/landing2/tool-glyph";
 import { TOOLS } from "@/components/landing2/data";
+import { CommandSearch } from "@/components/command-search";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -18,7 +19,8 @@ const LINKS = [
   { href: "/#pricing", label: "Pricing" },
 ];
 
-export function LandingNav() {
+/** `search` adds the Ctrl/Cmd K search (public pages); `inner` sets the content width so the bar lines up with the page under it. */
+export function LandingNav({ search = false, inner = "max-w-[1240px] px-5 md:px-10" }: { search?: boolean; inner?: string } = {}) {
   const [scrolled, setScrolled] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const reduced = useReducedMotion();
@@ -43,7 +45,7 @@ export function LandingNav() {
           scrolled ? "border-line-subtle bg-[color-mix(in_srgb,var(--paper)_82%,transparent)] backdrop-blur-[12px] backdrop-saturate-[1.4]" : "border-transparent bg-transparent",
         )}
       >
-        <div className="relative mx-auto flex h-14 max-w-[1240px] items-center justify-between px-5 md:h-16 md:px-10">
+        <div className={cn("relative mx-auto flex h-14 items-center justify-between md:h-16", inner)}>
           <Link href="/" aria-label="Caliber home" className="flex h-11 items-center">
             <span className="md:hidden">
               <CaliberLogo size={24} />
@@ -85,6 +87,7 @@ export function LandingNav() {
           </nav>
 
           <div className="flex items-center gap-2">
+            {search ? <CommandSearch className="hidden md:inline-flex" /> : null}
             <Button asChild variant="ghost" className="hidden md:inline-flex">
               <Link href="/sign-in">Sign in</Link>
             </Button>

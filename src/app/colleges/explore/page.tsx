@@ -126,7 +126,7 @@ export default async function ExploreCollegesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-ink">
+    <div className="min-h-screen bg-background text-ink [--toolbar-bg:var(--background)] md:[--toolbar-top:4rem]">
       <PublicHeader />
       <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
         <ExploreView colleges={rows} isSignedIn={false} />

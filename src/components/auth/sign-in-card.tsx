@@ -210,11 +210,13 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
                   </Link>
                   <h1 className="mt-8 text-[28px] leading-9 font-semibold tracking-[-.025em]">{en.auth.heading}</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">New here? Signing in creates your account.</p>
+                  {googleEnabled ? (
+                    <>
                   <Button
                     variant="secondary"
                     size="lg"
                     className="mt-7 w-full"
-                    disabled={!googleEnabled || busy !== null}
+                    disabled={busy !== null}
                     aria-busy={busy === "google" || undefined}
                     onPointerEnter={(e) => cal.lookAt(e.currentTarget)}
                     onPointerLeave={() => cal.lookAt(null)}
@@ -223,9 +225,11 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
                     {busy === "google" ? <Spinner /> : <GoogleG />}
                     {en.auth.googleButton}
                   </Button>
-                  {!googleEnabled && <p className="mt-2 text-center text-caption text-muted-foreground">Google sign-in isn&apos;t on yet. Use your email.</p>}
                   <Divider />
-                  <form onSubmit={requestCode} noValidate>
+                    </>
+                  ) : null}
+                  {/* Without Google there is one way in, so the form follows the heading directly. */}
+                  <form onSubmit={requestCode} noValidate className={googleEnabled ? undefined : "mt-7"}>
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor="signin-email">Email address</Label>
                       <Input
@@ -248,7 +252,7 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
                         aria-invalid={Boolean(emailMsg) || undefined}
                         aria-describedby="signin-email-err"
                         placeholder="name@example.com"
-                        className="h-12"
+                        className="h-12 md:h-12"
                       />
                       <FieldError id="signin-email-err" msg={emailMsg} />
                     </div>

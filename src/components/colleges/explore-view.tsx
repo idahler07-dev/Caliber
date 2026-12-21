@@ -170,7 +170,7 @@ export function ExploreView({
     <div className="pb-14">
       <header className="flex flex-wrap items-end justify-between gap-4 pt-6 pb-4 md:pt-8">
         <div>
-          <h1 className="t-h1 text-ink">Explore US colleges</h1>
+          <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">Explore US colleges</h1>
           <p className="t-body mt-1 text-ink-2">Aid, admit rates and costs for every US college.</p>
         </div>
         {!isSignedIn ? (
@@ -181,7 +181,7 @@ export function ExploreView({
       </header>
 
       {/* Laptop toolbar */}
-      <div className="sticky top-14 z-20 -mx-1 hidden bg-surface px-1 md:block">
+      <div className="sticky top-[var(--toolbar-top,3.5rem)] z-20 -mx-1 hidden bg-[var(--toolbar-bg,var(--surface))] px-1 md:block">
         <div className="flex h-12 items-center gap-2 border-b border-line">
           {!phone ? <SearchBox value={search} onChange={setSearch} className="w-[280px]" /> : <span className="w-[280px]" />}
           <FilterMenu label="Aid" options={AID} value={aid} onChange={setAid} />
@@ -210,7 +210,7 @@ export function ExploreView({
       </div>
 
       {/* Phone toolbar */}
-      <div className="sticky top-14 z-20 -mx-5 border-b border-line bg-surface px-5 pt-1 pb-2 md:hidden">
+      <div className="sticky top-14 z-20 -mx-5 border-b border-line bg-[var(--toolbar-bg,var(--surface))] px-5 pt-1 pb-2 md:hidden">
         {/* one search input on the page: the laptop toolbar owns it until the phone layout mounts */}
         {phone ? <SearchBox value={search} onChange={setSearch} className="h-11 w-full" /> : <div className="h-11" />}
         <div className="mt-2 flex items-center gap-2">
@@ -288,7 +288,7 @@ export function ExploreView({
               <div
                 role="row"
                 className={cn(
-                  "sticky top-[100px] z-10 grid h-9 items-center gap-4 rounded-t-[12px] border-b border-line bg-tile px-4 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase",
+                  "sticky top-[calc(var(--toolbar-top,3.5rem)+44px)] z-10 grid h-9 items-center gap-4 rounded-t-[12px] border-b border-line bg-tile px-4 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase",
                   isSignedIn ? "grid-cols-[minmax(0,1fr)_88px_64px_128px_104px_40px]" : "grid-cols-[minmax(0,1fr)_64px_128px_104px]",
                 )}
               >

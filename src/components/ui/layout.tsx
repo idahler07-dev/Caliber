@@ -240,7 +240,7 @@ export function PageHeader({
     <div className="pt-2 pb-8 max-md:pb-5">
       <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-stretch max-md:gap-4">
         <div className="min-w-0">
-          <h1 className="t-h1 text-ink">{title}</h1>
+          <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">{title}</h1>
           {lede && <p className="mt-2 max-w-[640px] text-[15px] leading-6 text-ink-muted">{lede}</p>}
         </div>
         {aside && <div className="flex shrink-0 items-center gap-2 max-md:[&>*]:flex-1">{aside}</div>}
