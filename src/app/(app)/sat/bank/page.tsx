@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
@@ -45,16 +44,23 @@ export default async function SatBankPage() {
   const user = await requireCurrentUser("/sat/bank");
   const [summary, done, prog, review] = await Promise.all([bankSummary(), bankProgress(user.id), progress(user.id), reviewCounts(user.id)]);
 
-  const sectionStats = (section: Section) => {
+  const sectionStats = (section: Section, bank: "cb" | "caliber") => {
     const skills = summary.skills.filter((s) => s.section === section);
-    const total = skills.reduce((n, s) => n + s.cb + s.caliber, 0);
-    const solved = skills.reduce((n, s) => n + (done[s.slug]?.done ?? 0), 0);
+    const total = skills.reduce((n, s) => n + s[bank], 0);
+    const solved = skills.reduce((n, s) => n + (done[bank][s.slug]?.done ?? 0), 0);
     return { total, solved, pct: total ? Math.round((solved / total) * 100) : 0 };
   };
 
-  const sections: { href: string; title: string; stats: ReturnType<typeof sectionStats>; art: ReactNode }[] = [
-    { href: "/sat/bank/reading-writing", title: "Reading and Writing", stats: sectionStats("RW"), art: <ReadingArt className="h-full w-full" /> },
-    { href: "/sat/bank/math", title: "Math", stats: sectionStats("MATH"), art: <MathArt className="h-full w-full" /> },
+  const bankCards = (bank: "cb" | "caliber") => {
+    const q = bank === "cb" ? "?bank=official" : "";
+    return [
+      { href: `/sat/bank/reading-writing${q}`, title: "Reading and Writing", stats: sectionStats("RW", bank), art: <ReadingArt className="h-full w-full" /> },
+      { href: `/sat/bank/math${q}`, title: "Math", stats: sectionStats("MATH", bank), art: <MathArt className="h-full w-full" /> },
+    ];
+  };
+  const banks: { id: string; title: string; total: number; cards: ReturnType<typeof bankCards> }[] = [
+    { id: "bank-caliber", title: "Caliber questions", total: summary.caliberTotal, cards: bankCards("caliber") },
+    ...(summary.cbEnabled && summary.cbTotal > 0 ? [{ id: "bank-official", title: "Official questions", total: summary.cbTotal, cards: bankCards("cb") }] : []),
   ];
 
   const stats: { label: string; value: number | null; suffix: string; href?: string }[] = [
@@ -78,8 +84,16 @@ export default async function SatBankPage() {
         <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-ink md:text-[32px] md:leading-10">Question bank</h1>
       </div>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
-        {sections.map((s) => (
+      {banks.map((b, i) => (
+        <section key={b.id} aria-labelledby={b.id} className={i === 0 ? "mt-6" : "mt-8"}>
+          <div className="mb-3 flex items-baseline gap-2.5">
+            <h2 id={b.id} className="text-[18px] leading-6 font-medium tracking-[-0.01em] text-ink-2">
+              {b.title}
+            </h2>
+            <span className="num text-[13px] text-ink-muted">{b.total.toLocaleString("en-US")}</span>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {b.cards.map((s) => (
           <Link
             key={s.href}
             href={s.href}
@@ -106,9 +120,11 @@ export default async function SatBankPage() {
             </span>
           </Link>
         ))}
-      </div>
+          </div>
+        </section>
+      ))}
 
-      <section aria-labelledby="bank-stats" className="mt-10">
+      <section aria-labelledby="bank-stats" className="mt-12">
         <SectionHead id="bank-stats" icon="sat-check" title="Your practice" href="/sat/progress" cta="Progress" />
         <div className={cn(CARD, "grid grid-cols-2 overflow-hidden md:grid-cols-4")}>
           {stats.map((s, i) => {

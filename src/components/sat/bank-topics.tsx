@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/controls";
 import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
 import { cn } from "@/lib/utils";
 
-export type BankTopic = { slug: string; name: string; blurb: string; easy: number; medium: number; hard: number; cb: number; caliber: number; done: number };
+export type BankTopic = { slug: string; name: string; blurb: string; total: number; levels: [number, number, number]; done: number };
 
 const LEVELS = [
   { id: 1, label: "Easy" },
@@ -20,11 +20,6 @@ const STATUS: { id: BankStatus; label: string }[] = [
   { id: "all", label: "All questions" },
   { id: "unseen", label: "Not seen yet" },
   { id: "missed", label: "Missed before" },
-];
-const SOURCE: { id: BankSource; label: string }[] = [
-  { id: "all", label: "All sources" },
-  { id: "caliber", label: "Caliber Original" },
-  { id: "cb", label: "Official" },
 ];
 
 const CHIP =
@@ -50,21 +45,14 @@ function Dot({ on }: { on: boolean }) {
   );
 }
 
-export function BankTopics({ title, topics, showSource }: { title: string; topics: BankTopic[]; showSource: boolean }) {
+export function BankTopics({ title, bankLabel, source, topics }: { title: string; bankLabel: string; source: BankSource; topics: BankTopic[] }) {
   const reduce = useReducedMotion();
   const [selected, setSelected] = React.useState<string[]>([]);
   const [levels, setLevels] = React.useState<number[]>([]);
   const [status, setStatus] = React.useState<BankStatus>("all");
-  const [source, setSource] = React.useState<BankSource>("all");
   const [skipTests, setSkipTests] = React.useState(false);
 
-  const countOf = (t: BankTopic) => {
-    const all = t.easy + t.medium + t.hard;
-    const bySource = source === "cb" ? t.cb : source === "caliber" ? t.caliber : all;
-    if (!levels.length || !all) return bySource;
-    const share = levels.reduce((n, l) => n + (l === 1 ? t.easy : l === 2 ? t.medium : t.hard), 0) / all;
-    return Math.round(bySource * share);
-  };
+  const countOf = (t: BankTopic) => (levels.length ? levels.reduce((n, l) => n + t.levels[l - 1], 0) : t.total);
 
   const href = (skills: string[]) => {
     const qs = new URLSearchParams();
@@ -84,7 +72,6 @@ export function BankTopics({ title, topics, showSource }: { title: string; topic
 
   const levelLabel = levels.length === 0 || levels.length === 3 ? "Difficulty" : levels.map((l) => LEVELS[l - 1].label).join(", ");
   const statusLabel = STATUS.find((s) => s.id === status)!.label;
-  const sourceLabel = SOURCE.find((s) => s.id === source)!.label;
 
   return (
     <div className="mx-auto max-w-[760px] pt-6 pb-16 md:pt-10">
@@ -92,7 +79,8 @@ export function BankTopics({ title, topics, showSource }: { title: string; topic
         <ChevronLeft className="size-4" aria-hidden="true" />
         Question bank
       </Link>
-      <h1 className="mt-3 text-[28px] leading-9 font-semibold tracking-[-0.02em] text-ink md:text-[32px] md:leading-10">{title}</h1>
+      <p className="mt-3 text-[13px] font-medium text-ink-muted">{bankLabel}</p>
+      <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-ink md:text-[32px] md:leading-10">{title}</h1>
 
       <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filters">
         <DropdownMenu.Root>
@@ -137,26 +125,6 @@ export function BankTopics({ title, topics, showSource }: { title: string; topic
           </DropdownMenu.Portal>
         </DropdownMenu.Root>
 
-        {showSource ? (
-          <DropdownMenu.Root>
-            <DropdownMenu.Trigger className={CHIP}>
-              {sourceLabel}
-              <ChevronDown className="size-3.5 text-ink-muted transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden="true" />
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Portal>
-              <DropdownMenu.Content align="start" sideOffset={6} className={MENU}>
-                <DropdownMenu.RadioGroup value={source} onValueChange={(v) => setSource(v as BankSource)}>
-                  {SOURCE.map((s) => (
-                    <DropdownMenu.RadioItem key={s.id} value={s.id} className={ITEM}>
-                      <Dot on={source === s.id} />
-                      {s.label}
-                    </DropdownMenu.RadioItem>
-                  ))}
-                </DropdownMenu.RadioGroup>
-              </DropdownMenu.Content>
-            </DropdownMenu.Portal>
-          </DropdownMenu.Root>
-        ) : null}
 
         <button type="button" aria-pressed={skipTests} onClick={() => setSkipTests((v) => !v)} className={cn(CHIP, skipTests && "border-ink bg-ink text-white hover:border-ink")}>
           {skipTests ? <Check className="size-3.5" aria-hidden="true" /> : null}
@@ -194,7 +162,7 @@ export function BankTopics({ title, topics, showSource }: { title: string; topic
 
       <ul>
         {topics.map((t) => {
-          const all = t.cb + t.caliber;
+          const all = t.total;
           const pct = all ? Math.round((t.done / all) * 100) : 0;
           const on = selected.includes(t.slug);
           const id = `topic-${t.slug}`;
