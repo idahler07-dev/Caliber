@@ -31,7 +31,7 @@ Then Colleges (Explore, My list, Compare, the college page), then Essays, Deadli
 Known bug: on SAT questions, "Ask Cal about this question" sends garbled table text to Cal. Fix it during the SAT pages.
 
 ## Building blocks to reuse
-- `ToolIcon` (`src/components/icons/CaliberIcons.tsx`): Daler's icon set. Names: sat-check, gpa, compare, deadlines, english, rounds, essay, explore, aid, college, interviews, recommendations, activities, timed, desmos, reference, review, shortlist.
+- `IconArt` (`src/components/icons/icon-art.tsx`): the one icon family, a tinted tile with a bold ink glyph and one orange accent, clear from 24px. `ToolIcon` and `SectionHead` draw from it by their old names, and `Tile` takes `art`. Empty states use `Illustration`, drawn to match by `design/illustrations/build.mjs`. Add new icons there; do not mix in other sets.
 - `Cal` (`ui/cal.tsx`) and `useCalStage(size)` + `CalStage` (`ui/cal-stage.tsx`) with `play("hop")`, `setLoading`, `wave(side)` and `setMood`. These functions change every render, so call them through refs inside effects. Only one Cal on screen at a time.
 - `CountUp` (`ui/kit`), `CollegeLogo` (`ui/data`).
 - The Home page (`src/app/(app)/home/page.tsx`) shows the current card style: `rounded-[16px] border border-line bg-surface`, section headings outside the cards (an icon tile plus an 18px ink-2 title), and pill links.

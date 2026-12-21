@@ -7,24 +7,17 @@ import { ORG_LOGOS, orgNotAffiliated } from "@/lib/org-logos";
 const root = path.resolve(__dirname, "../..");
 const pub = (p: string) => path.join(root, "public", p);
 
-// Quiet kit greys the illustrations may use (design/illustrations/build.mjs).
-const QUIET_GREYS = new Set(["#f3f3f2", "#ffffff", "#464644", "#e4e4e2", "#d0d0cd", "none"]);
+// The colours the illustrations may use (design/illustrations/build.mjs): the brand palette and the fit dots.
+const PALETTE = new Set(["#111111", "#ea580c", "#fdf1e8", "#ffffff", "#f3f1eb", "#d8d4ca", "#e5484d", "#e9a23b", "#2f9e55", "none"]);
 
 describe("illustrations", () => {
-  it.each(ILLUSTRATIONS)("%s is built, decorative and only uses Quiet kit greys", (name) => {
+  it.each(ILLUSTRATIONS)("%s is built, decorative and only uses Caliber's palette", (name) => {
     const svg = fs.readFileSync(pub(`illustrations/${name}.svg`), "utf8");
     expect(svg).toContain('aria-hidden="true"');
     expect(svg).not.toContain("var(");
     const colours = [...svg.matchAll(/(?:fill|stroke)="([^"]+)"/g)].map((m) => m[1].toLowerCase());
     expect(colours.length).toBeGreaterThan(0);
-    expect(colours.filter((c) => !QUIET_GREYS.has(c))).toEqual([]);
-    expect(fs.existsSync(path.join(root, "design/illustrations/source", `${name}.svg`))).toBe(true);
-  });
-
-  it("keeps the GitLab licence next to the sources", () => {
-    expect(fs.readFileSync(path.join(root, "design/illustrations/source/LICENSE-gitlab-svgs"), "utf8")).toContain(
-      "GitLab Inc.",
-    );
+    expect(colours.filter((c) => !PALETTE.has(c))).toEqual([]);
   });
 });
 

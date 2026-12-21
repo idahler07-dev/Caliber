@@ -60,8 +60,8 @@ function PromptRow({
         </span>
         <div className="min-w-0 flex-1 space-y-1.5">
           <p className="font-medium text-ink">{prompt.title}</p>
-          <blockquote className="text-body-sm text-ink-2">{prompt.prompt}</blockquote>
-          <p className="text-caption text-muted-foreground">
+          <blockquote className="text-body-sm text-ink-2 max-sm:-ml-8 max-sm:w-[calc(100%+6.25rem)] max-sm:pt-1">{prompt.prompt}</blockquote>
+          <p className="text-caption text-muted-foreground max-sm:-ml-8 max-sm:w-[calc(100%+6.25rem)]">
             {limitText(prompt)}
             {similar.length ? ` · same story could fit ${similar.map((s) => `${s.group.name}: ${s.title}`).join("; ")}` : ""}
           </p>

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CaliberLogo } from "@/components/ui/logo";
 import { Menu, MenuContent, MenuTrigger } from "@/components/ui/kit";
 import { DropdownMenu } from "radix-ui";
-import { ToolGlyph } from "./tool-glyph";
+import { ToolTile } from "./tool-glyph";
 import { TOOLS } from "./data";
 import { cn } from "@/lib/utils";
 
@@ -69,10 +69,8 @@ export function LandingNav() {
               <MenuContent align="center" className="w-70 p-1.5">
                 {TOOLS.map((t) => (
                   <DropdownMenu.Item key={t.href} asChild>
-                    <Link href={t.href} className="flex items-start gap-3 rounded-sm p-2.5 outline-none data-highlighted:bg-surface-2">
-                      <span className="mt-0.5 text-ink">
-                        <ToolGlyph href={t.href} size={20} />
-                      </span>
+                    <Link href={t.href} className="flex items-center gap-3 rounded-[12px] p-2 outline-none data-highlighted:bg-surface-2">
+                      <ToolTile href={t.href} className="size-10" />
                       <span className="min-w-0">
                         <span className="block text-body-sm font-medium text-ink">{t.title}</span>
                         <span className="block text-caption text-ink-muted">{t.menu}</span>
@@ -131,7 +129,7 @@ export function LandingNav() {
               <p className="px-5 pt-6 pb-2 text-kicker text-ink-muted">Free tools</p>
               {TOOLS.map((t) => (
                 <Link key={t.href} href={t.href} onClick={() => setOpen(false)} className="flex h-12 items-center gap-3 px-5 text-body text-ink">
-                  <ToolGlyph href={t.href} size={20} />
+                  <ToolTile href={t.href} className="size-8" />
                   {t.title}
                 </Link>
               ))}
