@@ -7,6 +7,7 @@ import { Logo } from "@/components/ui/kit";
 import { Calendar, Compass, Home, PenNib, Pencil, Wallet, BookOpenText, TrendUp, Clipboard } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { EASE, useReducedMotion, useTyped } from "./motion";
+import { ChapterArt } from "./art";
 
 /* ---------- timeline ---------- */
 
@@ -733,71 +734,6 @@ function SceneLayer({ index, progress, children }: { index: number; progress: Mo
   );
 }
 
-
-/* ---------- chapter art: a drawn miniature of each screen, in the product's own colours ---------- */
-function ChapterArt({ id, on }: { id: string; on: boolean }) {
-  const reduced = useReducedMotion();
-  const pop = (i: number) => ({
-    initial: false as const,
-    animate: { opacity: on ? 1 : 0.55, x: on || reduced ? 0 : -3 },
-    transition: { duration: 0.45, ease: EASE, delay: on ? 0.05 + i * 0.07 : 0 },
-  });
-  return (
-    <svg viewBox="0 0 76 52" className="h-[44px] w-[64px] shrink-0 md:h-[52px] md:w-[76px]" aria-hidden="true">
-      <rect x="0.5" y="0.5" width="75" height="51" rx="9" fill="var(--paper)" stroke="var(--line)" />
-      {id === "list" ? (
-        <>
-          {[
-            { y: 9, chip: "#fde3e0", dot: "#e5675d" },
-            { y: 22, chip: "#fbefcd", dot: "#e9b43c" },
-            { y: 35, chip: "#dcf1e3", dot: "#4fae6c" },
-          ].map((r, i) => (
-            <motion.g key={i} {...pop(i)}>
-              <circle cx="12" cy={r.y + 4} r="4" fill="#fff" stroke="var(--line)" />
-              <rect x="20" y={r.y + 1.5} width="26" height="3" rx="1.5" fill="var(--ink)" opacity="0.75" />
-              <rect x="20" y={r.y + 6} width="16" height="2" rx="1" fill="var(--ink-muted)" opacity="0.45" />
-              <rect x="52" y={r.y} width="16" height="8" rx="3" fill={r.chip} />
-              <circle cx="56" cy={r.y + 4} r="1.6" fill={r.dot} />
-            </motion.g>
-          ))}
-        </>
-      ) : id === "essay" ? (
-        <>
-          <motion.rect x="14" y="6" width="48" height="40" rx="4" fill="#fff" stroke="var(--line)" {...pop(0)} />
-          <motion.rect x="19" y="12" width="34" height="5" rx="1.5" fill="#fff0b3" {...pop(1)} />
-          <motion.rect x="19" y="13.5" width="30" height="2" rx="1" fill="var(--ink)" opacity="0.7" {...pop(1)} />
-          <motion.rect x="19" y="21" width="38" height="5" rx="1.5" fill="#dcebff" {...pop(2)} />
-          <motion.rect x="19" y="22.5" width="34" height="2" rx="1" fill="var(--ink)" opacity="0.7" {...pop(2)} />
-          <motion.g {...pop(3)}>
-            <rect x="19" y="31.5" width="36" height="2" rx="1" fill="var(--ink-muted)" opacity="0.4" />
-            <rect x="19" y="37.5" width="24" height="2" rx="1" fill="var(--ink-muted)" opacity="0.4" />
-          </motion.g>
-          <motion.g {...pop(4)}>
-            <circle cx="60" cy="10" r="5.5" fill="var(--brand)" />
-            <rect x="57.6" y="8.8" width="1.6" height="2.4" rx="0.8" fill="#fff" />
-            <rect x="60.8" y="8.8" width="1.6" height="2.4" rx="0.8" fill="#fff" />
-          </motion.g>
-        </>
-      ) : (
-        <>
-          {[
-            { y: 7, fill: "#fff", stroke: "var(--line)", mark: null },
-            { y: 18, fill: "#eefaf2", stroke: "#9fd3b0", mark: "ok" },
-            { y: 29, fill: "#fef3f2", stroke: "#f3b8b3", mark: "x" },
-            { y: 40, fill: "#fff", stroke: "var(--line)", mark: null },
-          ].map((r, i) => (
-            <motion.g key={i} {...pop(i)}>
-              <rect x="10" y={r.y} width="56" height="8" rx="4" fill={r.fill} stroke={r.stroke} strokeWidth="0.8" />
-              <circle cx="15" cy={r.y + 4} r="2.4" fill={r.mark === "ok" ? "#2f9e55" : r.mark === "x" ? "#e5675d" : "#fff"} stroke={r.mark ? "none" : "var(--ink-muted)"} strokeWidth="0.7" />
-              {r.mark === "ok" ? <path d={`M13.9 ${r.y + 4}l.9.9 1.6-1.8`} stroke="#fff" strokeWidth="0.8" fill="none" strokeLinecap="round" /> : null}
-              <rect x="21" y={r.y + 3} width={i === 1 ? 32 : 26 - i * 2} height="2" rx="1" fill={r.mark === "ok" ? "#1e6b3a" : r.mark === "x" ? "#b42318" : "var(--ink)"} opacity="0.7" />
-            </motion.g>
-          ))}
-        </>
-      )}
-    </svg>
-  );
-}
 
 function ChapterFill({ index, progress }: { index: number; progress: MotionValue<number> }) {
   const { from, to } = RANGES[index]!;
