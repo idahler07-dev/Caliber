@@ -174,7 +174,7 @@ export default async function HomePage() {
   const firstLeft = left[0];
   const hero = firstLeft
     ? {
-        title: `Finish setting up: ${setup.stage2CompleteCount} of ${setup.stage2TotalCount} done`,
+        title: "Finish setting up",
         steps: setup.checklist.map((s) => ({ id: s.id, title: s.title, href: s.href, done: s.done, minutes: s.minutes })),
         cta: { label: "Continue", href: firstLeft.href },
         say: SAY[firstLeft.id] ?? "One step at a time. I'm here if you get stuck.",
@@ -207,35 +207,35 @@ export default async function HomePage() {
 
       <div className="relative mx-auto max-w-[940px] pt-6 md:pt-10">
         {/* greeting and the SAT countdown */}
-        <header className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
+        <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <div className="min-w-0">
-            <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-ink max-md:text-[28px] max-md:leading-9">
-              {greeting}, <span className="text-ink-muted">{firstName}</span>
+            <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-ink max-md:text-[28px] max-md:leading-[34px]">
+              {greeting}, <span className="text-ink-2">{firstName}</span>
             </h1>
-            <p className="mt-2 flex items-center gap-2 text-[15px] text-ink-muted">
+            <p className="mt-2 flex items-center gap-2 text-[15px] text-ink-2">
               {dateLabel}
-              {classOf ? <span className="num rounded-full border border-line bg-surface px-2 py-px text-[12px] text-ink-2">Class of &rsquo;{String(classOf).slice(-2)}</span> : null}
+              {classOf ? <span className="num rounded-full border border-line-strong bg-surface px-2.5 py-px text-[12px] font-medium text-ink-2">Class of &rsquo;{String(classOf).slice(-2)}</span> : null}
             </p>
           </div>
-          <section aria-label="SAT countdown" className="min-w-[220px]">
-            <p className="text-[14px] text-ink-muted">SAT countdown</p>
-            {satDate ? (
-              <>
+          <section aria-label="SAT countdown" className={cn(CARD, "flex w-full items-center gap-3.5 p-4 shadow-[0_10px_24px_-18px_rgba(17,17,17,0.35)] md:w-[320px]")}>
+            <ToolIcon name="deadlines" size="sm" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] leading-4 font-medium text-ink-muted">SAT countdown</p>
+              {satDate ? (
                 <p className="mt-1 flex items-baseline gap-1.5">
-                  <span className="num text-[30px] leading-9 font-semibold tracking-[-0.03em] text-ink">
+                  <span className="num text-[24px] leading-7 font-semibold tracking-[-0.03em] text-ink">
                     <CountUp to={Math.max(0, daysLeft(satDate, now, tz))} />
                   </span>
-                  <span className="text-[15px] text-ink-muted">days</span>
+                  <span className="text-[14px] text-ink-2">days &middot; {formatInTimeZone(satDate, tz, "MMM d")}</span>
                 </p>
-                <p className="num text-[14px] text-ink-2">{formatInTimeZone(satDate, tz, "EEEE, MMMM d")}</p>
-              </>
-            ) : (
-              <>
-                <p className="mt-1 text-[15px] font-medium text-ink">No test date yet.</p>
-                <Link href="/profile" className="mt-2.5 inline-flex h-9 items-center rounded-[10px] bg-surface-2 px-3.5 text-[14px] font-medium text-ink no-underline hover:bg-surface-3">
-                  Choose your SAT date
-                </Link>
-              </>
+              ) : (
+                <p className="mt-1 text-[16px] leading-6 font-semibold text-ink">No test date yet</p>
+              )}
+            </div>
+            {satDate ? null : (
+              <Link href="/profile" className="inline-flex h-9 shrink-0 items-center rounded-full bg-ink px-4 text-[14px] font-semibold text-white no-underline transition-colors hover:bg-ink-2">
+                Set date
+              </Link>
             )}
           </section>
         </header>

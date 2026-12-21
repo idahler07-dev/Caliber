@@ -25,37 +25,57 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
     return () => window.clearTimeout(t);
   }, []);
   const next = steps.find((s) => !s.done)?.id;
+  const doneCount = steps.filter((s) => s.done).length;
 
   return (
     <section
       aria-label="Next steps"
-      className="relative overflow-hidden rounded-[20px] border border-brand-tint-line bg-[linear-gradient(115deg,#fff_0%,#fff_44%,var(--color-brand-tint)_100%)]"
+      className="relative overflow-hidden rounded-[20px] border border-line bg-[linear-gradient(115deg,#fff_0%,#fff_44%,var(--color-brand-tint)_100%)] shadow-[0_12px_32px_-24px_rgba(17,17,17,0.35)]"
     >
       <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_340px]">
         <div className="relative z-10 p-7 max-sm:p-5">
-          <h2 className="text-[22px] leading-[30px] font-semibold tracking-[-0.015em] text-ink">{title}</h2>
-          <ul className="mt-4 flex flex-col gap-2.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-[22px] leading-[30px] font-semibold tracking-[-0.015em] text-ink max-sm:text-[20px] max-sm:leading-7">{title}</h2>
+            <span className="num shrink-0 text-[14px] font-medium text-ink-2">
+              {doneCount} of {steps.length}
+            </span>
+          </div>
+          {/* one segment per step: done = ink, next = tangerine */}
+          <div className="mt-3 flex gap-1" aria-hidden="true">
+            {steps.map((s) => (
+              <span key={s.id} className={cn("h-1.5 flex-1 rounded-full", s.done ? "bg-ink" : s.id === next ? "bg-brand" : "bg-surface-3")} />
+            ))}
+          </div>
+          <ul className="mt-4 flex flex-col gap-1 max-sm:-mx-1">
             {steps.map((s, i) => (
               <motion.li
                 key={s.id}
-                initial={reduced ? false : { opacity: 0, x: -6 }}
-                animate={{ opacity: 1, x: 0 }}
+                initial={reduced ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, ease: EASE, delay: 0.15 + i * 0.06 }}
               >
-                <Link href={s.href} className="group flex items-center gap-3 text-[15px] leading-6 no-underline">
+                <Link
+                  href={s.href}
+                  className={cn(
+                    "group -mx-3 flex min-h-12 items-center gap-3 rounded-[12px] px-3 py-2 text-[15px] leading-[22px] no-underline transition-colors",
+                    s.id === next ? "bg-surface shadow-[0_0_0_1px_var(--color-brand-tint-line),0_8px_18px_-14px_rgba(194,65,12,0.45)]" : "hover:bg-surface/70",
+                  )}
+                >
                   {s.done ? (
-                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ink text-on-night">
-                      <Check className="size-3" aria-hidden="true" />
+                    <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-ink text-on-night">
+                      <Check className="size-3.5" aria-hidden="true" />
                     </span>
                   ) : (
-                    <span aria-hidden="true" className={cn("grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] bg-surface", s.id === next ? "border-brand" : "border-line-strong")}>
+                    <span aria-hidden="true" className={cn("grid size-[22px] shrink-0 place-items-center rounded-full border-2 bg-surface", s.id === next ? "border-brand" : "border-line-strong")}>
                       {s.id === next ? <span className="size-2 rounded-full bg-brand" /> : null}
                     </span>
                   )}
-                  <span className={cn("min-w-0 flex-1", s.done ? "text-ink-muted line-through decoration-line-strong" : s.id === next ? "font-medium text-ink group-hover:underline group-hover:underline-offset-4" : "text-ink-2 group-hover:text-ink")}>
+                  <span className={cn("min-w-0 flex-1", s.done ? "text-ink-muted line-through decoration-ink-faint" : s.id === next ? "font-semibold text-ink" : "text-ink")}>
                     {s.title}
                   </span>
-                  {!s.done && s.minutes ? <span className="num shrink-0 text-[13px] text-ink-muted">{s.minutes} min</span> : null}
+                  {!s.done && s.minutes ? (
+                    <span className="num shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[12px] leading-4 font-medium text-ink-2">{s.minutes} min</span>
+                  ) : null}
                   <span className="sr-only">{s.done ? "Done" : s.id === next ? "Next" : ""}</span>
                 </Link>
               </motion.li>
@@ -63,7 +83,7 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
           </ul>
           <Link
             href={cta.href}
-            className="group mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-brand-deep px-5 text-[15px] font-semibold text-white no-underline shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_6px_16px_-8px_rgba(234,88,12,0.7)] transition-colors hover:bg-[#9a3412]"
+            className="group mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-deep px-6 text-[15px] font-semibold text-white no-underline shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_6px_16px_-8px_rgba(234,88,12,0.7)] transition-colors hover:bg-[#9a3412] max-sm:h-12 max-sm:w-full"
           >
             {cta.label}
             <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
