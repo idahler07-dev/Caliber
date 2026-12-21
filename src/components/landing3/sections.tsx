@@ -9,13 +9,15 @@ import { CountUp, Logo } from "@/components/ui/kit";
 import { Cal } from "@/components/ui/cal";
 import { CaliberLogo } from "@/components/ui/logo";
 import { Check } from "@/components/ui/icons";
-import { StudyArt } from "@/components/icons/study-art";
-import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
 import { BluebookMini } from "@/components/landing2/previews";
 import { MARQUEE_1, MARQUEE_2, TOOLS, type MarqueeCollege } from "@/components/landing2/data";
 import { cn } from "@/lib/utils";
 import { EASE, useReducedMotion, Reveal, SectionHead, Underlined, useBeats } from "./motion";
 import { LivePreview, NoteDot } from "./preview";
+import { ArtInView, ChapterArt, type ArtId } from "./art";
+
+/* Section tints, the same as the hero preview chapters. */
+const TINT = { list: "#fdf1e8", essay: "#fdf6e1", sat: "#eef2f6", cost: "#f1f5ef" } as const;
 
 const WRAP = "mx-auto w-full max-w-[1240px] px-5 md:px-10";
 const SECTION = "py-16 md:py-24";
@@ -89,7 +91,7 @@ export function LogoBand({ total }: { total: string }) {
   const [paused, setPaused] = React.useState(false);
   const reduced = useReducedMotion(true);
   return (
-    <section aria-label="Colleges in Caliber" className="mt-24 bg-night py-14 md:mt-32 md:py-20" >
+    <section aria-label="Colleges in Caliber" className="mt-16 bg-night py-14 md:mt-20 md:py-20">
       <p className="text-center text-[15px] text-on-night-muted md:text-[18px]">{total} US colleges, all in one place</p>
       {reduced ? (
         <ul className="mx-auto mt-10 grid max-w-[960px] grid-cols-2 place-items-center gap-x-4 sm:grid-cols-3 gap-y-8 px-5 md:grid-cols-6">
@@ -186,15 +188,15 @@ export function Steps() {
           <StepCard n="03" title="Apply on time" line="Every essay, form and deadline, one checklist." delay={0.16}>
             <div className="flex flex-col">
               {[
-                { t: "Personal statement", d: "Draft 3 · 612 words", a: "Continue", icon: "essay" as CaliberIconName },
-                { t: "Michigan · Early action", d: "Due Nov 1 · 12 days left", a: "Open", icon: "rounds" as CaliberIconName },
+                { t: "Personal statement", d: "Draft 3 · 612 words", a: "Continue", icon: "grader" as ArtId },
+                { t: "Michigan · Early action", d: "Due Nov 1 · 12 days left", a: "Open", icon: "rounds" as ArtId },
               ].map((r, i) => (
                 <div key={r.t} className={cn("relative overflow-hidden p-5", i > 0 && "border-t border-line-subtle")}>
                   <p className="text-[15px] font-medium text-ink">{r.t}</p>
                   <p className="mt-0.5 text-[13px] text-ink-muted">{r.d}</p>
                   <span className="mt-3 inline-flex h-7 items-center rounded-full bg-surface-2 px-3 text-[12px] font-medium text-ink-2">{r.a}</span>
                   <span className="absolute right-4 bottom-3 opacity-90" aria-hidden="true">
-                    <ToolIcon name={r.icon} size="md" />
+                    <ChapterArt id={r.icon} on className="h-[34px] w-[50px] md:h-[34px] md:w-[50px]" />
                   </span>
                 </div>
               ))}
@@ -210,11 +212,12 @@ export function Steps() {
 
 /* Feature section (OnePrep College page pattern): icon chip + label, big title left,
    short line + small button right, then a full-width real screen with one card overlapping it. */
-function FeatureSection({ icon, label, title, line, cta, href, children, overlap }: { icon: CaliberIconName; label: string; title: React.ReactNode; line: string; cta: string; href: string; children: React.ReactNode; overlap?: React.ReactNode }) {
+type Point = { x: number; y: number };
+function FeatureSection({ art, label, title, line, cta, href, children, overlap, tint, note, target, noteTitle }: { art: ArtId; label: string; title: React.ReactNode; line: string; cta: string; href: string; children: React.ReactNode; overlap?: React.ReactNode; tint: string; note: string; target: Point; noteTitle?: string }) {
   return (
     <div>
       <Reveal className="flex items-center gap-3">
-        <StudyArt name={icon === "essay" ? "essay" : icon === "compare" ? "campus" : "timer"} className="size-10" />
+        <ArtInView id={art} className="h-[40px] w-[58px] md:h-[44px] md:w-[64px]" />
         <p className="text-[20px] text-ink-muted md:text-[22px]">{label}</p>
       </Reveal>
       <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-16">
@@ -228,14 +231,87 @@ function FeatureSection({ icon, label, title, line, cta, href, children, overlap
           </Button>
         </Reveal>
       </div>
-      <Reveal delay={0.12} className="relative mt-10 md:mt-14">
-        <div className={cn("rounded-[24px] bg-surface-2 p-2.5 md:p-3", overlap && "lg:mr-[236px]")}>
-          <div className="overflow-hidden rounded-2xl border border-line bg-surface">{children}</div>
-        </div>
-        {/* The card sits in its own gutter and only covers the frame's edge, never the data. */}
-        {overlap ? <div className="absolute top-12 right-0 hidden w-[280px] lg:block">{overlap}</div> : null}
+      <Reveal delay={0.12} className="mt-10 md:mt-14">
+        <Annotated overlap={overlap} note={note} noteTitle={noteTitle} target={target} tint={tint}>
+          {children}
+        </Annotated>
       </Reveal>
     </div>
+  );
+}
+
+/* The screen sits in a tinted panel (LumiSource). The strip beside it holds one overlapping card and,
+   under it, Cal's note, with a thin drawn line from the note to the spot in the screen it is about. */
+function Annotated({ children, overlap, note, noteTitle, target, tint }: { children: React.ReactNode; overlap?: React.ReactNode; note: string; noteTitle?: string; target: Point; tint: string }) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const frame = React.useRef<HTMLDivElement>(null);
+  const anchor = React.useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const [link, setLink] = React.useState<{ s: Point; e: Point } | null>(null);
+  React.useLayoutEffect(() => {
+    const measure = () => {
+      const b = box.current?.getBoundingClientRect();
+      const f = frame.current?.getBoundingClientRect();
+      const n = anchor.current?.getBoundingClientRect();
+      if (!b || !f || !n || n.width === 0) return setLink(null);
+      setLink({ s: { x: n.left - b.left, y: n.top - b.top + 34 }, e: { x: f.left - b.left + f.width * target.x, y: f.top - b.top + f.height * target.y } });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (box.current) ro.observe(box.current);
+    return () => ro.disconnect();
+  }, [target.x, target.y]);
+  const ref = React.useRef<SVGSVGElement>(null);
+  const seen = useInView(ref, { once: true, amount: 0.5 });
+  const draw = seen || reduced;
+  const d = link ? `M${link.s.x} ${link.s.y} C${link.s.x - 80} ${link.s.y}, ${link.e.x + 60} ${link.e.y}, ${link.e.x} ${link.e.y}` : "";
+  return (
+    <div ref={box} className="relative">
+      <div ref={frame} className={cn("rounded-[28px] p-3 md:p-5", overlap && "lg:mr-[236px]")} style={{ background: tint }}>
+        <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">{children}</div>
+      </div>
+      <div className="absolute top-12 right-0 z-10 hidden w-[280px] flex-col gap-5 lg:flex">
+        {overlap}
+        <div ref={anchor}>
+          <CalNote text={note} title={noteTitle} />
+        </div>
+      </div>
+      <CalNote text={note} title={noteTitle} className="mt-3 lg:hidden" />
+      <svg ref={ref} className="pointer-events-none absolute inset-0 z-[5] hidden size-full overflow-visible lg:block" aria-hidden="true">
+        {link ? (
+          <>
+            <motion.path d={d} fill="none" stroke="var(--brand)" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="1 5" initial={false} animate={{ pathLength: draw ? 1 : 0, opacity: draw ? 0.9 : 0 }} transition={{ duration: reduced ? 0 : 0.9, ease: [0.65, 0, 0.35, 1], delay: reduced ? 0 : 0.6 }} />
+            <motion.g initial={false} animate={{ scale: draw ? 1 : 0, opacity: draw ? 1 : 0 }} transition={{ duration: 0.35, ease: EASE, delay: reduced ? 0 : 1.35 }} style={{ transformOrigin: `${link.e.x}px ${link.e.y}px` }}>
+              <circle cx={link.e.x} cy={link.e.y} r="9" fill="var(--brand)" opacity="0.15" />
+              <circle cx={link.e.x} cy={link.e.y} r="4" fill="var(--brand)" stroke="#fff" strokeWidth="1.5" />
+            </motion.g>
+          </>
+        ) : null}
+      </svg>
+    </div>
+  );
+}
+
+/* Cal speaks once per section (1609plus mascot bubble): one short, specific line. */
+function CalNote({ text, className, title }: { text: string; className?: string; title?: string }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.8 });
+  const reduced = useReducedMotion();
+  const show = inView || reduced;
+  return (
+    <motion.div
+      ref={ref}
+      initial={false}
+      animate={{ opacity: show ? 1 : 0, y: show ? 0 : 10, scale: show ? 1 : 0.96 }}
+      transition={{ duration: 0.5, ease: EASE, delay: reduced ? 0 : 0.35 }}
+      className={cn("flex items-start gap-3 rounded-2xl rounded-bl-md border border-line bg-surface p-3.5 shadow-float", className)}
+    >
+      {title ? <span className="mt-1 size-2.5 shrink-0 rounded-full bg-brand ring-4 ring-brand/15" aria-hidden="true" /> : <Cal size={30} mood="happy" />}
+      <div className="min-w-0">
+        <p className="text-[12px] leading-4 font-medium text-ink-muted">{title ?? "Cal"}</p>
+        <p className="mt-0.5 text-[14px] leading-5 text-ink">{text}</p>
+      </div>
+    </motion.div>
   );
 }
 
@@ -472,10 +548,10 @@ function Receipt() {
 }
 function CostSection() {
   return (
-    <Reveal className="grid items-center gap-10 overflow-hidden rounded-[28px] bg-surface-2 px-6 py-12 md:grid-cols-2 md:px-14 md:py-16">
+    <Reveal className="grid items-center gap-10 overflow-hidden rounded-[28px] px-6 py-12 md:grid-cols-2 md:px-14 md:py-16" style={{ background: TINT.cost }}>
       <div>
         <div className="flex items-center gap-3">
-          <StudyArt name="wallet" className="size-10" />
+          <ArtInView id="cost" className="h-[40px] w-[58px] md:h-[44px] md:w-[64px]" />
           <p className="text-[20px] text-ink-muted md:text-[22px]">Cost</p>
         </div>
         <h3 className="mt-6 text-l-h2-sm text-ink md:text-[52px] md:leading-[58px] md:font-medium md:tracking-[-0.03em]">See what college will really cost</h3>
@@ -484,22 +560,24 @@ function CostSection() {
           <Link href="/colleges/explore">Check a college</Link>
         </Button>
       </div>
-      <Receipt />
+      <div className="relative">
+        <Receipt />
+      </div>
     </Reveal>
   );
 }
 
 export function FeatureRows() {
   return (
-    <section id="features" className="scroll-mt-16 pb-24 md:pb-40">
-      <div className={cn(WRAP, "flex flex-col gap-28 md:gap-44")}>
-        <FeatureSection icon="compare" label="Compare" title="Know where you stand before you apply" line="Admit rate, test scores, real cost after aid and your fit, side by side." cta="Compare colleges" href="/colleges/explore" overlap={<FitCard />}>
+    <section id="features" className="scroll-mt-16 pb-16 md:pb-24">
+      <div className={cn(WRAP, "flex flex-col gap-24 md:gap-36")}>
+        <FeatureSection art="compare" tint={TINT.list} noteTitle="Best fit on your list" note="Purdue, 88%. Cheaper than NYU and easier to get into." target={{ x: 0.795, y: 0.8 }} label="Compare" title="Know where you stand before you apply" line="Admit rate, test scores, real cost after aid and your fit, side by side." cta="Compare colleges" href="/colleges/explore" overlap={<FitCard />}>
           <CompareScreen />
         </FeatureSection>
-        <FeatureSection icon="essay" label="Essays" title="Know exactly what to fix" line="Cal points at the sentence and tells you what to do with it." cta="Try the essay grader" href="/tools/essay-grader" overlap={<ScoreCard />}>
+        <FeatureSection art="essay" tint={TINT.essay} note="Your grandmother is the essay. Open with her." target={{ x: 0.9, y: 0.3 }} label="Essays" title="Know exactly what to fix" line="Cal points at the sentence and tells you what to do with it." cta="Try the essay grader" href="/tools/essay-grader" overlap={<ScoreCard />}>
           <EssayScreen />
         </FeatureSection>
-        <FeatureSection icon="sat-check" label="SAT" title="Practice tests that feel like test day" line="The same test window, timer and calculator you will see on the real thing." cta="Start SAT prep" href="/sat-prep" overlap={<ReportCard />}>
+        <FeatureSection art="sat" tint={TINT.sat} noteTitle="Marked for review" note="Question 7 took twice your usual time." target={{ x: 0.925, y: 0.42 }} label="SAT" title="Practice tests that feel like test day" line="The same test window, timer and calculator you will see on the real thing." cta="Start SAT prep" href="/sat-prep" overlap={<ReportCard />}>
           <TestScreen />
         </FeatureSection>
         <CostSection />
@@ -509,20 +587,25 @@ export function FeatureRows() {
 }
 
 /* ---------- Numbers ---------- */
-export function NumbersBand({ numbers }: { numbers: { value: number; suffix: string; label: string }[] }) {
+export function NumbersBand({ numbers }: { numbers: { value: number; suffix: string; label: string; art: ArtId }[] }) {
   if (!numbers.length) return null;
   return (
-    <section className="py-12 md:py-16">
-      <div className={cn("mx-auto grid gap-10 px-5 text-center md:px-10", numbers.length >= 3 ? "max-w-[1000px] md:grid-cols-3" : "max-w-[640px] md:grid-cols-2")}>
-        {numbers.map((n) => (
-          <Reveal key={n.label}>
-            <p className="num text-[44px] leading-[48px] font-medium tracking-[-0.03em] text-ink md:text-[56px] md:leading-[60px]">
-              <CountUp to={n.value} />
-              {n.suffix}
-            </p>
-            <p className="mt-2 text-[16px] text-ink-muted">{n.label}</p>
-          </Reveal>
-        ))}
+    <section className="pt-4 pb-2 md:pt-6 md:pb-0">
+      <div className={WRAP}>
+        <Reveal className="mx-auto flex w-fit max-w-full flex-col overflow-hidden rounded-[28px] border border-line bg-surface sm:flex-row">
+          {numbers.map((n, i) => (
+            <div key={n.label} className={cn("flex items-center gap-4 px-7 py-6 md:px-9 md:py-7", i > 0 && "border-t border-line-subtle sm:border-t-0 sm:border-l")}>
+              <ArtInView id={n.art} className="h-[44px] w-[64px] md:h-[52px] md:w-[76px]" />
+              <div>
+                <p className="num text-[36px] leading-[40px] font-medium tracking-[-0.03em] text-ink md:text-[44px] md:leading-[48px]">
+                  <CountUp to={n.value} />
+                  {n.suffix}
+                </p>
+                <p className="mt-1 text-[14px] text-ink-muted md:text-[15px]">{n.label}</p>
+              </div>
+            </div>
+          ))}
+        </Reveal>
       </div>
     </section>
   );
@@ -546,8 +629,22 @@ function CalChatDemo() {
   const inView = useInView(ref, { amount: 0.4 });
   const b = useBeats(4, 1600, inView);
   return (
-    <div ref={ref} className="flex h-full flex-col justify-end gap-2.5 p-5">
-      <p className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-surface-2 px-3.5 py-2 text-[13px] text-ink">Which of my colleges give aid to internationals?</p>
+    <div ref={ref} className="flex h-full flex-col gap-2.5 p-5">
+      {/* what Cal is reading from: the student's own data, so the empty top of the card says something */}
+      <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-ink-muted">
+        <span className="mr-1">Cal is using</span>
+        {[
+          ["list", "Your list · 5 colleges"],
+          ["grader", "2 essays"],
+          ["sat", "SAT 1450"],
+        ].map(([art, t]) => (
+          <span key={t} className="inline-flex items-center gap-1.5 rounded-full border border-line-subtle bg-surface py-0.5 pr-2.5 pl-1 text-ink-2">
+            <ChapterArt id={art as ArtId} on className="h-[16px] w-[24px] md:h-[16px] md:w-[24px]" />
+            {t}
+          </span>
+        ))}
+      </div>
+      <p className="mt-auto ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-surface-2 px-3.5 py-2 text-[13px] text-ink">Which of my colleges give aid to internationals?</p>
       <AnimatePresence mode="popLayout">
         {b === 0 ? (
           <motion.p key="t" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2 text-[12px] text-ink-muted">
@@ -573,17 +670,18 @@ function CalChatDemo() {
   );
 }
 
-const TOOL_ICON: Record<string, CaliberIconName> = { "/tools/gpa-converter": "gpa", "/tools/english-converter": "english", "/tools/round-checker": "rounds", "/tools/essay-grader": "essay" };
+const TOOL_ART: Record<string, ArtId> = { "/tools/gpa-converter": "gpa", "/tools/english-converter": "english", "/tools/round-checker": "rounds", "/tools/essay-grader": "grader" };
+/* A small carousel (PLAN-v3 item 41): the active tool steps forward and its name changes under it. */
 function ToolsDemo() {
   const ref = React.useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.4 });
   const b = useBeats(TOOLS.length, 2000, inView);
   return (
-    <div ref={ref} className="flex h-full flex-col items-center justify-center gap-6">
-      <div className="flex items-center gap-4">
+    <div ref={ref} className="flex h-full flex-col items-center justify-center gap-5">
+      <div className="flex items-center gap-2.5">
         {TOOLS.map((t, i) => (
-          <motion.span key={t.href} animate={{ scale: i === b ? 1.12 : 0.92, opacity: i === b ? 1 : 0.45, y: i === b ? -4 : 0 }} transition={{ duration: 0.4, ease: EASE }}>
-            <ToolIcon name={TOOL_ICON[t.href] ?? "gpa"} size="md" />
+          <motion.span key={t.href} className="rounded-[11px]" animate={{ scale: i === b ? 1.14 : 0.9, y: i === b ? -6 : 0, boxShadow: i === b ? "0 10px 24px rgba(17,17,17,0.12)" : "0 0 0 rgba(17,17,17,0)" }} transition={{ duration: 0.45, ease: EASE }}>
+            <ChapterArt id={TOOL_ART[t.href] ?? "gpa"} on={i === b} className="h-[40px] w-[58px] md:h-[40px] md:w-[58px]" />
           </motion.span>
         ))}
       </div>
@@ -597,8 +695,11 @@ function ToolsDemo() {
 }
 
 function DeadlinesDemo() {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const reduced = useReducedMotion();
   return (
-    <div className="flex h-full flex-col justify-center gap-2.5 px-5">
+    <div ref={ref} className="flex h-full flex-col justify-center gap-2.5 px-5">
       {[
         ["Nov", "1", "Michigan", "Early action", 12],
         ["Jan", "5", "Rice", "Regular", 77],
@@ -613,7 +714,9 @@ function DeadlinesDemo() {
             <p className="text-[13px] font-medium text-ink">{c}</p>
             <p className="text-[11px] text-ink-muted">{r}</p>
           </div>
-          <span className={cn("rounded-md px-2 py-0.5 text-[12px] font-medium", i === 0 ? "bg-win-tint text-win-ink" : "bg-surface-2 text-ink-2")}>{left} days</span>
+          <span className={cn("num rounded-md px-2 py-0.5 text-[12px] font-medium", i === 0 ? "bg-win-tint text-win-ink" : "bg-surface-2 text-ink-2")}>
+            {inView && !reduced ? <CountUp from={(left as number) + 9} to={left as number} /> : left} days
+          </span>
         </div>
       ))}
     </div>
