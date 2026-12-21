@@ -40,10 +40,10 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
               {doneCount} of {steps.length}
             </span>
           </div>
-          {/* one segment per step: done = ink, next = tangerine */}
+          {/* one segment per step, filled from the left: done = ink, the next one = tangerine */}
           <div className="mt-3 flex gap-1" aria-hidden="true">
-            {steps.map((s) => (
-              <span key={s.id} className={cn("h-1.5 flex-1 rounded-full", s.done ? "bg-ink" : s.id === next ? "bg-brand" : "bg-surface-3")} />
+            {steps.map((s, i) => (
+              <span key={s.id} className={cn("h-1.5 flex-1 rounded-full", i < doneCount ? "bg-ink" : i === doneCount && next ? "bg-brand" : "bg-surface-3")} />
             ))}
           </div>
           <ul className="mt-4 flex flex-col gap-1 max-sm:-mx-1">
