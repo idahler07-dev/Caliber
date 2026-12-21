@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { AnimatePresence, motion, useInView, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { Cal } from "@/components/ui/cal";
 import { CaliberLogo } from "@/components/ui/logo";
 import { Logo } from "@/components/ui/kit";
@@ -97,7 +97,7 @@ function CollegeRow({ c, lit, compact }: { c: typeof MICHIGAN; lit?: boolean; co
           <p className="text-[11px] leading-4 text-ink-muted">after aid</p>
         </div>
       )}
-      <span className="w-[56px] text-right text-[12px] text-ink-muted">{c.band}</span>
+      <span className="flex w-[64px] justify-end"><BandChip band={c.band} /></span>
       <Ring value={c.fit} size={compact ? 34 : 38} />
     </motion.div>
   );
@@ -456,6 +456,196 @@ function Cursor({ to, pressed }: { to: { x: number; y: number } | null; pressed:
   );
 }
 
+
+/* ---------- result cards: one real product card per chapter, overlapping the frame edge ---------- */
+function Count({ to, prefix = "", suffix = "", className }: { to: number; prefix?: string; suffix?: string; className?: string }) {
+  const reduced = useReducedMotion();
+  const mv = useMotionValue(to);
+  const text = useTransform(mv, (v) => `${prefix}${Math.round(v).toLocaleString("en-US")}${suffix}`);
+  React.useEffect(() => {
+    if (reduced) {
+      mv.jump(to);
+      return;
+    }
+    const c = animate(mv, to, { duration: 1.1, ease: EASE });
+    return () => c.stop();
+  }, [to, reduced, mv]);
+  return <motion.span className={cn("num tabular-nums", className)}>{text}</motion.span>;
+}
+
+function Bar({ value, tone, delay = 0 }: { value: number; tone: string; delay?: number }) {
+  return (
+    <span className="block h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+      <motion.span className={cn("block h-full rounded-full", tone)} initial={false} animate={{ width: `${value}%` }} transition={{ duration: 0.9, ease: EASE, delay }} />
+    </span>
+  );
+}
+
+/* 1609plus-style fit chips: Mac red / amber / green */
+const BAND_CHIP: Record<string, string> = {
+  Reach: "border-[#f3b8b3] text-[#b42318] bg-[#fef3f2]",
+  Target: "border-[#f3dc9c] text-[#8a5a00] bg-[#fff8e6]",
+  Likely: "border-[#b7e0c4] text-[#1e6b3a] bg-[#eefaf2]",
+};
+function BandChip({ band }: { band: string }) {
+  return <span className={cn("inline-flex h-[22px] items-center rounded-md border px-2 text-[11px] font-medium", BAND_CHIP[band])}>{band}</span>;
+}
+
+/* LumiSource-style mini charts, one per plan step */
+function MiniBalance({ b }: { b: number }) {
+  const added = b >= 2;
+  const segs = [
+    { k: "Reach", n: 2, tone: "bg-[#e5675d]" },
+    { k: "Target", n: added ? 1 : 0, tone: "bg-[#e9b43c]" },
+    { k: "Likely", n: 1, tone: "bg-[#4fae6c]" },
+  ];
+  return (
+    <div>
+      <div className="flex h-2 w-full gap-1 overflow-hidden rounded-full">
+        {segs.map((x) => (
+          <motion.span key={x.k} className={cn("h-full rounded-full", x.tone)} initial={false} animate={{ flexGrow: x.n, opacity: x.n ? 1 : 0 }} transition={{ duration: 0.7, ease: EASE }} style={{ flexBasis: 0 }} />
+        ))}
+      </div>
+      <div className="mt-2 flex justify-between text-[11px] text-ink-muted">
+        {segs.map((x) => (
+          <span key={x.k}>
+            {x.k} <Count to={x.n} className="font-medium text-ink" />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+function MiniEssay({ b }: { b: number }) {
+  const on = b >= 4;
+  const rows = [
+    { k: "Story", v: on ? 88 : 64 },
+    { k: "Structure", v: on ? 79 : 58 },
+    { k: "Voice", v: on ? 84 : 66 },
+  ];
+  return (
+    <div className="flex items-center gap-3">
+      <div className="shrink-0 text-center">
+        <Count to={on ? 84 : 63} className="block text-[22px] leading-7 font-medium text-ink" />
+        <span className="text-[10px] text-ink-muted">/ 100</span>
+      </div>
+      <div className="flex flex-1 flex-col gap-1.5">
+        {rows.map((r, i) => (
+          <div key={r.k} className="flex items-center gap-2">
+            <span className="w-[52px] text-[10px] text-ink-muted">{r.k}</span>
+            <Bar value={r.v} tone="bg-brand" delay={i * 0.08} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+function MiniTrend({ b }: { b: number }) {
+  const solved = b >= 6;
+  const bars = [1230, 1290, 1350, solved ? 1380 : 1350];
+  return (
+    <div className="flex items-end gap-3">
+      <div className="shrink-0">
+        <Count to={bars[3]!} className="block text-[22px] leading-7 font-medium text-ink" />
+        <span className="text-[10px] font-medium text-[#1e6b3a]">+<Count to={bars[3]! - 1230} /> since March</span>
+      </div>
+      <div className="flex h-[44px] flex-1 items-end gap-1.5">
+        {bars.map((v, i) => (
+          <motion.span key={i} className={cn("flex-1 rounded-[4px]", i === 3 ? "bg-[#4fae6c]" : "bg-[#cfe9d7]")} initial={false} animate={{ height: `${((v - 1150) / 250) * 44}px` }} transition={{ duration: 0.8, ease: EASE, delay: i * 0.06 }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* 1609plus-style "Get started" checklist: one card that stays through the story, ticks a step per chapter,
+   and opens the active step to show its chart. */
+const PLAN = [
+  { id: "list", t: "Build a balanced list" },
+  { id: "essay", t: "Get essay feedback" },
+  { id: "sat", t: "Practice SAT reading" },
+  { id: "deadlines", t: "Plan your deadlines" },
+] as const;
+function PlanCard({ scene, b, compact }: { scene: SceneId; b: number; compact?: boolean }) {
+  const at = SCENES.findIndex((x) => x.id === scene);
+  const doneOf = (i: number) => i < at || (i === at && b >= SCENES[at]!.beats - 2);
+  const done = PLAN.filter((_, i) => i < 3 && doneOf(i)).length;
+  return (
+    <div className={cn("overflow-hidden rounded-2xl border border-line bg-surface shadow-lg", compact ? "relative" : "absolute top-[340px] -left-[32px] z-10 w-[264px]")} aria-hidden="true">
+      <div className="px-4 pt-3.5 pb-3">
+        <div className="flex items-baseline justify-between">
+          <p className="text-[13px] font-medium text-ink">Your plan</p>
+          <p className="text-[12px] text-ink-muted">
+            <Count to={done} /> of 4
+          </p>
+        </div>
+        <span className="mt-2 block h-1 overflow-hidden rounded-full bg-surface-2">
+          <motion.span className="block h-full rounded-full bg-brand" initial={false} animate={{ width: `${(done / 4) * 100}%` }} transition={{ duration: 0.7, ease: EASE }} />
+        </span>
+      </div>
+      <ul className="border-t border-line-subtle p-1.5">
+        {PLAN.map((step, i) => {
+          const active = i === at;
+          if (compact && !active) return null;
+          const isDone = i < 3 && doneOf(i);
+          return (
+            <motion.li key={step.id} layout transition={{ layout: { duration: 0.45, ease: EASE } }} className={cn("rounded-xl px-2.5 py-2", active && "bg-paper")}>
+              <motion.div layout="position" className="flex items-center gap-2.5">
+                <span className="relative grid size-[18px] shrink-0 place-items-center">
+                  <span className={cn("absolute inset-0 rounded-full border-[1.5px] transition-colors duration-300", active ? "border-brand" : "border-line")} />
+                  <motion.span
+                    className="absolute inset-0 grid place-items-center rounded-full bg-[#2f9e55]"
+                    initial={false}
+                    animate={{ scale: isDone ? 1 : 0, opacity: isDone ? 1 : 0 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 26 }}
+                  >
+                    <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M2.5 6.2 5 8.5l4.5-5" />
+                    </svg>
+                  </motion.span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block truncate text-[12.5px] leading-4 transition-colors duration-300", active || isDone ? "text-ink" : "text-ink-muted", active && "font-medium")}>{step.t}</span>
+                </span>
+              </motion.div>
+              <AnimatePresence initial={false}>
+                {active ? (
+                  <motion.div
+                    key="detail"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.45, ease: EASE }}
+                    className="overflow-hidden"
+                  >
+                    <div className="pt-2.5 pb-1 pl-[28px]">{step.id === "list" ? <MiniBalance b={b} /> : step.id === "essay" ? <MiniEssay b={b} /> : <MiniTrend b={b} />}</div>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+            </motion.li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/* ---------- click ripple under the cursor ---------- */
+function Ripple({ at, run }: { at: { x: number; y: number } | null; run: number }) {
+  if (!at || !run) return null;
+  return (
+    <motion.span
+      key={run}
+      className="pointer-events-none absolute z-20 size-10 rounded-full border-2 border-brand/50"
+      style={{ left: at.x - 20, top: at.y - 20 }}
+      initial={{ scale: 0.3, opacity: 0.9 }}
+      animate={{ scale: 1.6, opacity: 0 }}
+      transition={{ duration: 0.6, ease: EASE }}
+      aria-hidden="true"
+    />
+  );
+}
+
 /* ---------- main export ---------- */
 function useClock(run: boolean) {
   const [s, setS] = React.useState(62);
@@ -480,7 +670,7 @@ function PhoneDemo({scene, b}: {scene: SceneId; b: number}) {
         {scene === "list" ? <>
           <h3 className="mb-3 text-xl font-semibold">My list</h3>
           {[...ROWS, ...(added ? [MICHIGAN] : [])].map(c => <motion.div initial={{opacity:0}} animate={{opacity:1}} key={c.name} className="flex items-center justify-between gap-3 border-t border-line-subtle py-3 text-sm">
-            <span className="font-medium">{c.name}</span><span className={c === MICHIGAN ? "text-brand-deep" : "text-ink-muted"}>{c.band}</span>
+            <span className="font-medium">{c.name}</span><BandChip band={c.band} />
           </motion.div>)}
         </> : scene === "essay" ? <>
           <h3 className="mb-3 text-xl font-semibold">Personal statement</h3>
@@ -492,7 +682,10 @@ function PhoneDemo({scene, b}: {scene: SceneId; b: number}) {
         </>}
       </motion.div>
       </AnimatePresence>
-      <div className="flex min-h-24 items-center gap-3 border-t border-line pt-3">
+      <div className="mt-3">
+        <PlanCard scene={scene} b={b} compact />
+      </div>
+      <div className="mt-4 flex min-h-24 items-center gap-3 border-t border-line pt-3">
         <Cal size={38} mood={added ? "happy" : "calm"} />
         <motion.p key={tip} initial={{opacity:0}} animate={{opacity:1}} className="flex-1 text-sm leading-5">{tip}</motion.p>
       </div>
@@ -501,14 +694,14 @@ function PhoneDemo({scene, b}: {scene: SceneId; b: number}) {
 }
 
 const STAGE_W = 1200;
-const STAGE_H = 580;
+const STAGE_H = 664;
 const TOP = 88; /* sticky offset under the nav */
-const CAPTION_H = 84;
-const CHAPTERS = [
-  { label: "Colleges", line: "Build a balanced list. Cal spots the missing target." },
-  { label: "Essays", line: "Write your story. Cal asks questions, never writes it for you." },
-  { label: "SAT", line: "Practice real question types with hints that teach." },
-] as const;
+const CAPTION_H = 96;
+const CHAPTERS: { id: string; label: string; line: string; frame: string; edge: string }[] = [
+  { id: "list", label: "Colleges", line: "A balanced list, gap spotted", frame: "#fdf1e8", edge: "#f6dcc7" },
+  { id: "essay", label: "Essays", line: "Questions, never a rewrite", frame: "#fdf6e1", edge: "#f1e2b4" },
+  { id: "sat", label: "SAT", line: "Hints, not answers", frame: "#eef2f6", edge: "#d8e0ea" },
+];
 
 /** Where each scene starts and ends on the 0..1 scroll track. */
 const RANGES = SCENES.reduce<{ from: number; to: number }[]>((acc, s) => {
@@ -538,6 +731,78 @@ function SceneLayer({ index, progress, children }: { index: number; progress: Mo
       {children}
     </motion.div>
   );
+}
+
+
+/* ---------- chapter art: a drawn miniature of each screen, in the product's own colours ---------- */
+function ChapterArt({ id, on }: { id: string; on: boolean }) {
+  const reduced = useReducedMotion();
+  const pop = (i: number) => ({
+    initial: false as const,
+    animate: { opacity: on ? 1 : 0.55, x: on || reduced ? 0 : -3 },
+    transition: { duration: 0.45, ease: EASE, delay: on ? 0.05 + i * 0.07 : 0 },
+  });
+  return (
+    <svg viewBox="0 0 76 52" className="h-[44px] w-[64px] shrink-0 md:h-[52px] md:w-[76px]" aria-hidden="true">
+      <rect x="0.5" y="0.5" width="75" height="51" rx="9" fill="var(--paper)" stroke="var(--line)" />
+      {id === "list" ? (
+        <>
+          {[
+            { y: 9, chip: "#fde3e0", dot: "#e5675d" },
+            { y: 22, chip: "#fbefcd", dot: "#e9b43c" },
+            { y: 35, chip: "#dcf1e3", dot: "#4fae6c" },
+          ].map((r, i) => (
+            <motion.g key={i} {...pop(i)}>
+              <circle cx="12" cy={r.y + 4} r="4" fill="#fff" stroke="var(--line)" />
+              <rect x="20" y={r.y + 1.5} width="26" height="3" rx="1.5" fill="var(--ink)" opacity="0.75" />
+              <rect x="20" y={r.y + 6} width="16" height="2" rx="1" fill="var(--ink-muted)" opacity="0.45" />
+              <rect x="52" y={r.y} width="16" height="8" rx="3" fill={r.chip} />
+              <circle cx="56" cy={r.y + 4} r="1.6" fill={r.dot} />
+            </motion.g>
+          ))}
+        </>
+      ) : id === "essay" ? (
+        <>
+          <motion.rect x="14" y="6" width="48" height="40" rx="4" fill="#fff" stroke="var(--line)" {...pop(0)} />
+          <motion.rect x="19" y="12" width="34" height="5" rx="1.5" fill="#fff0b3" {...pop(1)} />
+          <motion.rect x="19" y="13.5" width="30" height="2" rx="1" fill="var(--ink)" opacity="0.7" {...pop(1)} />
+          <motion.rect x="19" y="21" width="38" height="5" rx="1.5" fill="#dcebff" {...pop(2)} />
+          <motion.rect x="19" y="22.5" width="34" height="2" rx="1" fill="var(--ink)" opacity="0.7" {...pop(2)} />
+          <motion.g {...pop(3)}>
+            <rect x="19" y="31.5" width="36" height="2" rx="1" fill="var(--ink-muted)" opacity="0.4" />
+            <rect x="19" y="37.5" width="24" height="2" rx="1" fill="var(--ink-muted)" opacity="0.4" />
+          </motion.g>
+          <motion.g {...pop(4)}>
+            <circle cx="60" cy="10" r="5.5" fill="var(--brand)" />
+            <rect x="57.6" y="8.8" width="1.6" height="2.4" rx="0.8" fill="#fff" />
+            <rect x="60.8" y="8.8" width="1.6" height="2.4" rx="0.8" fill="#fff" />
+          </motion.g>
+        </>
+      ) : (
+        <>
+          {[
+            { y: 7, fill: "#fff", stroke: "var(--line)", mark: null },
+            { y: 18, fill: "#eefaf2", stroke: "#9fd3b0", mark: "ok" },
+            { y: 29, fill: "#fef3f2", stroke: "#f3b8b3", mark: "x" },
+            { y: 40, fill: "#fff", stroke: "var(--line)", mark: null },
+          ].map((r, i) => (
+            <motion.g key={i} {...pop(i)}>
+              <rect x="10" y={r.y} width="56" height="8" rx="4" fill={r.fill} stroke={r.stroke} strokeWidth="0.8" />
+              <circle cx="15" cy={r.y + 4} r="2.4" fill={r.mark === "ok" ? "#2f9e55" : r.mark === "x" ? "#e5675d" : "#fff"} stroke={r.mark ? "none" : "var(--ink-muted)"} strokeWidth="0.7" />
+              {r.mark === "ok" ? <path d={`M13.9 ${r.y + 4}l.9.9 1.6-1.8`} stroke="#fff" strokeWidth="0.8" fill="none" strokeLinecap="round" /> : null}
+              <rect x="21" y={r.y + 3} width={i === 1 ? 32 : 26 - i * 2} height="2" rx="1" fill={r.mark === "ok" ? "#1e6b3a" : r.mark === "x" ? "#b42318" : "var(--ink)"} opacity="0.7" />
+            </motion.g>
+          ))}
+        </>
+      )}
+    </svg>
+  );
+}
+
+function ChapterFill({ index, progress }: { index: number; progress: MotionValue<number> }) {
+  const { from, to } = RANGES[index]!;
+  const width = useTransform(progress, [from, to], ["0%", "100%"], { clamp: true });
+  return <motion.span className="absolute inset-y-0 left-0 bg-brand" style={{ width }} />;
 }
 
 export function LivePreview() {
@@ -610,7 +875,6 @@ export function LivePreview() {
     else sceneProgress.set(v);
   }, [sceneIndex, sceneProgress, reduced]);
   const layerProgress = sceneProgress;
-  const fill = useTransform(scroll ? progress : sceneProgress, (v) => `${Math.max(0, Math.min(1, v)) * 100}%`);
 
   function select(index: number) {
     setManual(index);
@@ -654,37 +918,33 @@ export function LivePreview() {
   }, [cursorKey, reduced, beat, phone]);
 
   const chapters = (
-    <div className="mx-auto mt-5 flex w-full max-w-[640px] flex-col items-center gap-3" style={{ minHeight: CAPTION_H - 20 }}>
-      <div className="relative grid w-full grid-cols-3">
-        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line" />
-        <motion.span aria-hidden="true" className="absolute top-0 left-0 h-px bg-ink" style={{ width: fill }} />
-        {CHAPTERS.map((c, i) => (
+    <div className="mx-auto mt-6 grid w-full max-w-[900px] grid-cols-3 gap-2 sm:gap-3" style={{ minHeight: CAPTION_H - 20 }}>
+      {CHAPTERS.map((c, i) => {
+        const on = sceneIndex === i;
+        return (
           <button
             key={c.label}
             type="button"
+            aria-label={c.label}
             disabled={phone === null}
-            aria-pressed={sceneIndex === i}
+            aria-pressed={on}
             onClick={() => select(i)}
-            className="min-h-11 pt-3 text-[13px] font-medium text-ink-muted transition-colors duration-300 hover:text-ink aria-pressed:text-ink"
+            className={cn(
+              "group relative flex flex-col items-center gap-1.5 overflow-hidden rounded-2xl border bg-surface p-2 pb-2.5 text-center transition-[border-color,box-shadow] duration-300 md:flex-row md:gap-3 md:p-2.5 md:pr-4 md:text-left",
+              on ? "border-line shadow-md" : "border-line-subtle hover:border-line",
+            )}
           >
-            {c.label}
+            <ChapterArt id={c.id} on={on} />
+            <span className="min-w-0">
+              <span className="block text-[14px] leading-5 font-medium text-ink">{c.label}</span>
+              <span className="hidden text-[12px] leading-4 text-ink-muted md:block">{c.line}</span>
+            </span>
+            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-line-subtle">
+              <ChapterFill index={i} progress={scroll ? progress : sceneProgress} />
+            </span>
           </button>
-        ))}
-      </div>
-      <div className="relative h-6 w-full text-center">
-        <AnimatePresence initial={false}>
-          <motion.p
-            key={scene}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: reduced ? 0 : 0.45, ease: EASE }}
-            className="absolute inset-x-0 text-[15px] text-ink-2"
-          >
-            {CHAPTERS[sceneIndex]?.line}
-          </motion.p>
-        </AnimatePresence>
-      </div>
+        );
+      })}
     </div>
   );
 
@@ -696,7 +956,7 @@ export function LivePreview() {
         ) : (
           <motion.div style={{ height: STAGE_H * scale, rotateX: tilt, scale: lift, transformPerspective: 1600 }} className="origin-top">
             <div ref={stage} className="relative origin-top-left" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})`, marginLeft: `max(0px, calc((100% - ${STAGE_W * scale}px) / 2))` }}>
-              <div className="absolute top-[36px] left-0 h-[540px] w-[1160px] rounded-[24px] border border-brand-tint-line bg-brand-tint p-3 shadow-[0_40px_80px_-40px_rgba(17,17,17,0.25)]">
+              <motion.div className="absolute top-[36px] left-0 h-[540px] w-[1160px] rounded-[24px] border p-3 shadow-[0_40px_80px_-40px_rgba(17,17,17,0.25)]" initial={false} animate={{ backgroundColor: CHAPTERS[sceneIndex]!.frame, borderColor: CHAPTERS[sceneIndex]!.edge }} transition={{ duration: reduced ? 0 : 0.7, ease: EASE }}>
                 <div className="flex h-full overflow-hidden rounded-2xl border border-line bg-surface">
                   <Sidebar scene={scene} />
                   <div className="relative flex-1 px-8 py-7">
@@ -711,8 +971,10 @@ export function LivePreview() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
+              <PlanCard scene={scene} b={b} />
               <CalPanel scene={scene} b={b} />
+              <Ripple at={to} run={pressed && to ? beat + 1 : 0} />
               <Cursor to={to} pressed={pressed} />
             </div>
           </motion.div>
