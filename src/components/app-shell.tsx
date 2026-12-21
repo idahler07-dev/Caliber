@@ -38,6 +38,7 @@ import {
 import type { Icon as IconType } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/controls";
 import { Cal } from "@/components/ui/cal";
+import { CaliberGlyph, type CaliberIconName } from "@/components/icons/CaliberIcons";
 import { CaliberLogo, CaliberMark } from "@/components/ui/logo";
 import { ToolTile } from "@/components/landing/tool-tile";
 import { FREE_TOOLS, type ToolId } from "@/lib/free-tools";
@@ -107,12 +108,13 @@ const GROUP_TWO: NavItem[] = [
   { href: "/cal", label: "Cal", icon: CalGlyph, matchPrefix: ["/cal"] },
 ];
 
-const PHONE_TABS: NavItem[] = [
-  { href: "/home", label: "Home", icon: Home, matchPrefix: ["/home"] },
-  { href: "/colleges/explore", label: "Colleges", icon: GraduationCap, matchPrefix: ["/colleges"] },
-  { href: "/applications", label: "Apply", icon: CheckSquare, matchPrefix: ["/applications", "/deadlines", "/essays", "/money"] },
-  { href: "/sat", label: "SAT", icon: Exam, matchPrefix: ["/sat"] },
-  { href: "/cal", label: "Cal", icon: CalGlyph, matchPrefix: ["/cal"] },
+type PhoneTab = { href: string; label: string; glyph: CaliberIconName | "cal"; matchPrefix: string[] };
+const PHONE_TABS: PhoneTab[] = [
+  { href: "/home", label: "Home", glyph: "home", matchPrefix: ["/home"] },
+  { href: "/colleges/explore", label: "Colleges", glyph: "college", matchPrefix: ["/colleges"] },
+  { href: "/applications", label: "Apply", glyph: "activities", matchPrefix: ["/applications", "/deadlines", "/essays", "/money"] },
+  { href: "/sat", label: "SAT", glyph: "gpa", matchPrefix: ["/sat"] },
+  { href: "/cal", label: "Cal", glyph: "cal", matchPrefix: ["/cal"] },
 ];
 
 /* [prefix, page title, parent label, parent href]. A parent makes the page depth 2. */
@@ -362,26 +364,37 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
         </div>
       </div>
 
-      {/* Phone bottom tabs (<768) */}
+      {/* Phone bottom tabs (<768): Daler's landing icon set, grey when idle, ink + tangerine when active */}
       <nav
         aria-label="Tabs"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line-subtle bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur-[16px] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgba(17,17,17,0.18)] backdrop-blur-[16px] md:hidden"
       >
-        <ul className="grid grid-cols-5">
+        <ul className="mx-auto grid max-w-[520px] grid-cols-5 px-1">
           {PHONE_TABS.map((tab) => {
             const active = isMatch(pathname, tab.matchPrefix);
-            const Icon = tab.icon;
             return (
               <li key={tab.href}>
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group/tab flex h-14 flex-col items-center justify-center gap-0.5 text-[12px] leading-4 font-medium no-underline transition-colors duration-150",
-                    active ? "text-ink" : "text-ink-muted",
+                    "group/tab flex h-16 flex-col items-center justify-center gap-1 text-[12px] leading-4 no-underline transition-colors duration-150",
+                    active ? "font-semibold text-ink" : "font-medium text-ink-muted",
                   )}
                 >
-                  <Icon filled={active} className="size-6 transition-transform duration-[80ms] group-active/tab:scale-90" aria-hidden="true" />
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-200 ease-[cubic-bezier(.16,1,.3,1)] group-active/tab:scale-90",
+                      active ? "bg-brand-tint" : "[--ci-accent:var(--ink-muted)] [--ci-ink:var(--ink-muted)] [--ci-stone:var(--ink-muted)]",
+                    )}
+                  >
+                    {tab.glyph === "cal" ? (
+                      <Cal size={24} alive={false} className={cn("transition-[filter,opacity] duration-200", !active && "opacity-90 saturate-[.85]")} />
+                    ) : (
+                      <CaliberGlyph name={tab.glyph} size={24} />
+                    )}
+                  </span>
                   <span>{tab.label}</span>
                 </Link>
               </li>
