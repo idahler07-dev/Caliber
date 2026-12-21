@@ -2,7 +2,8 @@
 /*
  * Home's first-run checklist (PLAN-v3 aspect 45, after 1609's "Get started 1 of 4"):
  * a small card pinned bottom-right on laptop, a bar above the tabs on phone.
- * It folds down to one line, and "Hide" puts it away on this device.
+ * It starts folded to one line (it would cover the cards' numbers), opens on a tap,
+ * and "Hide" puts it away on this device.
  * It goes for good once every step is done.
  */
 import * as React from "react";
@@ -18,11 +19,10 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 export function GetStarted({ steps }: { steps: Step[] }) {
   const done = steps.filter((s) => s.done).length;
   const [hidden, setHidden] = React.useState(true); // stays out of the first paint until we know
-  const [open, setOpen] = React.useState(true);
+  const [open, setOpen] = React.useState(false); // folded by default so it never sits over the cards' numbers
   const reduced = useReducedMotion();
   React.useEffect(() => {
     setHidden(window.localStorage.getItem(KEY) === "1");
-    setOpen(window.innerWidth >= 768);
   }, []);
   if (done >= steps.length) return null;
   const next = steps.find((s) => !s.done)?.id;
