@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
-import { MathArt, ReadingArt } from "@/components/sat/bank-art";
+import { StackArt } from "@/components/sat/bank-art";
+import { BankCard } from "@/components/sat/bank-card";
+import { CalArt } from "@/components/sat/cal-art";
 import { CountUp } from "@/components/ui/kit";
 import { officialBankEnabled } from "@/lib/sat/official";
-import type { Section } from "@/lib/sat/skills";
+import { BANKS } from "@/lib/sat/banks";
 import { cn } from "@/lib/utils";
 import { bankProgress, bankSummary, progress, reviewCounts } from "@/server/sat";
 import { requireCurrentUser } from "@/server/session";
@@ -44,24 +46,11 @@ export default async function SatBankPage() {
   const user = await requireCurrentUser("/sat/bank");
   const [summary, done, prog, review] = await Promise.all([bankSummary(), bankProgress(user.id), progress(user.id), reviewCounts(user.id)]);
 
-  const sectionStats = (section: Section, bank: "cb" | "caliber") => {
-    const skills = summary.skills.filter((s) => s.section === section);
-    const total = skills.reduce((n, s) => n + s[bank], 0);
-    const solved = skills.reduce((n, s) => n + (done[bank][s.slug]?.done ?? 0), 0);
-    return { total, solved, pct: total ? Math.round((solved / total) * 100) : 0 };
-  };
-
-  const bankCards = (bank: "cb" | "caliber") => {
-    const q = bank === "cb" ? "?bank=official" : "";
-    return [
-      { href: `/sat/bank/reading-writing${q}`, title: "Reading and Writing", stats: sectionStats("RW", bank), art: <ReadingArt className="h-full w-full" /> },
-      { href: `/sat/bank/math${q}`, title: "Math", stats: sectionStats("MATH", bank), art: <MathArt className="h-full w-full" /> },
-    ];
-  };
-  const banks: { id: string; title: string; total: number; cards: ReturnType<typeof bankCards> }[] = [
-    { id: "bank-caliber", title: "Caliber question bank", total: summary.caliberTotal, cards: bankCards("caliber") },
-    ...(summary.cbEnabled && summary.cbTotal > 0 ? [{ id: "bank-official", title: "Official College Board question bank", total: summary.cbTotal, cards: bankCards("cb") }] : []),
-  ];
+  const bankStats = (bank: "cb" | "caliber") => ({
+    total: bank === "cb" ? summary.cbTotal : summary.caliberTotal,
+    solved: Object.values(done[bank]).reduce((n, d) => n + d.done, 0),
+  });
+  const showCb = summary.cbEnabled && summary.cbTotal > 0;
 
   const stats: { label: string; value: number | null; suffix: string; href?: string }[] = [
     { label: "Questions answered", value: prog.total, suffix: "" },
@@ -84,47 +73,14 @@ export default async function SatBankPage() {
         <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-ink md:text-[32px] md:leading-10">Question bank</h1>
       </div>
 
-      {banks.map((b, i) => (
-        <section key={b.id} aria-labelledby={b.id} className={i === 0 ? "mt-6" : "mt-8"}>
-          <div className="mb-3 flex items-baseline gap-2.5">
-            <h2 id={b.id} className="text-[18px] leading-6 font-medium tracking-[-0.01em] text-ink-2">
-              {b.title}
-            </h2>
-            <span className="num text-[13px] text-ink-muted">{b.total.toLocaleString("en-US")}</span>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {b.cards.map((s) => (
-          <Link
-            key={s.href}
-            href={s.href}
-            className="group relative isolate flex min-h-[176px] overflow-hidden rounded-[20px] bg-[linear-gradient(135deg,#1b1a18_0%,#2a2825_100%)] p-5 text-white no-underline shadow-[0_1px_0_rgba(255,255,255,.06)_inset,0_10px_30px_-18px_rgba(17,17,17,.6)] transition-transform duration-200 hover:-translate-y-0.5 md:min-h-[184px] md:p-6"
-          >
-            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[60%] transition-transform duration-300 group-hover:scale-[1.03]">
-              {s.art}
-            </span>
-            <span className="flex w-[58%] flex-col md:w-[54%]">
-              <span className="text-[20px] leading-7 font-semibold tracking-[-0.01em]">{s.title}</span>
-              <span className="num mt-3 flex items-baseline justify-between gap-2 text-[13px] text-white/80">
-                <span>
-                  {s.stats.solved.toLocaleString("en-US")} of {s.stats.total.toLocaleString("en-US")} solved
-                </span>
-                <span>{s.stats.pct}%</span>
-              </span>
-              <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/15">
-                <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.max(s.stats.pct, s.stats.solved ? 2 : 0)}%` }} />
-              </span>
-              <span className="mt-auto inline-flex h-9 w-fit items-center gap-1 rounded-full bg-white pr-3 pl-4 text-[14px] font-medium text-ink shadow-[0_1px_2px_rgba(0,0,0,.2)] max-md:mt-5">
-                Open
-                <ChevronRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-              </span>
-            </span>
-          </Link>
-        ))}
-          </div>
-        </section>
-      ))}
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <BankCard href="/sat/bank/caliber" title={BANKS.caliber.title} line={BANKS.caliber.line} {...bankStats("caliber")} art={<CalArt />} />
+        {showCb ? (
+          <BankCard href="/sat/bank/college-board" title={BANKS["college-board"].title} line={BANKS["college-board"].line} {...bankStats("cb")} art={<StackArt className="h-full w-full" />} />
+        ) : null}
+      </div>
 
-      <section aria-labelledby="bank-stats" className="mt-12">
+      <section aria-labelledby="bank-stats" className="mt-10">
         <SectionHead id="bank-stats" icon="sat-check" title="Your practice" href="/sat/progress" cta="Progress" />
         <div className={cn(CARD, "grid grid-cols-2 overflow-hidden md:grid-cols-4")}>
           {stats.map((s, i) => {

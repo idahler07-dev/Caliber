@@ -45,7 +45,7 @@ function Dot({ on }: { on: boolean }) {
   );
 }
 
-export function BankTopics({ title, bankLabel, source, topics }: { title: string; bankLabel: string; source: BankSource; topics: BankTopic[] }) {
+export function BankTopics({ title, bankLabel, backHref, source, topics }: { title: string; bankLabel: string; backHref: string; source: BankSource; topics: BankTopic[] }) {
   const reduce = useReducedMotion();
   const [selected, setSelected] = React.useState<string[]>([]);
   const [levels, setLevels] = React.useState<number[]>([]);
@@ -75,12 +75,11 @@ export function BankTopics({ title, bankLabel, source, topics }: { title: string
 
   return (
     <div className="mx-auto max-w-[760px] pt-6 pb-16 md:pt-10">
-      <Link href="/sat/bank" className="inline-flex h-8 items-center gap-1 text-[14px] text-ink-muted no-underline hover:text-ink">
+      <Link href={backHref} className="inline-flex h-8 items-center gap-1 text-[14px] text-ink-muted no-underline hover:text-ink">
         <ChevronLeft className="size-4" aria-hidden="true" />
-        Question bank
+        {bankLabel}
       </Link>
-      <p className="mt-3 text-[13px] font-medium text-ink-muted">{bankLabel}</p>
-      <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-ink md:text-[32px] md:leading-10">{title}</h1>
+      <h1 className="mt-3 text-[28px] leading-9 font-semibold tracking-[-0.02em] text-ink md:text-[32px] md:leading-10">{title}</h1>
 
       <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filters">
         <DropdownMenu.Root>

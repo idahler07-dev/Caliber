@@ -46,3 +46,29 @@ export function MathArt({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/* A small stack of question cards, the top one with answer choices and one picked. */
+export function StackArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 260 180" className={className} aria-hidden="true" fill="none">
+      <rect x="104" y="44" width="136" height="150" rx="14" fill="#2a2826" stroke="rgba(255,255,255,.08)" transform="rotate(8 172 119)" />
+      <rect x="96" y="38" width="136" height="150" rx="14" fill="#302e2b" stroke="rgba(255,255,255,.1)" transform="rotate(3 164 113)" />
+      <g transform="rotate(-4 160 110)">
+        <rect x="88" y="30" width="140" height="156" rx="14" fill="#3a3734" stroke="rgba(255,255,255,.14)" />
+        <rect x="104" y="48" width="70" height="7" rx="3.5" fill="rgba(255,255,255,.55)" />
+        <rect x="104" y="62" width="100" height="5" rx="2.5" fill="rgba(255,255,255,.2)" />
+        {[0, 1, 2, 3].map((i) => {
+          const on = i === 2;
+          const y = 82 + i * 24;
+          return (
+            <g key={i}>
+              <rect x="102" y={y} width="112" height="18" rx="9" fill={on ? "rgba(234,88,12,.18)" : "rgba(255,255,255,.04)"} stroke={on ? "#ea580c" : "rgba(255,255,255,.16)"} />
+              <circle cx="113" cy={y + 9} r="5" fill={on ? "#ea580c" : "none"} stroke={on ? "#ea580c" : "rgba(255,255,255,.45)"} strokeWidth="1.5" />
+              <rect x="124" y={y + 7} width={[56, 70, 48, 62][i]} height="4" rx="2" fill={on ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.28)"} />
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+  );
+}
