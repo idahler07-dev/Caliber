@@ -121,17 +121,22 @@ export function CalChat({ path = "/cal", initialText = "", firstName }: { path?:
   const [error, setError] = React.useState<string | null>(null);
   const [fresh, setFresh] = React.useState<number | null>(null); // the answer that is writing itself in
   const answerArrived = React.useRef(false);
+  const jump = React.useRef(false); // an old chat just loaded: start at its end, no smooth scroll
   const logRef = React.useRef<HTMLDivElement>(null);
   const boxRef = React.useRef<HTMLTextAreaElement>(null);
   const reduced = useReducedMotion();
   const big = useCalStage(112);
   const small = useCalStage(36);
 
+  // Like 1609: /cal opens on a fresh start screen; a chat keeps its own address (?c=) so a reload brings it back.
   React.useEffect(() => {
-    void fetch(`/api/cal?path=${encodeURIComponent(path)}`)
+    const c = new URLSearchParams(window.location.search).get("c");
+    const q = c ? `conversationId=${encodeURIComponent(c)}` : "new=1";
+    void fetch(`/api/cal?path=${encodeURIComponent(path)}&${q}`)
       .then((r) => r.json())
       .then((d) => {
-        if (d.conversation) {
+        if (c && d.conversation) {
+          jump.current = true;
           setMessages(d.conversation.messages);
           setConvoId(d.conversation.id);
         }
@@ -165,18 +170,32 @@ export function CalChat({ path = "/cal", initialText = "", firstName }: { path?:
 
   React.useEffect(() => {
     const el = logRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: reduced ? "auto" : "smooth" });
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: reduced || jump.current ? "auto" : "smooth" });
+    jump.current = false;
   }, [messages.length, busy, typing.shown.length, reduced]);
 
   // Cal hops once as the first words of an answer land
   const hopped = React.useRef<number | null>(null);
-  const play = small.play;
+  const playRef = React.useRef(small.play);
+  playRef.current = small.play;
+  const landed = typing.shown.length > 0;
   React.useEffect(() => {
-    if (fresh !== null && typing.shown && hopped.current !== fresh) {
+    if (fresh !== null && landed && hopped.current !== fresh) {
       hopped.current = fresh;
-      void play("hop");
+      void playRef.current("hop");
     }
-  }, [fresh, typing.shown, play]);
+  }, [fresh, landed]);
+
+  // on the start screen Cal waves hello once, then idles (blinks, glances, follows the pointer)
+  const waveRef = React.useRef(big.wave);
+  waveRef.current = big.wave;
+  const started0 = messages.length > 0;
+  React.useEffect(() => {
+    if (!loaded || started0) return;
+    const t = window.setTimeout(() => void waveRef.current(1), 700);
+    return () => window.clearTimeout(t);
+  }, [loaded, started0]);
 
   async function send(message: string) {
     if (!message.trim() || busy) return;
@@ -204,6 +223,12 @@ export function CalChat({ path = "/cal", initialText = "", firstName }: { path?:
       }
       setConvoId(d.conversationId);
       setLeft(d.left);
+      if (d.conversationId) {
+        const u = new URL(window.location.href);
+        u.searchParams.set("c", d.conversationId);
+        u.searchParams.delete("q");
+        window.history.replaceState(window.history.state, "", u);
+      }
       answerArrived.current = true;
       setMessages((m) => [...m, { role: "assistant", content: d.reply, ...(Array.isArray(d.actions) ? { actions: d.actions } : {}) }]);
     } catch {
@@ -220,6 +245,9 @@ export function CalChat({ path = "/cal", initialText = "", firstName }: { path?:
     setConvoId(null);
     setFresh(null);
     setError(null);
+    const u = new URL(window.location.href);
+    u.searchParams.delete("c");
+    window.history.replaceState(window.history.state, "", u);
     boxRef.current?.focus();
   }
 
@@ -230,12 +258,12 @@ export function CalChat({ path = "/cal", initialText = "", firstName }: { path?:
     <div className="flex min-h-0 flex-1 flex-col">
       <div ref={logRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto" aria-live="polite" data-testid="cal-log">
         <AnimatePresence mode="wait" initial={false}>
-          {!started ? (
+          {!loaded ? null : !started ? (
             <motion.div
               key="start"
               className="m-auto flex w-full max-w-[520px] flex-col items-center py-8 text-center"
               initial={{ opacity: 0 }}
-              animate={{ opacity: loaded ? 1 : 0 }}
+              animate={{ opacity: 1 }}
               exit={{ opacity: 0, y: -8, transition: { duration: 0.18 } }}
               transition={{ duration: 0.3, ease: EASE }}
             >

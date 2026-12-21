@@ -16,7 +16,8 @@ export async function GET(request: Request) {
   if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const url = new URL(request.url);
   const id = url.searchParams.get("conversationId");
-  const convo = id ? await getConversation(session.user.id, id) : await latestConversation(session.user.id);
+  // new=1: the Cal page opening on its start screen needs no old chat
+  const convo = id ? await getConversation(session.user.id, id) : url.searchParams.get("new") ? null : await latestConversation(session.user.id);
   return NextResponse.json({
     conversation: convo ? { id: convo.id, messages: convo.messagesJson } : null,
     status: await calDailyStatus(session.user.id),
