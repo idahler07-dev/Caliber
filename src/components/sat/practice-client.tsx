@@ -1,5 +1,6 @@
 "use client";
 
+import { StudyImage } from "@/components/icons/study-image";
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -60,13 +61,17 @@ export function PracticeClient({
   }, [skills, bankSource, difficulty, status, excludeBluebook]);
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-2xl space-y-4">
       {/* One quiet filter row: selects for the lists, a switch for on and off */}
       <section
         aria-label="Choose questions"
-        className="grid grid-cols-2 gap-3 rounded-[12px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] sm:grid-cols-4 lg:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))]"
+        className="grid grid-cols-2 gap-4 rounded-[20px] border bg-surface p-4 md:p-6"
       >
-        <FilterField id="f-skill" label="Skill" className="col-span-2 sm:col-span-4 lg:col-span-1">
+        <div className="col-span-2 flex items-center justify-between rounded-2xl bg-[#fdf1e8] px-4 py-1">
+          <div><h2 className="text-lg font-semibold">Focus session</h2><p className="text-sm text-ink-2">5 questions · Timed</p></div>
+          <StudyImage name="target" className="size-16" />
+        </div>
+        <FilterField id="f-skill" label="Skill" className="col-span-2">
           <NativeSelect id="f-skill" value={skills.length > 1 ? "__many" : (skills[0] ?? "")} onChange={(e) => setSkills(e.target.value && e.target.value !== "__many" ? [e.target.value] : [])}>
             <option value="">All skills</option>
             {skills.length > 1 ? <option value="__many">{skills.length} skills chosen</option> : null}
@@ -102,20 +107,20 @@ export function PracticeClient({
             <option value="missed">Missed before</option>
           </NativeSelect>
         </FilterField>
-        <FilterField id="f-source" label="Source" className="col-span-2 sm:col-span-2 lg:col-span-1">
+        <FilterField id="f-source" label="Source" className="col-span-2">
           <NativeSelect id="f-source" value={bankSource} onChange={(e) => setBankSource(e.target.value as BankSource)}>
             <option value="all">All sources</option>
             <option value="cb">Official bank</option>
             <option value="caliber">Caliber Original</option>
           </NativeSelect>
         </FilterField>
-        <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 border-t pt-3 sm:col-span-4 lg:col-span-4">
+        <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
           <label className="flex cursor-pointer items-center gap-3 text-sm text-ink">
             <Switch checked={excludeBluebook} onCheckedChange={setExcludeBluebook} aria-describedby="bb-line" />
             <span>
               <span className="block font-medium">Skip Bluebook test questions</span>
               <span id="bb-line" className="block text-label text-muted-foreground">
-                Keeps the official practice tests fresh for later.
+                Save them for full tests.
               </span>
             </span>
           </label>
@@ -128,11 +133,11 @@ export function PracticeClient({
       </section>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <Button size="lg" onClick={() => setPlaying(true)} className="max-sm:w-full">
+        <Button size="lg" onClick={() => setPlaying(true)} className="w-full">
           <Play filled aria-hidden="true" />
           Start practice
         </Button>
-        <p className="text-[14px] leading-5 text-ink-muted">5 questions, full screen, timed.</p>
+
       </div>
 
       {playing ? (

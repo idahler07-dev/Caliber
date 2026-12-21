@@ -86,15 +86,14 @@ export default async function ProfilePage() {
       <PageHeader
         kicker="Prepare"
         title="Profile"
-        lede="One form. Every page reads it."
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <ProfileEditor initial={initial} />
+
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <ProfileEvaluationCard evaluation={evaluation} />
         <NarrativeCheckCard check={narrative} />
       </div>
-
-      <ProfileEditor initial={initial} />
 
       <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
         <User className="size-4 shrink-0" aria-hidden="true" />
