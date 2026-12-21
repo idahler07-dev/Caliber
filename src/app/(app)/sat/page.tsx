@@ -53,9 +53,9 @@ export default async function SatOverviewPage() {
             <StudyImage name="cards" className="hidden size-16 lg:block" />
           </Link>
           <Link href="/sat/tests" className="rounded-2xl border p-4 no-underline hover:bg-subtle">
-            <h2 className="text-sm font-medium">{ranges.total ? "Estimate" : "Your score"}</h2>
+            <h2 className="text-sm font-medium">{ranges.total ? (ranges.fromCheck ? "Current estimate, from your free check" : "Estimate") : "Your score"}</h2>
             <p className="num my-1 text-lg font-semibold sm:text-xl">{currentLabel ?? "—"}</p>
-            <span data-testid="plan-message" className="text-[13px] text-ink-2">{ranges.total && ranges.fromCheck ? "Free check" : p?.satTargetScore ? `Target ${p.satTargetScore}` : "Take a test"}</span>
+            <span data-testid="plan-message" className="text-[13px] text-ink-2">{p?.satTargetScore ? `Target ${p.satTargetScore}` : "Take a test"}</span>
           </Link>
         </div>
       </div>
