@@ -63,7 +63,7 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
           </ul>
           <Link
             href={cta.href}
-            className="group mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-[15px] font-semibold text-white no-underline shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_6px_16px_-8px_rgba(234,88,12,0.7)] transition-colors hover:bg-brand-deep"
+            className="group mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-brand-deep px-5 text-[15px] font-semibold text-white no-underline shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_6px_16px_-8px_rgba(234,88,12,0.7)] transition-colors hover:bg-[#9a3412]"
           >
             {cta.label}
             <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
