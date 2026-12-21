@@ -155,7 +155,7 @@ export default async function HomePage() {
   const classOf = user.profile?.graduationYear;
 
   return (
-    <div className="mx-auto max-w-[1000px] pt-4 pb-16 md:pt-6">
+    <div className="mx-auto max-w-[1000px] pt-4 pb-28 md:pt-6">
       <header className="mb-8 max-md:mb-6">
         <h1 className="text-[34px] leading-[42px] font-semibold tracking-[-0.025em] text-ink max-md:text-[28px] max-md:leading-9">
           {greeting}, <span className="text-ink-muted">{firstName}</span>
