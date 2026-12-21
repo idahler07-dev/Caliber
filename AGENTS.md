@@ -9,7 +9,7 @@ The whole app is being redesigned page by page. Read these, in this order, befor
 2. `design/v3/RULES.md`: Daler's rules, in his own words. Follow them exactly.
 3. `design/v3/PLAN-v3.md`: the single plan for the rebuild (56 aspects, the build order in section 5).
 4. `design/v3/spec/`: what each page does. PLAN-v3 decides how it looks and moves.
-5. `design/v3/references/`: screenshots and notes from OnePrep (Daler's favourite), Bluebook and others.
+5. `design/v3/references/INDEX.md`: the screenshot library (OnePrep, 1609plus, Bluebook and others, laptop and phone), which files to open for each issue, and `MOTION.md` with motion clips. You can't browse those sites, so this is what you study.
 
 For design, these files replace the design lines in `BRIEF.md`, `PLAN.md` and `design/README.md`. The old cyan and Plus Jakarta Sans look is gone. The palette is Graphite + Tangerine and the font is Geist, as `src/app/tokens.css` has them.
 
