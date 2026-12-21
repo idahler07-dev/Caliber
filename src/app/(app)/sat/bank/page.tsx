@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
-import { StackArt } from "@/components/sat/bank-art";
+import { CaliberArt, OfficialArt } from "@/components/sat/bank-art";
 import { BankCard } from "@/components/sat/bank-card";
-import { CalArt } from "@/components/sat/cal-art";
 import { CountUp } from "@/components/ui/kit";
 import { officialBankEnabled } from "@/lib/sat/official";
 import { BANKS } from "@/lib/sat/banks";
@@ -74,9 +73,9 @@ export default async function SatBankPage() {
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <BankCard href="/sat/bank/caliber" title={BANKS.caliber.title} line={BANKS.caliber.line} {...bankStats("caliber")} art={<CalArt />} />
+        <BankCard href="/sat/bank/caliber" title={BANKS.caliber.title} line={BANKS.caliber.line} {...bankStats("caliber")} art={<CaliberArt className="h-full w-full" />} />
         {showCb ? (
-          <BankCard href="/sat/bank/college-board" title={BANKS["college-board"].title} line={BANKS["college-board"].line} {...bankStats("cb")} art={<StackArt className="h-full w-full" />} />
+          <BankCard href="/sat/bank/college-board" title={BANKS["college-board"].title} line={BANKS["college-board"].line} {...bankStats("cb")} art={<OfficialArt className="h-full w-full" />} />
         ) : null}
       </div>
 
