@@ -356,11 +356,11 @@ export default async function HomePage() {
                     </span>
                   </div>
                   <svg aria-hidden="true" viewBox="0 0 90 92" className="w-1/4 max-w-24 shrink-0">
-                    <rect x="11" y="12" width="54" height="70" rx="8" transform="rotate(-12 38 47)" fill="#dae6df" />
+                    <rect x="11" y="12" width="54" height="70" rx="8" transform="rotate(-12 38 47)" fill="#b8d7ff" />
                     <g transform="rotate(9 51 47)">
-                      <rect x="24" y="11" width="54" height="70" rx="8" fill="#fffaf2" stroke="#dedbd0" strokeWidth="2"/>
-                      <path d="M55 10h13v27l-6.5-5-6.5 5Z" fill="#e48a54" />
-                      <path d="M36 48h29M36 57h20" stroke="#b5c7bd" strokeLinecap="round" strokeWidth="4" />
+                      <rect x="24" y="11" width="54" height="70" rx="8" fill="#ffffff" stroke="#1b2c3b" strokeWidth="2"/>
+                      <path d="M55 10h13v27l-6.5-5-6.5 5Z" fill="#fa5b0b" />
+                      <path d="M36 48h29M36 57h20" stroke="#1b2c3b" strokeLinecap="round" strokeWidth="4" />
                     </g>
                   </svg>
                 </div>

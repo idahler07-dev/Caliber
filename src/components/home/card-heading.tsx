@@ -1,52 +1,62 @@
 import Link from "next/link";
 import { ChevronRight } from "@/components/ui/icons";
 
-// Wide silhouettes share a baseline and a muted paper palette with the route above.
+const ink = "#1b2c3b";
+const orange = "#fa5b0b";
+const ice = "#b8d7ff";
+const apricot = "#ffdbb2";
+
 const scenes = {
   practice: (
-    <g transform="rotate(-7 96 58)">
-      <path d="M30 59h130q-9 14 0 29H30a14.5 14.5 0 0 1 0-29" fill="#fff9eb" stroke="#72988d" strokeWidth="6"/>
-      <path d="M39 69h114M39 78h114" stroke="#e7ddc9" strokeWidth="2"/>
-      <path d="M58 75h17v26l-8-6-9 6Z" fill="#dd7c43"/>
-      <path d="M42 29h108a12 12 0 0 1 0 24H42q6-12 0-24" fill="#fffcf5" stroke="#abc5b9" strokeWidth="5"/>
-      <path d="M45 41h92" stroke="#ece2cf" strokeWidth="2"/>
-      <g transform="rotate(39 145 50)">
-        <rect x="136" y="4" width="18" height="70" rx="4" fill="#f4b467"/>
-        <path d="M148 16h6v58h-6Z" fill="#df8049"/>
-        <path d="M136 74h18l-9 20Z" fill="#ebcea0"/>
-        <path d="M142 87h6l-3 7Z" fill="#426960"/>
-        <path d="M136 15h18" stroke="#fff8e7" strokeWidth="5"/>
-      </g>
-    </g>
+    <>
+      <path fill={ink} d="M5 91 13 77l84 5 84-5 8 14h-79q-13 14-26 0Z" />
+      {[false, true].map((reverse) => (
+        <g key={String(reverse)} transform={reverse ? "translate(194 0) scale(-1 1)" : undefined}>
+          <path fill={apricot} d="M43 5Q96 9 97 79 84 35 33 26Z" />
+          <path fill={ice} d="M26 31Q75 29 96 81 70 42 16 54Z" />
+          <path fill={apricot} d="M24 55Q70 48 96 83 68 59 14 74Z" />
+          <path fill={ice} d="M13 77Q68 61 97 83v5Q82 77 13 85Z" />
+        </g>
+      ))}
+      <path fill={orange} d="M128 79h15v27l-7.5-7-7.5 7Z" />
+    </>
   ),
   scores: (
     <>
-      <circle cx="76" cy="55" r="33" fill="#fae3bf"/>
-      <path d="M0 94 58 44 98 92 147 50 194 94Z" fill="#d4e2da"/>
-      <path d="M106 44V7" stroke="#52786a" strokeWidth="3" strokeLinecap="round"/>
-      <path d="M108 7q13-6 25-1t25 1l-7 10 7 9q-13 4-25-1t-25 1Z" fill="#e37e44"/>
-      <path d="M27 95 106 31l71 64Z" fill="#a1bfb1"/>
-      <path d="M106 31l71 64h-61Z" fill="#699386"/>
-      <path d="m70 60 36-29 33 30-20-7-11 11-13-13Z" fill="#fffdf7"/>
-      <path d="M4 96q41-20 87-9t101 4v7H4Z" fill="#bdd2c7"/>
+      <g transform="translate(87 56) rotate(35)">
+        <ellipse cy="8" rx="61" ry="39" fill={ink} />
+        <ellipse rx="61" ry="39" fill={ice} />
+        <ellipse rx="48" ry="31" fill={apricot} />
+        <ellipse rx="34" ry="23" fill={orange} />
+        <ellipse rx="21" ry="14" className="fill-surface" />
+        <ellipse rx="10" ry="7" fill={orange} />
+      </g>
+      <path d="M87 56 149 21" stroke={ink} strokeWidth="5" />
+      <path d="m143 21 5-11 23-10-4 9Zm4 3 22-12 14 5-24 11Z" fill={orange} />
     </>
   ),
   analytics: (
     <>
-      {[32, 51, 74].map((height, i) => (
-        <rect key={height} x={22 + i * 50} y={101 - height} width="40" height={height} rx="5" fill={["#c3d6cc", "#94b7a9", "#60897e"][i]} />
-      ))}
-      <path d="M21 57Q88 39 131 9l-10-7 42-1-13 32-8-14Q94 50 22 63q-7-1-1-6" fill="#e48143"/>
+      <path d="M21 102V80h39v22Zm110 0V39h39v63Z" fill={ink} />
+      <path d="M76 102V57h39v45Z" fill={ice} />
+      <path d="M18 79 77 32l24 9 36-27-8-7 37-6-12 33-8-11-43 31-24-9-48 34Z" fill={orange} />
     </>
   ),
   deadlines: (
-    <g transform="rotate(6 98 54)">
-      <path d="M67 13h78q9 0 12 12l20 67H75Z" fill="#73998d"/>
-      <path d="M39 24q2-11 13-11h98q-10 0-12 12l-12 62q-2 9-11 9H34q-10 0-8-10Z" fill="#f7e5c8"/>
-      <path d="M39 24q2-11 13-11h98q-10 0-12 12l-3 12H37Z" fill="#ec9560"/>
-      <path d="M62 6v16M116 6v16" stroke="#53796f" strokeWidth="9" strokeLinecap="round"/>
-      <path d="m60 64 14 14 28-29" stroke="#6a9285" strokeWidth="9" strokeLinejoin="round" strokeLinecap="round" fill="none"/>
-    </g>
+    <>
+      <path d="M16 41h47l-4 8H8Z" fill={orange} />
+      <path d="M19 56h37l-2 8H12Z" fill={apricot} />
+      <path d="M24 71h31l2 8H17Z" fill={ice} />
+      <g transform="translate(120 55) skewX(-12)">
+        <circle r="48" fill={ink} />
+        <circle r="40" className="fill-surface" />
+        {[0, 90, 180, 270].map(angle => (
+          <path key={angle} d="M0-35v7" transform={`rotate(${angle})`} stroke={ink} strokeWidth="4" />
+        ))}
+        <path d="M-19-15 0 0l25-19" stroke={orange} strokeWidth="6" fill="none" />
+        <circle r="6" fill={orange} />
+      </g>
+    </>
   ),
 };
 
@@ -58,7 +68,7 @@ export function CardHeading({ scene, title, href, action, detail }: {
   detail?: string;
 }) {
   return (
-    <header className="flex min-h-24 items-center justify-between gap-2 bg-linear-to-b from-[#f6f6ef] to-transparent px-4 py-2 sm:px-5">
+    <header className="flex min-h-24 items-center justify-between gap-2 border-b border-line-subtle px-4 py-2 sm:px-5">
       <div className="shrink-0">
         <h2 className="text-[18px] leading-6 font-semibold tracking-tight text-ink">{title}</h2>
         <div className="mt-1 flex items-center gap-x-3 text-sm">
@@ -68,7 +78,7 @@ export function CardHeading({ scene, title, href, action, detail }: {
           </Link>
         </div>
       </div>
-      <svg aria-hidden="true" viewBox="0 0 194 110" className="pointer-events-none w-[48%] max-w-[190px] min-w-0 opacity-90">
+      <svg aria-hidden="true" viewBox="0 0 194 110" className="pointer-events-none w-[48%] max-w-[190px] min-w-0">
         {scenes[scene]}
       </svg>
     </header>
