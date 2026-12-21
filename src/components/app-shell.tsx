@@ -18,23 +18,16 @@ import { signOut } from "next-auth/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
-  CalGlyph,
-  CheckSquare,
   CreditCard,
   Database,
-  Exam,
-  FileText,
-  GraduationCap,
-  Home,
   LogOut,
-  Wallet,
-  SearchLine as Search,
   Settings,
   Shield,
   SidebarToggle,
   User,
   Users,
 } from "@/components/ui/icons";
+import { Home, Campus, Checklist, Pen, Wallet, Book, Chat, Search } from "@/components/icons/navigation";
 import type { Icon as IconType } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/controls";
 import { Cal } from "@/components/ui/cal";
@@ -67,7 +60,7 @@ const GROUP_ONE: NavItem[] = [
   {
     href: "/colleges/explore",
     label: "Colleges",
-    icon: GraduationCap,
+    icon: Campus,
     matchPrefix: ["/colleges"],
     children: [
       { href: "/colleges/explore", label: "Explore" },
@@ -78,14 +71,14 @@ const GROUP_ONE: NavItem[] = [
   {
     href: "/applications",
     label: "Applications",
-    icon: CheckSquare,
+    icon: Checklist,
     matchPrefix: ["/applications", "/deadlines"],
     children: [
       { href: "/applications", label: "Tracker" },
       { href: "/deadlines", label: "Deadlines" },
     ],
   },
-  { href: "/essays", label: "Essays", icon: FileText, matchPrefix: ["/essays"] },
+  { href: "/essays", label: "Essays", icon: Pen, matchPrefix: ["/essays"] },
   { href: "/money", label: "Money & aid", icon: Wallet, matchPrefix: ["/money"] },
 ];
 
@@ -93,7 +86,7 @@ const GROUP_TWO: NavItem[] = [
   {
     href: "/sat",
     label: "SAT",
-    icon: Exam,
+    icon: Book,
     matchPrefix: ["/sat"],
     children: [
       { href: "/sat", label: "Overview" },
@@ -105,15 +98,15 @@ const GROUP_TWO: NavItem[] = [
       { href: "/sat/progress", label: "Progress" },
     ],
   },
-  { href: "/cal", label: "Cal", icon: CalGlyph, matchPrefix: ["/cal"] },
+  { href: "/cal", label: "Cal", icon: Chat, matchPrefix: ["/cal"] },
 ];
 
 const PHONE_TABS: NavItem[] = [
   { href: "/home", label: "Home", icon: Home, matchPrefix: ["/home"] },
-  { href: "/colleges/explore", label: "Colleges", icon: GraduationCap, matchPrefix: ["/colleges"] },
-  { href: "/applications", label: "Apply", icon: CheckSquare, matchPrefix: ["/applications", "/deadlines", "/essays", "/money"] },
-  { href: "/sat", label: "SAT", icon: Exam, matchPrefix: ["/sat"] },
-  { href: "/cal", label: "Cal", icon: CalGlyph, matchPrefix: ["/cal"] },
+  { href: "/colleges/explore", label: "Colleges", icon: Campus, matchPrefix: ["/colleges"] },
+  { href: "/applications", label: "Apply", icon: Checklist, matchPrefix: ["/applications", "/deadlines", "/essays", "/money"] },
+  { href: "/sat", label: "SAT", icon: Book, matchPrefix: ["/sat"] },
+  { href: "/cal", label: "Cal", icon: Chat, matchPrefix: ["/cal"] },
 ];
 
 /* [prefix, page title, parent label, parent href]. A parent makes the page depth 2. */
@@ -385,7 +378,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                     active ? "font-semibold text-ink" : "text-ink-muted",
                   )}
                 >
-                  <Icon filled={active} className="size-6 transition-transform duration-[80ms] group-active/tab:scale-90" aria-hidden="true" />
+                  <Icon filled={active} className="size-[26px] transition-transform duration-[140ms] group-active/tab:scale-90" aria-hidden="true" />
                   <span>{tab.label}</span>
                 </Link>
               </li>
@@ -616,7 +609,7 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
             >
               <Icon
                 filled={active || inside}
-                className={cn("size-5 shrink-0", inside ? "text-ink" : "text-ink-muted")}
+                className={cn("size-[22px] shrink-0", inside ? "text-ink" : "text-ink-muted")}
                 aria-hidden="true"
               />
               {rail ? null : <span className="truncate">{item.label}</span>}

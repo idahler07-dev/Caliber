@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "@/components/ui/icons";
 import { CaliberGlyph, type CaliberIconName } from "@/components/icons/CaliberIcons";
@@ -16,11 +16,11 @@ const illustrations = {
   timed: "timer",
 } as const;
 
-export function SectionHead({ icon, title, aside, href, cta, id }: { icon: CaliberIconName | keyof typeof illustrations; title: string; aside?: ReactNode; href?: string; cta?: string; id?: string }) {
-  const art = Object.hasOwn(illustrations, icon) ? illustrations[icon as keyof typeof illustrations] : null;
+export function SectionHead({ icon, title, aside, href, cta, id }: { icon: CaliberIconName | keyof typeof illustrations | ReactElement; title: string; aside?: ReactNode; href?: string; cta?: string; id?: string }) {
+  const art = typeof icon === "string" && Object.hasOwn(illustrations, icon) ? illustrations[icon as keyof typeof illustrations] : null;
   return (
     <div className="mb-2 flex min-h-10 items-center gap-2.5">
-      {art ? <StudyArt name={art} className="size-6 shrink-0" /> : <CaliberGlyph name={icon as CaliberIconName} size={22} />}
+      {typeof icon !== "string" ? icon : art ? <StudyArt name={art} className="size-6 shrink-0" /> : <CaliberGlyph name={icon as CaliberIconName} size={22} />}
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
         <h2 id={id} className="text-[17px] leading-6 font-semibold tracking-tight text-ink">{title}</h2>
         {aside ? <span className="num text-[13px] leading-5 text-ink-muted">{aside}</span> : null}
