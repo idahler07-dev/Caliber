@@ -164,6 +164,19 @@ export function ProfileEditor({
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
+  // Keep the app router's canonical URL in sync before refreshing server data.
+  // A plain hash change alone can be reverted by router.refresh().
+  function refreshSection(id = location.hash.slice(1)) {
+    const hash = id ? `#${id}` : "";
+    if (hash !== location.hash) {
+      window.history.pushState(null, "", hash);
+      window.dispatchEvent(new Event("hashchange"));
+    } else {
+      window.history.replaceState(null, "", location.href);
+    }
+    router.refresh();
+  }
+
   const next = !initial.academics.gpaRaw ? 0 : !initial.academics.satStatus ? 1 :
     !initial.activities.length ? 2 : !initial.honors.length ? 3 : 4;
   const current = steps[step];
@@ -300,8 +313,7 @@ export function ProfileEditor({
         return;
       }
       toast.success("Academics, tests, and college fit scores updated.");
-      if (location.hash === `#${steps[step].id}`) location.hash = steps[step + 1].id;
-      router.refresh();
+      refreshSection(location.hash === `#${steps[step].id}` ? steps[step + 1].id : undefined);
     } finally {
       setSavingAcademics(false);
     }
@@ -338,7 +350,7 @@ export function ProfileEditor({
       setActHours("");
       setActWeeks("");
       toast.success("Activity added.");
-      router.refresh();
+      refreshSection();
     } finally {
       setBusyActivity(false);
     }
@@ -351,7 +363,7 @@ export function ProfileEditor({
       return;
     }
     toast("Activity removed.");
-    router.refresh();
+    refreshSection();
   }
 
   async function handleAddHonor(e: React.FormEvent) {
@@ -376,7 +388,7 @@ export function ProfileEditor({
       setHonorTitle("");
       setHonorGrade("");
       toast.success("Honor added.");
-      router.refresh();
+      refreshSection();
     } finally {
       setBusyHonor(false);
     }
@@ -389,7 +401,7 @@ export function ProfileEditor({
       return;
     }
     toast("Honor removed.");
-    router.refresh();
+    refreshSection();
   }
 
   async function savePreferences(e: React.FormEvent) {
@@ -410,8 +422,7 @@ export function ProfileEditor({
         return;
       }
       toast.success("Campus preferences saved and fit scores updated.");
-      location.hash = "sections";
-      router.refresh();
+      refreshSection("sections");
     } finally {
       setSavingPrefs(false);
     }

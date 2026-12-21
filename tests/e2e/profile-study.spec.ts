@@ -28,3 +28,16 @@ test("official section scores preview a valid total without submitting", async (
   await expect(card.locator("output")).toHaveText("1350");
   await expect(card.getByRole("button", { name: "Add score" })).toBeEnabled();
 });
+
+test("saving two consecutive profile steps keeps the new section after refresh", async ({ page }) => {
+  await page.route("**/api/profile", (route) => route.fulfill({ json: { ok: true } }));
+  await page.goto("/profile#academics");
+  const save = page.getByRole("button", { name: "Save & continue" });
+  await expect(page.locator("#prof-school")).toBeVisible();
+  await save.click();
+  await expect(page.locator("#prof-sat-status")).toBeVisible();
+  await save.click();
+  await expect(page).toHaveURL(/#activities$/);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /Extracurricular activities/ })).toBeVisible();
+});

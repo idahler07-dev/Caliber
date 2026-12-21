@@ -150,7 +150,7 @@ export function ExploreView({
   const stateOptions = [{ value: "ALL", label: "All states" }, ...states.map((s) => ({ value: s, label: s }))];
   const counts = (
     <span className="num text-[13px] whitespace-nowrap text-muted-foreground">
-      <span className="font-semibold text-ink">{filtered.length.toLocaleString("en-US")}</span> colleges
+      <span className="font-semibold text-ink">{filtered.length.toLocaleString("en-US")}</span> {filtered.length === 1 ? "college" : "colleges"}
       <span className="max-2xl:hidden"> · {fullNeed.toLocaleString("en-US")} meet full need · {isfaa.toLocaleString("en-US")} accept ISFAA</span>
     </span>
   );
@@ -225,7 +225,7 @@ export function ExploreView({
         footer={
           <>
             <Button variant="secondary" onClick={resetFilters}>Clear</Button>
-            <Button onClick={() => setSheetOpen(false)} className="num">Show {filtered.length.toLocaleString("en-US")} colleges</Button>
+            <Button onClick={() => setSheetOpen(false)} className="num">Show {filtered.length.toLocaleString("en-US")} {filtered.length === 1 ? "college" : "colleges"}</Button>
           </>
         }
       >
