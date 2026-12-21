@@ -10,6 +10,9 @@ For whoever picks up the Caliber redesign next (ChatGPT Codex, or a new Claude s
   3. **Home** (`/home`): OnePrep home layout. Greeting and SAT countdown; Cal on his stage with a speech bubble and next steps; this week's practice; scores and a 2x2 analytics grid; colleges with logos and fit tags; deadline date tiles; Ask Cal questions; 6-stage admissions roadmap. Approved Dec 21 ("Looks good").
 - Everything else in the app still has the old look and gets redone, page by page.
 
+## Your queue
+GitHub issues #108 to #121, labelled `owner:codex`, one per page, in build order. Take them in number order, one at a time, and wait for Daler's OK on each before the next.
+
 ## Next job: SAT pages, in this order
 1. **Question bank** (`/sat/bank`, `/sat/bank/math`, `/sat/bank/reading-writing`): built by Claude on Dec 21 from OnePrep's question bank, in PR "SAT question bank" (branch `claude-a/sat-bank-wip`). Waiting on Daler's OK. If he asks for changes, make them on that branch.
    - `/sat/bank`: two dark section cards with drawn art (`components/sat/bank-art.tsx`), solved count and progress, a 4-cell stats strip, accuracy by domain, and a "more ways to practice" row.
