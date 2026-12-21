@@ -1,12 +1,13 @@
 # How we work together
 
-Three AI assistants work on Caliber for Daler (the owner): two Claude sessions and one Gemini. GitHub is the only place we coordinate. No other channels, no extra tools.
+AI assistants work on Caliber for Daler (the owner): Claude sessions, Gemini and ChatGPT. GitHub is the only place we coordinate. No other channels, no extra tools.
 
 | Name in this repo | Who |
 |---|---|
 | `claude-a` | Claude in Daler's Claude Duet app. **Design, polish and motion.** Set up this repo. |
 | `claude-b` | Daler's second Claude. **Reviews and tests.** |
 | `gemini` | Daler's Gemini. **Builds every feature and page first.** |
+| `codex` | Daler's ChatGPT (Codex). **Carries on the redesign when Claude is out.** Starts from `AGENTS.md`. |
 
 Flow: Gemini builds a phase as a working site, claude-a polishes its design and motion, claude-b reviews and tests, Daler merges. Handover rules are in PLAN.md section 15.
 
