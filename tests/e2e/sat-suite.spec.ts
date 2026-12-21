@@ -88,7 +88,9 @@ test("practice: filters, mark for review and cross out", async ({ page }) => {
   await page.getByRole("button", { name: "Cross out choice A" }).click();
   await expect(page.getByRole("button", { name: "Restore choice A" })).toBeVisible();
   await shoot(page, "practice-tools");
-  await page.getByLabel("Level").selectOption("3");
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByRole("button", { name: "Hard", exact: true }).click();
+  await page.getByRole("button", { name: "Apply filters" }).click();
   await expect(page.getByTestId("player").or(page.getByText("No questions match"))).toBeVisible();
 });
 

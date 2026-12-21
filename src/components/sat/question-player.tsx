@@ -118,6 +118,8 @@ export function QuestionPlayer({
   const [struck, setStruck] = React.useState<Record<string, boolean>>({});
 
   const started = React.useRef(Date.now());
+  const questionRef = React.useRef<HTMLDivElement>(null);
+  const focusNext = React.useRef(false);
   const resultRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -127,6 +129,7 @@ export function QuestionPlayer({
 
   const load = React.useCallback(async () => {
     setLoadFailed(false);
+    setQueue(null);
     try {
       const r = await source();
       setLimited(Boolean(r.limited));
@@ -143,6 +146,11 @@ export function QuestionPlayer({
 
   const q = queue?.[i];
   React.useEffect(() => {
+    if (q && focusNext.current) {
+      focusNext.current = false;
+      questionRef.current?.focus({ preventScroll: true });
+      questionRef.current?.scrollIntoView({ block: "start" });
+    }
     started.current = Date.now();
     setChosen("");
     setHint(null);
@@ -154,15 +162,16 @@ export function QuestionPlayer({
     setTimerPaused(false);
     setStruck({});
     setNotesOpen(false);
-  }, [q?.id]);
+  }, [q]);
 
   /* Keyboard: 1-4 or A-D pick, X cross-out mode, F flag, Enter check / next. */
   const keysRef = React.useRef<(e: KeyboardEvent) => void>(() => {});
   React.useEffect(() => {
+    if (!q || limited) return;
     const onKey = (e: KeyboardEvent) => keysRef.current(e);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [q, limited]);
 
   React.useEffect(() => {
     if (!q?.id || timerPaused || result) return;
@@ -228,8 +237,14 @@ export function QuestionPlayer({
     if (chosen === letter) setChosen("");
   }
 
+  function advance() {
+    focusNext.current = true;
+    if (i + 1 >= (queue?.length ?? 0)) void load();
+    else setI(i + 1);
+  }
+
   async function check() {
-    if (!chosen || !q) return;
+    if (!chosen || !q || checking || result) return;
     setError(null);
     setChecking(true);
     try {
@@ -255,19 +270,19 @@ export function QuestionPlayer({
     }
   }
   keysRef.current = (e: KeyboardEvent) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('[role="dialog"]')) return;
     const el = e.target as HTMLElement | null;
     if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
     const key = e.key.toUpperCase();
     if (key === "ENTER") {
-      if (el && el.tagName === "BUTTON") return;
+      if (el?.closest("button, a, [role=button]")) return;
       e.preventDefault();
-      if (result) setI(i + 1);
+      if (result) advance();
       else void check();
       return;
     }
     if (key === "F") return toggleFlag();
-    if (result || q.choices.length === 0) return;
+    if (result || checking || q.choices.length === 0) return;
     if (key === "X") return setCrossMode((c) => !c);
     const idx = "1234".indexOf(key) >= 0 ? "1234".indexOf(key) : "ABCD".indexOf(key);
     if (idx < 0 || idx >= q.choices.length) return;
@@ -300,10 +315,6 @@ export function QuestionPlayer({
     }).catch(() => null);
   }
   const last = i >= (queue?.length ?? 0) - 1;
-  const calPrompt = result
-    ? `Walk me through this SAT ${skillName} question (${result.correct ? "I got it right" : `I picked ${chosen}, answer is ${result.answer}`}): ${q.stem.slice(0, 220)}`
-    : "";
-
   const toolPanel =
     tool === "ref" ? (
       <ToolPanel title="Reference sheet" onClose={() => setTool(null)}>
@@ -313,9 +324,9 @@ export function QuestionPlayer({
 
   const question = (
     <div className="min-w-0 space-y-4">
-      <MathText as="p" className="max-w-[640px] whitespace-pre-line text-body-lg text-ink" text={q.stem} data-testid="stem" />
+      <MathText as="p" className="max-w-[64ch] whitespace-pre-line text-body-lg text-ink [overflow-wrap:anywhere]" text={q.stem} data-testid="stem" />
       {q.choices.length > 0 ? (
-        <AnswerGroup value={chosen} onValueChange={(v) => !result && !struck[v] && setChosen(v)} aria-label="Answer choices">
+        <AnswerGroup value={chosen} onValueChange={(v) => !result && !checking && !struck[v] && setChosen(v)} aria-label="Answer choices">
           {q.choices.map((c, k) => {
             const letter = LETTERS[k];
             const r = result ? (letter === result.answer ? "right" : letter === chosen ? "wrong" : undefined) : undefined;
@@ -328,8 +339,8 @@ export function QuestionPlayer({
                     letter={letter}
                     result={r}
                     resultLabel={r === "right" ? "Correct answer" : r === "wrong" ? "Your answer" : undefined}
-                    disabled={Boolean(result)}
-                    className={cn(isStruck && "text-muted-foreground opacity-60")}
+                    disabled={Boolean(result) || checking}
+                    className={cn("border-ink-muted data-[state=checked]:bg-surface-2", isStruck && "line-through opacity-60")}
                   >
                     <MathText className={cn(isStruck && "text-ink-faint")} text={c} />
                   </AnswerChoice>
@@ -357,7 +368,7 @@ export function QuestionPlayer({
             inputMode="decimal"
             value={chosen}
             onChange={(e) => !result && setChosen(e.target.value)}
-            disabled={Boolean(result)}
+            disabled={Boolean(result) || checking}
             placeholder="403 or 3/4"
             aria-describedby="grid-in-hint"
           />
@@ -402,14 +413,14 @@ export function QuestionPlayer({
         <div
           ref={resultRef}
           tabIndex={-1}
-          className="space-y-4 rounded-[12px] bg-white p-5 shadow-[0_0_0_1px_var(--border)] outline-none max-sm:p-4"
+          className="space-y-4 rounded-2xl border border-line bg-surface p-5 outline-none max-sm:p-4"
           data-testid="result"
         >
           <p className={cn("flex items-center gap-2 text-body font-semibold", result.correct ? "text-ok-dark" : "text-bad-dark")}>
             <ResultMark result={result.correct ? "right" : "wrong"} />
             <span>{result.correct ? "Correct" : `Not quite. The answer is ${result.answer}.`}</span>
           </p>
-          <MathText as="p" className="text-body text-ink-2" text={result.explanation} />
+          <MathText as="p" className="max-w-[64ch] whitespace-pre-line text-body text-ink-2" text={result.explanation} />
           {!result.correct ? (
             <fieldset className="space-y-2 border-t pt-4">
               <legend className="mb-2 text-label font-medium text-muted-foreground">Why did you miss it?</legend>
@@ -423,17 +434,11 @@ export function QuestionPlayer({
             </fieldset>
           ) : null}
           <div className="flex flex-wrap items-center gap-2 border-t pt-4">
-            {!last ? (
-              <Button variant="tactile" onClick={() => setI(i + 1)} className="max-sm:flex-1">
-                Next question
-              </Button>
-            ) : (
-              <Button variant="tactile" onClick={() => void load()} className="max-sm:flex-1">
-                More questions
-              </Button>
-            )}
+            <Button variant="tactile" onClick={advance} className="max-sm:flex-1">
+              {last ? "More questions" : "Next question"}
+            </Button>
             <Button asChild variant="secondary">
-              <Link href={`/cal?q=${encodeURIComponent(calPrompt)}`}>
+              <Link href={`/cal?attempt=${encodeURIComponent(result.attemptId)}`}>
                 <Chat aria-hidden="true" />
                 Ask Cal about this question
               </Link>
@@ -448,14 +453,26 @@ export function QuestionPlayer({
   );
 
   return (
-    <div className="space-y-5" data-testid="player">
+    <div
+      ref={questionRef}
+      tabIndex={-1}
+      role="group"
+      aria-label={`Question ${i + 1} of ${queue.length}`}
+      className="scroll-mt-20 space-y-5 rounded-2xl outline-none"
+      data-testid="player"
+    >
       {/* The tool bar: where you are on the left, the tools on the right */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pb-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-ink tabular-nums">
+      <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-surface-2 px-3 py-2 sm:px-4 sm:py-3">
+        <div className="min-w-0 max-sm:w-full max-sm:pr-14">
+          <p className="flex items-center gap-2 text-sm font-semibold text-ink tabular-nums">
+            <span aria-hidden="true" className="flex min-w-0 max-w-24 gap-1 overflow-hidden max-[370px]:hidden">
+              {queue.map((item, index) => (
+                <span key={item.id} className={cn("h-1.5 w-3 rounded-full", index === i ? "bg-brand" : index < i ? "bg-ink" : "bg-line-strong")} />
+              ))}
+            </span>
             Question {i + 1} <span className="font-normal text-muted-foreground">of {queue.length}</span>
             {isFlagged ? (
-              <span className="ml-2 inline-flex items-center gap-1 text-label font-medium text-warn">
+              <span className="ml-2 hidden sm:inline-flex items-center gap-1 text-label font-medium text-warn">
                 <Flag className="size-3.5" filled aria-hidden="true" />
                 Marked
               </span>
@@ -468,19 +485,19 @@ export function QuestionPlayer({
             <span>{LEVEL[q.difficulty] ?? ""}</span>
           </p>
         </div>
-        <div className="-mr-1 flex items-center" role="toolbar" aria-label="Question tools">
-          {!timerHidden ? <TimerReadout sec={elapsedSec} label="Time on this question" /> : null}
+        <div className="-mx-1 flex max-w-full flex-wrap items-center max-sm:w-full max-sm:justify-between [&_button]:size-11 sm:[&_button]:size-10" role="group" aria-label="Question tools">
+          {!timerHidden ? <span className="max-sm:absolute max-sm:right-2 max-sm:top-3"><TimerReadout sec={elapsedSec} label="Time on this question" /></span> : null}
           <ToolButton
             icon={timerPaused ? Play : Pause}
             label={timerPaused ? "Resume timer" : "Pause timer"}
             onClick={() => setTimerPaused((p) => !p)}
-            disabled={Boolean(result)}
+            disabled={Boolean(result) || checking}
           />
           <ToolButton icon={timerHidden ? Eye : EyeSlash} label={timerHidden ? "Show timer" : "Hide timer"} onClick={() => setTimerHidden((h) => !h)} />
           <BarDivider />
           <ToolButton icon={Flag} filled={isFlagged} label={isFlagged ? "Marked for review" : "Mark for review"} pressed={isFlagged} onClick={toggleFlag} />
           {q.choices.length > 0 ? (
-            <ToolButton icon={Strikethrough} label="Cross out answers" pressed={crossMode} onClick={() => setCrossMode((m) => !m)} disabled={Boolean(result)} />
+            <ToolButton icon={Strikethrough} label="Cross out answers" pressed={crossMode} onClick={() => setCrossMode((m) => !m)} disabled={Boolean(result) || checking} />
           ) : null}
           {q.passage ? <ToolButton icon={Pencil} label={noteValue ? "Notes, saved" : "Notes"} pressed={notesOpen} onClick={() => setNotesOpen((o) => !o)} /> : null}
           {isMath ? (
@@ -494,9 +511,9 @@ export function QuestionPlayer({
 
       {q.passage ? (
         /* Reading: the passage on the left, the question on the right (stacked on phone) */
-        <div className="grid gap-6 lg:grid-cols-2 lg:gap-0">
+        <div className="focus-split grid gap-6 lg:grid-cols-2 lg:gap-0">
           <div className="min-w-0 space-y-4 lg:border-r lg:pr-8">
-            <p className="whitespace-pre-line text-body leading-[26px] text-ink">{q.passage}</p>
+            <p className="whitespace-pre-line text-[17px] leading-7 text-ink [font-family:var(--font-serif-passage)]">{q.passage}</p>
             {notesOpen ? (
               <ToolPanel title="Notes" onClose={() => setNotesOpen(false)} className="bg-subtle shadow-none">
                 <Textarea
@@ -517,7 +534,7 @@ export function QuestionPlayer({
         /* Math and short questions: one column, the tools beside it on laptop */
         <div className={cn("grid gap-6", toolPanel && "lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]")}>
           {toolPanel ? <div className="min-w-0 lg:order-2">{toolPanel}</div> : null}
-          <div className="min-w-0 max-w-3xl lg:order-1">{question}</div>
+          <div className="min-w-0 max-w-[770px] lg:order-1">{question}</div>
         </div>
       )}
       {q.passage && toolPanel ? toolPanel : null}

@@ -5,15 +5,123 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, Switch } from "@/components/ui/controls";
 import { EmptyState } from "@/components/ui/feedback";
-import { OrgLogo } from "@/components/ui/org-logo";
+import { Sheet } from "@/components/ui/overlays";
+import { ArrowLeft, Sliders } from "@/components/ui/icons";
 
 import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
 import { SKILLS } from "@/lib/sat/skills";
 import { FilterField } from "./parts";
 import { QuestionPlayer, type PlayerQuestion } from "./question-player";
 
-const RW = SKILLS.filter((s) => s.section === "RW");
-const MATH = SKILLS.filter((s) => s.section === "MATH");
+type Filters = {
+  skills: string[];
+  bankSource: BankSource;
+  difficulty: number[];
+  status: BankStatus;
+  excludeBluebook: boolean;
+};
+
+const defaults: Filters = { skills: [], bankSource: "all", difficulty: [], status: "all", excludeBluebook: false };
+const levels = ["Easy", "Medium", "Hard"];
+const sources = { all: "All banks", cb: "College Board", caliber: "Caliber" };
+
+function toggle<T>(values: T[], value: T) {
+  return values.includes(value) ? values.filter((v) => v !== value) : [...values, value];
+}
+
+function FilterEditor({ current, apply }: { current: Filters; apply: (filters: Filters) => void }) {
+  const [open, setOpen] = React.useState(false);
+  const [draft, setDraft] = React.useState(current);
+  const { skills, difficulty, bankSource, status, excludeBluebook } = current;
+  function applyDraft() {
+    const sameSelection = <T,>(a: T[], b: T[]) => a.length === b.length && a.every((value) => b.includes(value));
+    if (draft.bankSource !== bankSource || draft.status !== status || draft.excludeBluebook !== excludeBluebook ||
+      !sameSelection(skills, draft.skills) || !sameSelection(difficulty, draft.difficulty)) {
+      apply(draft);
+    }
+    setOpen(false);
+  }
+
+  const summary = [
+    sources[bankSource],
+    skills.length === 1 ? SKILLS.find((s) => s.slug === skills[0])?.name : skills.length ? `${skills.length} skills` : "All skills",
+    difficulty.length ? difficulty.map((n) => levels[n - 1]).join(" + ") : "Mixed",
+    status === "missed" ? "Missed" : status === "unseen" ? "Unseen" : "",
+    excludeBluebook && "No Bluebook",
+  ].filter(Boolean).join(" · ");
+
+  return (
+    <>
+      <div className="flex min-h-14 items-center gap-3">
+        <Link href="/sat/bank" aria-label="Back to question bank" className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-ink hover:bg-surface-2">
+          <ArrowLeft className="size-5" aria-hidden="true" />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-lg font-semibold tracking-tight text-ink">Focus practice</h1>
+          <p className="truncate text-[13px] text-ink-muted" title={summary}>{summary}</p>
+        </div>
+        <Button variant="secondary" className="min-h-11" aria-haspopup="dialog" onClick={() => { setDraft(current); setOpen(true); }}>
+          <Sliders aria-hidden="true" /> Filters
+        </Button>
+      </div>
+      <Sheet
+        open={open}
+        onOpenChange={setOpen}
+        title="Practice filters"
+        description="Leave skills or levels blank to include all. Changing filters starts a new set."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDraft(defaults)}>Reset</Button>
+            <Button onClick={applyDraft}>Apply filters</Button>
+          </>
+        }
+      >
+        <div className="space-y-5">
+          <FilterField id="f-source" label="Question bank">
+            <NativeSelect id="f-source" value={draft.bankSource} onChange={(e) => setDraft({ ...draft, bankSource: e.target.value as BankSource })}>
+              {Object.entries(sources).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            </NativeSelect>
+          </FilterField>
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium">Level</legend>
+            <div className="flex gap-2">
+              {levels.map((level, i) => (
+                <button key={level} type="button" aria-pressed={draft.difficulty.includes(i + 1)}
+                  onClick={() => setDraft({ ...draft, difficulty: toggle(draft.difficulty, i + 1) })}
+                  className="min-h-11 flex-1 rounded-full border border-line text-sm font-medium hover:border-ink aria-pressed:bg-ink aria-pressed:text-white">
+                  {level}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <FilterField id="f-status" label="Questions">
+            <NativeSelect id="f-status" value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as BankStatus })}>
+              <option value="all">All</option>
+              <option value="unseen">Not seen yet</option>
+              <option value="missed">Missed before</option>
+            </NativeSelect>
+          </FilterField>
+          <label className="flex min-h-11 items-center gap-3 text-sm">
+            <Switch checked={draft.excludeBluebook} onCheckedChange={(excludeBluebook) => setDraft({ ...draft, excludeBluebook })} />
+            Skip Bluebook test questions
+          </label>
+          {(["RW", "MATH"] as const).map((section) => (
+            <fieldset key={section}>
+              <legend className="pb-1 font-semibold">{section === "RW" ? "Reading and Writing" : "Math"}</legend>
+              {SKILLS.filter((s) => s.section === section).map(({ slug, name }) => (
+                <label key={slug} className="flex min-h-11 cursor-pointer items-center gap-3 border-t border-line text-sm">
+                  <input type="checkbox" className="size-4 accent-ink" checked={draft.skills.includes(slug)}
+                    onChange={() => setDraft({ ...draft, skills: toggle(draft.skills, slug) })} />
+                  {name}
+                </label>
+              ))}
+            </fieldset>
+          ))}
+        </div>
+      </Sheet>
+    </>
+  );
+}
 
 export function PracticeClient({
   initialSkills,
@@ -28,21 +136,15 @@ export function PracticeClient({
   initialStatus?: BankStatus;
   initialExcludeBluebook?: boolean;
 }) {
-  const [skills, setSkills] = React.useState<string[]>(initialSkills);
-  const [bankSource, setBankSource] = React.useState<BankSource>(initialSource);
-  const [difficulty, setDifficulty] = React.useState<number[]>(initialDifficulty);
-  const [status, setStatus] = React.useState<BankStatus>(initialStatus);
-  const [excludeBluebook, setExcludeBluebook] = React.useState<boolean>(initialExcludeBluebook);
-
+  const [filters, setFilters] = React.useState<Filters>({
+    skills: initialSkills,
+    bankSource: initialSource,
+    difficulty: initialDifficulty,
+    status: initialStatus,
+    excludeBluebook: initialExcludeBluebook,
+  });
+  const { skills, bankSource, difficulty, status, excludeBluebook } = filters;
   const filtered = skills.length > 0 || bankSource !== "all" || difficulty.length > 0 || status !== "all" || excludeBluebook;
-  function clear() {
-    setSkills([]);
-    setBankSource("all");
-    setDifficulty([]);
-    setStatus("all");
-    setExcludeBluebook(false);
-  }
-
   const source = React.useCallback(async () => {
     const qs = new URLSearchParams({ count: "5" });
     if (skills.length) qs.set("skills", skills.join(","));
@@ -58,76 +160,8 @@ export function PracticeClient({
   }, [skills, bankSource, difficulty, status, excludeBluebook]);
 
   return (
-    <div className="space-y-6">
-      {/* One quiet filter row: selects for the lists, a switch for on and off */}
-      <section
-        aria-label="Choose questions"
-        className="grid grid-cols-2 gap-3 rounded-[12px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] sm:grid-cols-4 lg:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))]"
-      >
-        <FilterField id="f-skill" label="Skill" className="col-span-2 sm:col-span-4 lg:col-span-1">
-          <NativeSelect id="f-skill" value={skills.length > 1 ? "__many" : (skills[0] ?? "")} onChange={(e) => setSkills(e.target.value && e.target.value !== "__many" ? [e.target.value] : [])}>
-            <option value="">All skills</option>
-            {skills.length > 1 ? <option value="__many">{skills.length} skills chosen</option> : null}
-            <optgroup label="Reading and Writing">
-              {RW.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.name}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Math">
-              {MATH.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.name}
-                </option>
-              ))}
-            </optgroup>
-          </NativeSelect>
-        </FilterField>
-        <FilterField id="f-level" label="Level">
-          <NativeSelect id="f-level" value={difficulty.length > 1 ? "__many" : (difficulty[0] ?? "")} onChange={(e) => setDifficulty(e.target.value && e.target.value !== "__many" ? [Number(e.target.value)] : [])}>
-            <option value="">Any level</option>
-            {difficulty.length > 1 ? <option value="__many">{difficulty.length} levels chosen</option> : null}
-            <option value="1">Easy</option>
-            <option value="2">Medium</option>
-            <option value="3">Hard</option>
-          </NativeSelect>
-        </FilterField>
-        <FilterField id="f-status" label="Questions">
-          <NativeSelect id="f-status" value={status} onChange={(e) => setStatus(e.target.value as BankStatus)}>
-            <option value="all">All</option>
-            <option value="unseen">Not seen yet</option>
-            <option value="missed">Missed before</option>
-          </NativeSelect>
-        </FilterField>
-        <FilterField id="f-source" label="Source" className="col-span-2 sm:col-span-2 lg:col-span-1">
-          <NativeSelect id="f-source" value={bankSource} onChange={(e) => setBankSource(e.target.value as BankSource)}>
-            <option value="all">All sources</option>
-            <option value="cb">Official bank</option>
-            <option value="caliber">Caliber Original</option>
-          </NativeSelect>
-        </FilterField>
-        <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 border-t pt-3 sm:col-span-4 lg:col-span-4">
-          <label className="flex cursor-pointer items-center gap-3 text-sm text-ink">
-            <Switch checked={excludeBluebook} onCheckedChange={setExcludeBluebook} aria-describedby="bb-line" />
-            <span>
-              <span className="flex items-center gap-2 font-medium">
-                <OrgLogo id="bluebook" size="xs" decorative />
-                Skip Bluebook test questions
-              </span>
-              <span id="bb-line" className="block text-label text-muted-foreground">
-                Keeps the official practice tests fresh for later.
-              </span>
-            </span>
-          </label>
-          {filtered ? (
-            <Button variant="ghost" size="sm" onClick={clear}>
-              Clear filters
-            </Button>
-          ) : null}
-        </div>
-      </section>
-
+    <div className="mx-auto max-w-[770px] space-y-3 pt-2 md:space-y-5 md:pt-5 lg:has-[.focus-split]:max-w-none">
+      <FilterEditor current={filters} apply={setFilters} />
       <QuestionPlayer
         key={`${skills.join(",") || "all"}-${bankSource}-${difficulty.join(",") || "any"}-${status}-${excludeBluebook ? "nobb" : "allbb"}`}
         mode="PRACTICE"
@@ -140,7 +174,7 @@ export function PracticeClient({
               line={status === "missed" ? "You haven't missed any of these yet." : "Try another skill or level, or clear the filters."}
               action={
                 filtered ? (
-                  <Button variant="secondary" onClick={clear}>
+                  <Button variant="secondary" onClick={() => setFilters(defaults)}>
                     Clear filters
                   </Button>
                 ) : (

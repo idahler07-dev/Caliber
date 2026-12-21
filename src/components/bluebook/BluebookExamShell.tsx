@@ -6,7 +6,7 @@ import { BluebookSprDirections, BluebookSprInput } from "./BluebookSprInput";
 import { BluebookPassage, type Annotation } from "./BluebookPassage";
 import { BluebookReferenceModal } from "./BluebookReferenceModal";
 import "./bluebook.css";
-import { bbFonts } from "./fonts";
+import { Flag, Pencil, Strikethrough } from "@/components/ui/icons";
 import { MathText } from "@/components/sat/math-text";
 
 type MorePanel = "help" | "shortcuts" | "assistive" | "break" | null;
@@ -77,23 +77,10 @@ export function BluebookExamShell({
   const [lineReader, setLineReader] = useState(false);
   const [readerY, setReaderY] = useState<number | null>(null);
   const [fiveMinNotice, setFiveMinNotice] = useState(false);
-  // Phone: keep the 1024-wide laptop layout and scale it to the screen
-  const [phoneFit, setPhoneFit] = useState<{ scale: number; height: number } | null>(null);
-  useEffect(() => {
-    const measure = () => {
-      const w = window.innerWidth;
-      if (w >= 768) return setPhoneFit(null);
-      const scale = w / 1024;
-      setPhoneFit({ scale, height: (window.innerHeight - 32) / scale });
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
   const fiveMinShownRef = useRef(false);
 
   // Resizable Split Pane (percentage for left pane, clamped 30%–70%)
-  const [leftWidthPct, setLeftWidthPct] = useState(50);
+  const [leftWidthPct, setLeftWidthPct] = useState(42);
   const [expandedPane, setExpandedPane] = useState<"none" | "left" | "right">("none");
   const [isResizing, setIsResizing] = useState(false);
   const workspaceRef = useRef<HTMLDivElement>(null);
@@ -203,15 +190,26 @@ export function BluebookExamShell({
 
     window.addEventListener("pointermove", handleMove);
     window.addEventListener("pointerup", handleUp);
+    window.addEventListener("pointercancel", handleUp);
     return () => {
       window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("pointerup", handleUp);
+      window.removeEventListener("pointercancel", handleUp);
     };
   }, [isResizing]);
 
   const answeredCount = module.questions.filter((q) => Boolean(answers[q.id])).length;
   const currentQuestion = module.questions[currentIndex];
   const totalQuestions = module.questions.length;
+  // Restore both panes when leaving an expanded passage and reset scroll for the new item.
+  useEffect(() => {
+    setExpandedPane("none");
+    if (workspaceRef.current) workspaceRef.current.scrollTop = 0;
+    workspaceRef.current?.querySelectorAll(".bb-pane").forEach((pane) => {
+      pane.scrollTop = 0;
+      pane.scrollLeft = 0;
+    });
+  }, [currentQuestion?.id]);
   const isSpr = currentQuestion?.type === "spr";
   /* Bluebook Math: one centred column unless the question has a passage, table or directions beside it */
   const singleColumn = Boolean(module.isMath && !isSpr && currentQuestion && !currentQuestion.passage?.trim());
@@ -327,28 +325,7 @@ export function BluebookExamShell({
   if (!currentQuestion) return null;
 
   return (
-    <>
-    {phoneFit && (
-      <div className="bb-phone-notice" role="note">
-        Rotate your phone or use a laptop for the real layout.
-      </div>
-    )}
-    <div
-      className={`bb-root ${bbFonts}`}
-      style={
-        phoneFit
-          ? {
-              inset: "auto",
-              top: 32,
-              left: 0,
-              width: 1024,
-              height: phoneFit.height,
-              transform: `scale(${phoneFit.scale})`,
-              transformOrigin: "0 0",
-            }
-          : undefined
-      }
-    >
+    <div className="bb-root caliber-exam">
       {/* ================= TOP BAR ================= */}
       <header className="bb-topbar">
         <div className="bb-topbar-left">
@@ -431,11 +408,7 @@ export function BluebookExamShell({
               aria-pressed={annotating}
               onClick={() => setAnnotating((v) => !v)}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M14.5 4.5l5 5L10 19l-5.5.5L5 14l9.5-9.5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                <path d="M12.5 6.5l5 5" stroke="currentColor" strokeWidth="1.6" />
-                <path d="M3 21.5h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
+              <Pencil className="size-[18px]" aria-hidden="true" />
               <span>Highlights &amp; Notes</span>
             </button>
           )}
@@ -503,9 +476,8 @@ export function BluebookExamShell({
         </div>
       </header>
 
-      <div className="bb-dashed-strip" aria-hidden="true" />
 
-      <div className="bb-practice-banner">THIS IS A PRACTICE TEST</div>
+      <div className="bb-practice-banner">Caliber timed practice</div>
 
       {fiveMinNotice && (
         <div className="bb-time-notice" role="status">
@@ -574,7 +546,7 @@ export function BluebookExamShell({
                 </span>
                 <span className="bb-legend-item">
                   <svg width="11" height="12" viewBox="0 0 16 16" fill="#c41e3a" aria-hidden="true">
-                    <path d="M3.5 2.5h9v11.5L8 10.75 3.5 14V2.5z" />
+                    <path d="M2.75 1h10.5v14L8 11.25 2.75 15z" />
                   </svg>
                   For Review
                 </span>
@@ -597,7 +569,7 @@ export function BluebookExamShell({
                     >
                       {flagged && (
                         <svg className="bb-cell-flag" width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                          <path d="M3.5 2.5h9v11.5L8 10.75 3.5 14V2.5z" />
+                          <path d="M2.75 1h10.5v14L8 11.25 2.75 15z" />
                         </svg>
                       )}
                       {q.number}
@@ -665,6 +637,7 @@ export function BluebookExamShell({
         {!singleColumn && expandedPane === "none" && (
           <div
             role="separator"
+            aria-label="Resize passage and question"
             aria-orientation="vertical"
             aria-valuenow={Math.round(leftWidthPct)}
             aria-valuemin={30}
@@ -679,7 +652,7 @@ export function BluebookExamShell({
           >
             <div className="bb-divider-grip" aria-hidden="true">
               <svg width="10" height="14" viewBox="0 0 10 14" fill="none">
-                <path d="M3 4L1 7l2 3M7 4l2 3-2 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M4 3 0 7l4 4zM6 3l4 4-4 4z" fill="currentColor" />
               </svg>
             </div>
           </div>
@@ -724,9 +697,7 @@ export function BluebookExamShell({
                   aria-pressed={isFlagged}
                   onClick={handleToggleFlag}
                 >
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill={isFlagged ? "currentColor" : "none"} aria-hidden="true">
-                    <path d="M3.5 2.5h9v11.5L8 10.75 3.5 14V2.5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                  </svg>
+                  <Flag className="size-4" filled={isFlagged} aria-hidden="true" />
                   <span>Mark for Review</span>
                 </button>
               </div>
@@ -736,10 +707,11 @@ export function BluebookExamShell({
                   type="button"
                   className={`bb-abc-btn ${elimMode ? "is-active" : ""}`}
                   aria-pressed={elimMode}
-                  title="Toggle Option Eliminator"
+                  aria-label="Toggle Option Eliminator"
                   onClick={() => setElimMode((m) => !m)}
                 >
-                  ABC
+                  <Strikethrough className="size-4" aria-hidden="true" />
+                  <span>Eliminate</span>
                 </button>
               )}
             </div>
@@ -796,7 +768,6 @@ export function BluebookExamShell({
       </main>
       )}
 
-      <div className="bb-dashed-strip" aria-hidden="true" />
 
       {/* ================= BOTTOM BAR & NAVIGATOR ================= */}
       <footer className="bb-bottombar">
@@ -825,7 +796,7 @@ export function BluebookExamShell({
                 </span>
                 <span className="bb-legend-item">
                   <svg width="11" height="12" viewBox="0 0 16 16" fill="#c41e3a" aria-hidden="true">
-                    <path d="M3.5 2.5h9v11.5L8 10.75 3.5 14V2.5z" />
+                    <path d="M2.75 1h10.5v14L8 11.25 2.75 15z" />
                   </svg>
                   For Review
                 </span>
@@ -855,7 +826,7 @@ export function BluebookExamShell({
                       )}
                       {flagged && (
                         <svg className="bb-cell-flag" width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                          <path d="M3.5 2.5h9v11.5L8 10.75 3.5 14V2.5z" />
+                          <path d="M2.75 1h10.5v14L8 11.25 2.75 15z" />
                         </svg>
                       )}
                       {q.number}
@@ -927,7 +898,6 @@ export function BluebookExamShell({
 
       {module.isMath && <BluebookReferenceModal open={referenceOpen} onClose={() => setReferenceOpen(false)} />}
     </div>
-    </>
   );
 }
 
