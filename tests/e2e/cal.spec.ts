@@ -90,6 +90,54 @@ test.describe("Cal", () => {
     expect(avatar!.x + avatar!.width).toBeLessThanOrEqual(card!.x);
   });
 
+  test("a follow-up starts Cal at the previous answer and keeps the old text visible", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.route("**/api/cal", (route) => route.fulfill({ json: { reply: "Start with algebra.", left: 10 } }));
+    await page.goto("/cal");
+    const input = page.getByLabel("Message Cal");
+    await input.fill("What should I study?");
+    await input.press("Enter");
+    const log = page.getByTestId("cal-log");
+    const replies = log.locator('[data-role="assistant"]');
+    await expect(replies.first()).toContainText("Start with algebra.");
+    await input.fill("What comes next?");
+    // Observe the first layout after send, without relying on a timed screenshot.
+    await log.evaluate((root) => {
+      const previous = root.querySelector("svg")!.getBoundingClientRect();
+      const observer = new MutationObserver(() => {
+        const cal = root.querySelector('[data-role="thinking"] svg');
+        if (!cal) return;
+        observer.disconnect();
+        root.dataset.startDelta = String(Math.abs(cal.getBoundingClientRect().top - previous.top));
+        root.dataset.oldOpacity = getComputedStyle(root.querySelector('[data-role="user"]')!).opacity;
+      });
+      observer.observe(root, { childList: true, subtree: true });
+    });
+    await input.press("Enter");
+    await expect(replies).toHaveCount(2);
+    expect(Number(await log.getAttribute("data-start-delta") ?? "Infinity")).toBeLessThan(8);
+    await expect(log).toHaveAttribute("data-old-opacity", "1");
+    await expect(log.getByRole("img", { name: "Cal" })).toHaveCount(1);
+    await page.getByRole("button", { name: "New chat" }).click();
+    await expect(log.locator("[data-cal-intro] button")).toHaveCount(4);
+  });
+
+  test("interrupting Cal's move before the response doesn't block the answer", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const log = page.getByTestId("cal-log");
+    await page.route("**/api/cal", async (route) => {
+      await log.locator("[data-cal-thinking]").waitFor({ state: "attached" });
+      await log.dispatchEvent("wheel");
+      await route.fulfill({ json: { reply: "Ready to review.", left: 10 } });
+    });
+    await page.goto("/cal");
+    await page.getByLabel("Message Cal").fill("Ready?");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(log).toContainText("Ready to review.");
+    await expect(log.locator("[data-cal-thinking]")).toHaveCount(0);
+  });
+
   test("the /cal page lets you ask and shows the answer", async ({ page }) => {
     await page.goto("/cal");
     await page.getByLabel("Message Cal").fill("How many colleges should I apply to?");
