@@ -206,15 +206,19 @@ test.describe("SAT pages", () => {
   test.beforeEach(reset);
   test.afterAll(reset);
 
-  test("practice flow: pick, hint, check, explanation", async ({ page }) => {
+  test("practice flow: start, hint, check, explanation", async ({ page }) => {
     await page.goto("/sat/practice");
+    await page.getByRole("button", { name: "Start practice" }).click();
     await expect(page.getByTestId("player")).toBeVisible();
-    await page.getByRole("button", { name: "Show hint" }).click();
+    await expect(page.getByRole("timer")).toBeVisible();
+    await page.getByRole("button", { name: "Hint" }).click();
     await expect(page.getByTestId("hint")).toBeVisible();
     await page.getByRole("radio").first().click();
     await page.getByRole("button", { name: "Check answer" }).click();
     await expect(page.getByTestId("result")).toBeVisible();
     await expect(page.getByTestId("result")).toContainText(/Correct|Not quite/);
+    await page.getByRole("button", { name: "Explanation", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Explanation" })).toContainText("Correct answer");
   });
 
   test("math skill opens the calculator window with a working placeholder", async ({ page }) => {

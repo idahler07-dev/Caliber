@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, Switch } from "@/components/ui/controls";
 import { EmptyState } from "@/components/ui/feedback";
-import { OrgLogo } from "@/components/ui/org-logo";
+import { Play } from "@/components/ui/icons";
 
 import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
 import { SKILLS } from "@/lib/sat/skills";
@@ -33,6 +33,8 @@ export function PracticeClient({
   const [difficulty, setDifficulty] = React.useState<number[]>(initialDifficulty);
   const [status, setStatus] = React.useState<BankStatus>(initialStatus);
   const [excludeBluebook, setExcludeBluebook] = React.useState<boolean>(initialExcludeBluebook);
+  /* A link from a skill (Practice algebra, the week plan) opens the player at once; the plain page shows the setup first. */
+  const [playing, setPlaying] = React.useState<boolean>(initialSkills.length > 0);
 
   const filtered = skills.length > 0 || bankSource !== "all" || difficulty.length > 0 || status !== "all" || excludeBluebook;
   function clear() {
@@ -111,10 +113,7 @@ export function PracticeClient({
           <label className="flex cursor-pointer items-center gap-3 text-sm text-ink">
             <Switch checked={excludeBluebook} onCheckedChange={setExcludeBluebook} aria-describedby="bb-line" />
             <span>
-              <span className="flex items-center gap-2 font-medium">
-                <OrgLogo id="bluebook" size="xs" decorative />
-                Skip Bluebook test questions
-              </span>
+              <span className="block font-medium">Skip Bluebook test questions</span>
               <span id="bb-line" className="block text-label text-muted-foreground">
                 Keeps the official practice tests fresh for later.
               </span>
@@ -128,31 +127,43 @@ export function PracticeClient({
         </div>
       </section>
 
-      <QuestionPlayer
-        key={`${skills.join(",") || "all"}-${bankSource}-${difficulty.join(",") || "any"}-${status}-${excludeBluebook ? "nobb" : "allbb"}`}
-        mode="PRACTICE"
-        source={source}
-        onEmpty={
-          <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
-            <EmptyState
-              art="search"
-              title="No questions match"
-              line={status === "missed" ? "You haven't missed any of these yet." : "Try another skill or level, or clear the filters."}
-              action={
-                filtered ? (
-                  <Button variant="secondary" onClick={clear}>
-                    Clear filters
-                  </Button>
-                ) : (
-                  <Button asChild variant="secondary">
-                    <Link href="/sat/bank">Open the question bank</Link>
-                  </Button>
-                )
-              }
-            />
-          </div>
-        }
-      />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <Button size="lg" onClick={() => setPlaying(true)} className="max-sm:w-full">
+          <Play filled aria-hidden="true" />
+          Start practice
+        </Button>
+        <p className="text-[14px] leading-5 text-ink-muted">5 questions, full screen, timed.</p>
+      </div>
+
+      {playing ? (
+        <QuestionPlayer
+          key={`${skills.join(",") || "all"}-${bankSource}-${difficulty.join(",") || "any"}-${status}-${excludeBluebook ? "nobb" : "allbb"}`}
+          mode="PRACTICE"
+          layout="focus"
+          onExit={() => setPlaying(false)}
+          source={source}
+          onEmpty={
+            <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
+              <EmptyState
+                art="search"
+                title="No questions match"
+                line={status === "missed" ? "You haven't missed any of these yet." : "Try another skill or level, or clear the filters."}
+                action={
+                  filtered ? (
+                    <Button variant="secondary" onClick={clear}>
+                      Clear filters
+                    </Button>
+                  ) : (
+                    <Button asChild variant="secondary">
+                      <Link href="/sat/bank">Open the question bank</Link>
+                    </Button>
+                  )
+                }
+              />
+            </div>
+          }
+        />
+      ) : null}
     </div>
   );
 }

@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlays";
 import { ExternalLink } from "@/components/ui/icons";
+import { CollegeLogo } from "@/components/ui/data";
 import { SelectSheet } from "@/components/ui/SelectSheet";
 import { formatBudget, parseUsd } from "@/lib/budget";
 import { formatUsd } from "@/lib/money";
@@ -140,11 +141,15 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
           const ok = fits(pay);
           return (
             <div role="row" key={r.id} className="grid min-h-14 grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_96px_104px_112px_52px] items-center gap-4 border-b border-line-subtle px-4 py-2.5 last:border-b-0">
-              <div role="cell" className="min-w-0">
-                <div className="t-row text-ink">{r.name}</div>
-                {r.reported ? (
-                  <div className="num text-xs text-muted-foreground">Reported awards: about {formatUsd(r.reported.median)} ({r.reported.count})</div>
-                ) : null}
+              <div role="cell" className="flex min-w-0 items-center gap-3">
+                {/* The college's crest, as on every other list of colleges */}
+                <CollegeLogo name={r.name} size={32} />
+                <div className="min-w-0">
+                  <div className="t-row text-ink">{r.name}</div>
+                  {r.reported ? (
+                    <div className="num text-xs text-muted-foreground">Reported awards: about {formatUsd(r.reported.median)} ({r.reported.count})</div>
+                  ) : null}
+                </div>
               </div>
               <div role="cell" className="text-[13px] leading-tight text-ink-2">
                 {POLICY[r.policy] ?? POLICY.UNKNOWN}
@@ -182,7 +187,10 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
           return (
             <li key={r.id} className="border-b border-line-subtle px-4 py-3.5 last:border-b-0">
               <div className="flex items-start justify-between gap-3">
-                <span className="t-row text-ink">{r.name}</span>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <CollegeLogo name={r.name} size={28} />
+                  <span className="t-row text-ink">{r.name}</span>
+                </span>
                 <span className={cn("num shrink-0 text-[15px] font-semibold", ok === true ? "text-pass" : ok === false ? "text-accent-brand-hover" : "text-ink")}>
                   {pay != null ? `${formatUsd(pay)}/yr` : "—"}
                 </span>

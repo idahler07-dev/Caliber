@@ -117,7 +117,7 @@ function CostTile({ college }: { college: CollegeDetailProp }) {
       {sticker != null && aid != null ? (
         <div className="flex flex-col gap-1.5">
           <div role="img" aria-label={`Full cost ${money(sticker)}: average aid for internationals ${money(aid)}, families pay ${money(net!)}`} className="flex h-8 gap-[3px] overflow-hidden rounded-[8px] text-[12px] font-medium">
-            <motion.span className="flex items-center overflow-hidden whitespace-nowrap bg-input px-2.5 text-ink" initial={{ width: 0 }} whileInView={{ width: `${aidShare}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }}>
+            <motion.span className="flex items-center overflow-hidden whitespace-nowrap bg-brand-tint px-2.5 text-win-ink" initial={{ width: 0 }} whileInView={{ width: `${aidShare}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }}>
               Aid {money(aid)}
             </motion.span>
             <span className="flex flex-1 items-center justify-center whitespace-nowrap bg-ink px-1 text-white">You</span>

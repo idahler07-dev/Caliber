@@ -507,7 +507,7 @@ export function AnswerChoice({
       className={cn(
         "group/ac flex min-h-14 w-full cursor-pointer items-center gap-4 rounded-md border border-line-strong bg-surface px-4 py-3 text-left text-[16px] leading-6 text-ink",
         "transition-[background-color,border-color,opacity] duration-(--dur-fast) ease-standard hover:bg-surface-2 disabled:cursor-default disabled:hover:bg-surface",
-        "data-[state=checked]:border-ink data-[state=checked]:shadow-[inset_0_0_0_1px_var(--ink)]",
+        "data-[state=checked]:border-action data-[state=checked]:bg-action-tint data-[state=checked]:shadow-[inset_0_0_0_1px_var(--action)]",
         "data-[result=right]:border-ok data-[result=right]:bg-ok-bg data-[result=right]:shadow-[inset_0_0_0_1px_var(--ok)]",
         "data-[result=wrong]:border-bad data-[result=wrong]:bg-bad-bg data-[result=wrong]:shadow-[inset_0_0_0_1px_var(--bad)]",
         dimmed && "opacity-60",
@@ -519,7 +519,7 @@ export function AnswerChoice({
       <span
         className={cn(
           "grid size-7 shrink-0 place-items-center rounded-full border-[1.5px] border-ink-2 text-body-sm font-semibold text-ink-2 transition-colors duration-(--dur-fast)",
-          "group-data-[state=checked]/ac:border-ink group-data-[state=checked]/ac:bg-ink group-data-[state=checked]/ac:text-on-action",
+          "group-data-[state=checked]/ac:border-action group-data-[state=checked]/ac:bg-action group-data-[state=checked]/ac:text-on-action",
           "group-data-[result=right]/ac:border-ok group-data-[result=right]/ac:bg-ok group-data-[result=right]/ac:text-on-action",
           "group-data-[result=wrong]/ac:border-bad-ink group-data-[result=wrong]/ac:bg-surface group-data-[result=wrong]/ac:text-bad-ink",
           crossed && "border-ink-faint text-ink-faint",
