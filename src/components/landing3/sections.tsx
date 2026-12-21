@@ -91,7 +91,7 @@ export function LogoBand({ total }: { total: string }) {
   const [paused, setPaused] = React.useState(false);
   const reduced = useReducedMotion(true);
   return (
-    <section aria-label="Colleges in Caliber" className="mt-16 bg-night py-14 md:mt-20 md:py-20">
+    <section aria-label="Colleges in Caliber" className="relative mt-16 bg-night py-14 md:mt-20 md:py-20">
       <p className="text-center text-[15px] text-on-night-muted md:text-[18px]">{total} US colleges, all in one place</p>
       {reduced ? (
         <ul className="mx-auto mt-10 grid max-w-[960px] grid-cols-2 place-items-center gap-x-4 sm:grid-cols-3 gap-y-8 px-5 md:grid-cols-6">
@@ -100,12 +100,32 @@ export function LogoBand({ total }: { total: string }) {
           ))}
         </ul>
       ) : (
-        <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} className="mt-10 flex flex-col gap-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_80px,#000_calc(100%-80px),transparent)]">
+        // Hover (mouse) or press and hold (touch) slows the strip to a stop; letting go resumes it.
+        <div
+          onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
+          onPointerLeave={() => setPaused(false)}
+          onPointerDown={() => setPaused(true)}
+          onPointerUp={(e) => e.pointerType !== "mouse" && setPaused(false)}
+          onPointerCancel={() => setPaused(false)}
+          className="mt-10 flex touch-pan-y flex-col gap-10 overflow-hidden select-none [mask-image:linear-gradient(to_right,transparent,#000_80px,#000_calc(100%-80px),transparent)]"
+        >
           <Row items={MARQUEE_1} dir={1} speed={36} paused={paused || stopped} />
           <Row items={MARQUEE_2} dir={-1} speed={30} paused={paused || stopped} />
         </div>
       )}
-      {!reduced && <button className="mx-auto mt-6 block min-h-11 px-4 text-sm text-on-night underline underline-offset-4" onClick={() => setStopped(!stopped)}>{stopped ? "Play" : "Pause"} college logos</button>}
+      {!reduced && (
+        <button
+          type="button"
+          aria-label={stopped ? "Play college logos" : "Pause college logos"}
+          aria-pressed={stopped}
+          onClick={() => setStopped(!stopped)}
+          className="absolute right-3 bottom-3 grid size-8 place-items-center rounded-full text-on-night-muted opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 md:right-5 md:bottom-5"
+        >
+          <svg viewBox="0 0 12 12" className="size-3" fill="currentColor" aria-hidden>
+            {stopped ? <path d="M3 1.8v8.4L10 6z" /> : <path d="M3 2h2v8H3zM7 2h2v8H7z" />}
+          </svg>
+        </button>
+      )}
     </section>
   );
 }
@@ -196,7 +216,7 @@ export function Steps() {
                   <p className="mt-0.5 text-[13px] text-ink-muted">{r.d}</p>
                   <span className="mt-3 inline-flex h-7 items-center rounded-full bg-surface-2 px-3 text-[12px] font-medium text-ink-2">{r.a}</span>
                   <span className="absolute right-4 bottom-3 opacity-90" aria-hidden="true">
-                    <ChapterArt id={r.icon} on className="h-[34px] w-[50px] md:h-[34px] md:w-[50px]" />
+                    <ChapterArt id={r.icon} on className="size-9 md:size-9" />
                   </span>
                 </div>
               ))}
@@ -217,7 +237,7 @@ function FeatureSection({ art, label, title, line, cta, href, children, overlap,
   return (
     <div>
       <Reveal className="flex items-center gap-3">
-        <ArtInView id={art} className="h-[40px] w-[58px] md:h-[44px] md:w-[64px]" />
+        <ArtInView id={art} className="size-10 md:size-11" />
         <p className="text-[20px] text-ink-muted md:text-[22px]">{label}</p>
       </Reveal>
       <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-16">
@@ -551,7 +571,7 @@ function CostSection() {
     <Reveal className="grid items-center gap-10 overflow-hidden rounded-[28px] px-6 py-12 md:grid-cols-2 md:px-14 md:py-16" style={{ background: TINT.cost }}>
       <div>
         <div className="flex items-center gap-3">
-          <ArtInView id="cost" className="h-[40px] w-[58px] md:h-[44px] md:w-[64px]" />
+          <ArtInView id="cost" className="size-10 md:size-11" />
           <p className="text-[20px] text-ink-muted md:text-[22px]">Cost</p>
         </div>
         <h3 className="mt-6 text-l-h2-sm text-ink md:text-[52px] md:leading-[58px] md:font-medium md:tracking-[-0.03em]">See what college will really cost</h3>
@@ -595,7 +615,7 @@ export function NumbersBand({ numbers }: { numbers: { value: number; suffix: str
         <Reveal className="mx-auto flex w-fit max-w-full flex-col overflow-hidden rounded-[28px] border border-line bg-surface sm:flex-row">
           {numbers.map((n, i) => (
             <div key={n.label} className={cn("flex items-center gap-4 px-7 py-6 md:px-9 md:py-7", i > 0 && "border-t border-line-subtle sm:border-t-0 sm:border-l")}>
-              <ArtInView id={n.art} className="h-[44px] w-[64px] md:h-[52px] md:w-[76px]" />
+              <ArtInView id={n.art} className="size-12 md:size-14" />
               <div>
                 <p className="num text-[36px] leading-[40px] font-medium tracking-[-0.03em] text-ink md:text-[44px] md:leading-[48px]">
                   <CountUp to={n.value} />
@@ -639,7 +659,7 @@ function CalChatDemo() {
           ["sat", "SAT 1450"],
         ].map(([art, t]) => (
           <span key={t} className="inline-flex items-center gap-1.5 rounded-full border border-line-subtle bg-surface py-0.5 pr-2.5 pl-1 text-ink-2">
-            <ChapterArt id={art as ArtId} on className="h-[16px] w-[24px] md:h-[16px] md:w-[24px]" />
+            <ChapterArt id={art as ArtId} on className="size-4 md:size-4" />
             {t}
           </span>
         ))}
@@ -680,8 +700,8 @@ function ToolsDemo() {
     <div ref={ref} className="flex h-full flex-col items-center justify-center gap-5">
       <div className="flex items-center gap-2.5">
         {TOOLS.map((t, i) => (
-          <motion.span key={t.href} className="rounded-[11px]" animate={{ scale: i === b ? 1.14 : 0.9, y: i === b ? -6 : 0, boxShadow: i === b ? "0 10px 24px rgba(17,17,17,0.12)" : "0 0 0 rgba(17,17,17,0)" }} transition={{ duration: 0.45, ease: EASE }}>
-            <ChapterArt id={TOOL_ART[t.href] ?? "gpa"} on={i === b} className="h-[40px] w-[58px] md:h-[40px] md:w-[58px]" />
+          <motion.span key={t.href} className="rounded-[11px]" animate={{ scale: i === b ? 1.14 : 0.9, opacity: i === b ? 1 : 0.6, y: i === b ? -6 : 0, boxShadow: i === b ? "0 10px 24px rgba(17,17,17,0.12)" : "0 0 0 rgba(17,17,17,0)" }} transition={{ duration: 0.45, ease: EASE }}>
+            <ChapterArt id={TOOL_ART[t.href] ?? "gpa"} on={inView} className="size-11 md:size-11" />
           </motion.span>
         ))}
       </div>
