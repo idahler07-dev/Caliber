@@ -15,7 +15,7 @@ GitHub issues #108 to #121, labelled `owner:codex`, one per page, in build order
 
 ## Next job: SAT pages, in this order
 1. **Question bank** (`/sat/bank`, `/sat/bank/math`, `/sat/bank/reading-writing`): built by Claude on Dec 21 from OnePrep's question bank, in PR "SAT question bank" (branch `claude-a/sat-bank-wip`). Waiting on Daler's OK. If he asks for changes, make them on that branch.
-   - `/sat/bank`: split into "Caliber questions" and "College Board questions" (Daler, Dec 21), each with Reading and Writing and Math cards with drawn art (`components/sat/bank-art.tsx`), solved count and progress, a 4-cell stats strip, accuracy by domain, and a "more ways to practice" row.
+   - `/sat/bank`: split into "Caliber question bank" and "Official College Board question bank" (Daler, Dec 21), each with Reading and Writing and Math cards with drawn art (`components/sat/bank-art.tsx`), solved count and progress, a 4-cell stats strip, accuracy by domain, and a "more ways to practice" row.
    - `/sat/bank/[section]` (add `?bank=official` for the College Board questions): filter chips, a "Practice all topics" card, a topic list with checkboxes and progress, and a dark Start bar that appears when topics are ticked (`components/sat/bank-topics.tsx`).
    - Practice takes several skills and levels: `/sat/practice?skills=algebra,geometry&difficulty=1,3`. `bankProgress(userId)` in `src/server/sat.ts` gives done and right per skill.
    - Our bank has only 8 skills (the domains) for now. Daler's own question bank, with finer skills, isn't in the repo yet, so keep the list ready for groups and sub-skills.

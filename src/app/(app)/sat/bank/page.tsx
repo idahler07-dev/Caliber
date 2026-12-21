@@ -59,8 +59,8 @@ export default async function SatBankPage() {
     ];
   };
   const banks: { id: string; title: string; total: number; cards: ReturnType<typeof bankCards> }[] = [
-    { id: "bank-caliber", title: "Caliber questions", total: summary.caliberTotal, cards: bankCards("caliber") },
-    ...(summary.cbEnabled && summary.cbTotal > 0 ? [{ id: "bank-official", title: "College Board questions", total: summary.cbTotal, cards: bankCards("cb") }] : []),
+    { id: "bank-caliber", title: "Caliber question bank", total: summary.caliberTotal, cards: bankCards("caliber") },
+    ...(summary.cbEnabled && summary.cbTotal > 0 ? [{ id: "bank-official", title: "Official College Board question bank", total: summary.cbTotal, cards: bankCards("cb") }] : []),
   ];
 
   const stats: { label: string; value: number | null; suffix: string; href?: string }[] = [

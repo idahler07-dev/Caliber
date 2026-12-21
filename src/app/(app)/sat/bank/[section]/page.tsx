@@ -23,5 +23,5 @@ export default async function BankSectionPage({ params, searchParams }: { params
   const topics = summary.skills
     .filter((s) => s.section === sec)
     .map((s) => ({ slug: s.slug, name: s.name, blurb: s.blurb, total: s[bank], levels: s.levels[bank], done: done[bank][s.slug]?.done ?? 0 }));
-  return <BankTopics title={SECTION_LABEL[sec]} bankLabel={bank === "cb" ? "College Board questions" : "Caliber questions"} source={bank} topics={topics} />;
+  return <BankTopics title={SECTION_LABEL[sec]} bankLabel={bank === "cb" ? "Official College Board question bank" : "Caliber question bank"} source={bank} topics={topics} />;
 }

@@ -40,7 +40,7 @@ Daler owns Caliber and decides everything. These are his rules, with his own wor
   > "copy bluebook interface but match quamity of the oneprep. Like bluebook for mocks and oneprep style for sinpe practice"
 - Real Desmos calculator through the Desmos API.
 - Math in standard KaTeX, like OnePrep. Don't italicise math unless OnePrep does.
-- No College Board logo or name in our UI. One exception, from Daler on Dec 21: the question bank names its official part "College Board questions".
+- No College Board logo or name in our UI. One exception, from Daler on Dec 21: the question bank names its official part "Official College Board question bank".
 
 ## How to work
 - Study the reference before each page: capture it, then plan every aspect (atoms, spacing, motion).
