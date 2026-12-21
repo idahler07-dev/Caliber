@@ -47,3 +47,16 @@ Taken from them: OnePrep's row cards and value-over-label stats, its green "−"
 - e2e test at 320, 390 and 1440 wide: no sideways scroll, every college shown, the calculator and CSS Profile links
   point where they should, sorting reorders the rows. Screens saved by the CI "screens" artifact.
 - Unit test for the payment, sorting and scale maths.
+
+## Round 2 (Dec 21, Daler: "I don't understand it at a glance")
+What made it hard: a stacked two-colour bar with a dashed budget line, three numbers per college, two switches and a
+three-number strip all asked to be read before anything made sense.
+Now:
+1. One answer in words on top: "Berea College costs you the least: about $3,700 a year." and "2 of 3 colleges fit your
+   budget of $30,000 a year." The budget field sits beside it.
+2. Colleges cheapest first, numbered. One big number each: what you'd pay a year, green when it fits the budget,
+   orange when it doesn't, with "fits" or "$8,000 over" under it.
+3. Under the name, the sum in plain words: "$84,600 cost − $58,900 avg aid".
+4. One plain bar per college showing what you'd pay, same colours. No legend needed.
+5. Removed: the sort and Per year / 4 years switches, the stacked bar, the budget line, the three-number strip.
+Links stay (net price calculator, CSS Profile, ISFAA form tag) as quiet text links under each college.

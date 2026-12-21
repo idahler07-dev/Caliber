@@ -31,9 +31,8 @@ async function shoot(page: Page, name: string) {
 }
 
 /* Where each of the three names sits in the page's current order. */
-async function order(page: Page, cards: boolean): Promise<string[]> {
-  const sel = cards ? '[data-testid="money-card"]' : '[data-testid="money-row"]';
-  const texts = await page.locator(sel).allInnerTexts();
+async function order(page: Page): Promise<string[]> {
+  const texts = await page.locator('[data-testid="money-row"]').allInnerTexts();
   return Object.values(NAMES)
     .map((n) => ({ n, i: texts.findIndex((t) => t.includes(n)) }))
     .filter((x) => x.i >= 0)
@@ -41,7 +40,7 @@ async function order(page: Page, cards: boolean): Promise<string[]> {
     .map((x) => x.n);
 }
 
-test("money compares cost, aid and payment at 320, 390 and 1440 wide", async ({ page }) => {
+test("money answers at a glance and lists colleges cheapest first at 320, 390 and 1440 wide", async ({ page }) => {
   test.skip(test.info().project.name !== "laptop", "one shared student: runs once, sizes set below");
   const added: string[] = [];
   for (const id of await ids()) {
@@ -52,31 +51,27 @@ test("money compares cost, aid and payment at 320, 390 and 1440 wide", async ({ 
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: width < 800 ? 844 : 900 });
       await page.goto("/money");
-      const cards = width < 1280;
-      const item = page.locator(cards ? '[data-testid="money-card"]' : '[data-testid="money-row"]');
+      // The answer in words comes first
+      await expect(page.getByTestId("money-answer")).toContainText(/costs you the least: about \$[\d,]+ a year/);
+
+      const item = page.getByTestId("money-row");
       for (const n of Object.values(NAMES)) await expect(item.filter({ hasText: n }).first()).toBeVisible();
 
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `no sideways scroll at ${width}px`).toBeLessThanOrEqual(0);
 
-      // Links kept: the college's own calculator and College Board's CSS Profile site
+      // Cheapest first: Berea leaves the least to pay, then Grinnell, then Illinois (no aid)
+      expect(await order(page)).toEqual([NAMES.berea, NAMES.grinnell, NAMES.uiuc]);
+
+      // One number per college, and the sum behind it in words
       const grinnell = item.filter({ hasText: NAMES.grinnell }).first();
+      await expect(grinnell).toContainText("$25,700");
+      await expect(grinnell).toContainText("$84,600 cost");
+      await expect(grinnell).toContainText("$58,900 avg aid");
+
+      // Links kept: the college's own calculator and College Board's CSS Profile site
       await expect(grinnell.getByRole("link", { name: /net price calculator/ })).toHaveAttribute("href", /^https?:\/\//);
       await expect(grinnell.getByRole("link", { name: /CSS Profile/ })).toHaveAttribute("href", CSS_PROFILE);
-      await expect(grinnell.getByRole("img", { name: /Grinnell College: cost \$84,600, average aid \$58,900, estimated payment \$25,700/ })).toBeVisible();
-
-      // Sorting: Berea leaves the least to pay, Grinnell gives the most aid
-      await page.getByRole("radio", { name: "Lowest payment" }).click();
-      expect(await order(page, cards)).toEqual([NAMES.berea, NAMES.grinnell, NAMES.uiuc]);
-      await page.getByRole("radio", { name: "Most aid" }).click();
-      expect(await order(page, cards)).toEqual([NAMES.grinnell, NAMES.berea, NAMES.uiuc]);
-      await page.getByRole("radio", { name: "Lowest payment" }).click();
-
-      // Four years at a glance: Grinnell's yearly $84,600 becomes $338,400
-      await page.getByRole("radio", { name: "4 years" }).click();
-      await expect(grinnell).toContainText("$338,400");
-      await page.getByRole("radio", { name: "Per year" }).click();
-      await expect(grinnell).toContainText("$84,600");
       await shoot(page, String(width));
     }
   } finally {
