@@ -27,7 +27,7 @@ import {
   GraduationCap,
   Home,
   LogOut,
-  Receipt,
+  Wallet,
   SearchLine as Search,
   Settings,
   Shield,
@@ -86,7 +86,7 @@ const GROUP_ONE: NavItem[] = [
     ],
   },
   { href: "/essays", label: "Essays", icon: FileText, matchPrefix: ["/essays"] },
-  { href: "/money", label: "Money & aid", icon: Receipt, matchPrefix: ["/money"] },
+  { href: "/money", label: "Money & aid", icon: Wallet, matchPrefix: ["/money"] },
 ];
 
 const GROUP_TWO: NavItem[] = [
@@ -98,6 +98,7 @@ const GROUP_TWO: NavItem[] = [
     children: [
       { href: "/sat", label: "Overview" },
       { href: "/sat/bank", label: "Question bank" },
+      { href: "/sat/vocab", label: "Vocab flashcards" },
       { href: "/sat/practice", label: "Focus practice" },
       { href: "/sat/tests", label: "Practice tests" },
       { href: "/sat/review", label: "Review" },
@@ -359,7 +360,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
             )}
           </div>
 
-          <main className="mx-auto w-full max-w-[1200px] min-w-0 px-5 pb-[calc(80px+env(safe-area-inset-bottom))] md:px-6 md:pb-16 xl:px-10">
+          <main id="main" className="mx-auto w-full max-w-[1200px] min-w-0 px-5 pb-[calc(80px+env(safe-area-inset-bottom))] md:px-6 md:pb-16 xl:px-10">
             {children}
           </main>
         </div>
@@ -381,7 +382,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "group/tab flex h-14 flex-col items-center justify-center gap-0.5 text-[12px] leading-4 font-medium no-underline transition-colors duration-150",
-                    active ? "text-ink" : "text-ink-muted",
+                    active ? "font-semibold text-ink" : "text-ink-muted",
                   )}
                 >
                   <Icon filled={active} className="size-6 transition-transform duration-[80ms] group-active/tab:scale-90" aria-hidden="true" />
@@ -607,7 +608,7 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                 "relative flex items-center rounded-[10px] text-[14px] leading-5 font-medium no-underline transition-[background-color,color,box-shadow] duration-150",
                 rail ? "size-10 justify-center" : "h-9 gap-3 px-2.5",
                 active || (rail && inside)
-                  ? "bg-surface text-ink shadow-[0_0_0_1px_var(--line),var(--shadow-xs)]"
+                  ? "bg-brand-tint text-ink"
                   : parentOfActive
                     ? "text-ink hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)]"
                     : "text-ink-2 hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)]",
@@ -850,11 +851,11 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
   const hits = React.useMemo<Hit[]>(() => {
     const base = isAdmin ? [...QUICK_LINKS, { href: "/manage", label: "College admin", group: "Pages" as const }] : QUICK_LINKS;
     const words = norm(q).split(/\s+/).filter(Boolean);
-    if (!words.length) return [...recent, ...base];
+    if (!words.length) return [...recent, ...base.filter(h => !recent.some(r => r.href === h.href))];
     const match = (s: string) => words.every((w) => norm(s).includes(w));
     const pages = base.filter((h) => match(h.label));
     const cs = colleges
-      .filter((c) => match(`${c.name} ${c.shortName ?? ""}`))
+      .filter((c) => match(`${c.name} ${c.shortName ?? ""} ${c.city} ${c.state}`))
       .slice(0, 8)
       .map((c) => ({ href: `/colleges/${c.slug}`, label: c.name, line: `${c.city}, ${c.state}`, group: "Colleges" as const }));
     return [...pages, ...cs];
@@ -919,7 +920,7 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
                 aria-expanded="true"
                 aria-controls="qs-list"
                 aria-activedescendant={hits[active] ? `qs-${active}` : undefined}
-                className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-faint focus-visible:shadow-none md:text-sm"
+                className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-muted focus-visible:shadow-none md:text-sm"
               />
               <span className="hidden md:inline-flex">
                 <Kbd>Esc</Kbd>
@@ -930,7 +931,7 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
             </div>
             <div id="qs-list" role="listbox" className="max-h-[min(60dvh,380px)] overflow-y-auto p-1">
               {hits.length === 0 ? (
-                <p className="px-3 py-8 text-center text-sm text-muted-foreground">No matches.</p>
+                <p className="px-3 py-8 text-center text-sm text-muted-foreground">No matches. Try a page, college name or city.</p>
               ) : (
                 hits.map((h, i) => (
                   <React.Fragment key={`${h.group}-${h.href}`}>
@@ -950,7 +951,8 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
                       )}
                     >
                       {h.tool ? <ToolTile id={h.tool} size="sm" className="size-7 rounded-[7px]" /> : null}
-                      <span className="min-w-0 flex-1">{h.label}</span>
+                      <span className="min-w-0 flex-1">{h.line ? h.label : h.label.split(": ").at(-1)}</span>
+                      {!h.line && h.label.includes(": ") && <span className="text-xs text-ink-muted">{h.label.split(": ")[0]}</span>}
                       {h.line ? <span className="shrink-0 text-xs text-muted-foreground">{h.line}</span> : null}
                     </button>
                   </React.Fragment>

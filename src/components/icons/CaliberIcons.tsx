@@ -206,8 +206,8 @@ export function ToolIcon({
     <span
       aria-hidden="true"
       className={cn(
-        "group/icon grid shrink-0 place-items-center border border-icon-tile-line bg-icon-tile transition-colors duration-150 ease-out group-hover:border-line-strong [&_.caliber-icon-accent]:group-hover:scale-[1.08]",
-        active && "border-icon-tile-line-on bg-icon-tile-on",
+        "group/icon grid shrink-0 place-items-center text-ink transition-colors [&_.caliber-icon-accent]:group-hover:scale-[1.08]",
+        active && "text-brand-deep",
         box,
         className,
       )}

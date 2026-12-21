@@ -9,6 +9,7 @@ import { Grow } from "@/components/ui/bento";
 import type { AidFormStatus, DeadlineState } from "@/lib/admissions/tracker";
 import { nextStatuses, statusLabel } from "@/lib/admissions/tracker";
 import { cn } from "@/lib/utils";
+import { StudyArt } from "@/components/icons/study-art";
 import { SectionHead } from "@/components/ui/section-head";
 import { Button } from "@/components/ui/button";
 import { Card, NativeSelect } from "@/components/ui/controls";
@@ -41,24 +42,11 @@ export type StartableProp = { collegeId: string; name: string };
 
 const label = statusLabel;
 
-/* Status as a hairline pill with one small dot; colour lives only in the dot. */
-const STATUS_DOT: Record<string, string> = {
-  PLANNING: "shadow-[inset_0_0_0_1.5px_var(--muted-foreground)]",
-  IN_PROGRESS: "bg-ink-muted",
-  SUBMITTED: "bg-ink",
-  ACCEPTED: "bg-pass",
-  WAITLISTED: "bg-caution",
-  DEFERRED: "bg-caution",
-  REJECTED: "bg-muted-foreground",
-};
-
 function StatusPill({ status }: { status: string }) {
-  return (
-    <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 text-[12px] font-medium text-ink">
-      <span aria-hidden="true" className={cn("size-1.5 rounded-full", STATUS_DOT[status] ?? "bg-ink-muted")} />
-      {label(status)}
-    </span>
-  );
+  const tone = status === "ACCEPTED" ? "bg-ok-ink/10 text-ok-ink"
+    : ["DEFERRED", "WAITLISTED"].includes(status) ? "bg-brand-tint text-brand-deep"
+    : "bg-surface-2 text-ink-2";
+  return <span className={cn("inline-flex rounded-md px-2 py-1 text-xs font-medium",tone)}>{label(status)}</span>;
 }
 
 function DueText({ app }: { app: ApplicationProp }) {
@@ -224,9 +212,10 @@ export function ApplicationsView({
 
   return (
     <div className="space-y-6">
+      {applications.length > 0 ? <CollegeTracker applications={applications} /> : null}
       {startable.length > 0 ? (
         <section aria-labelledby="start-title" className="flex flex-col">
-          <SectionHead id="start-title" icon="college" title="Start an application" />
+          <SectionHead id="start-title" icon="application" title="Start an application" />
           <ul className="divide-y divide-line overflow-hidden rounded-[12px] border border-line bg-surface">
             {startable.map((s) => (
               <li key={s.collegeId}>
@@ -248,16 +237,17 @@ export function ApplicationsView({
         </section>
       ) : null}
 
-      {applications.length > 0 ? <CollegeTracker applications={applications} /> : null}
+
 
       {applications.length === 0 && startable.length === 0 ? (
-        <p className="text-sm text-ink-2">
-          Add colleges on{" "}
-          <Link href="/colleges/explore" className="font-semibold underline">
-            Explore
-          </Link>{" "}
-          first, then start an application here.
-        </p>
+        <section className="relative isolate overflow-hidden rounded-2xl bg-surface-2 p-6">
+          <StudyArt name="checklist" className="absolute -right-3 -bottom-6 -z-10 size-32 opacity-35 sm:right-6 sm:bottom-0 sm:opacity-80"/>
+          <div className="max-w-md sm:pr-16">
+            <h2 className="text-xl font-semibold tracking-tight">Start your first application</h2>
+            <p className="mt-2 mb-5 text-sm leading-6 text-ink-2">Save a college to see its deadlines, essays and financial aid forms here.</p>
+            <Button asChild><Link href="/colleges/explore">Explore colleges</Link></Button>
+          </div>
+        </section>
       ) : null}
 
       {applications.map((app) => {
@@ -325,10 +315,10 @@ export function ApplicationsView({
                     .filter((i) => i.groupName === g)
                     .map((item) => (
                       <li key={item.id}>
-                        <label className="flex items-start gap-3 text-sm">
+                        <label className="flex cursor-pointer items-start gap-3 py-1 text-sm leading-6">
                           <input
                             type="checkbox"
-                            className="mt-0.5 size-5"
+                            className="mt-0.5 size-5 shrink-0 accent-ink"
                             checked={item.done}
                             onChange={(e) =>
                               run(
@@ -339,7 +329,7 @@ export function ApplicationsView({
                             }
                           />
                           <span>
-                            <span className={item.done ? "text-ink-2 line-through" : "text-ink"}>
+                            <span className={item.done ? "text-ink-muted" : "text-ink"}>
                               {item.title}
                             </span>
                             {item.notes ? (

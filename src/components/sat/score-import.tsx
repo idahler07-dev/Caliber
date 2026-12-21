@@ -49,14 +49,14 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
   }
   return (
     <Card className="gap-4" data-testid="score-import">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <CardTitle icon={Clipboard} title="Official SAT® scores" />
         <OrgLogo id="college-board" size="md" />
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="flex flex-col gap-1.5"><Label htmlFor="s-ebrw">Reading and Writing</Label><Input id="s-ebrw" inputMode="numeric" value={ebrw} onChange={(e) => setEbrw(e.target.value)} placeholder="650" /></div>
-        <div className="flex flex-col gap-1.5"><Label htmlFor="s-math">Math</Label><Input id="s-math" inputMode="numeric" value={math} onChange={(e) => setMath(e.target.value)} placeholder="700" /></div>
-        <div className="flex flex-col gap-1.5"><Label htmlFor="s-date">Test date</Label><Input id="s-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+        <div className="flex min-w-0 flex-col gap-1.5"><Label htmlFor="s-ebrw">Reading and Writing</Label><Input id="s-ebrw" inputMode="numeric" value={ebrw} onChange={(e) => setEbrw(e.target.value)} placeholder="650" /></div>
+        <div className="flex min-w-0 flex-col gap-1.5"><Label htmlFor="s-math">Math</Label><Input id="s-math" inputMode="numeric" value={math} onChange={(e) => setMath(e.target.value)} placeholder="700" /></div>
+        <div className="flex min-w-0 flex-col gap-1.5"><Label htmlFor="s-date">Test date</Label><Input id="s-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
       </div>
       <div>
         <Button variant="secondary" onClick={add} disabled={!ebrw || !math || !date}>Add score</Button>

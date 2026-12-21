@@ -163,8 +163,8 @@ export default async function HomePage() {
         say: SAY[firstLeft.id] ?? "One step at a time. I'm here if you get stuck.",
       }
     : {
-        title: "You're set up. Here's this week",
-        steps: week.sessions.slice(0, 5).map((s) => ({ id: s.key, title: s.title, href: s.href, done: s.done })),
+        title: week.sessions.some(s => !s.done) ? "Up next this week" : "Weekly practice complete",
+        steps: week.sessions.filter(s => !s.done).slice(0, 1).map((s) => ({ id: s.key, title: s.title, href: s.href, done: s.done })),
         cta: { label: "Start practice", href: week.sessions.find((s) => !s.done)?.href ?? "/sat/practice" },
         say: "Short sets every day beat one long night. Let's go.",
       };
@@ -173,7 +173,7 @@ export default async function HomePage() {
   const estimate = span(satEst.total);
   const target = user.profile?.satTargetScore ?? null;
   const classOf = user.profile?.graduationYear;
-  const sessions = week.sessions.slice(0, 4);
+  const sessions = week.sessions;
   const chip = (s: (typeof sessions)[number]) =>
     s.kind === "review" ? "Review" : s.kind === "test" ? "Test" : s.skill ? (sectionOf(s.skill) === "MATH" ? "Math" : "R&W") : "Practice";
   const stats: { label: string; value: string; icon: CaliberIconName; href?: string }[] = [
@@ -185,12 +185,9 @@ export default async function HomePage() {
 
   return (
     <div className="relative pb-20">
-      {/* warm light behind the greeting: colour only, no pattern */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[360px] [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_55%,transparent)] bg-[radial-gradient(60%_80%_at_85%_0%,rgba(255,163,102,0.20),transparent_70%),radial-gradient(50%_70%_at_10%_10%,rgba(253,241,232,0.9),transparent_70%)] max-md:-mx-5 md:-mx-6 xl:-mx-10" />
-
       <div className="relative mx-auto max-w-[940px] pt-6 md:pt-10">
         {/* greeting and the SAT countdown */}
-        <header className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
+        <header className="flex flex-wrap items-start justify-between gap-x-10 gap-y-1">
           <div className="min-w-0">
             <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-ink max-md:text-[28px] max-md:leading-9">
               {greeting}, <span className="text-ink-muted">{firstName}</span>
@@ -201,7 +198,7 @@ export default async function HomePage() {
             </p>
           </div>
           <section aria-label="SAT countdown" className="min-w-[220px]">
-            <p className="text-[14px] text-ink-muted">SAT countdown</p>
+            {satDate && <p className="text-sm text-ink-muted">SAT countdown</p>}
             {satDate ? (
               <>
                 <p className="mt-1 flex items-baseline gap-1.5">
@@ -214,7 +211,6 @@ export default async function HomePage() {
               </>
             ) : (
               <>
-                <p className="mt-1 text-[15px] font-medium text-ink">No test date yet.</p>
                 <Link href="/profile" className="mt-2.5 inline-flex h-9 items-center rounded-full bg-surface-2 px-4 text-[14px] font-medium text-ink no-underline hover:bg-surface-3">
                   Choose your SAT date
                 </Link>
@@ -227,25 +223,24 @@ export default async function HomePage() {
           <HomeHero title={hero.title} steps={hero.steps} cta={hero.cta} say={hero.say} />
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] max-md:mt-8 max-md:gap-y-8">
+        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] max-md:mt-8 max-md:gap-y-8">
           {/* this week's practice */}
           <section aria-label="This week's practice">
             <SectionHead icon="timed" title="This week's practice" aside={`${week.doneCount} of ${week.sessions.length} done`} href="/sat" cta="SAT" />
             <ul className={cn(CARD, "divide-y divide-line-subtle")}>
               {sessions.map((s) => (
                 <li key={s.key}>
-                  <Link href={s.href} className="group flex items-center gap-4 px-5 py-4 no-underline hover:bg-surface-2/60 max-sm:px-4">
-                    <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", s.done ? "bg-ok text-white" : "border-[1.5px] border-line-strong")}>
+                  <Link href={s.href} className="group flex items-center gap-4 px-4 py-4 no-underline hover:bg-surface-2/60 max-sm:px-4">
+                    <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", s.done ? "bg-ok-ink text-white" : "border-[1.5px] border-line-strong")}>
                       {s.done ? <Check className="size-3" aria-hidden="true" /> : null}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
-                        <span className={cn("rounded-[6px] px-1.5 py-px text-[12px] font-medium", chip(s) === "Math" ? "bg-[#eaf1fb] text-[#1d4f91]" : chip(s) === "R&W" ? "bg-[#f3ecfb] text-[#5b2a86]" : "bg-surface-2 text-ink-2")}>{chip(s)}</span>
-                        <span className={cn("truncate text-[15px]", s.done ? "text-ink-muted line-through decoration-line-strong" : "font-medium text-ink")}>{s.title}</span>
+                        <span className={cn("text-[15px]", s.done ? "text-ink-muted" : "font-medium text-ink")}>{s.title}</span>
                       </span>
-                      <span className="mt-0.5 block truncate text-[13px] text-ink-muted">{s.detail}</span>
+                      <span className="mt-0.5 block text-[13px] text-ink-muted">{["Math","R&W"].includes(chip(s)) ? chip(s) + " · " : ""}{s.detail}</span>
                     </span>
-                    <span className="hidden h-8 shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 text-[13px] font-medium text-ink group-hover:bg-action group-hover:text-on-action sm:inline-flex">
+                    <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 max-sm:bg-transparent max-sm:px-0 text-[13px] font-medium text-ink group-hover:bg-action group-hover:text-on-action sm:inline-flex">
                       {s.done ? "Again" : "Start"}
                       <ChevronRight className="size-3.5" aria-hidden="true" />
                     </span>
@@ -260,18 +255,18 @@ export default async function HomePage() {
             <section aria-label="SAT scores">
               <SectionHead icon="sat-check" title="Scores" href="/sat/progress" cta="Progress" />
               <div className={cn(CARD, "grid grid-cols-2 divide-x divide-line-subtle")}>
-                <div className="px-5 py-4">
-                  <p className="num text-[26px] leading-9 font-semibold tracking-[-0.03em] text-ink">{estimate ?? "—"}</p>
+                <div className="px-4 py-4">
+                  <p className="num text-[26px] max-sm:text-[20px] leading-9 font-semibold tracking-[-0.03em] text-ink">{estimate ?? "—"}</p>
                   <p className="text-[14px] text-ink-muted">Estimate</p>
                 </div>
-                <Link href="/profile" className="px-5 py-4 no-underline hover:bg-surface-2/60">
-                  <p className="num text-[26px] leading-9 font-semibold tracking-[-0.03em] text-ink">{target ?? "—"}</p>
+                <Link href="/profile" className="px-4 py-4 no-underline hover:bg-surface-2/60">
+                  <p className="num text-[26px] max-sm:text-[20px] leading-9 font-semibold tracking-[-0.03em] text-ink">{target ?? "—"}</p>
                   <p className="text-[14px] text-ink-muted">{target ? "Target score" : "Set a target"}</p>
                 </Link>
               </div>
             </section>
             <section aria-label="Analytics">
-              <SectionHead icon="review" title="Analytics" />
+              <SectionHead icon="analytics" title="Analytics" />
               <div className={cn(CARD, "grid grid-cols-2 overflow-hidden")}>
                 {stats.map((t, i) => {
                   const body = (
@@ -285,7 +280,7 @@ export default async function HomePage() {
                       </p>
                     </>
                   );
-                  const cls = cn("px-5 py-4", i % 2 === 1 && "border-l border-line-subtle", i > 1 && "border-t border-line-subtle");
+                  const cls = cn("px-4 py-4", i % 2 === 1 && "border-l border-line-subtle", i > 1 && "border-t border-line-subtle");
                   return t.href ? (
                     <Link key={t.label} href={t.href} className={cn(cls, "no-underline hover:bg-surface-2/60")}>
                       {body}
@@ -326,14 +321,14 @@ export default async function HomePage() {
                         <Link href={`/colleges/${c.slug}`} className="flex items-center gap-3 px-5 py-3 no-underline hover:bg-surface-2/60 max-sm:px-4">
                           <CollegeLogo name={c.name} slug={c.slug} size={36} />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[15px] font-medium text-ink">{c.name}</span>
-                            <span className="block truncate text-[13px] text-ink-muted">
+                            <span className="block text-[15px] font-medium text-ink">{c.name}</span>
+                            <span className="block text-[13px] text-ink-muted">
                               {c.city}, {c.state}
                             </span>
                           </span>
                           {f ? (
                             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 py-0.5 text-[13px] text-ink-2">
-                              <span className={cn("size-2 rounded-full", f.dot)} aria-hidden="true" />
+
                               {f.label}
                             </span>
                           ) : null}
@@ -385,7 +380,7 @@ export default async function HomePage() {
               {ASK.map((q) => (
                 <li key={q}>
                   <Link href={`/cal?q=${encodeURIComponent(q)}`} className="group flex h-12 items-center justify-between gap-4 px-5 text-[15px] text-ink no-underline hover:bg-surface-2/60 max-sm:px-4">
-                    <span className="truncate">{q}</span>
+                    <span className="min-w-0">{q}</span>
                     <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M5 11l6-6M6.5 5H11v4.5" />
                     </svg>
@@ -407,7 +402,7 @@ export default async function HomePage() {
               return (
                 <li key={stage.id} className="relative flex items-center gap-3 md:flex-col md:items-center md:gap-2.5 md:px-2 md:text-center">
                   {stage.done ? (
-                    <span className="relative grid size-6 shrink-0 place-items-center rounded-full bg-ok text-white">
+                    <span className="relative grid size-6 shrink-0 place-items-center rounded-full bg-ok-ink text-white">
                       <Check className="size-3.5" aria-hidden="true" />
                     </span>
                   ) : (

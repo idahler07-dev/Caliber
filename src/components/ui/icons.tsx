@@ -2,7 +2,7 @@
 /*
  * Caliber's icons, one system (Daler, Dec 18):
  * - 12 core tool icons: components/icons/CaliberIcons.tsx (inline SVG, bulk
- *   duotone, ink/stone/orange), shown inside the warm-stone ToolIcon tile.
+ *   duotone, ink/stone/orange), used at larger sizes.
  * - Every other icon: a Caliber glyph (components/icons/glyphs.ts). Sizes: 16 in text and small
  *   buttons, 18 to 20 in navigation.
  * Icons are for scanning and acting, never decoration next to a label.
@@ -39,7 +39,7 @@ const solar = (n: GlyphName, name: string): Icon => {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={Number(size) <= 16 ? 1.875 : 1.5}
+      strokeWidth={Number(size) <= 16 ? 1.875 : 1.75}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}

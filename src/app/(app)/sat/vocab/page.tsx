@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/ui/layout";
 import { VocabDeck } from "@/components/sat/vocab-deck";
 import { requireCurrentUser } from "@/server/session";
 
@@ -11,18 +9,10 @@ export default async function SatVocabPage() {
   await requireCurrentUser("/sat/vocab");
 
   return (
-    <div className="space-y-6 pb-14">
-      <PageHeader
-        kicker="Prepare · SAT"
-        title="Vocab flashcards"
-        lede="60 words from Words in Context questions."
-        aside={
-          <Button asChild variant="secondary" size="sm">
-            <Link href="/sat/practice?skill=craft-structure">Practice Craft and Structure</Link>
-          </Button>
-        }
-      />
+    <div className="mx-auto max-w-[740px] space-y-5 pt-3 pb-14">
+      <h1 className="text-[26px] font-semibold tracking-tight md:text-[32px]">Vocab flashcards</h1>
       <VocabDeck />
+      <Link className="block text-center text-sm text-ink-muted underline underline-offset-4" href="/sat/practice?skill=craft-structure">Practice Craft and Structure</Link>
     </div>
   );
 }

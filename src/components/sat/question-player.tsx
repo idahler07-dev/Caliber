@@ -631,7 +631,7 @@ export function QuestionPlayer({
                   onClick={() => setTimerPaused((p) => !p)}
                   disabled={Boolean(result)}
                   aria-label={timerPaused ? "Resume timer" : "Pause timer"}
-                  className="press grid size-7 cursor-pointer place-items-center rounded-full text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink disabled:opacity-40"
+                  className="press grid size-9 cursor-pointer place-items-center rounded-full text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink disabled:opacity-40"
                 >
                   {timerPaused ? <Play className="size-3" filled aria-hidden="true" /> : <Pause className="size-3" filled aria-hidden="true" />}
                 </button>
@@ -639,7 +639,7 @@ export function QuestionPlayer({
                   type="button"
                   onClick={() => setTimerHidden((h) => !h)}
                   aria-label={timerHidden ? "Show timer" : "Hide timer"}
-                  className="press h-7 cursor-pointer rounded-full px-3 text-[12px] font-medium text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink"
+                  className="press h-9 cursor-pointer rounded-full px-3 text-[12px] font-medium text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink"
                 >
                   {timerHidden ? "Show" : "Hide"}
                 </button>
@@ -661,22 +661,22 @@ export function QuestionPlayer({
         }
         bottom={
           <>
-            <span className="inline-flex h-10 items-center rounded-full bg-action px-4 text-[14px] font-medium text-on-action tabular-nums">
+            <span className="inline-flex h-10 items-center rounded-full max-sm:bg-transparent max-sm:px-0 max-sm:text-ink max-sm:text-xs max-sm:whitespace-nowrap bg-action px-4 text-[14px] font-medium text-on-action tabular-nums">
               {i + 1} of {queue.length}
             </span>
             <div className="ml-auto flex items-center gap-2">
-              <Button asChild variant="secondary" className="max-sm:hidden">
+              <Button asChild variant="secondary" className="max-sm:size-11 max-sm:p-0">
                 <Link href={`/cal?q=${encodeURIComponent(result ? calPrompt : `Help me with this SAT ${skillName} question, without giving the answer: ${q.stem.slice(0, 220)}`)}`}>
                   <Cal size={20} alive={false} shadow={false} />
-                  Ask Cal
+                  <span className="max-sm:sr-only">Ask Cal</span>
                 </Link>
               </Button>
-              <Button variant="secondary" onClick={() => setExplainOpen(true)} disabled={!result}>
+              <Button className="max-sm:size-11 max-sm:p-0" variant="secondary" onClick={() => setExplainOpen(true)} disabled={!result}>
                 <ListChecks aria-hidden="true" />
                 <span className="max-sm:sr-only">Explanation</span>
               </Button>
               {!result ? (
-                <Button onClick={check} disabled={!chosen || checking} aria-busy={checking}>
+                <Button className="max-sm:px-2 max-sm:text-[13px]" onClick={check} disabled={!chosen || checking} aria-busy={checking}>
                   Check answer
                 </Button>
               ) : !last ? (
@@ -726,7 +726,7 @@ export function QuestionPlayer({
               <div className="rounded-[14px] border border-line p-3.5">
                 <p className="text-[12px] font-medium text-ink-muted">Correct answer</p>
                 <div className="mt-2 flex items-center gap-3 rounded-[10px] bg-ok-bg px-3 py-2.5">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ok text-[13px] font-semibold text-white">{result.answer}</span>
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ok-ink text-[13px] font-semibold text-white">{result.answer}</span>
                   <MathText className="font-passage text-[15px] text-ink" text={q.choices[LETTERS.indexOf(result.answer)] ?? result.answer} />
                 </div>
               </div>
@@ -870,7 +870,7 @@ function FocusShell({
   useLockScroll();
   return (
     <div role="region" aria-label="Practice" className="fixed inset-0 z-[60] flex flex-col bg-surface" data-testid="player">
-      <header className="grid h-[72px] shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-line-subtle px-3 md:px-5">
+      <header className="grid min-h-[76px] shrink-0 grid-cols-[1fr_auto_1fr] max-sm:grid-cols-[auto_auto_1fr] max-sm:px-1 max-sm:gap-1 items-center gap-2 border-b border-line-subtle px-3 md:px-5">
         <div className="flex items-center">
           {onExit ? (
             <button
@@ -890,7 +890,7 @@ function FocusShell({
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
       {bottom ? (
-        <footer className="flex h-[72px] shrink-0 items-center gap-2 border-t border-line-subtle px-4 pb-[env(safe-area-inset-bottom)] md:px-8">{bottom}</footer>
+        <footer className="flex min-h-[72px] shrink-0 items-center gap-2 max-sm:px-2 border-t border-line-subtle px-4 pb-[env(safe-area-inset-bottom)] md:px-8">{bottom}</footer>
       ) : null}
     </div>
   );
@@ -933,7 +933,7 @@ function ExplanationDrawer({ open, onClose, children }: { open: boolean; onClose
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[66]">
-      <button type="button" aria-label="Close the explanation" className="absolute inset-0 cursor-default bg-[rgba(17,17,17,0.28)]" onClick={onClose} />
+      <div aria-hidden="true" className="absolute inset-0 cursor-default bg-[rgba(17,17,17,0.28)]" onClick={onClose} />
       <section
         role="dialog"
         aria-label="Explanation"
@@ -941,7 +941,7 @@ function ExplanationDrawer({ open, onClose, children }: { open: boolean; onClose
       >
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-line-subtle pr-2 pl-5">
           <h2 className="text-[16px] font-semibold text-ink">Explanation</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="press grid size-10 cursor-pointer place-items-center rounded-[10px] text-ink-muted hover:bg-surface-2 hover:text-ink">
+          <button type="button" onClick={onClose} aria-label="Close" className="press grid size-11 cursor-pointer place-items-center rounded-[10px] text-ink-muted hover:bg-surface-2 hover:text-ink">
             <Close className="size-5" aria-hidden="true" />
           </button>
         </div>

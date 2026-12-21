@@ -359,17 +359,17 @@ export function CompareView({
         />
       ) : (
         <div className="overflow-x-auto rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
-          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[640px] max-sm:min-w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b align-top">
-                <th className="w-48 px-5 py-4 text-[13px] font-medium text-muted-foreground">
+                <th className="sticky left-0 z-10 w-48 bg-white px-5 py-4 max-sm:w-28 max-sm:px-2 text-[13px] font-medium text-muted-foreground">
                   Fact
                 </th>
                 {colleges.map((c) => (
-                  <th key={c.id} className="min-w-[180px] px-4 py-4">
+                  <th key={c.id} className="min-w-[204px] px-4 py-4 max-sm:px-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 items-start gap-2.5">
-                        <CollegeLogo name={c.name} size={36} className="mt-0.5" />
+                        <CollegeLogo name={c.name} size={36} className="mt-0.5 max-sm:hidden" />
                         <div className="min-w-0">
                           <Link
                             href={`/colleges/${c.slug}`}
@@ -410,7 +410,7 @@ export function CompareView({
                   >
                     <th
                       scope="row"
-                      className="px-5 py-3 align-top font-normal text-ink-2"
+                      className="sticky left-0 bg-white px-5 py-3 align-top font-normal text-ink-2 max-sm:px-2 max-sm:text-xs"
                     >
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span>{row.label}</span>

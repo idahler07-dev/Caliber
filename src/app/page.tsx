@@ -33,7 +33,7 @@ export default async function LandingPage() {
   ].filter((x): x is { value: number; suffix: string; label: string } => x !== null);
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="min-h-screen overflow-x-clip bg-paper text-ink">
       <LandingNav />
       <main>
         <Hero total={total} />

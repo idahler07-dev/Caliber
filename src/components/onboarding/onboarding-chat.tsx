@@ -765,7 +765,7 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
       const ok = await cal.peekOver(document.querySelector("[data-recap]"), { point: cta.current });
       if (gone) {
         // the student left the recap while he was on his way: come home instead of peeking over nothing
-        void cal.unpoint();
+        cal.lookAt(null);
         if (ok) void cal.leaveTo({ x: 0, y: 0 });
         return;
       }
@@ -781,7 +781,7 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
 
   const back = () => {
     if (typeof step !== "number" || step === 0 || moving.current) return;
-    void cal.unpoint();
+    cal.lookAt(null);
     if (!Number.isNaN(cal.line.get())) void cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go(step - 1, -1) });
     else {
       void cal.play("rollBack");
@@ -792,7 +792,6 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
   // change one answer from the recap: back to that question, the other answers kept
   const change = async (key: string) => {
     cal.lookAt(null);
-    await Promise.race([cal.unpoint(), pause(600)]);
     const n = activeQuestions(ans.current).findIndex((x) => x.key === key);
     let went = false;
     const to = () => {
