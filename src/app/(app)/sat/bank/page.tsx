@@ -66,9 +66,9 @@ export default async function SatBankPage() {
 
   const ways: { href: string; icon: CaliberIconName; title: string; line: string }[] = [
     { href: "/sat/tests", icon: "timed", title: "Practice tests", line: "Timed, like test day" },
-    { href: "/sat/review", icon: "review", title: "Review mistakes", line: "Questions you missed" },
+    { href: "/sat/review", icon: "review", title: "Review mistakes", line: "Redo your misses" },
     { href: "/sat/vocab", icon: "english", title: "Vocabulary", line: "Words in context" },
-    ...(officialBankEnabled() ? [{ href: "/sat/official", icon: "reference" as const, title: "Question codes", line: "Look up official codes" }] : []),
+    ...(officialBankEnabled() ? [{ href: "/sat/official", icon: "reference" as const, title: "Question codes", line: "Official codes" }] : []),
   ];
 
   return (
@@ -109,7 +109,7 @@ export default async function SatBankPage() {
       </div>
 
       <section aria-labelledby="bank-stats" className="mt-10">
-        <SectionHead id="bank-stats" icon="review" title="Your practice" href="/sat/progress" cta="Progress" />
+        <SectionHead id="bank-stats" icon="sat-check" title="Your practice" href="/sat/progress" cta="Progress" />
         <div className={cn(CARD, "grid grid-cols-2 overflow-hidden md:grid-cols-4")}>
           {stats.map((s, i) => {
             const inner = (
