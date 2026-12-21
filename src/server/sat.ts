@@ -101,9 +101,9 @@ export async function bankSummary() {
     where: { active: true, ...(cbOn ? {} : { NOT: { ref: { startsWith: "cb-" } } }) },
     select: { ref: true, skill: true, difficulty: true, choicesJson: true },
   });
-  const bySkill = new Map<string, { cb: number; caliber: number; easy: number; medium: number; hard: number; gridIn: number }>();
+  const bySkill = new Map<string, { cb: number; caliber: number; easy: number; medium: number; hard: number; gridIn: number; levels: { cb: [number, number, number]; caliber: [number, number, number] } }>();
   for (const s of SKILLS) {
-    bySkill.set(s.slug, { cb: 0, caliber: 0, easy: 0, medium: 0, hard: 0, gridIn: 0 });
+    bySkill.set(s.slug, { cb: 0, caliber: 0, easy: 0, medium: 0, hard: 0, gridIn: 0, levels: { cb: [0, 0, 0], caliber: [0, 0, 0] } });
   }
   let cbTotal = 0;
   let caliberTotal = 0;
@@ -115,6 +115,8 @@ export async function bankSummary() {
     if (!bucket) continue;
     if (isCb) bucket.cb++;
     else bucket.caliber++;
+    const lvl = r.difficulty === 1 ? 0 : r.difficulty === 3 ? 2 : 1;
+    bucket.levels[isCb ? "cb" : "caliber"][lvl]++;
     if (r.difficulty === 1) bucket.easy++;
     else if (r.difficulty === 3) bucket.hard++;
     else bucket.medium++;
@@ -129,23 +131,44 @@ export async function bankSummary() {
   };
 }
 
+/** Per bank (official or Caliber) and skill: questions this student has answered at least once, and how many of those they last got right. */
+export async function bankProgress(userId: string) {
+  const rows = await prisma.satAttempt.findMany({
+    where: { userId, question: { active: true, ...cbFilter() } },
+    orderBy: { createdAt: "desc" },
+    select: { questionId: true, correct: true, question: { select: { skill: true, ref: true } } },
+  });
+  const seen = new Set<string>();
+  const out: Record<"cb" | "caliber", Record<string, { done: number; right: number }>> = { cb: {}, caliber: {} };
+  for (const r of rows) {
+    if (seen.has(r.questionId)) continue;
+    seen.add(r.questionId);
+    const bank = r.question.ref.startsWith("cb-") ? out.cb : out.caliber;
+    const b = (bank[r.question.skill] ??= { done: 0, right: 0 });
+    b.done++;
+    if (r.correct) b.right++;
+  }
+  return out;
+}
+
 /** Next practice questions: unseen first, then those missed most recently, never test-only ones. */
 export async function nextQuestions(
   userId: string,
-  skill: string | null,
+  skill: string | string[] | null,
   count: number,
-  opts: { source?: BankSource; difficulty?: number | null; status?: BankStatus; excludeBluebook?: boolean } = {},
+  opts: { source?: BankSource; difficulty?: number | number[] | null; status?: BankStatus; excludeBluebook?: boolean } = {},
 ) {
   await ensureBank();
   const source = opts.source ?? "all";
   const status = opts.status ?? "all";
-  const difficulty = opts.difficulty ?? null;
+  const skills = skill === null ? [] : Array.isArray(skill) ? skill : [skill];
+  const difficulties = opts.difficulty == null ? [] : Array.isArray(opts.difficulty) ? opts.difficulty : [opts.difficulty];
   const excludeBluebook = opts.excludeBluebook ?? false;
   const where = {
     active: true,
     ...cbFilter(source),
-    ...(skill ? { skill } : {}),
-    ...(difficulty ? { difficulty } : {}),
+    ...(skills.length ? { skill: { in: skills } } : {}),
+    ...(difficulties.length ? { difficulty: { in: difficulties } } : {}),
   };
   const raw = await prisma.satQuestion.findMany({ where, select: { ...PUBLIC_Q, ref: true } });
   const all = excludeBluebook ? raw.filter((q) => !isActiveBluebookRef(q.ref)) : raw;

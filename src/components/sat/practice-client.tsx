@@ -16,38 +16,38 @@ const RW = SKILLS.filter((s) => s.section === "RW");
 const MATH = SKILLS.filter((s) => s.section === "MATH");
 
 export function PracticeClient({
-  initialSkill,
+  initialSkills,
   initialSource = "all",
-  initialDifficulty = null,
+  initialDifficulty = [],
   initialStatus = "all",
   initialExcludeBluebook = false,
 }: {
-  initialSkill: string | null;
+  initialSkills: string[];
   initialSource?: BankSource;
-  initialDifficulty?: number | null;
+  initialDifficulty?: number[];
   initialStatus?: BankStatus;
   initialExcludeBluebook?: boolean;
 }) {
-  const [skill, setSkill] = React.useState<string | null>(initialSkill);
+  const [skills, setSkills] = React.useState<string[]>(initialSkills);
   const [bankSource, setBankSource] = React.useState<BankSource>(initialSource);
-  const [difficulty, setDifficulty] = React.useState<number | null>(initialDifficulty);
+  const [difficulty, setDifficulty] = React.useState<number[]>(initialDifficulty);
   const [status, setStatus] = React.useState<BankStatus>(initialStatus);
   const [excludeBluebook, setExcludeBluebook] = React.useState<boolean>(initialExcludeBluebook);
 
-  const filtered = skill !== null || bankSource !== "all" || difficulty !== null || status !== "all" || excludeBluebook;
+  const filtered = skills.length > 0 || bankSource !== "all" || difficulty.length > 0 || status !== "all" || excludeBluebook;
   function clear() {
-    setSkill(null);
+    setSkills([]);
     setBankSource("all");
-    setDifficulty(null);
+    setDifficulty([]);
     setStatus("all");
     setExcludeBluebook(false);
   }
 
   const source = React.useCallback(async () => {
     const qs = new URLSearchParams({ count: "5" });
-    if (skill) qs.set("skill", skill);
+    if (skills.length) qs.set("skills", skills.join(","));
     if (bankSource !== "all") qs.set("source", bankSource);
-    if (difficulty) qs.set("difficulty", String(difficulty));
+    if (difficulty.length) qs.set("difficulty", difficulty.join(","));
     if (status !== "all") qs.set("status", status);
     if (excludeBluebook) qs.set("excludeBluebook", "1");
     const r = await fetch(`/api/sat/questions?${qs.toString()}`);
@@ -55,7 +55,7 @@ export function PracticeClient({
     if (r.status === 402) return { questions: [] as PlayerQuestion[], limited: true };
     if (!r.ok) throw new Error("load");
     return { questions: d.questions as PlayerQuestion[] };
-  }, [skill, bankSource, difficulty, status, excludeBluebook]);
+  }, [skills, bankSource, difficulty, status, excludeBluebook]);
 
   return (
     <div className="space-y-6">
@@ -65,8 +65,9 @@ export function PracticeClient({
         className="grid grid-cols-2 gap-3 rounded-[12px] bg-white p-4 shadow-[0_0_0_1px_var(--border)] sm:grid-cols-4 lg:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))]"
       >
         <FilterField id="f-skill" label="Skill" className="col-span-2 sm:col-span-4 lg:col-span-1">
-          <NativeSelect id="f-skill" value={skill ?? ""} onChange={(e) => setSkill(e.target.value || null)}>
+          <NativeSelect id="f-skill" value={skills.length > 1 ? "__many" : (skills[0] ?? "")} onChange={(e) => setSkills(e.target.value && e.target.value !== "__many" ? [e.target.value] : [])}>
             <option value="">All skills</option>
+            {skills.length > 1 ? <option value="__many">{skills.length} skills chosen</option> : null}
             <optgroup label="Reading and Writing">
               {RW.map((s) => (
                 <option key={s.slug} value={s.slug}>
@@ -84,8 +85,9 @@ export function PracticeClient({
           </NativeSelect>
         </FilterField>
         <FilterField id="f-level" label="Level">
-          <NativeSelect id="f-level" value={difficulty ?? ""} onChange={(e) => setDifficulty(e.target.value ? Number(e.target.value) : null)}>
+          <NativeSelect id="f-level" value={difficulty.length > 1 ? "__many" : (difficulty[0] ?? "")} onChange={(e) => setDifficulty(e.target.value && e.target.value !== "__many" ? [Number(e.target.value)] : [])}>
             <option value="">Any level</option>
+            {difficulty.length > 1 ? <option value="__many">{difficulty.length} levels chosen</option> : null}
             <option value="1">Easy</option>
             <option value="2">Medium</option>
             <option value="3">Hard</option>
@@ -127,7 +129,7 @@ export function PracticeClient({
       </section>
 
       <QuestionPlayer
-        key={`${skill ?? "all"}-${bankSource}-${difficulty ?? "any"}-${status}-${excludeBluebook ? "nobb" : "allbb"}`}
+        key={`${skills.join(",") || "all"}-${bankSource}-${difficulty.join(",") || "any"}-${status}-${excludeBluebook ? "nobb" : "allbb"}`}
         mode="PRACTICE"
         source={source}
         onEmpty={
