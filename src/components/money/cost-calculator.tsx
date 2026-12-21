@@ -34,6 +34,8 @@ export type MoneyRow = {
   isfaa: boolean;
   css: boolean;
   netPriceCalcUrl: string | null;
+  /** The college's own note on its aid forms or terms, e.g. "Uses its own form instead of CSS Profile". */
+  aidNote?: string | null;
   /** Crowd-reported median award, only when at least 5 students reported. */
   reported?: { median: number; count: number } | null;
 };
@@ -94,6 +96,49 @@ function PayFigure({ pay, ok, className }: { pay: number | null; ok: boolean | n
   );
 }
 
+function Segmented<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { id: T; label: string }[] }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full bg-surface-2 p-1">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          role="radio"
+          aria-checked={value === o.id}
+          onClick={() => onChange(o.id)}
+          className={cn(
+            "h-8 cursor-pointer rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 max-[359px]:px-2.5",
+            value === o.id ? "bg-surface text-ink shadow-[0_0_0_1px_var(--line),var(--shadow-xs)]" : "text-ink-2 hover:text-ink",
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* Value over a small label, as OnePrep's college rows. */
+function Stat({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("min-w-0", className)}>
+      <div className="num text-[15px] leading-5 font-medium text-ink">{children}</div>
+      <div className="mt-0.5 text-[12px] leading-4 text-ink-muted">{label}</div>
+    </div>
+  );
+}
+
+/* Within budget or how far over, like a list's Reach / Match badge. */
+function BudgetBadge({ pay, budget }: { pay: number | null; budget: number | null }) {
+  if (pay == null || budget == null) return null;
+  const over = pay - budget;
+  return over <= 0 ? (
+    <span className="inline-flex h-[22px] items-center rounded-full bg-ok-bg px-2 text-[12px] font-medium whitespace-nowrap text-ok-ink">Within budget</span>
+  ) : (
+    <span className="num inline-flex h-[22px] items-center rounded-full bg-brand-tint px-2 text-[12px] font-medium whitespace-nowrap text-brand-deep">{formatUsd(over)} over</span>
+  );
+}
+
 function FormLinks({ r, phone }: { r: MoneyRow; phone?: boolean }) {
   const link =
     "inline-flex h-8 items-center gap-1 rounded-full border border-line bg-surface px-2.5 text-[12.5px] font-medium whitespace-nowrap text-ink no-underline hover:border-line-strong hover:bg-surface-2";
@@ -124,6 +169,7 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
   const [text, setText] = React.useState(formatBudget(initialBudgetUsd));
   const [saved, setSaved] = React.useState<"idle" | "saving" | "saved">("idle");
   const [sort, setSort] = React.useState<MoneySort>("list");
+  const [years, setYears] = React.useState<1 | 4>(1);
   const budget = parseUsd(text);
   const lastSaved = React.useRef(initialBudgetUsd);
 
@@ -200,26 +246,19 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
         </dl>
       </section>
 
-      {/* Sort and the bar legend */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <div role="radiogroup" aria-label="Sort colleges" className="inline-flex rounded-full bg-surface-2 p-1">
-          {SORTS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              role="radio"
-              aria-checked={sort === s.id}
-              onClick={() => setSort(s.id)}
-              className={cn(
-                "h-8 cursor-pointer rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 max-[359px]:px-2.5",
-                sort === s.id ? "bg-surface text-ink shadow-[0_0_0_1px_var(--line),var(--shadow-xs)]" : "text-ink-2 hover:text-ink",
-              )}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-        <ul aria-label="Bar key" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-ink-2">
+      {/* Sort, per year or four years, and the bar key */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
+        <Segmented label="Sort colleges" value={sort} onChange={setSort} options={SORTS} />
+        <Segmented
+          label="Show amounts"
+          value={years === 1 ? "1" : "4"}
+          onChange={(v) => setYears(v === "4" ? 4 : 1)}
+          options={[
+            { id: "1", label: "Per year" },
+            { id: "4", label: "4 years" },
+          ]}
+        />
+        <ul aria-label="Bar key" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-ink-2 xl:ml-auto">
           <li className="flex items-center gap-1.5">
             <span aria-hidden="true" className="size-2.5 rounded-full bg-ok" />
             Avg aid
@@ -237,58 +276,54 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
         </ul>
       </div>
 
-      {/* Laptop: one table, every bar on the same scale */}
-      <div role="table" aria-label="Costs and aid" className="hidden overflow-hidden rounded-[16px] border border-line bg-surface xl:block" data-testid="money-rows">
-        <div
-          role="row"
-          className="grid h-10 grid-cols-[minmax(180px,1.3fr)_minmax(120px,1fr)_88px_96px_104px_minmax(140px,auto)] items-center gap-5 border-b border-line-subtle bg-surface-2 px-5 text-[12px] font-medium text-ink-muted"
-        >
-          <span role="columnheader">College</span>
-          <span role="columnheader">Cost, aid and payment</span>
-          <span role="columnheader" className="text-right">Cost / yr</span>
-          <span role="columnheader" className="text-right">Avg aid</span>
-          <span role="columnheader" className="text-right">Est. you pay</span>
-          <span role="columnheader" className="text-right">Forms and calculator</span>
-        </div>
+      {/* 1280 and up: one row card per college, every bar on the same scale */}
+      <ul aria-label="Costs and aid" className="hidden space-y-2 xl:block" data-testid="money-rows">
         {sorted.map((r) => {
           const { cost, aid, pay } = yearlyCost(r);
           return (
-            <div
-              role="row"
+            <li
               key={r.id}
               data-testid="money-row"
-              className="grid min-h-[68px] grid-cols-[minmax(180px,1.3fr)_minmax(120px,1fr)_88px_96px_104px_minmax(140px,auto)] items-center gap-5 border-b border-line-subtle px-5 py-3 last:border-b-0"
+              className="grid grid-cols-[minmax(200px,1.15fr)_minmax(150px,1fr)_minmax(300px,auto)_minmax(150px,auto)] items-center gap-6 rounded-[14px] border border-line bg-surface px-5 py-4 transition-colors duration-150 hover:border-line-strong"
             >
-              <div role="cell" className="flex min-w-0 items-center gap-3">
-                <CollegeLogo name={r.name} size={32} />
+              <div className="flex min-w-0 items-center gap-3">
+                <CollegeLogo name={r.name} size={36} />
                 <div className="min-w-0">
-                  <div className="truncate text-[14px] leading-5 font-medium text-ink">{r.name}</div>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="truncate text-[15px] leading-5 font-medium text-ink">{r.name}</span>
+                    <BudgetBadge pay={pay == null ? null : pay * years} budget={budget == null ? null : budget * years} />
+                  </div>
                   <div className="truncate text-[12.5px] leading-[18px] text-ink-muted">{policyLine(r)}</div>
-                  {r.reported ? <div className="num text-[12px] text-ink-muted">Students report about {formatUsd(r.reported.median)} ({r.reported.count})</div> : null}
+                  {r.aidNote ? (
+                    <div title={r.aidNote} className="truncate text-[12px] leading-4 text-ink-muted">
+                      {r.aidNote}
+                    </div>
+                  ) : null}
+                  {r.reported ? <div className="num truncate text-[12px] leading-4 text-ink-muted">Students report about {formatUsd(r.reported.median)} ({r.reported.count})</div> : null}
                 </div>
               </div>
-              <div role="cell">
-                <CostBar r={r} scale={scale} budget={budget} />
+              <CostBar r={r} scale={scale} budget={budget} />
+              <div className="grid grid-cols-3 gap-5 text-right">
+                <Stat label={years === 1 ? "Cost / yr" : "Cost, 4 yrs"}>{cost != null ? formatUsd(cost * years) : "—"}</Stat>
+                <Stat label="Avg aid">{aid ? <span className="text-ok-ink">−{formatUsd(aid * years)}</span> : <span className="text-ink-faint">—</span>}</Stat>
+                <Stat label="Est. you pay">
+                  <span data-testid="gap">
+                    <PayFigure pay={pay == null ? null : pay * years} ok={fits(pay)} />
+                  </span>
+                </Stat>
               </div>
-              <div role="cell" className="num text-right text-[14px] text-ink">{cost != null ? formatUsd(cost) : "—"}</div>
-              <div role="cell" className={cn("num text-right text-[14px]", aid ? "text-ok-ink" : "text-ink-faint")}>{aid ? `−${formatUsd(aid)}` : "—"}</div>
-              <div role="cell" data-testid="gap" className="text-right">
-                <PayFigure pay={pay} ok={fits(pay)} className="text-[15px]" />
-              </div>
-              <div role="cell">
-                <FormLinks r={r} />
-              </div>
-            </div>
+              <FormLinks r={r} />
+            </li>
           );
         })}
-      </div>
+      </ul>
 
       {/* Phone and tablet (under 1280): one card per college, the payment first */}
       <ul aria-label="Costs and aid" className="grid gap-3 md:grid-cols-2 xl:hidden">
         {sorted.map((r) => {
           const { cost, aid, pay } = yearlyCost(r);
           return (
-            <li key={r.id} data-testid="money-card" className="rounded-[16px] border border-line bg-surface p-4">
+            <li key={r.id} data-testid="money-card" className="flex flex-col rounded-[16px] border border-line bg-surface p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <CollegeLogo name={r.name} size={32} />
@@ -298,29 +333,31 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
                   </div>
                 </div>
                 <div className="shrink-0 text-right">
-                  <PayFigure pay={pay} ok={fits(pay)} className="block text-[17px] leading-6" />
-                  <span className="text-[11.5px] text-ink-muted">you pay / yr</span>
+                  <PayFigure pay={pay == null ? null : pay * years} ok={fits(pay)} className="block text-[17px] leading-6" />
+                  <span className="text-[11.5px] text-ink-muted">{years === 1 ? "you pay / yr" : "you pay, 4 yrs"}</span>
                 </div>
               </div>
               <CostBar r={r} scale={scale} budget={budget} className="mt-3.5" />
-              <dl className="mt-3 grid grid-cols-3 gap-2 text-[12px] text-ink-muted">
-                <div className="min-w-0">
-                  <dt>Cost</dt>
-                  <dd className="num mt-0.5 text-[14px] text-ink">{cost != null ? formatUsd(cost) : "—"}</dd>
-                </div>
-                <div className="min-w-0">
-                  <dt>Avg aid</dt>
-                  <dd className={cn("num mt-0.5 text-[14px]", aid ? "text-ok-ink" : "text-ink-faint")}>{aid ? `−${formatUsd(aid)}` : "—"}</dd>
-                </div>
-                <div className="min-w-0">
-                  <dt>You pay</dt>
-                  <dd className="num mt-0.5 text-[14px] font-semibold text-ink">{pay != null ? formatUsd(pay) : "—"}</dd>
-                </div>
-              </dl>
+              <div className="mt-3 flex items-end justify-between gap-3">
+                <dl className="grid min-w-0 flex-1 grid-cols-2 gap-2 text-[12px] text-ink-muted">
+                  <div className="min-w-0">
+                    <dt>{years === 1 ? "Cost / yr" : "Cost, 4 yrs"}</dt>
+                    <dd className="num mt-0.5 text-[14px] text-ink">{cost != null ? formatUsd(cost * years) : "—"}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt>Avg aid</dt>
+                    <dd className={cn("num mt-0.5 text-[14px]", aid ? "text-ok-ink" : "text-ink-faint")}>{aid ? `−${formatUsd(aid * years)}` : "—"}</dd>
+                  </div>
+                </dl>
+                <BudgetBadge pay={pay == null ? null : pay * years} budget={budget == null ? null : budget * years} />
+              </div>
+              {r.aidNote ? <p className="mt-2 line-clamp-2 text-[12px] leading-4 text-ink-muted">{r.aidNote}</p> : null}
               {r.reported ? <p className="num mt-2 text-[12px] text-ink-muted">Students report about {formatUsd(r.reported.median)} ({r.reported.count})</p> : null}
               {r.netPriceCalcUrl || r.css || r.isfaa ? (
-                <div className="mt-3 border-t border-line-subtle pt-3">
-                  <FormLinks r={r} phone />
+                <div className="mt-auto pt-3">
+                  <div className="border-t border-line-subtle pt-3">
+                    <FormLinks r={r} phone />
+                  </div>
                 </div>
               ) : null}
             </li>

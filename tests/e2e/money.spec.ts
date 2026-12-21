@@ -71,6 +71,12 @@ test("money compares cost, aid and payment at 320, 390 and 1440 wide", async ({ 
       await page.getByRole("radio", { name: "Most aid" }).click();
       expect(await order(page, cards)).toEqual([NAMES.grinnell, NAMES.berea, NAMES.uiuc]);
       await page.getByRole("radio", { name: "Lowest payment" }).click();
+
+      // Four years at a glance: Grinnell's yearly $84,600 becomes $338,400
+      await page.getByRole("radio", { name: "4 years" }).click();
+      await expect(grinnell).toContainText("$338,400");
+      await page.getByRole("radio", { name: "Per year" }).click();
+      await expect(grinnell).toContainText("$84,600");
       await shoot(page, String(width));
     }
   } finally {

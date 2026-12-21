@@ -11,10 +11,20 @@ keep the net price calculator and aid-form links; check 320, 390 and 1440 px.
 - The forms (CSS Profile, ISFAA) are plain tags; nothing tells you where to fill them in.
 - No way to sort by what matters (lowest payment, most aid).
 
-## What good products do
-- College Scorecard and BigFuture compare: one shared scale, the net price as the headline number.
-- CFPB aid-offer comparison: cost, aid and "what you pay" in one column per college, aid shown as a subtraction.
-- OnePrep's cost receipt: list price, then aid in green as "- $20,000", then the net price, bold.
+## What competitors do (studied Dec 21, round 2 at Daler's ask: "learn from competitors, all of them")
+- OnePrep: college rows are bordered cards (radius 14) with value-over-label stats, no table header;
+  the cost receipt shows the list price, then aid in green as "- $20,000", then the net price, bold.
+- BigFuture (College Board): "Average per year after aid" is the headline; the aid application due date sits
+  next to it; "Apply for aid with CSS Profile" is a direct link to College Board.
+- Niche: net price "per year" with a comparison to the national average; a link to the college's aid website.
+- CollegeVine: results as a bar per college; the formula stated plainly (sticker price minus aid).
+- 1609: each college row carries one short badge (Reach / Match / Safety) so the list reads at a glance.
+- CFPB aid-offer comparison: cost, aid and what you pay per college, aid as a subtraction.
+- College Scorecard compare: turned our browser away (403), so not studied.
+
+Taken from them: OnePrep's row cards and value-over-label stats, its green "−" aid; BigFuture's plain
+"after aid" wording and direct CSS Profile link; a budget badge like 1609's fit badge ("Within budget" /
+"$8,000 over"); the college's own aid note (forms, deadlines) under its name; a Per year / 4 years switch.
 
 ## Design
 1. Budget strip stays (one field, saves to the profile). Next to it three facts:
@@ -27,8 +37,9 @@ keep the net price calculator and aid-form links; check 320, 390 and 1440 px.
    - aid policy under the name (Need-blind, Need-aware, Limited aid, No need aid, Not confirmed; "Meets full need").
    - links: Net price calculator (the college's own), CSS Profile (College Board's official site), ISFAA tag
      (each college's own form, so no single link).
-4. Laptop (1024+): a table, columns College · Cost bar · Cost · Avg aid · You pay · Forms and calculator.
-   Phone and tablet: one card per college: name and the payment on top, the bar, a 3-up receipt, then links.
+4. 1280 and up: one row card per college: name, budget badge, policy and aid note · cost bar · Cost / Avg aid /
+   Est. you pay as value over label · links. Under 1280: cards (two across from 768): name and the payment on top,
+   the bar, cost and aid with the budget badge, the aid note, then the links.
 5. One short note under the list: estimate = cost minus the college's average international award; your award can differ.
    "Share an award anonymously" stays.
 
