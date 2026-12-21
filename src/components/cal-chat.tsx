@@ -250,6 +250,7 @@ export function CalChat({
         const u = new URL(window.location.href);
         u.searchParams.set("c", d.conversationId);
         u.searchParams.delete("q");
+        u.searchParams.delete("attempt");
         window.history.replaceState(window.history.state, "", u);
       }
       setFresh(messages.length + 1);

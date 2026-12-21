@@ -1,15 +1,24 @@
+import { prisma } from "@/lib/db";
+import { practicePrompt } from "@/lib/sat/practice-prompt";
 import { CalChat } from "@/components/cal-chat";
 import { CAL_MAX_MESSAGE_CHARS, suggestedPrompts } from "@/lib/cal-rules";
 import { getCurrentUser } from "@/server/session";
 
 export const metadata = { title: "Cal" };
 
-export default async function CalPage({ searchParams }: { searchParams: Promise<{ q?: string | string[]; c?: string | string[] }> }) {
+export default async function CalPage({ searchParams }: { searchParams: Promise<{ q?: string | string[]; c?: string | string[]; attempt?: string }> }) {
   // ?q= prefills the box (e.g. "Ask Cal about this question" on an SAT question). Never sent on its own.
   const sp = await searchParams;
   const raw = sp.q;
-  const q = (Array.isArray(raw) ? raw[0] : raw)?.slice(0, CAL_MAX_MESSAGE_CHARS) ?? "";
+  let q = (Array.isArray(raw) ? raw[0] : raw)?.slice(0, CAL_MAX_MESSAGE_CHARS) ?? "";
   const user = await getCurrentUser().catch(() => null);
+  if (user && typeof sp.attempt === "string" && !sp.c) {
+    const attempt = await prisma.satAttempt.findFirst({
+      where: { id: sp.attempt, userId: user.id, mode: { in: ["PRACTICE", "REVIEW"] } },
+      select: { chosen: true, question: { select: { stem: true, passage: true, choicesJson: true, answer: true } } },
+    });
+    if (attempt) q = practicePrompt(attempt.question, attempt.chosen);
+  }
   const firstName = (user?.profile?.preferredName ?? user?.name ?? "").trim().split(/\s+/)[0] || undefined;
   return (
     // Fills the page: the conversation scrolls, the ask box stays at the bottom.
