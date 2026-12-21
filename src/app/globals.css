@@ -42,3 +42,18 @@
 
 /* Inline math (KaTeX) sits on the text baseline at the text's own size. */
 .math-inline .katex { font-size: 1.06em; line-height: 1; white-space: nowrap; }
+
+/* Cal page: "Thinking…" with a slow light passing over it (both greys meet AA). */
+@keyframes cal-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.cal-thinking {
+  color: var(--ink-muted);
+  background: linear-gradient(90deg, var(--ink-muted) 0%, var(--ink-muted) 35%, var(--ink-2) 50%, var(--ink-muted) 65%, var(--ink-muted) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: cal-shimmer 1.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal-thinking { animation: none; -webkit-text-fill-color: currentColor; background: none; }
+}

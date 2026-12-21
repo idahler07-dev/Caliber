@@ -1,15 +1,28 @@
 "use client";
-
+/*
+ * The Cal page (PLAN-v3 section 7, modelled on 1609's Plusy).
+ * - Start: Cal idles in the middle, says hi by name, one grey line, and four
+ *   starter questions in one rounded card. The ask box sits at the bottom.
+ * - Ask: the start screen fades, your question appears on the right, and Cal
+ *   sits beside one bordered card that reads "Thinking…" while his loader
+ *   spins. The answer then writes itself in and Cal hops once as the first
+ *   words land.
+ * - One Cal on screen: only the newest answer has him; earlier answers keep
+ *   their card without a face.
+ * Reduced motion: no hop, the answer appears whole.
+ */
 import * as React from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, Check, Info, Send } from "@/components/ui/icons";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowRight, ArrowUp, Check, Info, Plus } from "@/components/ui/icons";
+import { CalStage, useCalStage } from "@/components/ui/cal-stage";
 import type { CalActionResult } from "@/lib/cal-actions";
 import { cn } from "@/lib/utils";
 
 type Msg = { role: "user" | "assistant"; content: string; actions?: CalActionResult[] };
+const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** The Caliber C on a charcoal tile: Cal's avatar. No face, no 3D. */
+/** The Caliber C on a charcoal tile. Kept for places that need a flat mark. */
 export function CalAvatar({ size = 28, className }: { size?: number; className?: string }) {
   return (
     <span
@@ -28,19 +41,12 @@ export function CalAvatar({ size = 28, className }: { size?: number; className?:
 /** What Cal did for a command ("add MIT to my list"): a tick or a note, and a link to the place it changed. */
 function ActionLinks({ actions }: { actions: CalActionResult[] }) {
   return (
-    <ul className="mt-2 flex flex-col gap-1.5" data-testid="cal-actions">
+    <ul className="mt-3 flex flex-col gap-1.5 border-t border-line-subtle pt-3" data-testid="cal-actions">
       {actions.map((a, i) => (
-        <li key={i} className="flex items-center gap-2 text-[13px]">
-          {a.ok ? (
-            <Check className="size-3.5 shrink-0 text-pass" aria-hidden="true" />
-          ) : (
-            <Info className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          )}
+        <li key={i} className="flex items-center gap-2 text-[14px]">
+          {a.ok ? <Check className="size-4 shrink-0 text-pass" aria-hidden="true" /> : <Info className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />}
           <span className="sr-only">{a.ok ? "Done." : "Not done."}</span>
-          <Link
-            href={a.href}
-            className="group inline-flex min-h-6 items-center gap-1 font-medium text-ink underline-offset-4 hover:underline"
-          >
+          <Link href={a.href} className="group inline-flex min-h-6 items-center gap-1 font-medium text-ink underline-offset-4 hover:underline">
             {a.label}
             <ArrowRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
@@ -50,17 +56,76 @@ function ActionLinks({ actions }: { actions: CalActionResult[] }) {
   );
 }
 
-export function CalChat({ path = "/cal", initialText = "" }: { path?: string; initialText?: string }) {
+/* Paragraphs on blank lines, line breaks kept, **bold** honoured. Nothing else is parsed. */
+function Rich({ text }: { text: string }) {
+  return (
+    <div className="flex flex-col gap-2.5">
+      {text.split(/\n{2,}/).map((para, i) => (
+        <p key={i} className="whitespace-pre-line">
+          {para.split(/(\*\*[^*]+\*\*)/g).map((part, j) =>
+            part.length > 4 && part.startsWith("**") && part.endsWith("**") ? (
+              <strong key={j} className="font-semibold">
+                {part.slice(2, -2)}
+              </strong>
+            ) : (
+              <React.Fragment key={j}>{part}</React.Fragment>
+            ),
+          )}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/* The arrow on a starter row: up and to the right. */
+function Diagonal({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 11l6-6M6.5 5H11v4.5" />
+    </svg>
+  );
+}
+
+/* Writes the newest answer in a few words at a time: about a second, however long it is. */
+function useTypewriter(text: string | null, on: boolean) {
+  const words = React.useMemo(() => (text ? text.split(/(\s+)/) : []), [text]);
+  const [n, setN] = React.useState(0);
+  React.useEffect(() => {
+    if (!text || !on) return;
+    setN(0);
+    const step = Math.max(1, Math.ceil(words.length / 50));
+    const id = window.setInterval(() => {
+      setN((v) => {
+        const next = Math.min(words.length, v + step);
+        if (next >= words.length) window.clearInterval(id);
+        return next;
+      });
+    }, 22);
+    return () => window.clearInterval(id);
+  }, [text, on, words.length]);
+  if (!text) return { shown: "", done: true };
+  if (!on) return { shown: text, done: true };
+  return { shown: words.slice(0, n).join(""), done: n >= words.length };
+}
+
+export function CalChat({ path = "/cal", initialText = "", firstName }: { path?: string; initialText?: string; firstName?: string }) {
   const [messages, setMessages] = React.useState<Msg[]>([]);
   const [convoId, setConvoId] = React.useState<string | null>(null);
   const [suggestions, setSuggestions] = React.useState<string[]>([]);
   const [left, setLeft] = React.useState<number | null>(null);
   const [ai, setAi] = React.useState<boolean | null>(null);
+  const [loaded, setLoaded] = React.useState(false);
   const [text, setText] = React.useState(initialText);
   const [busy, setBusy] = React.useState(false);
   const [capped, setCapped] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [fresh, setFresh] = React.useState<number | null>(null); // the answer that is writing itself in
+  const answerArrived = React.useRef(false);
   const logRef = React.useRef<HTMLDivElement>(null);
+  const boxRef = React.useRef<HTMLTextAreaElement>(null);
+  const reduced = useReducedMotion();
+  const big = useCalStage(112);
+  const small = useCalStage(36);
 
   React.useEffect(() => {
     void fetch(`/api/cal?path=${encodeURIComponent(path)}`)
@@ -75,20 +140,52 @@ export function CalChat({ path = "/cal", initialText = "" }: { path?: string; in
         setAi(Boolean(d.status?.ai));
         setCapped(Boolean(d.status?.ai) && (d.status?.left ?? 1) <= 0);
       })
-      .catch(() => setError("Could not load Cal."));
+      .catch(() => setError("Could not load Cal."))
+      .finally(() => setLoaded(true));
   }, [path]);
+
+  // the box grows with what you type, up to about six lines
+  React.useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    el.style.height = "0px";
+    el.style.height = `${Math.min(el.scrollHeight, 168)}px`;
+  }, [text]);
+
+  // a reply just landed: it is the one that writes itself in
+  React.useEffect(() => {
+    if (answerArrived.current) {
+      answerArrived.current = false;
+      setFresh(messages.length - 1);
+    }
+  }, [messages.length]);
+
+  const lastAnswer = messages.map((m) => m.role).lastIndexOf("assistant");
+  const typing = useTypewriter(fresh !== null ? (messages[fresh]?.content ?? null) : null, !reduced);
 
   React.useEffect(() => {
     const el = logRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, busy]);
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: reduced ? "auto" : "smooth" });
+  }, [messages.length, busy, typing.shown.length, reduced]);
+
+  // Cal hops once as the first words of an answer land
+  const hopped = React.useRef<number | null>(null);
+  const play = small.play;
+  React.useEffect(() => {
+    if (fresh !== null && typing.shown && hopped.current !== fresh) {
+      hopped.current = fresh;
+      void play("hop");
+    }
+  }, [fresh, typing.shown, play]);
 
   async function send(message: string) {
     if (!message.trim() || busy) return;
     setBusy(true);
     setError(null);
+    setFresh(null);
     setMessages((m) => [...m, { role: "user", content: message }]);
     setText("");
+    small.setLoading(true);
     try {
       const res = await fetch("/api/cal", {
         method: "POST",
@@ -107,106 +204,192 @@ export function CalChat({ path = "/cal", initialText = "" }: { path?: string; in
       }
       setConvoId(d.conversationId);
       setLeft(d.left);
+      answerArrived.current = true;
       setMessages((m) => [...m, { role: "assistant", content: d.reply, ...(Array.isArray(d.actions) ? { actions: d.actions } : {}) }]);
+    } catch {
+      setError("Cal could not answer. Try again.");
     } finally {
+      small.setLoading(false);
       setBusy(false);
     }
   }
 
+  function newChat() {
+    if (busy) return;
+    setMessages([]);
+    setConvoId(null);
+    setFresh(null);
+    setError(null);
+    boxRef.current?.focus();
+  }
+
+  const started = messages.length > 0;
+  const hi = firstName ? `Hi ${firstName}, I'm Cal.` : "Hi, I'm Cal.";
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[12px] border border-line bg-surface">
-      <div ref={logRef} className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-5 sm:px-6" aria-live="polite" data-testid="cal-log">
-        {messages.length === 0 ? (
-          <div className="m-auto flex max-w-md flex-col items-center gap-4 text-center">
-            <CalAvatar size={44} />
-            <p className="text-sm text-ink-2">
-              Colleges, deadlines, essays, the SAT. Cal can also save things: &ldquo;add MIT to my list&rdquo;, &ldquo;my SAT is 1450&rdquo;.
-            </p>
-            {suggestions.length > 0 ? (
-              <div className="flex flex-wrap justify-center gap-2">
-                {suggestions.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => void send(s)}
-                    disabled={busy || capped}
-                    className="press rounded-full border border-line bg-surface px-3 py-1.5 text-[13px] text-ink transition-colors hover:bg-subtle disabled:opacity-50"
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div ref={logRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto" aria-live="polite" data-testid="cal-log">
+        <AnimatePresence mode="wait" initial={false}>
+          {!started ? (
+            <motion.div
+              key="start"
+              className="m-auto flex w-full max-w-[520px] flex-col items-center py-8 text-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: loaded ? 1 : 0 }}
+              exit={{ opacity: 0, y: -8, transition: { duration: 0.18 } }}
+              transition={{ duration: 0.3, ease: EASE }}
+            >
+              <CalStage stage={big} title="Cal" />
+              <p className="mt-6 text-[22px] leading-[30px] font-semibold tracking-[-0.01em] text-ink max-sm:mt-5 max-sm:text-[20px] max-sm:leading-7">{hi}</p>
+              <p className="mt-1.5 text-[15px] leading-6 text-ink-muted">Ask about colleges, deadlines, essays or the SAT.</p>
+              {suggestions.length > 0 ? (
+                <ul className="mt-8 w-full overflow-hidden rounded-[18px] border border-line bg-surface text-left">
+                  {suggestions.slice(0, 4).map((s, i) => (
+                    <li key={s} className={cn(i > 0 && "border-t border-line-subtle")}>
+                      <button
+                        type="button"
+                        onClick={() => void send(s)}
+                        disabled={busy || capped}
+                        className="group flex h-12 w-full cursor-pointer items-center justify-between gap-4 px-5 text-left text-[15px] text-ink transition-colors duration-150 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <span className="truncate">{s}</span>
+                        <Diagonal className="size-4 shrink-0 text-ink-muted transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </motion.div>
+          ) : (
+            <motion.ol key="chat" className="mx-auto flex w-full max-w-[720px] flex-col gap-6 pt-6 pb-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+              {messages.map((m, i) =>
+                m.role === "user" ? (
+                  <motion.li
+                    key={i}
+                    data-role="user"
+                    className="max-w-[80%] self-end rounded-[18px] bg-surface-2 px-4 py-2.5 text-[15px] leading-6 whitespace-pre-line text-ink"
+                    initial={reduced ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25, ease: EASE }}
                   >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        ) : (
-          messages.map((m, i) =>
-            m.role === "user" ? (
-              <p key={i} data-role="user" className="max-w-[80%] self-end rounded-[12px] bg-subtle px-3.5 py-2.5 text-sm text-ink">
-                {m.content}
-              </p>
-            ) : (
-              <div key={i} data-role="assistant" className="flex max-w-[680px] gap-3">
-                <CalAvatar size={24} className="mt-0.5 rounded-[6px]" />
-                <div className="min-w-0">
-                  <p className="text-sm whitespace-pre-line text-ink">{m.content}</p>
-                  {m.actions?.length ? <ActionLinks actions={m.actions} /> : null}
-                </div>
-              </div>
-            ),
-          )
-        )}
-        {busy ? (
-          <div className="flex gap-3" aria-label="Cal is answering">
-            <CalAvatar size={24} className="rounded-[6px]" />
-            <span className="skeleton mt-1 h-4 w-40 rounded" />
-          </div>
-        ) : null}
+                    {m.content}
+                  </motion.li>
+                ) : (
+                  <li key={i} data-role="assistant" className="flex gap-3 sm:gap-4">
+                    <div className="w-9 shrink-0 pt-1">{i === lastAnswer && !busy ? <CalStage stage={small} follow={false} title="Cal" /> : null}</div>
+                    <Answer content={i === fresh ? typing.shown : m.content} actions={i === fresh && !typing.done ? undefined : m.actions} />
+                  </li>
+                ),
+              )}
+              {busy ? (
+                <li className="flex gap-3 sm:gap-4">
+                  <div className="w-9 shrink-0 pt-1">
+                    <CalStage stage={small} follow={false} title="Cal is thinking" />
+                  </div>
+                  <motion.div
+                    className="min-w-0 flex-1 rounded-[16px] border border-line bg-surface px-5 py-4"
+                    initial={reduced ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25, ease: EASE, delay: 0.1 }}
+                  >
+                    <p className="text-[12px] leading-4 font-medium text-ink-muted">Cal</p>
+                    <p className="cal-thinking mt-1.5 text-[15px] leading-6">Thinking…</p>
+                  </motion.div>
+                </li>
+              ) : null}
+            </motion.ol>
+          )}
+        </AnimatePresence>
       </div>
 
-      <div className="border-t border-line p-3 sm:p-4">
-        {error ? <p role="alert" className="mb-2 text-sm text-bad">{error}</p> : null}
+      <div className="mx-auto w-full max-w-[720px] shrink-0 pt-3">
+        {error ? (
+          <p role="alert" className="mb-2 text-[14px] text-bad">
+            {error}
+          </p>
+        ) : null}
         {capped ? (
-          <p className="rounded-[8px] bg-subtle p-3 text-sm" data-testid="cal-capped">
-            You have used today&apos;s Cal messages. They come back tomorrow, or{" "}
-            <Link href="/settings/plan" className="font-medium underline">see plans</Link>.
+          <p className="rounded-[14px] border border-line bg-surface-2 px-4 py-3 text-[14px] text-ink" data-testid="cal-capped">
+            You&apos;ve used today&apos;s messages. More tomorrow, or{" "}
+            <Link href="/settings/plan" className="font-medium underline underline-offset-4">
+              see plans
+            </Link>
+            .
           </p>
         ) : (
           <form
-            className="flex items-end gap-2"
+            className="flex items-end"
             onSubmit={(e) => {
               e.preventDefault();
               void send(text);
             }}
           >
-            <textarea
-              aria-label="Message Cal"
-              value={text}
-              maxLength={2000}
-              rows={1}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  void send(text);
-                }
-              }}
-              placeholder="Ask Cal"
-              className="max-h-40 min-h-11 flex-1 resize-none rounded-[8px] border border-line bg-surface px-3 py-2.5 text-base text-ink outline-none placeholder:text-muted-foreground focus-visible:border-ink-muted sm:text-sm"
-            />
-            <Button type="submit" aria-label="Send" disabled={busy || !text.trim()} className="size-11 shrink-0 p-0">
-              <Send className="size-4" aria-hidden="true" />
-            </Button>
+            <AnimatePresence initial={false}>
+              {started ? (
+                <motion.div
+                  key="new"
+                  className="shrink-0 overflow-hidden"
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: 56, opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  transition={{ duration: 0.2, ease: EASE }}
+                >
+                  <button
+                    type="button"
+                    aria-label="New chat"
+                    onClick={newChat}
+                    disabled={busy}
+                    className="press grid size-12 cursor-pointer place-items-center rounded-[14px] border border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Plus className="size-5" aria-hidden="true" />
+                  </button>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+            <div className="flex min-h-12 min-w-0 flex-1 items-end gap-2 rounded-[14px] border border-line bg-surface py-1.5 pr-1.5 pl-4 transition-[border-color,box-shadow] duration-150 focus-within:border-ink-muted focus-within:shadow-[0_0_0_3px_var(--line-subtle)]">
+              <textarea
+                ref={boxRef}
+                aria-label="Message Cal"
+                value={text}
+                maxLength={2000}
+                rows={1}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    void send(text);
+                  }
+                }}
+                placeholder="Ask Cal anything"
+                className="min-h-9 flex-1 resize-none self-center bg-transparent py-1.5 text-[16px] leading-6 text-ink outline-none placeholder:text-ink-muted sm:text-[15px]"
+              />
+              <button
+                type="submit"
+                aria-label="Send"
+                disabled={busy || !text.trim()}
+                className="press grid size-9 shrink-0 cursor-pointer place-items-center rounded-[10px] bg-brand text-white transition-colors duration-150 hover:bg-brand-deep disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-muted"
+              >
+                <ArrowUp className="size-[18px]" aria-hidden="true" />
+              </button>
+            </div>
           </form>
         )}
-        <p className="mt-2 text-[12px] text-muted-foreground">
-          {ai === false
-            ? "Basic answers while AI is off. They don't count toward a limit."
-            : left !== null && !capped
-              ? `${left} messages left today`
-              : "\u00a0"}
-          {" · "}Cal never writes your essays.
+        <p className={cn("mt-2 h-4 text-[12px] leading-4 text-ink-muted", started && !capped && "sm:pl-14")}>
+          {ai && left !== null && !capped ? `${left} ${left === 1 ? "message" : "messages"} left today` : ""}
         </p>
       </div>
+    </div>
+  );
+}
+
+function Answer({ content, actions }: { content: string; actions?: CalActionResult[] }) {
+  return (
+    <div className="min-w-0 flex-1 rounded-[16px] border border-line bg-surface px-5 py-4">
+      <p className="text-[12px] leading-4 font-medium text-ink-muted">Cal</p>
+      <div className="mt-1.5 text-[15px] leading-6 text-ink">
+        <Rich text={content} />
+      </div>
+      {actions?.length ? <ActionLinks actions={actions} /> : null}
     </div>
   );
 }

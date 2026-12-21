@@ -344,6 +344,8 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                 <span className="truncate font-medium text-ink" aria-current="page">{title[1]}</span>
               </nav>
             ) : null}
+            {/* On the Cal page itself Cal is already here: no second Cal in the bar */}
+            {isMatch(pathname, ["/cal"]) ? null : (
             <Link
               href="/cal"
               className="press ml-auto inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-line bg-surface pr-3 pl-1.5 text-[13px] leading-[18px] font-medium text-ink no-underline shadow-xs hover:border-line-strong hover:bg-surface-2"
@@ -351,6 +353,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
               <Cal size={20} alive={false} shadow={false} />
               Ask Cal
             </Link>
+            )}
           </div>
 
           <main className="mx-auto w-full max-w-[1200px] min-w-0 px-5 pb-[calc(80px+env(safe-area-inset-bottom))] md:px-6 md:pb-16 xl:px-10">
