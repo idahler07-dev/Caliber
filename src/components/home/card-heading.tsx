@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ChevronRight } from "@/components/ui/icons";
 import { apricot, ice, ink, orange, SpeedLines } from "./art";
+import { CardEntrance } from "./entrance";
+import styles from "./entrance.module.css";
 
 const scenes = {
   practice: (
@@ -32,15 +34,18 @@ const scenes = {
     </>
   ),
   analytics: (
-    <>
-      <path d="M21 102V80h39v22Zm110 0V39h39v63Z" fill={ink} />
-      <path d="M76 102V57h39v45Z" fill={ice} />
-      <path d="M18 79 77 32l24 9 36-27-8-7 37-6-12 33-8-11-43 31-24-9-48 34Z" fill={orange} />
-    </>
+    <CardEntrance>
+      <g className={styles.bars}>
+        <path d="M21 102V80h39v22Z" fill={ink} />
+        <path d="M76 102V57h39v45Z" fill={ice} />
+        <path d="M131 102V39h39v63Z" fill={ink} />
+      </g>
+      <path className={styles.arrow} d="M18 79 77 32l24 9 36-27-8-7 37-6-12 33-8-11-43 31-24-9-48 34Z" fill={orange} />
+    </CardEntrance>
   ),
   deadlines: (
-    <>
-      <SpeedLines />
+    <CardEntrance>
+      <g className={styles.lines}><SpeedLines /></g>
       <g transform="translate(120 55) skewX(-12)">
         <circle r="48" fill={ink} />
         <circle r="40" className="fill-surface" />
@@ -50,7 +55,7 @@ const scenes = {
         <path d="M-19-15 0 0l25-19" stroke={orange} strokeWidth="6" fill="none" />
         <circle r="6" fill={orange} />
       </g>
-    </>
+    </CardEntrance>
   ),
 };
 
