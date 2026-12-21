@@ -1,19 +1,8 @@
 "use client";
 
-/*
- * Explore US colleges (Dec 19 overhaul, Pass 2).
- *
- * Laptop: a sticky 48px toolbar under the context header: search (280px),
- *   Aid / Fit / Testing / State menus, Sort on the right and the live count
- *   with inline facts (no tall stat cards). Active filters show as removable
- *   chips in a 32px row only when there are some. The list is a CSS grid
- *   table: College, Fit, Admit, Intl aid, Est. net, List, with a sticky
- *   36px stone header and right-aligned numbers.
- * Phone: a sticky 44px search and one scrolling chip rail with a pinned
- *   Filters button; the full filter set opens in a bottom sheet with a sticky
- *   "Show N colleges". Rows never truncate: the full name wraps to two
- *   lines, facts on line two, muted badges on line three.
- */
+// Desktop keeps the comparison table. On phones, show the same net price
+// alongside admission rate and place the full filter set in a sheet.
+import { StudyImage } from "@/components/icons/study-image";
 import * as React from "react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
@@ -168,10 +157,11 @@ export function ExploreView({
 
   return (
     <div className="pb-14">
-      <header className="flex flex-wrap items-end justify-between gap-4 pt-6 pb-4 md:pt-8">
-        <div>
-          <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">Explore US colleges</h1>
-          <p className="t-body mt-1 text-ink-2">Aid, admit rates and costs for every US college.</p>
+      <header className="flex flex-wrap items-center justify-between gap-4 pt-3 pb-4 md:pt-6">
+        <div className="flex w-full items-center justify-between gap-2 md:flex-1">
+          <div><h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">Explore US colleges</h1>
+          <p className="t-body mt-1 text-ink-2">Compare admission rates and costs.</p></div>
+          <StudyImage name="college" className="size-14 md:size-20" />
         </div>
         {!isSignedIn ? (
           <Button asChild>
@@ -182,7 +172,7 @@ export function ExploreView({
 
       {/* Laptop toolbar */}
       <div className="sticky top-[var(--toolbar-top,3.5rem)] z-20 -mx-1 hidden bg-[var(--toolbar-bg,var(--surface))] px-1 md:block">
-        <div className="flex h-12 items-center gap-2 border-b border-line">
+        <div className="flex min-h-14 flex-wrap items-center gap-2 border-b border-line py-2">
           {!phone ? <SearchBox value={search} onChange={setSearch} className="w-[280px]" /> : <span className="w-[280px]" />}
           <FilterMenu label="Aid" options={AID} value={aid} onChange={setAid} />
           {isSignedIn ? <FilterMenu label="Fit" options={FIT} value={fit} onChange={setFit} /> : null}
@@ -217,18 +207,13 @@ export function ExploreView({
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="press flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-3 text-[13px] font-semibold text-white"
+            className="press flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-3 text-[13px] font-semibold text-white"
           >
             <Sliders className="size-3.5" aria-hidden="true" />
             Filters{chips.length ? <span className="num">· {chips.length}</span> : null}
           </button>
-          <div className="no-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
-            {(Object.keys(AID) as AidKey[]).map((k) => (
-              <RailChip key={k} on={aid.has(k)} onClick={() => setAid(toggled(aid, k))}>{AID[k]}</RailChip>
-            ))}
-            {(Object.keys(TEST) as TestKey[]).slice(0, 1).map((k) => (
-              <RailChip key={k} on={tests.has(k)} onClick={() => setTests(toggled(tests, k))}>{TEST[k]}</RailChip>
-            ))}
+          <div className="min-w-0 flex-1">
+            <SelectSheet label="Sort" value={sort} options={(Object.keys(SORT) as SortKey[]).map((k) => ({ value: k, label: SORT[k] }))} onChange={setSort} />
           </div>
         </div>
       </div>
@@ -282,13 +267,13 @@ export function ExploreView({
             }
           />
         ) : (
-          <section aria-label="Colleges" className="md:rounded-[12px] md:border md:border-line md:bg-white">
-            {/* Laptop: a CSS grid table with a sticky stone header */}
-            <div role="table" aria-label="Colleges" className="hidden md:block">
+          <section aria-label="Colleges" className="@container">
+            {/* Laptop comparison table */}
+            <div role="table" aria-label="Colleges" className="hidden rounded-2xl border bg-white @[800px]:block">
               <div
                 role="row"
                 className={cn(
-                  "sticky top-[calc(var(--toolbar-top,3.5rem)+44px)] z-10 grid h-9 items-center gap-4 rounded-t-[12px] border-b border-line bg-tile px-4 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase",
+                  "grid h-9 items-center gap-4 rounded-t-[12px] border-b border-line bg-tile px-4 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase",
                   isSignedIn ? "grid-cols-[minmax(0,1fr)_88px_64px_128px_104px_40px]" : "grid-cols-[minmax(0,1fr)_64px_128px_104px]",
                 )}
               >
@@ -306,7 +291,7 @@ export function ExploreView({
                     key={c.id}
                     role="row"
                     className={cn(
-                      "grid min-h-[60px] items-center gap-4 border-b border-line-subtle px-4 py-2.5 transition-colors duration-150 last:border-b-0 hover:bg-subtle",
+                      "grid min-h-[76px] items-center gap-4 border-b border-line-subtle px-4 py-2.5 transition-colors duration-150 last:border-b-0 hover:bg-subtle",
                       isSignedIn ? "grid-cols-[minmax(0,1fr)_88px_64px_128px_104px_40px]" : "grid-cols-[minmax(0,1fr)_64px_128px_104px]",
                     )}
                   >
@@ -338,25 +323,29 @@ export function ExploreView({
               })}
             </div>
 
-            {/* Phone: full-width white rows on hairlines, names never cut */}
-            <ul className="-mx-5 border-y border-line bg-surface md:hidden">
+            {/* Phone: group facts by college */}
+            <ul className="grid gap-3 @[580px]:grid-cols-2 @[800px]:hidden">
               {visible.map((c) => {
-                const facts = [`${c.city}, ${c.state}`, formatAdmitRate(c.admitRate) ? `${formatAdmitRate(c.admitRate)} admit` : null, c.costOfAttendance != null ? `${usd(c.costOfAttendance)} COA` : null].filter(Boolean);
+                const net = estNet(c);
                 const badges = [c.fitCategory ? FIT[c.fitCategory] : null, c.aidPolicy === "NEED_BLIND" ? "Need-blind" : null, c.meetsFullNeedIntl ? "Full need" : null, c.isfaaAccepted ? "ISFAA" : null].filter(Boolean) as string[];
                 return (
-                  <li key={c.id} className="border-b border-line-subtle px-4 py-3 last:border-b-0">
+                  <li key={c.id} className="rounded-2xl border bg-surface p-4">
                     <div className="flex items-start gap-3">
                       <CollegeLogo name={c.name} slug={c.slug} size={36} />
                       <Link href={`/colleges/${c.slug}`} className="t-row min-w-0 flex-1 pt-0.5 text-ink no-underline active:opacity-70">
-                        {c.name}
+                        <span className="block font-semibold">{c.name}</span>
+                        <span className="block text-[13px] font-normal text-ink-2">{c.city}, {c.state}</span>
                       </Link>
-                      {isSignedIn ? <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} /> : null}
+                      {isSignedIn ? <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} className="size-11 rounded-xl" /> : null}
                     </div>
-                    <p className="num mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-2">{facts.map(f => <span key={f}>{f}</span>)}</p>
+                    <dl className="num mt-4 grid grid-cols-2 divide-x text-sm">
+                      <div><dt className="text-[13px] text-ink-2">Admit rate</dt><dd className="font-semibold">{formatAdmitRate(c.admitRate) ?? "—"}</dd></div>
+                      <div className="pl-4"><dt className="text-[13px] text-ink-2">Est. net / yr</dt><dd className="font-semibold">{net == null ? "—" : usd(net)}</dd></div>
+                    </dl>
                     {badges.length ? (
-                      <div className="mt-1.5 flex flex-wrap gap-1">
+                      <div className="mt-3 flex flex-wrap gap-1">
                         {badges.map((b) => (
-                          <span key={b} className="inline-flex h-6 items-center rounded-[6px] bg-tile px-2 text-xs font-medium text-ink-2">{b}</span>
+                          <span key={b} className="inline-flex h-6 items-center rounded-[6px] bg-[#fdf1e8] px-2 text-xs font-medium text-ink">{b}</span>
                         ))}
                       </div>
                     ) : null}

@@ -1,5 +1,7 @@
 "use client";
 
+import { StudyImage } from "@/components/icons/study-image";
+import { ToolIcon } from "@/components/icons/CaliberIcons";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "@/components/ui/icons";
@@ -129,12 +131,42 @@ function ActivityTip({ activity }: { activity: { title: string; role: string | n
   return <p className="text-[13px] text-muted-foreground">{a.tips[0]}</p>;
 }
 
+const steps = [
+  { id: "academics", title: "Academics", icon: "gpa", hint: "School, GPA & budget" },
+  { id: "testing", title: "Testing", icon: "sat-check", hint: "SAT & English" },
+  { id: "activities", title: "Activities", icon: "activities", hint: "Roles & experience" },
+  { id: "honors", title: "Honors", icon: "rounds", hint: "Awards & recognition" },
+  { id: "preferences", title: "Campus", icon: "college", hint: "Size, location & aid" },
+] as const;
+
 export function ProfileEditor({
   initial,
 }: {
   initial: ProfileEditorInitialProps;
 }) {
   const router = useRouter();
+
+  const [step, setStep] = React.useState(-1);
+  const editor = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    function sync() {
+      const id = location.hash.slice(1);
+      const index = steps.findIndex((item) => item.id === id);
+      setStep(index);
+      if (index >= 0 || id === "sections") {
+        requestAnimationFrame(() => {
+          editor.current?.scrollIntoView({ block: "start" });
+          editor.current?.querySelector<HTMLElement>("[data-step-link]")?.focus({ preventScroll: true });
+        });
+      }
+    }
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  const next = !initial.academics.gpaRaw ? 0 : !initial.academics.satStatus ? 1 :
+    !initial.activities.length ? 2 : !initial.honors.length ? 3 : 4;
+  const current = steps[step];
 
   // Academics & tests state
   const [schoolName, setSchoolName] = React.useState(initial.academics.schoolName);
@@ -268,6 +300,7 @@ export function ProfileEditor({
         return;
       }
       toast.success("Academics, tests, and college fit scores updated.");
+      if (location.hash === `#${steps[step].id}`) location.hash = steps[step + 1].id;
       router.refresh();
     } finally {
       setSavingAcademics(false);
@@ -377,6 +410,7 @@ export function ProfileEditor({
         return;
       }
       toast.success("Campus preferences saved and fit scores updated.");
+      location.hash = "sections";
       router.refresh();
     } finally {
       setSavingPrefs(false);
@@ -390,16 +424,50 @@ export function ProfileEditor({
   }
 
   return (
-    <div className="space-y-6">
-      {/* 1. Academics, GPA, Major, Budget, SAT & English */}
-      <Card id="academics" className="scroll-mt-20 p-6">
+    <div ref={editor} className="scroll-mt-20 space-y-4">
+      {!current ? (
+        <div className="grid gap-4 lg:grid-cols-[1fr_1.55fr]">
+          <div className="flex items-center justify-between gap-1 rounded-[22px] bg-[#fdf1e8] p-5 md:p-6">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#c2410c]">Suggested step</p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight">{steps[next].title}</h2>
+              <p className="mt-1 text-sm text-ink-2">{steps[next].hint}</p>
+              <a data-step-link href={`#${steps[next].id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white no-underline">Continue</a>
+            </div>
+            <StudyImage name="folder" className="w-[36%] max-w-40" />
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {steps.map((item) => (
+              <a key={item.id} href={`#${item.id}`} className="flex flex-col items-start rounded-2xl border bg-surface p-3 no-underline hover:bg-subtle">
+                <ToolIcon name={item.icon} size="sm" />
+                <div><h2 className="mt-1 font-semibold text-ink">{item.title}</h2>
+                <p className="text-[13px] text-ink-2">{item.hint}</p></div>
+              </a>
+            ))}
+            <a href="/sat#scores" className="flex flex-col items-start rounded-2xl border bg-surface p-3 no-underline hover:bg-subtle">
+              <ToolIcon name="review" size="sm" />
+              <h2 className="mt-1 font-semibold text-ink">SAT scores</h2>
+              <p className="text-[13px] text-ink-2">Official results</p>
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-2 text-[13px] font-medium sm:text-sm">
+          <a data-step-link className="inline-flex min-h-11 items-center" href="#sections">All sections</a>
+          <span>Step {step + 1} of {steps.length}</span>
+          <a className="inline-flex min-h-11 items-center" href={`#${steps[step + 1]?.id ?? "sections"}`}>{steps[step + 1] ? "Next section" : "Overview"}</a>
+        </div>
+      )}
+      {(step === 0 || step === 1) && (
+      <Card className="rounded-2xl p-4 md:p-6">
         <form onSubmit={saveAcademics} className="space-y-6">
+          {step === 0 ? <>
           <div className="space-y-1">
             <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
-              Academics, scores &amp; English proof
+              Academics &amp; budget
             </h2>
             <p className="text-sm text-ink-2">
-              Saving recalculates your fit scores and Affordability Risk badges across your list.
+              Your grades and budget help estimate college fit.
             </p>
           </div>
 
@@ -523,8 +591,10 @@ export function ProfileEditor({
             </div>
           </div>
 
-          <div id="testing" className="scroll-mt-20 border-t pt-5">
+          </> : <>
+          <div>
             <h3 className="mb-3 text-sm font-semibold text-ink">SAT® details</h3>
+            <a className="mb-3 inline-block text-sm underline" href="/sat#scores">Add official section scores</a>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
                 <Label htmlFor="prof-sat-status">SAT status</Label>
@@ -682,6 +752,7 @@ export function ProfileEditor({
             </div>
           </div>
 
+          </>}
           <div className="flex justify-end">
             <Button
               type="submit"
@@ -689,14 +760,14 @@ export function ProfileEditor({
               aria-busy={savingAcademics}
               className="min-h-11 px-5"
             >
-              {savingAcademics ? "Saving..." : "Save academics & scores"}
+              {savingAcademics ? "Saving..." : "Save & continue"}
             </Button>
           </div>
         </form>
-      </Card>
+      </Card>)}
 
       {/* 2. Activities (up to 10) */}
-      <Card id="activities" className="scroll-mt-20 space-y-5 p-6">
+      {step === 2 && (<Card className="space-y-5 rounded-2xl p-4 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
@@ -846,10 +917,10 @@ export function ProfileEditor({
             </Button>
           </form>
         ) : null}
-      </Card>
+      </Card>)}
 
       {/* 3. Honors (up to 5) */}
-      <Card className="space-y-5 p-6">
+      {step === 3 && (<Card className="space-y-5 rounded-2xl p-4 md:p-6">
         <div>
           <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
             Honors &amp; awards ({initial.honors.length}/5)
@@ -887,7 +958,7 @@ export function ProfileEditor({
         ) : null}
 
         {initial.honors.length < 5 ? (
-          <form onSubmit={handleAddHonor} className="grid gap-3 border-t pt-4 sm:grid-cols-[1fr_160px_140px_auto] sm:items-end">
+          <form onSubmit={handleAddHonor} className="grid gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-[1fr_160px_140px_auto] sm:items-end">
             <div className="space-y-1">
               <Label htmlFor="honor-title">Honor title</Label>
               <Input
@@ -933,15 +1004,15 @@ export function ProfileEditor({
             </Button>
           </form>
         ) : null}
-      </Card>
+      </Card>)}
 
       {/* 4. Campus Preferences */}
-      <Card className="p-6">
+      {step === 4 && (<Card className="rounded-2xl p-4 md:p-6">
         <form onSubmit={savePreferences} className="space-y-5">
           <div>
             <h2 className="text-body font-semibold tracking-[-.01em] text-ink">Campus preferences</h2>
             <p className="text-sm text-ink-2">
-              Powers the 20% preferences signal in your fit score.
+              Campus preferences count for 20% of your fit score.
             </p>
           </div>
 
@@ -1005,7 +1076,7 @@ export function ProfileEditor({
             <label className="flex min-h-11 items-center gap-2.5 text-sm text-ink">
               <input
                 type="checkbox"
-                className="size-5"
+                className="size-5 accent-[#c2410c]"
                 checked={needAid}
                 onChange={(e) => setNeedAid(e.target.checked)}
               />
@@ -1014,7 +1085,7 @@ export function ProfileEditor({
             <label className="flex min-h-11 items-center gap-2.5 text-sm text-ink">
               <input
                 type="checkbox"
-                className="size-5"
+                className="size-5 accent-[#c2410c]"
                 checked={testOptionalOnly}
                 onChange={(e) => setTestOptionalOnly(e.target.checked)}
               />
@@ -1023,7 +1094,7 @@ export function ProfileEditor({
             <label className="flex min-h-11 items-center gap-2.5 text-sm text-ink">
               <input
                 type="checkbox"
-                className="size-5"
+                className="size-5 accent-[#c2410c]"
                 checked={earlyInterest}
                 onChange={(e) => setEarlyInterest(e.target.checked)}
               />
@@ -1043,7 +1114,7 @@ export function ProfileEditor({
             </Button>
           </div>
         </form>
-      </Card>
+      </Card>)}
     </div>
   );
 }
