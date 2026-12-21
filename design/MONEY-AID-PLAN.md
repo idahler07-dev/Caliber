@@ -60,3 +60,11 @@ Now:
 4. One plain bar per college showing what you'd pay, same colours. No legend needed.
 5. Removed: the sort and Per year / 4 years switches, the stacked bar, the budget line, the three-number strip.
 Links stay (net price calculator, CSS Profile, ISFAA form tag) as quiet text links under each college.
+
+## Round 3 (Dec 21, Daler: "make it more illustrative")
+1. A receipt for the cheapest college beside the answer, after OnePrep's cost receipt: it prints out of a dark slot,
+   shows the logo, "What you'd pay a year" big, then Full cost, Average aid (green, minus) and You pay, with a torn edge.
+2. Each college's bar is now the whole cost, split in two: green for what its average aid covers, dark for what's left
+   for you (orange when that is over budget). The labels sit right under their part ("Aid covers $58,900",
+   "You pay $25,700"), so no key is needed.
+3. The fit shows as a chip under the big number: "Fits budget" or "$8,000 over".

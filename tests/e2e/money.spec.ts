@@ -40,7 +40,7 @@ async function order(page: Page): Promise<string[]> {
     .map((x) => x.n);
 }
 
-test("money answers at a glance and lists colleges cheapest first at 320, 390 and 1440 wide", async ({ page }) => {
+test("money answers at a glance, shows a receipt and lists colleges cheapest first at 320, 390 and 1440 wide", async ({ page }) => {
   test.skip(test.info().project.name !== "laptop", "one shared student: runs once, sizes set below");
   const added: string[] = [];
   for (const id of await ids()) {
@@ -51,8 +51,9 @@ test("money answers at a glance and lists colleges cheapest first at 320, 390 an
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: width < 800 ? 844 : 900 });
       await page.goto("/money");
-      // The answer in words comes first
+      // The answer in words comes first, with a receipt for the cheapest college
       await expect(page.getByTestId("money-answer")).toContainText(/costs you the least: about \$[\d,]+ a year/);
+      await expect(page.getByTestId("money-receipt")).toContainText("You pay");
 
       const item = page.getByTestId("money-row");
       for (const n of Object.values(NAMES)) await expect(item.filter({ hasText: n }).first()).toBeVisible();
@@ -66,8 +67,11 @@ test("money answers at a glance and lists colleges cheapest first at 320, 390 an
       // One number per college, and the sum behind it in words
       const grinnell = item.filter({ hasText: NAMES.grinnell }).first();
       await expect(grinnell).toContainText("$25,700");
-      await expect(grinnell).toContainText("$84,600 cost");
-      await expect(grinnell).toContainText("$58,900 avg aid");
+      await expect(grinnell).toContainText("Full cost $84,600");
+      // The picture: the bar is the full cost, split into what aid covers and what's left
+      await expect(grinnell.getByRole("img", { name: /\$58,900 of the \$84,600 cost is covered by average aid, leaving \$25,700 for you/ })).toBeVisible();
+      await expect(grinnell).toContainText("Aid covers $58,900");
+      await expect(grinnell).toContainText("You pay $25,700");
 
       // Links kept: the college's own calculator and College Board's CSS Profile site
       await expect(grinnell.getByRole("link", { name: /net price calculator/ })).toHaveAttribute("href", /^https?:\/\//);

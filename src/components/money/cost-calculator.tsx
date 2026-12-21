@@ -1,18 +1,20 @@
 "use client";
 
 /*
- * Money & aid (design/MONEY-AID-PLAN.md, round 2, Dec 21: "clear at a glance").
+ * Money & aid (design/MONEY-AID-PLAN.md, rounds 2 and 3, Dec 21: "clear at a glance", "more illustrative").
  * - One answer on top, in words: which college costs you the least, and how many
  *   fit your budget. The budget field sits right beside it.
  * - Then every college, cheapest first, with one big number: what you'd pay a
  *   year after the college's average aid for international students. Under the
  *   name, the sum in plain words: cost minus aid.
- * - One plain bar per college: what you'd pay, green when it fits your budget,
- *   orange when it doesn't.
+ * - A receipt for the cheapest college (after OnePrep's cost receipt), and per
+ *   college a bar that is the whole cost, split into what aid covers (green) and
+ *   what's left for you (dark, orange when over budget), labelled right under it.
  * - Links kept: the college's net price calculator, College Board's CSS Profile
  *   page, and an ISFAA tag (each college's own form).
  */
 import * as React from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlays";
@@ -20,7 +22,7 @@ import { ExternalLink } from "@/components/ui/icons";
 import { CollegeLogo } from "@/components/ui/data";
 import { SelectSheet } from "@/components/ui/SelectSheet";
 import { formatBudget, parseUsd } from "@/lib/budget";
-import { formatUsd, pct, sortByMoney, yearlyCost } from "@/lib/money";
+import { formatUsd, sortByMoney, yearlyCost } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 export type MoneyRow = {
@@ -43,21 +45,99 @@ export type MoneyRow = {
 /** College Board's own CSS Profile page for international students. */
 export const CSS_PROFILE_URL = "https://cssprofile.collegeboard.org/international-students";
 
-/* The sum under each name, in plain words. */
-function sumLine(r: MoneyRow) {
-  const { cost, aid } = yearlyCost(r);
+/* Under each name: the full price, in plain words. */
+function costLine(r: MoneyRow) {
+  const { cost } = yearlyCost(r);
   if (cost == null) return <>Cost not published yet</>;
-  if (aid > 0)
-    return (
-      <>
-        <span className="num">{formatUsd(cost)}</span> cost <span aria-hidden="true">−</span>
-        <span className="sr-only">minus</span> <span className="num text-ok-ink">{formatUsd(aid)}</span> avg aid
-      </>
-    );
   return (
     <>
-      <span className="num">{formatUsd(cost)}</span> cost · {r.givesIntlAid ? "aid amount not published" : "no aid for international students"}
+      Full cost <span className="num">{formatUsd(cost)}</span> a year
     </>
+  );
+}
+
+/*
+ * The picture of one college's year: the whole bar is the full cost; the green
+ * part is what its average aid covers, the dark part is what's left for you.
+ * The labels sit right under their own part, so no key is needed.
+ */
+function SplitBar({ r, ok }: { r: MoneyRow; ok: boolean | null }) {
+  const { cost, aid, pay } = yearlyCost(r);
+  if (cost == null || pay == null) return null;
+  const aidPct = aid > 0 ? Math.min(100, (aid / cost) * 100) : 0;
+  const payTone = ok === false ? "bg-brand" : "bg-action";
+  return (
+    <div data-testid="split-bar">
+      <div
+        role="img"
+        aria-label={aid > 0 ? `${formatUsd(aid)} of the ${formatUsd(cost)} cost is covered by average aid, leaving ${formatUsd(pay)} for you` : `No aid: you pay the full ${formatUsd(cost)}`}
+        className="flex h-3.5 overflow-hidden rounded-full bg-surface-2"
+      >
+        {aidPct > 0 ? <span className="h-full bg-ok" style={{ width: `${aidPct}%` }} /> : null}
+        {pay > 0 ? <span className={cn("h-full", payTone, aidPct > 0 && "border-l-2 border-surface")} style={{ width: `${Math.max(1.5, 100 - aidPct)}%` }} /> : null}
+      </div>
+      <div className="mt-1.5 flex items-start justify-between gap-3 text-[12.5px] leading-4">
+        {aid > 0 ? (
+          <span className="flex items-center gap-1.5 text-ok-ink">
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-ok" />
+            <span>
+              Aid covers <span className="num font-medium">{formatUsd(aid)}</span>
+            </span>
+          </span>
+        ) : (
+          <span className="text-ink-muted">{r.givesIntlAid ? "Aid amount not published" : "No aid for international students"}</span>
+        )}
+        <span className={cn("flex shrink-0 items-center gap-1.5 text-right", ok === false ? "text-brand-deep" : "text-ink")}>
+          <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", payTone)} />
+          <span>
+            You pay <span className="num font-medium">{formatUsd(pay)}</span>
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* The receipt for the cheapest college, after OnePrep's cost receipt: it prints out of a slot. */
+function Receipt({ r }: { r: MoneyRow }) {
+  const still = useReducedMotion();
+  const { cost, aid, pay } = yearlyCost(r);
+  if (cost == null || pay == null) return null;
+  return (
+    <figure aria-label={`Receipt for ${r.name}`} data-testid="money-receipt" className="relative mx-auto w-full max-w-[300px]">
+      <div aria-hidden="true" className="relative z-10 h-4 rounded-full bg-action shadow-[0_2px_6px_rgba(0,0,0,0.25)]" />
+      <div className="-mt-2 overflow-hidden px-3">
+        <motion.div
+          initial={still ? false : { y: "-100%" }}
+          animate={{ y: 0 }}
+          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+          className="relative bg-surface px-5 pt-6 pb-7 shadow-[0_0_0_1px_var(--line),0_10px_24px_-12px_rgba(17,17,17,0.25)] [mask:conic-gradient(from_-45deg_at_bottom,#0000,#000_1deg_89deg,#0000_90deg)_50%/14px_100%]"
+        >
+          <div className="flex items-center gap-2.5">
+            <CollegeLogo name={r.name} size={28} />
+            <span className="min-w-0 truncate text-[13px] font-medium text-ink">{r.name}</span>
+          </div>
+          <p className="mt-4 text-[12px] text-ink-muted">What you&apos;d pay a year</p>
+          <p className="num text-[32px] leading-10 font-semibold tracking-[-0.02em] text-ink">{formatUsd(pay)}</p>
+          <div aria-hidden="true" className="my-4 border-t border-dashed border-line-strong" />
+          <dl className="space-y-2 text-[13px]">
+            <div className="flex justify-between gap-3">
+              <dt className="text-ink-2">Full cost</dt>
+              <dd className="num text-ink">{formatUsd(cost)}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-ink-2">Average aid</dt>
+              <dd className="num text-ok-ink">{aid > 0 ? `− ${formatUsd(aid)}` : formatUsd(0)}</dd>
+            </div>
+          </dl>
+          <div aria-hidden="true" className="my-4 border-t border-dashed border-line-strong" />
+          <div className="flex justify-between gap-3 text-[14px] font-semibold text-ink">
+            <span>You pay</span>
+            <span className="num">{formatUsd(pay)}</span>
+          </div>
+        </motion.div>
+      </div>
+    </figure>
   );
 }
 
@@ -119,13 +199,13 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
   const cheapest = priced[0] ?? null;
   const cheapestPay = cheapest ? (yearlyCost(cheapest).pay ?? 0) : null;
   const within = budget != null ? priced.filter((r) => (yearlyCost(r).pay ?? 0) <= budget).length : null;
-  const top = Math.max(1, ...priced.map((r) => yearlyCost(r).pay ?? 0), budget ?? 0);
 
   return (
     <div className="space-y-6">
       {/* The answer, in words, with the budget beside it */}
-      <section aria-label="Summary" data-testid="money-answer" className="grid gap-5 rounded-[16px] border border-line bg-surface p-5 max-sm:p-4 md:grid-cols-[minmax(0,1fr)_260px] md:items-center">
-        <div className="min-w-0">
+      <section aria-label="Summary" className="grid items-center gap-6 rounded-[20px] border border-line bg-[linear-gradient(135deg,var(--surface)_0%,var(--surface)_55%,var(--color-brand-tint)_100%)] p-6 max-sm:p-4 md:grid-cols-[minmax(0,1fr)_300px] md:gap-10 md:p-8">
+        <div className="min-w-0 space-y-6" data-testid="money-answer">
+        <div>
           {cheapest && cheapestPay != null ? (
             <p className="text-[20px] leading-7 font-semibold tracking-[-0.015em] text-balance text-ink max-sm:text-[18px] max-sm:leading-[26px]">
               {cheapest.name} costs you the least: about <span className="num">{formatUsd(cheapestPay)}</span> a year.
@@ -146,7 +226,7 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
             )}
           </p>
         </div>
-        <div>
+        <div className="max-w-[300px]">
           <label htmlFor="budget" className="text-[13px] font-medium text-ink-2">
             Your budget per year
           </label>
@@ -166,6 +246,8 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
             {saved === "saving" ? "Saving…" : "Saved to your profile. Parents never see it."}
           </p>
         </div>
+        </div>
+        {cheapest ? <Receipt r={cheapest} /> : null}
       </section>
 
       {/* Every college, cheapest first, one number each */}
@@ -184,25 +266,24 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
                   <CollegeLogo name={r.name} size={36} />
                   <div className="min-w-0 flex-1">
                     <div className="text-[15px] leading-5 font-medium text-ink">{r.name}</div>
-                    <div className="mt-0.5 text-[13px] leading-[18px] text-ink-muted">{sumLine(r)}</div>
+                    <div className="mt-0.5 text-[13px] leading-[18px] text-ink-muted">{costLine(r)}</div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <div className={cn("num text-[20px] leading-7 font-semibold tracking-[-0.01em]", ok === true ? "text-ok-ink" : ok === false ? "text-brand-deep" : "text-ink")}>
-                      {pay != null ? formatUsd(pay) : "—"}
-                    </div>
-                    <div className="text-[12px] leading-4 text-ink-muted">
-                      {pay == null ? "unknown" : ok === true ? "a year · fits" : ok === false ? `a year · ${formatUsd(pay - (budget ?? 0))} over` : "a year"}
-                    </div>
+                    <div className="num text-[20px] leading-7 font-semibold tracking-[-0.01em] text-ink">{pay != null ? formatUsd(pay) : "—"}</div>
+                    {pay == null ? (
+                      <div className="text-[12px] leading-4 text-ink-muted">unknown</div>
+                    ) : ok === true ? (
+                      <span className="mt-0.5 inline-flex h-[22px] items-center rounded-full bg-ok-bg px-2 text-[12px] font-medium whitespace-nowrap text-ok-ink">Fits budget</span>
+                    ) : ok === false ? (
+                      <span className="num mt-0.5 inline-flex h-[22px] items-center rounded-full bg-brand-tint px-2 text-[12px] font-medium whitespace-nowrap text-brand-deep">{formatUsd(pay - (budget ?? 0))} over</span>
+                    ) : (
+                      <div className="text-[12px] leading-4 text-ink-muted">a year</div>
+                    )}
                   </div>
                 </div>
-                {pay != null ? (
-                  <div aria-hidden="true" className="mt-3 ml-12 h-2 rounded-full bg-surface-2 min-[360px]:ml-[68px]">
-                    <div
-                      className={cn("h-full rounded-full", ok === true ? "bg-ok" : ok === false ? "bg-brand" : "bg-action")}
-                      style={{ width: `${Math.max(2, pct(pay, top))}%` }}
-                    />
-                  </div>
-                ) : null}
+                <div className="mt-3 ml-12 min-[360px]:ml-[68px]">
+                  <SplitBar r={r} ok={ok} />
+                </div>
                 {r.aidNote || r.reported || r.netPriceCalcUrl || r.css || r.isfaa ? (
                   <div className="mt-3 ml-12 space-y-1.5 min-[360px]:ml-[68px]">
                     {r.aidNote ? <p className="text-[12.5px] leading-[18px] text-ink-muted">{r.aidNote}</p> : null}
