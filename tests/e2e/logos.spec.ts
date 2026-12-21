@@ -51,9 +51,9 @@ test.describe("signed in", () => {
     await expectLoaded(page.getByRole("img", { name: "College Board logo" }));
   });
 
-  test("practice filters mark the Bluebook switch with its logo", async ({ page }) => {
+  test("practice filters keep the Bluebook switch plain, with no logo", async ({ page }) => {
     await page.goto("/sat/practice");
-    await expectLoaded(page.locator('img[data-org-logo="bluebook"]'));
     await expect(page.getByText("Skip Bluebook test questions")).toBeVisible();
+    await expect(page.locator('img[data-org-logo="bluebook"]')).toHaveCount(0);
   });
 });

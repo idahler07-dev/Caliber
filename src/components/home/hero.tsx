@@ -33,7 +33,7 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
     >
       <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_340px]">
         <div className="relative z-10 p-7 max-sm:p-5">
-          <h2 className="text-[22px] leading-[30px] font-semibold tracking-[-0.015em] text-ink">{title}</h2>
+          <h2 className="text-[22px] leading-[30px] font-semibold tracking-[-0.015em] text-balance text-ink max-sm:text-[19px] max-sm:leading-7">{title}</h2>
           <ul className="mt-4 flex flex-col gap-2.5">
             {steps.map((s, i) => (
               <motion.li
@@ -44,7 +44,7 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
               >
                 <Link href={s.href} className="group flex items-center gap-3 text-[15px] leading-6 no-underline">
                   {s.done ? (
-                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ink text-on-night">
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ok text-white">
                       <Check className="size-3" aria-hidden="true" />
                     </span>
                   ) : (

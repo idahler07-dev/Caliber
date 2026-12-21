@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
 import { MeterBar } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/states";
+import { SectionHead } from "@/components/ui/section-head";
 import { FileText } from "@/components/ui/icons";
 import { PromptPicker } from "./prompt-picker";
 import { PlatformLogo, PlatformLogoChoice, platformIdForStored } from "./platform-logo";
@@ -73,10 +74,8 @@ export function EssayLibrary({
 
   return (
     <div className="space-y-10">
-      <section aria-labelledby="my-essays" className="space-y-3">
-        <h2 id="my-essays" className="text-body font-semibold tracking-[-.01em] text-ink">
-          My essays
-        </h2>
+      <section aria-labelledby="my-essays">
+        <SectionHead id="my-essays" icon="essay" title="My essays" />
         {essays.length === 0 ? (
           <EmptyState
             icon={<FileText className="size-5" aria-hidden="true" />}
@@ -128,10 +127,8 @@ export function EssayLibrary({
         )}
       </section>
 
-      <section aria-labelledby="start" className="space-y-3">
-        <h2 id="start" className="text-body font-semibold tracking-[-.01em] text-ink">
-          Start from a prompt
-        </h2>
+      <section aria-labelledby="start">
+        <SectionHead id="start" icon="reference" title="Start from a prompt" />
         <PromptPicker
           listCollegeNames={listColleges.map((c) => c.name)}
           busyKey={busy}
@@ -139,10 +136,8 @@ export function EssayLibrary({
         />
       </section>
 
-      <section aria-labelledby="custom" className="space-y-3">
-        <h2 id="custom" className="text-body font-semibold tracking-[-.01em] text-ink">
-          Add another prompt
-        </h2>
+      <section aria-labelledby="custom">
+        <SectionHead id="custom" icon="recommendations" title="Add another prompt" />
         <Card>
           <form
             className="space-y-4"

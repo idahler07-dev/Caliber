@@ -9,6 +9,7 @@ import { Grow } from "@/components/ui/bento";
 import type { AidFormStatus, DeadlineState } from "@/lib/admissions/tracker";
 import { nextStatuses, statusLabel } from "@/lib/admissions/tracker";
 import { cn } from "@/lib/utils";
+import { SectionHead } from "@/components/ui/section-head";
 import { Button } from "@/components/ui/button";
 import { Card, NativeSelect } from "@/components/ui/controls";
 import { CollegeLogo, StepsBar } from "@/components/ui/data";
@@ -224,8 +225,8 @@ export function ApplicationsView({
   return (
     <div className="space-y-6">
       {startable.length > 0 ? (
-        <section aria-labelledby="start-title" className="flex flex-col gap-2">
-          <h2 id="start-title" className="t-h2 text-ink">Start an application</h2>
+        <section aria-labelledby="start-title" className="flex flex-col">
+          <SectionHead id="start-title" icon="college" title="Start an application" />
           <ul className="divide-y divide-line overflow-hidden rounded-[12px] border border-line bg-surface">
             {startable.map((s) => (
               <li key={s.collegeId}>

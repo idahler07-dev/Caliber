@@ -40,6 +40,7 @@ export default async function MoneyPage() {
       isfaa: c.aid?.isfaaAccepted ?? false,
       css: c.aid?.cssProfileRequired ?? false,
       netPriceCalcUrl: c.aid?.netPriceCalcUrl ?? null,
+      aidNote: c.aid?.aidDeadlineNote ?? null,
       reported: sum.shown && sum.count >= MIN_REPORTS && sum.median != null ? { median: sum.median, count: sum.count } : null,
     };
   });

@@ -88,10 +88,12 @@ test("practice: filters, mark for review and cross out", async ({ page }) => {
   await page.getByRole("button", { name: "Cross out choice A" }).click();
   await expect(page.getByRole("button", { name: "Restore choice A" })).toBeVisible();
   await shoot(page, "practice-tools");
-  await page.getByRole("button", { name: "Filters", exact: true }).click();
-  await page.getByRole("button", { name: "Hard", exact: true }).click();
-  await page.getByRole("button", { name: "Apply filters" }).click();
-  await expect(page.getByTestId("player").or(page.getByText("No questions match"))).toBeVisible();
+  // Exit goes back to the setup; a new level starts a fresh full-screen set
+  await page.getByRole("button", { name: "Exit" }).click();
+  await expect(page.getByTestId("player")).toBeHidden();
+  await page.getByLabel("Level").selectOption("3");
+  await page.getByRole("button", { name: "Start practice" }).click();
+  await expect(page.getByTestId("player")).toBeVisible();
 });
 
 test("practice test: Bluebook screens, timer hide, check page, then results", async ({ page }) => {

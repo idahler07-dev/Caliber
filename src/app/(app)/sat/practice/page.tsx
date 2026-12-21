@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/layout";
 import { PracticeClient } from "@/components/sat/practice-client";
 import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
 import { SKILL_SLUGS } from "@/lib/sat/skills";
@@ -16,7 +17,8 @@ export default async function PracticePage({
   const parsedStatus: BankStatus = status === "unseen" || status === "missed" ? status : "all";
   const parsedExcludeBluebook = excludeBluebook === "1" || excludeBluebook === "true";
   return (
-    <div>
+    <div className="space-y-8">
+      <PageHeader kicker="Prepare · SAT" title="Practice" lede="Hint first, then the full explanation." />
       <PracticeClient
         initialSkills={parsedSkills}
         initialSource={parsedSource}
