@@ -108,13 +108,25 @@ function useTypewriter(text: string | null, on: boolean) {
   return { shown: words.slice(0, n).join(""), done: n >= words.length };
 }
 
-export function CalChat({ path = "/cal", initialText = "", firstName }: { path?: string; initialText?: string; firstName?: string }) {
+export function CalChat({
+  path = "/cal",
+  initialText = "",
+  firstName,
+  starters = [],
+  openChat = false,
+}: {
+  path?: string;
+  initialText?: string;
+  firstName?: string;
+  starters?: string[]; // the start screen's questions, sent from the server so it paints at once
+  openChat?: boolean; // the address names a chat (?c=): wait for it rather than flash the start screen
+}) {
   const [messages, setMessages] = React.useState<Msg[]>([]);
   const [convoId, setConvoId] = React.useState<string | null>(null);
-  const [suggestions, setSuggestions] = React.useState<string[]>([]);
+  const [suggestions, setSuggestions] = React.useState<string[]>(starters);
   const [left, setLeft] = React.useState<number | null>(null);
   const [ai, setAi] = React.useState<boolean | null>(null);
-  const [loaded, setLoaded] = React.useState(false);
+  const [loaded, setLoaded] = React.useState(!openChat);
   const [text, setText] = React.useState(initialText);
   const [busy, setBusy] = React.useState(false);
   const [capped, setCapped] = React.useState(false);
@@ -140,7 +152,7 @@ export function CalChat({ path = "/cal", initialText = "", firstName }: { path?:
           setMessages(d.conversation.messages);
           setConvoId(d.conversation.id);
         }
-        setSuggestions(d.suggestions ?? []);
+        if (Array.isArray(d.suggestions) && d.suggestions.length) setSuggestions(d.suggestions);
         setLeft(d.status?.left ?? null);
         setAi(Boolean(d.status?.ai));
         setCapped(Boolean(d.status?.ai) && (d.status?.left ?? 1) <= 0);
