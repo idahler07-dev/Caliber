@@ -87,7 +87,7 @@ export function LandingNav({ search = false, inner = "max-w-[1240px] px-5 md:px-
           </nav>
 
           <div className="flex items-center gap-2">
-            {search ? <CommandSearch className="hidden md:inline-flex" /> : null}
+            {search ? <CommandSearch /> : null}
             <Button asChild variant="ghost" className="hidden md:inline-flex">
               <Link href="/sign-in">Sign in</Link>
             </Button>
