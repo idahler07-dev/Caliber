@@ -123,10 +123,18 @@ test("on a phone the SAT row uses one shared axis", async ({ page }, info) => {
   await expectNoSidewaysScroll(page);
 });
 
-test("on a laptop the SAT scale is labelled once for the row", async ({ page }, info) => {
+test("on a laptop every SAT bar carries its own ruler", async ({ page }, info) => {
   test.skip(info.project.name !== "laptop", "laptop only");
   await page.goto(`/colleges/compare?c=${four.join(",")}`);
   const table = page.getByRole("table", { name: "College comparison" });
-  await expect(table.getByText("1600", { exact: true })).toHaveCount(0);
-  await expect(table.getByText(/^Scale (800|1000)–1600$/)).toBeVisible();
+  const bars = table.locator('[data-slot="sat-bar"]').locator("visible=true");
+  await expect(bars.first()).toBeVisible();
+  const n = await bars.count();
+  for (let i = 0; i < n; i++) {
+    const ticks = bars.nth(i).locator('[data-slot="sat-ticks"]');
+    await expect(ticks.getByText(/^(800|1000)$/)).toHaveCount(1);
+    await expect(ticks.getByText("1600", { exact: true })).toBeVisible();
+  }
+  // The row label shows the student's score key, or a link to add one.
+  await expect(table.getByText(/^You \d{3,4}$/).or(table.getByRole("link", { name: "Add your SAT" }))).toBeVisible();
 });
