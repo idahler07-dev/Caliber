@@ -24,6 +24,9 @@ test("shows the colleges asked for, side by side, with the rows a student needs"
   for (const row of ["Cost per year", "Admit rate", "SAT middle 50%", "Aid for you"]) {
     await expect(page.getByText(row, { exact: true }).locator("visible=true").first(), row).toBeVisible();
   }
+  // Aid is one plain verdict; the old affordability notes under cost are gone.
+  await expect(page.getByText(/^(Likely affordable|Depends on full aid|Budget stretch)$/)).toHaveCount(0);
+  await expect(page.getByText(/^(Aid likely covers it|Only with full aid|Over budget)$/).locator("visible=true").first()).toBeVisible();
   await expect(page.locator('[data-slot="category-tag"]').locator("visible=true")).toHaveCount(2);
   // Admit rate is one whole percent, never "1 in N".
   await expect(page.getByText(/^1 in \d+$/)).toHaveCount(0);
@@ -87,13 +90,43 @@ test.describe("signed out", () => {
   });
 });
 
-test("on a phone nothing scrolls sideways, even with four colleges", async ({ page }, info) => {
-  test.skip(info.project.name !== "phone", "phone only");
+test("marks the cheapest college", async ({ page }) => {
   await page.goto(`/colleges/compare?c=${four.join(",")}`);
+  await expect
+    .poll(() => page.locator('[data-slot="best-tag"]', { hasText: "Lowest" }).locator("visible=true").count())
+    .toBeGreaterThanOrEqual(1);
+});
+
+async function expectNoSidewaysScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   const wide = await page.evaluate(() =>
     [...document.querySelectorAll("main *")].filter((el) => el.scrollWidth > el.clientWidth + 1 && ["auto", "scroll"].includes(getComputedStyle(el).overflowX)).length,
   );
   expect(wide, "no sideways-scrolling boxes").toBe(0);
+}
+
+test("on a phone nothing scrolls sideways, even with four colleges", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "phone only");
+  await page.goto(`/colleges/compare?c=${four.join(",")}`);
+  await expectNoSidewaysScroll(page);
+});
+
+test("on a phone the SAT row uses one shared axis", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "phone only");
+  await page.goto(`/colleges/compare?c=${four.join(",")}`);
+  await expect(page.getByTestId("sat-axis")).toHaveCount(1);
+  await expect(page.getByText(/^1 in \d+$/)).toHaveCount(0);
+  // The dashed "You" line only shows when the student has an SAT on their profile.
+  expect(await page.getByTestId("sat-you-line").count()).toBeLessThanOrEqual(1);
+  await page.getByText("More details").locator("visible=true").click();
+  await expectNoSidewaysScroll(page);
+});
+
+test("on a laptop the SAT scale is labelled once for the row", async ({ page }, info) => {
+  test.skip(info.project.name !== "laptop", "laptop only");
+  await page.goto(`/colleges/compare?c=${four.join(",")}`);
+  const table = page.getByRole("table", { name: "College comparison" });
+  await expect(table.getByText("1600", { exact: true })).toHaveCount(0);
+  await expect(table.getByText(/^Scale (800|1000)–1600$/)).toBeVisible();
 });

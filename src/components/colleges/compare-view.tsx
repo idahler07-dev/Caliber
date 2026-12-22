@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Compass, Plus, X } from "@/components/ui/icons";
+import { ChevronDown, Compass, Plus, X } from "@/components/ui/icons";
 import type {
   AffordabilityRisk,
   ApplicationPlatform,
@@ -108,15 +108,17 @@ type DetailRow = {
 
 /* The facts most students decide on. Each gets room and a small picture. */
 const KEY_ROWS = ["cost", "admit", "sat", "aid"] as const;
-const KEY_LABEL: Record<(typeof KEY_ROWS)[number], { label: string; hint: string }> = {
+type KeyRow = (typeof KEY_ROWS)[number];
+const KEY_LABEL: Record<KeyRow, { label: string; hint?: string }> = {
   cost: { label: "Cost per year", hint: "Before aid" },
-  admit: { label: "Admit rate", hint: "Applicants who get in" },
-  sat: { label: "SAT middle 50%", hint: "Where you stand" },
+  admit: { label: "Admit rate" },
+  sat: { label: "SAT middle 50%" },
   aid: { label: "Aid for you", hint: "International students" },
 };
 
 /* Everything else waits behind "More details" so the page stays calm. */
 const DETAIL_ROWS: DetailRow[] = [
+  { id: "fullNeed", label: "Meets full need", render: (c) => formatBool(c.meetsFullNeedIntl) },
   { id: "testPolicy", label: "SAT policy", render: (c) => formatTestPolicy(c.testPolicy) },
   { id: "isfaa", label: "ISFAA accepted", render: (c) => formatBool(c.isfaaAccepted) },
   {
@@ -141,71 +143,40 @@ const DETAIL_ROWS: DetailRow[] = [
 const frac = (rate: number | null) => (rate == null ? null : rate > 1 ? rate / 100 : rate);
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-/* An 800 to 1600 ruler: the college's middle half is a solid orange pill, your score a ringed dot. */
-function SatScale({ lo, hi, you }: { lo: number; hi: number; you: number | null }) {
-  const pos = (v: number) => ((Math.min(1600, Math.max(800, v)) - 800) / 800) * 100;
-  const label = `Middle half scored ${lo} to ${hi}` + (you != null ? `; your score is ${you}` : "");
-  return (
-    <div role="img" aria-label={label} className={cn("w-full sm:max-w-[220px]", you != null && "pt-6")}>
-      <div className="relative h-3">
-        <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-track" />
-        <div
-          className="absolute inset-y-0 rounded-full bg-[linear-gradient(90deg,#ff7a33,var(--brand))] shadow-[0_1px_3px_rgba(201,55,0,.3)]"
-          style={{ left: `${pos(lo)}%`, width: `${Math.max(3, pos(hi) - pos(lo))}%` }}
-        />
-        {you != null ? (
-          <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${pos(you)}%` }}>
-            <span className="absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded-[6px] bg-ink px-1.5 py-px text-[10px] leading-4 font-semibold whitespace-nowrap text-white tabular-nums shadow-sm">
-              You {you}
-            </span>
-            <span className="block size-4 rounded-full bg-white shadow-[0_0_0_2.5px_var(--ink),0_1px_3px_rgba(0,0,0,.25)]" />
-          </div>
-        ) : null}
-      </div>
-      <div className="mt-1.5 flex justify-between text-[11px] text-muted-foreground tabular-nums">
-        <span>800</span>
-        <span>1600</span>
-      </div>
-    </div>
-  );
+type Tone = "ok" | "warn" | "bad";
+const TONE_TEXT: Record<Tone, string> = { ok: "text-ok-ink", warn: "text-warn-ink", bad: "text-bad-ink" };
+
+/* One SAT scale for the whole page, so every bar can be read against the same ruler. */
+function axisMin(colleges: CompareCollegeProp[], you: number | null): 800 | 1000 {
+  const lows = colleges.flatMap((c) => (c.sat25 != null ? [c.sat25] : []));
+  if (you != null) lows.push(you);
+  return lows.length > 0 && Math.min(...lows) < 1000 ? 800 : 1000;
+}
+const pct = (v: number, min: number) => ((Math.min(1600, Math.max(min, v)) - min) / (1600 - min)) * 100;
+const ticksFor = (min: number) => (min === 800 ? [800, 1200, 1600] : [1000, 1200, 1400, 1600]);
+
+function satVerdict(lo: number, hi: number, you: number | null): { text: string; tone: Tone } | null {
+  if (you == null) return null;
+  if (you > hi) return { text: `${you - hi} above range`, tone: "ok" };
+  if (you >= lo) return { text: "In range", tone: "ok" };
+  return { text: `${lo - you} below range`, tone: lo - you <= 100 ? "warn" : "bad" };
 }
 
-function satWhere(lo: number, hi: number, you: number | null): { text: string; tone: "ok" | "warn" | "bad" | "none" } {
-  if (you == null) return { text: "Add your SAT to see where you stand", tone: "none" };
-  if (you > hi) return { text: `You're ${you - hi} above`, tone: "ok" };
-  if (you >= lo) return { text: "You're inside the middle half", tone: "ok" };
-  return { text: `You're ${lo - you} below`, tone: lo - you > 100 ? "bad" : "warn" };
+const satLabel = (lo: number, hi: number, you: number | null) =>
+  `Middle 50% scored ${lo} to ${hi}` + (you != null ? `; your score ${you}` : "");
+
+function selectivity(p: number): string {
+  if (p < 15) return "Very selective";
+  if (p < 40) return "Selective";
+  if (p < 70) return "Less selective";
+  return "Most get in";
 }
 
-function selectivity(p: number): { text: string; tone: "ok" | "warn" | "bad" } {
-  if (p < 15) return { text: "Very selective", tone: "bad" };
-  if (p < 40) return { text: "Selective", tone: "warn" };
-  if (p < 70) return { text: "Less selective", tone: "ok" };
-  return { text: "Most get in", tone: "ok" };
-}
-
-const AFFORD: Record<CompareCollegeProp["fit"]["affordabilityRisk"], { text: string; tone: "ok" | "warn" | "bad" }> = {
-  LIKELY_AFFORDABLE: { text: "Likely affordable", tone: "ok" },
-  DEPENDS_ON_FULL_AID: { text: "Depends on full aid", tone: "warn" },
-  BUDGET_STRETCH: { text: "Budget stretch", tone: "bad" },
+const AID_VERDICT: Record<CompareCollegeProp["fit"]["affordabilityRisk"], { text: string; tone: Tone }> = {
+  LIKELY_AFFORDABLE: { text: "Aid likely covers it", tone: "ok" },
+  DEPENDS_ON_FULL_AID: { text: "Only with full aid", tone: "warn" },
+  BUDGET_STRETCH: { text: "Over budget", tone: "bad" },
 };
-
-const DOT = { ok: "bg-ok-dot", warn: "bg-warn-dot", bad: "bg-bad-dot", none: "bg-line-strong" } as const;
-function Dotted({ tone, children }: { tone: keyof typeof DOT; children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-2">
-      <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", DOT[tone])} />
-      {children}
-    </span>
-  );
-}
-
-function aidTone(c: CompareCollegeProp): "ok" | "warn" | "bad" | "none" {
-  if (c.intlAidPolicy === "UNKNOWN") return "none";
-  if (c.intlAidPolicy === "NONE") return "bad";
-  if (c.meetsFullNeedIntl) return "ok";
-  return "warn";
-}
 
 /** Admit rate is always one whole percent, the same on every page ("8%", "<1%"). */
 function admitText(rate: number | null): string | null {
@@ -215,53 +186,85 @@ function admitText(rate: number | null): string | null {
   return p < 1 ? "<1%" : `${Math.round(p)}%`;
 }
 
-type Parts = { value: React.ReactNode; visual?: React.ReactNode; note?: React.ReactNode };
+/* The best value in a row gets a small tag: lowest cost, highest admit rate.
+   Only when at least two colleges have the fact and they don't all tie. */
+type Best = { cost: Set<string>; admit: Set<string> };
+function winners(vals: { id: string; v: number }[], pick: "min" | "max"): Set<string> {
+  if (vals.length < 2) return new Set();
+  const nums = vals.map((x) => x.v);
+  const target = pick === "min" ? Math.min(...nums) : Math.max(...nums);
+  if (nums.every((n) => n === target)) return new Set();
+  return new Set(vals.filter((x) => x.v === target).map((x) => x.id));
+}
+function bestOf(colleges: CompareCollegeProp[]): Best {
+  const cost = colleges.flatMap((c) => (c.costOfAttendance != null ? [{ id: c.id, v: c.costOfAttendance }] : []));
+  const admit = colleges.flatMap((c) => {
+    const f = frac(c.admitRate);
+    if (f == null || f <= 0) return [];
+    const p = f * 100;
+    return [{ id: c.id, v: p < 1 ? 0.5 : Math.round(p) }];
+  });
+  return { cost: winners(cost, "min"), admit: winners(admit, "max") };
+}
 
-/* One fact for one college, split into its number, its little picture and a short note,
-   so the laptop columns and the phone rows show exactly the same thing. */
-function factParts(row: (typeof KEY_ROWS)[number], c: CompareCollegeProp, you: number | null): Parts | null {
+function BestTag({ children }: { children: React.ReactNode }) {
+  return (
+    <span data-slot="best-tag" className="inline-flex h-5 items-center rounded-full bg-brand-tint px-2 text-[12px] leading-4 font-semibold text-brand-deep">
+      {children}
+    </span>
+  );
+}
+
+type Fact = {
+  /** null means the fact isn't verified for this college. */
+  value: string | null;
+  tag?: string;
+  note?: string;
+  verdict?: { text: string; tone: Tone } | null;
+  range?: { lo: number; hi: number };
+};
+
+/* One fact for one college, so the laptop columns and the phone rows show exactly the same thing. */
+function keyFact(row: KeyRow, c: CompareCollegeProp, you: number | null, best: Best): Fact {
   if (row === "cost") {
-    if (c.costOfAttendance == null) return null;
-    const aff = AFFORD[c.fit.affordabilityRisk];
-    return { value: money(c.costOfAttendance), note: <Dotted tone={aff.tone}>{aff.text}</Dotted> };
+    return {
+      value: c.costOfAttendance != null ? money(c.costOfAttendance) : null,
+      tag: best.cost.has(c.id) ? "Lowest" : undefined,
+    };
   }
   if (row === "admit") {
     const text = admitText(c.admitRate);
     const f = frac(c.admitRate);
-    if (!text || f == null) return null;
-    const sel = selectivity(f * 100);
-    return { value: text, note: <Dotted tone={sel.tone}>{sel.text}</Dotted> };
+    if (!text || f == null) return { value: null };
+    return { value: text, note: selectivity(f * 100), tag: best.admit.has(c.id) ? "Highest" : undefined };
   }
   if (row === "sat") {
-    if (c.sat25 == null || c.sat75 == null) return c.testPolicy === "TEST_BLIND" ? { value: "Test-blind" } : null;
-    const where = satWhere(c.sat25, c.sat75, you);
-    return {
-      value: `${c.sat25}–${c.sat75}`,
-      visual: <SatScale lo={c.sat25} hi={c.sat75} you={you} />,
-      note: <Dotted tone={where.tone}>{where.text}</Dotted>,
-    };
+    if (c.sat25 == null || c.sat75 == null) return { value: c.testPolicy === "TEST_BLIND" ? "Test-blind" : null };
+    return { value: `${c.sat25}–${c.sat75}`, range: { lo: c.sat25, hi: c.sat75 }, verdict: satVerdict(c.sat25, c.sat75, you) };
   }
-  const tone = aidTone(c);
   return {
-    value: formatAidPolicy(c.intlAidPolicy),
-    note: (
-      <Dotted tone={tone}>
-        {c.meetsFullNeedIntl == null ? "Full need not verified" : c.meetsFullNeedIntl ? "Meets full need" : "Doesn't meet full need"}
-      </Dotted>
-    ),
+    value: c.intlAidPolicy === "UNKNOWN" ? null : formatAidPolicy(c.intlAidPolicy),
+    verdict: AID_VERDICT[c.fit.affordabilityRisk],
   };
 }
 
 const NOT_VERIFIED = <span className="text-[13px] text-muted-foreground">{en.brand.notVerified}</span>;
 
-function KeyValue({ row, c, you }: { row: (typeof KEY_ROWS)[number]; c: CompareCollegeProp; you: number | null }) {
-  const parts = factParts(row, c, you);
-  if (!parts) return NOT_VERIFIED;
+/* The college's middle 50% as one solid bar on the shared scale, your score a thin dark tick. */
+function SatBar({ lo, hi, you, min }: { lo: number; hi: number; you: number | null; min: number }) {
   return (
-    <div className="flex flex-col gap-2">
-      <span className={cn("font-semibold tracking-[-0.01em] text-ink tabular-nums", row === "aid" ? "text-[17px] leading-7" : "text-[20px] leading-7")}>{parts.value}</span>
-      {parts.visual}
-      {parts.note}
+    <div role="img" aria-label={satLabel(lo, hi, you)} className="relative h-4 w-full max-w-[240px]">
+      <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-track" />
+      <div
+        className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-brand"
+        style={{ left: `${pct(lo, min)}%`, width: `${Math.max(2, pct(hi, min) - pct(lo, min))}%` }}
+      />
+      {you != null ? (
+        <div
+          className="absolute top-0 h-4 w-0.5 -translate-x-1/2 rounded-full bg-ink shadow-[0_0_0_2px_#fff]"
+          style={{ left: `${pct(you, min)}%` }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -303,17 +306,17 @@ export function CompareView({
   }
 
   return (
-    <div className="flex flex-col gap-4 pb-14">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-sm text-ink-2 tabular-nums">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <p className="text-[13px] font-medium text-ink-2 tabular-nums">
           Comparing {colleges.length} of 4 colleges
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <NativeSelect wrapperClassName="w-auto"
-      aria-label="Add college to compare"
-      
-      value={pickSlug}
-      onChange={(e) => setPickSlug(e.target.value)}
+        </p>
+        <div className="flex items-center gap-2">
+          <NativeSelect
+            wrapperClassName="flex-1 md:w-[320px] md:flex-none"
+            aria-label="Add college to compare"
+            value={pickSlug}
+            onChange={(e) => setPickSlug(e.target.value)}
             disabled={colleges.length >= 4 || availableOptions.length === 0}
           >
             <option value="">
@@ -330,7 +333,7 @@ export function CompareView({
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            className="shrink-0"
             disabled={!pickSlug || colleges.length >= 4}
             onClick={handleAdd}
           >
@@ -359,18 +362,27 @@ export function CompareView({
       )}
 
       <p className="text-[13px] text-muted-foreground">
-        Fit is how well a college matches you, not your chance of getting in. Always confirm
-        requirements, aid policies, and deadlines on each college&apos;s own site.
+        Reach, Match and Safety show fit, not your chance of getting in. Confirm details on each college&apos;s own site.
       </p>
     </div>
   );
 }
 
+type LayoutProps = {
+  colleges: CompareCollegeProp[];
+  onRemove: (slug: string) => void;
+  you: number | null;
+  best: Best;
+  min: number;
+};
+
 function CompareGrid({ colleges, onRemove, you }: { colleges: CompareCollegeProp[]; onRemove: (slug: string) => void; you: number | null }) {
+  const best = bestOf(colleges);
+  const min = axisMin(colleges, you);
   return (
-    <div className="rounded-[16px] bg-white shadow-[0_0_0_1px_var(--border)]">
-      <CompareColumns colleges={colleges} onRemove={onRemove} you={you} />
-      <CompareStack colleges={colleges} onRemove={onRemove} you={you} />
+    <div className="overflow-hidden rounded-[16px] bg-white shadow-[0_0_0_1px_var(--border)]">
+      <CompareColumns colleges={colleges} onRemove={onRemove} you={you} best={best} min={min} />
+      <CompareStack colleges={colleges} onRemove={onRemove} you={you} best={best} min={min} />
     </div>
   );
 }
@@ -390,48 +402,80 @@ function RemoveButton({ c, onRemove, className }: { c: CompareCollegeProp; onRem
   );
 }
 
+const NUM_LG = "text-[26px] leading-8 font-semibold tracking-[-0.02em] text-ink tabular-nums";
+const AID_LG = "text-[20px] leading-7 font-semibold tracking-[-0.01em] text-ink";
+const NUM_SM = "text-[20px] leading-7 font-semibold text-ink tabular-nums";
+const AID_SM = "text-[17px] leading-6 font-semibold text-ink";
+
+function ColumnCell({ row, f, you, min }: { row: KeyRow; f: Fact; you: number | null; min: number }) {
+  return (
+    <div role="cell" className="flex min-w-0 flex-col items-start gap-2">
+      {f.value == null ? NOT_VERIFIED : <span className={row === "aid" ? AID_LG : NUM_LG}>{f.value}</span>}
+      {f.range ? <SatBar lo={f.range.lo} hi={f.range.hi} you={you} min={min} /> : null}
+      {f.note ? (
+        <div className="flex items-center gap-2">
+          <span className="text-[13px] text-muted-foreground">{f.note}</span>
+          {f.tag ? <BestTag>{f.tag}</BestTag> : null}
+        </div>
+      ) : f.tag ? (
+        <BestTag>{f.tag}</BestTag>
+      ) : null}
+      {f.verdict ? <span className={cn("text-[13px] leading-5 font-medium", TONE_TEXT[f.verdict.tone])}>{f.verdict.text}</span> : null}
+    </div>
+  );
+}
+
 /* Laptop and tablet: one column per college, the facts down the left. */
-function CompareColumns({ colleges, onRemove, you }: { colleges: CompareCollegeProp[]; onRemove: (slug: string) => void; you: number | null }) {
+function CompareColumns({ colleges, onRemove, you, best, min }: LayoutProps) {
   const cols = { "--n": colleges.length } as React.CSSProperties;
-  const grid = "grid gap-x-6 md:grid-cols-[150px_repeat(var(--n),minmax(0,1fr))] lg:grid-cols-[180px_repeat(var(--n),minmax(0,1fr))]";
+  const grid = "grid gap-x-8 md:grid-cols-[150px_repeat(var(--n),minmax(0,1fr))] lg:grid-cols-[180px_repeat(var(--n),minmax(0,1fr))]";
   return (
     <div className="max-md:hidden">
-      <div role="table" aria-label="College comparison" style={cols} className="px-7">
+      <div role="table" aria-label="College comparison" style={cols} className="px-8">
         <div role="row" className={cn(grid, "items-start border-b py-6")}>
           <span role="columnheader">
             <span className="sr-only">Fact</span>
           </span>
           {colleges.map((c) => (
-            <div role="columnheader" key={c.id} className="relative flex min-w-0 flex-col items-start gap-3 pr-9">
+            <div role="columnheader" key={c.id} className="relative flex min-w-0 flex-col items-start gap-3 pr-10">
               <CollegeLogo name={c.name} size={44} />
-              <div className="min-w-0">
-                <Link href={`/colleges/${c.slug}`} className="block text-[15px] leading-5 font-semibold text-ink no-underline underline-offset-4 hover:underline">
+              <div className="w-full min-w-0">
+                <Link href={`/colleges/${c.slug}`} className="line-clamp-2 min-h-10 text-[15px] leading-5 font-semibold text-ink no-underline underline-offset-4 hover:underline">
                   {c.name}
                 </Link>
-                <div className="mt-0.5 text-[13px] font-normal text-muted-foreground">{c.location}</div>
+                <div className="mt-0.5 truncate text-[13px] font-normal text-muted-foreground">{c.location}</div>
               </div>
               <CategoryTag category={c.fit.category} />
-              <RemoveButton c={c} onRemove={onRemove} className="absolute -top-2 -right-2" />
+              <RemoveButton c={c} onRemove={onRemove} className="absolute -top-1 -right-1" />
             </div>
           ))}
         </div>
         {KEY_ROWS.map((row) => (
-          <div role="row" key={row} className={cn(grid, "items-start border-b py-6 last:border-b-0")}>
+          <div role="row" key={row} className={cn(grid, "items-start border-b py-7 last:border-b-0")}>
             <div role="rowheader" className="flex flex-col">
-              <span className="text-sm font-medium text-ink">{KEY_LABEL[row].label}</span>
-              <span className="text-[13px] text-muted-foreground">{KEY_LABEL[row].hint}</span>
+              <span className="text-[13px] font-medium text-ink-2">{KEY_LABEL[row].label}</span>
+              {KEY_LABEL[row].hint ? <span className="text-[12px] text-muted-foreground">{KEY_LABEL[row].hint}</span> : null}
+              {row === "sat" ? (
+                <span className="mt-2 flex flex-col gap-1 text-[12px] text-muted-foreground tabular-nums">
+                  <span>Scale {min}–1600</span>
+                  {you != null ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span aria-hidden="true" className="h-3 w-0.5 rounded-full bg-ink" />
+                      You {you}
+                    </span>
+                  ) : null}
+                </span>
+              ) : null}
             </div>
             {colleges.map((c) => (
-              <div role="cell" key={c.id} className="min-w-0">
-                <KeyValue row={row} c={c} you={you} />
-              </div>
+              <ColumnCell key={c.id} row={row} f={keyFact(row, c, you, best)} you={you} min={min} />
             ))}
           </div>
         ))}
       </div>
       <details className="group border-t">
         <MoreSummary />
-        <div role="table" aria-label="More details" style={cols} className="px-7 pb-3">
+        <div role="table" aria-label="More details" style={cols} className="px-8 pb-3">
           {DETAIL_ROWS.map((row) => (
             <div role="row" key={row.id} className={cn(grid, "items-start border-t py-3.5 text-sm")}>
               <div role="rowheader" className="text-ink-2">
@@ -452,71 +496,190 @@ function CompareColumns({ colleges, onRemove, you }: { colleges: CompareCollegeP
 
 function MoreSummary() {
   return (
-    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-medium text-ink select-none md:px-7 [&::-webkit-details-marker]:hidden">
-      More details
-      <span className="text-[13px] font-normal text-muted-foreground group-open:hidden">Aid forms, essays, English, deadlines</span>
-      <span className="hidden text-[13px] font-normal text-muted-foreground group-open:inline">Hide</span>
+    <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium text-ink transition-colors select-none hover:bg-surface-2 md:px-8 [&::-webkit-details-marker]:hidden">
+      <span>More details</span>
+      <span className="flex items-center gap-2">
+        <span className="text-[13px] font-normal text-muted-foreground max-sm:hidden">Aid forms, essays, English, deadlines</span>
+        <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+      </span>
     </summary>
   );
 }
 
-/* Phone: no sideways scrolling. Each fact is a short list, one college per line. */
-function CompareStack({ colleges, onRemove, you }: { colleges: CompareCollegeProp[]; onRemove: (slug: string) => void; you: number | null }) {
-  const name = (c: CompareCollegeProp) => c.shortName || c.name;
+const shortName = (c: CompareCollegeProp) => c.shortName || c.name;
+
+/* Phone: every college's SAT range on one shared axis, with your score as one dashed line. */
+function SatChart({ colleges, you, min }: { colleges: CompareCollegeProp[]; you: number | null; min: number }) {
+  const withData = colleges.filter((c) => c.sat25 != null && c.sat75 != null);
+  const k = you == null ? 0 : withData.filter((c) => you >= (c.sat25 as number)).length;
+  const ticks = ticksFor(min);
+  const youPct = you == null ? null : pct(you, min);
+  /* 116px = the 104px name column plus the 12px gap, so the line sits on the bars' own scale. */
+  const youLeft = youPct == null ? undefined : `calc(116px + (100% - 116px) * ${youPct / 100})`;
   return (
-    <div className="md:hidden">
-      <ul className="flex flex-col divide-y px-5 py-2">
-        {colleges.map((c) => (
-          <li key={c.id} className="flex items-center gap-3 py-3">
-            <CollegeLogo name={c.name} size={36} />
-            <div className="min-w-0 flex-1">
-              <Link href={`/colleges/${c.slug}`} className="block truncate text-[15px] leading-5 font-semibold text-ink no-underline">
-                {c.name}
-              </Link>
-              <div className="truncate text-[13px] text-muted-foreground">{c.location}</div>
-            </div>
-            <CategoryTag category={c.fit.category} />
-            <RemoveButton c={c} onRemove={onRemove} className="-mr-2" />
-          </li>
-        ))}
-      </ul>
-      {KEY_ROWS.map((row) => (
-        <section key={row} aria-label={KEY_LABEL[row].label} className="border-t px-5 py-5">
-          <h3 className="text-sm font-medium text-ink">
-            <span>{KEY_LABEL[row].label}</span> <span className="font-normal text-muted-foreground">· {KEY_LABEL[row].hint}</span>
-          </h3>
-          <ul className="mt-3 flex flex-col gap-4">
+    <>
+      {you != null ? (
+        <p className="mt-1 text-[13px] text-ink-2">
+          Your {you} is in or above the middle 50% at {k} of {withData.length} colleges.
+        </p>
+      ) : (
+        <p className="mt-1 text-[13px] text-ink-2">
+          <Link href="/profile" className="font-medium text-ink underline underline-offset-4">
+            Add your SAT
+          </Link>{" "}
+          on your profile to see where you stand
+        </p>
+      )}
+      <div className="relative mt-4" data-testid="sat-chart">
+        <div data-testid="sat-axis" aria-hidden="true" className="grid grid-cols-[104px_1fr] gap-3">
+          <span />
+          <div className="relative h-4 text-[11px] text-muted-foreground tabular-nums">
+            {ticks.map((t, i) => (
+              <span
+                key={t}
+                className={cn("absolute top-0", i === 0 ? "translate-x-0" : i === ticks.length - 1 ? "-translate-x-full" : "-translate-x-1/2")}
+                style={{ left: `${pct(t, min)}%` }}
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="relative mt-2">
+          <ul className="flex flex-col gap-3">
             {colleges.map((c) => {
-              const parts = factParts(row, c, you);
+              const has = c.sat25 != null && c.sat75 != null;
               return (
-                <li key={c.id} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="flex min-w-0 items-center gap-2 text-sm text-ink-2">
+                <li key={c.id} className="grid grid-cols-[104px_1fr] items-center gap-3">
+                  <div className="min-w-0">
+                    <div className="flex min-w-0 items-center gap-1.5">
                       <CollegeLogo name={c.name} size={20} />
-                      <span className="truncate">{name(c)}</span>
-                    </span>
-                    <span className={cn("shrink-0 text-right tabular-nums", parts ? "text-[17px] leading-6 font-semibold text-ink" : "")}>
-                      {parts ? parts.value : NOT_VERIFIED}
-                    </span>
+                      <span className="truncate text-[13px] font-medium text-ink">{shortName(c)}</span>
+                    </div>
+                    {has ? (
+                      <div className="text-[12px] text-muted-foreground tabular-nums">
+                        {c.sat25}–{c.sat75}
+                      </div>
+                    ) : null}
                   </div>
-                  {parts?.visual}
-                  {parts?.note ? <div className="flex justify-end">{parts.note}</div> : null}
+                  {has ? (
+                    <div role="img" aria-label={satLabel(c.sat25 as number, c.sat75 as number, you)} className="relative h-2">
+                      <div className="absolute inset-0 rounded-full bg-track" />
+                      <div
+                        className="absolute inset-y-0 rounded-full bg-brand"
+                        style={{
+                          left: `${pct(c.sat25 as number, min)}%`,
+                          width: `${Math.max(2, pct(c.sat75 as number, min) - pct(c.sat25 as number, min))}%`,
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <span className="text-[12px] text-muted-foreground">{c.testPolicy === "TEST_BLIND" ? "Test-blind" : en.brand.notVerified}</span>
+                  )}
                 </li>
               );
             })}
           </ul>
+          {youLeft ? (
+            <span
+              aria-hidden="true"
+              data-testid="sat-you-line"
+              className="pointer-events-none absolute -top-1 -bottom-1 -translate-x-1/2 border-l-2 border-dashed border-ink"
+              style={{ left: youLeft }}
+            />
+          ) : null}
+        </div>
+        {youLeft ? (
+          <div aria-hidden="true" className="relative mt-1 h-5">
+            <span
+              className={cn(
+                "absolute top-0.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-ink tabular-nums",
+                (youPct as number) > 80 ? "-translate-x-full" : "-translate-x-1/2",
+              )}
+              style={{ left: youLeft }}
+            >
+              You {you}
+            </span>
+          </div>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+/* Phone: no sideways scrolling. Each fact is a short list, one college per line. */
+function CompareStack({ colleges, onRemove, you, best, min }: LayoutProps) {
+  return (
+    <div className="md:hidden">
+      <ul className="flex flex-col divide-y px-4 py-1">
+        {colleges.map((c) => (
+          <li key={c.id} className="flex items-center gap-3 py-3">
+            <CollegeLogo name={c.name} size={32} />
+            <div className="min-w-0 flex-1">
+              <Link href={`/colleges/${c.slug}`} className="block truncate text-[15px] leading-5 font-semibold text-ink no-underline">
+                {shortName(c)}
+              </Link>
+              <div className="truncate text-[13px] text-muted-foreground">{c.location}</div>
+            </div>
+            <CategoryTag category={c.fit.category} className="h-5 px-1.5 text-[12px]" />
+            <RemoveButton c={c} onRemove={onRemove} className="-mr-1.5" />
+          </li>
+        ))}
+      </ul>
+      {KEY_ROWS.map((row) => (
+        <section key={row} aria-label={KEY_LABEL[row].label} className="border-t px-4 py-6">
+          <h3 className="text-[15px] leading-6 font-semibold text-ink">
+            <span>{KEY_LABEL[row].label}</span>
+            {KEY_LABEL[row].hint ? <span className="font-normal text-muted-foreground"> · {KEY_LABEL[row].hint}</span> : null}
+          </h3>
+          {row === "sat" ? (
+            <SatChart colleges={colleges} you={you} min={min} />
+          ) : (
+            <ul className="mt-3 flex flex-col gap-3">
+              {colleges.map((c) => {
+                const f = keyFact(row, c, you, best);
+                const line2 =
+                  row === "admit" && f.note ? (
+                    <span className="flex items-center gap-1.5">
+                      <span className="text-[12px] text-muted-foreground">{f.note}</span>
+                      {f.tag ? <BestTag>{f.tag}</BestTag> : null}
+                    </span>
+                  ) : row === "aid" && f.verdict ? (
+                    <span className={cn("text-[12px] leading-4 font-medium", TONE_TEXT[f.verdict.tone])}>{f.verdict.text}</span>
+                  ) : f.tag ? (
+                    <span className="flex">
+                      <BestTag>{f.tag}</BestTag>
+                    </span>
+                  ) : null;
+                return (
+                  <li key={c.id} className="flex min-h-11 items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <CollegeLogo name={c.name} size={24} />
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <span className="truncate text-sm font-medium text-ink">{shortName(c)}</span>
+                        {line2}
+                      </div>
+                    </div>
+                    <span className={cn("shrink-0 text-right", f.value == null ? "" : row === "aid" ? AID_SM : NUM_SM)}>
+                      {f.value == null ? NOT_VERIFIED : f.value}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
       ))}
       <details className="group border-t">
         <MoreSummary />
-        <div className="flex flex-col px-5 pb-4">
+        <div className="flex flex-col px-4 pb-4">
           {DETAIL_ROWS.map((row) => (
             <div key={row.id} className="border-t py-3">
               <div className="text-[13px] font-medium text-ink-2">{row.label}</div>
               <ul className="mt-1.5 flex flex-col gap-1">
                 {colleges.map((c) => (
                   <li key={c.id} className="flex justify-between gap-3 text-sm">
-                    <span className="min-w-0 truncate text-muted-foreground">{name(c)}</span>
+                    <span className="min-w-0 truncate text-muted-foreground">{shortName(c)}</span>
                     <span className="text-right text-ink">{row.render(c)}</span>
                   </li>
                 ))}
