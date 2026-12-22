@@ -65,11 +65,12 @@ Landing, Home, Cal and Question bank were approved by Daler. For those four, pos
 
 Prices, payment setup, sign-in security, the logo, Cal's face, legal text, and official question content. Never commit keys.
 
-## Waiting on Daler
+## Decided on Dec 22
 
-These need his answer. Build around them; don't guess.
+Daler's answer to the open questions: "Just do whatever you think looks best." Claude's calls, which he can change:
 
-1. **Plan wording doesn't match.** Landing sells a "Test-date pass" and "10 practice questions a day". The app says "Season Pass" and gives 20 a day (`src/server/plans.ts`).
-2. **Landing shows prices, but the app says paid plans aren't open.** The landing button should match whichever is true.
-3. **Colour.** #131 turned the warm palette blue. The plan puts back the one in RULES.md (SYS-01). He can stop that before order 3.
-4. **`/sat/official` shows the College Board logo.** RULES.md allows only the words "College Board Bank" in the question bank. The order removes the logo.
+1. **Colour:** back to the warm cream and tangerine in RULES.md (SYS-01).
+2. **Plan wording** follows the app's code: "Season Pass", and 20 practice questions a day on the free plan.
+3. **Prices stay as they are.** While paid plans are closed, the paid buttons on the landing page and in Settings say "Join the waitlist".
+4. **`/sat/official`** drops the College Board logo, as RULES.md requires.
+

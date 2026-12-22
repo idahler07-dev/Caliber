@@ -17,7 +17,7 @@ File: `components/cal-chat.tsx`. Keep the page.
 Aside is not used. Left column 220 with the four pages as rows, right column 640. Phone: tabs with equal padding; today the targets run from 28 to 86px wide.
 
 **SET-01 General.** Name, email (read only), time zone (search select), "Use my device's time zone" as a switch instead of a 24px link. Each saves on its own (SYS-30). Remove the grey Save bar.
-**SET-02 Billing.** Current plan in one row: "Free", "20 questions a day, 8 colleges". Then two cards 310 wide: Plus with `flag` bold corner, and the pass. Each: name, price only if Daler confirms it, four short lines with `Check`, one button. Now: "Join the waitlist" turns into "You're on the list". Both cards use the same button words. "Ask a parent to pay" is a row below with "Copy link".
+**SET-02 Billing.** Current plan in one row: "Free", "20 questions a day, 8 colleges". Then two cards 310 wide: Plus with `flag` bold corner, and the pass. Each: name, the same price as the landing page, four short lines with `Check`, one button. Now: "Join the waitlist" turns into "You're on the list". Both cards use the same button words. "Ask a parent to pay" is a row below with "Copy link".
 **SET-03 Parent access.** `voices` quiet corner in the top box: "Share your progress", "They see colleges, steps and dates. Never essays or budget." Fields Name and Email, button "Create link". Links as rows: name, "Active until Mar 22", "Copy", `More` with "Turn off".
 **SET-04 Your data.** `shield` quiet corner: "Download my data", button "Download". At the end, separate, "Delete account": one line, button in `danger` that opens the dialog where you type your email. The email field isn't on the page.
 **SET-05 Sign out** as a row at the bottom on phone.
@@ -99,7 +99,7 @@ File: `components/landing3/*`. Reference: `oneprep-landing/*`, PLAN-v3 sections 
 **LAND-09 Free tools.** Five tiles with quiet tile icons, 160 high. Delete the separate band that says "4 Free tools".
 **LAND-10 Proof numbers.** Show 72% and 88% once at most, and only if they come from real data; otherwise remove them and tell Daler.
 **LAND-11 Compare table.** Phone: two columns that fit, one row per point.
-**LAND-12 Pricing.** Segmented Monthly, Yearly, 40 high. Three cards of equal height. Numbers and names wait for Daler (see 00-START).
+**LAND-12 Pricing.** Segmented Monthly, Yearly, 40 high. Three cards of equal height. Keep the prices. Call the one-time plan "Season Pass" and the free limit "20 questions a day". While paid plans are closed, both paid buttons say "Join the waitlist".
 **LAND-13 Questions.** Five rows, SYS-25, one open at a time.
 **LAND-14 Closing.** `night` box, `flag` in tone night at 320px, side. "Start your plan", button "Start free".
 **LAND-15 Motion.** Each section comes in once: 16px up, 400ms, 60ms between parts. One scroll-driven section only (LAND-04). Nothing loops.
