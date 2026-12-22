@@ -150,10 +150,10 @@ const DETAIL_ROWS: DetailRow[] = [
 const frac = (rate: number | null) => (rate == null ? null : rate > 1 ? rate / 100 : rate);
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-function Bar({ pct, tone = "ink", label }: { pct: number; tone?: "ink" | "ok"; label: string }) {
+function Bar({ pct, label }: { pct: number; label: string }) {
   return (
     <div role="img" aria-label={label} className="h-1.5 w-full max-w-[160px] overflow-hidden rounded-full bg-track">
-      <div className={cn("h-full rounded-full", tone === "ok" ? "bg-ok" : "bg-ink-2")} style={{ width: `${Math.max(4, Math.min(100, pct))}%` }} />
+      <div className="h-full rounded-full bg-ink-2" style={{ width: `${Math.max(4, Math.min(100, pct))}%` }} />
     </div>
   );
 }
@@ -174,16 +174,15 @@ function aidTone(c: CompareCollegeProp): "ok" | "warn" | "bad" | "none" {
   return "warn";
 }
 
-function KeyValue({ row, c, maxCost, minCost }: { row: (typeof KEY_ROWS)[number]; c: CompareCollegeProp; maxCost: number; minCost: number | null }) {
+function KeyValue({ row, c, maxCost }: { row: (typeof KEY_ROWS)[number]; c: CompareCollegeProp; maxCost: number }) {
   const big = "text-[20px] leading-7 font-semibold tracking-[-0.01em] text-ink tabular-nums";
   const small = "text-[13px] text-muted-foreground";
   if (row === "cost") {
     if (c.costOfAttendance == null) return <span className={small}>{en.brand.notVerified}</span>;
-    const lowest = minCost === c.costOfAttendance;
     return (
       <div className="flex flex-col gap-2">
         <span className={big}>{money(c.costOfAttendance)}</span>
-        <Bar pct={(c.costOfAttendance / maxCost) * 100} tone={lowest ? "ok" : "ink"} label={`${money(c.costOfAttendance)} a year before aid`} />
+        <Bar pct={(c.costOfAttendance / maxCost) * 100} label={`${money(c.costOfAttendance)} a year before aid`} />
         <AffordabilityBadge risk={c.fit.affordabilityRisk} />
       </div>
     );
@@ -328,7 +327,6 @@ function CompareGrid({ colleges, onRemove }: { colleges: CompareCollegeProp[]; o
   const n = colleges.length;
   const costs = colleges.map((c) => c.costOfAttendance).filter((v): v is number => v != null);
   const maxCost = Math.max(1, ...costs);
-  const minCost = costs.length > 1 ? Math.min(...costs) : null;
   // Phone: each label sits on its own line above the colleges. Wider: a label column on the left.
   const cols = { "--n": n } as React.CSSProperties;
   const grid = "grid grid-cols-[repeat(var(--n),minmax(0,1fr))] gap-x-6 sm:grid-cols-[150px_repeat(var(--n),minmax(0,1fr))] lg:grid-cols-[180px_repeat(var(--n),minmax(0,1fr))]";
@@ -374,7 +372,7 @@ function CompareGrid({ colleges, onRemove }: { colleges: CompareCollegeProp[]; o
               </div>
               {colleges.map((c) => (
                 <div role="cell" key={c.id} className="min-w-0">
-                  <KeyValue row={row} c={c} maxCost={maxCost} minCost={minCost} />
+                  <KeyValue row={row} c={c} maxCost={maxCost} />
                 </div>
               ))}
             </div>
