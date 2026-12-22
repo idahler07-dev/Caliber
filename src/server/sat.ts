@@ -185,7 +185,7 @@ export async function nextQuestions(
   const missed = shuffle(all.filter((q) => lastResult.get(q.id) === false));
   const right = shuffle(all.filter((q) => lastResult.get(q.id) === true));
   const ordered = status === "unseen" ? unseen : status === "missed" ? missed : [...unseen, ...missed, ...right];
-  const candidateIds = ordered.slice(0, Math.min(ordered.length, count * 2 + 4)).map((q) => q.id);
+  const candidateIds = ordered.slice(0, Math.min(ordered.length, count + 20)).map((q) => q.id);
   if (candidateIds.length === 0) return [];
   const full = await prisma.satQuestion.findMany({ where: { id: { in: candidateIds } }, select: PUBLIC_Q });
   const byId = new Map(full.map((q) => [q.id, q]));
