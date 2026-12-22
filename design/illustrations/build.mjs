@@ -1,6 +1,5 @@
 // Builds public/illustrations/*.svg from the GitLab Pajamas illustrations in ./source,
-// recoloured to the Quiet kit's graphite greys (src/app/tokens.css). No colour but grey:
-// tangerine stays for Cal, the logo and Ask Cal.
+// Standalone SVGs resolve the same colors as the inline illustrations at build time.
 // Run: node design/illustrations/build.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -10,28 +9,34 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.join(here, "source");
 const out = path.join(here, "..", "..", "public", "illustrations");
 
-// Pajamas illustration tokens -> Quiet kit tokens.
+const css = fs.readFileSync(path.join(here, "../../src/app/tokens.css"), "utf8");
+function token(name) {
+  const color = css.match(new RegExp("--" + name + ": (#[a-f0-9]{6});"))?.[1];
+  if (!color) throw new Error("Missing illustration color " + name);
+  return color;
+}
+
 export const PALETTE = {
-  "base-fill-color": "#f3f3f2", // --tile
-  "fill-color-default": "#ffffff", // --background
-  "stroke-color-default": "#464644", // --ink-2
-  "stroke-width-default": "1.75",
-  "accent-fill-color-subtle": "#e4e4e2", // --border
-  "accent-fill-color-strong": "#d0d0cd", // --input
-  "accent-stroke-color-strong": "#d0d0cd",
-  "accent-fill-color-orange": "#d0d0cd",
-  "accent-stroke-color-orange": "#d0d0cd",
-  "accent-fill-color-teal": "#e4e4e2",
-  "status-fill-color-success": "#e4e4e2",
-  "status-fill-color-warning": "#d0d0cd",
-  "status-fill-color-neutral": "#d0d0cd",
-  "status-fill-color-danger": "#d0d0cd",
+  "base-fill-color": token("surface-2"),
+  "fill-color-default": token("surface"),
+  "stroke-color-default": token("art-ink"),
+  "stroke-width-default": "2.5",
+  "accent-fill-color-subtle": token("tint-mist"),
+  "accent-fill-color-strong": token("art-blue"),
+  "accent-stroke-color-strong": token("art-ink"),
+  "accent-fill-color-orange": token("brand"),
+  "accent-stroke-color-orange": token("brand"),
+  "accent-fill-color-teal": token("art-blue"),
+  "status-fill-color-success": token("ok"),
+  "status-fill-color-warning": token("art-apricot"),
+  "status-fill-color-neutral": token("art-blue"),
+  "status-fill-color-danger": token("bad"),
 };
 
 export function theme(svg) {
   return svg
     .replace(/var\(--gl-illustration-([a-z0-9-]+),\s*[^)]+\)/g, (_m, key) => {
-      if (!(key in PALETTE)) throw new Error(`No Quiet kit colour for --gl-illustration-${key}`);
+      if (!(key in PALETTE)) throw new Error(`No illustration color for --gl-illustration-${key}`);
       return PALETTE[key];
     })
     .replace(/<svg /, '<svg aria-hidden="true" ');

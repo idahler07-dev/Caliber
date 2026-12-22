@@ -6,7 +6,7 @@ export type { IllustrationName };
 /*
  * Spot illustrations for empty, error and not-found states.
  * Source: GitLab's Pajamas illustration library (@gitlab/svgs 3.176.0, MIT),
- * recoloured to the Quiet kit's greys by design/illustrations/build.mjs.
+ * recoloured from the shared palette by design/illustrations/build.mjs.
  * Decorative only: the state's title and line carry the meaning.
  */
 const SIZES = { sm: 72, md: 96 } as const;

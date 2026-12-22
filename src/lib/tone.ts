@@ -7,7 +7,7 @@ export function bandTone(pct: number): "green" | "yellow" | "red" {
 export const TONE_FILL: Record<Exclude<Tone, "band">, string> = {
   ink: "bg-cal-strong",
   /* Progress toward a goal (skills, word counts): the logo orange, as on the landing's bars. */
-  brand: "bg-brand",
+  brand: "bg-brand-deep",
   blue: "bg-sky",
   green: "bg-ok-dot",
   yellow: "bg-warn-dot",

@@ -38,24 +38,24 @@ export default async function SatOverviewPage() {
         }
       />
       <div className="grid gap-3 lg:grid-cols-3">
-        <section className="relative isolate overflow-hidden rounded-2xl bg-surface-2 p-5 pr-16">
-          <StudyArt name="today" className="absolute -right-2 bottom-0 -z-10 size-20 opacity-60" />
-          <h2 className="font-medium">Today</h2>
+        <section className="relative isolate overflow-hidden rounded-2xl border border-line bg-surface p-5 pr-24">
+          <StudyArt name="today" className="absolute right-4 top-1/2 -z-10 size-[72px] -translate-y-1/2" />
+          <h2 className="font-semibold">Today</h2>
           <p data-testid="today-left" className="my-2 text-sm text-ink-2">
             <strong className="num text-2xl text-ink">{Number.isFinite(quota.limit) ? quota.left : quota.used}</strong>{" "}
             {Number.isFinite(quota.limit) ? `of ${quota.limit} questions left` : "answered"}
           </p>
           {Number.isFinite(quota.limit) && quota.limit > 0 && <MeterBar value={quota.left / quota.limit * 100} label="Questions remaining today" tone="brand" className="max-w-[60%]" />}
         </section>
-        <Link href="/sat/review" className="relative isolate overflow-hidden rounded-2xl bg-surface-2 p-5 pr-16 no-underline hover:bg-surface-3">
-          <StudyArt name="review" className="absolute -right-2 -bottom-2 -z-10 size-20 opacity-45" />
-          <h2 className="font-medium">Review</h2>
+        <Link href="/sat/review" className="relative isolate overflow-hidden rounded-2xl border border-line bg-surface p-5 pr-24 no-underline hover:bg-surface-2">
+          <StudyArt name="review" className="absolute right-4 top-1/2 -z-10 size-[72px] -translate-y-1/2" />
+          <h2 className="font-semibold">Review</h2>
           <p className="my-2 text-sm"><strong className="num text-2xl">{review.due}</strong> due now</p>
           <span className="text-sm font-medium">Open review →</span>
         </Link>
-        <Link href="/sat/tests" className="relative isolate overflow-hidden rounded-2xl bg-surface-2 p-5 pr-16 no-underline hover:bg-surface-3">
-          <StudyArt name="progress" className="absolute -right-2 -bottom-1 -z-10 size-16 opacity-40" />
-          <h2 className="font-medium">{ranges.total ? (ranges.fromCheck ? "Current estimate, from your free check" : "Estimated score") : "Your score"}</h2>
+        <Link href="/sat/tests" className="relative isolate overflow-hidden rounded-2xl border border-line bg-surface p-5 pr-24 no-underline hover:bg-surface-2">
+          <StudyArt name="progress" className="absolute right-4 top-1/2 -z-10 size-[68px] -translate-y-1/2" />
+          <h2 className="font-semibold">{ranges.total ? (ranges.fromCheck ? "Current estimate, from your free check" : "Estimated score") : "Your score"}</h2>
           <p className="num my-2 text-2xl font-semibold">{currentLabel ?? "—"} {currentLabel && <span className="text-sm font-normal text-ink-muted">/ 1600</span>}</p>
           <span data-testid="plan-message" className="text-sm">{p?.satTargetScore ? `Target ${p.satTargetScore}` : "Take a practice test →"}</span>
         </Link>

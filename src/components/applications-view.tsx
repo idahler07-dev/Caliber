@@ -241,10 +241,10 @@ export function ApplicationsView({
 
       {applications.length === 0 && startable.length === 0 ? (
         <section className="relative isolate overflow-hidden rounded-2xl bg-surface-2 p-6">
-          <StudyArt name="checklist" className="absolute -right-3 -bottom-6 -z-10 size-32 opacity-35 sm:right-6 sm:bottom-0 sm:opacity-80"/>
-          <div className="max-w-md sm:pr-16">
+          <StudyArt name="checklist" className="absolute right-5 bottom-5 -z-10 size-14 sm:right-8 sm:top-1/2 sm:size-28 sm:-translate-y-1/2"/>
+          <div className="max-w-xl sm:pr-36">
             <h2 className="text-xl font-semibold tracking-tight">Start your first application</h2>
-            <p className="mt-2 mb-5 text-sm leading-6 text-ink-2">Save a college to see its deadlines, essays and financial aid forms here.</p>
+            <p className="mt-2 mb-7 text-sm leading-6 text-ink-2">Save a college to see its deadlines, essays and financial aid forms here.</p>
             <Button asChild><Link href="/colleges/explore">Explore colleges</Link></Button>
           </div>
         </section>

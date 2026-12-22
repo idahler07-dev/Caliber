@@ -218,8 +218,8 @@ function Mark({ kind }: { kind: "x" | "check" }) {
   );
 }
 /* right and wrong, shared with Cal's panel so both read as one system */
-const OK = { line: "border-[#2f9e5b]", fill: "bg-[#ebf7ef]", dot: "bg-[#2f9e5b]" };
-const NO = { line: "border-[#e5484d]", fill: "bg-[#fdeded]", dot: "bg-[#e5484d]", text: "text-[#b42318]" };
+const OK = { line: "border-ok", fill: "bg-ok-bg", dot: "bg-ok" };
+const NO = { line: "border-bad", fill: "bg-bad-bg", dot: "bg-bad", text: "text-bad-ink" };
 /* the note number inside a text, matched to Cal's note: a small dark disc that sits on the line */
 export function NoteDot({ n }: { n: number }) {
   return (
@@ -469,10 +469,10 @@ function PhoneDemo({scene, b}: {scene: SceneId; b: number}) {
     (b >= 2 ? "Larger parks also had more flowers. Can we separate the effects?" : "Look for the word that limits the claim.");
   return (
     <div className="mx-auto max-w-lg rounded-3xl border border-line bg-surface p-5 text-left">
-      <motion.div key={scene} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className="min-h-64">
+      <motion.div key={scene} initial={{y:8}} animate={{opacity:1,y:0}} className="min-h-64">
         {scene === "list" ? <>
           <h3 className="mb-3 text-xl font-semibold">My list</h3>
-          {[...ROWS, ...(added ? [MICHIGAN] : [])].map(c => <motion.div initial={{opacity:0}} animate={{opacity:1}} key={c.name} className="flex items-center justify-between gap-3 border-t border-line-subtle py-3 text-sm">
+          {[...ROWS, ...(added ? [MICHIGAN] : [])].map(c => <motion.div initial={false} animate={{opacity:1}} key={c.name} className="flex items-center justify-between gap-3 border-t border-line-subtle py-3 text-sm">
             <span className="font-medium">{c.name}</span><span className={c === MICHIGAN ? "text-brand-deep" : "text-ink-muted"}>{c.band}</span>
           </motion.div>)}
         </> : scene === "essay" ? <>
@@ -486,7 +486,7 @@ function PhoneDemo({scene, b}: {scene: SceneId; b: number}) {
       </motion.div>
       <div className="flex min-h-24 items-center gap-3 border-t border-line pt-3">
         <Cal size={38} mood={added ? "happy" : "calm"} />
-        <motion.p key={tip} initial={{opacity:0}} animate={{opacity:1}} className="flex-1 text-sm leading-5">{tip}</motion.p>
+        <motion.p key={tip} initial={false} animate={{opacity:1}} className="flex-1 text-sm leading-5">{tip}</motion.p>
       </div>
     </div>
   );
@@ -601,7 +601,7 @@ export function LivePreview() {
       {phone !== false ? <PhoneDemo scene={scene} b={b}/> : (
         <div style={{ height: STAGE_H * scale }}>
         <div ref={stage} className="relative origin-top-left" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
-          <div className="absolute top-[36px] left-0 h-[540px] w-[1160px] rounded-[24px] border border-brand-tint-line bg-brand-tint p-3">
+          <div className="absolute top-[36px] left-0 h-[540px] w-[1160px] rounded-[24px] border border-line bg-tint-mist p-3">
             <div className="flex h-full overflow-hidden rounded-2xl border border-line bg-surface">
               <Sidebar scene={shown.scene} />
               <div className="relative flex-1 px-8 py-7">

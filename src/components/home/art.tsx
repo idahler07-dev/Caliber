@@ -1,7 +1,7 @@
-export const ink = "#1b2c3b";
-export const orange = "#fa5b0b";
-export const ice = "#b8d7ff";
-export const apricot = "#ffdbb2";
+export const ink = "var(--art-ink)";
+export const orange = "var(--brand)";
+export const ice = "var(--art-blue)";
+export const apricot = "var(--art-apricot)";
 
 export function SpeedLines({ transform }: { transform?: string }) {
   return (

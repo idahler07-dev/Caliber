@@ -27,12 +27,12 @@ export function CalAvatar({ size = 28, className }: { size?: number; className?:
   return (
     <span
       aria-hidden="true"
-      className={cn("inline-flex shrink-0 items-center justify-center rounded-[8px] bg-[#181614]", className)}
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-[8px] bg-[#15181d]", className)}
       style={{ width: size, height: size }}
     >
       <svg viewBox="0 0 24 24" width={size * 0.62} height={size * 0.62}>
-        <path fill="#FAF9F6" d="M14.31 4.08A8.19 8.19 0 1 0 20.07 14.31H16.21A4.62 4.62 0 1 1 14.31 7.88V4.08Z" />
-        <path fill="#EA580C" d="M14.31 5.49h4.83v4.83h-4.83z" />
+        <path fill="#f6f8fb" d="M14.31 4.08A8.19 8.19 0 1 0 20.07 14.31H16.21A4.62 4.62 0 1 1 14.31 7.88V4.08Z" />
+        <path fill="#ff641a" d="M14.31 5.49h4.83v4.83h-4.83z" />
       </svg>
     </span>
   );

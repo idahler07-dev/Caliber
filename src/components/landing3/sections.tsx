@@ -23,7 +23,7 @@ const SECTION = "py-16 md:py-24";
 /* ---------- Hero ---------- */
 export function Hero({ total }: { total: string }) {
   const reduced = useReducedMotion();
-  const enter = (d: number) => ({ initial: { opacity: 0, y: reduced ? 0 : 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EASE, delay: d } });
+  const enter = (d: number) => ({ initial: { y: reduced ? 0 : 10 }, animate: { y: 0 }, transition: { duration: 0.5, ease: EASE, delay: d } });
   return (
     <section className="relative overflow-clip pt-9 md:pt-16">
       <div className={cn(WRAP, "relative text-center")}>
@@ -112,10 +112,10 @@ export function LogoBand({ total }: { total: string }) {
 function StepCard({ n, title, line, children, delay }: { n: string; title: string; line: string; children: React.ReactNode; delay: number }) {
   return (
     <Reveal delay={delay} className="overflow-hidden rounded-[20px] border border-line bg-surface">
-      <div className="relative h-[236px] overflow-hidden bg-brand-tint px-6 pt-7 md:h-[248px] md:px-8 md:pt-8">
-        <div className="rounded-2xl border border-brand-tint-line bg-surface shadow-[0_1px_2px_rgba(17,17,17,.04)]">{children}</div>
+      <div className="relative h-[236px] overflow-hidden bg-tint-mist px-6 pt-7 md:h-[248px] md:px-8 md:pt-8">
+        <div className="rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(17,17,17,.04)]">{children}</div>
         {/* The preview is cut by the frame; fade it into the tint so no row stops halfway. */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-b from-transparent to-brand-tint" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-b from-transparent to-tint-mist" aria-hidden="true" />
       </div>
       <div className="border-t border-line-subtle p-7 md:p-8">
         <p className="num text-l-num text-ink-muted">{n}</p>
@@ -133,7 +133,7 @@ function Bar({ label, v }: { label: string; v: number }) {
         <span className="num text-ink-muted">{v}%</span>
       </div>
       <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-line-subtle">
-        <motion.span className="block h-full rounded-full bg-brand" initial={{ width: 0 }} whileInView={{ width: `${v}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} />
+        <motion.span className="block h-full rounded-full bg-brand-deep" initial={{ width: 0 }} whileInView={{ width: `${v}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} />
       </span>
     </div>
   );
@@ -246,7 +246,7 @@ function FloatCard({ children }: { children: React.ReactNode }) {
 function FitBar({ v, delay = 0 }: { v: number; delay?: number }) {
   return (
     <span className="block h-1.5 w-full overflow-hidden rounded-full bg-line-subtle">
-      <motion.span className="block h-full rounded-full bg-brand" initial={{ width: 0 }} whileInView={{ width: `${v}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE, delay }} />
+      <motion.span className="block h-full rounded-full bg-brand-deep" initial={{ width: 0 }} whileInView={{ width: `${v}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE, delay }} />
     </span>
   );
 }
@@ -632,7 +632,7 @@ function BankDemo() {
         <div key={t as string} className="mt-3 flex items-center gap-3">
           <p className="flex-1 truncate text-[12px] text-ink-2">{t}</p>
           <span className="h-1 w-16 overflow-hidden rounded-full bg-line-subtle">
-            <motion.span className="block h-full rounded-full bg-brand" initial={{ width: 0 }} whileInView={{ width: `${((a as number) / (n as number)) * 100}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} />
+            <motion.span className="block h-full rounded-full bg-brand-deep" initial={{ width: 0 }} whileInView={{ width: `${((a as number) / (n as number)) * 100}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }} />
           </span>
           <span className="num w-12 text-right text-[11px] text-ink-muted">
             {a}/{n}
