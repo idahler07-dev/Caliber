@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+<defs><linearGradient id="campus0" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#ff903e"/><stop offset="1" stop-color="#e94c08"/></linearGradient><linearGradient id="campus1" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#fffdfa"/><stop offset="1" stop-color="#ffe3be"/></linearGradient><linearGradient id="campus2" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#414145"/><stop offset="1" stop-color="#171718"/></linearGradient><linearGradient id="campus3" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#ffe9ca"/><stop offset="1" stop-color="#ffb26b"/></linearGradient></defs>
+<circle cx="277" cy="108" r="61" fill="url(#campus3)"/>
+
+<rect x="76" y="146" width="248" height="59" rx="0" fill="url(#campus1)"/>
+<path fill="url(#campus2)" d="M60 150l27-33h226l27 33Z"/>
+<path fill="#ffca91" d="M76 150h248v6H76Z"/>
+<path fill="#1c1a1a" d="M90 187v-18.0a6.0 6.0 0 0 1 12 0V187Z"/>
+<path fill="#1c1a1a" d="M117 187v-18.0a6.0 6.0 0 0 1 12 0V187Z"/>
+<path fill="#1c1a1a" d="M144 187v-18.0a6.0 6.0 0 0 1 12 0V187Z"/>
+<path fill="#1c1a1a" d="M245 187v-18.0a6.0 6.0 0 0 1 12 0V187Z"/>
+<path fill="#1c1a1a" d="M272 187v-18.0a6.0 6.0 0 0 1 12 0V187Z"/>
+<path fill="#1c1a1a" d="M299 187v-18.0a6.0 6.0 0 0 1 12 0V187Z"/>
+<path fill="#ffca91" d="M155 116h90v90h-90Z"/>
+<rect x="169" y="81" width="62" height="121" rx="0" fill="url(#campus1)"/>
+<path fill="#ffca91" d="M169 81h62v13l-62 9Z"/>
+<path fill="url(#campus0)" d="M161 82A39 39 0 0 1 239 82Z"/>
+<path fill="#c64300" d="M200 43A39 39 0 0 1 239 82H220Q218 52 200 43Z"/>
+<rect x="194" y="33" width="12" height="13" rx="3" fill="#252321"/><path stroke="#ffdda5" fill="none" stroke-width="4" d="M173 73Q178 55 192 53"/><rect x="158" y="81" width="84" height="6" rx="3" fill="#1c1a1a"/>
+<circle cx="200" cy="112" r="19" fill="#1c1a1a"/>
+<circle cx="200" cy="112" r="14" fill="#fff"/>
+<path fill="none" stroke="#1c1a1a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M200 103v9l7 4"/>
+<path fill="url(#campus1)" d="M154 157l46-25 46 25v49h-92Z"/>
+<path fill="none" stroke="#1c1a1a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M149 157l51-27 51 27"/>
+<path fill="url(#campus2)" d="M184 205v-30.0a16.0 16.0 0 0 1 32 0V205Z"/>
+<path fill="#ed560d" d="M166 193v-17.5a4.5 4.5 0 0 1 9 0V193Z"/>
+<path fill="#ed560d" d="M225 193v-17.5a4.5 4.5 0 0 1 9 0V193Z"/>
+<rect x="71" y="201" width="258" height="7" rx="2" fill="#1c1a1a"/>
+<path fill="#ffca91" d="M171 200h58l10 11h-78Z"/>
+<rect x="170" y="202" width="60" height="3" rx="1" fill="#fff"/>
+<rect x="164" y="208" width="72" height="3" rx="1" fill="#fff"/>
+<g transform="">
+<path fill="url(#campus0)" d="M58 190C29 190 38 139 46 121Q60 83 75 124C87 154 84 190 58 190Z"/>
+<path fill="none" stroke="#1c1a1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M60 149v62m0-33 10-13"/>
+<path fill="url(#campus2)" d="M27 211Q54 161 105 211Z"/>
+</g>
+<g transform="translate(400) scale(-1 1)">
+<path fill="url(#campus0)" d="M58 190C29 190 38 139 46 121Q60 83 75 124C87 154 84 190 58 190Z"/>
+<path fill="none" stroke="#1c1a1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M60 149v62m0-33 10-13"/>
+<path fill="url(#campus2)" d="M27 211Q54 161 105 211Z"/>
+</g>
+<rect x="23" y="211" width="354" height="6" rx="3" fill="#1c1a1a"/>
+</svg>

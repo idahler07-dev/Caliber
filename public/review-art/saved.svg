@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+<defs><linearGradient id="saved0" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#ff903e"/><stop offset="1" stop-color="#e94c08"/></linearGradient><linearGradient id="saved1" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#fffdfa"/><stop offset="1" stop-color="#ffe3be"/></linearGradient><linearGradient id="saved2" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#414145"/><stop offset="1" stop-color="#171718"/></linearGradient><linearGradient id="saved3" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#ffe9ca"/><stop offset="1" stop-color="#ffb26b"/></linearGradient></defs>
+<g transform="rotate(-7 200 120)">
+<rect x="71" y="41" width="264" height="167" rx="10" fill="#1c1a1a"/>
+<rect x="66" y="33" width="266" height="169" rx="10" fill="#e0c4a8"/>
+<rect x="67" y="34" width="264" height="167" rx="10" fill="url(#saved1)"/>
+<rect x="79" y="46" width="240" height="134" rx="4" fill="url(#saved3)"/>
+<circle cx="147" cy="107" r="43" fill="#fff"/>
+<path fill="#ed560d" d="M90 180q7-26 26-22q14-25 43-3l2 25ZM231 180q10-26 25-23q13-28 29-14q18-8 34 6v31Z"/>
+<rect x="149" y="116" width="101" height="64" rx="0" fill="#fff"/>
+<path fill="#ffca91" d="M149 116h101v14l-101 14Z"/>
+<path fill="url(#saved0)" d="M160 117v-1.0a39.0 39.0 0 0 1 78 0V117Z"/>
+<rect x="143" y="113" width="112" height="9" rx="3" fill="#1c1a1a"/>
+<rect x="191" y="69" width="16" height="11" rx="2" fill="#c64300"/>
+<circle cx="199" cy="67" r="5" fill="#ed560d"/>
+<path fill="#1c1a1a" d="M157 172v-34.5a6.5 6.5 0 0 1 13 0V172Z"/>
+<path fill="#1c1a1a" d="M179 172v-34.5a6.5 6.5 0 0 1 13 0V172Z"/>
+<path fill="#1c1a1a" d="M201 172v-34.5a6.5 6.5 0 0 1 13 0V172Z"/>
+<path fill="#1c1a1a" d="M223 172v-34.5a6.5 6.5 0 0 1 13 0V172Z"/>
+<rect x="138" y="171" width="123" height="9" rx="2" fill="#1c1a1a"/>
+<path fill="url(#saved2)" d="M79 180v-30q14-9 24 4q22-7 28 12q13-4 20 14ZM247 180q5-13 20-13q13-26 34-8q12-1 18 7v14Z"/>
+<path fill="#be460a" d="M260 35h45l-4 86-23-17-23 15Z"/>
+<path fill="url(#saved0)" d="M253 35q0-5 6-5h33q6 0 6 5v76l-22-16-23 16Z"/>
+</g>
+</svg>

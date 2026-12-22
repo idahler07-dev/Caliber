@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+  <defs>
+    <linearGradient id="test-dial" x2=".8" y2="1">
+      <stop stop-color="#fffefa"/>
+      <stop offset="1" stop-color="#ffebce"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4 2.4) scale(.98) rotate(10 200 135)">
+    <path d="M190 32H210V60H190Z" fill="#211f1d"/>
+    <rect x="174" y="20" width="52" height="18" rx="6" fill="#211f1d"/>
+    <path d="M179 24H220" stroke="#5b524d" stroke-width="3" stroke-linecap="round"/>
+    <g transform="rotate(48 200 135)">
+      <rect x="191" y="34" width="18" height="28" rx="4" fill="#211f1d"/>
+      <rect x="181" y="29" width="38" height="17" rx="5" fill="#ea580c"/>
+      <path d="M184 35Q184 31 188 31H212Q216 31 216 35" fill="#ff9d57"/>
+    </g>
+    <circle cx="200" cy="138" r="85" fill="#211f1d"/>
+    <circle cx="200" cy="134" r="85" fill="#35322f"/>
+    <circle cx="200" cy="134" r="76" fill="url(#test-dial)"/>
+    <path d="M200 58A76 76 0 0 1 260 87L200 134Z" fill="#ffca98"/>
+    <circle cx="200" cy="134" r="67" fill="none" stroke="#77695e" stroke-width="6" stroke-dasharray="1.75 5.266"/>
+    <g stroke="#211f1d" stroke-width="5" stroke-linecap="round">
+      <path d="M200 65V76M200 192V203M131 134H142M258 134H269"/>
+      <path d="M200 65V72M200 196V203M131 134H138M262 134H269" transform="rotate(30 200 134)"/>
+      <path d="M200 65V72M200 196V203M131 134H138M262 134H269" transform="rotate(60 200 134)"/>
+    </g>
+    <g data-part="move">
+      <path d="M185 143L248 96L193 153Q182 158 185 143" fill="#ea580c"/>
+      <circle cx="200" cy="134" r="12" fill="#ea580c"/>
+      <circle cx="200" cy="134" r="4.5" fill="#fff"/>
+    </g>
+  </g>
+</svg>
