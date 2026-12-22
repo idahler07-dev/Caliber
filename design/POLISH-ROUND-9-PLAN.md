@@ -13,7 +13,7 @@ Explore (#139), landing (#140), sign-in mail (#130).
 
 | Page | What looked cheap | Fix |
 |---|---|---|
-| GPA, English, Round checker, Essay grader, Free SAT check | Tool icon floated tiny above the title with no tile | 56px white tile with a hairline (48px on phone) |
+| GPA, English, Round checker, Essay grader, Free SAT check | Tool icon floated tiny above the title with no tile | Fixed by #142 (icons now carry their own tile); our extra tile dropped |
 | English converter, Round checker | Square near-black slab button with the arrow pushed to the edge, unlike every other button | Shared pill button in graphite, arrow next to the label |
 | Essay grader | Empty score showed a thick black bar | Light dash until there is a score |
 | Deadlines | Bare text when empty, blank title field, "mm/dd/yyyy" in full black | Illustrated empty state with "Open My list", a placeholder, muted empty date |
