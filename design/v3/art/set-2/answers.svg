@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" aria-hidden="true">
+  <g data-part="body" fill="var(--icon-body,#111111)">
+    <rect x="59" y="60" width="270" height="360" rx="36"/>
+    <g fill="var(--icon-gap,#fff)">
+      <circle cx="120" cy="118" r="20"/>
+      <circle cx="184" cy="118" r="20"/>
+      <circle cx="184" cy="118" r="10" fill="var(--icon-body,#111111)"/>
+      <circle cx="248" cy="118" r="20"/>
+      <circle cx="120" cy="186" r="20"/>
+      <circle cx="120" cy="186" r="10" fill="var(--icon-body,#111111)"/>
+      <circle cx="184" cy="186" r="20"/>
+      <circle cx="248" cy="186" r="20"/>
+      <circle cx="120" cy="254" r="20"/>
+      <circle cx="184" cy="254" r="20"/>
+      <circle cx="184" cy="254" r="10" fill="var(--icon-body,#111111)"/>
+      <circle cx="248" cy="254" r="20"/>
+      <circle cx="120" cy="322" r="20"/>
+      <circle cx="184" cy="322" r="20"/>
+      <circle cx="248" cy="322" r="20"/>
+      <circle cx="248" cy="322" r="10" fill="var(--icon-body,#111111)"/>
+    </g>
+  </g>
+  <g data-part="accent" fill="var(--icon-accent,#ea580c)">
+    <g data-part="move">
+      <g transform="translate(8 12) rotate(45 345 306)">
+        <path d="M313 204Q313 186 331 186H359Q377 186 377 204V361L352 417Q345 430 338 417L313 361Z" stroke="var(--icon-gap,#fff)" stroke-width="28" stroke-linejoin="round" paint-order="stroke"/>
+        <g fill="var(--icon-gap,#fff)">
+          <rect x="310" y="225" width="70" height="14" rx="0"/>
+          <rect x="310" y="351" width="70" height="14" rx="0"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" aria-hidden="true">
+  <g data-part="move">
+    <g data-part="body" fill="var(--icon-body,#111111)">
+      <path d="M105 435V75Q105 45 135 45H345Q375 45 375 75V435l-27-27-27 27l-27-27-27 27l-27-27-27 27l-27-27-27 27l-27-27-27 27Z"/>
+      <g fill="var(--icon-gap,#fff)">
+        <rect x="145" y="102" width="190" height="30" rx="15"/>
+        <rect x="145" y="164" width="190" height="30" rx="15"/>
+        <rect x="145" y="226" width="132" height="30" rx="15"/>
+        <rect x="131" y="296" width="218" height="72" rx="23"/>
+      </g>
+    </g>
+    <g data-part="accent" fill="var(--icon-accent,#ea580c)">
+      <rect x="145" y="310" width="190" height="44" rx="10"/>
+    </g>
+  </g>
+</svg>

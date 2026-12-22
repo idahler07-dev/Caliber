@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" aria-hidden="true">
+  <g data-part="body" fill="var(--icon-body,#111111)">
+    <path d="M62 137L228 54Q240 48 252 54L418 137Q438 149 418 161L252 244Q240 250 228 244L62 161Q42 149 62 137Z"/>
+    <path d="M84 320l156 78 156-78" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="48" stroke="var(--icon-body,#111111)"/>
+  </g>
+  <g data-part="accent" fill="var(--icon-accent,#ea580c)">
+    <g data-part="move">
+      <path d="M84 236l156 78 156-78" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="48" stroke="var(--icon-accent,#ea580c)"/>
+    </g>
+  </g>
+</svg>

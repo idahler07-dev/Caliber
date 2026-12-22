@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" aria-hidden="true">
+  <g data-part="body" fill="var(--icon-body,#111111)">
+    <rect x="164" y="49" width="152" height="58" rx="15"/>
+    <path d="M176 121H304Q311 182 342 222Q350 233 340 245Q286 305 255 381H225Q194 305 140 245Q130 233 138 222Q169 182 176 121Z"/>
+    <g fill="var(--icon-gap,#fff)">
+      <circle cx="240" cy="232" r="31"/>
+      <rect x="232" y="232" width="16" height="152" rx="0"/>
+    </g>
+  </g>
+  <g data-part="accent" fill="var(--icon-accent,#ea580c)">
+    <g data-part="move">
+      <rect x="90" y="395" width="300" height="28" rx="14"/>
+    </g>
+  </g>
+</svg>

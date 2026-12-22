@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" aria-hidden="true">
+  <g data-part="body" fill="var(--icon-body,#111111)">
+    <rect x="60" y="65" width="360" height="350" rx="40"/>
+    <g fill="var(--icon-gap,#fff)">
+      <rect x="59" y="177" width="362" height="14" rx="0"/>
+      <rect x="119" y="231" width="60" height="60" rx="15"/>
+      <rect x="210" y="231" width="60" height="60" rx="15"/>
+      <rect x="301" y="231" width="60" height="60" rx="15"/>
+      <rect x="119" y="317" width="60" height="60" rx="15"/>
+      <rect x="210" y="317" width="60" height="60" rx="15"/>
+      <rect x="301" y="317" width="60" height="60" rx="15"/>
+      <rect x="112" y="44" width="68" height="92" rx="34"/>
+      <rect x="300" y="44" width="68" height="92" rx="34"/>
+    </g>
+    <rect x="126" y="32" width="40" height="90" rx="20"/>
+    <rect x="314" y="32" width="40" height="90" rx="20"/>
+  </g>
+  <g data-part="accent" fill="var(--icon-accent,#ea580c)">
+    <g data-part="move">
+      <rect x="210" y="317" width="60" height="60" rx="15"/>
+    </g>
+  </g>
+</svg>

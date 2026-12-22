@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" aria-hidden="true">
+  <g data-part="body" fill="var(--icon-body,#111111)">
+    <rect x="40" y="109" width="400" height="280" rx="40"/>
+    <g fill="var(--icon-gap,#fff)">
+      <circle cx="147" cy="211" r="40"/>
+      <path d="M77 325A70 60 0 0 1 217 325Q217 338 204 338H90Q77 338 77 325Z"/>
+      <g data-part="move">
+        <rect x="250" y="204" width="146" height="32" rx="16"/>
+        <rect x="250" y="271" width="107" height="32" rx="16"/>
+      </g>
+      <rect x="170" y="56" width="140" height="107" rx="34"/>
+    </g>
+  </g>
+  <g data-part="accent" fill="var(--icon-accent,#ea580c)">
+    <rect x="184" y="69" width="112" height="80" rx="25"/>
+    <g fill="var(--icon-gap,#fff)">
+      <rect x="208" y="103" width="64" height="12" rx="6"/>
+    </g>
+  </g>
+</svg>

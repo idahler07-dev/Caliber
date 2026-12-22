@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" aria-hidden="true">
+  <g data-part="body" fill="var(--icon-body,#111111)">
+    <rect x="213" y="52" width="54" height="57" rx="8"/>
+    <rect x="181" y="24" width="118" height="44" rx="15"/>
+    <circle cx="240" cy="268" r="180"/>
+    <g fill="var(--icon-gap,#fff)">
+      <circle cx="240" cy="268" r="136"/>
+    </g>
+    <g transform="rotate(0 240 268)">
+      <rect x="227" y="146" width="26" height="42" rx="13"/>
+    </g>
+    <g transform="rotate(90 240 268)">
+      <rect x="227" y="146" width="26" height="42" rx="13"/>
+    </g>
+    <g transform="rotate(180 240 268)">
+      <rect x="227" y="146" width="26" height="42" rx="13"/>
+    </g>
+    <g transform="rotate(270 240 268)">
+      <rect x="227" y="146" width="26" height="42" rx="13"/>
+    </g>
+  </g>
+  <g data-part="accent" fill="var(--icon-accent,#ea580c)">
+    <g data-part="move">
+      <g transform="rotate(-30 240 268)" stroke="var(--icon-gap,#fff)" stroke-width="22" paint-order="stroke">
+        <rect x="236" y="249" width="110" height="38" rx="19"/>
+        <circle cx="240" cy="268" r="36" stroke="none"/>
+      </g>
+    </g>
+  </g>
+</svg>
