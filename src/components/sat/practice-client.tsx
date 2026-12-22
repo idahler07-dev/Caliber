@@ -1,6 +1,5 @@
 "use client";
 
-import { StudyImage } from "@/components/icons/study-image";
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -109,7 +108,6 @@ export function PracticeClient({
             <h2 className="text-lg font-semibold text-ink">Focus session</h2>
             <p className="text-sm text-ink-2">{setSize} questions · Timed</p>
           </div>
-          <StudyImage name="target" className="size-16" />
         </div>
         <FilterField id="f-skill" label="Skill" className="col-span-2">
           <NativeSelect id="f-skill" value={skills.length > 1 ? "__many" : (skills[0] ?? "")} onChange={(e) => setSkills(e.target.value && e.target.value !== "__many" ? [e.target.value] : [])}>
