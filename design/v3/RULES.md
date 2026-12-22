@@ -29,6 +29,8 @@ Daler owns Caliber and decides everything. These are his rules, with his own wor
 - Icons on tools and feature chips are good. No random floating icons, no cheap background marks or pattern text.
   > "Random floating icosn dont look good"
   > "dont go cheap ass backgrpund marks"
+- Dec 22: big bold icons set inside the boxes, in the box's background, solid and cropped by the box. He likes the direction of the orange flag, Desmos graph and speedometer in `design/review/146/concepts.png` (branch `codex/146-icon-handoff`), but not the other ChatGPT illustrations yet. UI icons are bold, simple and clean. See `work-orders/02-ICONS.md`.
+  > "I just like their direction with bold illustrative icons. I want illustrative icons embedded into the boxes, like big icons kind of on the background of the box"
 - Answer buttons are not "childish Duolingo stuff". Use Mac red/yellow/green for answer states.
 - Geist font. Light theme only.
 - Laptop and phone designed equally.
