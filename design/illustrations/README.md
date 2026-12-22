@@ -4,10 +4,10 @@ Spot illustrations for empty, error and not-found states, used through
 `<Illustration name="search" />` (`src/components/ui/illustration.tsx`) or the
 `art` prop on `EmptyState`.
 
-- **Source:** drawn for Caliber in `build.mjs`. Every scene is two paper cards on a soft tangerine
-  ground, bold ink lines and one orange object, to match the icons in `src/components/icons/icon-art.tsx`.
+- **Source:** drawn for Caliber in `build.mjs`: a small landscape in the style of the campus scene on Home,
+  with one object from the shared icon set (`src/components/icons/art-data.ts`). No frame, so it blends into the page.
 - **Change one:** edit its scene, run `node design/illustrations/build.mjs`, commit the SVG.
-- **Use:** one per state, 160 px wide on a page, 128 px inside a tile. Always decorative
+- **Use:** one per state, 320 px wide on a page, 260 px inside a tile. Always decorative
   (`alt=""`); the title and line say what happened.
 
 | Name | Used for |
