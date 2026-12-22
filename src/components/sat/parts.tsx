@@ -78,7 +78,19 @@ export function BarDivider() {
 }
 
 /* The cross-out key beside a choice: the letter struck through; once used it turns to Undo. */
-export function CrossOutKey({ letter, struck, onToggle, label }: { letter: string; struck: boolean; onToggle: () => void; label: string }) {
+export function CrossOutKey({
+  letter,
+  struck,
+  onToggle,
+  label,
+  className,
+}: {
+  letter: string;
+  struck: boolean;
+  onToggle: () => void;
+  label: string;
+  className?: string;
+}) {
   return (
     <button
       type="button"
@@ -88,6 +100,7 @@ export function CrossOutKey({ letter, struck, onToggle, label }: { letter: strin
       className={cn(
         "relative flex w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[12.5px] font-semibold outline-2 outline-offset-2 outline-transparent transition-colors duration-150 focus-visible:outline-ring",
         struck ? "bg-soft text-ink hover:bg-soft-hover" : "text-muted-foreground hover:bg-soft hover:text-ink",
+        className,
       )}
     >
       {struck ? <Undo className="size-4" aria-hidden="true" /> : <span aria-hidden="true" className="line-through decoration-[1.5px]">{letter}</span>}

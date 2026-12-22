@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/controls";
 import { calc } from "@/lib/sat/engine";
 import { calculatorKind, desmosKey, desmosScriptUrl } from "@/lib/sat/desmos";
+import { SatReferenceArtwork } from "./reference-sheet";
 
 /** Built-in fallback calculator (safe parser, no eval). Desmos can replace it when a key exists. */
 export function Calculator() {
@@ -28,18 +29,7 @@ export function Calculator() {
 }
 
 export function ReferenceSheet() {
-  return (
-    <ul className="list-disc space-y-1 pl-5 text-sm" aria-label="Math reference sheet">
-      <li>Circle: area = πr², circumference = 2πr</li>
-      <li>Rectangle: area = length × width</li>
-      <li>Triangle: area = ½ × base × height</li>
-      <li>Right triangle: a² + b² = c²</li>
-      <li>Rectangular solid: volume = length × width × height</li>
-      <li>Cylinder: volume = πr²h</li>
-      <li>The angles of a triangle add to 180°</li>
-      <li>Special right triangles: 30-60-90 (x, x√3, 2x) and 45-45-90 (x, x, x√2)</li>
-    </ul>
-  );
+  return <SatReferenceArtwork compact />;
 }
 
 type DesmosGlobal = { GraphingCalculator: (el: HTMLElement, opts?: object) => { destroy: () => void } };
