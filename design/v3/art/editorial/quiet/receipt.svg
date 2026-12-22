@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+<rect x="60" y="208" width="300" height="5" rx="2.5" fill="#a69c90"/>
+<g transform="translate(264 197)">
+<rect x="-72" y="-11" width="144" height="22" rx="9" fill="#a69c90"/>
+<rect x="-68" y="-8" width="136" height="15" rx="6" fill="#f9c7a3"/>
+<path fill="#ee9c68" d="M-62-8H-31V7H-62Q-68 7-68 1V-2Q-68-8-62-8"/>
+<path fill="none" stroke="#d58056" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M43-6V5M51-6V5M59-6V5"/>
+</g>
+<g transform="translate(264 176)">
+<rect x="-72" y="-11" width="144" height="22" rx="9" fill="#a69c90"/>
+<rect x="-68" y="-8" width="136" height="15" rx="6" fill="#f9c7a3"/>
+<path fill="#ee9c68" d="M-62-8H-31V7H-62Q-68 7-68 1V-2Q-68-8-62-8"/>
+<path fill="none" stroke="#d58056" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M43-6V5M51-6V5M59-6V5"/>
+</g>
+<g transform="translate(264 155)">
+<rect x="-72" y="-11" width="144" height="22" rx="9" fill="#a69c90"/>
+<rect x="-68" y="-8" width="136" height="15" rx="6" fill="#f9c7a3"/>
+<path fill="#ee9c68" d="M-62-8H-31V7H-62Q-68 7-68 1V-2Q-68-8-62-8"/>
+<path fill="none" stroke="#d58056" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M43-6V5M51-6V5M59-6V5"/>
+</g>
+<circle cx="119" cy="146" r="65" fill="#a69c90"/>
+<circle cx="119" cy="146" r="60" fill="#ee9c68"/>
+<circle cx="119" cy="146" r="49" fill="#faf6ef"/>
+<circle cx="119" cy="146" r="45" fill="#ee9c68"/>
+<g transform="translate(-11 0)">
+<path fill="none" stroke="#faf6ef" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M147 124C132 113 109 120 111 134S151 141 149 158S123 177 111 166M130 111V182"/>
+</g>
+<g data-part="move">
+<g data-coin="1">
+<g transform="translate(264 134)">
+<rect x="-72" y="-11" width="144" height="22" rx="9" fill="#a69c90"/>
+<rect x="-68" y="-8" width="136" height="15" rx="6" fill="#f9c7a3"/>
+<path fill="#ee9c68" d="M-62-8H-31V7H-62Q-68 7-68 1V-2Q-68-8-62-8"/>
+<path fill="none" stroke="#d58056" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M43-6V5M51-6V5M59-6V5"/>
+</g>
+</g>
+<g data-coin="2">
+<g transform="translate(264 113)">
+<rect x="-72" y="-11" width="144" height="22" rx="9" fill="#a69c90"/>
+<rect x="-68" y="-8" width="136" height="15" rx="6" fill="#f9c7a3"/>
+<path fill="#ee9c68" d="M-62-8H-31V7H-62Q-68 7-68 1V-2Q-68-8-62-8"/>
+<path fill="none" stroke="#d58056" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M43-6V5M51-6V5M59-6V5"/>
+</g>
+</g>
+</g>
+</svg>

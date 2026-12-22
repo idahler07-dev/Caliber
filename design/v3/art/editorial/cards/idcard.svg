@@ -1,36 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
-<path fill="none" stroke="#24221f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M139 152C68 115 77 237 28 220S46 191 100 214M210 132V93Q210 61 253 61Q295 61 297 108"/>
-<g transform="rotate(-12 160 120)">
-<rect x="121" y="43" width="101" height="123" rx="9" fill="#f45b16"/>
-<rect x="129" y="48" width="7" height="120" rx="0" fill="#bc3b13"/>
-<path fill="none" stroke="#24221f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M115 57h18"/>
-<path fill="none" stroke="#24221f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M115 73h18"/>
-<path fill="none" stroke="#24221f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M115 89h18"/>
-<path fill="none" stroke="#24221f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M115 105h18"/>
-<path fill="none" stroke="#24221f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M115 121h18"/>
+<g transform="rotate(-5 200 129)">
+<rect x="67" y="48" width="266" height="165" rx="18" fill="#1d1b19"/>
+<rect x="72" y="53" width="256" height="155" rx="13" fill="#fff1d9"/>
+<rect x="72" y="53" width="256" height="32" rx="8" fill="#1d1b19"/>
+<rect x="89" y="96" width="88" height="98" rx="11" fill="#ffac70"/>
+<circle cx="133" cy="129" r="20" fill="#24221f"/>
+<path fill="#24221f" d="M98 194V184C98 147 168 147 168 184V194Z"/>
+<rect x="196" y="111" width="110" height="12" rx="6.0" fill="#1d1b19"/>
+<rect x="196" y="137" width="73" height="8" rx="4.0" fill="#1d1b19"/>
+<rect x="196" y="165" width="3" height="22" rx="0" fill="#24221f"/>
+<rect x="206" y="165" width="4" height="22" rx="0" fill="#24221f"/>
+<rect x="216" y="165" width="5" height="22" rx="0" fill="#24221f"/>
+<rect x="226" y="165" width="3" height="22" rx="0" fill="#24221f"/>
+<rect x="236" y="165" width="4" height="22" rx="0" fill="#24221f"/>
+<rect x="246" y="165" width="5" height="22" rx="0" fill="#24221f"/>
+<rect x="256" y="165" width="3" height="22" rx="0" fill="#24221f"/>
+<rect x="266" y="165" width="4" height="22" rx="0" fill="#24221f"/>
+<rect x="276" y="165" width="5" height="22" rx="0" fill="#24221f"/>
+<rect x="286" y="165" width="3" height="22" rx="0" fill="#24221f"/>
+<rect x="296" y="165" width="4" height="22" rx="0" fill="#24221f"/>
 </g>
-<g transform="rotate(20 319 112)">
-<rect x="289" y="26" width="44" height="130" rx="0" fill="#e8c99e"/>
-<rect x="289" y="33" width="28" height="3" rx="0" fill="#24221f"/>
-<rect x="289" y="45" width="16" height="3" rx="0" fill="#24221f"/>
-<rect x="289" y="57" width="28" height="3" rx="0" fill="#24221f"/>
-<rect x="289" y="69" width="16" height="3" rx="0" fill="#24221f"/>
-<rect x="289" y="81" width="28" height="3" rx="0" fill="#24221f"/>
-<rect x="289" y="93" width="16" height="3" rx="0" fill="#24221f"/>
-<rect x="289" y="105" width="28" height="3" rx="0" fill="#24221f"/>
-<rect x="289" y="117" width="16" height="3" rx="0" fill="#24221f"/>
-</g>
-<path fill="#24221f" d="M80 240L94 117Q96 103 119 103H343Q373 103 379 137L403 240"/>
-<path fill="none" stroke="#fff4df" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M90 195H326Q345 195 347 176L350 116"/>
-<rect x="169" y="161" width="37" height="85" rx="5" fill="#e8c99e"/>
-<rect x="175" y="172" width="25" height="36" rx="4" fill="#fff4df"/>
-<rect x="180" y="178" width="15" height="23" rx="3" fill="#24221f"/>
-<path fill="none" stroke="#fff4df" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M297 111Q328 103 332 147"/>
 <g data-part="move">
-<g transform="rotate(-14 334 150)">
-<path fill="#f45b16" d="M308 157L329 132H347L368 157V224H308Z"/>
-<circle cx="338" cy="149" r="6" fill="#24221f"/>
-<path fill="none" stroke="#fff4df" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M345 176C313 163 312 214 349 195"/>
+<g transform="rotate(-5 200 129)">
+<rect x="172" y="24" width="56" height="46" rx="10" fill="#ed540d"/>
+<rect x="182" y="41" width="36" height="10" rx="5.0" fill="#fff1d9"/>
 </g>
 </g>
 </svg>

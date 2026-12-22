@@ -1,14 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
-<path fill="#fff4df" d="M21 240L65 134Q181 98 230 149Q310 87 400 121V240Z"/>
-<path fill="#24221f" d="M7 240L61 127L72 129L51 216Q165 181 232 228Q294 175 400 200V240Z"/>
-<path fill="#e8c99e" d="M27 229L69 111Q158 79 218 139L235 224Q161 167 27 229"/>
-<path fill="#fff4df" d="M47 211L82 91Q162 68 214 125L235 224Q161 159 47 211M235 224Q263 96 400 102V192Q296 160 235 224"/>
-<path fill="#e8c99e" d="M235 224Q240 82 365 46Q273 140 235 224"/>
-<path fill="#ffb17b" d="M235 224Q245 114 400 86Q285 128 235 224"/>
-<path fill="#fff4df" d="M235 224Q253 60 307 32Q311 117 235 224"/>
-<path fill="none" stroke="#24221f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M99 110Q152 97 196 128M94 125Q152 111 198 142M83 169Q149 149 203 184M296 150Q342 130 387 137M310 163Q350 149 379 154"/>
+<g transform="rotate(-8 209 142)">
+<path fill="#882564" d="M45 181L76 58Q148 44 201 88Q255 47 336 54L364 177Q276 164 213 211H191Q137 174 45 181"/>
+<path fill="#ffacd1" d="M49 166L81 52Q150 42 204 84Q256 41 329 46L355 164Q274 149 200 204Q126 160 49 166"/>
+<path fill="#ffe3ed" d="M65 152L92 37Q162 33 204 83L200 198Q155 153 65 152"/>
+<path fill="#fff5fa" d="M200 198L204 83Q251 31 312 41L340 151Q263 140 200 198"/>
+<path fill="#ffbad7" d="M200 198L204 83Q245 35 257 35Q216 83 200 198"/>
+<path fill="#fff" d="M200 198Q226 67 286 21Q286 56 316 121Q249 126 200 198"/>
+<path fill="none" stroke="#b55c8d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M110 67Q152 67 179 94M104 84Q136 83 174 109M95 122Q133 120 169 143"/>
+<path fill="#f2458c" d="M99 95Q142 97 175 119L173 133Q139 113 94 110Z"/>
+<path fill="#d72c76" d="M118 153L144 160L135 201L125 185L106 193Z"/>
+</g>
+<g transform="translate(93 34) scale(0.64)">
+<path fill="#fff" d="M0-16Q2-2 15 0Q2 2 0 16Q-2 2-15 0Q-2-2 0-16"/>
+</g>
+<g transform="translate(62 72) scale(0.37)">
+<path fill="#fff" d="M0-16Q2-2 15 0Q2 2 0 16Q-2 2-15 0Q-2-2 0-16"/>
+</g>
 <g data-part="move">
-<path fill="#f45b16" d="M90 137Q147 120 202 151L203 171Q152 140 82 158L90 151L84 148Z"/>
-<path fill="#f45b16" d="M203 96L185 65L197 61ZM217 91L213 47L227 50ZM233 91L244 62L253 70Z"/>
+<g transform="translate(248 130) rotate(-48)">
+<path fill="#ffb5cb" d="M0 0L42-15H145Q161-15 161 0Q161 15 145 15H42Z"/>
+<path fill="#722454" d="M0 0L17-6V6Z"/>
+<rect x="42" y="-15" width="101" height="30" rx="0" fill="#a52c75"/>
+<rect x="42" y="-15" width="101" height="10" rx="0" fill="#de519f"/>
+<rect x="128" y="-15" width="10" height="30" rx="0" fill="#fff0ed"/>
+</g>
 </g>
 </svg>
