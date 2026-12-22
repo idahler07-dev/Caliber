@@ -309,7 +309,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
         <Card aria-busy="true"><span className="skeleton h-4 w-1/3" /><span className="skeleton mt-4 h-5 w-full" /><span className="skeleton mt-2 h-5 w-4/5" /><div className="mt-6 space-y-2">{[0, 1, 2, 3].map((i) => <span key={i} className="skeleton h-12 w-full rounded-[8px]" />)}</div><span className="sr-only">Loading question</span></Card>
       ) : (
         <Card className="gap-4 p-6">
-          {q.passage ? <p className="whitespace-pre-line text-base leading-relaxed text-ink">{q.passage}</p> : null}
+          {q.passage ? <MathText as="div" className="whitespace-pre-line text-base leading-relaxed text-ink" text={q.passage} /> : null}
           <MathText as="p" className="text-body-lg text-ink" text={q.stem} />
           <AnswerGroup
             value={chosen}

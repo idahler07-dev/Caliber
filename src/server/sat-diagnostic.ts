@@ -19,10 +19,19 @@ export type DiagnosticResult = {
 export async function pickDiagnosticIds(rand: () => number = Math.random): Promise<string[]> {
   await ensureBank();
   const pool = await prisma.satQuestion.findMany({
-    where: { active: true, ...cbFilter() },
+    where: {
+      active: true,
+      NOT: { stem: { contains: "[Figure/graph shown" } },
+      ...cbFilter(),
+    },
     select: { id: true, skill: true, difficulty: true, choicesJson: true },
   });
-  const mcq = pool.filter((q) => Array.isArray(q.choicesJson) && q.choicesJson.length === 4);
+  const mcq = pool.filter(
+    (q) =>
+      Array.isArray(q.choicesJson) &&
+      q.choicesJson.length === 4 &&
+      q.choicesJson.every((c) => typeof c === "string" && c.trim().length > 0),
+  );
   const ids: string[] = [];
   for (const s of SKILLS) {
     const mine = mcq.filter((q) => q.skill === s.slug);

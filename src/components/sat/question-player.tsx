@@ -1,13 +1,15 @@
 "use client";
 /*
- * The practice and review question player, in the Quiet kit after Bluebook (design/SAT-SUITE-PLAN.md):
- * a thin bar with where you are and grey icon tools (timer, mark for review, cross out, notes,
- * calculator, reference); the passage on the left and the question on the right on laptop;
- * cross-out keys only while Cross out is on; one tactile Check answer; the kit's calm result.
+ * The practice and review question player, rebuilt for Caliber's Graphite + Tangerine palette:
+ * - Clean non-circular toolbar controls (unified timer pill, rounded-square cross-out toggle)
+ * - Official-layout draggable/sheet Reference Sheet with all 10 shape illustrations
+ * - Interactive expandable/collapsible Question Navigator sheet ("1 of 5 ▾") with grid + scrollable list
+ * - Full per-question state preservation across the set
+ * - Safe rich HTML/SVG/table/MathML rendering via MathText + plain-text Ask Cal links
  */
 import * as React from "react";
-import { MathText } from "./math-text";
 import Link from "next/link";
+import { MathText } from "./math-text";
 import { Button } from "@/components/ui/button";
 import { AnswerChoice, AnswerGroup, Chip, Input, ResultMark, Textarea } from "@/components/ui/controls";
 import { EmptyState, ErrorState } from "@/components/ui/feedback";
@@ -16,22 +18,25 @@ import {
   Bookmark,
   Calculator,
   Chat,
+  ChevronDown,
   Close,
   Eye,
   EyeSlash,
   Flag,
   Formula,
   Lightbulb,
+  ListChecks,
   Pause,
   Pencil,
   Play,
   Strikethrough,
-  ListChecks,
 } from "@/components/ui/icons";
 import type { Icon as IconType } from "@/components/ui/icons";
 import { Cal } from "@/components/ui/cal";
 import { cn } from "@/lib/utils";
+import { satHtmlToPlainText } from "@/lib/sat/rich-html";
 import { ReferenceSheet } from "./calculator";
+import { ReferenceSheetWindow } from "./reference-sheet";
 import { DesmosWindow } from "./desmos-window";
 import { BarDivider, CrossOutKey, QuestionSkeleton, TimerReadout, ToolButton, ToolPanel, formatClock } from "./parts";
 import { sectionOf, skillBySlug } from "@/lib/sat/skills";
@@ -79,12 +84,12 @@ function writeStorageMap<T>(key: string, map: Record<string, T>) {
   }
 }
 
-/* Difficulty as three small bars, filled to the level (the kit's quiet way to show a level). */
+/* Difficulty as three small bars, filled to the level. */
 function LevelBars({ level }: { level: number }) {
   return (
     <span role="img" aria-label={`${LEVEL[level] ?? "Unrated"} difficulty`} className="inline-flex items-end gap-[2px]">
       {[1, 2, 3].map((n) => (
-        <span key={n} className={cn("w-[3px] rounded-full", n <= level ? "bg-ink-2" : "bg-input")} style={{ height: 4 + n * 3 }} />
+        <span key={n} className={cn("w-[3px] rounded-full", n <= level ? "bg-ink-2" : "bg-line")} style={{ height: 4 + n * 3 }} />
       ))}
     </span>
   );
@@ -101,7 +106,7 @@ export function QuestionPlayer({
   source: () => Promise<{ questions: PlayerQuestion[]; limited?: boolean; left?: number }>;
   mode: "PRACTICE" | "REVIEW";
   onEmpty: React.ReactNode;
-  /** "focus" is the full-window player (OnePrep's quality bar): its own top bar, timer and bottom bar. */
+  /** "focus" is the full-window player: its own top bar, timer, navigator sheet, and bottom bar. */
   layout?: "inline" | "focus";
   /** Focus layout: leaves the player and goes back to the setup. */
   onExit?: () => void;
@@ -110,26 +115,30 @@ export function QuestionPlayer({
   const [limited, setLimited] = React.useState(false);
   const [loadFailed, setLoadFailed] = React.useState(false);
   const [i, setI] = React.useState(0);
-  const [chosen, setChosen] = React.useState("");
-  const [hint, setHint] = React.useState<string | null>(null);
-  const [result, setResult] = React.useState<Result | null>(null);
+
+  // Per-question state preserved when jumping around via the navigator sheet.
+  const [answersById, setAnswersById] = React.useState<Record<string, string>>({});
+  const [resultsById, setResultsById] = React.useState<Record<string, Result>>({});
+  const [hintsById, setHintsById] = React.useState<Record<string, string>>({});
+  const [causesById, setCausesById] = React.useState<Record<string, string>>({});
+  const [reportedById, setReportedById] = React.useState<Record<string, boolean>>({});
+  const [struckById, setStruckById] = React.useState<Record<string, Record<string, boolean>>>({});
+  const [elapsedById, setElapsedById] = React.useState<Record<string, number>>({});
+
   const [checking, setChecking] = React.useState(false);
-  const [cause, setCause] = React.useState<string | null>(null);
   const [tool, setTool] = React.useState<"calc" | "ref" | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const [reported, setReported] = React.useState(false);
   const [explainOpen, setExplainOpen] = React.useState(false);
+  const [navOpen, setNavOpen] = React.useState(false);
   const focus = layout === "focus";
 
-  // Bluebook tools: elapsed timer, mark for review, notes on the passage, and cross out
-  const [elapsedSec, setElapsedSec] = React.useState(0);
+  // Persistent flags & passage notes across sessions
   const [timerPaused, setTimerPaused] = React.useState(false);
   const [timerHidden, setTimerHidden] = React.useState(false);
   const [flaggedIds, setFlaggedIds] = React.useState<Record<string, boolean>>({});
   const [notesById, setNotesById] = React.useState<Record<string, string>>({});
   const [notesOpen, setNotesOpen] = React.useState(false);
   const [crossMode, setCrossMode] = React.useState(false);
-  const [struck, setStruck] = React.useState<Record<string, boolean>>({});
 
   const started = React.useRef(Date.now());
   const resultRef = React.useRef<HTMLDivElement>(null);
@@ -142,6 +151,15 @@ export function QuestionPlayer({
   const load = React.useCallback(async () => {
     setLoadFailed(false);
     setQueue(null);
+    setNavOpen(false);
+    setExplainOpen(false);
+    setAnswersById({});
+    setResultsById({});
+    setHintsById({});
+    setCausesById({});
+    setReportedById({});
+    setStruckById({});
+    setElapsedById({});
     try {
       const r = await source();
       setLimited(Boolean(r.limited));
@@ -152,22 +170,24 @@ export function QuestionPlayer({
       setQueue([]);
     }
   }, [source]);
+
   React.useEffect(() => {
     void load();
   }, [load]);
 
   const q = queue?.[i];
+  const chosen = q ? (answersById[q.id] ?? "") : "";
+  const result = q ? (resultsById[q.id] ?? null) : null;
+  const hint = q ? (hintsById[q.id] ?? null) : null;
+  const cause = q ? (causesById[q.id] ?? null) : null;
+  const reported = q ? Boolean(reportedById[q.id]) : false;
+  const struck = React.useMemo(() => (q ? (struckById[q.id] ?? {}) : {}), [q, struckById]);
+  const elapsedSec = q ? (elapsedById[q.id] ?? 0) : 0;
+
   React.useEffect(() => {
     started.current = Date.now();
-    setChosen("");
-    setHint(null);
-    setResult(null);
-    setCause(null);
-    setReported(false);
     setError(null);
-    setElapsedSec(0);
     setTimerPaused(false);
-    setStruck({});
     setNotesOpen(false);
     setExplainOpen(false);
   }, [q?.id]);
@@ -183,11 +203,14 @@ export function QuestionPlayer({
 
   React.useEffect(() => {
     if (!q?.id || timerPaused || result) return;
-    const id = window.setInterval(() => setElapsedSec((prev) => prev + 1), 1000);
+    const qid = q.id;
+    const id = window.setInterval(() => {
+      setElapsedById((prev) => ({ ...prev, [qid]: (prev[qid] ?? 0) + 1 }));
+    }, 1000);
     return () => window.clearInterval(id);
   }, [q?.id, timerPaused, result]);
 
-  // Move focus to the result so keyboard and screen reader users land on the explanation.
+  // Move focus to the result so keyboard and screen reader users land on the feedback.
   React.useEffect(() => {
     if (result) resultRef.current?.focus();
   }, [result]);
@@ -200,6 +223,7 @@ export function QuestionPlayer({
     ) : (
       node
     );
+
   if (queue === null) return shell(<QuestionSkeleton />);
   if (limited) {
     return shell(
@@ -231,6 +255,12 @@ export function QuestionPlayer({
   const isFlagged = Boolean(flaggedIds[q.id]);
   const noteValue = notesById[q.id] ?? "";
   const showCross = crossMode && !result && q.choices.length > 0;
+  const answeredCount = queue.filter((item) => Boolean(resultsById[item.id])).length;
+
+  function setChosen(val: string) {
+    if (!q) return;
+    setAnswersById((prev) => ({ ...prev, [q.id]: val }));
+  }
 
   function toggleFlag() {
     if (!q) return;
@@ -249,8 +279,18 @@ export function QuestionPlayer({
   }
 
   function toggleStrike(letter: string) {
-    setStruck((prev) => ({ ...prev, [letter]: !prev[letter] }));
+    if (!q) return;
+    setStruckById((prev) => {
+      const cur = prev[q.id] ?? {};
+      return { ...prev, [q.id]: { ...cur, [letter]: !cur[letter] } };
+    });
     if (chosen === letter) setChosen("");
+  }
+
+  function jumpTo(index: number) {
+    if (!queue || index < 0 || index >= queue.length) return;
+    setI(index);
+    setNavOpen(false);
   }
 
   function advance() {
@@ -261,6 +301,7 @@ export function QuestionPlayer({
 
   async function check() {
     if (!chosen || !q || checking || result) return;
+    const qid = q.id;
     setError(null);
     setChecking(true);
     try {
@@ -268,9 +309,9 @@ export function QuestionPlayer({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          questionId: q.id,
+          questionId: qid,
           chosen,
-          timeMs: Date.now() - started.current,
+          timeMs: Math.max(elapsedSec * 1000, Date.now() - started.current),
           usedHint: hint !== null,
           mode,
         }),
@@ -278,16 +319,18 @@ export function QuestionPlayer({
       const d = await res.json().catch(() => ({}));
       if (res.status === 402) return setLimited(true);
       if (!res.ok) return setError("We couldn't check that answer. Try again.");
-      setResult(d);
+      setResultsById((prev) => ({ ...prev, [qid]: d }));
     } catch {
       setError("We couldn't check that answer. Check your connection and try again.");
     } finally {
       setChecking(false);
     }
   }
+
   keysRef.current = (e: KeyboardEvent) => {
     if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
     if (focus && e.key === "Escape") {
+      if (navOpen) return setNavOpen(false);
       if (explainOpen) return setExplainOpen(false);
       if (tool) return setTool(null);
       return onExit?.();
@@ -312,34 +355,42 @@ export function QuestionPlayer({
     if (crossMode) return toggleStrike(letter);
     if (!struck[letter]) setChosen(letter);
   };
+
   async function showHint() {
     if (!q) return;
-    const r = await fetch(`/api/sat/hint?questionId=${encodeURIComponent(q.id)}`).catch(() => null);
+    const qid = q.id;
+    const r = await fetch(`/api/sat/hint?questionId=${encodeURIComponent(qid)}`).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
-    setHint(r?.ok ? d.hint : "No hint for this one.");
+    setHintsById((prev) => ({ ...prev, [qid]: r?.ok ? d.hint : "No hint for this one." }));
   }
+
   async function tag(c: string) {
-    if (!result) return;
-    setCause(c);
+    if (!result || !q) return;
+    const qid = q.id;
+    setCausesById((prev) => ({ ...prev, [qid]: c }));
     await fetch("/api/sat/error-cause", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ attemptId: result.attemptId, cause: c }),
     }).catch(() => null);
   }
+
   async function report() {
     if (!q) return;
-    setReported(true);
+    const qid = q.id;
+    setReportedById((prev) => ({ ...prev, [qid]: true }));
     await fetch("/api/sat/report", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ questionId: q.id }),
+      body: JSON.stringify({ questionId: qid }),
     }).catch(() => null);
   }
+
   const last = i >= (queue?.length ?? 0) - 1;
+  const plainStem = satHtmlToPlainText(q.stem, 240);
   const calHref = result
     ? `/cal?attempt=${encodeURIComponent(result.attemptId)}`
-    : `/cal?q=${encodeURIComponent(`Help me with this SAT ${skillName} question, without giving the answer: ${q.stem.slice(0, 220)}`)}`;
+    : `/cal?q=${encodeURIComponent(`Help me with this SAT ${skillName} question, without giving the answer: ${plainStem}`)}`;
 
   const toolPanel =
     tool === "ref" ? (
@@ -368,7 +419,7 @@ export function QuestionPlayer({
                     disabled={Boolean(result) || checking}
                     className={cn(isStruck && "text-muted-foreground opacity-60")}
                   >
-                    <MathText className={cn(isStruck && "text-ink-faint")} text={c} />
+                    <MathText className={cn(isStruck && "text-ink-faint line-through decoration-ink-faint")} text={c} />
                   </AnswerChoice>
                 </div>
                 {showCross ? (
@@ -446,7 +497,7 @@ export function QuestionPlayer({
             <ResultMark result={result.correct ? "right" : "wrong"} />
             <span>{result.correct ? "Correct" : `Not quite. The answer is ${result.answer}.`}</span>
           </p>
-          <MathText as="p" className="text-body text-ink-2" text={result.explanation} />
+          <MathText as="div" className="text-body text-ink-2" text={result.explanation} />
           {!result.correct ? (
             <fieldset className="space-y-2 border-t pt-4">
               <legend className="mb-2 text-label font-medium text-muted-foreground">Why did you miss it?</legend>
@@ -460,15 +511,9 @@ export function QuestionPlayer({
             </fieldset>
           ) : null}
           <div className="flex flex-wrap items-center gap-2 border-t pt-4">
-            {!last ? (
-              <Button variant="tactile" onClick={advance} className="max-sm:flex-1">
-                Next question
-              </Button>
-            ) : (
-              <Button variant="tactile" onClick={advance} className="max-sm:flex-1">
-                More questions
-              </Button>
-            )}
+            <Button variant="tactile" onClick={advance} className="max-sm:flex-1">
+              {!last ? "Next question" : "More questions"}
+            </Button>
             <Button asChild variant="secondary">
               <Link href={calHref}>
                 <Chat aria-hidden="true" />
@@ -501,7 +546,7 @@ export function QuestionPlayer({
                     result={r}
                     resultLabel={r === "right" ? "Correct answer" : r === "wrong" ? "Your answer" : undefined}
                     disabled={Boolean(result) || checking}
-                    className={cn("rounded-[12px] font-passage text-[16px] leading-6", isStruck && "opacity-60")}
+                    className={cn("min-h-[56px] rounded-[12px] font-passage text-[16px] leading-6", isStruck && "opacity-60")}
                   >
                     <MathText className={cn(isStruck && "text-ink-faint line-through decoration-ink-faint")} text={c} />
                   </AnswerChoice>
@@ -512,6 +557,7 @@ export function QuestionPlayer({
                     struck={isStruck}
                     onToggle={() => toggleStrike(letter)}
                     label={isStruck ? `Restore choice ${letter}` : `Cross out choice ${letter}`}
+                    className="rounded-[12px] border border-line bg-surface"
                   />
                 ) : null}
               </div>
@@ -532,6 +578,7 @@ export function QuestionPlayer({
             disabled={Boolean(result) || checking}
             placeholder="403 or 3/4"
             aria-describedby="grid-in-hint"
+            className="h-12 text-[18px]"
           />
           <p id="grid-in-hint" className="text-label text-muted-foreground">
             A whole number, a decimal or a fraction.
@@ -541,24 +588,29 @@ export function QuestionPlayer({
 
     const work = (
       <div className="min-w-0">
-        {/* Number, mark for review, report and cross out, as one quiet strip */}
-        <div className="flex h-11 items-center gap-1 rounded-[10px] bg-surface-2 pr-1.5">
-          <span className="grid h-11 min-w-11 place-items-center rounded-[10px] bg-action px-2 text-[17px] font-semibold text-on-action tabular-nums">{i + 1}</span>
+        {/* Clean question header strip: crisp number tile, mark toggle, skill + difficulty, rounded-square cross-out */}
+        <div className="flex h-11 items-center gap-1.5 rounded-[12px] border border-line-subtle bg-surface-2/75 px-1.5">
+          <span className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-action text-[14px] font-semibold text-on-action tabular-nums">
+            {i + 1}
+          </span>
           <button
             type="button"
             onClick={toggleFlag}
             aria-pressed={isFlagged}
             aria-label={isFlagged ? "Marked for review" : "Mark for review"}
-            className="press ml-1 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[8px] px-2 text-[14px] font-medium text-ink-2 hover:bg-surface-3 hover:text-ink"
+            className={cn(
+              "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 text-[13px] font-medium transition-colors",
+              isFlagged ? "bg-win-tint text-win-ink" : "text-ink-2 hover:bg-surface hover:text-ink",
+            )}
           >
-            <Bookmark className={cn("size-[18px]", isFlagged && "text-brand")} filled={isFlagged} aria-hidden="true" />
+            <Bookmark className={cn("size-4", isFlagged && "text-brand-deep")} filled={isFlagged} aria-hidden="true" />
             <span className="max-sm:sr-only">{isFlagged ? "Marked for review" : "Mark for review"}</span>
           </button>
-          <span className="ml-auto flex items-center gap-1 text-[12px] text-ink-muted max-sm:hidden">
+          <span className="ml-auto flex items-center gap-1.5 text-[12px] text-ink-muted max-sm:hidden">
             <LevelBars level={q.difficulty} />
-            <span className="ml-1">{LEVEL[q.difficulty] ?? ""}</span>
-            <span aria-hidden="true" className="mx-1.5">·</span>
-            <span className="max-w-[200px] truncate">{skillName}</span>
+            <span>{LEVEL[q.difficulty] ?? ""}</span>
+            <span aria-hidden="true" className="mx-0.5">·</span>
+            <span className="max-w-[180px] truncate">{skillName}</span>
           </span>
           {q.choices.length > 0 ? (
             <button
@@ -569,11 +621,14 @@ export function QuestionPlayer({
               aria-label="Cross out answers"
               title="Cross out answers (X)"
               className={cn(
-                "press ml-1 grid size-8 cursor-pointer place-items-center rounded-full transition-colors duration-150 disabled:cursor-default disabled:opacity-40 max-sm:ml-auto",
-                crossMode ? "bg-action text-on-action" : "text-ink-2 shadow-[inset_0_0_0_1.5px_var(--line-strong)] hover:text-ink",
+                "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 text-[12.5px] font-medium transition-colors disabled:cursor-default disabled:opacity-40 max-sm:ml-auto",
+                crossMode
+                  ? "bg-action text-on-action hover:bg-action-hover"
+                  : "border border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink",
               )}
             >
               <Strikethrough className="size-4" aria-hidden="true" />
+              <span className="max-sm:sr-only">Cross out</span>
             </button>
           ) : null}
         </div>
@@ -587,7 +642,7 @@ export function QuestionPlayer({
           </p>
         ) : null}
         {hint && !result ? (
-          <div className="mt-5 flex gap-3 rounded-[12px] bg-surface-2 p-4" data-testid="hint">
+          <div className="mt-5 flex gap-3 rounded-[12px] border border-line-subtle bg-surface-2 p-4" data-testid="hint">
             <Lightbulb className="mt-0.5 size-4 shrink-0 text-ink-muted" aria-hidden="true" />
             <p className="text-sm leading-[22px] text-ink-2">
               <span className="font-medium text-ink">Hint. </span>
@@ -621,40 +676,65 @@ export function QuestionPlayer({
       </div>
     );
 
+    const pausedOverlay = timerPaused && !result ? (
+      <div className="mx-auto flex min-h-[360px] w-full max-w-[460px] flex-col items-center justify-center px-5 py-16 text-center">
+        <div className="rounded-[16px] border border-line bg-surface p-8 shadow-[var(--shadow-sm)]">
+          <p className="text-[12px] font-medium tracking-[0.02em] text-ink-muted uppercase">Session paused</p>
+          <p className="mt-2 text-[32px] leading-10 font-semibold text-ink tabular-nums">{formatClock(elapsedSec)}</p>
+          <p className="mt-2 text-sm text-ink-2">Your progress and notes are saved. Resume whenever you&apos;re ready.</p>
+          <Button onClick={() => setTimerPaused(false)} className="mt-6 h-10 rounded-[10px] px-6">
+            <Play filled className="size-3.5" aria-hidden="true" />
+            Resume
+          </Button>
+        </div>
+      </div>
+    ) : null;
+
     return (
       <FocusShell
         onExit={onExit}
         top={
-          <>
-            <div className="flex flex-col items-center gap-1">
+          timerHidden ? (
+            <button
+              type="button"
+              onClick={() => setTimerHidden(false)}
+              aria-label="Show timer"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border border-line bg-surface-2/75 px-3 text-[12.5px] font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+            >
+              <Eye className="size-4" aria-hidden="true" />
+              <span>Show timer</span>
+            </button>
+          ) : (
+            <div className="inline-flex h-9 items-center gap-1 rounded-[10px] border border-line bg-surface-2/75 px-1">
               <span
                 role="timer"
                 aria-label="Time on this question"
-                className={cn("text-[20px] leading-6 font-semibold text-ink tabular-nums max-sm:text-[17px]", timerHidden && "invisible")}
+                className="px-2 text-[14.5px] font-semibold text-ink tabular-nums"
               >
                 {formatClock(elapsedSec)}
               </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setTimerPaused((p) => !p)}
-                  disabled={Boolean(result) || checking}
-                  aria-label={timerPaused ? "Resume timer" : "Pause timer"}
-                  className="press grid size-9 cursor-pointer place-items-center rounded-full text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink disabled:opacity-40"
-                >
-                  {timerPaused ? <Play className="size-3" filled aria-hidden="true" /> : <Pause className="size-3" filled aria-hidden="true" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTimerHidden((h) => !h)}
-                  aria-label={timerHidden ? "Show timer" : "Hide timer"}
-                  className="press h-9 cursor-pointer rounded-full px-3 text-[12px] font-medium text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink"
-                >
-                  {timerHidden ? "Show" : "Hide"}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setTimerPaused((p) => !p)}
+                disabled={Boolean(result) || checking}
+                aria-label={timerPaused ? "Resume timer" : "Pause timer"}
+                title={timerPaused ? "Resume timer" : "Pause timer"}
+                className="grid size-7 cursor-pointer place-items-center rounded-[7px] text-ink-2 transition-colors hover:bg-surface hover:text-ink disabled:cursor-default disabled:opacity-40"
+              >
+                {timerPaused ? <Play className="size-3.5" filled aria-hidden="true" /> : <Pause className="size-3.5" filled aria-hidden="true" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTimerHidden(true)}
+                aria-label="Hide timer"
+                title="Hide timer"
+                className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-[7px] px-2 text-[12px] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+              >
+                <EyeSlash className="size-3.5 sm:hidden" aria-hidden="true" />
+                <span className="max-sm:sr-only">Hide</span>
+              </button>
             </div>
-          </>
+          )
         }
         tools={
           <>
@@ -669,38 +749,59 @@ export function QuestionPlayer({
           </>
         }
         bottom={
-          <>
-            <span className="inline-flex h-10 items-center rounded-full max-sm:bg-transparent max-sm:px-0 max-sm:text-ink max-sm:text-xs max-sm:whitespace-nowrap bg-action px-4 text-[14px] font-medium text-on-action tabular-nums">
-              {i + 1} of {queue.length}
-            </span>
-            <div className="ml-auto flex items-center gap-2">
-              <Button asChild variant="secondary" className="max-sm:size-11 max-sm:p-0">
-                <Link href={calHref}>
-                  <Cal size={20} alive={false} shadow={false} />
-                  <span className="max-sm:sr-only">Ask Cal</span>
-                </Link>
-              </Button>
-              <Button className="max-sm:size-11 max-sm:p-0" variant="secondary" onClick={() => setExplainOpen(true)} disabled={!result}>
-                <ListChecks aria-hidden="true" />
-                <span className="max-sm:sr-only">Explanation</span>
-              </Button>
+          <div className="grid w-full grid-cols-2 gap-2 py-2.5 sm:flex sm:h-[72px] sm:items-center sm:justify-between sm:gap-3 sm:py-0">
+            {/* Row 2 left on phone / Left on desktop: interactive expandable Question Navigator pill */}
+            <button
+              type="button"
+              onClick={() => setNavOpen((open) => !open)}
+              aria-expanded={navOpen}
+              aria-controls="question-nav-sheet"
+              data-testid="question-nav-trigger"
+              className="order-3 inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-action px-3.5 text-[14px] font-medium text-on-action tabular-nums transition-colors hover:bg-action-hover sm:order-1 sm:h-10 sm:px-4"
+            >
+              <span>
+                {i + 1} of {queue.length}
+              </span>
+              <ChevronDown className={cn("size-4 transition-transform duration-150", navOpen && "rotate-180")} aria-hidden="true" />
+            </button>
+
+            {/* Row 1 left on phone / Right-group on desktop */}
+            <div className="contents sm:order-2 sm:flex sm:items-center sm:gap-2">
+              <Link
+                href={calHref}
+                className="order-1 inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-brand-tint-line bg-win-tint px-3.5 text-[13.5px] font-medium text-win-ink no-underline transition-colors hover:bg-brand-tint"
+              >
+                <Cal size={18} alive={false} shadow={false} />
+                <span>Ask Cal</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setExplainOpen(true)}
+                disabled={!result}
+                className="order-2 inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-line bg-surface px-3.5 text-[13.5px] font-medium text-ink transition-colors hover:bg-surface-2 disabled:cursor-default disabled:opacity-45"
+              >
+                <ListChecks className="size-4" aria-hidden="true" />
+                <span>Explanation</span>
+              </button>
               {!result ? (
-                <Button className="max-sm:px-2 max-sm:text-[13px]" onClick={check} disabled={!chosen || checking} aria-busy={checking}>
+                <Button onClick={check} disabled={!chosen || checking} aria-busy={checking} className="order-4 h-11 rounded-[10px] px-5 sm:h-10">
                   Check answer
                 </Button>
-              ) : !last ? (
-                <Button onClick={advance}>Next</Button>
               ) : (
-                <Button onClick={advance}>More questions</Button>
+                <Button onClick={advance} className="order-4 h-11 rounded-[10px] px-5 sm:h-10">
+                  {!last ? "Next" : "More questions"}
+                </Button>
               )}
             </div>
-          </>
+          </div>
         }
       >
-        {q.passage ? (
-          <div className="mx-auto grid w-full max-w-[1180px] gap-8 px-5 py-8 lg:grid-cols-2 lg:gap-0 lg:px-10">
+        {pausedOverlay ? (
+          pausedOverlay
+        ) : q.passage ? (
+          <div className="mx-auto grid w-full max-w-[1180px] gap-8 px-5 py-7 lg:grid-cols-2 lg:gap-0 lg:px-10 lg:py-8">
             <div className="min-w-0 space-y-4 lg:border-r lg:border-line-subtle lg:pr-10">
-              <p className="font-passage text-[17px] leading-[30px] whitespace-pre-line text-ink">{q.passage}</p>
+              <MathText as="div" className="font-passage text-[17px] leading-[30px] whitespace-pre-line text-ink" text={q.passage} />
               {notesOpen ? (
                 <ToolPanel title="Notes" onClose={() => setNotesOpen(false)} className="bg-surface-2 shadow-none">
                   <Textarea
@@ -717,17 +818,24 @@ export function QuestionPlayer({
             <div className="min-w-0 lg:pl-10">{work}</div>
           </div>
         ) : (
-          <div className="mx-auto w-full max-w-[760px] px-5 py-8 md:py-10">{work}</div>
+          <div className="mx-auto w-full max-w-[760px] px-5 py-7 md:py-10">{work}</div>
         )}
 
-        {tool === "ref" ? (
-          <div className="fixed top-[84px] right-4 z-[65] w-[min(360px,calc(100vw-32px))]">
-            <ToolPanel title="Reference sheet" onClose={() => setTool(null)} className="shadow-[0_0_0_1px_var(--line),var(--sh-lg)]">
-              <ReferenceSheet />
-            </ToolPanel>
-          </div>
-        ) : null}
+        <ReferenceSheetWindow open={tool === "ref"} onClose={() => setTool(null)} />
         {tool === "calc" ? <DesmosWindow onClose={() => setTool(null)} /> : null}
+
+        <QuestionNavSheet
+          open={navOpen}
+          onClose={() => setNavOpen(false)}
+          questions={queue}
+          currentIndex={i}
+          answeredCount={answeredCount}
+          resultsById={resultsById}
+          answersById={answersById}
+          flaggedIds={flaggedIds}
+          onSelect={jumpTo}
+          onNewSet={() => void load()}
+        />
 
         <ExplanationDrawer open={explainOpen && Boolean(result)} onClose={() => setExplainOpen(false)}>
           {result ? (
@@ -735,11 +843,13 @@ export function QuestionPlayer({
               <div className="rounded-[14px] border border-line p-3.5">
                 <p className="text-[12px] font-medium text-ink-muted">Correct answer</p>
                 <div className="mt-2 flex items-center gap-3 rounded-[10px] bg-ok-bg px-3 py-2.5">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ok-ink text-[13px] font-semibold text-white">{result.answer}</span>
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ok-ink text-[13px] font-semibold text-white">
+                    {LETTERS.includes(result.answer) ? result.answer : "✓"}
+                  </span>
                   <MathText className="font-passage text-[15px] text-ink" text={q.choices[LETTERS.indexOf(result.answer)] ?? result.answer} />
                 </div>
               </div>
-              <MathText as="p" className="text-[15px] leading-6 whitespace-pre-line text-ink-2" text={result.explanation} />
+              <MathText as="div" className="text-[15px] leading-6 whitespace-pre-line text-ink-2" text={result.explanation} />
               {!result.correct ? (
                 <fieldset className="space-y-2 border-t border-line-subtle pt-4">
                   <legend className="mb-2 text-[13px] font-medium text-ink-muted">Why did you miss it?</legend>
@@ -779,8 +889,8 @@ export function QuestionPlayer({
           <p className="text-sm font-medium text-ink tabular-nums">
             Question {i + 1} <span className="font-normal text-muted-foreground">of {queue.length}</span>
             {isFlagged ? (
-              <span className="ml-2 inline-flex items-center gap-1 text-label font-medium text-warn">
-                <Flag className="size-3.5" filled aria-hidden="true" />
+              <span className="ml-2 inline-flex items-center gap-1 text-label font-medium text-win-ink">
+                <Flag className="size-3.5 text-brand-deep" filled aria-hidden="true" />
                 Marked
               </span>
             ) : null}
@@ -820,7 +930,7 @@ export function QuestionPlayer({
         /* Reading: the passage on the left, the question on the right (stacked on phone) */
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-0">
           <div className="min-w-0 space-y-4 lg:border-r lg:pr-8">
-            <p className="whitespace-pre-line text-body leading-[26px] text-ink">{q.passage}</p>
+            <MathText as="div" className="whitespace-pre-line text-body leading-[26px] text-ink" text={q.passage} />
             {notesOpen ? (
               <ToolPanel title="Notes" onClose={() => setNotesOpen(false)} className="bg-subtle shadow-none">
                 <Textarea
@@ -839,7 +949,7 @@ export function QuestionPlayer({
         </div>
       ) : (
         /* Math and short questions: one column, the tools beside it on laptop */
-        <div className={cn("grid gap-6", toolPanel && "lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]")}>
+        <div className={cn("grid gap-6", toolPanel && "lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]")}>
           {toolPanel ? <div className="min-w-0 lg:order-2">{toolPanel}</div> : null}
           <div className="min-w-0 max-w-3xl lg:order-1">{question}</div>
         </div>
@@ -879,33 +989,33 @@ function FocusShell({
   useLockScroll();
   return (
     <div role="region" aria-label="Practice" className="fixed inset-0 z-[60] flex flex-col bg-surface" data-testid="player">
-      <header className="grid min-h-[76px] shrink-0 grid-cols-[1fr_auto_1fr] max-sm:grid-cols-[auto_auto_1fr] max-sm:px-1 max-sm:gap-1 items-center gap-2 border-b border-line-subtle px-3 md:px-5">
+      <header className="grid min-h-[64px] shrink-0 grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-line-subtle px-2.5 md:min-h-[72px] md:grid-cols-[1fr_auto_1fr] md:px-5">
         <div className="flex items-center">
           {onExit ? (
             <button
               type="button"
               onClick={onExit}
-              className="press inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[10px] px-2 text-[15px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink"
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[10px] px-2.5 text-[14px] font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
             >
               <ArrowLeft className="size-[18px]" aria-hidden="true" />
               <span className="max-sm:sr-only">Exit</span>
             </button>
           ) : null}
         </div>
-        <div>{top}</div>
-        <div className="flex items-center justify-end gap-0.5" role="toolbar" aria-label="Question tools">
+        <div className="flex justify-center">{top}</div>
+        <div className="flex items-center justify-end gap-0.5 md:gap-1" role="toolbar" aria-label="Question tools">
           {tools}
         </div>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
       {bottom ? (
-        <footer className="flex min-h-[72px] shrink-0 items-center gap-2 max-sm:px-2 border-t border-line-subtle px-4 pb-[env(safe-area-inset-bottom)] md:px-8">{bottom}</footer>
+        <footer className="shrink-0 border-t border-line-subtle bg-surface px-3 pb-[env(safe-area-inset-bottom)] sm:px-6 md:px-8">{bottom}</footer>
       ) : null}
     </div>
   );
 }
 
-/* A tool in the top bar: icon over a small label on laptop, icon alone on phone. */
+/* A tool in the top bar: uniform rounded-square icon + label on desktop, crisp icon button on phone. */
 function FocusTool({
   icon: I,
   label,
@@ -927,13 +1037,151 @@ function FocusTool({
       aria-pressed={pressed}
       aria-label={label}
       className={cn(
-        "press flex h-12 min-w-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[10px] px-2 text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent md:min-w-[64px]",
-        pressed && "bg-surface-2 text-ink",
+        "flex h-10 min-w-10 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[10px] px-2 text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent md:h-12 md:min-w-[64px]",
+        pressed && "bg-surface-2 text-ink shadow-[inset_0_0_0_1px_var(--line)]",
       )}
     >
-      <I className="size-5" aria-hidden="true" />
+      <I className="size-[19px]" aria-hidden="true" />
       <span className="text-[11px] leading-[14px] font-medium max-md:hidden">{label}</span>
     </button>
+  );
+}
+
+/* Expandable/collapsible scrollable Question Navigator sheet (desktop popover, phone bottom sheet). */
+function QuestionNavSheet({
+  open,
+  onClose,
+  questions,
+  currentIndex,
+  answeredCount,
+  resultsById,
+  answersById,
+  flaggedIds,
+  onSelect,
+  onNewSet,
+}: {
+  open: boolean;
+  onClose: () => void;
+  questions: PlayerQuestion[];
+  currentIndex: number;
+  answeredCount: number;
+  resultsById: Record<string, Result>;
+  answersById: Record<string, string>;
+  flaggedIds: Record<string, boolean>;
+  onSelect: (index: number) => void;
+  onNewSet: () => void;
+}) {
+  if (!open) return null;
+  const allDone = questions.length > 0 && answeredCount === questions.length;
+  return (
+    <div className="fixed inset-0 z-[67]">
+      <div aria-hidden="true" className="absolute inset-0 bg-[rgba(17,17,17,0.28)]" onClick={onClose} />
+      <section
+        id="question-nav-sheet"
+        role="dialog"
+        aria-label="Question navigator"
+        className={cn(
+          "absolute flex flex-col overflow-hidden border border-line bg-surface shadow-[var(--shadow-lg)]",
+          "md:bottom-[84px] md:left-6 md:max-h-[min(480px,calc(100dvh-160px))] md:w-[380px] md:rounded-[16px]",
+          "max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[76dvh] max-md:rounded-t-[20px] max-md:border-x-0 max-md:border-b-0",
+        )}
+      >
+        <div aria-hidden="true" className="flex justify-center pt-2.5 md:hidden">
+          <span className="h-1 w-9 rounded-full bg-line-strong/50" />
+        </div>
+        <header className="flex h-12 shrink-0 items-center justify-between border-b border-line-subtle pr-2.5 pl-4">
+          <div className="flex items-baseline gap-2">
+            <h2 className="text-[15px] font-semibold text-ink">Questions</h2>
+            <span className="text-[12.5px] text-ink-muted tabular-nums">
+              {answeredCount} of {questions.length} checked
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close question list"
+            className="grid size-8 cursor-pointer place-items-center rounded-[8px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+          >
+            <Close className="size-4" aria-hidden="true" />
+          </button>
+        </header>
+
+        {/* Legend */}
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-b border-line-subtle bg-surface-2/60 px-4 py-2 text-[12px] text-ink-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2.5 rounded-[3px] bg-action" aria-hidden="true" />
+            Current
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2.5 rounded-full bg-ok-dot" aria-hidden="true" />
+            Correct
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2.5 rounded-full bg-bad-dot" aria-hidden="true" />
+            Missed
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Bookmark className="size-3 text-brand-deep" filled aria-hidden="true" />
+            Marked
+          </span>
+        </div>
+
+        {/* Scrollable numbered boxes only (no question text previews) */}
+        <div
+          tabIndex={0}
+          className="min-h-0 max-h-[min(360px,56dvh)] flex-1 overflow-y-auto p-4 pb-[calc(16px+env(safe-area-inset-bottom))] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/30"
+        >
+          <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
+            {questions.map((item, idx) => {
+              const res = resultsById[item.id];
+              const isCurrent = idx === currentIndex;
+              const isMarked = Boolean(flaggedIds[item.id]);
+              const hasDraft = Boolean(answersById[item.id]) && !res;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelect(idx)}
+                  aria-current={isCurrent ? "true" : undefined}
+                  aria-label={`Question ${idx + 1}${res ? (res.correct ? ", correct" : ", missed") : hasDraft ? ", answered" : ""}${isMarked ? ", marked for review" : ""}`}
+                  className={cn(
+                    "relative flex h-11 cursor-pointer items-center justify-center rounded-[10px] border text-[14px] font-semibold tabular-nums transition-colors",
+                    isCurrent
+                      ? "border-action bg-action text-on-action"
+                      : res?.correct
+                        ? "border-ok-line bg-ok-bg text-ok-ink hover:opacity-90"
+                        : res && !res.correct
+                          ? "border-bad-line bg-bad-bg text-bad-ink hover:opacity-90"
+                          : hasDraft
+                            ? "border-action-line bg-action-tint text-ink hover:bg-surface-2"
+                            : "border-line bg-surface text-ink hover:bg-surface-2",
+                  )}
+                >
+                  {idx + 1}
+                  {isMarked ? (
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "absolute top-1 right-1 size-2 rounded-full",
+                        isCurrent ? "bg-brand" : "bg-brand-deep",
+                      )}
+                    />
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {allDone ? (
+          <div className="shrink-0 border-t border-line-subtle bg-surface-2/50 p-3">
+            <Button onClick={onNewSet} className="h-10 w-full rounded-[10px]">
+              Load new set
+            </Button>
+          </div>
+        ) : null}
+      </section>
+    </div>
   );
 }
 
@@ -950,7 +1198,12 @@ function ExplanationDrawer({ open, onClose, children }: { open: boolean; onClose
       >
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-line-subtle pr-2 pl-5">
           <h2 className="text-[16px] font-semibold text-ink">Explanation</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="press grid size-11 cursor-pointer place-items-center rounded-[10px] text-ink-muted hover:bg-surface-2 hover:text-ink">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="grid size-10 cursor-pointer place-items-center rounded-[8px] text-ink-muted hover:bg-surface-2 hover:text-ink"
+          >
             <Close className="size-5" aria-hidden="true" />
           </button>
         </div>

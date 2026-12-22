@@ -4,7 +4,7 @@ import { StudyImage } from "@/components/icons/study-image";
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { NativeSelect, Switch } from "@/components/ui/controls";
+import { NativeSelect, Segmented, Switch } from "@/components/ui/controls";
 import { EmptyState } from "@/components/ui/feedback";
 import { Play } from "@/components/ui/icons";
 
@@ -34,6 +34,7 @@ export function PracticeClient({
   const [difficulty, setDifficulty] = React.useState<number[]>(initialDifficulty);
   const [status, setStatus] = React.useState<BankStatus>(initialStatus);
   const [excludeBluebook, setExcludeBluebook] = React.useState<boolean>(initialExcludeBluebook);
+  const [setSize, setSetSize] = React.useState<"5" | "10" | "20" | "50">("20");
   /* A link from a skill (Practice algebra, the week plan) opens the player at once; the plain page shows the setup first. */
   const [playing, setPlaying] = React.useState<boolean>(initialSkills.length > 0);
 
@@ -47,7 +48,7 @@ export function PracticeClient({
   }
 
   const source = React.useCallback(async () => {
-    const qs = new URLSearchParams({ count: "5" });
+    const qs = new URLSearchParams({ count: setSize });
     if (skills.length) qs.set("skills", skills.join(","));
     if (bankSource !== "all") qs.set("source", bankSource);
     if (difficulty.length) qs.set("difficulty", difficulty.join(","));
@@ -58,17 +59,56 @@ export function PracticeClient({
     if (r.status === 402) return { questions: [] as PlayerQuestion[], limited: true };
     if (!r.ok) throw new Error("load");
     return { questions: d.questions as PlayerQuestion[] };
-  }, [skills, bankSource, difficulty, status, excludeBluebook]);
+  }, [setSize, skills, bankSource, difficulty, status, excludeBluebook]);
+
+  // PRAC-02: unmount the setup form while the Focus player is active so only one layer is in the DOM.
+  if (playing) {
+    return (
+      <QuestionPlayer
+        key={`${skills.join(",") || "all"}-${bankSource}-${difficulty.join(",") || "any"}-${status}-${excludeBluebook ? "nobb" : "allbb"}-${setSize}`}
+        mode="PRACTICE"
+        layout="focus"
+        onExit={() => setPlaying(false)}
+        source={source}
+        onEmpty={
+          <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
+            <EmptyState
+              art="search"
+              title="No questions match"
+              line={status === "missed" ? "You haven't missed any of these yet." : "Try another skill or level, or clear the filters."}
+              action={
+                filtered ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      clear();
+                      setPlaying(false);
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                ) : (
+                  <Button asChild variant="secondary">
+                    <Link href="/sat/bank">Open the question bank</Link>
+                  </Button>
+                )
+              }
+            />
+          </div>
+        }
+      />
+    );
+  }
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       {/* One quiet filter row: selects for the lists, a switch for on and off */}
-      <section
-        aria-label="Choose questions"
-        className="grid grid-cols-2 gap-4 rounded-[20px] border bg-surface p-4 md:p-6"
-      >
-        <div className="col-span-2 flex items-center justify-between rounded-2xl bg-[#fdf1e8] px-4 py-1">
-          <div><h2 className="text-lg font-semibold">Focus session</h2><p className="text-sm text-ink-2">5 questions · Timed</p></div>
+      <section aria-label="Choose questions" className="grid grid-cols-2 gap-4 rounded-[20px] border bg-surface p-4 md:p-6">
+        <div className="col-span-2 flex items-center justify-between rounded-2xl bg-win-tint px-4 py-2">
+          <div>
+            <h2 className="text-lg font-semibold text-ink">Focus session</h2>
+            <p className="text-sm text-ink-2">{setSize} questions · Timed</p>
+          </div>
           <StudyImage name="target" className="size-16" />
         </div>
         <FilterField id="f-skill" label="Skill" className="col-span-2">
@@ -114,6 +154,20 @@ export function PracticeClient({
             <option value="caliber">Caliber Original</option>
           </NativeSelect>
         </FilterField>
+        <div className="col-span-2 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-label font-medium text-muted-foreground">Set length</span>
+          <Segmented
+            label="Number of questions"
+            value={setSize}
+            onChange={setSetSize}
+            options={[
+              { value: "5", label: "5" },
+              { value: "10", label: "10" },
+              { value: "20", label: "20" },
+              { value: "50", label: "50" },
+            ]}
+          />
+        </div>
         <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
           <label className="flex cursor-pointer items-center gap-3 text-sm text-ink">
             <Switch checked={excludeBluebook} onCheckedChange={setExcludeBluebook} aria-describedby="bb-line" />
@@ -137,38 +191,7 @@ export function PracticeClient({
           <Play filled aria-hidden="true" />
           Start practice
         </Button>
-
       </div>
-
-      {playing ? (
-        <QuestionPlayer
-          key={`${skills.join(",") || "all"}-${bankSource}-${difficulty.join(",") || "any"}-${status}-${excludeBluebook ? "nobb" : "allbb"}`}
-          mode="PRACTICE"
-          layout="focus"
-          onExit={() => setPlaying(false)}
-          source={source}
-          onEmpty={
-            <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
-              <EmptyState
-                art="search"
-                title="No questions match"
-                line={status === "missed" ? "You haven't missed any of these yet." : "Try another skill or level, or clear the filters."}
-                action={
-                  filtered ? (
-                    <Button variant="secondary" onClick={clear}>
-                      Clear filters
-                    </Button>
-                  ) : (
-                    <Button asChild variant="secondary">
-                      <Link href="/sat/bank">Open the question bank</Link>
-                    </Button>
-                  )
-                }
-              />
-            </div>
-          }
-        />
-      ) : null}
     </div>
   );
 }

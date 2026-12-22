@@ -9,6 +9,8 @@
 import * as React from "react";
 
 import { placeAnnotation, snapToWords, type Annotation, type HlStyle } from "./annotations";
+import { MathText } from "@/components/sat/math-text";
+import { isRichSatHtml } from "@/lib/sat/rich-html";
 
 export { placeAnnotation, type Annotation, type HlStyle };
 
@@ -85,6 +87,14 @@ export function BluebookPassage({
   }
   const [noteAt, setNoteAt] = React.useState({ x: 0, y: 0 });
   const open = annotations.find((a) => a.id === openId) ?? null;
+
+  if (isRichSatHtml(text)) {
+    return (
+      <div className="bb-passage-wrap" ref={wrap}>
+        <MathText as="div" className="bb-passage-body sat-rich" text={text} />
+      </div>
+    );
+  }
 
   /* One block per line so notes lists render as Bluebook's indented bullets. Every character of
      `text` (newlines included) stays in the DOM, so selection offsets still match the text. */

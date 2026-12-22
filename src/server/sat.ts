@@ -7,6 +7,7 @@ import {
 } from "@/lib/sat/engine";
 import { cbBankEnabled } from "@/lib/sat/official";
 import { isActiveBluebookRef, type BankSource, type BankStatus } from "@/lib/sat/qb-structure";
+import { isPlayableQuestion } from "@/lib/sat/rich-html";
 import { SKILLS, SKILL_SLUGS, sectionOf, type Section } from "@/lib/sat/skills";
 import { SEED_QUESTIONS } from "@/lib/sat/bank-seed";
 import { dayKey, getTier, limitsFor } from "@/server/plans";
@@ -166,11 +167,12 @@ export async function nextQuestions(
   const excludeBluebook = opts.excludeBluebook ?? false;
   const where = {
     active: true,
+    NOT: { stem: { contains: "[Figure/graph shown" } },
     ...cbFilter(source),
     ...(skills.length ? { skill: { in: skills } } : {}),
     ...(difficulties.length ? { difficulty: { in: difficulties } } : {}),
   };
-  const raw = await prisma.satQuestion.findMany({ where, select: { ...PUBLIC_Q, ref: true } });
+  const raw = await prisma.satQuestion.findMany({ where, select: { id: true, ref: true } });
   const all = excludeBluebook ? raw.filter((q) => !isActiveBluebookRef(q.ref)) : raw;
   const seen = await prisma.satAttempt.findMany({
     where: { userId, questionId: { in: all.map((q) => q.id) } },
@@ -183,7 +185,16 @@ export async function nextQuestions(
   const missed = shuffle(all.filter((q) => lastResult.get(q.id) === false));
   const right = shuffle(all.filter((q) => lastResult.get(q.id) === true));
   const ordered = status === "unseen" ? unseen : status === "missed" ? missed : [...unseen, ...missed, ...right];
-  return ordered.slice(0, count).map(toPublic);
+  const candidateIds = ordered.slice(0, Math.min(ordered.length, count + 20)).map((q) => q.id);
+  if (candidateIds.length === 0) return [];
+  const full = await prisma.satQuestion.findMany({ where: { id: { in: candidateIds } }, select: PUBLIC_Q });
+  const byId = new Map(full.map((q) => [q.id, q]));
+  return candidateIds
+    .map((id) => byId.get(id))
+    .filter((q): q is NonNullable<typeof q> => Boolean(q))
+    .map(toPublic)
+    .filter(isPlayableQuestion)
+    .slice(0, count);
 }
 
 export async function getHint(userId: string, questionId: string) {
@@ -337,10 +348,24 @@ const SPR_SHARE = 0.27;
 async function pickQuestionsTx(tx: TxClient, section: Section, difficulties: number[], exclude: string[], n: number) {
   const skills = SKILL_SLUGS.filter((s) => sectionOf(s) === section);
   const pool = await tx.satQuestion.findMany({
-    where: { active: true, ...cbFilter(), skill: { in: skills }, difficulty: { in: difficulties }, id: { notIn: exclude } },
+    where: {
+      active: true,
+      NOT: { stem: { contains: "[Figure/graph shown" } },
+      ...cbFilter(),
+      skill: { in: skills },
+      difficulty: { in: difficulties },
+      id: { notIn: exclude },
+    },
     select: { id: true, choicesJson: true },
   });
-  const mcq = shuffle(pool.filter((q) => Array.isArray(q.choicesJson) && q.choicesJson.length === 4));
+  const mcq = shuffle(
+    pool.filter(
+      (q) =>
+        Array.isArray(q.choicesJson) &&
+        q.choicesJson.length === 4 &&
+        q.choicesJson.every((c) => typeof c === "string" && c.trim().length > 0),
+    ),
+  );
   if (section !== "MATH") return mcq.slice(0, n).map((q) => q.id);
   const spr = shuffle(pool.filter((q) => Array.isArray(q.choicesJson) && q.choicesJson.length === 0));
   const wantSpr = Math.min(spr.length, Math.floor(n * SPR_SHARE));

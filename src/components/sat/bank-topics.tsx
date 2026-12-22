@@ -159,10 +159,10 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
         <span>Progress</span>
       </div>
 
-      <ul>
+      <ul className={cn(selected.length > 0 && "max-md:pb-24")}>
         {topics.map((t) => {
-          const all = t.total;
-          const pct = all ? Math.round((t.done / all) * 100) : 0;
+          const all = countOf(t);
+          const pct = t.total ? Math.round((t.done / t.total) * 100) : 0;
           const on = selected.includes(t.slug);
           const id = `topic-${t.slug}`;
           return (
@@ -175,8 +175,14 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
               <span className="h-1.5 w-24 shrink-0 overflow-hidden rounded-full bg-surface-2 max-sm:order-last max-sm:ml-8 max-sm:w-[calc(100%-2rem)]" role="img" aria-label={`${pct}% done`}>
                 <span className="block h-full rounded-full bg-ink" style={{ width: `${Math.max(pct, t.done ? 3 : 0)}%` }} />
               </span>
-              <span className="num w-16 shrink-0 text-right text-[13px] text-ink-muted">
-                <span className="text-ink">{t.done}</span>/{all}
+              <span className="num w-20 shrink-0 text-right text-[13px] text-ink-muted">
+                {levels.length > 0 && levels.length < 3 ? (
+                  <span className="text-ink">{all.toLocaleString("en-US")} match</span>
+                ) : (
+                  <>
+                    <span className="text-ink">{t.done}</span>/{t.total}
+                  </>
+                )}
               </span>
             </li>
           );
@@ -193,16 +199,23 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
             className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 mt-6 flex justify-center md:bottom-6"
           >
-            <div role="status" className="flex items-center gap-4 rounded-full bg-ink py-2 pr-2 pl-5 text-white shadow-[0_12px_32px_-10px_rgba(17,17,17,.55)]">
+            <div role="status" className="flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-5 text-white shadow-[0_12px_32px_-10px_rgba(17,17,17,.55)]">
               <span className="leading-tight">
                 <span className="block text-[14px] font-medium">
                   {selected.length} {selected.length === 1 ? "topic" : "topics"} selected
                 </span>
-                <span className="num block text-[12px] text-white/70">{chosenCount.toLocaleString("en-US")} questions</span>
+                <span className="num block text-[12px] text-white/75">{chosenCount.toLocaleString("en-US")} questions</span>
               </span>
+              <button
+                type="button"
+                onClick={() => setSelected([])}
+                className="inline-flex h-9 cursor-pointer items-center rounded-full px-3 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                Clear
+              </button>
               <Link
                 href={href(chosen.map((t) => t.slug))}
-                className="group inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-deep px-4 text-[14px] font-medium text-white no-underline transition-colors hover:bg-action-hover"
+                className="group inline-flex h-10 items-center gap-1.5 rounded-full bg-brand-deep px-4 text-[14px] font-medium text-white no-underline transition-colors hover:bg-action-hover"
               >
                 Start
                 <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />

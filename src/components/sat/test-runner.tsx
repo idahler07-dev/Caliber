@@ -24,7 +24,8 @@ import { BluebookIntro } from "@/components/bluebook/BluebookIntro";
 import type { BluebookModule, OptionKey } from "@/components/bluebook/types";
 import { Dialog } from "@/components/ui/overlays";
 import { DomainTable } from "./score-report";
-import { domainReport, scoreRange } from "@/lib/sat/engine";
+import { domainReport, isGridInCorrect, scoreRange } from "@/lib/sat/engine";
+import { satHtmlToPlainText } from "@/lib/sat/rich-html";
 
 type Q = { id: string; skill?: string; passage: string | null; stem: string; choices: string[]; chosen: string | null; answer?: string; explanation?: string };
 type T = {
@@ -384,12 +385,16 @@ function ExamBreak({ testId, result }: { testId: string; result: React.ReactNode
 
 /* The finished test: estimate first, then every question with its answer and explanation. */
 function TestResult({ t }: { t: T }) {
-  const right = t.questions.filter((q) => q.chosen === q.answer).length;
+  const isRight = (q: Q) => {
+    if (!q.chosen || !q.answer) return false;
+    return q.choices.length === 0 ? isGridInCorrect(q.chosen, q.answer) : q.chosen === q.answer;
+  };
+  const right = t.questions.filter(isRight).length;
   const total = t.questions.length;
   const missed = total - right;
   // A range, not one number (issue 63): fewer questions, wider range.
   const range = t.scoreEstimate != null ? scoreRange(t.scoreEstimate, total) : null;
-  const domains = domainReport(t.questions.filter((q) => q.skill).map((q) => ({ skill: q.skill!, correct: q.chosen === q.answer })));
+  const domains = domainReport(t.questions.filter((q) => q.skill).map((q) => ({ skill: q.skill!, correct: isRight(q) })));
   return (
     <div className="space-y-4" data-testid="test-done">
       <div className="grid gap-3 md:grid-cols-3">
@@ -428,7 +433,7 @@ function TestResult({ t }: { t: T }) {
       <Tile title="Questions" art="sat">
         <ol className="-mt-1 flex flex-col divide-y">
           {t.questions.map((q, n) => {
-            const ok = q.chosen === q.answer;
+            const ok = isRight(q);
             return (
               <li key={q.id} className="py-3 last:pb-0">
                 <details className="group">
@@ -436,7 +441,7 @@ function TestResult({ t }: { t: T }) {
                     <span className="w-6 shrink-0 pt-px text-sm font-medium text-muted-foreground tabular-nums">{n + 1}</span>
                     <ResultMark result={ok ? "right" : "wrong"} className="mt-px" />
                     <span className="min-w-0 flex-1">
-                      <MathText className="line-clamp-2 text-body-sm text-ink" text={q.stem} />
+                      <span className="line-clamp-2 text-body-sm text-ink">{satHtmlToPlainText(q.stem, 180)}</span>
                       <span className="mt-0.5 block text-label text-muted-foreground tabular-nums">
                         {ok ? `You answered ${q.chosen}` : `You answered ${q.chosen ?? "nothing"} · Answer ${q.answer}`}
                       </span>
@@ -444,7 +449,7 @@ function TestResult({ t }: { t: T }) {
                     <ChevronDown aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
                     <span className="sr-only">{ok ? "Correct" : "Incorrect"}. Show the explanation</span>
                   </summary>
-                  <MathText as="p" className="mt-2 ml-[60px] text-body-sm text-ink-2 max-sm:ml-9" text={q.explanation} />
+                  <MathText as="div" className="mt-2 ml-[60px] text-body-sm text-ink-2 max-sm:ml-9" text={q.explanation} />
                 </details>
               </li>
             );
