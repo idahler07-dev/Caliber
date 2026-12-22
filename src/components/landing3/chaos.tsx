@@ -13,7 +13,7 @@ import { useReducedMotion } from "./motion";
 const CARD_W = 256;
 const CARD_H = 176;
 const TOP = 72;
-const BOARD = "#efe4d3";
+const BOARD = "#c2cedc";
 const BOARD_EDGE = "#e3d2b8";
 const STRING = "#c8372d";
 
@@ -120,7 +120,7 @@ export function ChaosToOrder() {
   const lineAy = useTransform(progress, [0.45, 0.51], [0, -12]);
   const lineBy = useTransform(progress, [0.5, 0.56], [12, 0]);
   /* the board turns into the app: cork colour to Caliber's grey, then the header arrives */
-  const boardBg = useTransform(progress, [0.36, 0.66], [BOARD, "#f3f1eb"]);
+  const boardBg = useTransform(progress, [0.36, 0.66], [BOARD, "#eef2f7"]);
   const boardEdge = useTransform(progress, [0.36, 0.66], [BOARD_EDGE, "#e2e0da"]);
   const headO = useTransform(progress, [0.5, 0.68], [0, 1]);
   /* the string draws in as the section arrives, then drops away before anything moves */
@@ -228,9 +228,9 @@ function Scrap({ i, L, progress, children: s }: { i: number; L: Layout; progress
 }
 
 /* ---------- the six scraps ---------- */
-const CHIP = { Reach: "bg-[#fef3f2] text-[#b42318]", Target: "bg-[#fff8e6] text-[#8a5a00]", Likely: "bg-[#eefaf2] text-[#1e6b3a]" } as const;
+const CHIP = { Reach: "bg-[#fef3f2] text-[#b42318]", Target: "bg-[#fff8e6] text-[#394454]", Likely: "bg-[#eefaf2] text-[#1e6b3a]" } as const;
 const pen = "var(--brand-deep)";
-const peach = "#fdf1e8";
+const peach = "#ffebd9";
 
 function Paper({ index, children }: { index: number; children: React.ReactNode }) {
   const { w, h } = FACE[index];

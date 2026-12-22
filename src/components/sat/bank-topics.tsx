@@ -202,7 +202,7 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
               </span>
               <Link
                 href={href(chosen.map((t) => t.slug))}
-                className="group inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-deep px-4 text-[14px] font-medium text-white no-underline transition-colors hover:bg-[#9a3412]"
+                className="group inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-deep px-4 text-[14px] font-medium text-white no-underline transition-colors hover:bg-action-hover"
               >
                 Start
                 <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />

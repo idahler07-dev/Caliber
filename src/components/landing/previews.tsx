@@ -371,7 +371,7 @@ export function DeadlinePreview() {
 /* SAT block: current score to goal, with the two sections. */
 export function GoalPreview() {
   return (
-    <PreviewCard title="Your SAT" aside={<span className="rounded-full bg-peach-bg px-2.5 py-1 text-caption font-semibold text-[#9a3412] tabular-nums">+160 to goal</span>}>
+    <PreviewCard title="Your SAT" aside={<span className="rounded-full bg-peach-bg px-2.5 py-1 text-caption font-semibold text-[#202630] tabular-nums">+160 to goal</span>}>
       <div className="px-5 pt-5 pb-2 sm:px-6">
         <div className="flex items-baseline gap-2 tabular-nums">
           <CountUp to={1320} plain className="text-[48px] leading-[48px] font-semibold tracking-[-0.04em] text-ink" />

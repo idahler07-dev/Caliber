@@ -1,10 +1,16 @@
 // Draws Caliber's spot illustrations into public/illustrations.  node design/illustrations/build.mjs
-// One scene per state: two paper cards on a soft tangerine ground, bold ink lines, one orange object.
+// One scene per state: two paper cards on a cool blue ground, bold ink lines, one orange object.
 // Same line weight and accents as the icons in src/components/icons/icon-art.tsx.
 import fs from "node:fs";
 import path from "node:path";
 
-const INK = "#111111", ORANGE = "#ea580c", GROUND = "#fdf1e8", PAPER = "#ffffff", BACK = "#f3f1eb", RULE = "#d8d4ca", RED = "#e5484d", AMBER = "#e9a23b", GREEN = "#2f9e55";
+const css = fs.readFileSync(path.resolve(import.meta.dirname, "../../src/app/tokens.css"), "utf8");
+function token(name) {
+  const color = css.match(new RegExp("--" + name + ": (#[a-f0-9]{6});"))?.[1];
+  if (!color) throw new Error("Missing illustration color " + name);
+  return color;
+}
+const INK = token("art-ink"), ORANGE = token("brand"), GROUND = token("tint-mist"), PAPER = token("surface"), BACK = token("art-blue"), RULE = token("line-strong"), RED = token("bad"), AMBER = token("warn"), GREEN = token("ok");
 
 const p = (d, stroke = INK, w = 3, extra = "") => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
 const f = (d, fill) => `<path d="${d}" fill="${fill}"/>`;

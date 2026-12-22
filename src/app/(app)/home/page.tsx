@@ -3,7 +3,10 @@ import { formatInTimeZone } from "date-fns-tz";
 import { Check, ChevronRight } from "@/components/ui/icons";
 import { CountUp } from "@/components/ui/kit";
 import { CollegeLogo } from "@/components/ui/data";
-import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
+import { AskCalLink } from "@/components/ui/ask-cal-link";
+import { CollegeArt } from "@/components/home/art";
+import { CardHeading } from "@/components/home/card-heading";
+import { HomeMark } from "@/components/home/marks";
 import { SectionHead } from "@/components/ui/section-head";
 import { HomeHero } from "@/components/home/hero";
 import { buildAdmissionsRoadmap } from "@/lib/admissions/evaluation";
@@ -43,13 +46,13 @@ function clock(timeZone: string) {
   return { greeting, dateLabel: formatInTimeZone(new Date(), tz, "EEEE, MMMM d"), tz };
 }
 
-const CARD = "rounded-[16px] border border-line bg-surface";
+const CARD = "overflow-hidden rounded-[16px] border border-line bg-surface";
 const when = (d: number) => (d < 0 ? "Overdue" : d === 0 ? "Today" : d === 1 ? "Tomorrow" : `In ${d} days`);
 
 const ASK = ["Is my college list balanced?", "What should I do this week?", "How do I raise my Reading score?"];
 
 const SAY: Record<string, string> = {
-  gpa: "Add your GPA and I'll sort your list into reach, match and safety.",
+  gpa: "I’ll use your grades to group your colleges into reach, match and safety.",
   sat: "Add your SAT score, or take my 10-minute check for an estimate.",
   english: "Add your English test, or a waiver if your school gives one.",
   activities: "Add your activities and I'll read your profile with you.",
@@ -157,7 +160,7 @@ export default async function HomePage() {
   const firstLeft = left[0];
   const hero = firstLeft
     ? {
-        title: `Finish setting up: ${setup.stage2CompleteCount} of ${setup.stage2TotalCount} done`,
+        title: `Profile setup · ${setup.stage2CompleteCount} of ${setup.stage2TotalCount} done`,
         steps: setup.checklist.map((s) => ({ id: s.id, title: s.title, href: s.href, done: s.done, minutes: s.minutes })),
         cta: { label: "Continue", href: firstLeft.href },
         say: SAY[firstLeft.id] ?? "One step at a time. I'm here if you get stuck.",
@@ -176,28 +179,29 @@ export default async function HomePage() {
   const sessions = week.sessions;
   const chip = (s: (typeof sessions)[number]) =>
     s.kind === "review" ? "Review" : s.kind === "test" ? "Test" : s.skill ? (sectionOf(s.skill) === "MATH" ? "Math" : "R&W") : "Practice";
-  const stats: { label: string; value: string; icon: CaliberIconName; href?: string }[] = [
-    { label: "Questions", value: String(prog.total), icon: "timed" },
-    { label: "Accuracy", value: prog.accuracy == null ? "—" : `${prog.accuracy}%`, icon: "sat-check" },
-    { label: "Day streak", value: String(prog.streak), icon: "deadlines" },
-    { label: "To review", value: String(satReview.due), icon: "review", href: "/sat/review" },
+  const stats: { label: string; value: string; href?: string }[] = [
+    { label: "Questions", value: String(prog.total) },
+    { label: "Accuracy", value: prog.accuracy == null ? "—" : `${prog.accuracy}%` },
+    { label: "Day streak", value: String(prog.streak) },
+    { label: "To review", value: String(satReview.due), href: "/sat/review" },
   ];
 
   return (
     <div className="relative pb-20">
-      <div className="relative mx-auto max-w-[940px] pt-6 md:pt-10">
+      <div className="@container relative mx-auto max-w-[1000px] pt-4 md:pt-6">
         {/* greeting and the SAT countdown */}
-        <header className="flex flex-wrap items-start justify-between gap-x-10 gap-y-1">
+        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
             <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-ink max-md:text-[28px] max-md:leading-9">
               {greeting}, <span className="text-ink-muted">{firstName}</span>
             </h1>
-            <p className="mt-2 flex items-center gap-2 text-[15px] text-ink-muted">
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-[15px] text-ink-muted">
               {dateLabel}
               {classOf ? <span className="num rounded-full border border-line bg-surface px-2 py-px text-[12px] text-ink-2">Class of &rsquo;{String(classOf).slice(-2)}</span> : null}
             </p>
           </div>
-          <section aria-label="SAT countdown" className="min-w-[220px]">
+          <div className="flex flex-wrap items-center gap-3">
+          <section aria-label="SAT countdown" className="shrink-0">
             {satDate && <p className="text-sm text-ink-muted">SAT countdown</p>}
             {satDate ? (
               <>
@@ -211,28 +215,30 @@ export default async function HomePage() {
               </>
             ) : (
               <>
-                <Link href="/profile" className="mt-2.5 inline-flex h-9 items-center rounded-full bg-surface-2 px-4 text-[14px] font-medium text-ink no-underline hover:bg-surface-3">
-                  Choose your SAT date
+                <Link href="/profile" className="inline-flex h-11 items-center rounded-full bg-surface-2 px-4 text-[14px] font-medium text-ink no-underline hover:bg-surface-3">
+                  Set SAT date
                 </Link>
               </>
             )}
           </section>
+          <AskCalLink />
+          </div>
         </header>
 
-        <div className="mt-8 max-md:mt-6">
+        <div className="mt-5">
           <HomeHero title={hero.title} steps={hero.steps} cta={hero.cta} say={hero.say} />
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] max-md:mt-8 max-md:gap-y-8">
+        <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-6 @min-[630px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           {/* this week's practice */}
-          <section aria-label="This week's practice">
-            <SectionHead icon="timed" title="This week's practice" aside={`${week.doneCount} of ${week.sessions.length} done`} href="/sat" cta="SAT" />
-            <ul className={cn(CARD, "divide-y divide-line-subtle")}>
-              {sessions.map((s) => (
+          <section aria-label="Weekly practice" className={CARD}>
+            <CardHeading scene="practice" title="Weekly practice" detail={`${week.doneCount} of ${week.sessions.length} done`} href="/sat" action="SAT" />
+            <ul className="divide-y divide-line-subtle">
+              {sessions.map((s, index) => (
                 <li key={s.key}>
-                  <Link href={s.href} className="group flex items-center gap-4 px-4 py-4 no-underline hover:bg-surface-2/60 max-sm:px-4">
-                    <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", s.done ? "bg-ok-ink text-white" : "border-[1.5px] border-line-strong")}>
-                      {s.done ? <Check className="size-3" aria-hidden="true" /> : null}
+                  <Link href={s.href} className="group flex items-center gap-3 px-4 py-3 no-underline hover:bg-surface-2/60 max-sm:px-4">
+                    <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", s.done ? "bg-ok-ink text-white" : "num text-sm font-medium text-ink-muted")}>
+                      {s.done ? <><Check className="size-3" aria-hidden="true" /><span className="sr-only">Completed</span></> : String(index + 1).padStart(2, "0")}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
@@ -251,23 +257,25 @@ export default async function HomePage() {
           </section>
 
           {/* scores and analytics */}
-          <div className="flex flex-col gap-10 max-md:gap-8">
-            <section aria-label="SAT scores">
-              <SectionHead icon="sat-check" title="Scores" href="/sat/progress" cta="Progress" />
-              <div className={cn(CARD, "grid grid-cols-2 divide-x divide-line-subtle")}>
-                <div className="px-4 py-4">
-                  <p className="num text-[26px] max-sm:text-[20px] leading-9 font-semibold tracking-[-0.03em] text-ink">{estimate ?? "—"}</p>
-                  <p className="text-[14px] text-ink-muted">Estimate</p>
-                </div>
-                <Link href="/profile" className="px-4 py-4 no-underline hover:bg-surface-2/60">
-                  <p className="num text-[26px] max-sm:text-[20px] leading-9 font-semibold tracking-[-0.03em] text-ink">{target ?? "—"}</p>
-                  <p className="text-[14px] text-ink-muted">{target ? "Target score" : "Set a target"}</p>
+          <div className="flex flex-col gap-5">
+            <section aria-label="SAT scores" className={CARD}>
+              <CardHeading scene="scores" title="Scores" href="/sat/progress" action="Progress" />
+              <div className="grid grid-cols-[1.15fr_1fr] divide-x divide-line-subtle">
+                <Link href={estimate ? "/sat/progress" : "/sat/tests"} className="flex flex-col justify-center gap-1 p-4 no-underline hover:bg-surface-2">
+                  <p className="text-sm text-ink-muted">Estimate</p>
+                  {estimate ? <p className="num text-[clamp(18px,2.6cqw,26px)] font-semibold tracking-tight text-ink">{estimate}</p> :
+                    <p className="text-[15px] font-semibold text-ink">Take a test <ChevronRight className="inline size-4" aria-hidden="true" /></p>}
+                </Link>
+                <Link href="/profile" className="flex flex-col justify-center gap-1 p-4 no-underline hover:bg-surface-2">
+                  <p className="text-sm text-ink-muted">Target</p>
+                  {target ? <p className="num text-[clamp(18px,2.6cqw,26px)] font-semibold tracking-tight text-ink">{target}</p> :
+                    <p className="text-[15px] font-semibold text-ink">Set goal <ChevronRight className="inline size-4" aria-hidden="true" /></p>}
                 </Link>
               </div>
             </section>
-            <section aria-label="Analytics">
-              <SectionHead icon="analytics" title="Analytics" />
-              <div className={cn(CARD, "grid grid-cols-2 overflow-hidden")}>
+            <section aria-label="Analytics" className={CARD}>
+              <CardHeading scene="analytics" title="Analytics" href="/sat/review" action="Review mistakes" />
+              <div className="grid grid-cols-2">
                 {stats.map((t, i) => {
                   const body = (
                     <>
@@ -297,12 +305,12 @@ export default async function HomePage() {
 
           {/* my colleges, with logos */}
           <section aria-label="My colleges">
-            <SectionHead icon="shortlist" title="My colleges" aside={mine.length ? `${mine.length}` : undefined} href={mine.length ? "/colleges/list" : "/colleges/explore"} cta={mine.length ? "My list" : "Explore"} />
+            <SectionHead icon={<HomeMark name="colleges" />} title="My colleges" aside={mine.length ? `${mine.length}` : undefined} href={mine.length ? "/colleges/list" : "/colleges/explore"} cta={mine.length ? "My list" : "Explore"} />
             {mine.length ? (
               <div className={CARD}>
                 <div className="grid grid-cols-3 divide-x divide-line-subtle border-b border-line-subtle">
                   {tally.map((t) => (
-                    <div key={t.key} className="px-5 py-3.5 max-sm:px-4">
+                    <div key={t.key} className="px-3 py-3 max-sm:px-2">
                       <p className="flex items-center gap-1.5 text-[13px] text-ink-muted">
                         <span className={cn("size-2 rounded-full", t.dot)} aria-hidden="true" />
                         {t.label}
@@ -339,19 +347,27 @@ export default async function HomePage() {
                 </ul>
               </div>
             ) : (
-              <div className={cn(CARD, "flex items-center gap-4 p-5")}>
-                <ToolIcon name="explore" size="md" />
-                <p className="text-[15px] text-ink-2">Save colleges and they show here as reach, match and safety.</p>
-              </div>
+              <Link href="/colleges/explore" className={cn(CARD, "group block no-underline hover:border-line-strong")}>
+                <div className="flex items-center justify-between gap-4 p-5">
+                  <div>
+                    <p className="text-lg font-semibold tracking-tight text-ink">Build your college list</p>
+                    <p className="mt-1 max-w-[34ch] text-sm leading-5 text-ink-muted">Save schools to see your reach, match and safety mix.</p>
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ink group-hover:underline">
+                      Find colleges <ChevronRight className="size-4" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <CollegeArt />
+                </div>
+              </Link>
             )}
           </section>
 
           {/* upcoming deadlines, then three questions for Cal */}
-          <div className="flex flex-col gap-10 max-md:gap-8">
-          <section aria-label="Upcoming deadlines">
-            <SectionHead icon="deadlines" title="Deadlines" href="/deadlines" cta="All" />
+          <div className="flex flex-col gap-5">
+          <section aria-label="Upcoming deadlines" className={CARD}>
+            <CardHeading scene="deadlines" title="Deadlines" href="/deadlines" action="View all" />
             {upcoming.length ? (
-              <ul className={cn(CARD, "divide-y divide-line-subtle")}>
+              <ul className="divide-y divide-line-subtle">
                 {upcoming.map((d) => (
                   <li key={d.id}>
                     <Link href="/deadlines" className="flex items-center gap-4 px-5 py-3 no-underline hover:bg-surface-2/60 max-sm:px-4">
@@ -368,14 +384,13 @@ export default async function HomePage() {
                 ))}
               </ul>
             ) : (
-              <div className={cn(CARD, "flex items-center gap-4 p-5")}>
-                <ToolIcon name="deadlines" size="md" />
+              <div className="flex items-center gap-4 p-5">
                 <p className="text-[15px] text-ink-2">{listRounds.listCount > 0 ? "None coming up for your colleges." : "Save colleges and their deadlines show here."}</p>
               </div>
             )}
           </section>
           <section aria-label="Ask Cal">
-            <SectionHead icon="interviews" title="Ask Cal" href="/cal" cta="Open" />
+            <SectionHead icon={<HomeMark name="cal" />} title="Ask Cal" href="/cal" cta="Open" />
             <ul className={cn(CARD, "divide-y divide-line-subtle overflow-hidden")}>
               {ASK.map((q) => (
                 <li key={q}>
@@ -394,7 +409,7 @@ export default async function HomePage() {
 
         {/* admissions roadmap: six stages across */}
         <section aria-label="Admissions roadmap" className="mt-10 max-md:mt-8">
-          <SectionHead icon="rounds" title="Admissions roadmap" aside={`${roadmap.doneCount} of 6 stages`} />
+          <SectionHead icon={<HomeMark name="roadmap" />} title="Admissions roadmap" aside={`${roadmap.doneCount} of 6 stages`} />
           <ol className={cn(CARD, "relative grid grid-cols-1 gap-3 px-5 py-5 md:grid-cols-6 md:gap-0 md:px-2")} aria-label={`${roadmap.doneCount} of 6 stages done`}>
             <span aria-hidden="true" className="absolute top-[31px] right-[8.33%] left-[8.33%] hidden h-px bg-line md:block" />
             {roadmap.stages.map((stage, i) => {
