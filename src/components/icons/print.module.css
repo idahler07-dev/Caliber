@@ -1,0 +1,9 @@
+@media (prefers-reduced-motion: no-preference) {
+  .print > :last-child {
+    transform-box: view-box;
+    transform-origin: center;
+    transition: translate 350ms cubic-bezier(.2,.8,.2,1), rotate 350ms ease;
+  }
+  :is(a,button):is(:hover,:focus-visible) .print > :last-child,
+  .print:hover > :last-child { translate: 0 -3px; rotate: -4deg; }
+}

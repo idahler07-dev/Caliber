@@ -1,25 +1,15 @@
-import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
-
-/*
- * Header for the free tools: the title, one line, and the action on the
- * right (under the title on phone). Nothing else: the page itself shows what
- * the tool does (Dec 18 redesign, design/REDESIGN.md).
- */
-const ICON: Record<string, CaliberIconName> = {
-  "Free SAT check": "sat-check",
-  "GPA converter": "gpa",
-  "Essay grader": "essay",
-  "English converter": "english",
-  "Round checker": "rounds",
+import { Print, type PrintName } from "@/components/icons/print";
+const art: Record<string, PrintName> = {
+  "Free SAT check": "book", "GPA converter": "tools", "Essay grader": "essay",
+  "English converter": "talk", "Round checker": "date",
 };
 
 export function ToolHero({ title, lede, aside }: { title: string; lede: string; facts?: string[]; aside?: React.ReactNode; signedIn?: boolean }) {
-  const icon = ICON[title];
+  const icon = art[title];
   return (
-    <div className="flex items-end justify-between gap-6 pt-14 pb-10 max-md:flex-col max-md:items-start max-md:gap-5 max-md:pt-8 max-md:pb-6">
-      <div className="min-w-0">
-        {/* The same icon tile the landing and the Free tools menu use for this tool. */}
-        {icon ? <ToolIcon name={icon} size="sm" className="mb-5 max-md:mb-4" /> : null}
+    <div className="flex flex-wrap items-center justify-between gap-4 pt-7 md:pt-12">
+      <div className="min-w-0 flex-1 basis-full">
+        {icon && <Print name={icon} className="float-right ml-3 w-[21%] max-w-36" />}
         <h1 className="text-[40px] leading-[44px] font-semibold tracking-[-0.035em] text-balance text-ink max-md:text-[30px] max-md:leading-9">{title}</h1>
         <p className="mt-3 max-w-[52ch] text-lead text-ink-2">{lede}</p>
       </div>

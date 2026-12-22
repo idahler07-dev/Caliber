@@ -424,7 +424,7 @@ export function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
 
 /* ---------- Card (spec 8) ---------- */
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card" className={cn("flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 md:p-6", className)} {...props} />;
+  return <div data-slot="card" className={cn("flex flex-col gap-4 rounded-2xl border border-line-subtle bg-surface shadow-[0_2px_4px_#132d5405,0_10px_26px_#132d5409] p-5 md:p-6", className)} {...props} />;
 }
 
 export function CardHeader({ title, action, dense, className }: { title: React.ReactNode; action?: React.ReactNode; dense?: boolean; className?: string }) {

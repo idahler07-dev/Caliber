@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { motion, useInView } from "motion/react";
+import { Print } from "@/components/icons/print";
 import { cn } from "@/lib/utils";
 import { ART_FOR } from "@/components/icons/CaliberIcons";
 import { IconArt } from "@/components/icons/icon-art";
@@ -27,11 +28,14 @@ export function ChapterArt({ id, on, className }: { id: string; on: boolean; cla
 
 /** An icon that plays its entrance when it scrolls into view. */
 export function ArtInView({ id, className }: { id: ArtId; className?: string }) {
+  const reduced = useReducedMotion();
   const ref = React.useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.6 });
   return (
     <span ref={ref} className="inline-flex">
-      <ChapterArt id={id} on={inView} className={className} />
+      <motion.span initial={false} animate={{ y: inView ? 0 : 5 }} transition={{duration: reduced ? 0 : .35}}>
+        <Print name={id === "cost" ? "aid" : id === "sat" ? "book" : id === "essay" ? "essay" : "campus"} className={className} />
+      </motion.span>
     </span>
   );
 }

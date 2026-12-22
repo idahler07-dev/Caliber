@@ -19,17 +19,20 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
   return (
     <section
       aria-label="Next steps"
-      className="relative overflow-hidden rounded-[20px] border border-line bg-surface"
+      className="group/flight relative overflow-hidden rounded-[20px] bg-surface"
     >
       <div className="@container">
-        <div className="relative isolate flex flex-wrap items-center gap-4 bg-linear-to-r from-[#e5efff] to-[#c9e1ff] p-5 @min-[620px]:p-8">
-          <div aria-hidden="true" className="absolute inset-y-2 right-3 -z-10 hidden w-[40%] bg-[url(/scenes/flight.svg)] bg-contain bg-center bg-no-repeat @min-[620px]:block" />
+        <div className="relative isolate flex flex-wrap items-center gap-4 bg-linear-to-r from-[#e8f1ff] to-[#afcfff] p-5 @min-[620px]:p-7">
+          <div aria-hidden="true" className="absolute inset-y-3 right-5 motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover/flight:translate-x-2 motion-safe:group-hover/flight:-translate-y-1 -z-10 hidden w-[36%] bg-[url(/scenes/flight.svg)] bg-contain bg-center bg-no-repeat @min-[620px]:block" />
           <div className="flex items-center gap-4 @min-[620px]:w-[61%]">
             <button type="button" aria-label="Say hello to Cal" className="shrink-0 rounded-full" onClick={() => void cal.play("wiggle")}>
               <CalStage stage={cal} title="Cal" place="home" />
             </button>
             <div className="min-w-0">
             {current && <p className="mb-2 text-[13px] font-medium text-ink-2">{title}{current.minutes ? ` · ${current.minutes} min` : ""}</p>}
+            {steps.length > 1 && <div aria-hidden="true" className="mb-3 flex max-w-44 gap-1">
+              {steps.map(s => <span key={s.id} className={cn("h-1 flex-1 rounded-full", s.done ? "bg-action" : s.id === next ? "ring-1 ring-inset ring-brand-deep" : "bg-[#b0c8e7]")} />)}
+            </div>}
             <h2 className="text-[21px] leading-tight font-semibold tracking-tight text-balance text-ink @min-[820px]:text-[28px]">{current?.title ?? title}</h2>
             </div>
           </div>

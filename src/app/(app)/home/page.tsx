@@ -1,3 +1,5 @@
+import { Print } from "@/components/icons/print";
+import { Week } from "@/components/home/week";
 import Link from "next/link";
 import { formatInTimeZone } from "date-fns-tz";
 import { Check, ChevronRight } from "@/components/ui/icons";
@@ -45,7 +47,7 @@ function clock(timeZone: string) {
   return { greeting, dateLabel: formatInTimeZone(new Date(), tz, "EEEE, MMMM d"), tz };
 }
 
-const CARD = "overflow-hidden rounded-[16px] border border-line bg-surface";
+const CARD = "overflow-hidden rounded-[18px] bg-surface shadow-[0_2px_5px_#10275008,0_10px_28px_#1027500a] ring-1 ring-line-subtle";
 const when = (d: number) => (d < 0 ? "Overdue" : d === 0 ? "Today" : d === 1 ? "Tomorrow" : `In ${d} days`);
 
 const ASK = ["Is my college list balanced?", "What should I do this week?", "How do I raise my Reading score?"];
@@ -189,12 +191,12 @@ export default async function HomePage() {
     <div className="relative pb-20">
       <div className="@container relative mx-auto max-w-[1000px] pt-4 md:pt-6">
         {/* greeting and the SAT countdown */}
-        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <div className="min-w-0">
-            <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-ink max-md:text-[28px] max-md:leading-9">
+        <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2">
+          <div className="contents @min-[540px]:block">
+            <h1 className="col-span-2 break-words text-[32px] leading-10 font-semibold tracking-[-0.025em] text-ink max-md:text-[28px] max-md:leading-9">
               {greeting}, <span className="text-ink-muted">{firstName}</span>
             </h1>
-            <p className="mt-2 flex flex-wrap items-center gap-2 text-[15px] text-ink-muted">
+            <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted @min-[540px]:mt-2">
               {dateLabel}
               {classOf ? <span className="num rounded-full border border-line bg-surface px-2 py-px text-[12px] text-ink-2">Class of &rsquo;{String(classOf).slice(-2)}</span> : null}
             </p>
@@ -204,17 +206,17 @@ export default async function HomePage() {
           </div>
         </header>
 
-        <div className="mt-5">
+        <div className="mt-3 md:mt-5">
           <HomeHero title={hero.title} steps={hero.steps} cta={hero.cta} say={hero.say} />
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-6 @min-[630px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="mt-6 grid grid-cols-1 gap-5 @min-[630px]:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)]">
           {/* this week's practice */}
           <section aria-label="Weekly practice" className={CARD}>
             <CardHeading title="Weekly practice" detail={`${week.doneCount} of ${week.sessions.length} done`} href="/sat" action="SAT" />
-            <ul className="divide-y divide-line-subtle">
+            <Week done={sessions.map(s => s.done)}>
               {sessions.map((s, index) => (
-                <li key={s.key} className={index === sessions.findIndex(item => !item.done) ? "bg-tint-mist/50" : undefined}>
+                <li key={s.key} className={index === sessions.findIndex(item => !item.done) ? "bg-[#eaf2ff] border-l-[3px] border-l-brand" : undefined}>
                   <Link href={s.href} className="group flex items-center gap-3 px-4 py-3 no-underline hover:bg-surface-2/60 max-sm:px-4">
                     <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", s.done ? "bg-ok-ink text-white" : "num text-sm font-medium text-ink-muted")}>
                       {s.done ? <><Check className="size-3" aria-hidden="true" /><span className="sr-only">Completed</span></> : String(index + 1).padStart(2, "0")}
@@ -232,7 +234,7 @@ export default async function HomePage() {
                   </Link>
                 </li>
               ))}
-            </ul>
+            </Week>
           </section>
 
           {/* scores and analytics */}
@@ -338,6 +340,7 @@ export default async function HomePage() {
                       Find colleges <ChevronRight className="size-4" aria-hidden="true" />
                     </span>
                   </div>
+                  <Print name="campus" className="w-[27%] max-w-32" />
                 </div>
               </Link>
             )}

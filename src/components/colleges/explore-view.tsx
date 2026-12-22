@@ -2,6 +2,7 @@
 
 // Desktop keeps the comparison table. On phones, show the same net price
 // alongside admission rate and place the full filter set in a sheet.
+import { Print } from "@/components/icons/print";
 import * as React from "react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
@@ -158,6 +159,7 @@ export function ExploreView({
     <div className="pb-14">
       <header className="flex flex-wrap items-center justify-between gap-4 pt-3 pb-4 md:pt-6">
         <div className="min-w-0 md:flex-1">
+          <Print name="campus" className="float-right ml-3 w-[20%] max-w-24 md:float-left md:mr-5 md:ml-0" />
           <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">Explore US colleges</h1>
           <p className="t-body mt-1 text-ink-2">Compare admission rates and costs.</p>
         </div>
@@ -198,7 +200,7 @@ export function ExploreView({
       </div>
 
       {/* Phone toolbar */}
-      <div className="sticky top-14 z-20 -mx-5 border-b border-line bg-[var(--toolbar-bg,var(--surface))] px-5 pt-1 pb-2 md:hidden">
+      <div className="sticky top-14 z-20 -mx-4 border-b border-line bg-[var(--toolbar-bg,var(--surface))] px-4 pt-1 pb-2 md:hidden">
         {/* one search input on the page: the laptop toolbar owns it until the phone layout mounts */}
         {phone ? <SearchBox value={search} onChange={setSearch} className="h-11 w-full" /> : <div className="h-11" />}
         <div className="mt-2 flex items-center gap-2">

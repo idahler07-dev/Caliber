@@ -1,6 +1,7 @@
 "use client";
 /* Landing sections (PLAN-v3 section 3). Short copy, real components, calm motion. */
 import * as React from "react";
+import { Print, type PrintName } from "@/components/icons/print";
 import Link from "next/link";
 import { AnimatePresence, motion, useAnimationFrame, useInView, useMotionValue } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ export function Hero({ total }: { total: string }) {
   const reduced = useReducedMotion();
   const enter = (d: number) => ({ initial: { y: reduced ? 0 : 10 }, animate: { y: 0 }, transition: { duration: 0.5, ease: EASE, delay: d } });
   return (
-    <section className="relative overflow-clip pt-9 md:pt-16">
+    <section className="relative overflow-clip bg-linear-to-b from-white via-[#e6f0ff] to-paper pt-9 md:pt-16">
       <div className={cn(WRAP, "relative text-center")}>
         <motion.h1 className="mx-auto max-w-[900px] text-l-display-sm text-ink md:text-l-display" {...enter(0)}>
           Your <Underlined>US college</Underlined> plan,
@@ -237,7 +238,7 @@ function FeatureSection({ art, label, title, line, cta, href, children, overlap,
   return (
     <div>
       <Reveal className="flex items-center gap-3">
-        <ArtInView id={art} className="size-10 md:size-11" />
+        <ArtInView id={art} className="w-16 md:w-20" />
         <p className="text-[20px] text-ink-muted md:text-[22px]">{label}</p>
       </Reveal>
       <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-16">
@@ -571,7 +572,7 @@ function CostSection() {
     <Reveal className="grid items-center gap-10 overflow-hidden rounded-[28px] px-6 py-12 md:grid-cols-2 md:px-14 md:py-16" style={{ background: TINT.cost }}>
       <div>
         <div className="flex items-center gap-3">
-          <ArtInView id="cost" className="size-10 md:size-11" />
+          <ArtInView id="cost" className="w-16 md:w-20" />
           <p className="text-[20px] text-ink-muted md:text-[22px]">Cost</p>
         </div>
         <h3 className="mt-6 text-l-h2-sm text-ink md:text-[52px] md:leading-[58px] md:font-medium md:tracking-[-0.03em]">See what college will really cost</h3>
@@ -607,25 +608,28 @@ export function FeatureRows() {
 }
 
 /* ---------- Numbers ---------- */
+const destinations: Partial<Record<ArtId, [PrintName, string]>> = {
+  list: ["campus", "/colleges/explore"], sat: ["book", "/sat-prep"],
+  rounds: ["date", "/tools/round-checker"], gpa: ["tools", "#free-tools"],
+};
+
 export function NumbersBand({ numbers }: { numbers: { value: number; suffix: string; label: string; art: ArtId }[] }) {
-  if (!numbers.length) return null;
   return (
-    <section className="pt-4 pb-2 md:pt-6 md:pb-0">
-      <div className={WRAP}>
-        <Reveal className="mx-auto flex w-fit max-w-full flex-col overflow-hidden rounded-[28px] border border-line bg-surface sm:flex-row">
-          {numbers.map((n, i) => (
-            <div key={n.label} className={cn("flex items-center gap-4 px-7 py-6 md:px-9 md:py-7", i > 0 && "border-t border-line-subtle sm:border-t-0 sm:border-l")}>
-              <ArtInView id={n.art} className="size-12 md:size-14" />
-              <div>
-                <p className="num text-[36px] leading-[40px] font-medium tracking-[-0.03em] text-ink md:text-[44px] md:leading-[48px]">
-                  <CountUp to={n.value} />
-                  {n.suffix}
-                </p>
-                <p className="mt-1 text-[14px] text-ink-muted md:text-[15px]">{n.label}</p>
-              </div>
-            </div>
-          ))}
-        </Reveal>
+    <section aria-label="Explore Caliber" className="bg-night text-white">
+      <div className={cn(WRAP,"grid divide-y divide-white/20 py-3 md:auto-cols-fr md:grid-flow-col md:divide-x md:divide-y-0 md:py-9")}>
+        {numbers.map(n => {
+          const [name,href] = destinations[n.art]!;
+          return <Link key={n.art} href={href} className="group flex items-center gap-5 py-4 text-white no-underline md:flex-col md:items-start md:gap-2 md:px-6 md:py-0 xl:flex-row xl:items-center xl:gap-4">
+            <span className="w-[22%] max-w-24 shrink-0 md:w-20">
+              <Print name={name} className="w-full [--print-ink:#f0f6ff] [--print-paper:#142c4d]" />
+            </span>
+            <span className="flex-1">
+              <span className="num block text-[32px] leading-tight font-semibold tracking-tight md:text-[40px]">{n.value.toLocaleString("en-US")}{n.suffix}</span>
+              <span className="text-sm text-[#d7e6fa] group-hover:underline">{n.label}</span>
+            </span>
+            <span aria-hidden="true" className="text-xl text-[#ff995b] md:hidden">→</span>
+          </Link>
+        })}
       </div>
     </section>
   );
@@ -634,9 +638,9 @@ export function NumbersBand({ numbers }: { numbers: { value: number; suffix: str
 /* ---------- Bento ---------- */
 function Bento({ title, line, className, children, delay = 0 }: { title: string; line: string; className?: string; children: React.ReactNode; delay?: number }) {
   return (
-    <Reveal delay={delay} className={cn("flex flex-col rounded-[24px] bg-surface-2 p-2.5", className)}>
-      <div className="relative h-[220px] overflow-hidden rounded-2xl border border-line bg-surface">{children}</div>
-      <div className="px-4 pt-4 pb-3">
+    <Reveal delay={delay} className={cn("flex flex-col", className)}>
+      <div className="relative h-[220px] overflow-hidden rounded-2xl bg-surface shadow-[0_4px_18px_#132d5410]">{children}</div>
+      <div className="px-1 pt-4 pb-3">
         <p className="text-[18px] leading-6 font-medium text-ink">{title}</p>
         <p className="mt-1 text-[14px] leading-5 text-ink-muted">{line}</p>
       </div>
@@ -690,28 +694,18 @@ function CalChatDemo() {
   );
 }
 
-const TOOL_ART: Record<string, ArtId> = { "/tools/gpa-converter": "gpa", "/tools/english-converter": "english", "/tools/round-checker": "rounds", "/tools/essay-grader": "grader" };
-/* A small carousel (PLAN-v3 item 41): the active tool steps forward and its name changes under it. */
+const toolArt: Record<string, PrintName> = {
+  "/tools/gpa-converter": "tools", "/tools/english-converter": "talk",
+  "/tools/round-checker": "date", "/tools/essay-grader": "essay",
+};
+
 function ToolsDemo() {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.4 });
-  const b = useBeats(TOOLS.length, 2000, inView);
-  return (
-    <div ref={ref} className="flex h-full flex-col items-center justify-center gap-5">
-      <div className="flex items-center gap-2.5">
-        {TOOLS.map((t, i) => (
-          <motion.span key={t.href} className="rounded-[11px]" animate={{ scale: i === b ? 1.14 : 0.9, opacity: i === b ? 1 : 0.6, y: i === b ? -6 : 0, boxShadow: i === b ? "0 10px 24px rgba(17,17,17,0.12)" : "0 0 0 rgba(17,17,17,0)" }} transition={{ duration: 0.45, ease: EASE }}>
-            <ChapterArt id={TOOL_ART[t.href] ?? "gpa"} on={inView} className="size-11 md:size-11" />
-          </motion.span>
-        ))}
-      </div>
-      <AnimatePresence mode="wait">
-        <motion.span key={b} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-full border border-line px-3.5 py-1.5 text-[13px] text-ink-2">
-          {TOOLS[b]?.title}
-        </motion.span>
-      </AnimatePresence>
-    </div>
-  );
+  return <div className="flex h-full flex-col divide-y divide-line-subtle">
+    {TOOLS.map(t => <Link key={t.href} href={t.href} className="group flex flex-1 items-center gap-3 px-4 text-sm font-medium text-ink no-underline hover:bg-tint-mist focus-visible:bg-tint-mist">
+      <Print name={toolArt[t.href]} className="w-10" />{t.title}
+      <span aria-hidden="true" className="ml-auto motion-safe:transition-transform group-hover:translate-x-1">→</span>
+    </Link>)}
+  </div>
 }
 
 function DeadlinesDemo() {
@@ -801,13 +795,15 @@ export function Everything() {
   return (
     <section className={SECTION}>
       <div className={WRAP}>
-        <SectionHead title="And everything else." line="Small tools that save you hours." />
-        <div className="mt-12 grid gap-4 md:mt-14 md:grid-cols-3">
+        <SectionHead title="What do you need today?" line="Try a free tool or see how Cal helps you plan." center={false} />
+        <div className="mt-7 grid gap-5 md:mt-10 md:grid-cols-3">
+          <div id="free-tools" className="scroll-mt-24">
+          <Bento title="Free tools" line="GPA, English tests, rounds and essays.">
+            <ToolsDemo />
+          </Bento>
+          </div>
           <Bento title="Ask Cal" line="Answers from your own list, essays and scores." className="md:col-span-2">
             <CalChatDemo />
-          </Bento>
-          <Bento title="Free tools" line="GPA, English tests, rounds and essays." delay={0.08}>
-            <ToolsDemo />
           </Bento>
           <Bento title="Deadlines" line="Every date, with days left." delay={0}>
             <DeadlinesDemo />

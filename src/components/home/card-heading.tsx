@@ -1,3 +1,4 @@
+import { Print } from "@/components/icons/print";
 import Link from "next/link";
 import { ChevronRight } from "@/components/ui/icons";
 import { ice, ink, orange, SpeedLines } from "./art";
@@ -39,7 +40,8 @@ export function CardHeading({ scene, title, href, action, detail }: {
   detail?: string;
 }) {
   return (
-    <header className="@container flex flex-wrap min-h-16 items-center justify-between gap-x-2 border-b border-line-subtle px-4 py-2 sm:px-5">
+    <header className="@container flex flex-wrap min-h-[72px] items-center justify-between gap-x-3 border-b border-line-subtle bg-linear-to-r from-[#edf4ff] to-white px-4 py-2 sm:px-5">
+      {title === "Weekly practice" && <Print name="book" className="w-14 @min-[380px]:w-20" />}
       {scene && <svg aria-hidden="true" viewBox="0 0 194 110" className="w-14 shrink-0 @min-[320px]:w-20">{scenes[scene]}</svg>}
       <div className="mr-auto flex min-w-0 flex-col gap-x-3 @min-[700px]:flex-row @min-[700px]:flex-wrap @min-[700px]:items-baseline">
         <h2 className="text-[18px] leading-6 font-semibold tracking-tight text-ink">{title}</h2>

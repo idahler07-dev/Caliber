@@ -43,15 +43,14 @@ export default async function MyCollegeListPage() {
         kicker="Colleges"
         title="My college list"
         lede="Reach, match and safety, with aid."
-        aside={
+        aside={items.length > 0 && (
           <Button asChild>
             <Link href="/colleges/explore">Explore colleges</Link>
           </Button>
-        }
+        )}
       />
       {items.length === 0 ? (
         <EmptyState
-          art="saved"
           title="Your college list is empty"
           description="Add two to four Reach, Match and Safety colleges from Explore. The free plan holds up to 8."
           action={
