@@ -13,6 +13,7 @@
  * - Links kept: the college's net price calculator, College Board's CSS Profile
  *   page, and an ISFAA tag (each college's own form).
  */
+import Image from "next/image";
 import * as React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
@@ -76,7 +77,7 @@ function SplitBar({ r, ok }: { r: MoneyRow; ok: boolean | null }) {
         {aidPct > 0 ? <span className="h-full bg-ok" style={{ width: `${aidPct}%` }} /> : null}
         {pay > 0 ? <span className={cn("h-full", payTone, aidPct > 0 && "border-l-2 border-surface")} style={{ width: `${Math.max(1.5, 100 - aidPct)}%` }} /> : null}
       </div>
-      <div className="mt-1.5 flex items-start justify-between gap-3 text-[12.5px] leading-4">
+      <div className="mt-2 flex flex-wrap items-start justify-between gap-2 text-[13px] leading-4">
         {aid > 0 ? (
           <span className="flex items-center gap-1.5 text-ok-ink">
             <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-ok" />
@@ -104,7 +105,7 @@ function Receipt({ r }: { r: MoneyRow }) {
   const { cost, aid, pay } = yearlyCost(r);
   if (cost == null || pay == null) return null;
   return (
-    <figure aria-label={`Receipt for ${r.name}`} data-testid="money-receipt" className="relative mx-auto w-full max-w-[300px]">
+    <figure aria-label={`Receipt for ${r.name}`} data-testid="money-receipt" className="relative mx-auto w-full max-w-[300px] min-w-0">
       <div aria-hidden="true" className="relative z-10 h-4 rounded-full bg-action shadow-[0_2px_6px_rgba(0,0,0,0.25)]" />
       <div className="-mt-2 overflow-hidden px-3">
         <motion.div
@@ -203,7 +204,7 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
   return (
     <div className="mt-6 space-y-8">
       {/* The answer, in words, with the budget beside it */}
-      <section aria-label="Summary" className="grid items-center gap-6 rounded-[20px] border border-line bg-[#fdf1e8] p-6 max-sm:p-4 md:grid-cols-[minmax(0,1fr)_300px] md:gap-10 md:p-8">
+      <section aria-label="Summary" className="grid items-center gap-6 rounded-[20px] border border-line bg-linear-to-br from-paper to-brand-tint p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 lg:p-8">
         <div className="min-w-0 space-y-6" data-testid="money-answer">
         <div>
           {cheapest && cheapestPay != null ? (
@@ -226,11 +227,12 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
             )}
           </p>
         </div>
-        <div className="max-w-[300px]">
+        <div className="flex max-w-[490px] items-center gap-4">
+        <div className="min-w-0 flex-1">
           <label htmlFor="budget" className="text-[13px] font-medium text-ink-2">
             Your budget per year
           </label>
-          <div className="mt-1.5 flex h-11 items-center rounded-[10px] bg-surface shadow-[inset_0_0_0_1px_var(--line-strong)] focus-within:shadow-[inset_0_0_0_1.5px_var(--action)]">
+          <div className="mt-1.5 flex h-12 items-center rounded-xl bg-surface shadow-[inset_0_0_0_1px_var(--line-strong)] focus-within:shadow-[inset_0_0_0_1.5px_var(--action)]">
             <input
               id="budget"
               inputMode="numeric"
@@ -239,12 +241,14 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
               onChange={(e) => setText(e.target.value.replace(/[^0-9$,]/g, "").slice(0, 11))}
               onBlur={() => setText(formatBudget(parseUsd(text)))}
               placeholder="$20,000"
-              className="num h-full min-w-0 flex-1 bg-transparent px-3 text-base font-semibold text-ink outline-none placeholder:font-normal placeholder:text-ink-faint"
+              className="num h-full min-w-0 flex-1 bg-transparent px-3 text-lg font-semibold text-ink outline-none placeholder:font-normal placeholder:text-ink-faint"
             />
           </div>
           <p className="mt-1.5 text-xs text-ink-muted" aria-live="polite">
             {saved === "saving" ? "Saving…" : "Saved to your profile. Parents never see it."}
           </p>
+        </div>
+        <Image src="/review-art/receipt.svg" width={400} height={240} alt="" className="hidden h-auto w-[30%] max-w-36 sm:block" />
         </div>
         </div>
         {cheapest ? <Receipt r={cheapest} /> : null}
@@ -253,7 +257,7 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
       {/* Every college, cheapest first, one number each */}
       <section aria-labelledby="money-list-title">
         <h2 id="money-list-title" className="mb-3 text-[17px] leading-6 font-semibold tracking-tight text-ink">
-          What you&apos;d pay each year, cheapest first
+          Estimated yearly costs
         </h2>
         <ol className="overflow-hidden rounded-[16px] border border-line bg-surface" data-testid="money-rows">
           {sorted.map((r, i) => {
@@ -261,14 +265,14 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
             const ok = budget == null || pay == null ? null : pay <= budget;
             return (
               <li key={r.id} data-testid="money-row" className="border-b border-line-subtle px-5 py-4 last:border-b-0 max-sm:px-4">
-                <div className="flex items-start gap-3">
-                  <span className="num mt-2 w-5 shrink-0 text-center text-[13px] font-semibold text-ink-muted max-[359px]:hidden">{cost != null ? i + 1 : "–"}</span>
+                <div className="flex flex-wrap items-start gap-3 sm:flex-nowrap">
+                  <span className="num mt-2 w-5 shrink-0 text-center text-[13px] font-semibold text-ink-muted max-sm:hidden">{cost != null ? i + 1 : "–"}</span>
                   <CollegeLogo name={r.name} size={36} />
                   <div className="min-w-0 flex-1">
-                    <div className="text-[15px] leading-5 font-medium text-ink">{r.name}</div>
+                    <div className="text-[16px] leading-5 font-semibold text-ink">{r.name}</div>
                     <div className="mt-0.5 text-[13px] leading-[18px] text-ink-muted">{costLine(r)}</div>
                   </div>
-                  <div className="shrink-0 text-right">
+                  <div className="flex w-full shrink-0 flex-wrap items-center justify-between gap-2 text-right sm:block sm:w-auto">
                     <div className="num text-[20px] leading-7 font-semibold tracking-[-0.01em] text-ink">{pay != null ? formatUsd(pay) : "—"}</div>
                     {pay == null ? (
                       <div className="text-[12px] leading-4 text-ink-muted">unknown</div>
@@ -281,11 +285,11 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
                     )}
                   </div>
                 </div>
-                <div className="mt-3 ml-12 min-[360px]:ml-[68px]">
+                <div className="mt-3 sm:ml-[68px]">
                   <SplitBar r={r} ok={ok} />
                 </div>
                 {r.aidNote || r.reported || r.netPriceCalcUrl || r.css || r.isfaa ? (
-                  <div className="mt-3 ml-12 space-y-1.5 min-[360px]:ml-[68px]">
+                  <div className="mt-3 space-y-1.5 sm:ml-[68px]">
                     {r.aidNote ? <p className="text-[12.5px] leading-[18px] text-ink-muted">{r.aidNote}</p> : null}
                     {r.reported ? <p className="num text-[12.5px] text-ink-muted">Students report about {formatUsd(r.reported.median)} in aid ({r.reported.count} reports)</p> : null}
                     <Links r={r} />

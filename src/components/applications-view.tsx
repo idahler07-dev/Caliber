@@ -9,8 +9,7 @@ import { Grow } from "@/components/ui/bento";
 import type { AidFormStatus, DeadlineState } from "@/lib/admissions/tracker";
 import { nextStatuses, statusLabel } from "@/lib/admissions/tracker";
 import { cn } from "@/lib/utils";
-import { IconArt, type IconArtName } from "@/components/icons/icon-art";
-import { EmptyState } from "@/components/ui/states";
+import Image from "next/image";
 import { SectionHead } from "@/components/ui/section-head";
 import { Button } from "@/components/ui/button";
 import { Card, NativeSelect } from "@/components/ui/controls";
@@ -104,7 +103,7 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
   const formsLeft = applications.reduce((n, a) => n + a.aidForms.filter((f) => !f.done).length, 0);
   return (
     <section aria-labelledby="tracker-title" className="flex flex-col gap-3">
-      <dl className="grid grid-cols-2 overflow-hidden rounded-[16px] border border-line bg-surface sm:grid-cols-4">
+      <dl className="grid grid-cols-2 overflow-hidden rounded-[18px] bg-linear-to-br from-paper to-brand-tint ring-1 ring-inset ring-line sm:grid-cols-4">
         {[
           { k: "Applications", v: String(applications.length), sub: null },
           { k: "Submitted", v: String(submitted), sub: `of ${applications.length}` },
@@ -114,14 +113,14 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
           <div
             key={kpi.k}
             className={cn(
-              "flex flex-col gap-1 px-5 py-4",
+              "flex flex-col gap-1 px-4 py-4 md:px-5 md:py-5",
               i % 2 === 1 && "border-l border-line",
               i >= 2 && "border-t border-line sm:border-t-0",
               i === 2 && "sm:border-l",
             )}
           >
             <dt className="text-[13px] text-muted-foreground">{kpi.k}</dt>
-            <dd className={cn("num text-[24px] font-semibold tracking-[-.02em]", kpi.urgent ? "text-accent-brand" : "text-ink")}>
+            <dd className={cn("num text-[24px] font-semibold tracking-[-.02em]", kpi.urgent ? "text-brand-deep" : "text-ink")}>
               {kpi.v}
               {kpi.sub ? <span className="ml-1 text-sm font-normal text-muted-foreground">{kpi.sub}</span> : null}
             </dd>
@@ -129,11 +128,11 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
         ))}
       </dl>
       <div className="overflow-hidden rounded-[16px] border border-line bg-surface">
-        <h2 id="tracker-title" className="sr-only">College tracker</h2>
+        <h2 id="tracker-title" className="px-5 py-4 text-lg font-semibold tracking-tight text-ink">College tracker</h2>
         {/* laptop: a hairline table */}
-        <table className="hidden w-full border-collapse text-left text-sm md:table">
+        <table className="hidden w-full border-collapse text-left text-sm xl:table">
           <thead>
-            <tr className="border-b border-line bg-subtle text-[12px] font-medium tracking-[.04em] text-muted-foreground uppercase">
+            <tr className="border-b border-line bg-subtle text-[13px] font-medium text-ink-2">
               <th className="px-5 py-3 font-medium">College</th>
               <th className="px-4 py-3 font-medium">Round</th>
               <th className="px-4 py-3 font-medium">Deadline</th>
@@ -161,7 +160,7 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
           </tbody>
         </table>
         {/* phone: stacked rows */}
-        <ul className="divide-y border-t md:hidden">
+        <ul className="grid divide-y border-t xl:hidden">
           {applications.map((app) => (
             <li key={app.id}>
               <a href={`#app-${app.id}`} className="flex items-start gap-3 px-4 py-3.5 text-ink no-underline active:bg-subtle">
@@ -185,22 +184,22 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
   );
 }
 
-const INSIDE: { art: IconArtName; title: string; line: string; href: string }[] = [
-  { art: "calendar", title: "Deadlines", line: "Every round, in your time zone", href: "/deadlines" },
-  { art: "essay", title: "Essays", line: "Each prompt, with its word count", href: "/essays" },
-  { art: "cost", title: "Money & aid", line: "What you would pay, and the forms", href: "/money" },
+const INSIDE: { art: string; title: string; line: string; href: string }[] = [
+  { art: "deadlines", title: "Deadlines", line: "Dates in your time zone", href: "/deadlines" },
+  { art: "essay", title: "Essays", line: "Prompts and word counts", href: "/essays" },
+  { art: "receipt", title: "Money & aid", line: "Costs and required forms", href: "/money" },
 ];
 
 /** What an application brings together, shown until the first one is started. */
 function Inside() {
   return (
     <section aria-labelledby="inside-title">
-      <h2 id="inside-title" className="mb-3 text-[17px] leading-6 font-semibold tracking-tight text-ink">Everything it brings together</h2>
+      <h2 id="inside-title" className="mb-3 text-[17px] leading-6 font-semibold tracking-tight text-ink">Application tools</h2>
       <ul className="grid gap-3 sm:grid-cols-3">
         {INSIDE.map((x) => (
           <li key={x.href}>
-            <Link href={x.href} className="flex h-full items-center gap-4 rounded-[16px] border border-line bg-surface p-4 no-underline transition-colors hover:border-line-strong sm:flex-col sm:items-start sm:p-5">
-              <IconArt name={x.art} className="size-12" />
+            <Link href={x.href} className="flex h-full items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-4 no-underline transition-colors hover:border-line-strong sm:flex-col sm:items-start sm:p-5">
+              <Image src={`/review-art/${x.art}.svg`} alt="" width={400} height={240} className="h-auto w-16 shrink-0 saturate-75 sm:w-20" />
               <span>
                 <span className="block text-[15px] leading-6 font-semibold text-ink">{x.title}</span>
                 <span className="block text-[13px] leading-5 text-ink-muted">{x.line}</span>
@@ -240,13 +239,13 @@ export function ApplicationsView({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       {applications.length > 0 ? <CollegeTracker applications={applications} /> : null}
       {applications.map((app) => {
         const done = app.items.filter((i) => i.done).length;
         const groups = Array.from(new Set(app.items.map((i) => i.groupName)));
         return (
-          <Card key={app.id} id={`app-${app.id}`} className="scroll-mt-24 gap-4 rounded-[16px] p-5">
+          <Card key={app.id} id={`app-${app.id}`} className="scroll-mt-24 gap-4 rounded-[20px] p-4 md:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
                 <CollegeLogo name={app.name} size={40} className="mt-0.5" />
@@ -308,7 +307,7 @@ export function ApplicationsView({
                     .filter((i) => i.groupName === g)
                     .map((item) => (
                       <li key={item.id}>
-                        <label className="flex cursor-pointer items-start gap-3 py-1 text-sm leading-6">
+                        <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2.5 text-sm leading-6">
                           <input
                             type="checkbox"
                             className="mt-0.5 size-5 shrink-0 accent-ink"
@@ -366,12 +365,14 @@ export function ApplicationsView({
       ) : null}
 
       {applications.length === 0 && startable.length === 0 ? (
-        <EmptyState
-          art="saved"
-          title="Start your first application"
-          description="Save a college to see its deadlines, essays and aid forms here."
-          action={<Button asChild><Link href="/colleges/explore">Explore colleges</Link></Button>}
-        />
+        <section className="flex flex-col-reverse items-center gap-3 rounded-[20px] bg-linear-to-br from-paper to-brand-tint p-5 text-center ring-1 ring-line ring-inset sm:flex-row sm:justify-between sm:gap-6 sm:p-8 sm:text-left">
+          <div className="max-w-md">
+            <h2 className="text-[22px] leading-tight font-semibold tracking-tight text-balance text-ink md:text-2xl">Start your first application</h2>
+            <p className="mt-2 mb-5 text-[15px] leading-6 text-pretty text-ink-2">Save a college to get a checklist for its deadlines, essays and aid forms.</p>
+            <Button asChild><Link href="/colleges/explore">Explore colleges</Link></Button>
+          </div>
+          <Image src="/review-art/apply.svg" alt="" width={400} height={240} className="h-auto w-40 max-w-[250px] shrink-0 sm:w-[36%]" />
+        </section>
       ) : null}
       {applications.length === 0 ? <Inside /> : null}
 

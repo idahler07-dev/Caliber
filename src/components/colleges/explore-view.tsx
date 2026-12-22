@@ -2,6 +2,7 @@
 
 // Desktop keeps the comparison table. On phones, show the same net price
 // alongside admission rate and place the full filter set in a sheet.
+import Image from "next/image";
 import { StudyImage } from "@/components/icons/study-image";
 import * as React from "react";
 import Link from "next/link";
@@ -157,18 +158,26 @@ export function ExploreView({
 
   return (
     <div className="pb-14">
-      <header className="flex flex-wrap items-center justify-between gap-4 pt-3 pb-4 md:pt-6">
-        <div className="flex w-full items-center justify-between gap-2 md:flex-1">
-          <div><h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">Explore US colleges</h1>
-          <p className="t-body mt-1 text-ink-2">Compare admission rates and costs.</p></div>
-          <StudyImage name="college" className="size-14 md:size-20" />
-        </div>
-        {!isSignedIn ? (
+      {isSignedIn ? (
+        <header className="my-3 flex items-center justify-between gap-2 rounded-[20px] bg-linear-to-br from-surface via-paper to-brand-tint px-4 py-4 ring-1 ring-line ring-inset sm:px-7 md:my-5">
+          <div className="min-w-0">
+            <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.03em] text-balance text-ink md:text-[32px]">Explore US colleges</h1>
+            <p className="mt-1.5 max-w-sm text-sm leading-5 text-pretty text-ink-2 md:text-base">Compare cost, aid and admission rates.</p>
+          </div>
+          <Image src="/review-art/campus.svg" alt="" width={400} height={240} className="h-auto w-[36%] max-w-[192px] shrink-0" />
+        </header>
+      ) : (
+        <header className="flex flex-wrap items-center justify-between gap-4 pt-3 pb-4 md:pt-6">
+          <div className="flex w-full items-center justify-between gap-2 md:flex-1">
+            <div><h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">Explore US colleges</h1>
+            <p className="t-body mt-1 text-ink-2">Compare admission rates and costs.</p></div>
+            <StudyImage name="college" className="size-14 md:size-20" />
+          </div>
           <Button asChild>
             <Link href="/sign-in?next=%2Fcolleges%2Fexplore">Sign in to see your fit</Link>
           </Button>
-        ) : null}
-      </header>
+        </header>
+      )}
 
       {/* Laptop toolbar */}
       <div className="sticky top-[var(--toolbar-top,3.5rem)] z-20 -mx-1 hidden bg-[var(--toolbar-bg,var(--surface))] px-1 md:block">
@@ -200,7 +209,7 @@ export function ExploreView({
       </div>
 
       {/* Phone toolbar */}
-      <div className="sticky top-14 z-20 -mx-5 border-b border-line bg-[var(--toolbar-bg,var(--surface))] px-5 pt-1 pb-2 md:hidden">
+      <div className="sticky top-14 z-20 -mx-4 border-b sm:-mx-5 border-line bg-[var(--toolbar-bg,var(--surface))] px-5 pt-1 pb-2 md:hidden">
         {/* one search input on the page: the laptop toolbar owns it until the phone layout mounts */}
         {phone ? <SearchBox value={search} onChange={setSearch} className="h-11 w-full" /> : <div className="h-11" />}
         <div className="mt-2 flex items-center gap-2">
@@ -273,7 +282,7 @@ export function ExploreView({
               <div
                 role="row"
                 className={cn(
-                  "grid h-9 items-center gap-4 rounded-t-[12px] border-b border-line bg-tile px-4 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase",
+                  "grid h-11 items-center gap-4 rounded-t-[12px] border-b border-line bg-tile px-4 text-[13px] font-medium text-ink-2",
                   isSignedIn ? "grid-cols-[minmax(0,1fr)_88px_64px_128px_104px_40px]" : "grid-cols-[minmax(0,1fr)_64px_128px_104px]",
                 )}
               >
@@ -291,12 +300,12 @@ export function ExploreView({
                     key={c.id}
                     role="row"
                     className={cn(
-                      "grid min-h-[76px] items-center gap-4 border-b border-line-subtle px-4 py-2.5 transition-colors duration-150 last:border-b-0 hover:bg-subtle",
+                      "grid min-h-20 items-center gap-4 border-b border-line-subtle px-4 py-2.5 transition-colors duration-150 last:border-b-0 hover:bg-subtle",
                       isSignedIn ? "grid-cols-[minmax(0,1fr)_88px_64px_128px_104px_40px]" : "grid-cols-[minmax(0,1fr)_64px_128px_104px]",
                     )}
                   >
                     <div role="cell" className="flex min-w-0 items-center gap-3">
-                      <CollegeLogo name={c.name} slug={c.slug} size={36} />
+                      <CollegeLogo name={c.name} slug={c.slug} size={44} />
                       <div className="min-w-0">
                         <Link href={`/colleges/${c.slug}`} className="t-row block text-ink no-underline underline-offset-4 hover:underline">
                           {c.name}
@@ -315,7 +324,7 @@ export function ExploreView({
                     <div role="cell" className="num text-right text-sm font-medium text-ink">{net != null ? usd(net) : <span className="text-dis">—</span>}</div>
                     {isSignedIn ? (
                       <div role="cell" className="flex justify-end">
-                        <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} />
+                        <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} className="size-10 rounded-full" />
                       </div>
                     ) : null}
                   </div>
@@ -331,21 +340,21 @@ export function ExploreView({
                 return (
                   <li key={c.id} className="rounded-2xl border bg-surface p-4">
                     <div className="flex items-start gap-3">
-                      <CollegeLogo name={c.name} slug={c.slug} size={36} />
+                      <CollegeLogo name={c.name} slug={c.slug} size={44} />
                       <Link href={`/colleges/${c.slug}`} className="t-row min-w-0 flex-1 pt-0.5 text-ink no-underline active:opacity-70">
                         <span className="block font-semibold">{c.name}</span>
                         <span className="block text-[13px] font-normal text-ink-2">{c.city}, {c.state}</span>
                       </Link>
-                      {isSignedIn ? <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} className="size-11 rounded-xl" /> : null}
+                      {isSignedIn ? <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} className="size-11 rounded-full" /> : null}
                     </div>
-                    <dl className="num mt-4 grid grid-cols-2 divide-x text-sm">
+                    <dl className="num mt-3 grid grid-cols-2 divide-x border-t border-line-subtle pt-3 text-base">
                       <div><dt className="text-[13px] text-ink-2">Admit rate</dt><dd className="font-semibold">{formatAdmitRate(c.admitRate) ?? "—"}</dd></div>
                       <div className="pl-4"><dt className="text-[13px] text-ink-2">Est. net / yr</dt><dd className="font-semibold">{net == null ? "—" : usd(net)}</dd></div>
                     </dl>
                     {badges.length ? (
                       <div className="mt-3 flex flex-wrap gap-1">
                         {badges.map((b) => (
-                          <span key={b} className="inline-flex h-6 items-center rounded-[6px] bg-[#fdf1e8] px-2 text-xs font-medium text-ink">{b}</span>
+                          <span key={b} className="inline-flex h-6 items-center rounded-[6px] bg-surface-2 px-2 text-xs font-medium text-ink">{b}</span>
                         ))}
                       </div>
                     ) : null}
@@ -359,7 +368,7 @@ export function ExploreView({
                 Showing {visible.length.toLocaleString("en-US")} of {filtered.length.toLocaleString("en-US")}
               </span>
               {visible.length < filtered.length ? (
-                <Button variant="secondary" size="sm" onClick={() => setVisibleCount((n) => n + 12)}>
+                <Button variant="secondary" size="sm" className="min-h-11" onClick={() => setVisibleCount((n) => n + 12)}>
                   Show {Math.min(12, filtered.length - visible.length)} more
                 </Button>
               ) : null}
@@ -391,7 +400,7 @@ function SearchBox({ value, onChange, className }: { value: string; onChange: (v
         id="explore-search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Search colleges, states, majors"
+        placeholder="College, state or major"
         aria-label="Search colleges or majors, cities or states"
         className="size-full rounded-[8px] bg-white pr-2.5 pl-8 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none placeholder:text-ink-muted focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm"
       />
