@@ -27,10 +27,11 @@ import {
   User,
   Users,
 } from "@/components/ui/icons";
-import { Home, Campus, Checklist, Pen, Wallet, Book, Chat, Search } from "@/components/icons/navigation";
 import type { Icon as IconType } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/controls";
-import { AskCalLink } from "@/components/ui/ask-cal-link";
+import { Home, Campus as GraduationCap, Checklist as CheckSquare, Pen as FileText, Wallet, Book as Exam, Chat as CalGlyph, Search } from "@/components/icons/navigation";
+import { Cal } from "@/components/ui/cal";
+import { useCalArrival } from "@/components/ui/use-cal-arrival";
 import { CaliberLogo, CaliberMark } from "@/components/ui/logo";
 import { ToolTile } from "@/components/landing/tool-tile";
 import { FREE_TOOLS, type ToolId } from "@/lib/free-tools";
@@ -60,7 +61,7 @@ const GROUP_ONE: NavItem[] = [
   {
     href: "/colleges/explore",
     label: "Colleges",
-    icon: Campus,
+    icon: GraduationCap,
     matchPrefix: ["/colleges"],
     children: [
       { href: "/colleges/explore", label: "Explore" },
@@ -71,14 +72,14 @@ const GROUP_ONE: NavItem[] = [
   {
     href: "/applications",
     label: "Applications",
-    icon: Checklist,
+    icon: CheckSquare,
     matchPrefix: ["/applications", "/deadlines"],
     children: [
       { href: "/applications", label: "Tracker" },
       { href: "/deadlines", label: "Deadlines" },
     ],
   },
-  { href: "/essays", label: "Essays", icon: Pen, matchPrefix: ["/essays"] },
+  { href: "/essays", label: "Essays", icon: FileText, matchPrefix: ["/essays"] },
   { href: "/money", label: "Money & aid", icon: Wallet, matchPrefix: ["/money"] },
 ];
 
@@ -86,7 +87,7 @@ const GROUP_TWO: NavItem[] = [
   {
     href: "/sat",
     label: "SAT",
-    icon: Book,
+    icon: Exam,
     matchPrefix: ["/sat"],
     children: [
       { href: "/sat", label: "Overview" },
@@ -98,15 +99,15 @@ const GROUP_TWO: NavItem[] = [
       { href: "/sat/progress", label: "Progress" },
     ],
   },
-  { href: "/cal", label: "Cal", icon: Chat, matchPrefix: ["/cal"] },
+  { href: "/cal", label: "Cal", icon: CalGlyph, matchPrefix: ["/cal"] },
 ];
 
 const PHONE_TABS: NavItem[] = [
   { href: "/home", label: "Home", icon: Home, matchPrefix: ["/home"] },
-  { href: "/colleges/explore", label: "Colleges", icon: Campus, matchPrefix: ["/colleges"] },
-  { href: "/applications", label: "Apply", icon: Checklist, matchPrefix: ["/applications", "/deadlines", "/essays", "/money"] },
-  { href: "/sat", label: "SAT", icon: Book, matchPrefix: ["/sat"] },
-  { href: "/cal", label: "Cal", icon: Chat, matchPrefix: ["/cal"] },
+  { href: "/colleges/explore", label: "Colleges", icon: GraduationCap, matchPrefix: ["/colleges"] },
+  { href: "/applications", label: "Apply", icon: CheckSquare, matchPrefix: ["/applications", "/deadlines", "/essays", "/money"] },
+  { href: "/sat", label: "SAT", icon: Exam, matchPrefix: ["/sat"] },
+  { href: "/cal", label: "Cal", icon: CalGlyph, matchPrefix: ["/cal"] },
 ];
 
 /* [prefix, page title, parent label, parent href]. A parent makes the page depth 2. */
@@ -224,6 +225,8 @@ function useScrollTop(panel: React.RefObject<HTMLDivElement | null>, pathname: s
 
 export function AppShell({ user, children }: { user: AppShellUser; children: React.ReactNode }) {
   const pathname = usePathname();
+  useCalArrival(pathname);
+  const showDock = pathname !== "/home" && pathname !== "/cal";
   const [userCollapsed, toggleWide] = useCollapsed();
   const wide = useWide();
   /* 768 to 1279: the rail by default, and it opens to the full sidebar on request (not kept). */
@@ -327,8 +330,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
         >
           <div
             className={cn(
-              pathname !== "/home" && "md:flex",
-              "sticky top-0 z-30 hidden h-14 items-center gap-3 border-b px-6 transition-[border-color] duration-200 xl:px-8",
+              "sticky top-0 z-30 hidden h-14 items-center gap-3 border-b px-6 transition-[border-color] duration-200 md:flex xl:px-8",
               "bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-blur-[12px]",
               scrollTop > 4 ? "border-line-subtle" : "border-transparent",
             )}
@@ -342,7 +344,22 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                 <span className="truncate font-medium text-ink" aria-current="page">{title[1]}</span>
               </nav>
             ) : null}
-            {!isMatch(pathname, ["/cal", "/home"]) && <div className="ml-auto"><AskCalLink /></div>}
+            {/* On the Cal page itself Cal is already here: no second Cal in the bar */}
+            {isMatch(pathname, ["/cal", "/home"]) ? null : (
+            <Link
+              href="/cal"
+              className="press ml-auto inline-flex h-11 items-center gap-2 rounded-full bg-action pl-2 pr-4 text-[15px] font-semibold text-white no-underline hover:bg-action-hover"
+            >
+              {showDock ? (
+                <span data-cal-place="dock" className="pointer-events-none grid">
+                  <Cal size={30} shadow={false} />
+                </span>
+              ) : (
+                <CalGlyph className="size-5" aria-hidden="true" />
+              )}
+              Ask Cal
+            </Link>
+            )}
           </div>
 
           <main id="main" className="mx-auto w-full max-w-[1200px] min-w-0 px-5 pb-[calc(80px+env(safe-area-inset-bottom))] md:px-6 md:pb-16 xl:px-10">
@@ -370,7 +387,13 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                     active ? "font-semibold text-ink" : "text-ink-muted",
                   )}
                 >
-                  <Icon filled={active} className="size-[26px] transition-transform duration-[140ms] group-active/tab:scale-90" aria-hidden="true" />
+                  {tab.href === "/cal" && showDock ? (
+                    <span data-cal-place="dock" className="pointer-events-none grid size-6 place-items-center">
+                      <Cal size={24} shadow={false} />
+                    </span>
+                  ) : (
+                    <Icon filled={active} className="size-[26px] transition-transform duration-[140ms] group-active/tab:scale-90" aria-hidden="true" />
+                  )}
                   <span>{tab.label}</span>
                 </Link>
               </li>
@@ -601,7 +624,7 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
             >
               <Icon
                 filled={active || inside}
-                className={cn("size-[22px] shrink-0", inside ? "text-ink" : "text-ink-muted")}
+                className={cn("size-5 shrink-0", inside ? "text-ink" : "text-ink-muted")}
                 aria-hidden="true"
               />
               {rail ? null : <span className="truncate">{item.label}</span>}

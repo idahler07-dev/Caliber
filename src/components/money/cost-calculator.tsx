@@ -201,9 +201,9 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
   const within = budget != null ? priced.filter((r) => (yearlyCost(r).pay ?? 0) <= budget).length : null;
 
   return (
-    <div className="space-y-6">
+    <div className="mt-6 space-y-8">
       {/* The answer, in words, with the budget beside it */}
-      <section aria-label="Summary" className="grid items-center gap-6 rounded-[20px] border border-line bg-[linear-gradient(135deg,var(--surface)_0%,var(--surface)_55%,var(--color-brand-tint)_100%)] p-6 max-sm:p-4 md:grid-cols-[minmax(0,1fr)_300px] md:gap-10 md:p-8">
+      <section aria-label="Summary" className="grid items-center gap-6 rounded-[20px] border border-line bg-[#fdf1e8] p-6 max-sm:p-4 md:grid-cols-[minmax(0,1fr)_300px] md:gap-10 md:p-8">
         <div className="min-w-0 space-y-6" data-testid="money-answer">
         <div>
           {cheapest && cheapestPay != null ? (
@@ -252,7 +252,7 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
 
       {/* Every college, cheapest first, one number each */}
       <section aria-labelledby="money-list-title">
-        <h2 id="money-list-title" className="mb-3 text-[15px] font-semibold text-ink">
+        <h2 id="money-list-title" className="mb-3 text-[17px] leading-6 font-semibold tracking-tight text-ink">
           What you&apos;d pay each year, cheapest first
         </h2>
         <ol className="overflow-hidden rounded-[16px] border border-line bg-surface" data-testid="money-rows">

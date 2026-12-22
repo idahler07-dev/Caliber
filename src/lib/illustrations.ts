@@ -6,6 +6,7 @@ export const ILLUSTRATIONS = [
   "costs",
   "done",
   "error",
+  "essay",
   "locked",
   "private",
   "saved",

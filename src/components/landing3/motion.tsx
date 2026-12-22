@@ -10,7 +10,7 @@ export { useReducedMotion };
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Fades up 12 px once, when 15% is in view. Content already on screen at first paint is never hidden. */
-export function Reveal({ children, className, delay = 0, as = "div" }: { children: React.ReactNode; className?: string; delay?: number; as?: "div" | "li" }) {
+export function Reveal({ children, className, style, delay = 0, as = "div" }: { children: React.ReactNode; className?: string; style?: React.CSSProperties; delay?: number; as?: "div" | "li" }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.15 });
   const reduced = useReducedMotion();
@@ -25,6 +25,7 @@ export function Reveal({ children, className, delay = 0, as = "div" }: { childre
     <Tag
       ref={ref as React.Ref<HTMLDivElement & HTMLLIElement>}
       className={className}
+      style={style}
       initial={false}
       animate={{ opacity: hidden ? 0 : 1, y: hidden && !reduced ? 12 : 0 }}
       transition={{ duration: reduced ? 0.12 : 0.5, ease: EASE, delay }}

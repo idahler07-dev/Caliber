@@ -7,7 +7,6 @@ import { EmptyState } from "@/components/ui/feedback";
 import { ArrowLeft, ArrowRight, Check, Shuffle } from "@/components/ui/icons";
 import { SAT_VOCAB_DECK, type VocabCategory, type VocabCard } from "@/lib/sat/vocab";
 import { cn } from "@/lib/utils";
-import { StudyArt } from "@/components/icons/study-art";
 
 const VOCAB_KEY = "caliber:sat:vocab";
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -171,9 +170,9 @@ export function VocabDeck() {
       <div className="grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1" role="group" aria-label="Show cards">
         {(["all", "learning", "mastered"] as const).map((key,i) => (
           <button key={key} aria-pressed={statusFilter === key} onClick={() => setStatusFilter(key)}
-            className="flex min-h-11 flex-wrap items-center justify-center gap-x-2 rounded-lg py-1 text-sm font-medium text-ink-2 transition-colors aria-pressed:bg-action aria-pressed:text-on-action aria-pressed:shadow-xs max-sm:flex-col">
+            className="flex min-h-11 flex-wrap items-center justify-center gap-x-2 rounded-lg py-1 text-sm font-medium text-ink-2 transition-colors aria-pressed:bg-white aria-pressed:text-ink aria-pressed:shadow-xs max-sm:flex-col">
             {["All", "Learning", "Mastered"][i]}
-            <span className="num text-xs text-current" data-testid={i === 2 ? "vocab-mastered" : undefined}>{[total,learningCount,masteredCount][i]}</span>
+            <span className="num text-xs text-ink-muted" data-testid={i === 2 ? "vocab-mastered" : undefined}>{[total,learningCount,masteredCount][i]}</span>
           </button>
         ))}
       </div>
@@ -204,7 +203,7 @@ export function VocabDeck() {
             data-vocab-card
             onClick={() => setFlipped((f) => !f)}
             aria-label={flipped ? `${card.word}: ${card.definition}. Press to see the word only` : `${card.word}. Press to see the meaning`}
-            className="relative isolate flex min-h-[clamp(230px,36svh,380px)] w-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-line bg-surface p-5 text-left shadow-[0_5px_0_-2px_white,0_6px_0_-2px_#a7b5c9,0_12px_24px_-18px_#18284240] transition-colors hover:border-line-strong sm:p-7"
+            className="relative isolate flex min-h-[clamp(230px,36svh,380px)] w-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-line bg-[#ffffff] p-5 text-left shadow-[0_5px_0_-2px_white,0_6px_0_-2px_#d6d4ce,0_12px_24px_-18px_#231a1240] transition-colors hover:border-line-strong sm:p-7"
           >
             <span className="flex w-full items-center justify-between gap-3 text-label text-muted-foreground tabular-nums">
               <span>{card.category.replace("&", "and")}</span>
@@ -213,7 +212,6 @@ export function VocabDeck() {
               </span>
             </span>
 
-            {!flipped && <StudyArt name="cards" className="absolute right-3 bottom-3 -z-10 size-10 sm:right-6 sm:bottom-5 sm:size-16" />}
             <AnimatePresence mode="wait" initial={false}>
               {!flipped ? (
                 <motion.span
@@ -282,7 +280,7 @@ export function VocabDeck() {
         <p className="mb-2 flex justify-between text-sm text-ink-muted"><span>{masteredCount} of {total} mastered</span><span>{newCount} new</span></p>
         <div className="flex h-1.5 overflow-hidden rounded-full bg-track">
           <span className="bg-ink transition-[width]" style={{width: share(masteredCount)}}/>
-          <span className="bg-brand-deep transition-[width]" style={{width: share(learningCount)}}/>
+          <span className="bg-brand transition-[width]" style={{width: share(learningCount)}}/>
         </div>
       </section>
     </div>

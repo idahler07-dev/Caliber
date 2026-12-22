@@ -22,13 +22,14 @@
  * Built on Motion (motion/react) `animate`.
  */
 import * as React from "react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
+import { animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotion } from "@/components/ui/use-reduced-motion";
 import { Cal, type CalMood, type CalReaction } from "./cal";
 import { cn } from "@/lib/utils";
 
 export type CalReact = "hop" | "nod" | "wiggle" | "spin" | "lean" | "peek" | "bounce" | "lookAround" | "shimmy" | "stretch" | "bow" | "ready" | "excited";
 export type CalJourney = "leap" | "skip" | "drop" | "flip";
-export type CalMove = CalReact | "react" | "cheer" | "oops" | "think" | "rollBack" | "rollAcross" | "rollThrough" | "dizzy";
+export type CalMove = CalReact | "greet" | "react" | "cheer" | "oops" | "think" | "rollBack" | "rollAcross" | "rollThrough" | "dizzy";
 
 export const CAL_REACTS: CalReact[] = ["hop", "nod", "wiggle", "spin", "lean", "peek", "bounce", "lookAround", "shimmy", "stretch", "bow", "ready", "excited"];
 const REACTS = CAL_REACTS;
@@ -278,7 +279,11 @@ export function useCalStage(size: number) {
         if (move !== "think") setMood("calm");
         return;
       }
-      if (move === "react") await reactInPlace(pickOther(REACTS, last.current.react));
+      if (move === "greet") {
+        setMood("content");
+        await hop(Math.min(10, r * 0.25));
+        setMood("calm");
+      } else if (move === "react") await reactInPlace(pickOther(REACTS, last.current.react));
       else if ((REACTS as string[]).includes(move)) await reactInPlace(move as CalReact);
       else if (move === "cheer") {
         // one big leap straight up with the face spinning round, a landing squash, then a beaming face
@@ -409,6 +414,7 @@ export function useCalStage(size: number) {
 
   /* Look at a spot on the page (an element), or back at the student with null. */
   const gaze = (yv: number, pv: number) => {
+    if (still) return;
     animate(gazeYaw, yv, { type: "spring", stiffness: 120, damping: 18 });
     animate(gazePitch, pv, { type: "spring", stiffness: 120, damping: 18 });
   };
@@ -705,7 +711,7 @@ function progress() {
 
 export type CalStageState = ReturnType<typeof useCalStage>;
 
-export function CalStage({ stage, follow = true, behind, className, title }: { stage: CalStageState; follow?: boolean; behind?: boolean; className?: string; title?: string }) {
+export function CalStage({ stage, follow = true, behind, className, title, place }: { place?: "home" | "greeting"; stage: CalStageState; follow?: boolean; behind?: boolean; className?: string; title?: string }) {
   const { root, x, y, sx, sy, tilt, roll, turnYaw, turnPitch, dizzy, eyeS, eyeY, line, reaction, mood, loading, size } = stage;
   // contact shadow: stays on the ground while Cal is in the air nearby, fades on long trips
   const shadowScale = useTransform(y, [-size, 0, size], [0.55, 1, 0.55]);
@@ -721,12 +727,12 @@ export function CalStage({ stage, follow = true, behind, className, title }: { s
   // behind a card there is no ground to bounce light up onto his underside, so that pale rim goes
   const bounce = useTransform(() => (behind ? 0 : Number.isNaN(line.get()) ? 1 : Math.min(1, Math.max(0, (line.get() - y.get() - size * 1.04) / (size * 0.2)))));
   return (
-    // z-[60]: Cal is above every page layer (sticky header, cards, sheets' backdrops stay above at z-[70]+), so a leap is never hidden
-    <div ref={root} className={cn("relative z-[60] inline-grid place-items-center", className)} style={{ width: size, height: size * 1.04 }}>
+    // Keep the home and greeting artwork below sticky controls.
+    <div ref={root} data-cal-place={place} className={cn("relative inline-grid place-items-center", place ? "z-0" : "z-[60]", className)} style={{ width: size, height: size * 1.04 }}>
       <motion.span
         aria-hidden
-        className="absolute bottom-0 left-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(7,40,60,0.22),transparent)]"
-        style={{ width: size * 0.66, height: size * 0.12, x, translateX: "-50%", scale: shadowScale, opacity: shadowOpacity }}
+        className="absolute bottom-0 left-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(65,35,12,0.19),transparent)]"
+        style={{ width: size * 0.62, height: size * 0.105, x, translateX: "-50%", scale: shadowScale, opacity: shadowOpacity }}
       />
       <motion.div className="absolute inset-0" style={{ clipPath: clip }}>
       <motion.div className="absolute top-0 left-0" style={{ x, y, scaleX: sx, scaleY: sy, rotate: tilt, transformOrigin: "50% 95%" }}>

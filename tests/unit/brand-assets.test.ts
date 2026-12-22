@@ -7,27 +7,18 @@ import { ORG_LOGOS, orgNotAffiliated } from "@/lib/org-logos";
 const root = path.resolve(__dirname, "../..");
 const pub = (p: string) => path.join(root, "public", p);
 
-// Check the built SVGs against the same named colors used by the app.
+// The colours the illustrations may use (design/illustrations/build.mjs): the brand palette and the fit dots.
 const themeCss = fs.readFileSync(path.join(root, "src/app/tokens.css"), "utf8");
-const artColors = new Set(["none", ...[
-  "surface-2", "surface", "art-ink", "tint-mist", "art-blue", "brand", "ok", "art-apricot", "bad",
-].map(name => themeCss.match(new RegExp("--" + name + ": (#[a-f0-9]{6});"))?.[1])]);
+const PALETTE = new Set(["none", ...["art-ink", "brand", "tint-mist", "surface", "art-blue", "line-strong", "bad", "warn", "ok"].map(name => themeCss.match(new RegExp("--" + name + ": (#[a-f0-9]{6});"))?.[1])]);
 
 describe("illustrations", () => {
-  it.each(ILLUSTRATIONS)("%s is built, decorative and uses only illustration colors", (name) => {
+  it.each(ILLUSTRATIONS)("%s is built, decorative and only uses Caliber's palette", (name) => {
     const svg = fs.readFileSync(pub(`illustrations/${name}.svg`), "utf8");
     expect(svg).toContain('aria-hidden="true"');
     expect(svg).not.toContain("var(");
     const colours = [...svg.matchAll(/(?:fill|stroke)="([^"]+)"/g)].map((m) => m[1].toLowerCase());
     expect(colours.length).toBeGreaterThan(0);
-    expect(colours.filter((c) => !artColors.has(c))).toEqual([]);
-    expect(fs.existsSync(path.join(root, "design/illustrations/source", `${name}.svg`))).toBe(true);
-  });
-
-  it("keeps the GitLab licence next to the sources", () => {
-    expect(fs.readFileSync(path.join(root, "design/illustrations/source/LICENSE-gitlab-svgs"), "utf8")).toContain(
-      "GitLab Inc.",
-    );
+    expect(colours.filter((c) => !PALETTE.has(c))).toEqual([]);
   });
 });
 

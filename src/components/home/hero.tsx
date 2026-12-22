@@ -27,7 +27,7 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
           <div className="absolute right-0 bottom-0 aspect-[500/220] w-full max-w-[470px] @min-[580px]:w-[52%] @min-[580px]:max-w-none">
             <RouteArt />
             <button type="button" aria-label="Say hello to Cal" className="absolute bottom-[11%] left-[40%] -translate-x-1/2 origin-bottom scale-[0.72] rounded-full @min-[780px]:scale-100" onClick={() => void cal.play("wiggle")}>
-              <CalStage stage={cal} title="Cal" />
+              <CalStage stage={cal} title="Cal" place="home" />
             </button>
           </div>
           <div className="relative mb-[clamp(125px,44cqw,207px)] w-full p-5 pb-0 @min-[580px]:mb-0 @min-[580px]:w-[49%] @min-[580px]:p-6 @min-[820px]:p-8">
@@ -54,6 +54,8 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
             {steps.map((s, i) => (
               <motion.li
                 key={s.id}
+                onFocus={(e) => e.target.matches(":focus-visible") && cal.lookAt(e.currentTarget)}
+                onBlur={() => cal.lookAt(null)}
                 onPointerEnter={(e) => cal.lookAt(e.currentTarget)}
                 onPointerLeave={() => cal.lookAt(null)}
                 initial={reduced ? false : { x: -6 }}
