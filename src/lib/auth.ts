@@ -4,6 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/db";
+import { isRealMailConfigured } from "@/lib/mail-config";
 import { verifyEmailOtp } from "@/server/otp";
 
 declare module "next-auth" {
@@ -28,12 +29,11 @@ export const isGoogleAuthEnabled = Boolean(
 
 /*
  * Demo sign-in. On when DEMO_MODE is "true", and also while no real email
- * service is set up (MAIL_TRANSPORT is not smtp or resend): sign-in codes then
- * go to a file nobody can read, so without the demo nobody can get in. Real
- * email switches it off unless DEMO_MODE asks for it.
+ * service is set up (MAIL_TRANSPORT is not smtp or resend, or its key/host is
+ * missing): sign-in codes then go to a file nobody can read, so without the demo
+ * nobody can get in. Real email switches it off unless DEMO_MODE asks for it.
  */
-const mailConfigured = ["smtp", "resend"].includes((process.env.MAIL_TRANSPORT ?? "").toLowerCase());
-export const isDemoAuthEnabled = process.env.DEMO_MODE === "true" || !mailConfigured;
+export const isDemoAuthEnabled = process.env.DEMO_MODE === "true" || !isRealMailConfigured();
 
 const providers: Provider[] = [
   Credentials({

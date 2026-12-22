@@ -27,6 +27,12 @@ export async function POST(request: Request) {
     });
 
     if (!result.ok) {
+      if (result.reason === "send_failed") {
+        return NextResponse.json(
+          { error: "send_failed", message: "We couldn't send the code just now. Try again in a minute." },
+          { status: 502 },
+        );
+      }
       const status =
         result.reason === "cooldown" || result.reason === "rate_limited"
           ? 429
@@ -48,7 +54,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("OTP request error:", error);
     return NextResponse.json(
-      { error: "server_error", message: "Could not send sign-in code." },
+      { error: "server_error", message: "We couldn't send the code just now. Try again in a minute." },
       { status: 500 },
     );
   }
