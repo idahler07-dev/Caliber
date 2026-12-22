@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+
 import { ToolIcon } from "@/components/icons/CaliberIcons";
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -133,7 +133,7 @@ function ActivityTip({ activity }: { activity: { title: string; role: string | n
 
 const steps = [
   { id: "academics", title: "Academics", icon: "gpa", hint: "School, GPA & budget" },
-  { id: "testing", title: "Testing", icon: "sat-check", hint: "SAT & English" },
+  { id: "testing", title: "Test plans", icon: "sat-check", hint: "SAT & English" },
   { id: "activities", title: "Activities", icon: "activities", hint: "Roles & experience" },
   { id: "honors", title: "Honors", icon: "honors", hint: "Awards & recognition" },
   { id: "preferences", title: "Campus", icon: "college", hint: "Size, location & aid" },
@@ -141,7 +141,9 @@ const steps = [
 
 export function ProfileEditor({
   initial,
+  strength,
 }: {
+  strength: number;
   initial: ProfileEditorInitialProps;
 }) {
   const router = useRouter();
@@ -441,11 +443,13 @@ export function ProfileEditor({
           <div className="flex items-center justify-between gap-2 rounded-[20px] bg-linear-to-br from-tint-sand to-win-tint/35 p-5 md:p-6">
             <div>
               <p className="text-[13px] font-medium text-win-ink">Suggested step · {next + 1} of {steps.length}</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight">{steps[next].title}</h2>
+              <div aria-hidden="true" className="mt-3 flex gap-1">{steps.map((item,i) => <span key={item.id} className={cn("h-1.5 w-9 rounded-full", i < next ? "bg-ink" : i === next ? "bg-brand" : "bg-white")} />)}</div>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight">{["Add your GPA", "Plan your tests", "List your activities", "Add your honors", "Review preferences"][next]}</h2>
               <p className="mt-1 text-sm text-ink-2">{steps[next].hint}</p>
-              <a data-step-link href={`#${steps[next].id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white no-underline">Continue</a>
+              <p className="mt-2 text-sm font-medium">Profile strength · {strength}/100</p>
+              <a data-step-link href={`#${steps[next].id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white no-underline">Open section</a>
             </div>
-            <Image alt="" src="/scenes/profile.svg" width={160} height={140} className="w-[38%] max-w-36" />
+
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {steps.map((item) => (
@@ -457,8 +461,8 @@ export function ProfileEditor({
             ))}
             <a href="/sat#scores" className="flex flex-col items-start gap-2 rounded-2xl border border-line bg-surface p-4 no-underline transition-colors hover:border-line-strong hover:bg-subtle">
               <ToolIcon name="scores" size="sm" />
-              <div><h2 className="font-semibold text-ink">SAT scores</h2>
-              <p className="text-[13px] text-ink-2">Official results</p></div>
+              <div><h2 className="font-semibold text-ink">Official results</h2>
+              <p className="text-[13px] text-ink-2">Enter SAT scores</p></div>
             </a>
           </div>
         </div>

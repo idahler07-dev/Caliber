@@ -10,7 +10,7 @@ export function BankCard({ href, title, line, solved, total, art }: { href: stri
       href={href}
       className="group relative isolate flex min-h-[184px] overflow-hidden rounded-[20px] bg-linear-to-br from-night to-night-2 p-5 text-white no-underline shadow-[0_1px_0_rgba(255,255,255,.06)_inset,0_10px_30px_-18px_rgba(17,17,17,.6)] transition-transform duration-200 hover:-translate-y-0.5 md:min-h-[196px] md:p-6"
     >
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[60%] transition-transform duration-300 group-hover:scale-[1.03]">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[40%] max-w-56 transition-transform duration-300 group-hover:scale-[1.03]">
         {art}
       </span>
       <span className="flex w-[58%] flex-col md:w-[54%]">
@@ -20,7 +20,7 @@ export function BankCard({ href, title, line, solved, total, art }: { href: stri
           <span>
             {solved.toLocaleString("en-US")} of {total.toLocaleString("en-US")} solved
           </span>
-          <span>{pct}%</span>
+
         </span>
         <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/15">
           <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.max(pct, solved ? 2 : 0)}%` }} />

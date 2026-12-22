@@ -20,7 +20,7 @@ export function ChapterArt({ id, on, className }: { id: string; on: boolean; cla
       animate={{ y: on || reduced ? 0 : 3 }}
       transition={{ duration: reduced ? 0 : 0.35, ease: EASE }}
     >
-      <IconArt name={name === "rounds" ? ART_FOR.rounds : name} className="size-full" />
+      <IconArt name={name === "rounds" ? ART_FOR.rounds : name === "sat" ? "book" : name} className="size-full" />
     </motion.span>
   );
 }

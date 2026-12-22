@@ -10,7 +10,7 @@ type Step = { id: string; title: string; href: string; done: boolean; minutes?: 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function HomeHero({ title, steps, cta, say }: { title: string; steps: Step[]; cta: { label: string; href: string }; say: string }) {
-  const cal = useCalStage(88);
+  const cal = useCalStage(68);
   const reduced = useReducedMotion();
   const [expanded, setExpanded] = React.useState(false);
   const current = steps.find((s) => !s.done);
@@ -22,28 +22,32 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
       className="relative overflow-hidden rounded-[20px] border border-line bg-surface"
     >
       <div className="@container">
-        <div className="relative isolate flow-root bg-white @min-[820px]:min-h-[264px]">
-          <div className="absolute right-0 bottom-0 aspect-[5/2] w-[115%] bg-[url(/scenes/campus.svg)] bg-cover @min-[580px]:w-[65%]">
-            <button type="button" aria-label="Say hello to Cal" className="absolute bottom-[3%] left-[33%] -translate-x-1/2 origin-bottom scale-[0.58] @min-[310px]:scale-[0.65] rounded-full before:absolute before:inset-x-0 before:bottom-[5%] before:h-2.5 before:rounded-[50%] before:bg-[radial-gradient(ellipse,#7a360958,transparent_72%)] @min-[780px]:scale-[0.84]" onClick={() => void cal.play("wiggle")}>
+        <div className="relative isolate flex flex-wrap items-center gap-4 bg-linear-to-r from-[#e5efff] to-[#c9e1ff] p-5 @min-[620px]:p-8">
+          <div aria-hidden="true" className="absolute inset-y-2 right-3 -z-10 hidden w-[40%] bg-[url(/scenes/flight.svg)] bg-contain bg-center bg-no-repeat @min-[620px]:block" />
+          <div className="flex items-center gap-4 @min-[620px]:w-[61%]">
+            <button type="button" aria-label="Say hello to Cal" className="shrink-0 rounded-full" onClick={() => void cal.play("wiggle")}>
               <CalStage stage={cal} title="Cal" place="home" />
             </button>
+            <div className="min-w-0">
+            {current && <p className="mb-2 text-[13px] font-medium text-ink-2">{title}{current.minutes ? ` · ${current.minutes} min` : ""}</p>}
+            <h2 className="text-[21px] leading-tight font-semibold tracking-tight text-balance text-ink @min-[820px]:text-[28px]">{current?.title ?? title}</h2>
+            </div>
           </div>
-          <div className="relative mb-[clamp(138px,calc(46cqw+12px),281px)] w-full p-5 pb-0 @min-[580px]:mb-0 @min-[580px]:w-[49%] @min-[580px]:p-6 @min-[820px]:p-8">
-            {current && <p className="mb-2 text-[13px] font-medium text-ink-muted">{title}{current.minutes ? ` · ${current.minutes} min` : ""}</p>}
-            <h2 className="text-[24px] leading-tight font-semibold tracking-tight text-balance text-ink @min-[820px]:text-[28px]">{current?.title ?? title}</h2>
-            <p className="mt-2 max-w-[37ch] text-[15px] leading-[22px] text-ink-2">{say}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-4" onPointerEnter={e => cal.lookAt(e.currentTarget)} onPointerLeave={() => cal.lookAt(null)}>
+          <div className="w-full @min-[620px]:w-[61%] @min-[620px]:pl-[84px]">
+            <p className="max-w-[40ch] text-[15px] leading-[22px] text-ink-2">{say}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1" onPointerEnter={e => cal.lookAt(e.currentTarget)} onPointerLeave={() => cal.lookAt(null)}>
                 <Link
                   href={cta.href}
                   className="group inline-flex h-11 items-center gap-2 rounded-full bg-brand-deep px-5 text-[15px] font-semibold text-white no-underline transition-colors hover:bg-action"
                 >
-                  {cta.label}
+                  {cta.label === "Continue" ? ({gpa:"Add GPA",sat:"Set up SAT",english:"Add test details",activities:"Add activities",list:"Find colleges"} as Record<string,string>)[current?.id ?? ""] ?? "Open profile" : cta.label}
                   <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
                 {steps.length > 1 && <button aria-expanded={expanded} className="min-h-11 text-sm font-medium text-ink hover:underline" onClick={() => {
                   setExpanded(!expanded);
                   void cal.play(expanded ? "nod" : "wiggle");
                 }}>{expanded ? "Show less" : "All steps"}</button>}
+              <span aria-hidden="true" className="ml-auto hidden h-12 w-24 bg-[url(/scenes/flight.svg)] bg-contain bg-center bg-no-repeat @min-[380px]:block @min-[620px]:hidden" />
             </div>
           </div>
         </div>

@@ -3,7 +3,7 @@ import { IconArt, type IconArtName } from "./icon-art";
 
 /** Tool and section meanings map to the same artwork everywhere. */
 export const ART_FOR = {
-  "sat-check": "sat",
+  "sat-check": "book",
   gpa: "gpa",
   compare: "compare",
   deadlines: "calendar",

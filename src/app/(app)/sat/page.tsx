@@ -7,7 +7,7 @@ import { MeterBar } from "@/components/ui/data";
 import { Button } from "@/components/ui/button";
 import { SkillGroups } from "@/components/sat/skill-groups";
 import { PageHeader } from "@/components/ui/layout";
-import { SectionHead } from "@/components/ui/section-head";
+
 import { progress, latestRanges, practiceQuota, reviewCounts } from "@/server/sat";
 import { ScoreImport } from "@/components/sat/score-import";
 import { requireCurrentUser } from "@/server/session";
@@ -34,33 +34,33 @@ export default async function SatOverviewPage() {
         <section className="flex items-center justify-between gap-4 rounded-[20px] bg-linear-to-br from-tint-sand to-win-tint/35 p-5 md:p-6">
           <div className="min-w-0 flex-1">
             <h2 className="text-[13px] font-semibold text-win-ink">Today</h2>
-            <p className="mt-1 text-sm text-ink-2"><strong className="num text-3xl font-semibold text-ink">{quota.used}</strong> answered</p>
+            <p className="mt-1 text-sm text-ink-2"><strong className="num text-3xl font-semibold text-ink">{quota.used}</strong> {capped ? `of ${quota.limit} answered` : "answered"}</p>
             {capped && (
               <div className="mt-2 max-w-56">
-                <MeterBar label="Daily questions used" tone="brand" value={usedPercent} className="bg-white" />
-                <p data-testid="today-left" className="mt-1.5 text-[13px] text-ink-2">{quota.left} of {quota.limit} left</p>
+                <MeterBar label="Daily questions used" tone="brand" value={usedPercent} className="bg-[#a4b1c3]" />
+                <p data-testid="today-left" className="sr-only">{quota.left} of {quota.limit} left</p>
               </div>
             )}
-            <Button asChild className="mt-4">
-              <Link href="/sat/practice"><Play className="size-4" aria-hidden="true" />Practice</Link>
+            <Button asChild className="mt-4 px-3 text-sm">
+              <Link href="/sat/practice"><Play className="size-4" aria-hidden="true" />{capped && quota.left < 5 ? "Practice" : "Start 5 questions"}</Link>
             </Button>
           </div>
-          <Image alt="" src="/scenes/study.svg" width={160} height={140} className="w-[40%] max-w-40" />
+          <Image alt="" src="/scenes/study.svg" width={160} height={140} className="w-[29%] max-w-36" />
         </section>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
           <Link href="/sat/review" className="rounded-2xl border p-4 no-underline hover:bg-subtle">
             <h2 className="text-sm font-medium">Review</h2>
-            <p className="num my-1 text-lg font-semibold sm:text-xl">{review.due} <span className="text-sm font-normal text-ink-2">due</span></p>
+            {!review.due ? <p className="mt-1 text-sm text-ink-2">Missed questions appear here.</p> : <p className="num my-1 text-lg font-semibold sm:text-xl">{review.due} <span className="text-sm font-normal text-ink-2">due</span></p>}
           </Link>
           <Link href="/sat/tests" className="rounded-2xl border p-4 no-underline hover:bg-subtle">
             <h2 className="text-sm font-medium">{ranges.total ? (ranges.fromCheck ? "Current estimate, from your free check" : "Estimate") : "Your score"}</h2>
-            <p className="num my-1 text-lg font-semibold sm:text-xl">{currentLabel ?? "—"}</p>
-            <span data-testid="plan-message" className="text-[13px] text-ink-2">{p?.satTargetScore ? `Target ${p.satTargetScore}` : "Take a test"}</span>
+            <p className="num my-1 text-lg font-semibold sm:text-xl">{currentLabel ?? "Take a test"}</p>
+            <span data-testid="plan-message" className="text-[13px] text-ink-2">{p?.satTargetScore ? `Target ${p.satTargetScore}` : currentLabel ? "Practice tests" : "Get a score estimate"}</span>
           </Link>
         </div>
       </div>
       <section aria-labelledby="skills">
-        <SectionHead id="skills" icon="skills" title="Skills" href="/sat/progress" cta="Progress" />
+        <div className="mb-3 flex justify-between"><h2 id="skills" className="text-lg font-semibold">Skills</h2><Link href="/sat/progress" className="text-sm font-medium">Progress →</Link></div>
         <SkillGroups skills={prog.bySkill} />
       </section>
       <ScoreImport scores={official.map((t) => ({ id: t.id, score: t.score, ebrw: t.ebrw, math: t.math, takenAt: t.takenAt?.toISOString() ?? null }))} />

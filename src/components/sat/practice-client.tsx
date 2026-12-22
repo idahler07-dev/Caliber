@@ -64,11 +64,11 @@ export function PracticeClient({
       {/* One quiet filter row: selects for the lists, a switch for on and off */}
       <section
         aria-label="Choose questions"
-        className="grid grid-cols-2 gap-4 rounded-[20px] border bg-surface p-4 md:p-6"
+        className="@container grid grid-cols-2 gap-x-3 gap-y-3 rounded-[20px] border bg-surface p-4 md:p-6"
       >
         <div className="col-span-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-b border-line-subtle pb-4">
-          <h2 className="text-lg font-semibold">Focus session</h2>
-          <p className="text-sm text-ink-2">5 questions · Timed</p>
+          <h2 className="text-lg font-semibold">5 questions</h2>
+          <p className="text-sm text-ink-2">Timed practice</p>
         </div>
         <FilterField id="f-skill" label="Skill" className="col-span-2">
           <NativeSelect id="f-skill" value={skills.length > 1 ? "__many" : (skills[0] ?? "")} onChange={(e) => setSkills(e.target.value && e.target.value !== "__many" ? [e.target.value] : [])}>
@@ -90,20 +90,20 @@ export function PracticeClient({
             </optgroup>
           </NativeSelect>
         </FilterField>
-        <FilterField id="f-level" label="Level">
-          <NativeSelect id="f-level" value={difficulty.length > 1 ? "__many" : (difficulty[0] ?? "")} onChange={(e) => setDifficulty(e.target.value && e.target.value !== "__many" ? [Number(e.target.value)] : [])}>
-            <option value="">Any level</option>
+        <FilterField id="f-level" label="Level" className="col-span-1">
+          <NativeSelect id="f-level" className="@max-[255px]:pl-2 @max-[255px]:pr-7" value={difficulty.length > 1 ? "__many" : (difficulty[0] ?? "")} onChange={(e) => setDifficulty(e.target.value && e.target.value !== "__many" ? [Number(e.target.value)] : [])}>
+            <option value="">Any</option>
             {difficulty.length > 1 ? <option value="__many">{difficulty.length} levels chosen</option> : null}
             <option value="1">Easy</option>
             <option value="2">Medium</option>
             <option value="3">Hard</option>
           </NativeSelect>
         </FilterField>
-        <FilterField id="f-status" label="Questions">
-          <NativeSelect id="f-status" value={status} onChange={(e) => setStatus(e.target.value as BankStatus)}>
+        <FilterField id="f-status" label="History" className="col-span-1">
+          <NativeSelect id="f-status" className="@max-[255px]:pl-2 @max-[255px]:pr-7" value={status} onChange={(e) => setStatus(e.target.value as BankStatus)}>
             <option value="all">All</option>
-            <option value="unseen">Not seen yet</option>
-            <option value="missed">Missed before</option>
+            <option value="unseen">Unseen</option>
+            <option value="missed">Missed</option>
           </NativeSelect>
         </FilterField>
         <FilterField id="f-source" label="Source" className="col-span-2">
@@ -113,6 +113,7 @@ export function PracticeClient({
             <option value="caliber">Caliber Original</option>
           </NativeSelect>
         </FilterField>
+        <p className="col-span-2 -mt-2 text-sm text-ink-muted">Choose College Board questions, Caliber originals or both.</p>
         <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
           <label className="flex cursor-pointer items-center gap-3 text-sm text-ink">
             <Switch checked={excludeBluebook} onCheckedChange={setExcludeBluebook} aria-describedby="bb-line" />
@@ -129,15 +130,13 @@ export function PracticeClient({
             </Button>
           ) : null}
         </div>
-      </section>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <Button size="lg" onClick={() => setPlaying(true)} className="w-full">
+        <Button size="lg" onClick={() => setPlaying(true)} className="col-span-2 w-full">
           <Play filled aria-hidden="true" />
           Start practice
         </Button>
 
-      </div>
+      </section>
 
       {playing ? (
         <QuestionPlayer

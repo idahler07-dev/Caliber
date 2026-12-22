@@ -45,7 +45,7 @@ describe("organisation logos", () => {
 });
 
 describe("card artwork", () => {
-  it.each(["campus", "study", "profile"])("%s is self-contained vector art", (name) => {
+  it.each(["flight", "study", "application"])("%s is self-contained vector art", (name) => {
     const svg = fs.readFileSync(pub(`scenes/${name}.svg`), "utf8");
     expect(svg).toContain('aria-hidden="true"');
     expect(svg).toMatch(/viewBox="0 0 \d+ \d+"/);

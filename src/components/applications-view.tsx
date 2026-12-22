@@ -9,8 +9,8 @@ import { Grow } from "@/components/ui/bento";
 import type { AidFormStatus, DeadlineState } from "@/lib/admissions/tracker";
 import { nextStatuses, statusLabel } from "@/lib/admissions/tracker";
 import { cn } from "@/lib/utils";
-import { IconArt, type IconArtName } from "@/components/icons/icon-art";
-import { EmptyState } from "@/components/ui/states";
+import Image from "next/image";
+
 import { SectionHead } from "@/components/ui/section-head";
 import { Button } from "@/components/ui/button";
 import { Card, NativeSelect } from "@/components/ui/controls";
@@ -185,34 +185,6 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
   );
 }
 
-const INSIDE: { art: IconArtName; title: string; line: string; href: string }[] = [
-  { art: "calendar", title: "Deadlines", line: "Every round, in your time zone", href: "/deadlines" },
-  { art: "essay", title: "Essays", line: "Each prompt, with its word count", href: "/essays" },
-  { art: "cost", title: "Money & aid", line: "What you would pay, and the forms", href: "/money" },
-];
-
-/** What an application brings together, shown until the first one is started. */
-function Inside() {
-  return (
-    <section aria-labelledby="inside-title">
-      <h2 id="inside-title" className="mb-3 text-[17px] leading-6 font-semibold tracking-tight text-ink">Everything it brings together</h2>
-      <ul className="grid gap-3 sm:grid-cols-3">
-        {INSIDE.map((x) => (
-          <li key={x.href}>
-            <Link href={x.href} className="flex h-full items-center gap-4 rounded-[16px] border border-line bg-surface p-4 no-underline transition-colors hover:border-line-strong sm:flex-col sm:items-start sm:p-5">
-              <IconArt name={x.art} className="size-7" />
-              <span>
-                <span className="block text-[15px] leading-6 font-semibold text-ink">{x.title}</span>
-                <span className="block text-[13px] leading-5 text-ink-muted">{x.line}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 async function call(method: string, body: unknown) {
   const res = await fetch("/api/applications", {
     method,
@@ -366,15 +338,15 @@ export function ApplicationsView({
       ) : null}
 
       {applications.length === 0 && startable.length === 0 ? (
-        <EmptyState
-          art="saved"
-          title="Start your first application"
-          description="Save a college to see its deadlines, essays and aid forms here."
-          action={<Button asChild><Link href="/colleges/explore">Explore colleges</Link></Button>}
-        />
+        <section className="flex flex-col items-center gap-6 rounded-[20px] bg-tint-mist/60 p-6 sm:flex-row sm:p-10">
+          <Image src="/scenes/application.svg" alt="" width={180} height={150} className="w-28 sm:w-40" />
+          <div className="max-w-md">
+            <h2 className="text-xl font-semibold tracking-tight">Start your first application</h2>
+            <p className="mt-2 mb-5 text-[15px] leading-6 text-ink-2">Save a college to track deadlines, essays and aid forms here. Submit your application through the college’s portal.</p>
+            <Button asChild><Link href="/colleges/explore">Explore colleges</Link></Button>
+          </div>
+        </section>
       ) : null}
-      {applications.length === 0 ? <Inside /> : null}
-
       <p className="text-xs text-ink-2">
         Checklists are a starting point built from our data. Always confirm requirements on
         the college&apos;s own site.

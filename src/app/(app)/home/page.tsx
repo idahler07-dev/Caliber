@@ -200,26 +200,6 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-          <section aria-label="SAT countdown" className="shrink-0">
-            {satDate && <p className="text-sm text-ink-muted">SAT countdown</p>}
-            {satDate ? (
-              <>
-                <p className="mt-1 flex items-baseline gap-1.5">
-                  <span className="num text-[30px] leading-9 font-semibold tracking-[-0.03em] text-ink">
-                    <CountUp to={Math.max(0, daysLeft(satDate, now, tz))} />
-                  </span>
-                  <span className="text-[15px] text-ink-muted">days</span>
-                </p>
-                <p className="num text-[14px] text-ink-2">{formatInTimeZone(satDate, tz, "EEEE, MMMM d")}</p>
-              </>
-            ) : (
-              <>
-                <Link href="/profile#testing" className="inline-flex h-11 items-center rounded-full bg-surface-2 px-4 text-[14px] font-medium text-ink no-underline hover:bg-surface-3">
-                  Set SAT date
-                </Link>
-              </>
-            )}
-          </section>
           <AskCalLink />
           </div>
         </header>
@@ -234,7 +214,7 @@ export default async function HomePage() {
             <CardHeading title="Weekly practice" detail={`${week.doneCount} of ${week.sessions.length} done`} href="/sat" action="SAT" />
             <ul className="divide-y divide-line-subtle">
               {sessions.map((s, index) => (
-                <li key={s.key}>
+                <li key={s.key} className={index === sessions.findIndex(item => !item.done) ? "bg-tint-mist/50" : undefined}>
                   <Link href={s.href} className="group flex items-center gap-3 px-4 py-3 no-underline hover:bg-surface-2/60 max-sm:px-4">
                     <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", s.done ? "bg-ok-ink text-white" : "num text-sm font-medium text-ink-muted")}>
                       {s.done ? <><Check className="size-3" aria-hidden="true" /><span className="sr-only">Completed</span></> : String(index + 1).padStart(2, "0")}
@@ -245,8 +225,8 @@ export default async function HomePage() {
                       </span>
                       <span className="mt-0.5 block text-[13px] text-ink-muted">{["Math","R&W"].includes(chip(s)) ? chip(s) + " · " : ""}{s.detail}</span>
                     </span>
-                    <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 max-sm:bg-transparent max-sm:px-0 text-[13px] font-medium text-ink group-hover:bg-action group-hover:text-on-action sm:inline-flex">
-                      {s.done ? "Again" : "Start"}
+                    <span className={cn("inline-flex h-8 shrink-0 items-center gap-1 rounded-full text-[13px] font-medium", index === sessions.findIndex(item => !item.done) ? "bg-action px-3 text-white" : "text-ink-muted group-hover:text-ink")}>
+                      {s.done ? "Again" : index === sessions.findIndex(item => !item.done) ? "Start" : <span className="sr-only">Start</span>}
                       <ChevronRight className="size-3.5" aria-hidden="true" />
                     </span>
                   </Link>
@@ -271,15 +251,18 @@ export default async function HomePage() {
                     <p className="text-[15px] font-semibold text-ink">Set goal <ChevronRight className="inline size-4" aria-hidden="true" /></p>}
                 </Link>
               </div>
+              <Link href="/profile#testing" aria-label={satDate ? undefined : "Set SAT date"} className="block border-t border-line-subtle px-4 py-3 text-sm font-medium text-ink-2 hover:bg-surface-2">
+                {satDate ? `SAT · ${formatInTimeZone(satDate, tz, "MMM d")} · ${Math.max(0, daysLeft(satDate, now, tz))} days left` : "Set SAT date"} <ChevronRight className="inline size-4" />
+              </Link>
             </section>
             <section aria-label="Analytics" className={CARD}>
-              <CardHeading title="Analytics" href="/sat/review" action="Review mistakes" />
+              <CardHeading scene={prog.activeDays >= 3 ? "analytics" : undefined} title="Analytics" href={satReview.due ? "/sat/review" : "/sat/progress"} action={satReview.due ? "Review" : "Progress"} />
               <div className="grid grid-cols-2">
                 {stats.map((t, i) => {
                   const body = (
                     <>
                       <p className="num text-[24px] leading-8 font-semibold tracking-[-0.03em] text-ink">
-                        {/^\d+$/.test(t.value) ? <CountUp to={Number(t.value)} /> : t.value}
+                        {t.value}
                       </p>
                       <p className="flex items-center gap-1 text-[14px] text-ink-muted">
                         {t.label}
@@ -363,7 +346,7 @@ export default async function HomePage() {
           {/* upcoming deadlines, then three questions for Cal */}
           <div className="flex flex-col gap-5">
           <section aria-label="Upcoming deadlines" className={CARD}>
-            <CardHeading title="Deadlines" href="/deadlines" action="View all" />
+            <CardHeading scene={upcoming.length ? "deadlines" : undefined} title="Deadlines" href="/deadlines" action="View all" />
             {upcoming.length ? (
               <ul className="divide-y divide-line-subtle">
                 {upcoming.map((d) => (

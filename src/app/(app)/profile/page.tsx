@@ -88,7 +88,7 @@ export default async function ProfilePage() {
         title="Profile"
       />
 
-      <ProfileEditor initial={initial} />
+      <ProfileEditor strength={evaluation.total} initial={initial} />
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <ProfileEvaluationCard evaluation={evaluation} />

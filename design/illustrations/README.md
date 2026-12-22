@@ -2,9 +2,9 @@
 
 Three cards use large illustrations. Edit the SVGs in `public/scenes` directly.
 
-- Home pairs a folded paper plane with a college. The SVG redraw of the GPT Image study leaves room for the real action and for the live, interactive Cal. Only the plane moves, once, when reduced motion is off.
+- Home pairs a folded plane with one looping trail. Cal sits alongside the next step and remains interactive.
 - SAT pairs an open book with a sunrise for daily practice. The quota meter remains separate and reads the actual daily limit.
-- Profile uses one student ID for setup. The next step and title come from the current student’s data.
+- Applications uses a folder with a checked form. Profile shows setup progress directly.
 
 Navigation, section icons, the landing page, prompt cards and empty states share `src/components/icons/symbols.json`. Each entry contains a silhouette and an optional accent path on the same 24 unit grid. Cutouts use even-odd fill. Navigation only shows the accent color on the selected item. The outline controls, wordmark, mascot and college logos have separate jobs and sources.
 

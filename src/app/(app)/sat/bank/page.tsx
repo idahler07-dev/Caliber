@@ -3,7 +3,6 @@ import { ChevronRight } from "@/components/ui/icons";
 import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
 import { CaliberArt, OfficialArt } from "@/components/sat/bank-art";
 import { BankCard } from "@/components/sat/bank-card";
-import { CountUp } from "@/components/ui/kit";
 import { officialBankEnabled } from "@/lib/sat/official";
 import { BANKS } from "@/lib/sat/banks";
 import { cn } from "@/lib/utils";
@@ -17,10 +16,10 @@ const CARD = "rounded-[16px] border border-line bg-surface";
 const PILL =
   "group ml-auto inline-flex h-8 items-center gap-1 rounded-full border border-line bg-surface px-3 text-[13px] font-medium text-ink no-underline hover:border-line-strong hover:bg-surface-2";
 
-function SectionHead({ id, icon, title, href, cta }: { id: string; icon: CaliberIconName; title: string; href?: string; cta?: string }) {
+function SectionHead({ id, icon, title, href, cta }: { id: string; icon?: CaliberIconName; title: string; href?: string; cta?: string }) {
   return (
     <div className="mb-3 flex h-9 items-center gap-2.5">
-      <ToolIcon name={icon} size="sm" className="size-8" />
+      {icon && <ToolIcon name={icon} size="sm" className="size-8" />}
       <h2 id={id} className="text-[18px] leading-6 font-medium tracking-[-0.01em] text-ink-2">
         {title}
       </h2>
@@ -72,7 +71,7 @@ export default async function SatBankPage() {
         <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-ink md:text-[32px] md:leading-10">Question bank</h1>
       </div>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <div className={cn("mt-6 grid gap-4", showCb && "md:grid-cols-2")}>
         <BankCard href="/sat/bank/caliber" title={BANKS.caliber.title} line={BANKS.caliber.line} {...bankStats("caliber")} art={<CaliberArt className="h-full w-full" />} />
         {showCb ? (
           <BankCard href="/sat/bank/college-board" title={BANKS["college-board"].title} line={BANKS["college-board"].line} {...bankStats("cb")} art={<OfficialArt className="h-full w-full" />} />
@@ -80,14 +79,14 @@ export default async function SatBankPage() {
       </div>
 
       <section aria-labelledby="bank-stats" className="mt-10">
-        <SectionHead id="bank-stats" icon="sat-check" title="Your practice" href="/sat/progress" cta="Progress" />
-        <div className={cn(CARD, "grid grid-cols-2 overflow-hidden md:grid-cols-4")}>
+        <SectionHead id="bank-stats" title="Your practice" href="/sat/progress" cta="Progress" />
+        {prog.total > 0 && <div className={cn(CARD, "grid grid-cols-2 overflow-hidden md:grid-cols-4")}>
           {stats.map((s, i) => {
             const inner = (
               <>
                 <span className="text-[13px] text-ink-muted">{s.label}</span>
                 <span className="num mt-1 text-[26px] leading-8 font-medium tracking-[-0.02em] text-ink">
-                  {s.value === null ? "–" : <CountUp to={s.value} />}
+                  {s.value === null ? "–" : s.value}
                   {s.value === null ? null : s.suffix}
                 </span>
               </>
@@ -103,7 +102,7 @@ export default async function SatBankPage() {
               </div>
             );
           })}
-        </div>
+        </div>}
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {(["RW", "MATH"] as const).map((sec) => (
@@ -116,7 +115,7 @@ export default async function SatBankPage() {
                   .map((s) => (
                     <li key={s.slug} className="flex items-center gap-3 border-t border-line py-2.5 first:border-t-0">
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[14px] text-ink">{s.name}</span>
+                        <Link href={`/sat/practice?skill=${s.slug}`} className="block text-[14px] font-medium text-ink hover:underline">{s.name}</Link>
                         <span className="num block text-[12px] text-ink-muted">{s.attempts ? `${s.attempts} answered` : "Not started"}</span>
                       </span>
                       <span className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-surface-2 max-sm:hidden">
