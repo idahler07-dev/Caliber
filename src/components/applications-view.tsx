@@ -200,7 +200,7 @@ function Inside() {
         {INSIDE.map((x) => (
           <li key={x.href}>
             <Link href={x.href} className="flex h-full items-center gap-4 rounded-[16px] border border-line bg-surface p-4 no-underline transition-colors hover:border-line-strong sm:flex-col sm:items-start sm:p-5">
-              <IconArt name={x.art} className="size-12" />
+              <IconArt name={x.art} className="size-14" />
               <span>
                 <span className="block text-[15px] leading-6 font-semibold text-ink">{x.title}</span>
                 <span className="block text-[13px] leading-5 text-ink-muted">{x.line}</span>

@@ -7,8 +7,8 @@ import { ORG_LOGOS, orgNotAffiliated } from "@/lib/org-logos";
 const root = path.resolve(__dirname, "../..");
 const pub = (p: string) => path.join(root, "public", p);
 
-// The colours the illustrations may use (design/illustrations/build.mjs): the brand palette and the fit dots.
-const PALETTE = new Set(["#111111", "#ea580c", "#fdf1e8", "#ffffff", "#f3f1eb", "#d8d4ca", "#e5484d", "#e9a23b", "#2f9e55", "none"]);
+// The colours the scenes may use: the campus scene's sage and sand, ink and the brand orange.
+const PALETTE = new Set(["#2f3130", "#485c4a", "#4b4d4a", "#5f7560", "#8b9c88", "#c2410c", "#dcc697", "#dfe5dc", "#e8d5ae", "#ea580c", "#efdfbe", "#f7eeda", "#fffdf8", "none"]);
 
 describe("illustrations", () => {
   it.each(ILLUSTRATIONS)("%s is built, decorative and only uses Caliber's palette", (name) => {
