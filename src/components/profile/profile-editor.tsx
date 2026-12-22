@@ -1,7 +1,7 @@
 "use client";
 
-import { StudyImage } from "@/components/icons/study-image";
-import { ToolIcon } from "@/components/icons/CaliberIcons";
+import Image from "next/image";
+import { BookOpen, ClipboardCheck, GraduationCap, Star, Award, Landmark } from "lucide-react";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "@/components/ui/icons";
@@ -132,11 +132,11 @@ function ActivityTip({ activity }: { activity: { title: string; role: string | n
 }
 
 const steps = [
-  { id: "academics", title: "Academics", icon: "gpa", hint: "School, GPA & budget" },
-  { id: "testing", title: "Testing", icon: "sat-check", hint: "SAT & English" },
-  { id: "activities", title: "Activities", icon: "activities", hint: "Roles & experience" },
-  { id: "honors", title: "Honors", icon: "rounds", hint: "Awards & recognition" },
-  { id: "preferences", title: "Campus", icon: "college", hint: "Size, location & aid" },
+  { id: "academics", title: "Academics", icon: GraduationCap, hint: "School, GPA & budget" },
+  { id: "testing", title: "Testing", icon: BookOpen, hint: "SAT & English" },
+  { id: "activities", title: "Activities", icon: Star, hint: "Roles & experience" },
+  { id: "honors", title: "Honors", icon: Award, hint: "Awards & recognition" },
+  { id: "preferences", title: "Campus", icon: Landmark, hint: "Size, location & aid" },
 ] as const;
 
 export function ProfileEditor({
@@ -438,25 +438,25 @@ export function ProfileEditor({
     <div ref={editor} className="scroll-mt-20 space-y-4">
       {!current ? (
         <div className="grid gap-4 lg:grid-cols-[1fr_1.55fr]">
-          <div className="flex items-center justify-between gap-1 rounded-[22px] bg-[#fdf1e8] p-5 md:p-6">
+          <div className="flex items-center justify-between gap-1 rounded-[22px] bg-linear-to-br from-brand-tint to-[#ffe0bf] p-5 md:p-6">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#c2410c]">Suggested step</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-brand-deep">Suggested step</p>
               <h2 className="mt-1 text-2xl font-semibold tracking-tight">{steps[next].title}</h2>
               <p className="mt-1 text-sm text-ink-2">{steps[next].hint}</p>
               <a data-step-link href={`#${steps[next].id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white no-underline">Continue</a>
             </div>
-            <StudyImage name="folder" className="w-[36%] max-w-40" />
+            <Image src="/review-art/profile.svg" alt="" width={176} height={106} className="w-[42%] max-w-44 shrink-0" />
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {steps.map((item) => (
-              <a key={item.id} href={`#${item.id}`} className="flex flex-col items-start rounded-2xl border bg-surface p-3 no-underline hover:bg-subtle">
-                <ToolIcon name={item.icon} size="sm" />
+              <a key={item.id} href={`#${item.id}`} className="flex flex-col items-start rounded-2xl border bg-surface p-3.5 no-underline hover:border-line-strong hover:bg-surface-2">
+                <item.icon className="mb-1 size-5 text-ink-2" strokeWidth={1.85} aria-hidden="true" />
                 <div><h2 className="mt-1 font-semibold text-ink">{item.title}</h2>
                 <p className="text-[13px] text-ink-2">{item.hint}</p></div>
               </a>
             ))}
-            <a href="/sat#scores" className="flex flex-col items-start rounded-2xl border bg-surface p-3 no-underline hover:bg-subtle">
-              <ToolIcon name="review" size="sm" />
+            <a href="/sat#scores" className="flex flex-col items-start rounded-2xl border bg-surface p-3.5 no-underline hover:border-line-strong hover:bg-surface-2">
+              <ClipboardCheck className="mb-1 size-5 text-ink-2" strokeWidth={1.85} aria-hidden="true" />
               <h2 className="mt-1 font-semibold text-ink">SAT scores</h2>
               <p className="text-[13px] text-ink-2">Official results</p>
             </a>

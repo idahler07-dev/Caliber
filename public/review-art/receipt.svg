@@ -1,4 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+<style>
+ @media (prefers-reduced-motion: no-preference) {
+   [data-coin], [data-glint] { transform-origin: center; transform-box: fill-box }
+   [data-coin] { animation: land 530ms 100ms backwards }
+   [data-coin="2"] { animation-delay: 690ms }
+   [data-glint] { animation: glint 340ms 1120ms backwards }
+   @keyframes land {
+     0% { transform: translate(-9px,-160px) rotate(-7deg); animation-timing-function:cubic-bezier(.36,.06,.67,.46) }
+     69% { transform: translate(-2px,-14px) rotate(2.6deg); animation-timing-function:cubic-bezier(.18,.75,.28,1) }
+     81% { transform: translateY(-1.4px) rotate(.85deg) }
+     100% { transform: none }
+   }
+   @keyframes glint { 0% { transform:scale(.55);opacity:.7 } 46% { transform:scale(1.23) } 100% { transform:none } }
+ }
+</style>
 <g>
  <g transform="translate(252 163)">
   <path fill="#ffbf53" d="M-95 0H95V21A95 12 0 0 1-95 21Z"/>

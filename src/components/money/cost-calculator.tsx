@@ -15,7 +15,6 @@
  */
 import Image from "next/image";
 import * as React from "react";
-import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlays";
@@ -99,19 +98,14 @@ function SplitBar({ r, ok }: { r: MoneyRow; ok: boolean | null }) {
   );
 }
 
-/* The receipt for the cheapest college, after OnePrep's cost receipt: it prints out of a slot. */
+/* The receipt for the cheapest college, after OnePrep's cost receipt: a static breakdown alongside the animated coins. */
 function Receipt({ r }: { r: MoneyRow }) {
-  const still = useReducedMotion();
   const { cost, aid, pay } = yearlyCost(r);
   if (cost == null || pay == null) return null;
   return (
     <figure aria-label={`Receipt for ${r.name}`} data-testid="money-receipt" className="relative mx-auto w-full max-w-[300px] min-w-0">
-      <div aria-hidden="true" className="relative z-10 h-4 rounded-full bg-action shadow-[0_2px_6px_rgba(0,0,0,0.25)]" />
-      <div className="-mt-2 overflow-hidden px-3">
-        <motion.div
-          initial={still ? false : { y: "-100%" }}
-          animate={{ y: 0 }}
-          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+      <div className="overflow-hidden p-1">
+        <div
           className="relative bg-surface px-5 pt-6 pb-7 shadow-[0_0_0_1px_var(--line),0_10px_24px_-12px_rgba(17,17,17,0.25)] [mask:conic-gradient(from_-45deg_at_bottom,#0000,#000_1deg_89deg,#0000_90deg)_50%/14px_100%]"
         >
           <div className="flex items-center gap-2.5">
@@ -136,7 +130,7 @@ function Receipt({ r }: { r: MoneyRow }) {
             <span>You pay</span>
             <span className="num">{formatUsd(pay)}</span>
           </div>
-        </motion.div>
+        </div>
       </div>
     </figure>
   );
@@ -248,7 +242,7 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
             {saved === "saving" ? "Saving…" : "Saved to your profile. Parents never see it."}
           </p>
         </div>
-        <Image src="/review-art/receipt.svg" width={400} height={240} alt="" className="hidden h-auto w-[30%] max-w-36 sm:block" />
+        <Image src="/review-art/receipt.svg" width={400} height={240} alt="" className="h-auto w-[32%] max-w-36 shrink-0 max-[365px]:hidden" />
         </div>
         </div>
         {cheapest ? <Receipt r={cheapest} /> : null}

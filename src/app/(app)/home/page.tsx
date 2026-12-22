@@ -4,7 +4,7 @@ import { Check, ChevronRight } from "@/components/ui/icons";
 import { CountUp } from "@/components/ui/kit";
 import { CollegeLogo } from "@/components/ui/data";
 import { AskCalLink } from "@/components/ui/ask-cal-link";
-import { CollegeArt } from "@/components/home/art";
+import Image from "next/image";
 import { CardHeading } from "@/components/home/card-heading";
 import { HomeMark } from "@/components/home/marks";
 import { SectionHead } from "@/components/ui/section-head";
@@ -356,7 +356,7 @@ export default async function HomePage() {
                       Find colleges <ChevronRight className="size-4" aria-hidden="true" />
                     </span>
                   </div>
-                  <CollegeArt />
+                  <Image alt="" src="/review-art/campus.svg" width={200} height={120} className="w-[39%] max-w-52 shrink-0" />
                 </div>
               </Link>
             )}

@@ -5,7 +5,7 @@ import { apricot, ice, ink, orange, SpeedLines } from "./art";
 export function RouteArt() {
   return (
     <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 500 220">
-      <path d="M0 220Q150 157 255 181T500 140V220Z" fill="#e8f2ff" />
+      <path d="M0 220Q150 157 255 181T500 140V220Z" fill="var(--color-brand-tint)" />
       <path d="M80 220Q209 169 308 187T500 163V220Z" fill={ice} />
       <path d="M94 186Q178 162 302 181L250 198Q164 190 94 186Z" fill="white" />
       <ellipse cx="200" cy="182" rx="41" ry="5" fill={ink} opacity=".09" />

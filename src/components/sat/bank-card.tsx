@@ -14,12 +14,12 @@ export function BankCard({ href, title, line, solved, total, art, subject }: { s
       className={cn(
         "group relative isolate flex min-h-[184px] overflow-hidden rounded-[20px] p-5 no-underline motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 md:min-h-[196px] md:p-6",
         light ? "text-ink" : "text-white",
-        subject ? styles[subject] : "bg-linear-to-br from-night to-night-2 shadow-[0_1px_0_rgba(255,255,255,.06)_inset,0_10px_30px_-18px_rgba(17,17,17,.6)]",
+        subject ? styles[subject] : "bg-linear-to-br from-ink to-action-hover shadow-[0_1px_0_rgba(255,255,255,.06)_inset,0_10px_30px_-18px_rgba(17,17,17,.6)]",
       )}
     >
       <span aria-hidden="true" className={cn(
         "pointer-events-none absolute inset-y-0 right-0 -z-10 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]",
-        subject === "math" ? "w-[51%] right-[1.5%] py-2" : subject ? "w-[51%]" : "w-[60%]",
+        subject === "math" ? "w-[51%] right-[1.5%] py-2" : subject ? "w-[51%]" : "w-[52%]",
       )}>
         {art}
       </span>

@@ -68,11 +68,10 @@ export default async function SatBankPage() {
   return (
     <div className="mx-auto max-w-[940px] pt-6 pb-16 md:pt-10">
       <div className="flex items-center gap-3">
-        <ToolIcon name="reference" size="md" />
         <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-ink md:text-[32px] md:leading-10">Question bank</h1>
       </div>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         <BankCard href="/sat/bank/caliber" title={BANKS.caliber.title} line={BANKS.caliber.line} {...bankStats("caliber")} art={<CaliberArt className="h-full w-full" />} />
         {showCb ? (
           <BankCard href="/sat/bank/college-board" title={BANKS["college-board"].title} line={BANKS["college-board"].line} {...bankStats("cb")} art={<OfficialArt className="h-full w-full" />} />
@@ -105,9 +104,9 @@ export default async function SatBankPage() {
           })}
         </div>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           {(["RW", "MATH"] as const).map((sec) => (
-            <div key={sec} className={cn(CARD, "p-5")}>
+            <div key={sec} className={cn(CARD, "min-w-0 p-4 sm:p-5")}>
               <h3 className="text-[15px] font-medium text-ink">{sec === "RW" ? "Reading and Writing" : "Math"}</h3>
               <p className="text-[13px] text-ink-muted">Accuracy by domain</p>
               <ul className="mt-3 flex flex-col">
@@ -116,7 +115,7 @@ export default async function SatBankPage() {
                   .map((s) => (
                     <li key={s.slug} className="flex items-center gap-3 border-t border-line py-2.5 first:border-t-0">
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[14px] text-ink">{s.name}</span>
+                        <span className="block text-pretty text-[14px] text-ink">{s.name}</span>
                         <span className="num block text-[12px] text-ink-muted">{s.attempts ? `${s.attempts} answered` : "Not started"}</span>
                       </span>
                       <span className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-surface-2 max-sm:hidden">
@@ -136,7 +135,7 @@ export default async function SatBankPage() {
 
       <section aria-labelledby="bank-more" className="mt-10">
         <SectionHead id="bank-more" icon="timed" title="More ways to practice" />
-        <div className={cn("grid gap-3", ways.length === 4 ? "grid-cols-2 md:grid-cols-4" : "grid-cols-1 sm:grid-cols-3")}>
+        <div className={cn("grid gap-3", ways.length === 4 ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-3")}>
           {ways.map((w) => (
             <Link key={w.href} href={w.href} className={cn(CARD, "group flex items-center gap-3 p-4 no-underline transition-colors hover:border-line-strong")}>
               <ToolIcon name={w.icon} size="sm" />

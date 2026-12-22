@@ -31,7 +31,6 @@ import {
 import type { Icon as IconType } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/controls";
 import { Home, Campus, Checklist, Pen, Coin, Book, Chat as CalGlyph, Search } from "@/components/icons/navigation";
-import { Cal } from "@/components/ui/cal";
 import { useCalArrival } from "@/components/ui/use-cal-arrival";
 import { CaliberLogo, CaliberMark } from "@/components/ui/logo";
 import { ToolTile } from "@/components/landing/tool-tile";
@@ -227,7 +226,6 @@ function useScrollTop(panel: React.RefObject<HTMLDivElement | null>, pathname: s
 export function AppShell({ user, children }: { user: AppShellUser; children: React.ReactNode }) {
   const pathname = usePathname();
   useCalArrival(pathname);
-  const showDock = pathname !== "/home" && pathname !== "/cal";
   const [userCollapsed, toggleWide] = useCollapsed();
   const wide = useWide();
   /* 768 to 1279: the rail by default, and it opens to the full sidebar on request (not kept). */
@@ -283,13 +281,15 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
             {title[2]}
           </Link>
         ) : (
-          <span
-            className="truncate text-[17px] leading-6 font-semibold text-ink transition-opacity duration-150"
-            style={{ opacity: scrollTop > 40 ? 1 : 0 }}
-            aria-hidden={scrollTop <= 40}
-          >
-            {title?.[1] ?? "Caliber"}
-          </span>
+          scrollTop > 40 ? (
+            <span className="truncate text-[17px] leading-6 font-semibold text-ink">
+              {title?.[1] ?? "Caliber"}
+            </span>
+          ) : (
+            <Link href="/home" aria-label="Caliber home" className="inline-flex min-h-11 items-center">
+              <CaliberLogo size={22} />
+            </Link>
+          )
         )}
         <div className="flex shrink-0 items-center">
           <button
@@ -351,13 +351,9 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
               href="/cal"
               className="press ml-auto inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-medium text-ink no-underline hover:bg-surface-2"
             >
-              {showDock ? (
-                <span data-cal-place="dock" className="pointer-events-none grid">
-                  <Cal size={24} shadow={false} />
-                </span>
-              ) : (
-                <CalGlyph className="size-5" aria-hidden="true" />
-              )}
+              <span data-cal-place="dock" className="grid">
+                <CalGlyph className="size-[18px]" aria-hidden="true" />
+              </span>
               Ask Cal
             </Link>
             )}
@@ -384,17 +380,16 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group/tab flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] leading-4 font-medium no-underline transition-colors duration-150",
-                    active ? "font-semibold text-ink" : "text-ink-muted",
+                    "group/tab relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] leading-4 no-underline transition-colors duration-150",
+                    active ? "font-semibold text-ink" : "font-medium text-ink-muted",
                   )}
                 >
-                  {tab.href === "/cal" && showDock ? (
-                    <span data-cal-place="dock" className="pointer-events-none grid size-6 place-items-center">
-                      <Cal size={24} shadow={false} />
-                    </span>
-                  ) : (
-                    <Icon filled={active} className="size-6 motion-safe:transition-transform duration-[140ms] motion-safe:group-active/tab:scale-95" aria-hidden="true" />
+                  {active && (
+                    <span aria-hidden="true" className="absolute -top-px h-[3px] w-7 rounded-b-full bg-brand" />
                   )}
+                  <span data-cal-place={tab.href === "/cal" ? "dock" : undefined} className="grid">
+                    <Icon filled={active} className="size-6 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-active/tab:scale-95" aria-hidden="true" />
+                  </span>
                   <span>{tab.label}</span>
                 </Link>
               </li>

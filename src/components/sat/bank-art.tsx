@@ -54,8 +54,8 @@ export function CaliberArt({ className }: { className?: string }) {
     <svg viewBox="0 0 260 180" className={className} aria-hidden="true" fill="none">
       <defs>
         <linearGradient id="cal-tile" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#304462" />
-          <stop offset="1" stopColor="#1b2c3b" />
+          <stop offset="0" stopColor="#58544e" />
+          <stop offset="1" stopColor="#292621" />
         </linearGradient>
       </defs>
       <g transform="translate(40 150)">
@@ -83,8 +83,8 @@ export function OfficialArt({ className }: { className?: string }) {
     <svg viewBox="0 0 260 180" className={className} aria-hidden="true" fill="none">
       <defs>
         <linearGradient id="cb-page" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#304462" />
-          <stop offset="1" stopColor="#1b2c3b" />
+          <stop offset="0" stopColor="#58544e" />
+          <stop offset="1" stopColor="#292621" />
         </linearGradient>
       </defs>
       <g transform="rotate(-7 150 100)">
