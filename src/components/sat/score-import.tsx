@@ -4,7 +4,6 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, FieldError, Input, Label } from "@/components/ui/controls";
-import { StudyImage } from "@/components/icons/study-image";
 
 type Row = { id: string; score: number; ebrw: number | null; math: number | null; takenAt: string | null };
 
@@ -16,6 +15,8 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
   const [date, setDate] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
 
+  const [touched, setTouched] = React.useState([false, false]);
+  const [confirmation, setConfirmation] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const panel = React.useRef<HTMLDetailsElement>(null);
   const valid = (v: string) => /^(?:[2-7]\d0|800)$/.test(v);
@@ -37,6 +38,7 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
 
   async function submit(action: () => Promise<void>) {
     if (busy) return;
+    setConfirmation("");
     setBusy(true);
     setError(null);
     try {
@@ -64,6 +66,8 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
     if (!r.ok) return setError(r.status === 403 ? "You have reached the score limit." : "Check the scores (200 to 800, ending in 0) and the date.");
     const created = (await r.json().catch(() => null)) as { id?: string; score?: number } | null;
     if (created?.id && typeof created.score === "number") {
+      setConfirmation(`${created.score} saved for ${dStr}. Profile best: ${Math.max(created.score, ...rows.map(row => row.score))}.`);
+      setTouched([false, false]);
       setRows((prev) => [
         { id: created.id!, score: created.score!, ebrw: eNum, math: mNum, takenAt: `${dStr}T00:00:00.000Z` },
         ...prev.filter((row) => row.id !== created.id),
@@ -87,14 +91,6 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
         </span>
       </summary>
       <Card className="mx-auto max-w-2xl gap-4 border-0 pt-0 md:pt-0" data-testid="score-import">
-        <div className="flex items-center justify-between rounded-2xl bg-[#fdf1e8] px-5 py-3">
-          <div>
-            <h2 className="text-sm font-semibold">Combined score</h2>
-            <output className="text-3xl font-semibold tabular-nums">{ready ? Number(ebrw) + Number(math) : "—"}</output>
-            <span className="text-sm text-ink-2"> / 1600</span>
-          </div>
-          <StudyImage name="scores" className="w-[30%] max-w-24" />
-        </div>
         <form className="grid grid-cols-2 gap-3" onSubmit={(e) => { e.preventDefault(); void submit(add); }}>
           <div className="col-span-2 grid min-w-0 gap-2">
             <Label htmlFor="s-date">Test date</Label>
@@ -104,13 +100,24 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
             <div key={name} className="flex min-w-0 flex-col justify-end gap-2">
               <Label htmlFor={i ? "s-math" : "s-ebrw"}>{name}</Label>
               <Input required id={i ? "s-math" : "s-ebrw"} inputMode="numeric" maxLength={3} placeholder="—"
-                aria-describedby="score-guide" className="h-14 text-center text-xl font-semibold tabular-nums md:text-xl"
+                aria-describedby={touched[i] && !valid(i ? math : ebrw) ? "invalid-score-" + i : "score-guide"}
+                aria-invalid={touched[i] && !valid(i ? math : ebrw)}
+                onBlur={() => setTouched(prev => prev.map((seen, j) => seen || j === i))} className="h-14 text-center text-xl font-semibold tabular-nums md:text-xl"
                 value={i ? math : ebrw} onChange={(e) => (i ? setMath : setEbrw)(e.target.value)} />
             </div>
           ))}
-          <p id="score-guide" className="col-span-2 text-sm text-ink-2">Enter 200–800 per section in steps of 10. Your highest total updates your profile.</p>
+          {touched.map((seen, i) => seen && !valid(i ? math : ebrw) && <p key={i} id={"invalid-score-" + i} role="alert" className="col-span-2 text-sm text-bad-ink">{i ? "Math" : "Reading and Writing"} needs a score from 200 to 800 ending in 0.</p>)}
+          <p id="score-guide" className="col-span-2 text-sm text-ink-2">Enter 200–800 per section in steps of 10.</p>
+          <div className="col-span-2 flex flex-wrap items-center justify-between gap-x-2 rounded-2xl bg-surface-2 px-4 py-4">
+            <h2 className="text-sm font-semibold">Combined score</h2>
+            <div className="flex items-baseline gap-1.5">
+              <output aria-label="Combined score" className="text-3xl font-semibold tracking-tight tabular-nums">{ready ? Number(ebrw) + Number(math) : "—"}</output>
+              <span className="text-sm text-ink-2"> / 1600</span>
+            </div>
+          </div>
           <Button className="col-span-2 disabled:bg-ink-2 disabled:text-white" type="submit" disabled={busy || !ready || !date}>Add score</Button>
         </form>
+        {confirmation && <p role="status" className="text-sm font-medium text-ok-ink">{confirmation}</p>}
         <FieldError msg={error ?? undefined} />
       <ul className="flex flex-col divide-y border-t empty:hidden" data-testid="score-list">
         {rows.map((s) => (

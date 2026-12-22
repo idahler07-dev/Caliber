@@ -201,9 +201,10 @@ export function VocabDeck() {
             type="button"
             data-testid="vocab-card"
             data-vocab-card
+            data-revealed={flipped}
             onClick={() => setFlipped((f) => !f)}
             aria-label={flipped ? `${card.word}: ${card.definition}. Press to see the word only` : `${card.word}. Press to see the meaning`}
-            className="relative isolate flex min-h-[clamp(230px,36svh,380px)] w-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-line bg-[#ffffff] p-5 text-left shadow-[0_5px_0_-2px_white,0_6px_0_-2px_#d6d4ce,0_12px_24px_-18px_#231a1240] transition-colors hover:border-line-strong sm:p-7"
+            className="relative isolate flex min-h-[clamp(230px,36svh,380px)] w-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-line bg-[#e2efff] data-[revealed=true]:bg-white p-5 text-left shadow-[0_5px_0_-2px_white,0_7px_0_-2px_#adc6ee,0_16px_32px_-18px_#173b7540] motion-safe:transition-colors motion-safe:duration-300 hover:border-line-strong sm:p-7"
           >
             <span className="flex w-full items-center justify-between gap-3 text-label text-muted-foreground tabular-nums">
               <span>{card.category.replace("&", "and")}</span>

@@ -573,7 +573,7 @@ function PlanCard({ scene, b, compact }: { scene: SceneId; b: number; compact?: 
   const done = PLAN.filter((_, i) => i < 3 && doneOf(i)).length;
   return (
     <div className={cn("overflow-hidden rounded-2xl border border-line bg-surface shadow-lg", compact ? "relative" : "absolute top-[340px] -left-[32px] z-10 w-[264px]")} aria-hidden="true">
-      <div className="px-4 pt-3.5 pb-3">
+      <div className={cn("px-4 pt-3.5 pb-3", compact && "[@media(max-height:760px)]:hidden")}>
         <div className="flex items-baseline justify-between">
           <p className="text-[13px] font-medium text-ink">Your plan</p>
           <p className="text-[12px] text-ink-muted">
@@ -660,25 +660,26 @@ function useClock(run: boolean) {
 
 /* phone: the scene alone, laid out for a narrow screen, with Cal's panel under it */
 function PhoneDemo({scene, b}: {scene: SceneId; b: number}) {
+  const reduced = useReducedMotion();
   const added = b >= 2;
   const tip = scene === "list" ? (added ? "Michigan gives you a target. Compare its cost with Purdue next." : "You have two reaches and a likely school. Try adding a target.") :
     scene === "essay" ? (b >= 4 ? "Which test changed your mind? Give the reader one detail." : "Your first line puts us in the middle of a disagreement.") :
     (b >= 2 ? "Larger parks also had more flowers. Can we separate the effects?" : "Look for the word that limits the claim.");
   return (
-    <div className="mx-auto max-w-lg rounded-3xl border border-line bg-surface p-5 text-left">
+    <div className="mx-auto max-w-lg rounded-3xl border border-line bg-surface p-4 text-left sm:p-5">
       <AnimatePresence initial={false} mode="popLayout">
-      <motion.div key={scene} initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration:0.5,ease:EASE}} className="min-h-64">
+      <motion.div key={scene} initial={{opacity:0,y:reduced ? 0 : 12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:reduced ? 0 : -8}} transition={{duration:reduced ? 0 : 0.35,ease:EASE}} className="min-h-52">
         {scene === "list" ? <>
           <h3 className="mb-3 text-xl font-semibold">My list</h3>
-          {[...ROWS, ...(added ? [MICHIGAN] : [])].map(c => <motion.div initial={{opacity:0}} animate={{opacity:1}} key={c.name} className="flex items-center justify-between gap-3 border-t border-line-subtle py-3 text-sm">
+          {[...ROWS, ...(added ? [MICHIGAN] : [])].map(c => <motion.div initial={c === MICHIGAN && !reduced ? {opacity:0} : false} animate={{opacity:1}} key={c.name} className="flex items-center justify-between gap-3 border-t border-line-subtle py-2 text-sm">
             <span className="font-medium">{c.name}</span><BandChip band={c.band} />
           </motion.div>)}
         </> : scene === "essay" ? <>
           <h3 className="mb-3 text-xl font-semibold">Personal statement</h3>
-          <p className="font-passage text-lg leading-relaxed"><span className={b>=4 ? TONE.key : ""}>{S1}</span><span className={b>=5 ? TONE.evidence : ""}>{S2}</span></p>
+          <p className="font-passage text-base leading-6 sm:text-lg"><span className={b>=4 ? TONE.key : ""}>{S1}</span><span className={b>=5 ? TONE.evidence : ""}>{S2}</span></p>
         </> : <>
           <h3 className="mb-3 text-xl font-semibold">Reading and Writing</h3>
-          <p className="font-passage text-lg leading-relaxed">Parks with more native flowers attracted more bee species. <span className={b>=1 ? TONE.key : ""}>However,</span> <span className={b>=2 ? TONE.evidence : ""}>larger parks tended to have more flowers.</span></p>
+          <p className="font-passage text-base leading-6 sm:text-lg">Parks with more native flowers attracted more bee species. <span className={b>=1 ? TONE.key : ""}>However,</span> <span className={b>=2 ? TONE.evidence : ""}>larger parks tended to have more flowers.</span></p>
           <p className="mt-4 text-sm font-medium">{b>=6 ? "✓ Park size may explain the difference." : "What else might explain this finding?"}</p>
         </>}
       </motion.div>
@@ -686,9 +687,9 @@ function PhoneDemo({scene, b}: {scene: SceneId; b: number}) {
       <div className="mt-3">
         <PlanCard scene={scene} b={b} compact />
       </div>
-      <div className="mt-4 flex min-h-24 items-center gap-3 border-t border-line pt-3">
+      <div className="mt-3 flex min-h-20 items-center gap-3 border-t border-line pt-3">
         <Cal size={38} mood={added ? "happy" : "calm"} />
-        <motion.p key={tip} initial={{opacity:0}} animate={{opacity:1}} className="flex-1 text-sm leading-5">{tip}</motion.p>
+        <motion.p key={tip} initial={reduced ? false : {opacity:0}} animate={{opacity:1}} className="flex-1 text-sm leading-5">{tip}</motion.p>
       </div>
     </div>
   );
@@ -700,7 +701,7 @@ const TOP = 88; /* sticky offset under the nav */
 const CAPTION_H = 96;
 const CHAPTERS: { id: string; label: string; line: string; frame: string; edge: string }[] = [
   { id: "list", label: "Colleges", line: "A balanced list, gap spotted", frame: "#ffebd9", edge: "#ffb675" },
-  { id: "essay", label: "Essays", line: "Questions, never a rewrite", frame: "#ddeaff", edge: "#f1e2b4" },
+  { id: "essay", label: "Essays", line: "Questions, never a rewrite", frame: "#ddeaff", edge: "#85baff" },
   { id: "sat", label: "SAT", line: "Hints, not answers", frame: "#e7edf6", edge: "#d8e0ea" },
 ];
 
@@ -762,7 +763,8 @@ export function LivePreview() {
       const byHeight = (window.innerHeight - TOP - CAPTION_H - 24) / STAGE_H;
       const s = Math.min(byWidth, byHeight);
       /* pin only when the demo stays readable at the height-fitted size */
-      const pin = !isPhone && s >= 0.66;
+      // Short screens use direct chapter selection so the controls stay reachable.
+      const pin = isPhone ? window.innerHeight >= 680 : s >= 0.66;
       setPinned(pin);
       setScale(pin ? s : byWidth);
     };
@@ -776,7 +778,7 @@ export function LivePreview() {
     };
   }, []);
 
-  const scroll = !reduced && (pinned || phone === true);
+  const scroll = !reduced && pinned;
 
   /* scroll progress through the story, smoothed */
   const { scrollYProgress } = useScroll({ target: story, offset: [`start ${TOP}px`, "end end"] });
@@ -814,12 +816,13 @@ export function LivePreview() {
   function select(index: number) {
     setManual(index);
     const el = story.current;
-    const frame = wrap.current;
-    if (!scroll || !el || !frame) return;
+    if (!scroll || !el) return;
     const r = RANGES[index]!;
     const at = r.from + (r.to - r.from) * 0.85;
     const top = window.scrollY + el.getBoundingClientRect().top - TOP;
-    window.scrollTo({ top: top + (el.offsetHeight - frame.offsetHeight) * at, behavior: reduced ? "auto" : "smooth" });
+    // Match useScroll's start-at-TOP and end-at-viewport-bottom offsets.
+    const travel = el.offsetHeight - window.innerHeight + TOP;
+    window.scrollTo({ top: top + travel * at, behavior: "smooth" });
   }
   const clock = useClock(inView && !reduced && scene === "sat");
 
@@ -853,7 +856,7 @@ export function LivePreview() {
   }, [cursorKey, reduced, beat, phone]);
 
   const chapters = (
-    <div className="mx-auto mt-6 grid w-full max-w-[900px] grid-cols-3 gap-2 sm:gap-3" style={{ minHeight: CAPTION_H - 20 }}>
+    <div className={cn("mx-auto grid w-full max-w-[900px] grid-cols-3 gap-2 sm:gap-3", phone !== false ? "mb-3" : "mt-6")} style={{ minHeight: phone !== false ? 48 : CAPTION_H - 20 }}>
       {CHAPTERS.map((c, i) => {
         const on = sceneIndex === i;
         return (
@@ -866,10 +869,11 @@ export function LivePreview() {
             onClick={() => select(i)}
             className={cn(
               "group relative flex flex-col items-center gap-1.5 overflow-hidden rounded-2xl border bg-surface p-2 pb-2.5 text-center transition-[border-color,box-shadow] duration-300 md:flex-row md:gap-3 md:p-2.5 md:pr-4 md:text-left",
+              phone !== false && "min-h-12 flex-row justify-center gap-1.5 rounded-xl px-1 py-2",
               on ? "border-line shadow-md" : "border-line-subtle hover:border-line",
             )}
           >
-            <ChapterArt id={c.id} on={on} />
+            <ChapterArt id={c.id} on={on} className={phone !== false ? "size-5 max-[379px]:hidden" : undefined} />
             <span className="min-w-0">
               <span className="block text-[14px] leading-5 font-medium text-ink">{c.label}</span>
               <span className="hidden text-[12px] leading-4 text-ink-muted md:block">{c.line}</span>
@@ -887,7 +891,10 @@ export function LivePreview() {
     <div ref={story}>
       <div ref={wrap} className={cn("w-full", scroll && "sticky")} style={scroll ? { top: TOP } : undefined} role="region" aria-label="Product preview">
         {phone !== false ? (
-          <PhoneDemo scene={scene} b={b} />
+          <>
+            {chapters}
+            <PhoneDemo scene={scene} b={b} />
+          </>
         ) : (
           <motion.div style={{ height: STAGE_H * scale, rotateX: tilt, scale: lift, transformPerspective: 1600 }} className="origin-top">
             <div ref={stage} className="relative origin-top-left" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})`, marginLeft: `max(0px, calc((100% - ${STAGE_W * scale}px) / 2))` }}>
@@ -914,7 +921,7 @@ export function LivePreview() {
             </div>
           </motion.div>
         )}
-        {chapters}
+        {phone === false && chapters}
       </div>
       {scroll ? <div aria-hidden="true" className="h-[260svh]" /> : null}
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { StudyImage } from "@/components/icons/study-image";
+
 import { ToolIcon } from "@/components/icons/CaliberIcons";
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -133,15 +133,17 @@ function ActivityTip({ activity }: { activity: { title: string; role: string | n
 
 const steps = [
   { id: "academics", title: "Academics", icon: "gpa", hint: "School, GPA & budget" },
-  { id: "testing", title: "Testing", icon: "sat-check", hint: "SAT & English" },
+  { id: "testing", title: "Test plans", icon: "sat-check", hint: "SAT & English" },
   { id: "activities", title: "Activities", icon: "activities", hint: "Roles & experience" },
-  { id: "honors", title: "Honors", icon: "rounds", hint: "Awards & recognition" },
+  { id: "honors", title: "Honors", icon: "honors", hint: "Awards & recognition" },
   { id: "preferences", title: "Campus", icon: "college", hint: "Size, location & aid" },
 ] as const;
 
 export function ProfileEditor({
   initial,
+  strength,
 }: {
+  strength: number;
   initial: ProfileEditorInitialProps;
 }) {
   const router = useRouter();
@@ -438,27 +440,29 @@ export function ProfileEditor({
     <div ref={editor} className="scroll-mt-20 space-y-4">
       {!current ? (
         <div className="grid gap-4 lg:grid-cols-[1fr_1.55fr]">
-          <div className="flex items-center justify-between gap-1 rounded-[22px] bg-[#fdf1e8] p-5 md:p-6">
+          <div className="flex items-center justify-between gap-2 rounded-[20px] bg-linear-to-br from-tint-sand to-win-tint/35 p-5 md:p-6">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#c2410c]">Suggested step</p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-tight">{steps[next].title}</h2>
+              <p className="text-[13px] font-medium text-win-ink">Suggested step · {next + 1} of {steps.length}</p>
+              <div aria-hidden="true" className="mt-3 flex gap-1">{steps.map((item,i) => <span key={item.id} className={cn("h-1.5 w-9 rounded-full", i < next ? "bg-ink" : i === next ? "bg-brand" : "bg-white")} />)}</div>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight">{["Add your GPA", "Plan your tests", "List your activities", "Add your honors", "Review preferences"][next]}</h2>
               <p className="mt-1 text-sm text-ink-2">{steps[next].hint}</p>
-              <a data-step-link href={`#${steps[next].id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white no-underline">Continue</a>
+              <p className="mt-2 text-sm font-medium">Profile strength · {strength}/100</p>
+              <a data-step-link href={`#${steps[next].id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white no-underline">Open section</a>
             </div>
-            <StudyImage name="folder" className="w-[36%] max-w-40" />
+
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {steps.map((item) => (
-              <a key={item.id} href={`#${item.id}`} className="flex flex-col items-start rounded-2xl border bg-surface p-3 no-underline hover:bg-subtle">
+              <a key={item.id} href={`#${item.id}`} className="flex flex-col items-start gap-2 rounded-2xl border border-line bg-surface p-4 no-underline transition-colors hover:border-line-strong hover:bg-subtle">
                 <ToolIcon name={item.icon} size="sm" />
-                <div><h2 className="mt-1 font-semibold text-ink">{item.title}</h2>
+                <div><h2 className="font-semibold text-ink">{item.title}</h2>
                 <p className="text-[13px] text-ink-2">{item.hint}</p></div>
               </a>
             ))}
-            <a href="/sat#scores" className="flex flex-col items-start rounded-2xl border bg-surface p-3 no-underline hover:bg-subtle">
-              <ToolIcon name="review" size="sm" />
-              <h2 className="mt-1 font-semibold text-ink">SAT scores</h2>
-              <p className="text-[13px] text-ink-2">Official results</p>
+            <a href="/sat#scores" className="flex flex-col items-start gap-2 rounded-2xl border border-line bg-surface p-4 no-underline transition-colors hover:border-line-strong hover:bg-subtle">
+              <ToolIcon name="scores" size="sm" />
+              <div><h2 className="font-semibold text-ink">Official results</h2>
+              <p className="text-[13px] text-ink-2">Enter SAT scores</p></div>
             </a>
           </div>
         </div>

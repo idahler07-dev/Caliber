@@ -1,12 +1,7 @@
-import { Campus, Chat } from "@/components/icons/navigation";
+import { IconArt } from "@/components/icons/icon-art";
 
-const marks = {
-  roadmap: <><path d="M5 3h3v27H5zM10 6q4-3 10-1t9-1v12q-4 3-10 1t-9 1Z"/><path fill="var(--brand)" d="M2 27h13v3H2Z"/></>,
-};
+const marks = { colleges: "campus", cal: "chat", roadmap: "flag" } as const;
 
-export function HomeMark({ name }: { name: keyof typeof marks | "colleges" | "cal" }) {
-  const className = "size-8 shrink-0 text-ink";
-  if (name === "colleges") return <Campus className={className} filled />;
-  if (name === "cal") return <Chat className={className} />;
-  return <svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor" className={className}>{marks[name]}</svg>;
+export function HomeMark({ name }: { name: keyof typeof marks }) {
+  return <IconArt name={marks[name]} className="size-6" />;
 }

@@ -17,7 +17,7 @@ export function Tile({ title, icon: I, art, className, children }: { title: stri
   return (
     <section aria-label={title} className={cn("flex min-w-0 flex-col gap-4 rounded-[16px] border border-line bg-white p-5 max-sm:p-4", className)}>
       <h2 className="t-h2 flex items-center gap-2.5 text-ink">
-        {art ? <IconArt name={art} className="size-8" /> : I ? <IconChip icon={I} /> : null}
+        {art ? <IconArt name={art} className="size-6" /> : I ? <IconChip icon={I} /> : null}
         {title}
       </h2>
       {children}

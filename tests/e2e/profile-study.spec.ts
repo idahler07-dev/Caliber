@@ -24,7 +24,10 @@ test("official section scores preview a valid total without submitting", async (
   await page.locator("#s-ebrw").fill("650");
   await page.locator("#s-math").fill("705");
   await expect(card.getByRole("button", { name: "Add score" })).toBeDisabled();
+  await page.locator("#s-math").blur();
+  await expect(card.getByRole("alert")).toContainText("Math");
   await page.locator("#s-math").fill("700");
+  await expect(card.getByRole("alert")).toHaveCount(0);
   await expect(card.locator("output")).toHaveText("1350");
   await expect(card.getByRole("button", { name: "Add score" })).toBeEnabled();
 });

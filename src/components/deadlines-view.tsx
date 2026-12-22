@@ -174,7 +174,7 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
                         : soon
                           ? "text-bad-dark"
                           : d.level === "amber"
-                            ? "text-warn"
+                            ? "text-warn-ink"
                             : "text-ink-2",
                     )}
                   >

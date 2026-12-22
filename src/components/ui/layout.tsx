@@ -9,6 +9,7 @@
  *   arrow, the page title and actions (Ask Cal, avatar); 5 bottom tabs.
  * Content column up to 1080px with 56px side padding (18px on phone).
  */
+import { Print, type PrintName } from "@/components/icons/print";
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
@@ -225,6 +226,12 @@ export function PageHeader({
   aside?: React.ReactNode;
 }) {
   const path = usePathname() ?? "";
+  const sections: Partial<Record<string, PrintName>> = {
+    "/colleges/list": "campus", "/colleges/compare": "campus", "/money": "aid",
+    "/deadlines": "date", "/essays": "essay", "/sat/tests": "book",
+    "/sat/review": "book", "/free-sat-test": "book", "/sat/official": "tools",
+  };
+  const art = sections[path];
   const tabs = APPLY_TABS.some((t) => path === t.href || path.startsWith(`${t.href}/`))
     ? APPLY_TABS
     : path === "/sat" || path.startsWith("/sat/")
@@ -236,7 +243,8 @@ export function PageHeader({
   return (
     <div className="pt-2 pb-2">
       <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-stretch max-md:gap-4">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
+          {art && <Print name={art} className="float-right ml-3 w-[20%] max-w-24 md:float-left md:mr-5 md:ml-0" />}
           <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">{title}</h1>
           {lede && <p className="mt-2 max-w-[640px] text-[15px] leading-6 text-ink-muted">{lede}</p>}
         </div>
