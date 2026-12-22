@@ -1,6 +1,7 @@
 import * as React from "react";
 import { RefreshCw } from "./icons";
 import { Button } from "./button";
+import { CaliberMark } from "./logo";
 import { Card } from "./controls";
 import { Illustration, type IllustrationName } from "./illustration";
 import { cn } from "@/lib/utils";
@@ -94,26 +95,28 @@ export function CardSkeleton({ className }: { className?: string }) {
   );
 }
 
-/* Page loading: warm bars at the final sizes, never a spinner. */
+/* Keep one live status while the signed-in route streams into the shell. */
 export function PageSkeleton() {
   return (
-    <div role="status" aria-label="Loading page" className="space-y-6 py-8">
-      <div className="space-y-2.5">
-        <span className="skeleton h-7 w-64 max-w-full" />
-        <span className="skeleton h-4 w-96 max-w-full" />
+    <div role="status" aria-label="Loading page" className="space-y-7 pt-5 md:pt-8">
+      <div aria-hidden="true" className="flex items-center gap-3">
+        <CaliberMark size={28} />
+        <span className="text-sm font-medium text-ink-muted">Loading…</span>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <CardSkeleton />
-        <CardSkeleton />
-      </div>
-      <div className="overflow-hidden rounded-[12px] border border-line bg-white">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="flex h-[60px] items-center gap-3 border-b border-line-subtle px-4 last:border-b-0">
-            <span className="skeleton size-9 shrink-0 rounded-[8px]" />
-            <span className="skeleton h-4 w-1/3" />
-            <span className="skeleton ml-auto h-4 w-16" />
-          </div>
-        ))}
+      <div aria-hidden="true" className="space-y-6">
+        <div className="space-y-3">
+          <span className="skeleton h-8 w-3/5 max-w-72" />
+          <span className="skeleton h-4 w-4/5 max-w-md" />
+        </div>
+        <div className="grid gap-4 md:grid-cols-[3fr_2fr]">
+          {[0, 1].map((i) => (
+            <div key={i} className="space-y-4 rounded-2xl border border-line p-5 md:p-6">
+              <span className="skeleton h-4 w-2/5 max-w-40" />
+              <span className="skeleton h-6 w-3/4 max-w-64" />
+              <span className="skeleton h-2 w-full" />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
