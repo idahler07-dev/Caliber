@@ -14,7 +14,7 @@ Open [preview.html](preview.html) locally to see the two studies. The controls a
 
 ## Motion
 
-Only the college costs example plays on entry, once when 70% visible. Two coins land separately, 760ms each with 110ms between them, without rebound. They show an illustration, not an accumulating price. On hover or keyboard focus the math curve draws in 620ms, the flourish shifts in 490ms, and supporting artwork can lift 3px in 350ms. The shared motion guard skips competing triggers. Nothing loops. Reduced motion leaves the complete image visible. Keep metrics still. If a dial ever communicates a real score its angle must be bound to that score.
+Only the college costs example plays on entry, once when 70% visible. Two coins land separately, 530ms each with 60ms between them. Each tilts in flight, touches down on one edge and levels out without rebound. The rim glint peaks once on the last landing. They show an illustration, not an accumulating price. On hover or keyboard focus the math curve draws in 620ms, the flourish shifts in 490ms, and supporting artwork can lift 3px in 350ms. The shared motion guard skips competing triggers. Nothing loops. Reduced motion leaves the complete image visible. Keep metrics still. If a dial ever communicates a real score its angle must be bound to that score.
 
 ## File keys
 
