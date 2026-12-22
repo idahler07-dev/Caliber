@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/controls";
 import { CollegeLogo } from "@/components/ui/data";
 import {
-  AffordabilityBadge,
   CategoryTag,
   EmptyState,
 } from "@/components/ui/states";
@@ -142,27 +141,29 @@ const DETAIL_ROWS: DetailRow[] = [
 const frac = (rate: number | null) => (rate == null ? null : rate > 1 ? rate / 100 : rate);
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-/* An 800 to 1600 ruler: the college's middle half is the orange band, your score is the dark pin. */
+/* An 800 to 1600 ruler: the college's middle half is a solid orange pill, your score a ringed dot. */
 function SatScale({ lo, hi, you }: { lo: number; hi: number; you: number | null }) {
   const pos = (v: number) => ((Math.min(1600, Math.max(800, v)) - 800) / 800) * 100;
   const label = `Middle half scored ${lo} to ${hi}` + (you != null ? `; your score is ${you}` : "");
   return (
-    <div role="img" aria-label={label} className="w-full pt-5 sm:max-w-[220px]">
-      <div className="relative h-2.5 rounded-full bg-track">
+    <div role="img" aria-label={label} className={cn("w-full sm:max-w-[220px]", you != null && "pt-6")}>
+      <div className="relative h-3">
+        <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-track" />
         <div
-          className="absolute inset-y-0 rounded-full bg-brand-tint shadow-[inset_0_0_0_1.5px_var(--color-brand-tint-line)]"
+          className="absolute inset-y-0 rounded-full bg-[linear-gradient(90deg,#ff7a33,var(--brand))] shadow-[0_1px_3px_rgba(201,55,0,.3)]"
           style={{ left: `${pos(lo)}%`, width: `${Math.max(3, pos(hi) - pos(lo))}%` }}
         />
         {you != null ? (
-          <div className="absolute -top-5 bottom-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${pos(you)}%` }}>
-            <span className="rounded-full bg-ink px-1.5 text-[10px] leading-4 font-semibold text-white tabular-nums">You</span>
-            <span className="w-0.5 flex-1 rounded-full bg-ink" />
+          <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${pos(you)}%` }}>
+            <span className="absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded-[6px] bg-ink px-1.5 py-px text-[10px] leading-4 font-semibold whitespace-nowrap text-white tabular-nums shadow-sm">
+              You {you}
+            </span>
+            <span className="block size-4 rounded-full bg-white shadow-[0_0_0_2.5px_var(--ink),0_1px_3px_rgba(0,0,0,.25)]" />
           </div>
         ) : null}
       </div>
-      <div className="mt-1 flex justify-between text-[11px] text-muted-foreground tabular-nums">
+      <div className="mt-1.5 flex justify-between text-[11px] text-muted-foreground tabular-nums">
         <span>800</span>
-        <span>1200</span>
         <span>1600</span>
       </div>
     </div>
@@ -182,6 +183,12 @@ function selectivity(p: number): { text: string; tone: "ok" | "warn" | "bad" } {
   if (p < 70) return { text: "Less selective", tone: "ok" };
   return { text: "Most get in", tone: "ok" };
 }
+
+const AFFORD: Record<CompareCollegeProp["fit"]["affordabilityRisk"], { text: string; tone: "ok" | "warn" | "bad" }> = {
+  LIKELY_AFFORDABLE: { text: "Likely affordable", tone: "ok" },
+  DEPENDS_ON_FULL_AID: { text: "Depends on full aid", tone: "warn" },
+  BUDGET_STRETCH: { text: "Budget stretch", tone: "bad" },
+};
 
 const DOT = { ok: "bg-ok-dot", warn: "bg-warn-dot", bad: "bg-bad-dot", none: "bg-line-strong" } as const;
 function Dotted({ tone, children }: { tone: keyof typeof DOT; children: React.ReactNode }) {
@@ -215,7 +222,8 @@ type Parts = { value: React.ReactNode; visual?: React.ReactNode; note?: React.Re
 function factParts(row: (typeof KEY_ROWS)[number], c: CompareCollegeProp, you: number | null): Parts | null {
   if (row === "cost") {
     if (c.costOfAttendance == null) return null;
-    return { value: money(c.costOfAttendance), note: <AffordabilityBadge risk={c.fit.affordabilityRisk} /> };
+    const aff = AFFORD[c.fit.affordabilityRisk];
+    return { value: money(c.costOfAttendance), note: <Dotted tone={aff.tone}>{aff.text}</Dotted> };
   }
   if (row === "admit") {
     const text = admitText(c.admitRate);
@@ -235,19 +243,11 @@ function factParts(row: (typeof KEY_ROWS)[number], c: CompareCollegeProp, you: n
   }
   const tone = aidTone(c);
   return {
-    value: (
-      <span className="inline-flex items-center gap-2">
-        <span
-          aria-hidden="true"
-          className={cn("size-2 shrink-0 rounded-full", tone === "ok" ? "bg-ok-dot" : tone === "warn" ? "bg-warn-dot" : tone === "bad" ? "bg-bad-dot" : "bg-line-strong")}
-        />
-        {formatAidPolicy(c.intlAidPolicy)}
-      </span>
-    ),
+    value: formatAidPolicy(c.intlAidPolicy),
     note: (
-      <span className="text-[13px] text-muted-foreground">
+      <Dotted tone={tone}>
         {c.meetsFullNeedIntl == null ? "Full need not verified" : c.meetsFullNeedIntl ? "Meets full need" : "Doesn't meet full need"}
-      </span>
+      </Dotted>
     ),
   };
 }
@@ -259,7 +259,7 @@ function KeyValue({ row, c, you }: { row: (typeof KEY_ROWS)[number]; c: CompareC
   if (!parts) return NOT_VERIFIED;
   return (
     <div className="flex flex-col gap-2">
-      <span className={cn("text-ink tabular-nums", row === "aid" ? "text-[15px] leading-6 font-semibold" : "text-[20px] leading-7 font-semibold tracking-[-0.01em]")}>{parts.value}</span>
+      <span className={cn("font-semibold tracking-[-0.01em] text-ink tabular-nums", row === "aid" ? "text-[17px] leading-7" : "text-[20px] leading-7")}>{parts.value}</span>
       {parts.visual}
       {parts.note}
     </div>
