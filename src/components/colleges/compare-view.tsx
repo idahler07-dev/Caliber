@@ -260,7 +260,7 @@ const NOT_VERIFIED = <span className="text-[13px] text-muted-foreground">{en.bra
 function SatTicks({ min }: { min: number }) {
   const ticks = ticksFor(min);
   return (
-    <div data-slot="sat-ticks" aria-hidden="true" className="relative h-4 text-[11px] text-muted-foreground tabular-nums">
+    <div data-slot="sat-ticks" aria-hidden="true" className="relative h-4 text-[11px] whitespace-nowrap text-muted-foreground">
       {ticks.map((t, i) => (
         <span
           key={t}
@@ -562,7 +562,7 @@ function SatChart({ colleges, you, min }: { colleges: CompareCollegeProp[]; you:
       <div className="relative mt-4" data-testid="sat-chart">
         <div data-testid="sat-axis" aria-hidden="true" className="grid grid-cols-[104px_1fr] gap-3">
           <span />
-          <div className="relative h-4 text-[11px] text-muted-foreground tabular-nums">
+          <div className="relative h-4 text-[11px] whitespace-nowrap text-muted-foreground">
             {ticks.map((t, i) => (
               <span
                 key={t}
