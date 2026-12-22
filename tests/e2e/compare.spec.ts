@@ -20,16 +20,18 @@ test("shows the colleges asked for, side by side, with the rows a student needs"
   await page.goto(`/colleges/compare?c=${a},${b}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Compare colleges");
   await expect(summary(page)).toHaveText("Comparing 2 of 4 colleges");
-  // The four facts students decide on are always open, each with a small picture.
-  for (const row of [/Cost per year/, /Admission/, /SAT middle 50%/, /Aid for you/]) {
-    await expect(page.getByRole("rowheader", { name: row }).first(), String(row)).toBeVisible();
+  // The four facts students decide on are always open. Laptop shows columns, phone a list.
+  for (const row of ["Cost per year", "Admit rate", "SAT middle 50%", "Aid for you"]) {
+    await expect(page.getByText(row, { exact: true }).locator("visible=true").first(), row).toBeVisible();
   }
-  await expect(page.getByRole("columnheader").filter({ hasText: /Reach|Match|Safety/ })).toHaveCount(2);
+  await expect(page.locator('[data-slot="category-tag"]').locator("visible=true")).toHaveCount(2);
+  // Admit rate is one whole percent, never "1 in N".
+  await expect(page.getByText(/^1 in \d+$/)).toHaveCount(0);
   // The rest waits behind "More details".
-  await expect(page.getByRole("rowheader", { name: "ISFAA accepted" })).toBeHidden();
-  await page.getByText("More details").click();
+  await expect(page.getByText("ISFAA accepted", { exact: true }).locator("visible=true")).toHaveCount(0);
+  await page.getByText("More details").locator("visible=true").click();
   for (const row of ["ISFAA accepted", "CSS Profile", "English test", "First deadline"]) {
-    await expect(page.getByRole("rowheader", { name: row }), row).toBeVisible();
+    await expect(page.getByText(row, { exact: true }).locator("visible=true").first(), row).toBeVisible();
   }
   await expect(page.getByRole("button", { name: /Remove .* from comparison/ })).toHaveCount(2);
 });
@@ -85,9 +87,13 @@ test.describe("signed out", () => {
   });
 });
 
-test("on a phone the table scrolls inside its card, not the whole page", async ({ page }, info) => {
+test("on a phone nothing scrolls sideways, even with four colleges", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "phone only");
   await page.goto(`/colleges/compare?c=${four.join(",")}`);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+  const wide = await page.evaluate(() =>
+    [...document.querySelectorAll("main *")].filter((el) => el.scrollWidth > el.clientWidth + 1 && ["auto", "scroll"].includes(getComputedStyle(el).overflowX)).length,
+  );
+  expect(wide, "no sideways-scrolling boxes").toBe(0);
 });

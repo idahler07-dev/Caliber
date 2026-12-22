@@ -21,11 +21,11 @@ import type { CollegeDetailFitProp, CollegeDetailProp } from "./college-detail-v
 
 const pct = (v: number | null) => (v == null ? null : v <= 1 ? v * 100 : v);
 const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
-function oneIn(rate: number | null) {
+/** Admit rate as one whole percent everywhere on the site ("8%", "<1%"). */
+function admitText(rate: number | null) {
   const p = pct(rate);
   if (p == null || p <= 0) return null;
-  if (p >= 67) return `${Math.round(p)}%`;
-  return `1 in ${Math.max(1, Math.round(100 / p))}`;
+  return p < 1 ? "<1%" : `${Math.round(p)}%`;
 }
 const NONE = "Not verified yet";
 
@@ -142,20 +142,15 @@ function CostTile({ college }: { college: CollegeDetailProp }) {
 
 function AdmitTile({ college }: { college: CollegeDetailProp }) {
   const p = pct(college.admitRate);
-  const text = oneIn(college.admitRate);
+  const text = admitText(college.admitRate);
   return (
     <Tile title="Admit rate" icon={Funnel}>
-      {text ? <Big unit="admit rate">{text}</Big> : <Big>—</Big>}
+      {text ? <Big unit="of applicants get in">{text}</Big> : <Big>—</Big>}
       <div className="mt-auto flex flex-col gap-2">
         {p != null ? (
-          <>
-            <div role="img" aria-label={`${Math.round(p)}% admit rate`} className="relative h-3 overflow-hidden rounded-full bg-track">
-              <Grow to={p} className="bg-ink" />
-            </div>
-            <div className="text-[13px] text-muted-foreground">
-              <span className="font-medium text-ink tabular-nums">{p < 10 ? p.toFixed(1) : Math.round(p)}%</span> of applicants
-            </div>
-          </>
+          <div role="img" aria-label={`${text} of applicants get in`} className="relative h-3 overflow-hidden rounded-full bg-track">
+            <Grow to={p} className="bg-ink" />
+          </div>
         ) : (
           <Missing />
         )}

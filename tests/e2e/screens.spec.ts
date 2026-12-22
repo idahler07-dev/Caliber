@@ -127,6 +127,11 @@ async function ONBOARDING({ page }: { page: Page }) {
     .waitFor({ timeout: 12_000 })
     .catch(() => {});
   await shoot(page, "onboarding-9-recap");
+  // This student has an SAT score, so Compare shows the "You" pin on each college's range.
+  await page.getByRole("button", { name: /Show my colleges/ }).click({ timeout: 5000 }).catch(() => {});
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.goto("/colleges/compare");
+  await shoot(page, "app-compare-with-sat");
   const c = new Client({ connectionString: process.env.DATABASE_URL });
   await c.connect();
   await c.query(`delete from "User" where email = $1`, [email]);
