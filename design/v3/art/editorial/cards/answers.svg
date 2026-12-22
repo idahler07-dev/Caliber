@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+<path fill="#e8c99e" d="M0 240Q93 119 190 137T400 147V240"/>
+<g transform="translate(325 145) scale(1)">
+<path fill="#24221f" d="M0 0Q-4-24 19-19Q22-42 43-31Q60-64 87-34Q105-39 108-14Q131-22 133 0Z"/>
+</g>
+<path fill="#f45b16" d="M55 240Q85 154 305 139Q242 154 400 225V240Z"/>
+<path fill="#fff4df" d="M98 240Q135 161 290 141Q136 158 83 240M177 240Q182 161 295 141Q175 161 163 240M281 240Q190 161 299 141Q177 161 263 240M0 240Q69 142 298 139Q72 148 26 240"/>
+<g transform="translate(65 63)">
+<path fill="#24221f" d="M0 8Q9 3 17 9Q21 0 34 0Q24 3 18 15Q11 9 0 8M35 25Q42 21 48 26Q52 20 61 21Q52 23 49 31Q43 26 35 25"/>
+</g>
+<path fill="#24221f" d="M349 143Q390 91 380 37L400 26Q401 105 380 145Z"/>
+<circle cx="359" cy="35" r="24" fill="#24221f"/>
+<circle cx="380" cy="48" r="27" fill="#24221f"/>
+<circle cx="401" cy="35" r="30" fill="#24221f"/>
+<circle cx="422" cy="48" r="33" fill="#24221f"/>
+<circle cx="443" cy="35" r="36" fill="#24221f"/>
+<g data-part="move">
+<circle cx="252" cy="95" r="43" fill="#f45b16"/>
+<g transform="rotate(-70.0 252 95)">
+<path fill="#f45b16" d="M248 42L247 21H257L255 42"/>
+</g>
+<g transform="rotate(-52.5 252 95)">
+<path fill="#f45b16" d="M248 42L247 21H257L255 42"/>
+</g>
+<g transform="rotate(-35.0 252 95)">
+<path fill="#f45b16" d="M248 42L247 21H257L255 42"/>
+</g>
+<g transform="rotate(-17.5 252 95)">
+<path fill="#f45b16" d="M248 42L247 21H257L255 42"/>
+</g>
+<g transform="rotate(0.0 252 95)">
+<path fill="#f45b16" d="M248 42L247 21H257L255 42"/>
+</g>
+<g transform="rotate(17.5 252 95)">
+<path fill="#f45b16" d="M248 42L247 21H257L255 42"/>
+</g>
+<g transform="rotate(35.0 252 95)">
+<path fill="#f45b16" d="M248 42L247 21H257L255 42"/>
+</g>
+<g transform="rotate(52.5 252 95)">
+<path fill="#f45b16" d="M248 42L247 21H257L255 42"/>
+</g>
+<g transform="rotate(70.0 252 95)">
+<path fill="#f45b16" d="M248 42L247 21H257L255 42"/>
+</g>
+</g>
+</svg>

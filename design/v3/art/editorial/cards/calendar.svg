@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+<path fill="#e8c99e" d="M15 240Q130 196 245 212T400 176V240"/>
+<path fill="#24221f" d="M96 240Q180 223 233 236L340 221L400 236V240"/>
+<rect x="140" y="40" width="174" height="16" rx="8" fill="#24221f"/>
+<rect x="140" y="212" width="174" height="16" rx="8" fill="#24221f"/>
+<path fill="none" stroke="#24221f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M154 55V215M300 55V215"/>
+<path fill="#fff4df" d="M170 56H284C284 112 240 115 240 134S284 157 284 212H170C170 157 214 153 214 134S170 112 170 56"/>
+<path fill="none" stroke="#24221f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M170 56C170 112 214 115 214 134S170 157 170 212M284 56C284 112 240 115 240 134S284 157 284 212"/>
+<path fill="#f45b16" d="M182 82Q228 99 272 82C265 108 235 108 227 132C219 108 189 108 182 82M182 211Q227 166 272 211Z"/>
+<path fill="#f45b16" d="M103 135L64 118L70 106ZM105 147L60 154L62 141ZM111 162L85 183L78 173Z"/>
+<g data-part="move">
+<circle cx="227" cy="140" r="4" fill="#f45b16"/>
+<circle cx="227" cy="156" r="4" fill="#f45b16"/>
+<circle cx="227" cy="172" r="4" fill="#f45b16"/>
+</g>
+</svg>

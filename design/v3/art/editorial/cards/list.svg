@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+<path fill="#f45b16" d="M38 240C44 148 187 150 292 209Q335 233 410 121L410 179Q362 272 272 237Q105 162 72 240"/>
+<g transform="rotate(-13 164 157)">
+<rect x="63" y="71" width="190" height="198" rx="4" fill="#24221f"/>
+<rect x="66" y="74" width="184" height="192" rx="3" fill="#fff4df"/>
+<rect x="78" y="86" width="160" height="165" rx="0" fill="#ffb17b"/>
+<circle cx="168" cy="181" r="54" fill="#24221f"/>
+<rect x="105" y="176" width="126" height="66" rx="0" fill="#fff4df"/>
+<rect x="97" y="169" width="141" height="10" rx="0" fill="#24221f"/>
+<rect x="114" y="185" width="15" height="56" rx="0" fill="#24221f"/>
+<rect x="144" y="185" width="15" height="56" rx="0" fill="#24221f"/>
+<rect x="174" y="185" width="15" height="56" rx="0" fill="#24221f"/>
+<rect x="204" y="185" width="15" height="56" rx="0" fill="#24221f"/>
+<g transform="translate(78 238) scale(0.49)">
+<path fill="#24221f" d="M0 0Q-4-24 19-19Q22-42 43-31Q60-64 87-34Q105-39 108-14Q131-22 133 0Z"/>
+</g>
+</g>
+<g transform="rotate(10 300 136)">
+<rect x="207" y="49" width="178" height="217" rx="6" fill="#fff4df"/>
+<rect x="220" y="62" width="152" height="179" rx="0" fill="#e8c99e"/>
+<circle cx="252" cy="114" r="22" fill="#f45b16"/>
+<g transform="translate(308 220) scale(0.99)">
+<rect x="-27" y="-85" width="54" height="90" rx="0" fill="#e8c99e"/>
+<rect x="-27" y="-78" width="39" height="83" rx="0" fill="#fff4df"/>
+<rect x="-31" y="-90" width="62" height="9" rx="0" fill="#24221f"/>
+<path fill="#f45b16" d="M-27-94A27 27 0 0 1 27-94ZM-3-117L0-138L3-117"/>
+<rect x="-21" y="-74" width="10" height="33" rx="5" fill="#24221f"/>
+<rect x="-5" y="-74" width="10" height="33" rx="5" fill="#24221f"/>
+<rect x="11" y="-74" width="10" height="33" rx="5" fill="#24221f"/>
+<circle cx="-6" cy="-18" r="12" fill="#24221f"/>
+<circle cx="-6" cy="-18" r="8" fill="#fff4df"/>
+<path fill="none" stroke="#24221f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M-6-23V-18L-2-16"/>
+</g>
+<g transform="translate(222 239) scale(0.86)">
+<path fill="#24221f" d="M0 0Q-4-24 19-19Q22-42 43-31Q60-64 87-34Q105-39 108-14Q131-22 133 0Z"/>
+</g>
+<circle cx="218" cy="50" r="5" fill="#fff"/>
+<circle cx="237" cy="50" r="5" fill="#fff"/>
+<circle cx="256" cy="50" r="5" fill="#fff"/>
+<circle cx="275" cy="50" r="5" fill="#fff"/>
+<circle cx="294" cy="50" r="5" fill="#fff"/>
+<circle cx="313" cy="50" r="5" fill="#fff"/>
+<circle cx="332" cy="50" r="5" fill="#fff"/>
+<circle cx="351" cy="50" r="5" fill="#fff"/>
+<circle cx="370" cy="50" r="5" fill="#fff"/>
+</g>
+<g data-part="move">
+<g transform="rotate(10 300 136)">
+<path fill="#f45b16" d="M330 43H362V109L346 95L330 109Z"/>
+</g>
+</g>
+</svg>
