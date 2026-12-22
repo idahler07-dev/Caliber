@@ -215,8 +215,6 @@
   /* ---- Legacy names (pages not yet rebuilt). Delete as pages migrate. ---- */
   --color-background: var(--paper);
   --color-foreground: var(--ink);
-  --color-card: var(--surface);
-  --color-card-foreground: var(--ink);
   --color-popover: var(--surface);
   --color-popover-foreground: var(--ink);
   --color-primary: var(--action);
@@ -442,6 +440,11 @@
   --bad-dot: var(--bad);
   --bad-lip: var(--bad-ink);
   --warn-dot: var(--warn);
+  /* Boxes that hold the editorial artwork (ui/illustration.tsx) */
+  --art-paper: #fffaf2;
+  --art-sand: #ffddbb;
+  --art-amber: #fff0d6;
+  --art-graphite: #242320;
   --art-ink: #1d1b19;
   --art-blue: #eaca9e;
   --art-apricot: #f2a874;
