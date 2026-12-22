@@ -105,4 +105,72 @@ describe("logo files in the repo", () => {
       expect(fs.statSync(path.join(dir, f)).size, f).toBeLessThan(60_000);
     }
   });
+
+  it("includes landing-ribbon, reported, and major elite/public colleges", () => {
+    for (const slug of [
+      "harvard-university",
+      "massachusetts-institute-of-technology",
+      "stanford-university",
+      "yale-university",
+      "princeton-university",
+      "columbia-university-in-the-city-of-new-york",
+      "university-of-pennsylvania",
+      "duke-university",
+      "brown-university",
+      "cornell-university",
+      "dartmouth-college",
+      "johns-hopkins-university",
+      "northwestern-university",
+      "university-of-chicago",
+      "amherst-college",
+      "williams-college",
+      "grinnell-college",
+      "purdue-university-main-campus",
+      "georgia-institute-of-technology-main-campus",
+      "bowdoin-college",
+      "vanderbilt-university",
+      "carnegie-mellon-university",
+      "swarthmore-college",
+      "wesleyan-university",
+      "carleton-college",
+      "case-western-reserve-university",
+      "haverford-college",
+      "vassar-college",
+      "university-of-florida",
+      "university-of-illinois-urbana-champaign",
+      "university-of-washington-seattle-campus",
+      "university-of-georgia",
+      "university-of-california-riverside",
+      "northeastern-university-oakland",
+    ]) {
+      expect(COLLEGE_LOGO_SLUGS.has(slug), slug).toBe(true);
+      expect(fs.existsSync(path.join(dir, `${slug}.png`)), slug).toBe(true);
+    }
+  });
+
+  it("does not keep known non-logo campus photos, plaques, or obsolete pre-merger marks", () => {
+    const sources = JSON.parse(fs.readFileSync(sourcesFile, "utf8")) as {
+      logos: Record<string, { file: string }>;
+    };
+    const banned = [
+      "Brown seal.svg",
+      "Mills College wordmark.svg",
+      "Welch Clock Tower",
+      "IMG 2031",
+      "Osprey Statue",
+      "Campus Sign",
+      "SRCSign",
+      "RRC sign",
+      "Fremont College Building",
+      "UD Seal in Haggar",
+      "Saint Joseph's College Crest",
+      "Seal of Weill Cornell",
+      "Wingate univ flag",
+    ];
+    for (const [slug, entry] of Object.entries(sources.logos)) {
+      for (const bad of banned) {
+        expect(entry.file.includes(bad), `${slug}: ${entry.file}`).toBe(false);
+      }
+    }
+  });
 });
