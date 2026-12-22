@@ -8,7 +8,7 @@ import type { Icon } from "@/components/ui/icons";
  * Caliber icon pack (Dec 19 overhaul). Two matched tiers, one entry point:
  *
  *   Tier A, "tile": feature tiles for tool cards, landing sections, drawers
- *   and empty states. A 120 viewBox: white rounded tile with a 1px #E2E0DA
+ *   and empty states. A 120 viewBox: white rounded tile with a 1px #cbd4e0
  *   hairline, the glyph kept inside the 18-102 safe box, ink with exactly
  *   one orange focal part wrapped in .caliber-icon-accent.
  *

@@ -485,7 +485,7 @@ function Bar({ value, tone, delay = 0 }: { value: number; tone: string; delay?: 
 /* 1609plus-style fit chips: Mac red / amber / green */
 const BAND_CHIP: Record<string, string> = {
   Reach: "border-[#f3b8b3] text-[#b42318] bg-[#fef3f2]",
-  Target: "border-[#f3dc9c] text-[#8a5a00] bg-[#fff8e6]",
+  Target: "border-[#f3dc9c] text-[#394454] bg-[#fff8e6]",
   Likely: "border-[#b7e0c4] text-[#1e6b3a] bg-[#eefaf2]",
 };
 function BandChip({ band }: { band: string }) {
@@ -699,9 +699,9 @@ const STAGE_H = 664;
 const TOP = 88; /* sticky offset under the nav */
 const CAPTION_H = 96;
 const CHAPTERS: { id: string; label: string; line: string; frame: string; edge: string }[] = [
-  { id: "list", label: "Colleges", line: "A balanced list, gap spotted", frame: "#fdf1e8", edge: "#f6dcc7" },
-  { id: "essay", label: "Essays", line: "Questions, never a rewrite", frame: "#fdf6e1", edge: "#f1e2b4" },
-  { id: "sat", label: "SAT", line: "Hints, not answers", frame: "#eef2f6", edge: "#d8e0ea" },
+  { id: "list", label: "Colleges", line: "A balanced list, gap spotted", frame: "#ffebd9", edge: "#ffb675" },
+  { id: "essay", label: "Essays", line: "Questions, never a rewrite", frame: "#ddeaff", edge: "#f1e2b4" },
+  { id: "sat", label: "SAT", line: "Hints, not answers", frame: "#e7edf6", edge: "#d8e0ea" },
 ];
 
 /** Where each scene starts and ends on the 0..1 scroll track. */

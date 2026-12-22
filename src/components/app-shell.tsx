@@ -18,17 +18,9 @@ import { signOut } from "next-auth/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
-  CalGlyph,
-  CheckSquare,
   CreditCard,
   Database,
-  Exam,
-  FileText,
-  GraduationCap,
-  Home,
   LogOut,
-  Wallet,
-  SearchLine as Search,
   Settings,
   Shield,
   SidebarToggle,
@@ -37,6 +29,7 @@ import {
 } from "@/components/ui/icons";
 import type { Icon as IconType } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/controls";
+import { Home, Campus as GraduationCap, Checklist as CheckSquare, Pen as FileText, Wallet, Book as Exam, Chat as CalGlyph, Search } from "@/components/icons/navigation";
 import { Cal } from "@/components/ui/cal";
 import { useCalArrival } from "@/components/ui/use-cal-arrival";
 import { CaliberLogo, CaliberMark } from "@/components/ui/logo";
@@ -352,14 +345,14 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
               </nav>
             ) : null}
             {/* On the Cal page itself Cal is already here: no second Cal in the bar */}
-            {isMatch(pathname, ["/cal"]) ? null : (
+            {isMatch(pathname, ["/cal", "/home"]) ? null : (
             <Link
               href="/cal"
-              className="press ml-auto inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-line bg-surface pr-3 pl-1.5 text-[13px] leading-[18px] font-medium text-ink no-underline shadow-xs hover:border-line-strong hover:bg-surface-2"
+              className="press ml-auto inline-flex h-11 items-center gap-2 rounded-full bg-action pl-2 pr-4 text-[15px] font-semibold text-white no-underline hover:bg-action-hover"
             >
               {showDock ? (
                 <span data-cal-place="dock" className="pointer-events-none grid">
-                  <Cal size={20} shadow={false} />
+                  <Cal size={30} shadow={false} />
                 </span>
               ) : (
                 <CalGlyph className="size-5" aria-hidden="true" />
@@ -399,7 +392,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                       <Cal size={24} shadow={false} />
                     </span>
                   ) : (
-                    <Icon filled={active} className="size-6 transition-transform duration-[80ms] group-active/tab:scale-90" aria-hidden="true" />
+                    <Icon filled={active} className="size-[26px] transition-transform duration-[140ms] group-active/tab:scale-90" aria-hidden="true" />
                   )}
                   <span>{tab.label}</span>
                 </Link>

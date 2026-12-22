@@ -6,12 +6,12 @@ import { cn } from "@/lib/utils";
  * 40 x 40 grid. The landing page's animated icons (landing3/art.tsx) are the same drawings.
  * Few shapes and thick lines, so it reads at 24 px as well as at 64 px.
  */
-const INK = "#111111";
-const ORANGE = "#ea580c";
-const TANGERINE = "#fdf1e8";
-const SAND = "#fdf6e1";
-const SLATE = "#eef2f6";
-const SAGE = "#f1f5ef";
+const INK = "#1b2c3b";
+const ORANGE = "#ff641a";
+const TANGERINE = "#ffebd9";
+const SAND = "#ddeaff";
+const SLATE = "#e7edf6";
+const SAGE = "#ddf5ef";
 
 const line = { fill: "none", stroke: INK, strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const thin = { ...line, strokeWidth: 1.8 } as const;

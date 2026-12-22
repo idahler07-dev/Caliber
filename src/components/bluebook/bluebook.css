@@ -1,20 +1,20 @@
 .bb-root {
   --bb-bg: #ffffff;
-  --bb-chrome: #f6f4ef;
-  --bb-header-strip: #f1eee7;
-  --bb-banner: #231f1c;
-  --bb-ink: #1e1e1e;
-  --bb-text: #2b2b2b;
-  --bb-muted: #525866;
-  --bb-border: #d0d5dd;
-  --bb-choice-border: #8c8c8c;
+  --bb-chrome: var(--paper);
+  --bb-header-strip: var(--surface-2);
+  --bb-banner: var(--action);
+  --bb-ink: var(--ink);
+  --bb-text: var(--ink-2);
+  --bb-muted: var(--ink-muted);
+  --bb-border: var(--line);
+  --bb-choice-border: var(--line-strong);
   --bb-border-strong: #4b5563;
   --bb-divider: #8a8a8a;
   --bb-grip: #4d4d4d;
   --bb-rule: #35363a;
-  --bb-blue: #a9380b;
-  --bb-blue-hover: #852b08;
-  --bb-blue-tint: #fff0e6;
+  --bb-blue: var(--brand-deep);
+  --bb-blue-hover: var(--action);
+  --bb-blue-tint: var(--win-tint);
   --bb-red: #c41e3a;
   --bb-red-tint: #fef2f2;
   --bb-font-ui: var(--font-geist), system-ui, sans-serif;
@@ -460,7 +460,7 @@
   height: 24px;
   padding: 0;
   border-radius: 4px;
-  border: 1px solid #1e1e1e;
+  border: 1px solid var(--ink);
   background: #ffffff;
   font-size: 10px;
   font-weight: 700;
@@ -549,7 +549,7 @@
   right: -4px;
   top: 50%;
   height: 1.5px;
-  background: #1e1e1e;
+  background: var(--ink);
   pointer-events: none;
 }
 
@@ -593,14 +593,14 @@
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  border: 1.2px solid #1e1e1e;
+  border: 1.2px solid var(--ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 9px;
   font-weight: 700;
   position: relative;
-  color: #1e1e1e;
+  color: var(--ink);
 }
 
 .bb-elim-circle::after {
@@ -611,7 +611,7 @@
   top: 50%;
   height: 1.2px;
   margin-top: -0.6px;
-  background: #1e1e1e;
+  background: var(--ink);
 }
 
 .bb-elim-undo {
@@ -652,7 +652,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #1e1e1e;
+  background: var(--ink);
   color: #ffffff;
   border: none;
   border-radius: 6px;
@@ -877,11 +877,11 @@
   align-items: center;
   justify-content: center;
   padding: 0 12px;
-  background: #f6f4ef;
-  color: #1e1e1e;
+  background: var(--paper);
+  color: var(--ink);
   font: 500 12px/16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   text-align: center;
-  border-bottom: 1px solid #d0d5dd;
+  border-bottom: 1px solid var(--line);
 }
 
 /* ================= REVIEW PAGE ("Check Your Work") ================= */
@@ -1306,7 +1306,7 @@ html:has(.bb-root) {
   align-items: center;
   gap: 14px;
   padding: 10px 14px 10px 18px;
-  background: #1e1e1e;
+  background: var(--ink);
   color: #ffffff;
   border-radius: 8px;
   font-size: 14px;
@@ -1363,9 +1363,9 @@ html:has(.bb-root) {
   height: 40px;
   padding: 0 26px;
   border-radius: 999px;
-  border: 1px solid #1e1e1e;
-  background: #ff9554;
-  color: #1e1e1e;
+  border: 1px solid var(--ink);
+  background: var(--art-apricot);
+  color: var(--ink);
   font: 600 14px/1 var(--bb-font-ui);
   text-decoration: none;
   cursor: pointer;
@@ -1373,7 +1373,7 @@ html:has(.bb-root) {
 }
 
 .bb-yellow-btn:hover {
-  background: #ffab78;
+  background: var(--art-blue);
 }
 
 .bb-root.bb-break-root {
@@ -1487,7 +1487,7 @@ html:has(.bb-root) {
   margin: 0 0 28px;
   font-size: 26px;
   font-weight: 500;
-  color: #1e1e1e;
+  color: var(--ink);
 }
 
 .bb-finished-card {
@@ -1507,7 +1507,7 @@ html:has(.bb-root) {
   max-width: 44ch;
   font-size: 15px;
   line-height: 1.55;
-  color: #1e1e1e;
+  color: var(--ink);
 }
 
 @media (max-width: 767px) {
@@ -1592,17 +1592,17 @@ html:has(.bb-root) {
   min-height: 34px;
   margin: 0;
   padding: 7px clamp(16px, 4vw, 56px);
-  border: solid #e7ddd1;
+  border: solid var(--line);
   border-width: 1px 0;
   border-radius: 0;
-  background: #fff0e6;
-  color: #80300f;
+  background: var(--win-tint);
+  color: var(--ink);
   font-size: 13px;
   letter-spacing: 0;
 }
 
 .caliber-exam .bb-workspace {
-  background: #f6f4ef;
+  background: var(--paper);
 }
 
 .caliber-exam .bb-pane {
@@ -1610,7 +1610,7 @@ html:has(.bb-root) {
 }
 
 .caliber-exam .bb-pane-left {
-  background: #f6f4ef;
+  background: var(--paper);
 }
 
 .caliber-exam .bb-divider {
@@ -1648,7 +1648,7 @@ html:has(.bb-root) {
   background: transparent;
   gap: 8px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #dfd9cf;
+  border-bottom: 1px solid var(--line);
 }
 
 .caliber-exam .bb-q-header::after {
@@ -1684,7 +1684,7 @@ html:has(.bb-root) {
 }
 
 .caliber-exam .bb-bottombar {
-  border-top: 1px solid #dfd9cf;
+  border-top: 1px solid var(--line);
 }
 
 .caliber-exam .bb-btn-primary,
@@ -1695,12 +1695,12 @@ html:has(.bb-root) {
 
 .caliber-exam .bb-btn-secondary {
   background: #fff;
-  color: #1e1e1e;
+  color: var(--ink);
   border: 1px solid var(--bb-choice-border);
 }
 
 .caliber-exam .bb-btn-secondary:hover:not(:disabled) {
-  background: #f1eee7;
+  background: var(--surface-2);
 }
 
 @media (max-width: 767px) {
@@ -1734,7 +1734,7 @@ html:has(.bb-root) {
   }
 
   .caliber-exam .bb-pane-left {
-    border-bottom: 1px solid #dfd9cf;
+    border-bottom: 1px solid var(--line);
   }
 
   .caliber-exam .bb-divider,

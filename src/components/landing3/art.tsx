@@ -9,18 +9,18 @@ import { EASE, useReducedMotion } from "./motion";
 export type ArtId = "list" | "essay" | "sat" | "compare" | "cost" | "gpa" | "english" | "rounds" | "grader";
 
 const TINT: Record<ArtId, string> = {
-  list: "#fdf1e8",
-  essay: "#fdf6e1",
-  sat: "#eef2f6",
-  compare: "#fdf1e8",
+  list: "#ffebd9",
+  essay: "#ddeaff",
+  sat: "#e7edf6",
+  compare: "#ffebd9",
   cost: "#eef5ef",
-  gpa: "#fdf1e8",
-  english: "#eef2f6",
-  rounds: "#fdf6e1",
-  grader: "#fdf6e1",
+  gpa: "#ffebd9",
+  english: "#e7edf6",
+  rounds: "#ddeaff",
+  grader: "#ddeaff",
 };
-const INK = "#111111";
-const ORANGE = "#ea580c";
+const INK = "#1b2c3b";
+const ORANGE = "#ff641a";
 const SW = 2.2;
 
 export function ChapterArt({ id, on, className }: { id: ArtId | string; on: boolean; className?: string }) {

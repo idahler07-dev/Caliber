@@ -4,7 +4,7 @@
  * offline, plus the toast. Copy follows PLAN 12: say what happened and what
  * to do next, never blame the student.
  * - Skeleton: shaped like the content it replaces; a soft sheen, still for reduced motion.
- * - EmptyState: icon tile or a grey spot illustration (`art`), title, one line, one button (never a cartoon).
+ * - EmptyState: icon tile or a spot illustration (`art`), title, one line, one button (never a cartoon).
  * - Toast: Sonner, bottom right on desktop and above the tabs on phone; "Undo" where it can be undone.
  */
 import * as React from "react";

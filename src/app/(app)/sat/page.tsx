@@ -29,9 +29,9 @@ export default async function SatOverviewPage() {
     <div className="space-y-6">
       <PageHeader title="SAT overview" />
       <div className="grid gap-3 lg:grid-cols-2">
-        <section className="flex items-center justify-between gap-2 rounded-[22px] bg-[#fdf1e8] p-5 md:p-6">
+        <section className="flex items-center justify-between gap-2 rounded-[22px] bg-[#ffebd9] p-5 md:p-6">
           <div className="min-w-0 flex-1">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-[#c2410c]">Today</h2>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-[#b63000]">Today</h2>
             <p className="my-2 text-sm text-ink-2"><strong className="num text-3xl text-ink">{quota.used}</strong> answered</p>
             {Number.isFinite(quota.limit) && quota.limit > 0 && (
               <>

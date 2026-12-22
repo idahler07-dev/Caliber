@@ -16,9 +16,9 @@ import { cn } from "@/lib/utils";
 
 export type LogoVariant = "tile" | "bare" | "dark";
 
-const INK = "#181614";
-const PAPER = "#FAF9F6";
-const ORANGE = "#EA580C";
+const INK = "#15181d";
+const PAPER = "#f6f8fb";
+const ORANGE = "#ff641a";
 
 const C_PATH = "M37 13.15A19.5 19.5 0 1 0 50.71 37.5H41.53A11 11 0 1 1 37 22.2V13.15Z";
 

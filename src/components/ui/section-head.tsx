@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "@/components/ui/icons";
 import { IconArt, type IconArtName } from "@/components/icons/icon-art";
@@ -13,11 +13,11 @@ const EXTRA = {
   "sat-check": "target",
 } as const satisfies Record<string, IconArtName>;
 
-export function SectionHead({ icon, title, aside, href, cta, id }: { icon: CaliberIconName | keyof typeof EXTRA; title: string; aside?: ReactNode; href?: string; cta?: string; id?: string }) {
-  const art: IconArtName = icon in EXTRA ? EXTRA[icon as keyof typeof EXTRA] : ART_FOR[icon as CaliberIconName];
+export function SectionHead({ icon, title, aside, href, cta, id }: { icon: CaliberIconName | keyof typeof EXTRA | ReactElement; title: string; aside?: ReactNode; href?: string; cta?: string; id?: string }) {
+  const art = typeof icon !== "string" ? icon : icon in EXTRA ? EXTRA[icon as keyof typeof EXTRA] : ART_FOR[icon as CaliberIconName];
   return (
     <div className="mb-2 flex min-h-10 items-center gap-2.5">
-      <IconArt name={art} className="size-8" />
+      {typeof art === "string" ? <IconArt name={art} className="size-8" /> : art}
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
         <h2 id={id} className="text-[17px] leading-6 font-semibold tracking-tight text-ink">{title}</h2>
         {aside ? <span className="num text-[13px] leading-5 text-ink-muted">{aside}</span> : null}

@@ -8,7 +8,7 @@ export function BankCard({ href, title, line, solved, total, art }: { href: stri
   return (
     <Link
       href={href}
-      className="group relative isolate flex min-h-[184px] overflow-hidden rounded-[20px] bg-[linear-gradient(135deg,#1b1a18_0%,#2a2825_100%)] p-5 text-white no-underline shadow-[0_1px_0_rgba(255,255,255,.06)_inset,0_10px_30px_-18px_rgba(17,17,17,.6)] transition-transform duration-200 hover:-translate-y-0.5 md:min-h-[196px] md:p-6"
+      className="group relative isolate flex min-h-[184px] overflow-hidden rounded-[20px] bg-linear-to-br from-night to-night-2 p-5 text-white no-underline shadow-[0_1px_0_rgba(255,255,255,.06)_inset,0_10px_30px_-18px_rgba(17,17,17,.6)] transition-transform duration-200 hover:-translate-y-0.5 md:min-h-[196px] md:p-6"
     >
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[60%] transition-transform duration-300 group-hover:scale-[1.03]">
         {art}
