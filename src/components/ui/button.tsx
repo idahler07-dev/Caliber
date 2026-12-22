@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
  * Button (spec 02 section 1).
  * Sizes: sm 32 / default 40 (44 on phone) / lg 48 / xl 56. Text buttons are pills on every
  * page, as on the landing and Home (polish round 7); icon buttons keep their square.
- * Variants: default (primary, one per screen), secondary, ghost, link, danger, night.
+ * Variants: main (tangerine, the one action that starts the page's work), default
+ * (graphite: save, add, dialogs), secondary, ghost (quiet), link, danger, night.
  * "destructive", "soft" and "tactile" are older names kept so pages not yet
  * rebuilt still compile; they render as danger, secondary and primary.
  * Loading: label keeps its width, a 16 px spinner sits before it, aria-busy.
@@ -24,9 +25,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-action text-on-action shadow-button hover:bg-action-hover active:bg-action-press disabled:bg-surface-3 disabled:text-ink-faint disabled:shadow-none",
+          "bg-action text-on-action hover:bg-action-hover active:bg-action-press disabled:bg-surface-3 disabled:text-ink-faint",
+        /* The page's one main action (SYS-10): tangerine, at most one per screen. */
+        main: "bg-brand-deep text-white hover:bg-brand-deep-hover active:bg-brand-deep-hover disabled:bg-surface-3 disabled:text-ink-faint",
         secondary:
-          "border border-line bg-surface text-ink shadow-xs hover:border-line-strong hover:bg-surface-2 active:bg-surface-3 disabled:border-line-subtle disabled:text-ink-faint disabled:shadow-none",
+          "border border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-2 active:bg-surface-3 disabled:border-line-subtle disabled:text-ink-faint",
         ghost: "bg-transparent text-ink-2 hover:bg-surface-2 hover:text-ink active:bg-surface-3 disabled:text-ink-faint",
         link: "h-auto! px-0! text-action underline-offset-[3px] decoration-1 hover:underline active:scale-100 active:opacity-80 disabled:text-ink-faint",
         danger:
@@ -35,18 +38,18 @@ const buttonVariants = cva(
         /* older names */
         destructive:
           "border border-bad-line bg-surface text-bad-ink hover:bg-bad-bg disabled:border-line-subtle disabled:text-ink-faint",
-        soft: "border border-line bg-surface text-ink shadow-xs hover:border-line-strong hover:bg-surface-2 active:bg-surface-3 disabled:text-ink-faint",
+        soft: "border border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-2 active:bg-surface-3 disabled:text-ink-faint",
         tactile:
-          "bg-action text-on-action shadow-button hover:bg-action-hover active:bg-action-press disabled:bg-surface-3 disabled:text-ink-faint disabled:shadow-none",
+          "bg-action text-on-action hover:bg-action-hover active:bg-action-press disabled:bg-surface-3 disabled:text-ink-faint",
       },
       size: {
-        sm: "h-8 gap-1.5 rounded-full px-3.5 text-label",
+        sm: "h-8 gap-1.5 rounded-full px-3.5 text-[13px] leading-[18px] after:absolute after:-inset-y-1.5 after:inset-x-0",
         default: "h-11 gap-2 rounded-full px-5 text-body-sm md:h-10",
         lg: "h-12 gap-2 rounded-full px-6 text-[15px] leading-6 [&_svg:not([class*='size-'])]:size-5",
         xl: "h-14 gap-2.5 rounded-full px-7 text-[16px] leading-6 [&_svg:not([class*='size-'])]:size-5",
-        icon: "size-11 rounded-md md:size-10 [&_svg:not([class*='size-'])]:size-5",
-        "icon-md": "size-11 rounded-sm md:size-9 [&_svg:not([class*='size-'])]:size-5",
-        "icon-sm": "size-8 rounded-sm after:absolute after:-inset-1.5",
+        icon: "size-11 rounded-full md:size-10 [&_svg:not([class*='size-'])]:size-5",
+        "icon-md": "size-11 rounded-full md:size-10 [&_svg:not([class*='size-'])]:size-5",
+        "icon-sm": "size-8 rounded-full after:absolute after:-inset-1.5",
       },
       shape: {
         default: "",

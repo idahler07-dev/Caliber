@@ -115,3 +115,8 @@ nav [aria-current="page"] svg[data-glyph] { stroke-width: 2; }
   nav a:hover svg[data-glyph] { translate: 0 -1px; }
   nav svg[data-glyph] { transition: translate .2s ease-out; }
 }
+
+/* Disclosure rows (components/ui/disclosure.tsx) */
+@keyframes disclose { from { height: 0; opacity: 0; } to { height: var(--radix-collapsible-content-height); opacity: 1; } }
+.disclosure[data-state="open"] { animation: disclose 200ms var(--ease-out); }
+.disclosure[data-state="closed"] { animation: disclose 160ms var(--ease-out) reverse; }

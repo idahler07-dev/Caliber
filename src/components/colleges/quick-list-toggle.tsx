@@ -4,7 +4,10 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { AddRemoveButton } from "@/components/ui/add-remove-button";
+import { Button } from "@/components/ui/button";
 import { Check, Plus } from "@/components/ui/icons";
+import { Dialog } from "@/components/ui/overlays";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /*
@@ -23,12 +26,13 @@ export function QuickListToggle({
   collegeName: string;
   initiallyAdded: boolean;
   className?: string;
-  /** compact: a 32x32 + / tick toggle for college rows (Dec 19). wide: the labelled button. */
+  /** compact: a round + / tick toggle for college rows. wide: the labelled button. */
   variant?: "compact" | "wide";
 }) {
   const router = useRouter();
   const [added, setAdded] = React.useState(initiallyAdded);
   const [pending, setPending] = React.useState(false);
+  const [full, setFull] = React.useState<number | null>(null);
 
   React.useEffect(() => setAdded(initiallyAdded), [initiallyAdded]);
 
@@ -82,10 +86,7 @@ export function QuickListToggle({
       const data = (await res.json().catch(() => ({}))) as { error?: string; limit?: number };
       if (!res.ok) {
         if (data.error === "free_limit_reached") {
-          toast.error(`Free plans save up to ${data.limit ?? 8} colleges.`, {
-            description: "Remove a college, or see what Plus adds.",
-            action: { label: "See plans", onClick: () => router.push("/settings/plan") },
-          });
+          setFull(data.limit ?? 8);
         } else {
           toast.error(`Couldn't add ${collegeName}. Try again.`);
         }
@@ -112,30 +113,49 @@ export function QuickListToggle({
     }
   }, [collegeName, del, post, router]);
 
+  const limit = (
+    <Dialog
+      open={full != null}
+      onOpenChange={(o) => !o && setFull(null)}
+      title="Your list is full"
+      description={`The free plan holds ${full ?? 8} colleges.`}
+      footer={
+        <>
+          <Button asChild variant="secondary"><Link href="/colleges/list">Edit my list</Link></Button>
+          <Button asChild><Link href="/settings/plan">See plans</Link></Button>
+        </>
+      }
+    />
+  );
+
   if (variant === "compact") {
     return (
+      <>
       <button
         type="button"
         aria-pressed={added}
         aria-busy={pending || undefined}
         disabled={pending}
         aria-label={added ? `${collegeName} added to your list` : `Add ${collegeName} to your list`}
-        title={added ? "On your list. Tap to remove." : "Add to your list"}
+        title={added ? "On your list" : "Add to list"}
         onClick={() => void (added ? remove() : add())}
         className={cn(
-          "press hitbox-44 grid size-8 shrink-0 cursor-pointer place-items-center rounded-[8px] transition-colors duration-150 disabled:cursor-progress",
+          "press relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border transition-colors duration-(--dur-fast) disabled:cursor-progress md:size-10",
           added
-            ? "bg-ink text-white hover:bg-ink-hover"
-            : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--border-default)] hover:bg-subtle hover:shadow-[inset_0_0_0_1px_var(--border-strong)]",
+            ? "border-action bg-action text-on-action hover:bg-action-hover"
+            : "border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-2",
           className,
         )}
       >
         {added ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
       </button>
+      {limit}
+      </>
     );
   }
 
   return (
+    <>
     <AddRemoveButton
       size="sm"
       added={added}
@@ -147,5 +167,7 @@ export function QuickListToggle({
       itemName={collegeName}
       className={className}
     />
+    {limit}
+    </>
   );
 }

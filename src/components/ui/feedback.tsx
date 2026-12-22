@@ -11,7 +11,7 @@ import * as React from "react";
 import { Toaster as Sonner, toast } from "sonner";
 import { Offline, Undo, type Icon } from "./icons";
 import { Button } from "./button";
-import { Illustration, type IllustrationName } from "./illustration";
+import { Spot, type IllustrationName } from "./spot";
 import { cn } from "@/lib/utils";
 import { IconChip } from "./icon-chip";
 
@@ -60,7 +60,7 @@ export function EmptyState({
   return (
     <div className={cn("flex flex-col items-center px-6 py-10 text-center", className)}>
       {art ? (
-        <Illustration name={art} size={artSize} className="-mb-1" />
+        <Spot name={art} size={artSize} className="-mb-1" />
       ) : Icon ? (
         <IconChip icon={Icon} size="lg" className="size-12 rounded-[14px]" />
       ) : null}
@@ -82,7 +82,7 @@ export function ErrorState({
 }) {
   return (
     <div role="alert" className="flex flex-col items-center px-6 py-10 text-center">
-      {art && <Illustration name="error" size="sm" className="mb-3" />}
+      {art && <Spot name="error" size="sm" className="mb-3" />}
       <h3 className="text-base font-semibold leading-6 text-ink">Something went wrong</h3>
       <p className="mt-1 max-w-[40ch] text-sm leading-[22px] text-muted-foreground">{line}</p>
       {onRetry && (

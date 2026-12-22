@@ -28,15 +28,15 @@ const FIELD = [
 
 /* ---------- Text input ---------- */
 export function Input({ className, ...props }: React.ComponentProps<"input">) {
-  return <input data-slot="input" className={cn(FIELD, "num h-11 px-3 md:h-10 file:border-0 file:bg-transparent", className)} {...props} />;
+  return <input data-slot="input" className={cn(FIELD, "num h-11 px-3.5 file:border-0 file:bg-transparent", className)} {...props} />;
 }
 
 /* Native select drawn as the field: used on phone and where a short list is enough. */
 export function NativeSelect({ className, wrapperClassName, ...props }: React.ComponentProps<"select"> & { wrapperClassName?: string }) {
   return (
     <span className={cn("relative inline-flex w-full min-w-0", wrapperClassName)}>
-      <select data-slot="native-select" className={cn(FIELD, "h-11 cursor-pointer appearance-none pr-9 pl-3 md:h-10", className)} {...props} />
-      <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-muted" />
+      <select data-slot="native-select" className={cn(FIELD, "h-11 cursor-pointer appearance-none pr-10 pl-3.5", className)} {...props} />
+      <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink-muted" />
     </span>
   );
 }
@@ -62,13 +62,16 @@ export function Textarea({ className, maxLength, showCount, value, defaultValue,
     />
   );
   if (!showCount || !maxLength) return box;
-  const tone = len > maxLength ? "text-bad-ink" : len >= maxLength * 0.9 ? "text-warn-ink" : "text-ink-muted";
+  const near = len >= maxLength * 0.8;
+  const tone = len > maxLength ? "text-bad-ink" : "text-ink-muted";
   return (
     <div className="relative">
       {box}
-      <span className={cn("num pointer-events-none absolute right-3 bottom-2 text-caption", tone)}>
-        {len}/{maxLength}
-      </span>
+      {near ? (
+        <span className={cn("num pointer-events-none absolute right-3 bottom-2 text-caption", tone)}>
+          {len}/{maxLength}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -144,7 +147,7 @@ export function Checkbox({ className, ...props }: React.ComponentProps<typeof Ch
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer group/cb relative grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-[5px] border-[1.5px] border-line-strong bg-surface text-on-action after:absolute after:-inset-[11px]",
+        "peer group/cb relative grid size-5 shrink-0 cursor-pointer place-items-center rounded-[5px] border-[1.5px] border-ink-faint bg-surface text-on-action after:absolute after:-inset-[11px]",
         "transition-[background-color,border-color] duration-(--dur-fast) ease-standard hover:border-ink-muted",
         "data-[state=checked]:border-transparent data-[state=checked]:bg-action data-[state=indeterminate]:border-transparent data-[state=indeterminate]:bg-action",
         "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:border-line",
@@ -183,7 +186,7 @@ export function Radio({ className, children, ...props }: React.ComponentProps<ty
     <label className="inline-flex min-h-10 cursor-pointer items-center gap-2.5 text-body-sm text-ink">
       <RadioGroupPrimitive.Item
         className={cn(
-          "size-[18px] shrink-0 rounded-full border-[1.5px] border-line-strong bg-surface transition-[border] duration-(--dur-fast) ease-standard hover:border-ink-muted",
+          "size-5 shrink-0 rounded-full border-[1.5px] border-ink-faint bg-surface transition-[border] duration-(--dur-fast) ease-standard hover:border-ink-muted",
           "data-[state=checked]:border-[5px] data-[state=checked]:border-action disabled:bg-surface-2",
           className,
         )}
@@ -194,13 +197,13 @@ export function Radio({ className, children, ...props }: React.ComponentProps<ty
   );
 }
 
-/* ---------- Switch: track 36 x 20, thumb 16, snappy spring ---------- */
+/* ---------- Switch: track 44 x 26, thumb 22, snappy spring ---------- */
 export function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
       className={cn(
-        "peer relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center justify-start rounded-full bg-line-strong p-0.5 after:absolute after:-inset-x-1 after:-inset-y-3",
+        "peer relative inline-flex h-[26px] w-11 shrink-0 cursor-pointer items-center justify-start rounded-full bg-ink-faint p-0.5 after:absolute after:-inset-x-1 after:-inset-y-3",
         "transition-colors duration-(--dur-fast) ease-standard data-[state=checked]:justify-end data-[state=checked]:bg-action",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
@@ -208,18 +211,18 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
       {...props}
     >
       <SwitchPrimitive.Thumb asChild>
-        <motion.span layout transition={SNAPPY} className="pointer-events-none block size-4 rounded-full bg-surface shadow-[0_1px_2px_rgba(0,0,0,.2)]" />
+        <motion.span layout transition={SNAPPY} className="pointer-events-none block size-[22px] rounded-full bg-surface shadow-[0_1px_2px_rgba(0,0,0,.2)]" />
       </SwitchPrimitive.Thumb>
     </SwitchPrimitive.Root>
   );
 }
 
 /* ---------- Linear progress: track 6, fill ink (or action) ---------- */
-export function Progress({ className, value, tone = "ink", ...props }: React.ComponentProps<typeof ProgressPrimitive.Root> & { tone?: "ink" | "action" }) {
+export function Progress({ className, value, tone = "brand", ...props }: React.ComponentProps<typeof ProgressPrimitive.Root> & { tone?: "brand" | "ink" | "action" }) {
   return (
     <ProgressPrimitive.Root data-slot="progress" className={cn("relative h-1.5 w-full overflow-hidden rounded-full bg-surface-3", className)} value={value} {...props}>
       <ProgressPrimitive.Indicator
-        className={cn("h-full rounded-full transition-[width] duration-600 ease-out", tone === "action" ? "bg-action" : "bg-ink")}
+        className={cn("h-full rounded-full transition-[width] duration-600 ease-out", tone === "brand" ? "bg-brand" : tone === "action" ? "bg-action" : "bg-ink")}
         style={{ width: `${Math.max(0, Math.min(100, value || 0))}%` }}
       />
     </ProgressPrimitive.Root>
@@ -227,7 +230,7 @@ export function Progress({ className, value, tone = "ink", ...props }: React.Com
 }
 
 /** Progress with label left and "12 of 20" right. */
-export function LabeledProgress({ label, done, total, tone }: { label: string; done: number; total: number; tone?: "ink" | "action" }) {
+export function LabeledProgress({ label, done, total, tone }: { label: string; done: number; total: number; tone?: "brand" | "ink" | "action" }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between text-body-sm">
@@ -241,7 +244,7 @@ export function LabeledProgress({ label, done, total, tone }: { label: string; d
   );
 }
 
-/* ---------- Segmented control: track 36 (40 phone), thumb slides with snappy ---------- */
+/* ---------- Segmented control: track 40 (44 phone), thumb slides ---------- */
 export function Segmented<T extends string>({
   options,
   value,
@@ -262,18 +265,18 @@ export function Segmented<T extends string>({
       value={value}
       onValueChange={(v: string) => v && onChange(v as T)}
       aria-label={label}
-      className={cn("inline-flex h-10 rounded-md bg-surface-2 p-[3px] md:h-9", className)}
+      className={cn("inline-flex h-11 rounded-full bg-surface-2 p-[3px] md:h-10", className)}
     >
       {options.map((o) => (
         <ToggleGroupPrimitive.Item
           key={o.value}
           value={o.value}
-          className="relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3.5 text-label whitespace-nowrap text-ink-muted transition-colors duration-(--dur-fast) hover:text-ink-2 data-[state=on]:text-ink [&_svg]:size-4"
+          className="relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-ui whitespace-nowrap text-ink-muted transition-colors duration-(--dur-fast) hover:text-ink-2 data-[state=on]:text-ink [&_svg]:size-4"
         >
           {value === o.value && (
             <motion.span
               layoutId={id}
-              className="absolute inset-0 rounded-sm bg-surface shadow-[0_1px_2px_rgba(20,20,20,.08),0_0_0_1px_rgba(20,20,20,.04)]"
+              className="absolute inset-0 rounded-full bg-surface shadow-[0_1px_2px_rgba(20,20,20,.08),0_0_0_1px_rgba(20,20,20,.04)]"
               transition={SNAPPY}
             />
           )}
@@ -304,18 +307,18 @@ export function FilterChip({
   return (
     <span
       className={cn(
-        "group/fc relative inline-flex h-8 shrink-0 items-center rounded-full border text-label transition-colors duration-(--dur-fast) ease-standard",
-        active ? "border-action-line bg-action-tint text-ink" : "border-line bg-surface text-ink-2 hover:bg-surface-2",
+        "group/fc relative inline-flex h-11 shrink-0 items-center rounded-full border text-ui md:h-9 transition-colors duration-(--dur-fast) ease-standard",
+        active ? "border-line-strong bg-surface-2 text-ink" : "border-line bg-surface text-ink-2 hover:bg-surface-2",
         className,
       )}
     >
-      <button type="button" onClick={onClick} className={cn("inline-flex h-full items-center gap-2 rounded-full after:absolute after:-inset-y-1.5 after:inset-x-0", icon ? "pl-2.5" : "pl-3", active && onClear ? "pr-1" : "pr-2.5")}>
+      <button type="button" onClick={onClick} className={cn("inline-flex h-full items-center gap-2 rounded-full", icon ? "pl-3" : "pl-4", active && onClear ? "pr-1" : "pr-3")}>
         {icon ? <span className="[&_svg]:size-3.5">{icon}</span> : null}
-        <span>{active ? `${label}: ${value}` : label}</span>
+        <span>{active ? <><span className="sr-only">{label}: </span>{value}</> : label}</span>
         {!active ? <ChevronDown className="size-3.5 text-ink-muted" aria-hidden="true" /> : null}
       </button>
       {active && onClear ? (
-        <button type="button" onClick={onClear} aria-label={`Clear ${label}`} className="relative z-10 mr-1.5 grid size-5 place-items-center rounded-full text-ink-muted hover:bg-surface hover:text-ink">
+        <button type="button" onClick={onClear} aria-label={`Clear ${label}`} className="relative z-10 mr-1.5 grid size-6 place-items-center after:absolute after:-inset-1.5 rounded-full text-ink-muted hover:bg-surface hover:text-ink">
           <svg viewBox="0 0 14 14" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" aria-hidden="true">
             <path d="m4 4 6 6m0-6-6 6" />
           </svg>
@@ -342,8 +345,8 @@ export function Chip({
       pressed={pressed}
       onPressedChange={onPressedChange}
       className={cn(
-        "relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-label after:absolute after:-inset-y-1.5 after:inset-x-0 transition-colors duration-(--dur-fast) ease-standard",
-        pressed ? "border-action-line bg-action-tint text-ink" : "border-line bg-surface text-ink-2 hover:bg-surface-2",
+        "relative inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-ui md:h-9 transition-colors duration-(--dur-fast) ease-standard",
+        pressed ? "border-ink bg-surface-2 text-ink" : "border-line bg-surface text-ink-2 hover:bg-surface-2",
       )}
     >
       {children}
@@ -424,7 +427,7 @@ export function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
 
 /* ---------- Card (spec 8) ---------- */
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card" className={cn("flex flex-col gap-4 rounded-2xl border border-line-subtle bg-surface shadow-[0_2px_4px_#132d5405,0_10px_26px_#132d5409] p-5 md:p-6", className)} {...props} />;
+  return <div data-slot="card" className={cn("flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 md:p-6", className)} {...props} />;
 }
 
 export function CardHeader({ title, action, dense, className }: { title: React.ReactNode; action?: React.ReactNode; dense?: boolean; className?: string }) {
@@ -520,7 +523,7 @@ export function AnswerChoice({
         className={cn(
           "grid size-7 shrink-0 place-items-center rounded-full border-[1.5px] border-ink-2 text-body-sm font-semibold text-ink-2 transition-colors duration-(--dur-fast)",
           "group-data-[state=checked]/ac:border-action group-data-[state=checked]/ac:bg-action group-data-[state=checked]/ac:text-on-action",
-          "group-data-[result=right]/ac:border-ok group-data-[result=right]/ac:bg-ok group-data-[result=right]/ac:text-on-action",
+          "group-data-[result=right]/ac:border-ok-ink group-data-[result=right]/ac:bg-ok-ink group-data-[result=right]/ac:text-on-action",
           "group-data-[result=wrong]/ac:border-bad-ink group-data-[result=wrong]/ac:bg-surface group-data-[result=wrong]/ac:text-bad-ink",
           crossed && "border-ink-faint text-ink-faint",
         )}

@@ -48,7 +48,7 @@ export function usePhone() {
 const norm = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export const SELECT_TRIGGER =
-  "press group flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] bg-white px-3 text-left text-sm font-medium text-ink shadow-[inset_0_0_0_1px_var(--border-default)] hover:shadow-[inset_0_0_0_1px_var(--border-strong)] data-[state=open]:shadow-[inset_0_0_0_1.5px_var(--ink)]";
+  "press group flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-white px-3.5 text-left text-[16px] leading-6 text-ink shadow-[inset_0_0_0_1px_var(--border-default)] hover:shadow-[inset_0_0_0_1px_var(--border-strong)] data-[state=open]:shadow-[inset_0_0_0_1.5px_var(--ink)]";
 
 export function SelectSheet<T extends string>({
   label,
@@ -147,7 +147,7 @@ export function SelectSheet<T extends string>({
 
   const trigger = (
     <>
-      <span className={cn("min-w-0 truncate", !current && "text-dis")}>
+      <span className={cn("min-w-0 truncate", !current && "text-ink-muted")}>
         {current ? triggerView ?? current.view ?? current.label : placeholder}
       </span>
       <ChevronDown className="size-4 shrink-0 text-ink-muted transition-transform duration-150 group-data-[state=open]:rotate-180" aria-hidden="true" />
@@ -213,7 +213,7 @@ export function SelectSheet<T extends string>({
       <div>
         {labelEl}
         <D.Root open={open} onOpenChange={setOpen}>
-          <D.Trigger aria-label={`${label}: ${current?.label ?? placeholder}`} data-state={open ? "open" : "closed"} data-testid={testId} className={cn(SELECT_TRIGGER, "h-11 text-base", className)}>
+          <D.Trigger aria-label={`${label}: ${current?.label ?? placeholder}`} data-state={open ? "open" : "closed"} data-testid={testId} className={cn(SELECT_TRIGGER, className)}>
             {trigger}
           </D.Trigger>
           <AnimatePresence>

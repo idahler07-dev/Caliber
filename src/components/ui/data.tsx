@@ -87,22 +87,18 @@ export function FactRow({ label, value, hint, source, missingText = "Not verifie
   );
 }
 
-/* Reach / Match / Safety: plain text with a small 3-step chance mark (no pill, Quiet style), so a category never reads as a warning and never needs colour. */
+/* Reach / Match / Safety: one dot and the word, everywhere (SYS-21). */
 const CATEGORY = {
-  reach: { word: "Reach", on: 1 },
-  match: { word: "Match", on: 2 },
-  safety: { word: "Safety", on: 3 },
+  reach: { word: "Reach", dot: "bg-bad" },
+  match: { word: "Match", dot: "bg-warn" },
+  safety: { word: "Safety", dot: "bg-ok" },
 } as const;
 
 export function CategoryTag({ category, className }: { category: keyof typeof CATEGORY; className?: string }) {
   const c = CATEGORY[category];
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-label font-medium leading-5 text-ink", className)}>
-      <span aria-hidden="true" className="flex items-end gap-[2px]">
-        {[0, 1, 2].map((n) => (
-          <span key={n} className={cn("w-[3px] rounded-full", n < c.on ? "bg-ink" : "bg-input")} style={{ height: 5 + n * 2.5 }} />
-        ))}
-      </span>
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-small text-ink-2", className)}>
+      <span aria-hidden="true" className={cn("size-2 rounded-full", c.dot)} />
       {c.word}
     </span>
   );
@@ -166,7 +162,7 @@ export function CollegeLogo({
   const initials = (core.length ? core : words).slice(0, 2).map((w) => w[0]).join("");
   /* One tile for every crest and monogram (Dec 19): white, 1px hairline, 8px
      radius at 36px (scaled for larger sizes), 4px inner padding, contain. */
-  const radius = Math.max(6, Math.round(size * 0.22));
+  const radius = size >= 36 ? 12 : 8;
   const show = file && !broken;
   return (
     <span
@@ -175,11 +171,11 @@ export function CollegeLogo({
       style={{ width: size, height: size, borderRadius: radius }}
     >
       {show ? (
-        <img src={file} alt={`${name} logo`} loading="lazy" decoding="async" className="absolute inset-0 size-full object-contain p-[11%]" onError={() => setBroken(true)} />
+        <img src={file} alt={`${name} logo`} loading="lazy" decoding="async" className="absolute inset-0 size-full object-contain p-[14%]" onError={() => setBroken(true)} />
       ) : (
         <span
           aria-hidden="true"
-          className="grid size-full place-items-center font-semibold tracking-[-.01em] text-ink-2"
+          className="grid size-full place-items-center bg-surface-2 font-semibold tracking-[-.01em] text-ink-2"
           style={{ fontSize: Math.round(size * (initials.length > 1 ? 0.34 : 0.42)) }}
         >
           {initials || name[0]}

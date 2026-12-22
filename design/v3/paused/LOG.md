@@ -1,0 +1,2 @@
+MOTION: one system. src/app/motion.css (vars + patterns) + src/lib/motion.ts (same numbers for motion/react). press 120ms scale .97, move 180ms (thumbs, tabs, checks), open 240ms (sheets, disclosure), show 400ms once. Ease cubic-bezier(.2,.8,.2,1), exit cubic-bezier(.4,0,1,1) at ~70%. Spring thumb {stiffness 520, damping 42, mass .8}. Page change: content only, opacity + 6px, 180ms.
+SUPERVISOR: two accounts new/data in team/auth, shoot.js and SHOOT.md ready. Before shots in team/shots/before (palette commit 1b74397 already in).

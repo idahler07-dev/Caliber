@@ -3,7 +3,9 @@ import { RefreshCw } from "./icons";
 import { Button } from "./button";
 import { CaliberMark } from "./logo";
 import { Card } from "./controls";
-import { Illustration, type IllustrationName } from "./illustration";
+import { Spot, type IllustrationName } from "./spot";
+import { Illustration, type ArtName } from "./illustration";
+import { ART } from "./illustration-art";
 import { cn } from "@/lib/utils";
 import { ICON_CHIP } from "@/components/ui/icon-chip";
 
@@ -16,31 +18,28 @@ export function EmptyState({
   className,
 }: {
   icon?: React.ReactNode;
-  /** A spot illustration in place of the icon tile (design/illustrations). */
-  art?: IllustrationName;
+  /** An editorial drawing (ui/illustration), or an older spot. */
+  art?: ArtName | IllustrationName;
   title: string;
   description: string;
   action?: React.ReactNode;
   className?: string;
 }) {
   return (
-    <Card
-      className={cn(
-        "items-center justify-center rounded-[16px] bg-white py-12 text-center",
-        className,
-      )}
-    >
-      {art ? (
-        <Illustration name={art} />
+    <div data-slot="empty" className={cn("flex flex-col items-start gap-4 py-2", className)}>
+      {art && art in ART ? (
+        <Illustration name={art as ArtName} className="w-56 max-md:w-48" />
+      ) : art ? (
+        <Spot name={art as IllustrationName} />
       ) : icon ? (
         <div className={cn(ICON_CHIP, "size-11 rounded-[12px]")}>{icon}</div>
       ) : null}
-      <div className="max-w-md space-y-1.5">
-        <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">{title}</h2>
-        <p className="text-sm leading-relaxed text-ink-2">{description}</p>
+      <div className="max-w-md">
+        <h2 className="text-section text-ink">{title}</h2>
+        <p className="mt-1 text-body text-ink-muted">{description}</p>
       </div>
-      {action ? <div className="pt-1">{action}</div> : null}
-    </Card>
+      {action ? <div>{action}</div> : null}
+    </div>
   );
 }
 
@@ -61,14 +60,14 @@ export function ErrorState({
     <Card
       role="alert"
       className={cn(
-        "items-center justify-center rounded-[16px] bg-white py-12 text-center",
+        "items-start gap-4",
         className,
       )}
     >
-      <Illustration name="error" />
+      <Spot name="error" />
       <div className="max-w-md space-y-1.5">
-        <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">{title}</h2>
-        <p className="text-sm leading-relaxed text-ink-2">{description}</p>
+        <h2 className="text-section text-ink">{title}</h2>
+        <p className="text-body text-ink-muted">{description}</p>
       </div>
       {onRetry ? (
         <Button variant="secondary" onClick={onRetry}>
@@ -84,7 +83,7 @@ export function ErrorState({
 
 export function CardSkeleton({ className }: { className?: string }) {
   return (
-    <div aria-hidden="true" className={cn("rounded-[12px] border border-line bg-white p-5", className)}>
+    <div aria-hidden="true" className={cn("rounded-lg border border-line bg-white p-5", className)}>
       <span className="skeleton h-3 w-24" />
       <span className="skeleton mt-3 h-6 w-48" />
       <div className="mt-4 space-y-2">
@@ -124,11 +123,11 @@ export function PageSkeleton() {
 
 export type FitCategoryKind = "REACH" | "MATCH" | "SAFETY";
 
-/* Fit as a compact muted chip: neutral fill, one small warm dot, a short label. */
-const CATEGORY_STYLE: Record<FitCategoryKind, { label: string; on: number; pill: string; bar: string }> = {
-  REACH: { label: "Reach", on: 1, pill: "bg-tile text-ink-2", bar: "bg-bad-dot" },
-  MATCH: { label: "Match", on: 2, pill: "bg-tile text-ink-2", bar: "bg-warn-dot" },
-  SAFETY: { label: "Safety", on: 3, pill: "bg-tile text-ink-2", bar: "bg-ok-dot" },
+/* Reach, Match, Safety: one dot and the word, no pill (SYS-21). */
+const CATEGORY_STYLE: Record<FitCategoryKind, { label: string; bar: string }> = {
+  REACH: { label: "Reach", bar: "bg-bad-dot" },
+  MATCH: { label: "Match", bar: "bg-warn-dot" },
+  SAFETY: { label: "Safety", bar: "bg-ok-dot" },
 };
 
 export function CategoryTag({
@@ -143,7 +142,7 @@ export function CategoryTag({
     <span
       data-slot="category-tag"
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[8px] bg-white px-2 text-label leading-5 font-semibold whitespace-nowrap text-ink shadow-[0_0_0_1px_var(--border)]",
+        "inline-flex shrink-0 items-center gap-1.5 text-small whitespace-nowrap text-ink-2",
         className,
       )}
     >

@@ -9,7 +9,6 @@
  *   arrow, the page title and actions (Ask Cal, avatar); 5 bottom tabs.
  * Content column up to 1080px with 56px side padding (18px on phone).
  */
-import { Print, type PrintName } from "@/components/icons/print";
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
@@ -190,105 +189,134 @@ export function AppFrame({
   );
 }
 
-/* Page header (PLAN 11.3): overline, H1 32/40, one-line description, actions on the right (under the title on phone). */
 /*
- * Page title block (spec 04, 1.3): h1 36/44 (28/34 on phones), an optional one-line
- * description in muted ink, and up to one primary plus one secondary action on the
- * title's baseline. 32px below. No kicker, ever: the old prop is accepted and ignored.
- * On phones the Apply and SAT pages get their section tabs under the title (spec 04, 3).
+ * Page title block (SYS-06): the title, one optional line, actions on the right
+ * (below the title at full width on phone). No artwork beside the title.
+ * On phones each area shows its section tabs under the title.
  */
-const APPLY_TABS = [
-  { href: "/applications", label: "Tracker" },
-  { href: "/deadlines", label: "Deadlines" },
-  { href: "/essays", label: "Essays" },
-  { href: "/money", label: "Money" },
+const SECTION_TABS = [
+  [
+    { href: "/colleges/explore", label: "Explore" },
+    { href: "/colleges/list", label: "My list" },
+    { href: "/colleges/compare", label: "Compare" },
+  ],
+  [
+    { href: "/applications", label: "Tracker" },
+    { href: "/deadlines", label: "Deadlines" },
+    { href: "/essays", label: "Essays" },
+    { href: "/money", label: "Money" },
+  ],
+  [
+    { href: "/sat", label: "Overview" },
+    { href: "/sat/bank", label: "Bank" },
+    { href: "/sat/tests", label: "Tests" },
+    { href: "/sat/review", label: "Review" },
+    { href: "/sat/vocab", label: "Vocab" },
+    { href: "/sat/progress", label: "Progress" },
+  ],
 ];
-const PRIMARY_SAT = ["/sat", "/sat/practice", "/sat/progress"];
-const SAT_TABS = [
-  { href: "/sat", label: "Overview" },
-  { href: "/sat/bank", label: "Bank" },
-  { href: "/sat/vocab", label: "Vocab" },
-  { href: "/sat/practice", label: "Focus" },
-  { href: "/sat/tests", label: "Tests" },
-  { href: "/sat/review", label: "Review" },
-  { href: "/sat/progress", label: "Progress" },
-];
+const within = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
+
+export function SectionTabs({ className }: { className?: string }) {
+  const path = usePathname() ?? "";
+  const tabs = SECTION_TABS.find((set) => set.some((t) => within(path, t.href)));
+  if (!tabs) return null;
+  const current = tabs.filter((t) => within(path, t.href)).sort((x, y) => y.href.length - x.href.length)[0]?.href;
+  return (
+    <nav
+      aria-label="Section"
+      className={cn(
+        "no-scrollbar -mx-5 mt-3 flex h-11 gap-6 overflow-x-auto border-b border-line px-5 md:hidden",
+        tabs.length > 4 && "[mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)]",
+        className,
+      )}
+    >
+      {tabs.map((t) => (
+        <a
+          key={t.href}
+          href={t.href}
+          aria-current={current === t.href ? "page" : undefined}
+          ref={current === t.href ? (el) => { const nav = el?.parentElement; if (el && nav) nav.scrollLeft = el.offsetLeft - nav.offsetLeft - (nav.clientWidth - el.clientWidth) / 2; } : undefined}
+          className={cn("relative flex shrink-0 items-center text-ui whitespace-nowrap no-underline last:mr-5", current === t.href ? "text-ink" : "text-ink-muted")}
+        >
+          {t.label}
+          {current === t.href ? <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-ink" aria-hidden="true" /> : null}
+        </a>
+      ))}
+    </nav>
+  );
+}
 
 export function PageHeader({
   title,
   lede,
   aside,
 }: {
-  /** @deprecated Kickers are gone (spec 04, 1.3). Ignored. */
+  /** @deprecated Kickers are gone. Ignored. */
   kicker?: string;
-  title: string;
-  lede?: string;
+  title: React.ReactNode;
+  /** One line, 60 characters at most. */
+  lede?: React.ReactNode;
+  /** Actions, right of the title. */
   aside?: React.ReactNode;
 }) {
-  const path = usePathname() ?? "";
-  const sections: Partial<Record<string, PrintName>> = {
-    "/colleges/list": "campus", "/colleges/compare": "campus", "/money": "aid",
-    "/deadlines": "date", "/essays": "essay", "/sat/tests": "book",
-    "/sat/review": "book", "/free-sat-test": "book", "/sat/official": "tools",
-  };
-  const art = sections[path];
-  const tabs = APPLY_TABS.some((t) => path === t.href || path.startsWith(`${t.href}/`))
-    ? APPLY_TABS
-    : path === "/sat" || path.startsWith("/sat/")
-      ? SAT_TABS
-      : null;
-  const current = tabs
-    ?.filter((t) => path === t.href || path.startsWith(`${t.href}/`))
-    .sort((x, y) => y.href.length - x.href.length)[0]?.href;
   return (
-    <div className="pt-2 pb-2">
+    <div className="pt-3 pb-2 md:pt-8">
       <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-stretch max-md:gap-4">
         <div className="min-w-0 flex-1">
-          {art && <Print name={art} className="float-right ml-3 w-[20%] max-w-24 md:float-left md:mr-5 md:ml-0" />}
-          <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">{title}</h1>
-          {lede && <p className="mt-2 max-w-[640px] text-[15px] leading-6 text-ink-muted">{lede}</p>}
+          <h1 className="text-page text-balance text-ink">{title}</h1>
+          {lede && <p className="mt-1.5 max-w-[640px] text-body text-ink-muted">{lede}</p>}
         </div>
         {aside && <div className="flex shrink-0 items-center gap-2 max-md:[&>*]:flex-1">{aside}</div>}
       </div>
-      {tabs === SAT_TABS ? (
-        <nav aria-label="Section" className="mt-4 flex items-center gap-1 border-b md:hidden">
-          {SAT_TABS.filter((t) => PRIMARY_SAT.includes(t.href)).map((t) => (
-            <a key={t.href} href={t.href} aria-current={current === t.href ? "page" : undefined}
-              className={cn("flex min-h-11 flex-1 items-center justify-center border-b-2 text-[13px] font-semibold no-underline",
-                current === t.href ? "border-ink text-ink" : "border-transparent text-ink-2")}>
-              {t.label}
-            </a>
-          ))}
-          <select aria-label="More SAT pages" value={current && !PRIMARY_SAT.includes(current) ? current : ""} onChange={(e) => { const href = e.target.value; e.target.value = current && !PRIMARY_SAT.includes(current) ? current : ""; location.href = href; }}
-            className="min-h-11 w-[26%] min-w-0 bg-transparent text-[13px] font-semibold text-ink">
-            <option value="" disabled>More</option>
-            {SAT_TABS.filter((t) => !PRIMARY_SAT.includes(t.href)).map((t) => <option key={t.href} value={t.href}>{t.label}</option>)}
-            <option value="/sat#scores">Scores</option>
-          </select>
-        </nav>
-      ) : tabs ? (
+      <SectionTabs />
+    </div>
+  );
+}
 
-        <nav
-          aria-label="Section"
-          className="no-scrollbar -mx-5 mt-4 flex h-11 gap-6 overflow-x-auto border-b border-line px-5 [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] md:hidden"
-        >
-          {tabs.map((t) => (
-            <a
-              key={t.href}
-              href={t.href}
-              aria-current={current === t.href ? "page" : undefined}
-              ref={current === t.href ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined}
-              className={cn(
-                "relative flex shrink-0 items-center text-[14px] leading-5 font-medium whitespace-nowrap no-underline",
-                current === t.href ? "text-ink" : "text-ink-muted",
-              )}
-            >
-              {t.label}
-              {current === t.href ? <span className="absolute inset-x-0 bottom-0 h-0.5 bg-ink" aria-hidden="true" /> : null}
-            </a>
-          ))}
-        </nav>
-      ) : null}
+/*
+ * The one page frame (SYS-05): 1040 wide, centred, title always in the same place.
+ * "full" gives the content all of it; "aside" gives 712 + 40 + 288, the aside
+ * goes below on phones. Children stack with 40px between sections (32 on phone).
+ */
+export function PageFrame({
+  title,
+  lede,
+  actions,
+  layout = "full",
+  aside,
+  className,
+  children,
+}: {
+  title?: React.ReactNode;
+  lede?: React.ReactNode;
+  actions?: React.ReactNode;
+  layout?: "full" | "aside";
+  aside?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const split = layout === "aside";
+  return (
+    <div className="mx-auto w-full max-w-[1040px] pb-10">
+      {title ? <PageHeader title={title} lede={lede} aside={actions} /> : null}
+      <div className={cn(title && "mt-5", split && "grid grid-cols-1 items-start gap-8 min-[1080px]:grid-cols-[minmax(0,712fr)_minmax(0,288fr)] min-[1080px]:gap-10")}>
+        <div className={cn("flex min-w-0 flex-col gap-8 md:gap-10", className)}>{children}</div>
+        {split && aside ? <aside className="flex min-w-0 flex-col gap-5">{aside}</aside> : null}
+      </div>
+    </div>
+  );
+}
+
+/** Section heading inside a page: 20/28, an optional count, one quiet link on the right. */
+export function SectionTitle({ title, count, id, action, className }: { title: string; count?: React.ReactNode; id?: string; action?: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("mb-3 flex min-h-8 items-center justify-between gap-4", className)}>
+      <h2 id={id} className="flex min-w-0 items-baseline gap-2 text-section text-ink">
+        {title}
+        {count != null ? <span className="num text-small text-ink-muted">{count}</span> : null}
+      </h2>
+      {action}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { profileStrength } from "@/server/profile-strength";
 import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
+import type { FitCategory } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/server/session";
 import { collegeWhere, dedupeColleges } from "@/server/college-scope";
@@ -16,7 +17,9 @@ export const metadata = {
     "Compare aid policies, net price, application forms and SAT ranges across US colleges.",
 };
 
-export default async function ExploreCollegesPage() {
+export default async function ExploreCollegesPage({ searchParams }: { searchParams: Promise<{ fit?: string }> }) {
+  const wanted = (await searchParams).fit?.toUpperCase();
+  const initialFit = wanted === "REACH" || wanted === "MATCH" || wanted === "SAFETY" ? [wanted as FitCategory] : [];
   const where = await collegeWhere();
   const [user, all] = await Promise.all([
     getCurrentUser(),
@@ -120,7 +123,7 @@ export default async function ExploreCollegesPage() {
           profilePercent: await profileStrength(user),
         }}
       >
-        <ExploreView colleges={rows} isSignedIn initialListIds={initialListIds} />
+        <ExploreView colleges={rows} isSignedIn initialListIds={initialListIds} initialFit={initialFit} budget={user.profile?.budgetUsd ?? null} />
       </AppShell>
     );
   }

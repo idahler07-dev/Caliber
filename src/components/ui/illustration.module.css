@@ -1,0 +1,84 @@
+/* ArtCard. The words column can't go below its longest word or button, so the drawing shrinks before they meet. */
+.card {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--art-paper);
+  color: var(--ink);
+  --art-share: 42cqi;
+}
+.card[data-size="feature"] { --art-share: 48cqi; }
+.card[data-tone="paper"] { box-shadow: inset 0 0 0 1px var(--line-subtle); }
+.card[data-tone="sand"] { background: var(--art-sand); }
+.card[data-tone="amber"] { background: var(--art-amber); }
+.card[data-tone="graphite"] { background: var(--art-graphite); color: var(--on-night); }
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, var(--art-share));
+  align-items: center;
+  column-gap: 12px;
+  min-height: 8.75rem;
+  padding: 20px 8px 20px 20px;
+}
+.card[data-size="feature"] .inner { min-height: 12rem; }
+
+.words { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; align-self: stretch; justify-content: center; }
+.title { font-size: 1rem; line-height: 1.5rem; font-weight: 600; letter-spacing: -0.008em; text-wrap: balance; }
+.card[data-size="feature"] .title { font-size: 1.25rem; line-height: 1.75rem; letter-spacing: -0.015em; }
+.line { margin-top: 4px; font-size: .875rem; line-height: 1.25rem; color: var(--ink-2); }
+.card[data-tone="graphite"] .line { color: var(--on-night-muted); }
+.extra { width: 100%; margin-top: 12px; }
+.action { margin-top: 16px; }
+.art { min-width: 0; pointer-events: none; }
+.art svg { max-height: 15rem; }
+
+/* The whole card is the link. */
+.whole::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.whole:focus-visible { outline: none; }
+.card:has(.whole:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@container (min-width: 34rem) {
+  .inner { padding: 24px 16px 24px 24px; }
+  .card[data-size="feature"] .inner { min-height: 14rem; }
+}
+/* rem, so larger text or zoom also counts. Below this a drawing is only a smudge. */
+@container (max-width: 15rem) {
+  .inner { grid-template-columns: minmax(0, 1fr); padding-right: 20px; }
+  .art { display: none; }
+}
+
+/* Motion: each plays once and ends on the finished drawing. Without it the drawing is simply complete. */
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .card:hover [data-art="graph"] [data-part="move"] path { animation: art-draw 620ms ease-in-out; }
+    .card:hover [data-art="layers"] [data-part="move"] { animation: art-shift 490ms ease-in-out; }
+    .card[data-size="support"]:hover .art svg { animation: art-lift 350ms ease-in-out; }
+  }
+  .card:has(:focus-visible) [data-art="graph"] [data-part="move"] path { animation: art-draw 620ms ease-in-out; }
+  .card:has(:focus-visible) [data-art="layers"] [data-part="move"] { animation: art-shift 490ms ease-in-out; }
+  .card[data-size="support"]:has(:focus-visible) .art svg { animation: art-lift 350ms ease-in-out; }
+
+  .card[data-art-entry] :is([data-coin], [data-glint]) { transform-box: fill-box; transform-origin: center; }
+  @media (scripting: enabled) {
+    .card[data-art-entry]:not([data-played]) [data-coin] { visibility: hidden; }
+  }
+  .card[data-played] [data-coin="1"] { --way: 1; animation: art-coin 530ms 100ms backwards; }
+  .card[data-played] [data-coin="2"] { --way: -1; animation: art-coin 530ms 690ms backwards; }
+  .card[data-played] [data-glint] { animation: art-glint 340ms 1120ms ease-in-out backwards; }
+}
+@keyframes art-draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+@keyframes art-shift { 50% { transform: translate(5px, -1px); } }
+@keyframes art-lift { 50% { translate: 0 -3px; } }
+@keyframes art-coin {
+  from { transform: translate(calc(var(--way) * -10px), -300px) rotate(calc(var(--way) * -7deg)); animation-timing-function: cubic-bezier(.36, .06, .67, .46); }
+  69% { transform: translate(calc(var(--way) * -2px), -14px) rotate(calc(var(--way) * 2.6deg)); animation-timing-function: cubic-bezier(.18, .75, .28, 1); }
+  81% { transform: translateY(-1.4px) rotate(calc(var(--way) * .85deg)); animation-timing-function: cubic-bezier(.23, 1, .32, 1); }
+  to { transform: none; }
+}
+@keyframes art-glint {
+  from { transform: scale(.55) rotate(-12deg); opacity: .7; }
+  46% { transform: scale(1.23); }
+  to { transform: none; opacity: 1; }
+}

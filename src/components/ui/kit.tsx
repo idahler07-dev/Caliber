@@ -113,7 +113,7 @@ export function IconButton({
   tooltip = true,
   ...props
 }: React.ComponentProps<"button"> & { label: string; size?: "sm" | "md" | "lg"; tooltip?: boolean }) {
-  const box = { sm: "size-8 rounded-sm [&_svg]:size-4", md: "size-11 rounded-sm md:size-9 [&_svg]:size-5", lg: "size-11 rounded-md md:size-10 [&_svg]:size-5" }[size];
+  const box = { sm: "size-8 rounded-full [&_svg]:size-4", md: "size-11 rounded-full md:size-10 [&_svg]:size-5", lg: "size-11 rounded-full md:size-10 [&_svg]:size-5" }[size];
   const btn = (
     <button
       type="button"
@@ -162,7 +162,7 @@ export function MenuItem({
   return (
     <MenuPrimitive.Item
       className={cn(
-        "flex h-9 cursor-pointer items-center gap-2.5 rounded-sm px-2.5 text-body-sm outline-none select-none data-highlighted:bg-surface-2 data-disabled:text-ink-faint",
+        "flex h-11 cursor-pointer items-center gap-2.5 rounded-sm px-2.5 text-body-sm md:h-10 outline-none select-none data-highlighted:bg-surface-2 data-disabled:text-ink-faint",
         danger ? "text-bad-ink" : "text-ink",
         className,
       )}
@@ -461,7 +461,7 @@ export function Avatar({ name, src, size = 32, className }: { name: string; src?
     .join("");
   return (
     <span
-      className={cn("inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-tint-sage font-semibold text-ink-2", className)}
+      className={cn("inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 font-semibold text-ink", className)}
       style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }}
       aria-label={name}
       role="img"
