@@ -197,7 +197,8 @@ export default async function HomePage() {
               {greeting}, <span className="text-ink-muted">{firstName}</span>
             </h1>
             <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted @min-[540px]:mt-2">
-              {dateLabel}
+              <span className="hidden @min-[340px]:inline">{dateLabel}</span>
+              <span className="@min-[340px]:hidden">{formatInTimeZone(now, tz, "EEE, MMM d")}</span>
               {classOf ? <span className="num rounded-full border border-line bg-surface px-2 py-px text-[12px] text-ink-2">Class of &rsquo;{String(classOf).slice(-2)}</span> : null}
             </p>
           </div>
