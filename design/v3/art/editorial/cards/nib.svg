@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+<g transform="translate(58 52) scale(.78)">
+<g transform="translate(0 0)">
+<path fill="#ed540d" d="M66 0Q1 18 1 78A35 35 0 1 0 32 43Q38 22 71 11Z"/>
+</g>
+<g transform="translate(86 0)">
+<path fill="#ed540d" d="M66 0Q1 18 1 78A35 35 0 1 0 32 43Q38 22 71 11Z"/>
+</g>
+</g>
+<g transform="translate(239 173) rotate(39)">
+<rect x="-25" y="-187" width="50" height="112" rx="16" fill="#1d1b19"/>
+<rect x="-25" y="-96" width="50" height="9" rx="0" fill="#eaca9e"/>
+<rect x="-19" y="-78" width="38" height="13" rx="0" fill="#ed540d"/>
+<path fill="#24221f" d="M-18-62H18L27-36L0 0L-27-36Z"/>
+<circle cx="0" cy="-39" r="6" fill="#fff1d9"/>
+<path fill="none" stroke="#fff1d9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M0-37V-3"/>
+<rect x="-15" y="-164" width="5" height="57" rx="2" fill="#fff1d9"/>
+</g>
+<g data-part="move">
+<path fill="none" stroke="#ed540d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M44 191C127 204 216 131 177 145C153 153 104 225 172 201Q198 190 210 170Q198 203 239 173"/>
+</g>
+</svg>
