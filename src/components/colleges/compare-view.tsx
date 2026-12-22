@@ -483,7 +483,7 @@ function CompareStack({ colleges, onRemove, you }: { colleges: CompareCollegePro
       {KEY_ROWS.map((row) => (
         <section key={row} aria-label={KEY_LABEL[row].label} className="border-t px-5 py-5">
           <h3 className="text-sm font-medium text-ink">
-            {KEY_LABEL[row].label} <span className="font-normal text-muted-foreground">· {KEY_LABEL[row].hint}</span>
+            <span>{KEY_LABEL[row].label}</span> <span className="font-normal text-muted-foreground">· {KEY_LABEL[row].hint}</span>
           </h3>
           <ul className="mt-3 flex flex-col gap-4">
             {colleges.map((c) => {
