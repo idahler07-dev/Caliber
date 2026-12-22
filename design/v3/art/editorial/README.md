@@ -6,7 +6,7 @@ Open [preview.html](preview.html) locally to see the two studies. The controls a
 
 ## Placement for Claude
 
-- Use one prominent illustration per view, or two equally important subjects. Pink and blue distinguish the question bank subjects. Keep the names visible and set white copy on the darker end. Amber belongs to college costs here.
+- Use one prominent illustration per view, or two equally important subjects. Warm paper with a marked passage represents Reading and Writing. Graphite and a tangerine curve represent Math. Keep the names visible and set dark copy on paper and white on graphite. Amber belongs to college costs here.
 - Give secondary cards a smaller tonal illustration from [quiet](quiet). Put a pale decorative mark in each metric. Keep foreground labels and values dark. No illustration on every row, field or button.
 - [Cards](cards) use a 400 × 240 canvas. Center vertically on the right, roughly half the width on a feature and 40–42% on a supporting card. Keep the entire subject visible. Only the abstract background bands extend off the edges. The coins enter from the top. Reserve more room for text under zoom.
 - [Controls](controls) use a separate 24-unit currentColor drawing. [UI sheet](ui.png) shows 44, 24 and 16px. Provide labels on real controls. All SVGs are decorative.
@@ -14,14 +14,14 @@ Open [preview.html](preview.html) locally to see the two studies. The controls a
 
 ## Motion
 
-Only the college costs example plays on entry, once when 70% visible. Two coins land separately, 530ms each with 60ms between them. They show an illustration, not an accumulating price. On hover or keyboard focus the math curve draws in 620ms, the pen shifts in 490ms, and supporting artwork can lift 3px in 350ms. The shared motion guard skips competing triggers. Nothing loops. Reduced motion leaves the complete image visible. Keep metrics still. If a dial ever communicates a real score its angle must be bound to that score.
+Only the college costs example plays on entry, once when 70% visible. Two coins land separately, 530ms each with 60ms between them. They show an illustration, not an accumulating price. On hover or keyboard focus the math curve draws in 620ms, the flourish shifts in 490ms, and supporting artwork can lift 3px in 350ms. The shared motion guard skips competing triggers. Nothing loops. Reduced motion leaves the complete image visible. Keep metrics still. If a dial ever communicates a real score its angle must be bound to that score.
 
 ## File keys
 
 | Key | Subject |
 |---|---|
 | campus | College gate and tower |
-| layers | Reading passage and pencil |
+| layers | Marked passage and handwritten flourish |
 | nib | Essay and handwriting |
 | answers | Daily practice checklist |
 | flag | Short goal pennant |

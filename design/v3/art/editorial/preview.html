@@ -3,58 +3,39 @@
 section>svg{position:absolute;right:0;width:56%;z-index:-1;overflow:visible;top:50%;transform:translateY(-50%)}section h2{font-size:22px;line-height:1.14;letter-spacing:-.7px;font-weight:620;max-width:49%}
 button{background:#fff;color:#211e22;border:0;border-radius:40px;height:44px;display:flex;align-items:center;gap:12px;font:600 14px Geist,Arial;padding:0 19px;cursor:pointer}button:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:1.8px 1.8px 0 0}button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .hero{justify-content:space-between;color:white;background:linear-gradient(108deg,var(--left) 0%,var(--left) 32%,var(--right) 91%)}.hero:before,.hero:after{content:'';position:absolute;z-index:-2;inset:auto -16% -55% 22%;height:84%;background:linear-gradient(100deg,transparent 5%,var(--wave));border-radius:50%;transform:rotate(-17deg)}.hero:after{bottom:-67%;transform:rotate(-8deg);background:linear-gradient(90deg,transparent 10%,#ffffff55)}
-.layers{--left:#a32a68;--right:#f484b5;--wave:#8f236c}.graph{--left:#105baa;--right:#56bdf8;--wave:#2846d8}.receipt{--left:#81341d;--right:#ffa451;--wave:#c4450a}
+.layers{color:#1d1b19;background:#ffddbb}.graph{background:#242320}.hero:is(.layers,.graph):before,.hero:is(.layers,.graph):after{display:none}
+.layers button{background:#201f1c;color:white}.hero:is(.layers,.graph) button{border-radius:12px}.hero:is(.layers,.graph) button:after{display:none}.hero.layers .rail{background:#e9b887}.hero.layers .rail i{background:#b33506}.hero.graph .rail i{background:#ff802f}.hero:is(.layers,.graph) h2{font-size:24px;letter-spacing:-.9px}
+.receipt{--left:#81341d;--right:#ffa451;--wave:#c4450a}
 .hero p{font-size:14px;font-weight:500}.rail{width:44%;height:6px;background:#ffffff4f;border-radius:8px;margin:11px 0 6px}.rail i{display:block;background:#fff;border-radius:8px;height:100%}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #e3e0db;border-radius:18px;overflow:hidden}.stat{isolation:isolate;position:relative;padding:21px;overflow:hidden;border-right:1px solid #eceae7}.stat:last-child{border:none}.stat svg{position:absolute;bottom:9px;right:10px;width:46px;height:46px;color:#eae8e4;z-index:-1}.stat span{font-weight:500;color:#625d59;font-size:14px}.stat strong{display:block;font-size:30px;letter-spacing:-1px;margin-top:6px;font-weight:560}
 .soft{height:140px;border:1px solid #e6e3de;background:linear-gradient(112deg,#fff 42%,#faf7f2)}.soft>svg{width:40%;right:1%}.soft h2{font-size:18px;max-width:59%;letter-spacing:-.45px}.soft button{height:44px;background:transparent;padding:0;color:#595653;font-size:14px;font-weight:500;margin-top:5px}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,1000px);padding:14px;margin:auto}.gallery section:not(.hero){background:#fffaf2;height:206px}.gallery section:not(.hero) button{background:#1c1918;color:white;margin-top:20px}
 @media(max-width:760px){main{padding:22px 16px;border-radius:0}h1{font-size:26px;margin-bottom:16px}.grid,.gallery{grid-template-columns:1fr;gap:12px}section{height:186px;padding:17px;border-radius:16px}.hero h2,section h2{font-size:19px}.hero p{font-size:13px}.stats{grid-template-columns:1fr 1fr}.stat{padding:15px;border-bottom:1px solid #eee}.stat:nth-child(even){border-right:0}.stat:nth-child(n+3){border-bottom:0}.stat span{font-size:13px}.stat strong{font-size:25px}.stat svg{width:36px;height:36px}.soft{height:115px}.soft>svg{width:42%}h3{font-size:19px;margin:22px 0 11px}.gallery section:not(.hero){height:158px}}
 @media(max-width:349px){.hero p{font-size:12px}section h2,.hero h2{font-size:17px}section{padding:14px}button{font-size:13px;padding:0 12px}.stat{padding:10px}.stat span{font-size:12px}section>svg{width:51%}}
-.receipt.hero>svg{width:min(51%,360px)}.hero>svg{width:53%}.graph.hero>svg{width:55%}.hero h2{max-width:46%}.hero .rail{min-width:120px}@media(max-width:760px){section:not(.soft)>svg{width:49%}.hero h2{font-size:18px;max-width:48%}section:not(.soft) h2{max-width:46%}.gallery button{padding:0 12px;gap:7px}.receipt.hero>svg{width:51%}}@media(max-width:349px){.hero h2{font-size:17px}.hero .rail{min-width:106px}.gallery button{font-size:12px}}</style><body><main><h1>Question bank</h1><div class="grid"><section class="hero layers"><h2>Reading &amp; Writing</h2><div><p>38 of 120 solved</p><div class="rail" style="width:100%"><i style="width:32%"></i></div></div><button>Open</button><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
-<g transform="rotate(-8 209 142)">
-<path fill="#882564" d="M45 181L76 58Q148 44 201 88Q255 47 336 54L364 177Q276 164 213 211H191Q137 174 45 181"/>
-<path fill="#ffacd1" d="M49 166L81 52Q150 42 204 84Q256 41 329 46L355 164Q274 149 200 204Q126 160 49 166"/>
-<path fill="#ffe3ed" d="M65 152L92 37Q162 33 204 83L200 198Q155 153 65 152"/>
-<path fill="#fff5fa" d="M200 198L204 83Q251 31 312 41L340 151Q263 140 200 198"/>
-<path fill="#ffbad7" d="M200 198L204 83Q245 35 257 35Q216 83 200 198"/>
-<path fill="#fff" d="M200 198Q226 67 286 21Q286 56 316 121Q249 126 200 198"/>
-<path fill="none" stroke="#b55c8d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M110 67Q152 67 179 94M104 84Q136 83 174 109M95 122Q133 120 169 143"/>
-<path fill="#f2458c" d="M99 95Q142 97 175 119L173 133Q139 113 94 110Z"/>
-<path fill="#d72c76" d="M118 153L144 160L135 201L125 185L106 193Z"/>
+.receipt.hero>svg{width:min(51%,360px)}.hero>svg{width:53%}.graph.hero>svg{width:55%}.hero h2{max-width:46%}.hero .rail{min-width:120px}@media(max-width:760px){section:not(.soft)>svg{width:49%}.hero h2{font-size:18px;max-width:48%}section:not(.soft) h2{max-width:46%}.gallery button{padding:0 12px;gap:7px}.receipt.hero>svg{width:51%}}@media(max-width:349px){.hero h2{font-size:17px}.hero .rail{min-width:106px}.gallery button{font-size:12px}}@media(max-width:760px){.hero:is(.layers,.graph) h2{font-size:20px;max-width:46%}}.hero:is(.layers,.graph) button:focus-visible{outline-color:#ed540d}</style><body><main><h1>Question bank</h1><div class="grid"><section class="hero layers"><h2>Reading &amp; Writing</h2><div><p>38 of 120 solved</p><div class="rail" style="width:100%"><i style="width:32%"></i></div></div><button>Practice</button><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+<g transform="rotate(-9 200 120)">
+<rect x="97" y="29" width="217" height="186" rx="12" fill="#1d1b19"/>
+<rect x="87" y="20" width="217" height="186" rx="12" fill="#fffaf0" stroke="#1d1b19" stroke-width="5"/>
+<path fill="#ee530a" d="M235 18h40v70l-20-14-20 14Z"/>
+<path fill="#1d1b19" d="M144 42q-32 10-32 39a17 17 0 1 0 17-17q4-10 19-15ZM188 42q-32 10-32 39a17 17 0 1 0 17-17q4-10 19-15Z"/>
+<path fill="#ffd29f" d="M106 113l159-5-5 22-151 3 6-11Z"/>
+<path stroke="#27221c" stroke-width="6" stroke-linecap="round" d="M118 121H246M118 145H269"/>
 </g>
-<g transform="translate(93 34) scale(0.64)">
-<path fill="#fff" d="M0-16Q2-2 15 0Q2 2 0 16Q-2 2-15 0Q-2-2 0-16"/>
-</g>
-<g transform="translate(62 72) scale(0.37)">
-<path fill="#fff" d="M0-16Q2-2 15 0Q2 2 0 16Q-2 2-15 0Q-2-2 0-16"/>
-</g>
-<g data-part="move">
-<g transform="translate(248 130) rotate(-48)">
-<path fill="#ffb5cb" d="M0 0L42-15H145Q161-15 161 0Q161 15 145 15H42Z"/>
-<path fill="#722454" d="M0 0L17-6V6Z"/>
-<rect x="42" y="-15" width="101" height="30" rx="0" fill="#a52c75"/>
-<rect x="42" y="-15" width="101" height="10" rx="0" fill="#de519f"/>
-<rect x="128" y="-15" width="10" height="30" rx="0" fill="#fff0ed"/>
-</g>
-</g>
+<g data-part="move"><path d="M38 207C120 220 252 161 214 159S137 233 235 203Q260 195 283 171Q260 205 319 182L361 160" fill="none" stroke="#e94d08" stroke-width="10" stroke-linecap="round"/></g>
 </svg>
-</section><section class="hero graph"><h2>Math</h2><div><p>24 of 100 solved</p><div class="rail" style="width:100%"><i style="width:24%"></i></div></div><button>Open</button><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
-<path fill="none" stroke="#91d2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M86 35V207M124 35V207M162 35V207M200 35V207M238 35V207M276 35V207M314 35V207M65 56H335M65 88H335M65 120H335M65 152H335M65 184H335"/>
-<path fill="none" stroke="#124a99" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M52 120H352M200 213V28"/>
-<path fill="#124a99" d="M343 109L365 120L343 131ZM189 36L200 15L211 36Z"/>
-<g transform="translate(70 52) scale(0.85)">
-<path fill="#fff" d="M0-16Q2-2 15 0Q2 2 0 16Q-2 2-15 0Q-2-2 0-16"/>
-</g>
-<g transform="translate(330 174) scale(0.61)">
-<path fill="#fff" d="M0-16Q2-2 15 0Q2 2 0 16Q-2 2-15 0Q-2-2 0-16"/>
-</g>
+</section><section class="hero graph"><h2>Math</h2><div><p>24 of 100 solved</p><div class="rail" style="width:100%"><i style="width:24%"></i></div></div><button>Practice</button><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+<path fill="none" stroke="#514d47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M86 35V207M124 35V207M162 35V207M200 35V207M238 35V207M276 35V207M314 35V207M65 56H335M65 88H335M65 120H335M65 152H335M65 184H335"/>
+<path fill="none" stroke="#fff4df" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M52 120H352M200 213V28"/>
+<path fill="#fff4df" d="M343 109L365 120L343 131ZM189 36L200 15L211 36Z"/>
+
+
 <g data-part="move">
-<path fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M98 54Q200 324 302 54"/>
-<circle cx="98" cy="54" r="13" fill="#19469a"/>
-<circle cx="302" cy="54" r="13" fill="#19469a"/>
+<path fill="none" stroke="#ff802f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M98 54Q200 324 302 54"/>
+<circle cx="98" cy="54" r="13" fill="#ff802f"/>
+<circle cx="302" cy="54" r="13" fill="#ff802f"/>
 <circle cx="98" cy="54" r="6" fill="#fff"/>
 <circle cx="302" cy="54" r="6" fill="#fff"/>
-<circle cx="200" cy="189" r="11" fill="#2145cb"/>
+<circle cx="200" cy="189" r="11" fill="#ff802f"/>
 <circle cx="200" cy="189" r="5" fill="#fff"/>
 </g>
 </svg>
@@ -259,7 +240,7 @@ function play(box){
    const curve=box.querySelector('[data-part=move] path'),n=curve.getTotalLength();
    anim(curve,[{strokeDasharray:n+' '+n,strokeDashoffset:n},{strokeDasharray:n+' '+n,strokeDashoffset:0}],620)
  }else if(box.matches('.layers.hero')){
-   anim(box.querySelector('[data-part=move]'),[{transform:'translate(0,0)'},{transform:'translate(5px,-6px)'},{transform:'translate(0,0)'}],490)
+   anim(box.querySelector('[data-part=move]'),[{transform:'translate(0,0)'},{transform:'translate(5px,-1px)'},{transform:'translate(0,0)'}],490)
  }else if(box.matches('.soft')){
    anim(box.querySelector('svg'),[{translate:'0 0'},{translate:'0 -3px'},{translate:'0 0'}],350)
  }
