@@ -1,0 +1,35 @@
+.reading {
+  --wash: #ffdfc4;
+  --wave: #ffab6b;
+  --crest: #ffffff55;
+  background: linear-gradient(108deg, var(--surface) 32%, var(--wash) 91%);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.math {
+  --wave: #514e49;
+  --crest: #ffffff18;
+  background: linear-gradient(108deg, #111 32%, #383530 91%);
+}
+
+/* Both curves sit behind the artwork and fade before the copy. */
+:is(.reading, .math)::before,
+:is(.reading, .math)::after {
+  content: "";
+  position: absolute;
+  z-index: -20;
+  inset: auto -16% -55% 22%;
+  height: 84%;
+  border-radius: 50%;
+  background: linear-gradient(100deg, transparent 5%, var(--wave));
+  transform: rotate(-17deg);
+}
+
+:is(.reading, .math)::after {
+  bottom: -67%;
+  transform: rotate(-8deg);
+  background: linear-gradient(90deg, transparent 10%, var(--crest));
+}
+
+.math::before { bottom: -66%; }
+.math::after { bottom: -76%; }

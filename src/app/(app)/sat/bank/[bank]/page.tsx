@@ -44,8 +44,8 @@ export default async function BankPage({ params }: { params: Promise<{ bank: str
         {b.line} · {(rw.total + math.total).toLocaleString("en-US")} questions
       </p>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <BankCard href={`/sat/bank/${bank}/reading-writing`} title="Reading and Writing" solved={rw.solved} total={rw.total} art={<ReadingArt className="h-full w-full" />} />
-        <BankCard href={`/sat/bank/${bank}/math`} title="Math" solved={math.solved} total={math.total} art={<MathArt className="h-full w-full" />} />
+        <BankCard subject="reading" href={`/sat/bank/${bank}/reading-writing`} title="Reading and Writing" solved={rw.solved} total={rw.total} art={<ReadingArt className="h-full w-full" />} />
+        <BankCard subject="math" href={`/sat/bank/${bank}/math`} title="Math" solved={math.solved} total={math.total} art={<MathArt className="h-full w-full" />} />
       </div>
     </div>
   );

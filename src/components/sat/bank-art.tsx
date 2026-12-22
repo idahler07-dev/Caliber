@@ -1,48 +1,48 @@
-/* Card art for the two question bank sections: drawn, not icons. A page of text with one
-   highlighted phrase for Reading and Writing, and a plotted curve for Math. */
-
 export function ReadingArt({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 260 180" className={className} aria-hidden="true" fill="none">
-      <defs>
-        <linearGradient id="rw-page" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#304462" />
-          <stop offset="1" stopColor="#1b2c3b" />
-        </linearGradient>
-      </defs>
-      <g transform="rotate(-8 150 100)">
-        <rect x="86" y="30" width="150" height="176" rx="14" fill="#15181d" opacity=".6" transform="translate(10 10)" />
-        <rect x="86" y="30" width="150" height="176" rx="14" fill="url(#rw-page)" stroke="rgba(255,255,255,.14)" />
-        <rect x="106" y="54" width="78" height="7" rx="3.5" fill="rgba(255,255,255,.55)" />
-        {[78, 94, 110, 142, 158].map((y, i) => (
-          <rect key={y} x="106" y={y} width={[110, 96, 104, 108, 70][i]} height="5" rx="2.5" fill="rgba(255,255,255,.2)" />
-        ))}
-        <rect x="104" y="122" width="54" height="11" rx="3" fill="#ff641a" opacity=".9" />
-        <rect x="162" y="125" width="52" height="5" rx="2.5" fill="rgba(255,255,255,.2)" />
-        <rect x="216" y="119" width="2" height="17" rx="1" fill="#fff" />
+    <svg className={className} viewBox="0 0 400 240" aria-hidden="true">
+      <g transform="rotate(-8 209 142)">
+        <path fill="#211f1d" d="M45 181L76 58Q148 44 201 88Q255 47 336 54L364 177Q276 164 213 211H191Q137 174 45 181"/>
+        <path fill="#fda265" d="M49 166L81 52Q150 42 204 84Q256 41 329 46L355 164Q274 149 200 204Q126 160 49 166"/>
+        <path fill="#fff2de" d="M65 152L92 37Q162 33 204 83L200 198Q155 153 65 152"/>
+        <path fill="#ffdcc0" d="M200 198L204 83Q251 31 312 41L340 151Q263 140 200 198"/>
+        <path fill="#ffb479" d="M200 198L204 83Q245 35 257 35Q216 83 200 198"/>
+        <path fill="#fff" d="M200 198Q226 67 286 21Q286 56 316 121Q249 126 200 198"/>
+        <path fill="none" stroke="#504239" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" d="M110 67Q152 67 179 94M104 84Q136 83 174 109M95 122Q133 120 169 143"/>
+        <path fill="#ff8a42" d="M99 95Q142 97 175 119L173 133Q139 113 94 110Z"/>
+        <path fill="#ea580c" d="M118 153L144 160L135 201L125 185L106 193Z"/>
+      </g>
+      <g transform="translate(93 34) scale(0.64)">
+        <path fill="#ea580c" d="M0-16Q2-2 15 0Q2 2 0 16Q-2 2-15 0Q-2-2 0-16"/>
+      </g>
+      <g transform="translate(62 72) scale(0.37)">
+        <path fill="#ea580c" d="M0-16Q2-2 15 0Q2 2 0 16Q-2 2-15 0Q-2-2 0-16"/>
+      </g>
+      <g data-part="move">
+        <g transform="translate(248 130) rotate(-48)">
+          <path fill="#ffc792" d="M0 0L42-15H145Q161-15 161 0Q161 15 145 15H42Z"/>
+          <path fill="#191817" d="M0 0L17-6V6Z"/>
+          <rect x="42" y="-15" width="101" height="30" rx="0" fill="#c2410c"/>
+          <rect x="42" y="-15" width="101" height="10" rx="0" fill="#ff7424"/>
+          <rect x="128" y="-15" width="10" height="30" rx="0" fill="#fff5eb"/>
+        </g>
       </g>
     </svg>
   );
 }
 
 export function MathArt({ className }: { className?: string }) {
-  const grid = [0, 1, 2, 3, 4, 5, 6];
   return (
-    <svg viewBox="0 0 260 180" className={className} aria-hidden="true" fill="none">
-      <g stroke="rgba(255,255,255,.08)">
-        {grid.map((i) => (
-          <line key={`v${i}`} x1={70 + i * 30} y1="10" x2={70 + i * 30} y2="190" />
-        ))}
-        {grid.map((i) => (
-          <line key={`h${i}`} x1="60" y1={10 + i * 30} x2="260" y2={10 + i * 30} />
-        ))}
+    <svg className={className} viewBox="0 0 320 256" aria-hidden="true">
+      <path fill="none" stroke="#ffffff" opacity=".22" strokeWidth="1.6" d="M40 26V230M80 26V230M120 26V230M200 26V230M240 26V230M280 26V230M18 44H302M18 84H302M18 164H302M18 204H302" />
+      <path stroke="#ece8df" strokeWidth="4" strokeLinecap="round" d="M12 124H300M160 238V24" />
+      <path fill="#ece8df" d="M296 116L312 124L296 132ZM152 27L160 11L168 27Z" />
+      <path d="M43 44Q160 364 277 44" fill="none" stroke="white" strokeWidth="11" strokeLinecap="round" />
+      <g fill="#fff" stroke="#ff701f" strokeWidth="7">
+        <circle cx="43" cy="44" r="10" />
+        <circle cx="277" cy="44" r="10" />
+        <circle cx="160" cy="204" r="10" />
       </g>
-      <line x1="60" y1="130" x2="260" y2="130" stroke="rgba(255,255,255,.35)" strokeWidth="1.5" />
-      <line x1="130" y1="0" x2="130" y2="190" stroke="rgba(255,255,255,.35)" strokeWidth="1.5" />
-      <path d="M78 190 L250 48" stroke="rgba(255,255,255,.7)" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M86 20 Q160 250 238 20" stroke="#ff641a" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx="216" cy="75.6" r="7" fill="#ff641a" stroke="#15181d" strokeWidth="3" />
-      <circle cx="148.5" cy="131.8" r="6" fill="#fff" stroke="#15181d" strokeWidth="3" />
     </svg>
   );
 }

@@ -2,32 +2,42 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-/** The dark card used across the question bank: title, solved count and progress, Open, and drawn art on the right. */
-export function BankCard({ href, title, line, solved, total, art }: { href: string; title: string; line?: string; solved: number; total: number; art: ReactNode }) {
+import { cn } from "@/lib/utils";
+import styles from "./subject.module.css";
+
+export function BankCard({ href, title, line, solved, total, art, subject }: { subject?: "reading" | "math"; href: string; title: string; line?: string; solved: number; total: number; art: ReactNode }) {
+  const light = subject === "reading";
   const pct = total ? Math.round((solved / total) * 100) : 0;
   return (
     <Link
       href={href}
-      className="group relative isolate flex min-h-[184px] overflow-hidden rounded-[20px] bg-linear-to-br from-night to-night-2 p-5 text-white no-underline shadow-[0_1px_0_rgba(255,255,255,.06)_inset,0_10px_30px_-18px_rgba(17,17,17,.6)] transition-transform duration-200 hover:-translate-y-0.5 md:min-h-[196px] md:p-6"
+      className={cn(
+        "group relative isolate flex min-h-[184px] overflow-hidden rounded-[20px] p-5 no-underline motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 md:min-h-[196px] md:p-6",
+        light ? "text-ink" : "text-white",
+        subject ? styles[subject] : "bg-linear-to-br from-night to-night-2 shadow-[0_1px_0_rgba(255,255,255,.06)_inset,0_10px_30px_-18px_rgba(17,17,17,.6)]",
+      )}
     >
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[60%] transition-transform duration-300 group-hover:scale-[1.03]">
+      <span aria-hidden="true" className={cn(
+        "pointer-events-none absolute inset-y-0 right-0 -z-10 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]",
+        subject === "math" ? "w-[51%] right-[1.5%] py-2" : subject ? "w-[51%]" : "w-[60%]",
+      )}>
         {art}
       </span>
-      <span className="flex w-[58%] flex-col md:w-[54%]">
-        <span className="text-[20px] leading-7 font-semibold tracking-[-0.01em]">{title}</span>
-        {line ? <span className="text-[13px] leading-5 text-white/75">{line}</span> : null}
-        <span className="num mt-3 flex items-baseline justify-between gap-2 text-[13px] text-white/80">
+      <span className={cn("flex flex-col", subject === "math" ? "w-[46%]" : subject ? "w-[50%]" : "w-[58%] md:w-[54%]")}>
+        <span className={cn("text-balance text-[20px] leading-6 font-semibold tracking-[-0.02em]", subject && "min-h-12")}>{title}</span>
+        {line ? <span className="text-[13px] leading-5 opacity-80">{line}</span> : null}
+        <span className={cn("num mt-3 flex flex-wrap items-baseline justify-between gap-x-1 text-[12px] sm:text-[13px]", light ? "text-ink-2" : "text-white/80")}>
           <span>
             {solved.toLocaleString("en-US")} of {total.toLocaleString("en-US")} solved
           </span>
           <span>{pct}%</span>
         </span>
-        <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/15">
-          <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.max(pct, solved ? 2 : 0)}%` }} />
+        <span className={cn("mt-2 mb-4 block h-1.5 overflow-hidden rounded-full", light ? "bg-ink/10" : "bg-white/15")}>
+          <span className={cn("block h-full rounded-full", light ? "bg-brand-deep" : "bg-brand")} style={{ width: `${Math.max(pct, solved ? 2 : 0)}%` }} />
         </span>
-        <span className="mt-auto inline-flex h-9 w-fit items-center gap-1 rounded-full bg-white pr-3 pl-4 text-[14px] font-medium text-ink shadow-[0_1px_2px_rgba(0,0,0,.2)] max-md:mt-5">
+        <span className={cn("mt-auto inline-flex min-h-11 w-fit items-center gap-1 rounded-full pr-3 pl-4 text-[14px] font-medium shadow-sm", light ? "bg-ink text-white" : "bg-white text-ink")}>
           Open
-          <ChevronRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+          <ChevronRight className="size-4 motion-safe:transition-transform duration-150 motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
         </span>
       </span>
     </Link>
