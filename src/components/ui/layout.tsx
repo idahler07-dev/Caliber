@@ -202,16 +202,38 @@ const APPLY_TABS = [
   { href: "/essays", label: "Essays" },
   { href: "/money", label: "Money" },
 ];
-const PRIMARY_SAT = ["/sat", "/sat/practice", "/sat/progress"];
 const SAT_TABS = [
   { href: "/sat", label: "Overview" },
   { href: "/sat/bank", label: "Bank" },
-  { href: "/sat/vocab", label: "Vocab" },
-  { href: "/sat/practice", label: "Focus" },
+  { href: "/sat/practice", label: "Practice" },
   { href: "/sat/tests", label: "Tests" },
   { href: "/sat/review", label: "Review" },
+  { href: "/sat/vocab", label: "Vocab" },
   { href: "/sat/progress", label: "Progress" },
 ];
+
+function SatSections({ current }: { current?: string }) {
+  const strip = React.useRef<HTMLElement>(null);
+  React.useLayoutEffect(() => {
+    const nav = strip.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active) return;
+    // Only scroll the tab strip. Leave the document and any score anchor untouched.
+    nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+  }, [current]);
+  return (
+    <nav ref={strip} aria-label="Section" className="no-scrollbar relative -mx-5 mt-3 flex scroll-px-5 gap-6 overflow-x-auto border-b border-line px-5 [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-16px),transparent)] md:hidden">
+      {SAT_TABS.map((t) => (
+        <a key={t.href} href={t.href} aria-current={current === t.href ? "page" : undefined}
+          className={cn("flex min-h-11 shrink-0 items-center border-b-2 text-sm font-medium no-underline focus-visible:outline-offset-[-3px]",
+            current === t.href ? "border-ink font-semibold text-ink" : "border-transparent text-ink-2")}>
+          {t.label}
+        </a>
+      ))}
+      <a href="/sat#scores" className="flex min-h-11 shrink-0 items-center text-sm font-medium text-ink-2 no-underline">Scores</a>
+    </nav>
+  );
+}
 
 export function PageHeader({
   title,
@@ -243,21 +265,7 @@ export function PageHeader({
         {aside && <div className="flex shrink-0 items-center gap-2 max-md:[&>*]:flex-1">{aside}</div>}
       </div>
       {tabs === SAT_TABS ? (
-        <nav aria-label="Section" className="mt-4 flex items-center gap-1 border-b md:hidden">
-          {SAT_TABS.filter((t) => PRIMARY_SAT.includes(t.href)).map((t) => (
-            <a key={t.href} href={t.href} aria-current={current === t.href ? "page" : undefined}
-              className={cn("flex min-h-11 flex-1 items-center justify-center border-b-2 text-[13px] font-semibold no-underline",
-                current === t.href ? "border-ink text-ink" : "border-transparent text-ink-2")}>
-              {t.label}
-            </a>
-          ))}
-          <select aria-label="More SAT pages" value={current && !PRIMARY_SAT.includes(current) ? current : ""} onChange={(e) => { const href = e.target.value; e.target.value = current && !PRIMARY_SAT.includes(current) ? current : ""; location.href = href; }}
-            className="min-h-11 w-[26%] min-w-0 bg-transparent text-[13px] font-semibold text-ink">
-            <option value="" disabled>More</option>
-            {SAT_TABS.filter((t) => !PRIMARY_SAT.includes(t.href)).map((t) => <option key={t.href} value={t.href}>{t.label}</option>)}
-            <option value="/sat#scores">Scores</option>
-          </select>
-        </nav>
+        <SatSections current={current} />
       ) : tabs ? (
 
         <nav

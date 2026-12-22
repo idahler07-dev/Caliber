@@ -1,25 +1,31 @@
 import Link from "next/link";
+import { BookOpen, ChevronDown, Sigma } from "lucide-react";
 import type { progress } from "@/server/sat";
 
 type Skills = Awaited<ReturnType<typeof progress>>["bySkill"];
 
 export function SkillGroups({ skills }: { skills: Skills }) {
   return (
-    <div data-testid="skills" className="grid items-start gap-3 lg:grid-cols-2">
+    <div data-testid="skills" className="grid items-start gap-3 lg:grid-cols-2 lg:gap-4">
       {(["RW", "MATH"] as const).map((section) => {
         const group = skills.filter((s) => s.section === section);
         const started = group.filter((s) => s.attempts > 0).length;
+        const Icon = section === "RW" ? BookOpen : Sigma;
         return (
-          <details key={section} className="rounded-2xl border bg-surface px-4">
-            <summary className="cursor-pointer py-4 font-semibold text-ink">
-              {section === "RW" ? "Reading and Writing" : "Math"}
-              <span className="mt-1 block text-sm font-normal text-ink-2">{started} of {group.length} skills practiced</span>
+          <details key={section} className="group rounded-2xl border border-line bg-surface">
+            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl p-4 hover:bg-surface-2 md:p-5 [&::-webkit-details-marker]:hidden">
+              <Icon aria-hidden="true" className="size-5 shrink-0 text-ink-2" />
+              <span className="flex-1 font-semibold tracking-tight text-ink">
+                {section === "RW" ? "Reading and Writing" : "Math"}
+                <span className="mt-0.5 block text-sm font-normal tracking-normal text-ink-2">{started} of {group.length} skills practiced</span>
+              </span>
+              <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-ink-2 group-open:rotate-180" />
             </summary>
-            <ul>
+            <ul className="px-4 md:px-5">
               {group.map((s) => (
-                <li key={s.slug} className="border-t">
-                  <Link href={`/sat/practice?skill=${s.slug}`} className="flex items-center justify-between gap-3 py-4 text-sm text-ink no-underline hover:underline">
-                    <span className="font-semibold">{s.name}
+                <li key={s.slug} className="border-t border-line">
+                  <Link href={`/sat/practice?skill=${s.slug}`} className="flex min-h-14 items-center justify-between gap-3 py-3 text-sm text-ink no-underline hover:underline">
+                    <span className="font-medium">{s.name}
                       <span className="mt-1 block text-[13px] font-normal text-ink-2">{s.blurb}</span>
                     </span>
                     <span className="shrink-0 text-right tabular-nums">
