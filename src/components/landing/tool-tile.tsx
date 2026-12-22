@@ -1,7 +1,7 @@
 import type { ToolId } from "@/lib/free-tools";
 import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
 
-/* Each free tool's icon from the Caliber set, on the one warm-stone tile (Dec 18 icon system). */
+/* Map the public tool routes to the same symbols as the signed-in screens. */
 const ICON: Record<ToolId, CaliberIconName> = {
   "sat-check": "sat-check",
   gpa: "gpa",

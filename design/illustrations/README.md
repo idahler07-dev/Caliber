@@ -1,27 +1,13 @@
-# Illustrations
+# Illustration and symbol sources
 
-Spot illustrations for empty, error and not-found states, used through
-`<Illustration name="search" />` (`src/components/ui/illustration.tsx`) or the
-`art` prop on `EmptyState`.
+Three cards use large illustrations. Edit the SVGs in `public/scenes` directly.
 
-- **Source:** drawn for Caliber in `build.mjs`. Every scene is two paper cards on a soft tangerine
-  ground, bold ink lines and one orange object, to match the icons in `src/components/icons/icon-art.tsx`.
-- **Change one:** edit its scene, run `node design/illustrations/build.mjs`, commit the SVG.
-- **Use:** one per state, 160 px wide on a page, 128 px inside a tile. Always decorative
-  (`alt=""`); the title and line say what happened.
+- Home pairs a folded paper plane with a college. The SVG redraw of the GPT Image study leaves room for the real action and for the live, interactive Cal. Only the plane moves, once, when reduced motion is off.
+- SAT pairs an open book with a sunrise for daily practice. The quota meter remains separate and reads the actual daily limit.
+- Profile uses one student ID for setup. The next step and title come from the current student’s data.
 
-| Name | Used for |
-|---|---|
-| search | page or college not found, no matches in Explore or practice |
-| saved | college list empty (list page, Home) |
-| schedule | no deadlines yet (Home) |
-| chart | no score estimate yet (Home) |
-| tests | no practice tests yet |
-| costs | Money with no colleges |
-| compare | Compare with nothing picked |
-| done | nothing to review |
-| book | vocab filter with no cards |
-| locked | today's free questions used |
-| private | admin access required |
-| error | something went wrong |
-| essay | no essays yet |
+Navigation, section icons, the landing page, prompt cards and empty states share `src/components/icons/symbols.json`. Each entry contains a silhouette and an optional accent path on the same 24 unit grid. Cutouts use even-odd fill. Navigation only shows the accent color on the selected item. The outline controls, wordmark, mascot and college logos have separate jobs and sources.
+
+Keep the drawing readable at 16 px. Use one identifying feature, broad counters and a small tangerine detail. Leave chart headers, form controls and results free of decorative scenes. Use the space to show real values.
+
+Run `node design/illustrations/build.mjs` to regenerate the 13 standalone empty-state symbols after changing the paths or the theme. Run with `--check` to verify the committed output.

@@ -136,7 +136,7 @@ export function EssayLibrary({
       </section>
 
       <section aria-labelledby="custom">
-        <SectionHead id="custom" icon="recommendations" title="Add another prompt" />
+        <SectionHead id="custom" icon="prompt" title="Add another prompt" />
         <Card>
           <form
             className="space-y-4"

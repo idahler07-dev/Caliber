@@ -13,14 +13,14 @@ import * as React from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useReducedMotion } from "@/components/ui/use-reduced-motion";
-import Image from "next/image";
+import { IconArt } from "@/components/icons/icon-art";
 import { ArrowRight, ArrowUp, Check, Info, Plus } from "@/components/ui/icons";
 import { CalStage, useCalStage } from "@/components/ui/cal-stage";
 import type { CalActionResult } from "@/lib/cal-actions";
 import { cn } from "@/lib/utils";
 
 type Msg = { role: "user" | "assistant"; content: string; actions?: CalActionResult[] };
-const TOPICS = ["week", "college", "practice", "deadlines"] as const;
+const TOPICS = ["calendar", "gpa", "book", "timer"] as const;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** The Caliber C on a charcoal tile. Kept for places that need a flat mark. */
@@ -383,18 +383,13 @@ export function CalChat({
                           onBlur={() => big.lookAt(null)}
                           onClick={() => void send(s)}
                           disabled={busy || capped}
-                          className="group relative flex h-full w-full cursor-pointer flex-col items-start overflow-hidden rounded-[18px] border border-line bg-surface p-3.5 pb-0 text-left text-[14px] leading-5 font-medium tracking-[-0.012em] text-ink shadow-xs transition-colors hover:border-line-strong hover:bg-surface-2/50 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[132px] sm:p-5 sm:pr-[100px] sm:text-[17px] sm:leading-[23px] [@media(max-height:700px)]:pt-2.5"
+                          className="group relative flex h-full w-full cursor-pointer flex-col items-start overflow-hidden rounded-[18px] border border-line bg-surface p-3.5 text-left text-[14px] leading-5 font-medium tracking-[-0.012em] text-ink shadow-xs transition-colors hover:border-line-strong hover:bg-surface-2/50 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[120px] sm:p-5 sm:pb-4 sm:text-[17px] sm:leading-[23px] [@media(max-height:700px)]:pt-2.5"
                         >
                           <span className="text-balance">{s}</span>
-                          <ArrowRight aria-hidden="true" className="absolute bottom-4 left-3.5 size-[18px] -rotate-45 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none sm:bottom-5 sm:left-5" />
-                          <Image
-                            src={`/cal/${TOPICS[i]}.svg`}
-                            alt=""
-                            width={80}
-                            height={60}
-                            unoptimized
-                            className="mt-auto mb-2.5 w-[68px] self-end pt-2 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-1 sm:absolute sm:right-2 sm:bottom-4 sm:m-0 sm:w-[88px] sm:pt-0 [@media(max-height:700px)_and_(max-width:639px)]:mb-1.5 [@media(max-height:700px)_and_(max-width:639px)]:w-[56px] [@media(max-height:700px)_and_(max-width:639px)]:pt-1"
-                          />
+                          <span className="mt-auto flex w-full items-end justify-between pt-4">
+                            <IconArt name={TOPICS[i]} className="size-6 sm:size-7" />
+                            <ArrowRight aria-hidden="true" className="size-[18px] -rotate-45 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+                          </span>
                         </button>
                       </li>
                     );

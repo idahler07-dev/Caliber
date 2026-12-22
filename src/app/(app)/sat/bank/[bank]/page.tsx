@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "@/components/ui/icons";
 import { MathArt, ReadingArt } from "@/components/sat/bank-art";
 import { BankCard } from "@/components/sat/bank-card";
 import { BANKS, type BankSlug } from "@/lib/sat/banks";

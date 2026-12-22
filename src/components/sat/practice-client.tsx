@@ -1,6 +1,5 @@
 "use client";
 
-import { StudyImage } from "@/components/icons/study-image";
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -67,9 +66,9 @@ export function PracticeClient({
         aria-label="Choose questions"
         className="grid grid-cols-2 gap-4 rounded-[20px] border bg-surface p-4 md:p-6"
       >
-        <div className="col-span-2 flex items-center justify-between rounded-2xl bg-[#fdf1e8] px-4 py-1">
-          <div><h2 className="text-lg font-semibold">Focus session</h2><p className="text-sm text-ink-2">5 questions · Timed</p></div>
-          <StudyImage name="target" className="size-16" />
+        <div className="col-span-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-b border-line-subtle pb-4">
+          <h2 className="text-lg font-semibold">Focus session</h2>
+          <p className="text-sm text-ink-2">5 questions · Timed</p>
         </div>
         <FilterField id="f-skill" label="Skill" className="col-span-2">
           <NativeSelect id="f-skill" value={skills.length > 1 ? "__many" : (skills[0] ?? "")} onChange={(e) => setSkills(e.target.value && e.target.value !== "__many" ? [e.target.value] : [])}>

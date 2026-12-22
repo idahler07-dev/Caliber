@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink } from "@/components/ui/icons";
 import { Card, Overline } from "@/components/ui/controls";
 import { FactRow, SourceNote } from "@/components/ui/data";
 import { cn } from "@/lib/utils";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/ui/icons";
 import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
 import { CaliberArt, OfficialArt } from "@/components/sat/bank-art";
 import { BankCard } from "@/components/sat/bank-card";
@@ -61,14 +61,14 @@ export default async function SatBankPage() {
   const ways: { href: string; icon: CaliberIconName; title: string; line: string }[] = [
     { href: "/sat/tests", icon: "timed", title: "Practice tests", line: "Timed, like test day" },
     { href: "/sat/review", icon: "review", title: "Review mistakes", line: "Redo your misses" },
-    { href: "/sat/vocab", icon: "english", title: "Vocabulary", line: "Words in context" },
-    ...(officialBankEnabled() ? [{ href: "/sat/official", icon: "reference" as const, title: "Question codes", line: "Official codes" }] : []),
+    { href: "/sat/vocab", icon: "vocabulary", title: "Vocabulary", line: "Words in context" },
+    ...(officialBankEnabled() ? [{ href: "/sat/official", icon: "explore" as const, title: "Question codes", line: "Official codes" }] : []),
   ];
 
   return (
     <div className="mx-auto max-w-[940px] pt-6 pb-16 md:pt-10">
       <div className="flex items-center gap-3">
-        <ToolIcon name="reference" size="md" />
+        <ToolIcon name="bank" size="md" />
         <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-ink md:text-[32px] md:leading-10">Question bank</h1>
       </div>
 

@@ -8,8 +8,8 @@ export type { IllustrationName };
  * Drawn by design/illustrations/build.mjs in the same style as the icons (icons/icon-art.tsx).
  * Decorative only: the state's title and line carry the meaning.
  */
-/* Width; every scene is 4 by 3. */
-const SIZES = { sm: 128, md: 160 } as const;
+
+const SIZES = { sm: 32, md: 44 } as const;
 
 export function Illustration({
   name,
@@ -21,7 +21,6 @@ export function Illustration({
   className?: string;
 }) {
   const w = SIZES[size];
-  const h = w * 0.75;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -29,11 +28,11 @@ export function Illustration({
       alt=""
       aria-hidden="true"
       width={w}
-      height={h}
+      height={w}
       draggable={false}
       data-illustration={name}
       className={cn("shrink-0 select-none", className)}
-      style={{ width: w, height: h }}
+      style={{ width: w, height: w }}
     />
   );
 }

@@ -1,11 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import { officialBankEnabled } from "@/lib/sat/official";
 import { Cards, Exam, FileSearch, Layers, Play, TrendUp } from "@/components/ui/icons";
 import { MoreWays } from "@/components/sat/more-ways";
+import { MeterBar } from "@/components/ui/data";
 import { Button } from "@/components/ui/button";
 import { SkillGroups } from "@/components/sat/skill-groups";
-import { StudyImage } from "@/components/icons/study-image";
-import { MeterBar } from "@/components/ui/data";
 import { PageHeader } from "@/components/ui/layout";
 import { SectionHead } from "@/components/ui/section-head";
 import { progress, latestRanges, practiceQuota, reviewCounts } from "@/server/sat";
@@ -21,6 +21,8 @@ export default async function SatOverviewPage() {
   const [quota, review, prog, ranges] = await Promise.all([
     practiceQuota(user.id), reviewCounts(user.id), progress(user.id), latestRanges(user.id),
   ]);
+  const capped = Number.isFinite(quota.limit) && quota.limit > 0;
+  const usedPercent = capped ? Math.min(100, quota.used / quota.limit * 100) : 0;
   const p = user.profile;
   // The total comes from practice as a range; an official score the student entered is exact.
   const currentLabel = ranges.total ? `${ranges.total.low}\u2013${ranges.total.high}` : p?.satTakenScore != null ? String(p.satTakenScore) : null;
@@ -29,28 +31,26 @@ export default async function SatOverviewPage() {
     <div className="space-y-6">
       <PageHeader title="SAT overview" />
       <div className="grid gap-3 lg:grid-cols-2">
-        <section className="flex items-center justify-between gap-2 rounded-[22px] bg-[#ffebd9] p-5 md:p-6">
+        <section className="flex items-center justify-between gap-4 rounded-[20px] bg-linear-to-br from-tint-sand to-win-tint/35 p-5 md:p-6">
           <div className="min-w-0 flex-1">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-[#b63000]">Today</h2>
-            <p className="my-2 text-sm text-ink-2"><strong className="num text-3xl text-ink">{quota.used}</strong> answered</p>
-            {Number.isFinite(quota.limit) && quota.limit > 0 && (
-              <>
-                <MeterBar value={Math.min(100, quota.used / quota.limit * 100)} label="Daily questions used" tone="brand" />
-                <p data-testid="today-left" className="mt-2 text-[13px] text-ink-2">{quota.left} of {quota.limit} left</p>
-              </>
+            <h2 className="text-[13px] font-semibold text-win-ink">Today</h2>
+            <p className="mt-1 text-sm text-ink-2"><strong className="num text-3xl font-semibold text-ink">{quota.used}</strong> answered</p>
+            {capped && (
+              <div className="mt-2 max-w-56">
+                <MeterBar label="Daily questions used" tone="brand" value={usedPercent} className="bg-white" />
+                <p data-testid="today-left" className="mt-1.5 text-[13px] text-ink-2">{quota.left} of {quota.limit} left</p>
+              </div>
             )}
             <Button asChild className="mt-4">
               <Link href="/sat/practice"><Play className="size-4" aria-hidden="true" />Practice</Link>
             </Button>
           </div>
-          <StudyImage name="sunrise" className="w-[38%] max-w-44" />
+          <Image alt="" src="/scenes/study.svg" width={160} height={140} className="w-[40%] max-w-40" />
         </section>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
-          <Link href="/sat/review" className="flex items-center justify-between rounded-2xl border p-4 no-underline hover:bg-subtle">
-            <div><h2 className="text-sm font-medium">Review</h2>
-              <p className="num mt-1 text-xl font-semibold">{review.due} <span className="text-sm font-normal">due</span></p>
-            </div>
-            <StudyImage name="cards" className="hidden size-16 lg:block" />
+          <Link href="/sat/review" className="rounded-2xl border p-4 no-underline hover:bg-subtle">
+            <h2 className="text-sm font-medium">Review</h2>
+            <p className="num my-1 text-lg font-semibold sm:text-xl">{review.due} <span className="text-sm font-normal text-ink-2">due</span></p>
           </Link>
           <Link href="/sat/tests" className="rounded-2xl border p-4 no-underline hover:bg-subtle">
             <h2 className="text-sm font-medium">{ranges.total ? (ranges.fromCheck ? "Current estimate, from your free check" : "Estimate") : "Your score"}</h2>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/ui/icons";
 
 /** The dark card used across the question bank: title, solved count and progress, Open, and drawn art on the right. */
 export function BankCard({ href, title, line, solved, total, art }: { href: string; title: string; line?: string; solved: number; total: number; art: ReactNode }) {

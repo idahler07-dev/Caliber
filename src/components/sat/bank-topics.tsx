@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { DropdownMenu } from "radix-ui";
-import { ArrowRight, Check, ChevronDown, ChevronLeft } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ChevronLeft } from "@/components/ui/icons";
 import { Checkbox } from "@/components/ui/controls";
 import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
 import { cn } from "@/lib/utils";
