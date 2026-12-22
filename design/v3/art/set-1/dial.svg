@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" aria-hidden="true">
+  <g data-part="body" fill="var(--icon-body,#111111)">
+    <path d="M40.758 302.609A200 200 0 0 1 439.242 302.609A16 16 0 0 1 423.303 320H371.027A16 16 0 0 1 355.145 305.939A116 116 0 0 0 124.855 305.939A16 16 0 0 1 108.973 320H56.697A16 16 0 0 1 40.758 302.609"/>
+    <g fill="var(--icon-gap,#fff)">
+      <rect x="228" y="134" width="24" height="56" rx="12" transform="rotate(-45 240 320)"/>
+      <rect x="228" y="134" width="24" height="56" rx="12"/>
+      <rect x="228" y="134" width="24" height="56" rx="12" transform="rotate(45 240 320)"/>
+    </g>
+  </g>
+  <g data-part="accent" fill="var(--icon-accent,#ea580c)">
+    <g data-part="move" transform="rotate(-55 240 320)">
+      <path d="M250 296L337 315Q347 320 337 325L250 344Z"/>
+      <circle cx="240" cy="320" r="34"/>
+    </g>
+  </g>
+</svg>
