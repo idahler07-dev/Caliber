@@ -5,11 +5,11 @@ export type { IllustrationName };
 
 /*
  * Spot illustrations for empty, error and not-found states.
- * Source: GitLab's Pajamas illustration library (@gitlab/svgs 3.176.0, MIT),
- * recoloured to the Quiet kit's greys by design/illustrations/build.mjs.
+ * Drawn by design/illustrations/build.mjs in the same style as the icons (icons/icon-art.tsx).
  * Decorative only: the state's title and line carry the meaning.
  */
-const SIZES = { sm: 72, md: 96 } as const;
+/* Width; every scene is 4 by 3. */
+const SIZES = { sm: 128, md: 160 } as const;
 
 export function Illustration({
   name,
@@ -20,19 +20,20 @@ export function Illustration({
   size?: keyof typeof SIZES;
   className?: string;
 }) {
-  const px = SIZES[size];
+  const w = SIZES[size];
+  const h = w * 0.75;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={`/illustrations/${name}.svg`}
       alt=""
       aria-hidden="true"
-      width={px}
-      height={px}
+      width={w}
+      height={h}
       draggable={false}
       data-illustration={name}
       className={cn("shrink-0 select-none", className)}
-      style={{ width: px, height: px }}
+      style={{ width: w, height: h }}
     />
   );
 }

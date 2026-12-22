@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/controls";
-import { MeterBar } from "@/components/ui/data";
+import { SkillGroups } from "@/components/sat/skill-groups";
+import Link from "next/link";
 import { PageHeader } from "@/components/ui/layout";
 import { ERROR_CAUSES } from "@/lib/sat/engine";
 import { progress } from "@/server/sat";
@@ -14,9 +15,9 @@ const CAUSE_LABEL: Record<string, string> = {
 
 const CAUSE_COLOR: Record<string, string> = {
   concept: "bg-ink",
-  careless: "bg-cal-strong",
+  careless: "bg-[#c2410c]",
   time: "bg-warn-dot",
-  guess: "bg-dis",
+  guess: "bg-ink-muted",
 };
 
 export default async function ProgressPage() {
@@ -25,16 +26,19 @@ export default async function ProgressPage() {
   const totalCauses = ERROR_CAUSES.reduce((acc, c) => acc + (p.causes[c] ?? 0), 0);
   return (
     <div className="space-y-8">
-      <PageHeader kicker="Prepare · SAT" title="Progress" lede="Your strengths and why you miss questions." />
-      <Card className="p-5">
-        <p className="text-sm tabular-nums" data-testid="totals">
-          {p.total === 0 ? "No questions answered yet. Start with a few practice questions." : `${p.total} answered · ${p.accuracy}% correct · ${p.streak} day streak`}
-        </p>
-      </Card>
+      <PageHeader title="Progress" />
+      {p.total > 0 ? (
+        <div data-testid="totals" className="grid grid-cols-3 divide-x rounded-2xl bg-[#fdf1e8] py-5 text-center">
+          {[[p.total, "Answered"], [`${p.accuracy}%`, "Correct"], [p.streak, "Day streak"]].map(([value, label]) => (
+            <div key={label}><strong className="block text-2xl tabular-nums">{value}</strong><span className="text-[13px] text-ink-2">{label}</span></div>
+          ))}
+        </div>
+      ) : <Card data-testid="totals"><p>No questions answered yet.</p><Link className="underline" href="/sat/practice">Start practice</Link></Card>}
       <section aria-labelledby="why" className="space-y-3">
-        <h2 id="why" className="text-body font-semibold tracking-[-.01em] text-ink">Why you miss questions</h2>
+        <h2 id="why" className="text-xl font-semibold tracking-tight">Why you miss questions</h2>
         {totalCauses > 0 ? (
-          <Card className="gap-3 p-5">
+          <Card className="gap-4 rounded-2xl p-5">
+            <p className="font-medium">{totalCauses} tagged {totalCauses === 1 ? "mistake" : "mistakes"}</p>
             <div
               role="img"
               aria-label={ERROR_CAUSES.map((c) => `${CAUSE_LABEL[c]} ${p.causes[c] ?? 0}`).join(", ")}
@@ -55,6 +59,7 @@ export default async function ProgressPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               {ERROR_CAUSES.map((c) => {
                 const count = p.causes[c] ?? 0;
+                if (!count) return null;
                 const pct = Math.round((count / totalCauses) * 100);
                 return (
                   <div key={c} className="flex items-center justify-between text-sm tabular-nums">
@@ -67,31 +72,15 @@ export default async function ProgressPage() {
                 );
               })}
             </div>
+            <Link href="/sat/review" className="text-sm font-semibold underline">Review mistakes</Link>
           </Card>
         ) : (
-          <>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {ERROR_CAUSES.map((c) => (
-                <li key={c}><Card className="p-4"><p className="text-sm tabular-nums">{CAUSE_LABEL[c]}: <strong>{p.causes[c] ?? 0}</strong></p></Card></li>
-              ))}
-            </ul>
-            <p className="text-sm text-muted-foreground">Tag a cause after you miss a question to fill this in.</p>
-          </>
+          <p className="text-sm text-ink-2">Tag a mistake during review to see patterns here.</p>
         )}
       </section>
       <section aria-labelledby="by-skill" className="space-y-3">
-        <h2 id="by-skill" className="text-body font-semibold tracking-[-.01em] text-ink">By skill</h2>
-        <ul className="space-y-2">
-          {p.bySkill.map((s) => (
-            <li key={s.slug}><Card className="gap-2 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-ink">{s.name}</span>
-                <span className="text-xs font-medium text-muted-foreground tabular-nums">{s.pct === null ? "Not started" : `${s.pct}% · ${s.label}`}</span>
-              </div>
-              <MeterBar value={s.pct ?? 0} label={s.name} />
-            </Card></li>
-          ))}
-        </ul>
+        <h2 id="by-skill" className="text-xl font-semibold tracking-tight">By skill</h2>
+        <SkillGroups skills={p.bySkill} />
       </section>
     </div>
   );

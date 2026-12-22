@@ -51,6 +51,7 @@ export default async function MoneyPage() {
       {rows.length === 0 ? (
         <EmptyState
           art="costs"
+          className="mt-6"
           title="Add colleges to see costs"
           description="Add colleges from Explore to compare costs and the aid forms each one needs."
           action={

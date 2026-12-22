@@ -9,7 +9,8 @@ import { Grow } from "@/components/ui/bento";
 import type { AidFormStatus, DeadlineState } from "@/lib/admissions/tracker";
 import { nextStatuses, statusLabel } from "@/lib/admissions/tracker";
 import { cn } from "@/lib/utils";
-import { StudyArt } from "@/components/icons/study-art";
+import { IconArt, type IconArtName } from "@/components/icons/icon-art";
+import { EmptyState } from "@/components/ui/states";
 import { SectionHead } from "@/components/ui/section-head";
 import { Button } from "@/components/ui/button";
 import { Card, NativeSelect } from "@/components/ui/controls";
@@ -103,7 +104,7 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
   const formsLeft = applications.reduce((n, a) => n + a.aidForms.filter((f) => !f.done).length, 0);
   return (
     <section aria-labelledby="tracker-title" className="flex flex-col gap-3">
-      <dl className="grid grid-cols-2 overflow-hidden rounded-[12px] border border-line bg-surface sm:grid-cols-4">
+      <dl className="grid grid-cols-2 overflow-hidden rounded-[16px] border border-line bg-surface sm:grid-cols-4">
         {[
           { k: "Applications", v: String(applications.length), sub: null },
           { k: "Submitted", v: String(submitted), sub: `of ${applications.length}` },
@@ -127,7 +128,7 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
           </div>
         ))}
       </dl>
-      <div className="overflow-hidden rounded-[12px] border border-line bg-surface">
+      <div className="overflow-hidden rounded-[16px] border border-line bg-surface">
         <h2 id="tracker-title" className="sr-only">College tracker</h2>
         {/* laptop: a hairline table */}
         <table className="hidden w-full border-collapse text-left text-sm md:table">
@@ -184,6 +185,34 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
   );
 }
 
+const INSIDE: { art: IconArtName; title: string; line: string; href: string }[] = [
+  { art: "calendar", title: "Deadlines", line: "Every round, in your time zone", href: "/deadlines" },
+  { art: "essay", title: "Essays", line: "Each prompt, with its word count", href: "/essays" },
+  { art: "cost", title: "Money & aid", line: "What you would pay, and the forms", href: "/money" },
+];
+
+/** What an application brings together, shown until the first one is started. */
+function Inside() {
+  return (
+    <section aria-labelledby="inside-title">
+      <h2 id="inside-title" className="mb-3 text-[17px] leading-6 font-semibold tracking-tight text-ink">Everything it brings together</h2>
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {INSIDE.map((x) => (
+          <li key={x.href}>
+            <Link href={x.href} className="flex h-full items-center gap-4 rounded-[16px] border border-line bg-surface p-4 no-underline transition-colors hover:border-line-strong sm:flex-col sm:items-start sm:p-5">
+              <IconArt name={x.art} className="size-12" />
+              <span>
+                <span className="block text-[15px] leading-6 font-semibold text-ink">{x.title}</span>
+                <span className="block text-[13px] leading-5 text-ink-muted">{x.line}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 async function call(method: string, body: unknown) {
   const res = await fetch("/api/applications", {
     method,
@@ -211,50 +240,13 @@ export function ApplicationsView({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {applications.length > 0 ? <CollegeTracker applications={applications} /> : null}
-      {startable.length > 0 ? (
-        <section aria-labelledby="start-title" className="flex flex-col">
-          <SectionHead id="start-title" icon="application" title="Start an application" />
-          <ul className="divide-y divide-line overflow-hidden rounded-[12px] border border-line bg-surface">
-            {startable.map((s) => (
-              <li key={s.collegeId}>
-                <button
-                  type="button"
-                  className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-subtle"
-                  onClick={() =>
-                    run("POST", { collegeId: s.collegeId }, "Could not start that application.")
-                  }
-                >
-                  <CollegeLogo name={s.name} size={32} />
-                  <span className="min-w-0 flex-1 text-sm font-medium text-ink">{s.name}</span>
-                  <span className="text-[13px] text-muted-foreground max-sm:hidden">Start</span>
-                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-
-
-      {applications.length === 0 && startable.length === 0 ? (
-        <section className="relative isolate overflow-hidden rounded-2xl bg-surface-2 p-6">
-          <StudyArt name="checklist" className="absolute -right-3 -bottom-6 -z-10 size-32 opacity-35 sm:right-6 sm:bottom-0 sm:opacity-80"/>
-          <div className="max-w-md sm:pr-16">
-            <h2 className="text-xl font-semibold tracking-tight">Start your first application</h2>
-            <p className="mt-2 mb-5 text-sm leading-6 text-ink-2">Save a college to see its deadlines, essays and financial aid forms here.</p>
-            <Button asChild><Link href="/colleges/explore">Explore colleges</Link></Button>
-          </div>
-        </section>
-      ) : null}
-
       {applications.map((app) => {
         const done = app.items.filter((i) => i.done).length;
         const groups = Array.from(new Set(app.items.map((i) => i.groupName)));
         return (
-          <Card key={app.id} id={`app-${app.id}`} className="scroll-mt-24 gap-4 p-5">
+          <Card key={app.id} id={`app-${app.id}`} className="scroll-mt-24 gap-4 rounded-[16px] p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
                 <CollegeLogo name={app.name} size={40} className="mt-0.5" />
@@ -305,12 +297,13 @@ export function ApplicationsView({
             {app.items.length > 0 ? (
               <StepsBar done={done} total={app.items.length} />
             ) : null}
+            <div className="grid gap-x-10 gap-y-5 border-t border-line pt-4 md:grid-cols-2">
             {groups.map((g) => (
-              <div key={g} className="space-y-2 border-t pt-3">
-                <p className="text-label font-medium text-muted-foreground">
+              <div key={g} className="space-y-1.5">
+                <h3 className="text-[14px] font-semibold text-ink">
                   {g}
-                </p>
-                <ul className="space-y-2">
+                </h3>
+                <ul className="space-y-1">
                   {app.items
                     .filter((i) => i.groupName === g)
                     .map((item) => (
@@ -342,9 +335,46 @@ export function ApplicationsView({
                 </ul>
               </div>
             ))}
+            </div>
           </Card>
         );
       })}
+      {startable.length > 0 ? (
+        <section aria-labelledby="start-title" className="flex flex-col">
+          <SectionHead id="start-title" icon="application" title="Start an application" />
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {startable.map((s) => (
+              <li key={s.collegeId}>
+                <button
+                  type="button"
+                  className="group flex h-full min-h-[76px] w-full items-center gap-3 rounded-[16px] border border-line bg-surface p-4 text-left outline-2 outline-offset-2 outline-transparent transition-colors hover:border-line-strong focus-visible:outline-ring"
+                  onClick={() =>
+                    run("POST", { collegeId: s.collegeId }, "Could not start that application.")
+                  }
+                >
+                  <CollegeLogo name={s.name} size={44} />
+                  <span className="min-w-0 flex-1 text-[15px] leading-5 font-semibold text-balance text-ink">{s.name}</span>
+                  <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-surface-2 pr-2 pl-3 text-[13px] font-medium text-ink transition-colors group-hover:bg-surface-3">
+                    Start
+                    <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {applications.length === 0 && startable.length === 0 ? (
+        <EmptyState
+          art="saved"
+          title="Start your first application"
+          description="Save a college to see its deadlines, essays and aid forms here."
+          action={<Button asChild><Link href="/colleges/explore">Explore colleges</Link></Button>}
+        />
+      ) : null}
+      {applications.length === 0 ? <Inside /> : null}
+
       <p className="text-xs text-ink-2">
         Checklists are a starting point built from our data. Always confirm requirements on
         the college&apos;s own site.

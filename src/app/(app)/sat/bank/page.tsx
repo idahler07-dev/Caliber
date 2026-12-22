@@ -20,7 +20,7 @@ const PILL =
 function SectionHead({ id, icon, title, href, cta }: { id: string; icon: CaliberIconName; title: string; href?: string; cta?: string }) {
   return (
     <div className="mb-3 flex h-9 items-center gap-2.5">
-      <ToolIcon name={icon} size="sm" className="size-8 rounded-[9px] [&_svg]:size-[22px]" />
+      <ToolIcon name={icon} size="sm" className="size-8" />
       <h2 id={id} className="text-[18px] leading-6 font-medium tracking-[-0.01em] text-ink-2">
         {title}
       </h2>
@@ -139,7 +139,7 @@ export default async function SatBankPage() {
         <div className={cn("grid gap-3", ways.length === 4 ? "grid-cols-2 md:grid-cols-4" : "grid-cols-1 sm:grid-cols-3")}>
           {ways.map((w) => (
             <Link key={w.href} href={w.href} className={cn(CARD, "group flex items-center gap-3 p-4 no-underline transition-colors hover:border-line-strong")}>
-              <ToolIcon name={w.icon} size="sm" className="size-10 shrink-0 rounded-[11px] [&_svg]:size-[26px]" />
+              <ToolIcon name={w.icon} size="sm" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-medium text-ink">{w.title}</span>
                 <span className="block truncate text-[12px] text-ink-muted">{w.line}</span>

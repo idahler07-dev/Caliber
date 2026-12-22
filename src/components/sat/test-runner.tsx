@@ -15,10 +15,6 @@ import { ResultMark, Segmented } from "@/components/ui/controls";
 import {
   ArrowRight,
   ChevronDown,
-  Clipboard,
-  Exam,
-  ListChecks,
-  Lock,
   Play,
 } from "@/components/ui/icons";
 import { DesmosWindow } from "./desmos-window";
@@ -397,7 +393,7 @@ function TestResult({ t }: { t: T }) {
   return (
     <div className="space-y-4" data-testid="test-done">
       <div className="grid gap-3 md:grid-cols-3">
-        <Tile title={`${SECTION_NAME[t.section]} estimate`} icon={Exam} className="md:col-span-2">
+        <Tile title={`${SECTION_NAME[t.section]} estimate`} art="target" className="md:col-span-2">
           <Big unit="of 800">{range ? `${range.low}\u2013${range.high}` : "—"}</Big>
           <div className="space-y-2">
             <div role="img" aria-label={`${right} of ${total} correct`} className="relative h-1.5 overflow-hidden rounded-full bg-track">
@@ -408,7 +404,7 @@ function TestResult({ t }: { t: T }) {
             </p>
           </div>
         </Tile>
-        <Tile title="Next" icon={Clipboard}>
+        <Tile title="Next" art="review">
           <p className="text-sm text-ink-2">
             {missed > 0 ? `${missed} missed ${missed === 1 ? "question is" : "questions are"} in your review queue.` : "Nothing missed. Nice work."}
           </p>
@@ -425,11 +421,11 @@ function TestResult({ t }: { t: T }) {
         </Tile>
       </div>
       {domains.length > 0 ? (
-        <Tile title="By domain" icon={ListChecks}>
+        <Tile title="By domain" art="chart">
           <DomainTable rows={domains} practiceLinks />
         </Tile>
       ) : null}
-      <Tile title="Questions" icon={ListChecks}>
+      <Tile title="Questions" art="sat">
         <ol className="-mt-1 flex flex-col divide-y">
           {t.questions.map((q, n) => {
             const ok = q.chosen === q.answer;
@@ -495,7 +491,7 @@ export function StartTest({ disabledReason }: { disabledReason: string | null })
 
   if (disabledReason || error === "plan") {
     return (
-      <Tile title="Start a practice test" icon={Lock}>
+      <Tile title="Start a practice test" art="lock">
         <p className="text-sm text-ink-2" data-testid="test-locked">
           {disabledReason ?? "The free plan includes one practice test, and you have used it."}
         </p>
@@ -508,7 +504,7 @@ export function StartTest({ disabledReason }: { disabledReason: string | null })
     );
   }
   return (
-    <Tile title="Start a practice test" icon={Play}>
+    <Tile title="Start a practice test" art="timer">
       <div className="grid gap-4 sm:grid-cols-2">
         {length !== "exam" ? (
         <div className="flex min-w-0 flex-col gap-1.5">

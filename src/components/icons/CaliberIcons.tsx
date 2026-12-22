@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { IconArt, type IconArtName } from "./icon-art";
 
 /*
  * Caliber's core icons. The nine tool icons (essay, gpa, sat-check, english,
@@ -184,35 +185,29 @@ export function CaliberGlyph({ name, size = 24, className }: { name: CaliberIcon
   );
 }
 
-/*
- * ToolIcon: the one icon tile. Warm stone with a hairline; inside a `group` it turns soft orange on hover,
- * and it stays orange when active. The icon fills most of the tile.
- * No rainbow tiles: area colours stay on chips, bars and text.
- */
-export function ToolIcon({
-  name,
-  size = "md",
-  active = false,
-  className,
-}: {
-  name: CaliberIconName;
-  size?: "sm" | "md" | "lg";
-  active?: boolean;
-  className?: string;
-}) {
-  const box = size === "lg" ? "size-14 rounded-[16px]" : size === "sm" ? "size-10 rounded-[10px]" : "size-12 rounded-[12px]";
-  const icon = size === "lg" ? 36 : size === "sm" ? 28 : 32;
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "group/icon grid shrink-0 place-items-center text-ink transition-colors [&_.caliber-icon-accent]:group-hover:scale-[1.08]",
-        active && "text-brand-deep",
-        box,
-        className,
-      )}
-    >
-      <CaliberGlyph name={name} size={icon} />
-    </span>
-  );
+/** Which drawing of the shared family (icon-art.tsx) stands for each name. */
+export const ART_FOR: Record<CaliberIconName, IconArtName> = {
+  "sat-check": "sat",
+  gpa: "gpa",
+  compare: "compare",
+  deadlines: "calendar",
+  english: "english",
+  rounds: "rounds",
+  essay: "essay",
+  explore: "explore",
+  aid: "cost",
+  college: "campus",
+  interviews: "chat",
+  recommendations: "letter",
+  activities: "star",
+  timed: "timer",
+  desmos: "graph",
+  reference: "ruler",
+  review: "review",
+  shortlist: "list",
+};
+
+/* ToolIcon: an icon of the shared family by its old name. The tile is part of the drawing. */
+export function ToolIcon({ name, size = "md", className }: { name: CaliberIconName; size?: "sm" | "md" | "lg"; className?: string }) {
+  return <IconArt name={ART_FOR[name]} className={cn(size === "lg" ? "size-14" : size === "sm" ? "size-10" : "size-12", className)} />;
 }

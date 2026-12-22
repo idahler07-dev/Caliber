@@ -10,6 +10,7 @@
  * Content column up to 1080px with 56px side padding (18px on phone).
  */
 import * as React from "react";
+import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowLeft, type Icon } from "./icons";
 import { Tooltip } from "./overlays";
@@ -201,6 +202,7 @@ const APPLY_TABS = [
   { href: "/essays", label: "Essays" },
   { href: "/money", label: "Money" },
 ];
+const PRIMARY_SAT = ["/sat", "/sat/practice", "/sat/progress"];
 const SAT_TABS = [
   { href: "/sat", label: "Overview" },
   { href: "/sat/bank", label: "Bank" },
@@ -210,12 +212,6 @@ const SAT_TABS = [
   { href: "/sat/review", label: "Review" },
   { href: "/sat/progress", label: "Progress" },
 ];
-
-function usePathnameSafe() {
-  const [p, setP] = React.useState("");
-  React.useEffect(() => setP(window.location.pathname), []);
-  return p;
-}
 
 export function PageHeader({
   title,
@@ -228,7 +224,7 @@ export function PageHeader({
   lede?: string;
   aside?: React.ReactNode;
 }) {
-  const path = usePathnameSafe();
+  const path = usePathname() ?? "";
   const tabs = APPLY_TABS.some((t) => path === t.href || path.startsWith(`${t.href}/`))
     ? APPLY_TABS
     : path === "/sat" || path.startsWith("/sat/")
@@ -246,7 +242,24 @@ export function PageHeader({
         </div>
         {aside && <div className="flex shrink-0 items-center gap-2 max-md:[&>*]:flex-1">{aside}</div>}
       </div>
-      {tabs ? (
+      {tabs === SAT_TABS ? (
+        <nav aria-label="Section" className="mt-4 flex items-center gap-1 border-b md:hidden">
+          {SAT_TABS.filter((t) => PRIMARY_SAT.includes(t.href)).map((t) => (
+            <a key={t.href} href={t.href} aria-current={current === t.href ? "page" : undefined}
+              className={cn("flex min-h-11 flex-1 items-center justify-center border-b-2 text-[13px] font-semibold no-underline",
+                current === t.href ? "border-ink text-ink" : "border-transparent text-ink-2")}>
+              {t.label}
+            </a>
+          ))}
+          <select aria-label="More SAT pages" value={current && !PRIMARY_SAT.includes(current) ? current : ""} onChange={(e) => { const href = e.target.value; e.target.value = current && !PRIMARY_SAT.includes(current) ? current : ""; location.href = href; }}
+            className="min-h-11 w-[26%] min-w-0 bg-transparent text-[13px] font-semibold text-ink">
+            <option value="" disabled>More</option>
+            {SAT_TABS.filter((t) => !PRIMARY_SAT.includes(t.href)).map((t) => <option key={t.href} value={t.href}>{t.label}</option>)}
+            <option value="/sat#scores">Scores</option>
+          </select>
+        </nav>
+      ) : tabs ? (
+
         <nav
           aria-label="Section"
           className="no-scrollbar -mx-5 mt-4 flex h-11 gap-6 overflow-x-auto border-b border-line px-5 [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] md:hidden"

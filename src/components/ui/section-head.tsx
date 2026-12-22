@@ -1,26 +1,23 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "@/components/ui/icons";
-import { CaliberGlyph, type CaliberIconName } from "@/components/icons/CaliberIcons";
-import { StudyArt } from "@/components/icons/study-art";
+import { IconArt, type IconArtName } from "@/components/icons/icon-art";
+import { ART_FOR, type CaliberIconName } from "@/components/icons/CaliberIcons";
 
-const illustrations = {
-  deadlines: "calendar",
-  college: "campus",
-  shortlist: "campus",
-  review: "review",
-  analytics: "progress",
-  skills: "books",
+/** Section names that are not in the tool icon set. */
+const EXTRA = {
+  analytics: "chart",
+  skills: "book",
   application: "checklist",
+  prompts: "cards",
   "sat-check": "target",
-  timed: "timer",
-} as const;
+} as const satisfies Record<string, IconArtName>;
 
-export function SectionHead({ icon, title, aside, href, cta, id }: { icon: CaliberIconName | keyof typeof illustrations; title: string; aside?: ReactNode; href?: string; cta?: string; id?: string }) {
-  const art = Object.hasOwn(illustrations, icon) ? illustrations[icon as keyof typeof illustrations] : null;
+export function SectionHead({ icon, title, aside, href, cta, id }: { icon: CaliberIconName | keyof typeof EXTRA; title: string; aside?: ReactNode; href?: string; cta?: string; id?: string }) {
+  const art: IconArtName = icon in EXTRA ? EXTRA[icon as keyof typeof EXTRA] : ART_FOR[icon as CaliberIconName];
   return (
     <div className="mb-2 flex min-h-10 items-center gap-2.5">
-      {art ? <StudyArt name={art} className="size-6 shrink-0" /> : <CaliberGlyph name={icon as CaliberIconName} size={22} />}
+      <IconArt name={art} className="size-8" />
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
         <h2 id={id} className="text-[17px] leading-6 font-semibold tracking-tight text-ink">{title}</h2>
         {aside ? <span className="num text-[13px] leading-5 text-ink-muted">{aside}</span> : null}

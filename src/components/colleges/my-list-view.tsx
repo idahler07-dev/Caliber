@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import * as React from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, Info, Scales, Trash } from "@/components/ui/icons";
+import { AlertTriangle, ArrowDown, ArrowUp, Info, Trash } from "@/components/ui/icons";
 import { Tile } from "@/components/ui/bento";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -114,7 +114,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
   return (
     <div className="flex flex-col gap-4">
       {/* balance: Reach, Match and Safety as one true-scale bar, the counts under it */}
-      <Tile title={`Your list · ${items.length} ${items.length === 1 ? "college" : "colleges"}`} icon={Scales}>
+      <Tile title={`Your list · ${items.length} ${items.length === 1 ? "college" : "colleges"}`} art="list">
         <div role="img" aria-label={`Reach ${counts.REACH}, match ${counts.MATCH}, safety ${counts.SAFETY}`} className="flex h-3 gap-[2px] overflow-hidden rounded-full bg-track">
           {KINDS.map(([k, , c]) => (counts[k] > 0 ? <span key={k} className={cn("h-full", c)} style={{ width: `${share(counts[k])}%` }} /> : null))}
         </div>
@@ -148,29 +148,29 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
       ) : null}
 
       {/* the colleges as rows: name, fit, round, order */}
-      <section aria-label="Colleges on your list" className="overflow-hidden rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
+      <section aria-label="Colleges on your list" className="overflow-hidden rounded-[16px] border border-line bg-white">
         <ul className="divide-y">
           {items.map((item, index) => (
-            <li key={item.collegeId} className="flex flex-col gap-3 px-5 py-4 max-sm:px-4">
-              <div className="flex items-start gap-3">
-                <CollegeLogo name={item.name} size={40} className="mt-0.5" />
+            <li key={item.collegeId} className="grid items-center gap-x-5 gap-y-3 px-5 py-4 max-sm:px-4 xl:grid-cols-[minmax(0,1fr)_260px_auto]">
+              <div className="flex min-w-0 items-start gap-3.5">
+                <CollegeLogo name={item.name} size={44} />
                 <div className="min-w-0 flex-1">
-                  <Link href={`/colleges/${item.slug}`} className="text-sm font-medium text-ink no-underline underline-offset-4 hover:underline">
+                  <Link href={`/colleges/${item.slug}`} className="text-[15px] leading-5 font-semibold text-ink no-underline underline-offset-4 hover:underline">
                     {item.name}
                   </Link>
-                  <p className="truncate text-[13px] text-muted-foreground">{item.location}</p>
-                </div>
-                <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
-                  <CategoryTag category={item.category} />
-                  <AffordabilityBadge risk={item.affordabilityRisk} />
+                  <p className="truncate text-[13px] leading-5 text-muted-foreground">{item.location}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <CategoryTag category={item.category} />
+                    <AffordabilityBadge risk={item.affordabilityRisk} />
+                  </div>
+                  {item.reason ? <p className="mt-2 text-[13px] leading-5 text-ink-2">{item.reason}</p> : null}
                 </div>
               </div>
-              {item.reason ? <p className="text-[13px] text-ink-2">{item.reason}</p> : null}
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-[13px] font-medium text-ink-2 sm:max-w-[420px]">
-                  Application round
+              <div className="flex min-w-0 items-center gap-2 xl:contents">
+                <label className="min-w-0 flex-1 sm:max-w-[420px]">
+                  <span className="sr-only">Application round</span>
                   <NativeSelect value={item.roundId ?? ""} onChange={(e) => chooseRound(item.collegeId, e.target.value)}>
-                    <option value="">Not chosen yet</option>
+                    <option value="">Choose a round</option>
                     {item.rounds.map((r) => (
                       <option key={r.id} value={r.id}>
                         {r.name}
@@ -179,7 +179,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
                     ))}
                   </NativeSelect>
                 </label>
-                <div className="flex items-center gap-1">
+                <div className="flex shrink-0 items-center max-xl:ml-auto">
                   <Button variant="ghost" size="icon" aria-label={`Move ${item.name} up`} disabled={index === 0} onClick={() => move(index, -1)}>
                     <ArrowUp className="size-4" aria-hidden="true" />
                   </Button>

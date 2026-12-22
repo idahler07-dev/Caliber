@@ -1,7 +1,7 @@
 "use client";
 /*
  * Cal, the Caliber tutor. One drawing at every size. Since Dec 15 the default
- * finish is satin (see CalFinish below); the original glossy glass from
+ * finish is soft (see CalFinish below); the original glossy glass from
  * brand/cal-hero.svg is kept as the "glass" finish. The eyes sit inside the
  * ball, so any light is drawn over them and they read as part of it.
  *
@@ -267,7 +267,7 @@ function Loader({ still, closing, onClosed }: { still: boolean; closing: boolean
       live = false;
       stops.forEach((s) => s.stop());
     };
-  }, [still, closing, dotY, len, off, rot]);
+  }, [still, closing, dotY, len, off, rot, dotR, dotX, onClosed]);
 
   const rev = <T,>(a: readonly T[]) => [...a].reverse();
   const morph: Transition = still
@@ -347,6 +347,7 @@ export function Cal({
   // when loading ends, the loader plays backwards before the face comes back;
   // decided during render so the loader never unmounts for a frame
   const [closing, setClosing] = React.useState(false);
+  const finishClosing = React.useCallback(() => setClosing(false), []);
   const [wasLoading, setWasLoading] = React.useState(loading);
   if (loading !== wasLoading) {
     setWasLoading(loading);
@@ -396,10 +397,18 @@ export function Cal({
     yawT.set(y);
     pitchT.set(p);
     if (look || reaction || mood === "thinking" || !live || loading || closing) return;
-    if (follow) {
+    if (follow && window.matchMedia("(any-hover: hover)").matches) {
+      let reset = 0;
+      const relax = () => {
+        yawT.set(0);
+        pitchT.set(0);
+      };
       const on = (e: PointerEvent) => {
+        if (e.pointerType === "touch") return;
         const r = ref.current?.getBoundingClientRect();
-        if (!r) return;
+        if (!r || r.bottom < 0 || r.top > window.innerHeight) return;
+        clearTimeout(reset);
+        reset = window.setTimeout(relax, 1600);
         const reach = Math.max(320, r.width * 5);
         const dx = (e.clientX - (r.left + r.width / 2)) / reach;
         const dy = (e.clientY - (r.top + r.height / 2)) / reach;
@@ -407,7 +416,10 @@ export function Cal({
         pitchT.set(Math.max(-1, Math.min(1, -dy)) * MAX_PITCH);
       };
       window.addEventListener("pointermove", on);
-      return () => window.removeEventListener("pointermove", on);
+      return () => {
+        clearTimeout(reset);
+        window.removeEventListener("pointermove", on);
+      };
     }
     let t = 0;
     let away = false;
@@ -435,8 +447,12 @@ export function Cal({
       }, 3000 + Math.random() * 4000);
     };
     next();
-    return () => (clearTimeout(t), a?.stop());
-  }, [live, blink]);
+    return () => {
+      clearTimeout(t);
+      a?.stop();
+      blink.set(1);
+    };
+  }, [live, blink, dz]);
 
   // Reactions.
   React.useEffect(() => {
@@ -567,7 +583,7 @@ export function Cal({
           )}
 
           {/* the face: one rigid piece, inside the glass */}
-          {(loading || closing) && <Loader still={!!still} closing={closing} onClosed={() => setClosing(false)} />}
+          {(loading || closing) && <Loader still={!!still} closing={closing} onClosed={finishClosing} />}
           <TrackedG t={face} opacity={loading || closing ? 0 : 1}>
             {([-1, 1] as const).map((side) => (
               <TrackedG key={side} t={side < 0 ? eyeL : eyeR} color={(side < 0 ? inkL : inkR).get()} colorFrom={side < 0 ? inkL : inkR}>
@@ -604,7 +620,7 @@ export function Cal({
         </g>
 
         {/* the light stays put while the face moves under it */}
-        {soft && <ellipse cx="63" cy="51" rx="30" ry="19" transform="rotate(-32 63 51)" fill="#fff" opacity=".3" filter={`url(#${id("f8")})`} />}
+        {soft && <ellipse cx="63" cy="51" rx="30" ry="19" transform="rotate(-32 63 51)" fill="#fff" opacity=".23" filter={`url(#${id("f8")})`} />}
         {finish === "satin" && <ellipse cx="62" cy="50" rx="24" ry="15" transform="rotate(-34 62 50)" fill="#fff" opacity=".2" filter={`url(#${id("f5")})`} />}
         {glass && (
           <>

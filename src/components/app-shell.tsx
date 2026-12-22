@@ -38,6 +38,7 @@ import {
 import type { Icon as IconType } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/controls";
 import { Cal } from "@/components/ui/cal";
+import { useCalArrival } from "@/components/ui/use-cal-arrival";
 import { CaliberLogo, CaliberMark } from "@/components/ui/logo";
 import { ToolTile } from "@/components/landing/tool-tile";
 import { FREE_TOOLS, type ToolId } from "@/lib/free-tools";
@@ -231,6 +232,8 @@ function useScrollTop(panel: React.RefObject<HTMLDivElement | null>, pathname: s
 
 export function AppShell({ user, children }: { user: AppShellUser; children: React.ReactNode }) {
   const pathname = usePathname();
+  useCalArrival(pathname);
+  const showDock = pathname !== "/home" && pathname !== "/cal";
   const [userCollapsed, toggleWide] = useCollapsed();
   const wide = useWide();
   /* 768 to 1279: the rail by default, and it opens to the full sidebar on request (not kept). */
@@ -354,7 +357,13 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
               href="/cal"
               className="press ml-auto inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-line bg-surface pr-3 pl-1.5 text-[13px] leading-[18px] font-medium text-ink no-underline shadow-xs hover:border-line-strong hover:bg-surface-2"
             >
-              <Cal size={20} alive={false} shadow={false} />
+              {showDock ? (
+                <span data-cal-place="dock" className="pointer-events-none grid">
+                  <Cal size={20} shadow={false} />
+                </span>
+              ) : (
+                <CalGlyph className="size-5" aria-hidden="true" />
+              )}
               Ask Cal
             </Link>
             )}
@@ -385,7 +394,13 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                     active ? "font-semibold text-ink" : "text-ink-muted",
                   )}
                 >
-                  <Icon filled={active} className="size-6 transition-transform duration-[80ms] group-active/tab:scale-90" aria-hidden="true" />
+                  {tab.href === "/cal" && showDock ? (
+                    <span data-cal-place="dock" className="pointer-events-none grid size-6 place-items-center">
+                      <Cal size={24} shadow={false} />
+                    </span>
+                  ) : (
+                    <Icon filled={active} className="size-6 transition-transform duration-[80ms] group-active/tab:scale-90" aria-hidden="true" />
+                  )}
                   <span>{tab.label}</span>
                 </Link>
               </li>

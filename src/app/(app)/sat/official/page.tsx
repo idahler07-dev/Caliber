@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Tile } from "@/components/ui/bento";
-import { ExternalLink, Info, ListChecks } from "@/components/ui/icons";
+import { ExternalLink, Info } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/layout";
 import { OrgLogo } from "@/components/ui/org-logo";
@@ -46,7 +46,7 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
             These are question codes only. We do not copy the questions. Pick a topic and level here, open the College Board question bank with the same filters, and look for the code.
           </p>
         </Tile>
-        <Tile title="Topics" icon={ListChecks} className="lg:col-span-3">
+        <Tile title="Topics" art="sat" className="lg:col-span-3">
           <ul className="-mt-1 flex flex-col divide-y" data-testid="official-topics">
             {rows.map((r) => {
               const all = Math.max(1, r.total);

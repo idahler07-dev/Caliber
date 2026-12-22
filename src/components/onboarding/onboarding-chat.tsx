@@ -14,13 +14,14 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, type Variants } from "motion/react";
+import { useReducedMotion } from "@/components/ui/use-reduced-motion";
 import type { BudgetBand, SatStatus } from "@/generated/prisma/client";
 import { ArrowLeft, ArrowRight, Book, Calendar, Check, CheckCircle, Clock, File, Globe, GraduationCap, Minus, Plus, Wallet } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/c-ring";
 import { Checkbox, FieldError, Input, Kbd, Label } from "@/components/ui/controls";
 import { Skeleton } from "@/components/ui/feedback";
-import { CalStage, useCalStage, type CalReact } from "@/components/ui/cal-stage";
+import { CalStage, useCalStage } from "@/components/ui/cal-stage";
 import { Flag, allCountries, searchCountries } from "@/components/ui/countries";
 import { SearchPick, type PickItem } from "@/components/ui/search-pick";
 import { CaliberMark } from "@/components/ui/logo";
@@ -70,7 +71,7 @@ const startYears = () => {
 /* ---------- answers ---------- */
 type A = Record<string, string>;
 type Opt = { icon?: React.ReactNode; line?: string };
-type Beat = { kind: "bow" | "peek" | "roll" | "leap" | "load"; face?: CalReact };
+type Beat = "nod" | "greet" | "load";
 type Q = {
   key: string;
   step: number; // the saved onboarding step this question belongs to
@@ -162,14 +163,14 @@ const SAT: [string, SatStatus][] = [
 const satOf = (label?: string) => SAT.find(([l]) => l === label)?.[1];
 
 const QUESTIONS: Q[] = [
-  { key: "name", step: 0, ask: () => "Hi, I'm Cal. What should I call you?", hint: () => "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name" }, beat: () => ({ kind: "bow" }) },
+  { key: "name", step: 0, ask: () => "Hi, I'm Cal. What should I call you?", hint: () => "I'll help you find and get into US colleges.", typed: { label: "Your first name", placeholder: "First name" }, beat: () => "greet" },
   {
     key: "grade",
     step: 1,
     ask: (a) => (a.name ? `Nice to meet you, ${a.name}. What grade are you in?` : "What grade are you in?"),
     options: () => GRADES,
     layout: "tiles",
-    beat: () => ({ kind: "peek" }),
+    beat: () => "nod",
   },
   {
     key: "year",
@@ -181,7 +182,7 @@ const QUESTIONS: Q[] = [
       const fit = startFor(a.grade);
       return Object.fromEntries(startYears().map((y) => [`Fall ${y}`, { icon: <span className={OPT_ICON}><Calendar /></span>, line: y === fit ? `Fits ${a.grade === "In college" ? "a transfer" : a.grade}` : undefined }]));
     },
-    beat: () => ({ kind: "peek", face: "nod" }),
+    beat: () => "nod",
   },
   {
     key: "country",
@@ -196,7 +197,7 @@ const QUESTIONS: Q[] = [
     },
     options: quickCountries,
     meta: countryMeta,
-    beat: () => ({ kind: "roll", face: "nod" }),
+    beat: () => "greet",
   },
   {
     key: "budget",
@@ -205,7 +206,7 @@ const QUESTIONS: Q[] = [
     hint: () => "For everything: tuition, housing and food. This stays private and helps me find aid.",
     options: () => BUDGET.map(([, l]) => l),
     meta: (a) => Object.fromEntries(BUDGET.map(([band, l]) => [l, { line: a.country ? (formatLocalBudgetRange(band, a.country) ?? undefined) : undefined }])),
-    beat: () => ({ kind: "peek" }),
+    beat: () => "nod",
   },
   {
     key: "major",
@@ -214,7 +215,7 @@ const QUESTIONS: Q[] = [
     hint: () => "It's fine to change your mind. Most students do.",
     search: { label: "Search for a subject", placeholder: "Search subjects, or type your own", find: findMajors, free: (q) => `Use “${q}”` },
     options: () => ["Computer science", "Business", "Biology", "Economics", "Not sure yet"],
-    beat: (v) => ({ kind: "leap", face: v === "Not sure yet" ? "lean" : "excited" }),
+    beat: (v) => (v === "Not sure yet" ? "nod" : "greet"),
   },
   {
     key: "sat",
@@ -227,9 +228,9 @@ const QUESTIONS: Q[] = [
       "Not yet": { icon: <span className={OPT_ICON}><Clock /></span>, line: "We'll pick a date that fits your plan" },
       "I'm not taking it": { icon: <span className={OPT_ICON}><Globe /></span>, line: "Many colleges are test-optional" },
     }),
-    beat: (v) => (v === "Yes" ? { kind: "peek" } : { kind: "load" }),
+    beat: (v) => (v === "Yes" ? "nod" : "load"),
   },
-  { key: "score", step: 6, ask: () => "Nice. What did you score?", hint: () => "Your best total. You can change it later.", picker: { min: 400, max: 1600, step: 10, bar: 50, start: 1200 }, when: (a) => a.sat === "Yes", segment: "sat", beat: () => ({ kind: "load" }) },
+  { key: "score", step: 6, ask: () => "Nice. What did you score?", hint: () => "Your best total. You can change it later.", picker: { min: 400, max: 1600, step: 10, bar: 50, start: 1200 }, when: (a) => a.sat === "Yes", segment: "sat", beat: () => "load" },
 ];
 const activeQuestions = (a: A) => QUESTIONS.filter((q) => !q.when || q.when(a));
 const SEGMENTS = QUESTIONS.filter((q) => !q.segment).map((q) => q.key);
@@ -575,6 +576,7 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
   const [small, setSmall] = React.useState(false);
   const heading = React.useRef<HTMLHeadingElement>(null);
   const cal = useCalStage(small ? 92 : 120);
+  const reduced = useReducedMotion();
   const moving = React.useRef(false);
   const ans = React.useRef(answers);
   ans.current = answers;
@@ -631,7 +633,7 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
       window.setTimeout(() => {
         if (cal.busy.current) return;
         cal.lookAt(document.querySelector("[data-choice], #onboarding-name"));
-        window.setTimeout(() => cal.lookAt(null), 1600);
+        quiet.current.push(window.setTimeout(() => cal.lookAt(null), 1600));
       }, 8000),
       window.setTimeout(() => void cal.play(step % 2 ? "stretch" : "lookAround"), 20000),
     ];
@@ -653,28 +655,15 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
 
   const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  // the last answer: Cal rolls off with the page, rolls back in and turns into the loader, then the recap shows
+  // Keep Cal in his reserved column even when the next question is taller.
   const toSummary = async () => {
     cal.lookAt(null);
-    const ride = cal.play("rollAcross", { calm: true });
-    await pause(420);
     go("finding", 1);
-    await Promise.race([ride, pause(1400)]); // Cal never holds up the page
     cal.setLoading(true);
-    await pause(1800);
+    await pause(reduced ? 300 : 1500);
     cal.setLoading(false);
-    await pause(700);
     go("recap", 1);
-  };
-
-  const peekNewAnswers = async () => {
-    await pause(420);
-    const list = document.querySelector("[role=radiogroup]");
-    const first = list?.querySelector("[data-choice]") ?? null;
-    const ok = (await cal.peekOver(list)) || (await cal.peekOver(first));
-    if (!ok) return void (await cal.play("lookAround"));
-    await pause(900);
-    if (!moving.current) await cal.leaveTo({ x: 0, y: 0 });
+    moving.current = false;
   };
 
   const answer = async (text: string) => {
@@ -684,59 +673,18 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
     setPicked(text);
     ans.current = { ...ans.current, [q.key]: text };
     setAnswers(ans.current);
-    const peeking = !Number.isNaN(cal.line.get());
     const skip = text === SKIP;
-    const pickEl = (q.options || q.search) && !skip ? document.querySelector(`[data-choice="${CSS.escape(text)}"]`) : null;
-    const beat: Beat = skip ? { kind: "bow" } : q.beat(text);
+    const beat = skip ? "nod" : q.beat(text);
     const last = i === activeQuestions(ans.current).length - 1;
-    const next1 = () => {
-      go(i + 1, 1);
-      moving.current = false;
-    };
-    cal.lookAt(pickEl);
-    if (peeking) {
-      if (beat.kind === "load" || (skip && last)) {
-        await Promise.race([cal.leaveTo({ x: 0, y: 0 }), pause(900)]); // never let a stuck move hold the page
-        moving.current = false;
-        return void toSummary();
-      }
-      void cal.leaveTo({ x: 0, y: 0 });
-      await pause(420);
-      return next1();
-    }
-    if (beat.kind === "load" || (skip && last)) {
-      moving.current = false;
-      return void toSummary();
-    }
-    if (skip) {
-      cal.setMood("thinking");
-      await pause(450);
-      cal.setMood("calm");
-      next1();
-    } else if (beat.kind === "bow") {
-      void cal.play("bow");
-      await pause(480);
-      next1();
-    } else if (beat.kind === "peek") {
-      void cal.play("nod");
-      await pause(450);
-      next1();
-      void peekNewAnswers();
-    } else if (beat.kind === "roll") {
-      cal.lookAt(null);
-      void cal.play("rollAcross");
-      await pause(420);
-      next1();
-    } else if (beat.kind === "leap") {
-      let moved = false;
-      const once = () => {
-        if (moved) return;
-        moved = true;
-        next1();
-      };
-      const leapt = await Promise.race([cal.bounceOn(pickEl, { onTakeoff: once }), pause(1200).then(() => false)]);
-      if (!leapt) once();
-    }
+    if (beat === "load" || (skip && last)) return toSummary();
+
+    const choice = !skip && document.querySelector(`[data-choice="${CSS.escape(text)}"]`);
+    cal.lookAt(choice || null);
+    void cal.play(beat);
+    await pause(reduced ? 80 : 320);
+    cal.lookAt(null);
+    go(i + 1, 1);
+    moving.current = false;
   };
 
   // the first page: a name and the 13+ confirmation
@@ -756,53 +704,29 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
     void answer(draft.trim());
   };
 
-  // recap: Cal leaps down to peek over the plan, eyes on the next step
   const cta = React.useRef<HTMLButtonElement>(null);
   React.useEffect(() => {
     if (step !== "recap") return;
-    let gone = false;
-    const t = window.setTimeout(async () => {
-      const ok = await cal.peekOver(document.querySelector("[data-recap]"), { point: cta.current });
-      if (gone) {
-        // the student left the recap while he was on his way: come home instead of peeking over nothing
-        cal.lookAt(null);
-        if (ok) void cal.leaveTo({ x: 0, y: 0 });
-        return;
-      }
-      cal.setMood("happy");
-      if (!ok) cal.lookAt(cta.current);
-    }, 700);
-    return () => {
-      gone = true;
-      clearTimeout(t);
-    };
+    const timer = window.setTimeout(() => {
+      cal.lookAt(cta.current);
+      cal.setMood("content");
+    }, reduced ? 0 : 1100);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step]);
+  }, [step, reduced]);
 
   const back = () => {
     if (typeof step !== "number" || step === 0 || moving.current) return;
     cal.lookAt(null);
-    if (!Number.isNaN(cal.line.get())) void cal.leaveTo({ x: 0, y: 0 }, { onLift: () => go(step - 1, -1) });
-    else {
-      void cal.play("rollBack");
-      go(step - 1, -1);
-    }
+    void cal.play("nod");
+    go(step - 1, -1);
   };
 
-  // change one answer from the recap: back to that question, the other answers kept
-  const change = async (key: string) => {
+  const change = (key: string) => {
     cal.lookAt(null);
-    const n = activeQuestions(ans.current).findIndex((x) => x.key === key);
-    let went = false;
-    const to = () => {
-      if (went) return;
-      went = true;
-      moving.current = false;
-      go(Math.max(0, n), -1);
-    };
-    await Promise.race([cal.leaveTo({ x: 0, y: 0 }, { onLift: to }), pause(900)]);
-    to();
     cal.setMood("calm");
+    const n = activeQuestions(ans.current).findIndex((x) => x.key === key);
+    go(Math.max(0, n), -1);
   };
 
   const finish = async () => {
@@ -812,7 +736,7 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
       return void change("name");
     }
     setSaving(true);
-    void cal.play("cheer");
+    void cal.play("greet");
     try {
       const res = await fetch("/api/onboarding", {
         method: "POST",
@@ -859,7 +783,7 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
       <main className="mx-auto grid w-full max-w-[1040px] flex-1 grid-cols-1 content-start gap-x-20 px-5 pt-8 pb-14 sm:pt-12 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:content-center lg:pt-6">
         {/* left: Cal and the question */}
         <div className="flex flex-col items-center lg:items-start">
-          <div data-cal-lane className="flex w-full justify-center lg:justify-start">
+          <div data-cal-lane className="isolate flex w-full justify-center lg:justify-start">
             <CalStage stage={cal} follow={false} title={step === "finding" ? "Cal is finding colleges" : "Cal"} />
           </div>
           <div className="mt-6 w-full sm:mt-8" aria-live="polite">

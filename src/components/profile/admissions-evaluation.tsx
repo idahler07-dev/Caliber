@@ -1,14 +1,7 @@
-import Link from "next/link";
-import { Big, Grow, Tile } from "@/components/ui/bento";
+import { Big, Tile } from "@/components/ui/bento";
 import { Book, Target } from "@/components/ui/icons";
 import type { NarrativeCheck, ProfileEvaluation } from "@/lib/admissions/evaluation";
 
-/*
- * Profile evaluation and narrative check (issue #56, A3), in the Quiet bento style: the total as a
- * big number, each of the four parts as a true-scale bar out of 25 with its next step, then one
- * sentence on the story the application tells. Readiness, never a chance of admission.
- */
-/* Where each part is improved: the bars are links, so a low score is one tap from its fix. */
 const DIMENSION_HREF: Record<string, string> = {
   academics: "#academics",
   testing: "#testing",
@@ -23,29 +16,22 @@ export function ProfileEvaluationCard({ evaluation }: { evaluation: ProfileEvalu
         <Big unit="/ 100">{evaluation.total}</Big>
         <span className="text-[13px] text-muted-foreground">4 parts · 25 each</span>
       </div>
-      <ul className="flex flex-col divide-y border-t">
+      <ul className="grid gap-2 sm:grid-cols-2">
         {evaluation.dimensions.map((d) => (
           <li key={d.id}>
-            <Link
+            <a
               href={DIMENSION_HREF[d.id] ?? "#academics"}
-              className="group -mx-2 flex flex-col gap-2 rounded-[8px] px-2 py-3 transition-colors hover:bg-subtle"
+              className="group flex h-full flex-col gap-1 rounded-xl bg-subtle p-3 transition-colors hover:bg-subtle"
             >
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-sm text-ink">{d.label}</span>
               <span className="text-sm font-medium text-ink tabular-nums">
-                {d.hasData ? d.score : <span className="font-normal text-muted-foreground">No data yet</span>}
+                {d.hasData ? d.score : <span className="font-normal text-muted-foreground">—</span>}
                 {d.hasData ? <span className="font-normal text-muted-foreground"> / 25</span> : null}
               </span>
             </div>
-            <div
-              role="img"
-              aria-label={`${d.label}: ${d.score} of 25`}
-              className="relative h-1.5 overflow-hidden rounded-full bg-track"
-            >
-              <Grow to={(d.score / 25) * 100} className={d.score >= 20 ? "bg-ink" : "bg-ink-2"} />
-            </div>
             {d.tips[0] ? <p className="text-[13px] text-muted-foreground group-hover:text-ink-2">{d.tips[0]}</p> : null}
-            </Link>
+            </a>
           </li>
         ))}
       </ul>
@@ -73,7 +59,7 @@ export function NarrativeCheckCard({ check }: { check: NarrativeCheck }) {
         ) : null}
       </div>
       <p className="text-sm text-ink-2">{check.summary}</p>
-      {check.tips.length > 0 ? (
+      {check.cohesion !== "unknown" && check.tips.length > 0 ? (
         <ul className="mt-auto flex flex-col gap-2 border-t pt-3">
           {check.tips.map((t) => (
             <li key={t} className="text-[13px] text-muted-foreground">
@@ -83,9 +69,9 @@ export function NarrativeCheckCard({ check }: { check: NarrativeCheck }) {
         </ul>
       ) : null}
       {check.pieces < 3 ? (
-        <Link href="#activities" className="text-sm text-ink underline underline-offset-4">
+        <a href="#activities" className="text-sm text-ink underline underline-offset-4">
           Add an activity
-        </Link>
+        </a>
       ) : null}
     </Tile>
   );
