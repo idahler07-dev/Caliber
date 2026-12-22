@@ -1,4 +1,4 @@
-/* Cool neutral surfaces, graphite actions and tangerine accents.
+/* Warm paper, graphite actions and tangerine accents (design/v3/RULES.md, SYS-01).
  * Use the deeper accent for text and for buttons with white labels.
  * Cal's own materials are defined separately in ui/cal.tsx.
  */
@@ -28,10 +28,11 @@
   --color-on-action: var(--on-action);
   --color-brand: var(--brand);
   --color-brand-deep: var(--brand-deep);
+  --color-brand-deep-hover: var(--brand-deep-hover);
   --color-win: var(--win);
   --color-win-tint: var(--win-tint);
-  --color-brand-tint: #ffeadd;
-  --color-brand-tint-line: #f8b58e;
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-tint-line: #f7ddca;
   --color-win-ink: var(--win-ink);
   --color-ok: var(--ok);
   --color-ok-ink: var(--ok-ink);
@@ -61,6 +62,33 @@
   --color-viz-4: var(--viz-4);
   --color-viz-5: var(--viz-5);
   --color-scrim: var(--scrim);
+
+  /* App type (SYS-04). text-page, text-section, text-card, text-body, text-ui, text-small, text-meta, text-figure. */
+  --text-page: var(--fs-page);
+  --text-page--line-height: var(--lh-page);
+  --text-page--letter-spacing: -0.025em;
+  --text-page--font-weight: 600;
+  --text-section: var(--fs-h3);
+  --text-section--line-height: var(--lh-h3);
+  --text-section--letter-spacing: -0.015em;
+  --text-section--font-weight: 600;
+  --text-card: 16px;
+  --text-card--line-height: 24px;
+  --text-card--letter-spacing: -0.008em;
+  --text-card--font-weight: 600;
+  --text-ui: 14px;
+  --text-ui--line-height: 20px;
+  --text-ui--font-weight: 500;
+  --text-small: 13px;
+  --text-small--line-height: 18px;
+  --text-small--font-weight: 400;
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
+  --text-meta--font-weight: 500;
+  --text-figure: var(--fs-figure);
+  --text-figure--line-height: var(--lh-figure);
+  --text-figure--letter-spacing: -0.035em;
+  --text-figure--font-weight: 500;
 
   /* Type (spec 2). Phone steps come from :root below. */
   /* Landing type (PLAN-v3 section 1): calm display weight 500, phone sizes are the -sm steps. */
@@ -163,9 +191,11 @@
 
   /* Radius (spec 4) */
   --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 20px;
+  --radius-2xl: 20px;
+  --radius-3xl: 20px;
   --radius-full: 9999px;
 
   /* Shadows (spec 4) */
@@ -173,7 +203,7 @@
   --shadow-sm: 0 1px 2px rgba(20, 20, 20, 0.04), 0 2px 8px rgba(20, 20, 20, 0.05);
   --shadow-md: 0 0 0 1px rgba(20, 20, 20, 0.05), 0 4px 12px rgba(20, 20, 20, 0.08), 0 1px 3px rgba(20, 20, 20, 0.06);
   --shadow-lg: 0 0 0 1px rgba(20, 20, 20, 0.06), 0 24px 48px -12px rgba(20, 20, 20, 0.18), 0 8px 16px -8px rgba(20, 20, 20, 0.1);
-  --shadow-frame: 0 0 0 1px rgba(18, 31, 55, 0.08), 0 40px 80px -24px rgba(18, 31, 55, 0.28), 0 12px 24px -12px rgba(18, 31, 55, 0.12);
+  --shadow-frame: 0 0 0 1px rgba(17, 17, 17, 0.08), 0 40px 80px -24px rgba(17, 17, 17, 0.28), 0 12px 24px -12px rgba(17, 17, 17, 0.12);
   --shadow-button: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(20, 20, 20, 0.16);
 
   /* Motion (spec 5) */
@@ -270,9 +300,9 @@
   --color-icon-tile-on: var(--win-tint);
   --color-icon-tile-line: var(--line);
   --color-icon-tile-line-on: var(--accent-brand-border);
-  --radius-tile: 16px;
-  --radius-card: 16px;
-  --radius-control: 10px;
+  --radius-tile: 12px;
+  --radius-card: 20px;
+  --radius-control: 12px;
   --text-overline: 12px;
   --text-overline--line-height: 16px;
   --text-lead: var(--fs-body-lg);
@@ -283,63 +313,69 @@
 }
 
 :root {
-  /* Shared interface palette */
-  --paper: #f6f8fb;
+  /* Warm stone, graphite and tangerine (RULES.md, final) */
+  --paper: #faf9f5;
   --surface: #ffffff;
-  --surface-2: #eef2f7;
-  --surface-3: #dce3ed;
-  --line-subtle: #dce2eb;
-  --line: #cbd4e0;
-  --line-strong: #788597;
-  --ink: #15181d;
-  --ink-2: #394454;
-  --ink-muted: #525f73;
-  --ink-faint: #58667a;
-  --action: #202630;
-  --action-hover: #334258;
-  --action-press: #101722;
-  --action-tint: #e8eef6;
-  --action-line: #788597;
+  --surface-2: #f3f1eb;
+  --surface-3: #eae7df;
+  --line-subtle: #eceae3;
+  --line: #e2e0da;
+  --line-strong: #c9c5bc;
+  --ink: #111111;
+  --ink-2: #4a4843;
+  --ink-muted: #6b6862;
+  --ink-faint: #8a857c;
+  --action: #2b2a27;
+  --action-hover: #3a3935;
+  --action-press: #1f1e1c;
+  --action-tint: #f3f1eb;
+  --action-line: #c9c5bc;
   --on-action: #ffffff;
-  --brand: #ff641a;
-  --brand-deep: #c93700;
-  --win: #ff641a;
-  --win-tint: #ffe9dc;
-  --win-ink: #b83200;
-  --ok: #16845b;
-  --ok-ink: #096644;
-  --ok-bg: #def6ec;
-  --ok-line: #8cd5b6;
-  --warn: #dc8200;
-  --warn-ink: #694500;
-  --warn-bg: #fff0bd;
-  --warn-line: #f6bf39;
-  --bad: #d33d46;
-  --bad-ink: #b52235;
-  --bad-bg: #ffe6eb;
-  --bad-line: #f59daa;
-  --tint-sage: #ddf5ef;
-  --tint-sand: #ffebd9;
-  --tint-mist: #ddeaff;
-  --tint-blush: #ffe5ed;
-  --tint-stone: #e7edf6;
-  --night: #131c2b;
-  --night-2: #1e2b40;
-  --on-night: #ffffff;
-  --on-night-muted: #c5d1e4;
-  --night-line: rgba(227, 237, 255, 0.1);
-  --viz-1: #1b2c3b;
-  --viz-2: #ff641a;
-  --viz-3: #4975bc;
-  --viz-4: #ffad64;
-  --viz-5: #85baff;
-  --scrim: rgba(18, 31, 55, 0.32);
+  --brand: #ea580c;
+  --brand-deep: #c2410c;
+  --brand-deep-hover: #a8370a;
+  --brand-tint: #fdf1e8;
+  --win: #ea580c;
+  --win-tint: #fdf2ee;
+  --win-ink: #a84300;
+  --ok: #28c840;
+  --ok-ink: #17692c;
+  --ok-bg: #eaf8ed;
+  --ok-line: #bee7c7;
+  --warn: #febc2e;
+  --warn-ink: #8a5a00;
+  --warn-bg: #fff6df;
+  --warn-line: #f3dc9c;
+  --bad: #ff5f57;
+  --bad-ink: #b42318;
+  --bad-bg: #ffeeec;
+  --bad-line: #f7c8c3;
+  --tint-sage: #f0efe9;
+  --tint-sand: #f6f0e3;
+  --tint-mist: #edf1f3;
+  --tint-blush: #f7ece7;
+  --tint-stone: #f0eee9;
+  --night: #141311;
+  --night-2: #1f1d1a;
+  --on-night: #faf9f5;
+  --on-night-muted: #a19d95;
+  --night-line: rgba(243, 241, 234, 0.1);
+  --viz-1: #111111;
+  --viz-2: #ea580c;
+  --viz-3: #a19d95;
+  --viz-4: #f2a874;
+  --viz-5: #b9b3a7;
+  --scrim: rgba(14, 26, 20, 0.32);
 
   /* Type sizes that step down on phone (spec 2) */
   --fs-display-xl: 72px;
   --lh-display-xl: 76px;
   --fs-display: 56px;
   --lh-display: 60px;
+  --fs-page: 32px;
+  --lh-page: 40px;
+  --fs-figure: 40px;
+  --lh-figure: 44px;
   --fs-h1: 36px;
   --lh-h1: 44px;
   --fs-h2: 28px;
@@ -400,15 +436,15 @@
   --streak: var(--ink);
   --accent-brand: var(--brand);
   --accent-brand-tint: var(--win-tint);
-  --accent-brand-border: #f8b58e;
+  --accent-brand-border: #f7ddca;
   --ok-dot: var(--ok);
   --ok-lip: var(--ok-ink);
   --bad-dot: var(--bad);
   --bad-lip: var(--bad-ink);
   --warn-dot: var(--warn);
-  --art-ink: #1b2c3b;
-  --art-blue: #85baff;
-  --art-apricot: #ffb675;
+  --art-ink: #1d1b19;
+  --art-blue: #eaca9e;
+  --art-apricot: #f2a874;
   --sh-xs: 0 1px 2px rgba(20, 20, 20, 0.05);
   --sh-sm: 0 1px 2px rgba(20, 20, 20, 0.04), 0 2px 8px rgba(20, 20, 20, 0.05);
   --sh-md: 0 0 0 1px rgba(20, 20, 20, 0.05), 0 4px 12px rgba(20, 20, 20, 0.08), 0 1px 3px rgba(20, 20, 20, 0.06);
@@ -423,6 +459,10 @@
     --lh-display-xl: 48px;
     --fs-display: 34px;
     --lh-display: 40px;
+    --fs-page: 28px;
+    --lh-page: 36px;
+    --fs-figure: 32px;
+    --lh-figure: 36px;
     --fs-h1: 28px;
     --lh-h1: 34px;
     --fs-h2: 22px;
