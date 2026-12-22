@@ -1126,12 +1126,12 @@ function QuestionNavSheet({
           </span>
         </div>
 
-        {/* Scrollable body: quick number grid + full question list with previews */}
+        {/* Scrollable numbered boxes only (no question text previews) */}
         <div
           tabIndex={0}
-          className="min-h-0 flex-1 overflow-y-auto p-4 pb-[calc(16px+env(safe-area-inset-bottom))] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/30"
+          className="min-h-0 max-h-[min(360px,56dvh)] flex-1 overflow-y-auto p-4 pb-[calc(16px+env(safe-area-inset-bottom))] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/30"
         >
-          <div className="grid grid-cols-5 gap-2">
+          <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
             {questions.map((item, idx) => {
               const res = resultsById[item.id];
               const isCurrent = idx === currentIndex;
@@ -1171,55 +1171,6 @@ function QuestionNavSheet({
               );
             })}
           </div>
-
-          <ul className="mt-4 space-y-1 border-t border-line-subtle pt-3">
-            {questions.map((item, idx) => {
-              const res = resultsById[item.id];
-              const isCurrent = idx === currentIndex;
-              const isMarked = Boolean(flaggedIds[item.id]);
-              const sk = skillBySlug(item.skill)?.name ?? "SAT";
-              const preview = satHtmlToPlainText(item.stem, 78, { omitFigures: true }) || satHtmlToPlainText(item.stem, 78) || "Question";
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelect(idx)}
-                    className={cn(
-                      "flex w-full cursor-pointer items-start gap-3 rounded-[10px] px-2.5 py-2.5 text-left transition-colors hover:bg-surface-2/70",
-                      isCurrent && "bg-surface-2",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "mt-0.5 grid size-7 shrink-0 place-items-center rounded-[8px] text-[12.5px] font-semibold tabular-nums",
-                        isCurrent
-                          ? "bg-action text-on-action"
-                          : res?.correct
-                            ? "bg-ok-bg text-ok-ink"
-                            : res && !res.correct
-                              ? "bg-bad-bg text-bad-ink"
-                              : "bg-surface-2 text-ink-2",
-                      )}
-                    >
-                      {idx + 1}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5 text-[12px] font-medium text-ink-muted">
-                        <span className="truncate">{sk}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{LEVEL[item.difficulty] ?? ""}</span>
-                        {isMarked ? <Bookmark className="ml-auto size-3.5 shrink-0 text-brand-deep" filled aria-hidden="true" /> : null}
-                      </span>
-                      <span className="mt-0.5 block truncate text-[13.5px] text-ink">{preview}</span>
-                    </span>
-                    {res ? (
-                      <ResultMark result={res.correct ? "right" : "wrong"} className="mt-1 shrink-0" />
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
         </div>
 
         {allDone ? (

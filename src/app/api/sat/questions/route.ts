@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   const status: BankStatus = stRaw === "unseen" || stRaw === "missed" ? stRaw : "all";
   const bbRaw = url.searchParams.get("excludeBluebook");
   const excludeBluebook = bbRaw === "1" || bbRaw === "true";
-  const n = Math.min(25, Math.max(1, Number(url.searchParams.get("count") ?? 5) || 5));
+  const n = Math.min(100, Math.max(1, Number(url.searchParams.get("count") ?? 20) || 20));
   const quota = await practiceQuota(session.user.id);
   if (quota.left <= 0) return NextResponse.json({ error: "daily_limit", quota }, { status: 402 });
   const questions = await nextQuestions(session.user.id, skills.length ? skills : null, Math.min(n, quota.left), { source, difficulty, status, excludeBluebook });

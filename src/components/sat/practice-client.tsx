@@ -34,7 +34,7 @@ export function PracticeClient({
   const [difficulty, setDifficulty] = React.useState<number[]>(initialDifficulty);
   const [status, setStatus] = React.useState<BankStatus>(initialStatus);
   const [excludeBluebook, setExcludeBluebook] = React.useState<boolean>(initialExcludeBluebook);
-  const [setSize, setSetSize] = React.useState<"5" | "10" | "20">("5");
+  const [setSize, setSetSize] = React.useState<"5" | "10" | "20" | "50">("20");
   /* A link from a skill (Practice algebra, the week plan) opens the player at once; the plain page shows the setup first. */
   const [playing, setPlaying] = React.useState<boolean>(initialSkills.length > 0);
 
@@ -164,6 +164,7 @@ export function PracticeClient({
               { value: "5", label: "5" },
               { value: "10", label: "10" },
               { value: "20", label: "20" },
+              { value: "50", label: "50" },
             ]}
           />
         </div>
