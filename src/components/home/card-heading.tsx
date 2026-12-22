@@ -1,38 +1,11 @@
+import { Print } from "@/components/icons/print";
 import Link from "next/link";
 import { ChevronRight } from "@/components/ui/icons";
-import { apricot, ice, ink, orange, SpeedLines } from "./art";
+import { ice, ink, orange, SpeedLines } from "./art";
 import { CardEntrance } from "./entrance";
 import styles from "./entrance.module.css";
 
 const scenes = {
-  practice: (
-    <>
-      <path fill={ink} d="M5 91 13 77l84 5 84-5 8 14h-79q-13 14-26 0Z" />
-      {[false, true].map((reverse) => (
-        <g key={String(reverse)} transform={reverse ? "translate(194 0) scale(-1 1)" : undefined}>
-          <path fill={apricot} d="M43 5Q96 9 97 79 84 35 33 26Z" />
-          <path fill={ice} d="M26 31Q75 29 96 81 70 42 16 54Z" />
-          <path fill={apricot} d="M24 55Q70 48 96 83 68 59 14 74Z" />
-          <path fill={ice} d="M13 77Q68 61 97 83v5Q82 77 13 85Z" />
-        </g>
-      ))}
-      <path fill={orange} d="M128 79h15v27l-7.5-7-7.5 7Z" />
-    </>
-  ),
-  scores: (
-    <>
-      <g transform="translate(87 56) rotate(35)">
-        <ellipse cy="8" rx="61" ry="39" fill={ink} />
-        <ellipse rx="61" ry="39" fill={ice} />
-        <ellipse rx="48" ry="31" fill={apricot} />
-        <ellipse rx="34" ry="23" fill={orange} />
-        <ellipse rx="21" ry="14" className="fill-surface" />
-        <ellipse rx="10" ry="7" fill={orange} />
-      </g>
-      <path d="M87 56 149 21" stroke={ink} strokeWidth="5" />
-      <path d="m143 21 5-11 23-10-4 9Zm4 3 22-12 14 5-24 11Z" fill={orange} />
-    </>
-  ),
   analytics: (
     <CardEntrance>
       <g className={styles.bars}>
@@ -60,26 +33,23 @@ const scenes = {
 };
 
 export function CardHeading({ scene, title, href, action, detail }: {
-  scene: keyof typeof scenes;
+  scene?: keyof typeof scenes;
   title: string;
   href: string;
   action: string;
   detail?: string;
 }) {
   return (
-    <header className="flex min-h-24 items-center justify-between gap-2 border-b border-line-subtle px-4 py-2 sm:px-5">
-      <div className="shrink-0">
+    <header className="@container flex flex-wrap min-h-[72px] items-center justify-between gap-x-3 border-b border-line-subtle bg-linear-to-r from-[#edf4ff] to-white px-4 py-2 sm:px-5">
+      {title === "Weekly practice" && <Print name="book" className="hidden @min-[270px]:block w-14 @min-[380px]:w-20" />}
+      {scene && <svg aria-hidden="true" viewBox="0 0 194 110" className="w-10 shrink-0 @min-[270px]:w-14 @min-[320px]:w-20">{scenes[scene]}</svg>}
+      <div className="mr-auto flex min-w-0 flex-col gap-x-3 @min-[700px]:flex-row @min-[700px]:flex-wrap @min-[700px]:items-baseline">
         <h2 className="text-[18px] leading-6 font-semibold tracking-tight text-ink">{title}</h2>
-        <div className="mt-1 flex items-center gap-x-3 text-sm">
-          {detail && <span className="num text-ink-muted">{detail}</span>}
-          <Link href={href} className="inline-flex min-h-7 items-center gap-0.5 font-medium text-ink-2 no-underline hover:underline">
-            {action}<ChevronRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
+        {detail && <span className="num text-[13px] text-ink-muted">{detail}</span>}
       </div>
-      <svg aria-hidden="true" viewBox="0 0 194 110" className="pointer-events-none w-[48%] max-w-[190px] min-w-0">
-        {scenes[scene]}
-      </svg>
+      <Link href={href} className="group inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium text-ink-2 no-underline hover:text-ink">
+        {action}<ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+      </Link>
     </header>
   );
 }

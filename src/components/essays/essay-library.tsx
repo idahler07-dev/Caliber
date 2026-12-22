@@ -73,11 +73,10 @@ export function EssayLibrary({
 
   return (
     <div className="space-y-10">
-      <section aria-labelledby="my-essays">
-        <SectionHead id="my-essays" icon="essay" title="My essays" />
+      <section aria-label="My essays">
+        {essays.length > 0 && <SectionHead id="my-essays" icon="essay" title="My essays" />}
         {essays.length === 0 ? (
           <EmptyState
-            art="essay"
             title="No essays yet"
             description="Pick a prompt below, or start from your memories."
             action={
@@ -136,7 +135,7 @@ export function EssayLibrary({
       </section>
 
       <section aria-labelledby="custom">
-        <SectionHead id="custom" icon="recommendations" title="Add another prompt" />
+        <SectionHead id="custom" icon="prompt" title="Add another prompt" />
         <Card>
           <form
             className="space-y-4"

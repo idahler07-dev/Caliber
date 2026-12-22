@@ -43,3 +43,16 @@ describe("organisation logos", () => {
     );
   });
 });
+
+describe("card artwork", () => {
+  it.each(["flight", "study", "application"])("%s is self-contained vector art", (name) => {
+    const svg = fs.readFileSync(pub(`scenes/${name}.svg`), "utf8");
+    expect(svg).toContain('aria-hidden="true"');
+    expect(svg).toMatch(/viewBox="0 0 \d+ \d+"/);
+    expect(svg).not.toMatch(/<(image|script|text|foreignObject)\b|data:|href="(?!#)/i);
+    for (const [, id] of svg.matchAll(/(?:href="|url\()#([\w-]+)/g)) {
+      expect(svg).toContain(`id="${id}"`);
+    }
+    if (svg.includes("@keyframes")) expect(svg).toContain("prefers-reduced-motion: no-preference");
+  });
+});

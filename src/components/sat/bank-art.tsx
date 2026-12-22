@@ -47,9 +47,9 @@ export function MathArt({ className }: { className?: string }) {
   );
 }
 
-/* Caliber Bank: our own C mark on a tilted tile, over a calibration ruler. */
+/* Caliber Bank: our own C mark on a tilted tile. */
 export function CaliberArt({ className }: { className?: string }) {
-  const ticks = Array.from({ length: 15 }, (_, i) => i);
+
   return (
     <svg viewBox="0 0 260 180" className={className} aria-hidden="true" fill="none">
       <defs>
@@ -58,13 +58,7 @@ export function CaliberArt({ className }: { className?: string }) {
           <stop offset="1" stopColor="#1b2c3b" />
         </linearGradient>
       </defs>
-      <g transform="translate(40 150)">
-        <rect x="0" y="0" width="230" height="22" rx="4" fill="#202630" stroke="rgba(255,255,255,.12)" />
-        {ticks.map((i) => (
-          <rect key={i} x={10 + i * 15} y="0" width="1.5" height={i % 5 === 0 ? 11 : 6} fill="rgba(255,255,255,.35)" />
-        ))}
-      </g>
-      <g transform="rotate(-8 162 86)">
+      <g transform="translate(-32 0) rotate(-8 162 86)">
         <rect x="102" y="20" width="132" height="132" rx="26" fill="#15181d" opacity=".6" transform="translate(9 9)" />
         <rect x="102" y="20" width="132" height="132" rx="26" fill="url(#cal-tile)" stroke="rgba(255,255,255,.14)" />
         <g transform="translate(118 36) scale(1.56)">

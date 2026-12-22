@@ -333,7 +333,7 @@ export async function progress(userId: string) {
   for (const a of attempts) if (!a.correct && a.errorCause) causes[a.errorCause] = (causes[a.errorCause] ?? 0) + 1;
   const total = attempts.length;
   const right = attempts.filter((a) => a.correct).length;
-  return { bySkill, streak, causes, total, accuracy: total ? Math.round((right / total) * 100) : null };
+  return { bySkill, activeDays: dayStrings.size, streak, causes, total, accuracy: total ? Math.round((right / total) * 100) : null };
 }
 
 /* ---------------- Practice tests: two adaptive modules per section ---------------- */

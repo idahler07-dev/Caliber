@@ -398,7 +398,7 @@ function TestResult({ t }: { t: T }) {
   return (
     <div className="space-y-4" data-testid="test-done">
       <div className="grid gap-3 md:grid-cols-3">
-        <Tile title={`${SECTION_NAME[t.section]} estimate`} art="target" className="md:col-span-2">
+        <Tile title={`${SECTION_NAME[t.section]} estimate`} art="grader" className="md:col-span-2">
           <Big unit="of 800">{range ? `${range.low}\u2013${range.high}` : "—"}</Big>
           <div className="space-y-2">
             <div role="img" aria-label={`${right} of ${total} correct`} className="relative h-1.5 overflow-hidden rounded-full bg-track">
