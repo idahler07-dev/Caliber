@@ -4,7 +4,6 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, FieldError, Input, Label } from "@/components/ui/controls";
-import { StudyImage } from "@/components/icons/study-image";
 
 type Row = { id: string; score: number; ebrw: number | null; math: number | null; takenAt: string | null };
 
@@ -87,13 +86,12 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
         </span>
       </summary>
       <Card className="mx-auto max-w-2xl gap-4 border-0 pt-0 md:pt-0" data-testid="score-import">
-        <div className="flex items-center justify-between rounded-2xl bg-[#fdf1e8] px-5 py-3">
-          <div>
-            <h2 className="text-sm font-semibold">Combined score</h2>
-            <output className="text-3xl font-semibold tabular-nums">{ready ? Number(ebrw) + Number(math) : "—"}</output>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 rounded-2xl bg-surface-2 px-4 py-4">
+          <h2 className="text-sm font-semibold">Combined score</h2>
+          <div className="flex items-baseline gap-1.5">
+            <output className="text-3xl font-semibold tracking-tight tabular-nums">{ready ? Number(ebrw) + Number(math) : "—"}</output>
             <span className="text-sm text-ink-2"> / 1600</span>
           </div>
-          <StudyImage name="scores" className="w-[30%] max-w-24" />
         </div>
         <form className="grid grid-cols-2 gap-3" onSubmit={(e) => { e.preventDefault(); void submit(add); }}>
           <div className="col-span-2 grid min-w-0 gap-2">

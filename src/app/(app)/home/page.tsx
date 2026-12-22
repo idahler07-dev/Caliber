@@ -4,7 +4,6 @@ import { Check, ChevronRight } from "@/components/ui/icons";
 import { CountUp } from "@/components/ui/kit";
 import { CollegeLogo } from "@/components/ui/data";
 import { AskCalLink } from "@/components/ui/ask-cal-link";
-import { CollegeArt } from "@/components/home/art";
 import { CardHeading } from "@/components/home/card-heading";
 import { HomeMark } from "@/components/home/marks";
 import { SectionHead } from "@/components/ui/section-head";
@@ -215,7 +214,7 @@ export default async function HomePage() {
               </>
             ) : (
               <>
-                <Link href="/profile" className="inline-flex h-11 items-center rounded-full bg-surface-2 px-4 text-[14px] font-medium text-ink no-underline hover:bg-surface-3">
+                <Link href="/profile#testing" className="inline-flex h-11 items-center rounded-full bg-surface-2 px-4 text-[14px] font-medium text-ink no-underline hover:bg-surface-3">
                   Set SAT date
                 </Link>
               </>
@@ -232,7 +231,7 @@ export default async function HomePage() {
         <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-6 @min-[630px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           {/* this week's practice */}
           <section aria-label="Weekly practice" className={CARD}>
-            <CardHeading scene="practice" title="Weekly practice" detail={`${week.doneCount} of ${week.sessions.length} done`} href="/sat" action="SAT" />
+            <CardHeading title="Weekly practice" detail={`${week.doneCount} of ${week.sessions.length} done`} href="/sat" action="SAT" />
             <ul className="divide-y divide-line-subtle">
               {sessions.map((s, index) => (
                 <li key={s.key}>
@@ -259,14 +258,14 @@ export default async function HomePage() {
           {/* scores and analytics */}
           <div className="flex flex-col gap-5">
             <section aria-label="SAT scores" className={CARD}>
-              <CardHeading scene="scores" title="Scores" href="/sat/progress" action="Progress" />
+              <CardHeading title="Scores" href="/sat/progress" action="Progress" />
               <div className="grid grid-cols-[1.15fr_1fr] divide-x divide-line-subtle">
                 <Link href={estimate ? "/sat/progress" : "/sat/tests"} className="flex flex-col justify-center gap-1 p-4 no-underline hover:bg-surface-2">
                   <p className="text-sm text-ink-muted">Estimate</p>
                   {estimate ? <p className="num text-[clamp(18px,2.6cqw,26px)] font-semibold tracking-tight text-ink">{estimate}</p> :
                     <p className="text-[15px] font-semibold text-ink">Take a test <ChevronRight className="inline size-4" aria-hidden="true" /></p>}
                 </Link>
-                <Link href="/profile" className="flex flex-col justify-center gap-1 p-4 no-underline hover:bg-surface-2">
+                <Link href="/profile#testing" className="flex flex-col justify-center gap-1 p-4 no-underline hover:bg-surface-2">
                   <p className="text-sm text-ink-muted">Target</p>
                   {target ? <p className="num text-[clamp(18px,2.6cqw,26px)] font-semibold tracking-tight text-ink">{target}</p> :
                     <p className="text-[15px] font-semibold text-ink">Set goal <ChevronRight className="inline size-4" aria-hidden="true" /></p>}
@@ -274,7 +273,7 @@ export default async function HomePage() {
               </div>
             </section>
             <section aria-label="Analytics" className={CARD}>
-              <CardHeading scene="analytics" title="Analytics" href="/sat/review" action="Review mistakes" />
+              <CardHeading title="Analytics" href="/sat/review" action="Review mistakes" />
               <div className="grid grid-cols-2">
                 {stats.map((t, i) => {
                   const body = (
@@ -356,7 +355,6 @@ export default async function HomePage() {
                       Find colleges <ChevronRight className="size-4" aria-hidden="true" />
                     </span>
                   </div>
-                  <CollegeArt />
                 </div>
               </Link>
             )}
@@ -365,7 +363,7 @@ export default async function HomePage() {
           {/* upcoming deadlines, then three questions for Cal */}
           <div className="flex flex-col gap-5">
           <section aria-label="Upcoming deadlines" className={CARD}>
-            <CardHeading scene="deadlines" title="Deadlines" href="/deadlines" action="View all" />
+            <CardHeading title="Deadlines" href="/deadlines" action="View all" />
             {upcoming.length ? (
               <ul className="divide-y divide-line-subtle">
                 {upcoming.map((d) => (

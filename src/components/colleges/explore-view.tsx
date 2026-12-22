@@ -2,7 +2,6 @@
 
 // Desktop keeps the comparison table. On phones, show the same net price
 // alongside admission rate and place the full filter set in a sheet.
-import { StudyImage } from "@/components/icons/study-image";
 import * as React from "react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
@@ -158,10 +157,9 @@ export function ExploreView({
   return (
     <div className="pb-14">
       <header className="flex flex-wrap items-center justify-between gap-4 pt-3 pb-4 md:pt-6">
-        <div className="flex w-full items-center justify-between gap-2 md:flex-1">
-          <div><h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">Explore US colleges</h1>
-          <p className="t-body mt-1 text-ink-2">Compare admission rates and costs.</p></div>
-          <StudyImage name="college" className="size-14 md:size-20" />
+        <div className="min-w-0 md:flex-1">
+          <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">Explore US colleges</h1>
+          <p className="t-body mt-1 text-ink-2">Compare admission rates and costs.</p>
         </div>
         {!isSignedIn ? (
           <Button asChild>
