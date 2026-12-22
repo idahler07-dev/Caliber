@@ -20,7 +20,15 @@ test("shows the colleges asked for, side by side, with the rows a student needs"
   await page.goto(`/colleges/compare?c=${a},${b}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Compare colleges");
   await expect(summary(page)).toHaveText("Comparing 2 of 4 colleges");
-  for (const row of ["Fit tier & score", "Admission rate", "Cost / yr (before aid)", "Intl aid policy", "Meets full intl need", "ISFAA accepted", "Earliest deadline"]) {
+  // The four facts students decide on are always open, each with a small picture.
+  for (const row of [/Cost per year/, /Admission/, /SAT middle 50%/, /Aid for you/]) {
+    await expect(page.getByRole("rowheader", { name: row }).first(), String(row)).toBeVisible();
+  }
+  await expect(page.getByRole("columnheader").filter({ hasText: /Reach|Match|Safety/ })).toHaveCount(2);
+  // The rest waits behind "More details".
+  await expect(page.getByRole("rowheader", { name: "ISFAA accepted" })).toBeHidden();
+  await page.getByText("More details").click();
+  for (const row of ["ISFAA accepted", "CSS Profile", "English test", "First deadline"]) {
     await expect(page.getByRole("rowheader", { name: row }), row).toBeVisible();
   }
   await expect(page.getByRole("button", { name: /Remove .* from comparison/ })).toHaveCount(2);
