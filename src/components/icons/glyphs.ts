@@ -2,7 +2,7 @@ import { symbolPaths, type IconArtName } from "./masters";
 
 function master(name: IconArtName): Glyph {
   const { body, accent, inset } = symbolPaths(name);
-  return { f: body, af: accent, carved: true, inset };
+  return { f: body, af: accent, carved: true, inset: inset || name === "flag" };
 }
 
 /*

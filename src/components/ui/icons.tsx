@@ -50,7 +50,7 @@ const solar = (n: GlyphName, name: string): Icon => {
     >
       {g.s ? <path d={g.s} /> : null}
       {g.c?.map((c, i) => circ(c, i, false))}
-      {g.f ? <path d={g.f} fillRule={g.carved ? "evenodd" : undefined} fill="currentColor" stroke="none" /> : null}
+      {g.f ? <path d={g.f} fillRule={g.carved ? "evenodd" : undefined} fill={filled && (n === "Flag" || n === "GoalFlag") ? "var(--ink, #191816)" : "currentColor"} stroke="none" /> : null}
       {g.fc?.map((c, i) => circ(c, i, true))}
       {g.as || g.af || g.ac || g.afc ? (
         <g className="caliber-icon-accent" data-active={filled || undefined}>
