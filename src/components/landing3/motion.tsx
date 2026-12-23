@@ -9,7 +9,7 @@ export { useReducedMotion };
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Fades up 12 px once, when 15% is in view. Content already on screen at first paint is never hidden. */
+/** Fades up 16 px once, when 15% is in view. Content already on screen at first paint is never hidden. */
 export function Reveal({ children, className, style, delay = 0, as = "div" }: { children: React.ReactNode; className?: string; style?: React.CSSProperties; delay?: number; as?: "div" | "li" }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.15 });
@@ -19,7 +19,7 @@ export function Reveal({ children, className, style, delay = 0, as = "div" }: { 
     const r = ref.current?.getBoundingClientRect();
     setOnScreen(!!r && r.top < window.innerHeight);
   }, []);
-  const hidden = onScreen === false && !inView;
+  const hidden = !reduced && onScreen === false && !inView;
   const Tag = as === "li" ? motion.li : motion.div;
   return (
     <Tag
@@ -27,8 +27,8 @@ export function Reveal({ children, className, style, delay = 0, as = "div" }: { 
       className={className}
       style={style}
       initial={false}
-      animate={{ opacity: hidden ? 0 : 1, y: hidden && !reduced ? 12 : 0 }}
-      transition={{ duration: reduced ? 0.12 : 0.5, ease: EASE, delay }}
+      animate={{ opacity: hidden ? 0 : 1, y: hidden && !reduced ? 16 : 0 }}
+      transition={{ duration: reduced ? 0 : 0.4, ease: EASE, delay: reduced ? 0 : delay }}
     >
       {children}
     </Tag>
@@ -71,15 +71,15 @@ export function SectionHead({ title, line, className, center = true }: { title: 
 }
 
 /**
- * Steps a demo through `count` beats while it is on screen, then loops.
+ * Steps a demo through `count` beats while it is on screen, then holds the final frame.
  * Reduced motion: returns the last beat and never ticks.
  */
 export function useBeats(count: number, beatMs: number, active: boolean) {
   const reduced = useReducedMotion();
   const [beat, setBeat] = React.useState(0);
   React.useEffect(() => {
-    if (reduced || !active) return;
-    const t = window.setTimeout(() => setBeat((b) => (b + 1) % count), beatMs);
+    if (reduced || !active || beat >= count-1) return;
+    const t = window.setTimeout(() => setBeat((b) => b + 1), beatMs);
     return () => window.clearTimeout(t);
   }, [beat, count, beatMs, active, reduced]);
   return reduced ? count - 1 : beat;
