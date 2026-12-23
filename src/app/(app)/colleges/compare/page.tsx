@@ -153,9 +153,9 @@ export default async function CompareCollegesPage({
       <PageHeader
         kicker="Colleges"
         title="Compare colleges"
-        lede="Fit, aid and deadlines, side by side."
+        lede="Cost, admit rate, SAT and aid, side by side."
       />
-      <CompareView colleges={colleges} allOptions={allOptions} />
+      <CompareView colleges={colleges} allOptions={allOptions} yourSat={user.profile?.satTakenScore ?? null} />
     </div>
   );
 }

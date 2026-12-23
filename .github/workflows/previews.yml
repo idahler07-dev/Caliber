@@ -1,0 +1,67 @@
+# Before/after pictures for a design pull request. Builds the pushed commit, runs
+# tests/e2e/screens.spec.ts (every page, laptop and phone) and pushes the PNGs to a
+# branch named previews/<short sha>, so a reviewer without artifact access can open them.
+# Only runs on design-review branches listed below; remove the branch when done.
+name: Previews
+
+on:
+  push:
+    branches: ["claude/project-thread-qzqqe4-r9"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: previews-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: caliber
+          POSTGRES_PASSWORD: caliber
+          POSTGRES_DB: caliber_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U caliber" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://caliber:caliber@localhost:5432/caliber_test
+      AUTH_SECRET: ci-only-not-a-real-secret
+      AUTH_URL: http://localhost:3100
+      NEXT_PUBLIC_APP_URL: http://localhost:3100
+      DEMO_MODE: "true"
+      MAIL_TRANSPORT: outbox
+      CRON_SECRET: ci-only-cron
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm exec prisma generate
+          if [ -d prisma/migrations ]; then pnpm exec prisma migrate deploy; else pnpm exec prisma db push; fi
+          pnpm db:seed
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build || pnpm build
+      - run: pnpm exec playwright test tests/e2e/screens.spec.ts --retries=1 || true
+      - name: Push the pictures
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          mkdir -p /tmp/out && cp -r screens /tmp/out/ 2>/dev/null || true
+          cd /tmp/out
+          git init -q -b "previews/$SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Screens for $SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "previews/$SHA"

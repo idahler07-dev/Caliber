@@ -214,13 +214,12 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
           )}
             </>
           )}
-          <Link
-            href={isSignedIn ? "/applications" : "/sign-in?next=%2Fapplications"}
-            className="group flex min-h-12 items-center justify-between gap-3 rounded-[14px] bg-ink px-4 text-body font-semibold text-white outline-2 outline-offset-2 outline-transparent active:scale-[0.98] focus-visible:outline-ring"
-          >
-            Track these {rows.length} deadlines
-            <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-          </Link>
+          <Button asChild className="min-h-11 w-full">
+            <Link href={isSignedIn ? "/applications" : "/sign-in?next=%2Fapplications"}>
+              Track these {rows.length} deadlines
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </Button>
           <p className="text-caption text-muted-foreground">Each college&apos;s own rules come first.</p>
         </Card>
       </div>

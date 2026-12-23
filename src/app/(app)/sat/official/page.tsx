@@ -41,7 +41,7 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
       />
       <div className="grid grid-cols-1 gap-4 pt-6 lg:grid-cols-3">
         <Tile title="How it works" icon={Info} className="lg:col-span-3">
-          <OrgLogo id="college-board" size="sm" className="mb-1" />
+          <OrgLogo id="college-board" size="sm" className="mb-1 self-start" />
           <p className="text-sm text-ink-2" data-testid="official-note">
             These are question codes only. We do not copy the questions. Pick a topic and level here, open the College Board question bank with the same filters, and look for the code.
           </p>

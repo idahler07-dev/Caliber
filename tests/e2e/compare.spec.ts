@@ -20,8 +20,21 @@ test("shows the colleges asked for, side by side, with the rows a student needs"
   await page.goto(`/colleges/compare?c=${a},${b}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Compare colleges");
   await expect(summary(page)).toHaveText("Comparing 2 of 4 colleges");
-  for (const row of ["Fit tier & score", "Admission rate", "Cost / yr (before aid)", "Intl aid policy", "Meets full intl need", "ISFAA accepted", "Earliest deadline"]) {
-    await expect(page.getByRole("rowheader", { name: row }), row).toBeVisible();
+  // The four facts students decide on are always open. Laptop shows columns, phone a list.
+  for (const row of ["Cost per year", "Admit rate", "SAT middle 50%", "Aid for you"]) {
+    await expect(page.getByText(row, { exact: true }).locator("visible=true").first(), row).toBeVisible();
+  }
+  // Aid is one plain verdict; the old affordability notes under cost are gone.
+  await expect(page.getByText(/^(Likely affordable|Depends on full aid|Budget stretch)$/)).toHaveCount(0);
+  await expect(page.getByText(/^(Aid likely covers it|Only with full aid|Over budget)$/).locator("visible=true").first()).toBeVisible();
+  await expect(page.locator('[data-slot="category-tag"]').locator("visible=true")).toHaveCount(2);
+  // Admit rate is one whole percent, never "1 in N".
+  await expect(page.getByText(/^1 in \d+$/)).toHaveCount(0);
+  // The rest waits behind "More details".
+  await expect(page.getByText("ISFAA accepted", { exact: true }).locator("visible=true")).toHaveCount(0);
+  await page.getByText("More details").locator("visible=true").click();
+  for (const row of ["ISFAA accepted", "CSS Profile", "English test", "First deadline"]) {
+    await expect(page.getByText(row, { exact: true }).locator("visible=true").first(), row).toBeVisible();
   }
   await expect(page.getByRole("button", { name: /Remove .* from comparison/ })).toHaveCount(2);
 });
@@ -77,9 +90,51 @@ test.describe("signed out", () => {
   });
 });
 
-test("on a phone the table scrolls inside its card, not the whole page", async ({ page }, info) => {
-  test.skip(info.project.name !== "phone", "phone only");
+test("marks the cheapest college", async ({ page }) => {
   await page.goto(`/colleges/compare?c=${four.join(",")}`);
+  await expect
+    .poll(() => page.locator('[data-slot="best-tag"]', { hasText: "Lowest" }).locator("visible=true").count())
+    .toBeGreaterThanOrEqual(1);
+});
+
+async function expectNoSidewaysScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+  const wide = await page.evaluate(() =>
+    [...document.querySelectorAll("main *")].filter((el) => el.scrollWidth > el.clientWidth + 1 && ["auto", "scroll"].includes(getComputedStyle(el).overflowX)).length,
+  );
+  expect(wide, "no sideways-scrolling boxes").toBe(0);
+}
+
+test("on a phone nothing scrolls sideways, even with four colleges", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "phone only");
+  await page.goto(`/colleges/compare?c=${four.join(",")}`);
+  await expectNoSidewaysScroll(page);
+});
+
+test("on a phone the SAT row uses one shared axis", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "phone only");
+  await page.goto(`/colleges/compare?c=${four.join(",")}`);
+  await expect(page.getByTestId("sat-axis")).toHaveCount(1);
+  await expect(page.getByText(/^1 in \d+$/)).toHaveCount(0);
+  // The dashed "You" line only shows when the student has an SAT on their profile.
+  expect(await page.getByTestId("sat-you-line").count()).toBeLessThanOrEqual(1);
+  await page.getByText("More details").locator("visible=true").click();
+  await expectNoSidewaysScroll(page);
+});
+
+test("on a laptop every SAT bar carries its own ruler", async ({ page }, info) => {
+  test.skip(info.project.name !== "laptop", "laptop only");
+  await page.goto(`/colleges/compare?c=${four.join(",")}`);
+  const table = page.getByRole("table", { name: "College comparison" });
+  const bars = table.locator('[data-slot="sat-bar"]').locator("visible=true");
+  await expect(bars.first()).toBeVisible();
+  const n = await bars.count();
+  for (let i = 0; i < n; i++) {
+    const ticks = bars.nth(i).locator('[data-slot="sat-ticks"]');
+    await expect(ticks.getByText(/^(800|1000)$/)).toHaveCount(1);
+    await expect(ticks.getByText("1600", { exact: true })).toBeVisible();
+  }
+  // The row label shows the student's score key, or a link to add one.
+  await expect(table.getByText(/^You \d{3,4}$/).or(table.getByRole("link", { name: "Add your SAT" }))).toBeVisible();
 });

@@ -21,11 +21,11 @@ import type { CollegeDetailFitProp, CollegeDetailProp } from "./college-detail-v
 
 const pct = (v: number | null) => (v == null ? null : v <= 1 ? v * 100 : v);
 const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
-function oneIn(rate: number | null) {
+/** Admit rate as one whole percent everywhere on the site ("8%", "<1%"). */
+function admitText(rate: number | null) {
   const p = pct(rate);
   if (p == null || p <= 0) return null;
-  if (p >= 67) return `${Math.round(p)}%`;
-  return `1 in ${Math.max(1, Math.round(100 / p))}`;
+  return p < 1 ? "<1%" : `${Math.round(p)}%`;
 }
 const NONE = "Not verified yet";
 
@@ -142,20 +142,15 @@ function CostTile({ college }: { college: CollegeDetailProp }) {
 
 function AdmitTile({ college }: { college: CollegeDetailProp }) {
   const p = pct(college.admitRate);
-  const text = oneIn(college.admitRate);
+  const text = admitText(college.admitRate);
   return (
     <Tile title="Admit rate" icon={Funnel}>
-      {text ? <Big unit="admit rate">{text}</Big> : <Big>—</Big>}
+      {text ? <Big unit="of applicants get in">{text}</Big> : <Big>—</Big>}
       <div className="mt-auto flex flex-col gap-2">
         {p != null ? (
-          <>
-            <div role="img" aria-label={`${Math.round(p)}% admit rate`} className="relative h-3 overflow-hidden rounded-full bg-track">
-              <Grow to={p} className="bg-ink" />
-            </div>
-            <div className="text-[13px] text-muted-foreground">
-              <span className="font-medium text-ink tabular-nums">{p < 10 ? p.toFixed(1) : Math.round(p)}%</span> of applicants
-            </div>
-          </>
+          <div role="img" aria-label={`${text} of applicants get in`} className="relative h-3 overflow-hidden rounded-full bg-track">
+            <Grow to={p} className="bg-ink" />
+          </div>
         ) : (
           <Missing />
         )}
@@ -263,14 +258,16 @@ function ApplyTile({ college }: { college: CollegeDetailProp }) {
     <Tile icon={Clipboard} title="What they ask for" className="sm:col-span-2 lg:col-span-3">
       <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] bg-border shadow-[0_0_0_1px_var(--border)] lg:grid-cols-4">
         {needs.map((n, i) => (
-          <motion.li key={n.label} className="flex flex-col gap-1 bg-white p-4" initial={{ opacity: 0, y: 6 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07, duration: 0.5, ease: EASE }}>
-            <span className="flex items-center gap-2 text-sm text-ink-2">
-              <span aria-hidden="true" className={cn("size-2 rounded-full", n.required ? "bg-ink" : "shadow-[inset_0_0_0_1.5px_var(--muted-foreground)]")} />
-              {n.label}
-            </span>
-            <span className={cn("text-[22px] font-medium tracking-[-.02em]", n.required ? "text-ink" : "text-ink-2")}>{n.value}</span>
-            <span className="text-[13px] text-muted-foreground">{n.sub}</span>
-          </motion.li>
+          <li key={n.label} className="bg-white">
+            <motion.div className="flex h-full flex-col gap-1 p-4" initial={{ opacity: 0, y: 6 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07, duration: 0.5, ease: EASE }}>
+              <span className="flex items-center gap-2 text-sm text-ink-2">
+                <span aria-hidden="true" className={cn("size-2 rounded-full", n.required ? "bg-ink" : "shadow-[inset_0_0_0_1.5px_var(--muted-foreground)]")} />
+                {n.label}
+              </span>
+              <span className={cn("text-[22px] font-medium tracking-[-.02em]", n.required ? "text-ink" : "text-ink-2")}>{n.value}</span>
+              <span className="text-[13px] text-muted-foreground">{n.sub}</span>
+            </motion.div>
+          </li>
         ))}
       </ul>
       <div className="flex gap-4 text-[13px] text-muted-foreground">

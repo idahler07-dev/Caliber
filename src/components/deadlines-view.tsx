@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Trash } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Card, Input, Label } from "@/components/ui/controls";
+import { EmptyState } from "@/components/ui/states";
 import { cn } from "@/lib/utils";
 
 export type DeadlineItemProp = {
@@ -86,6 +87,7 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={120}
+              placeholder="Send my transcript"
               required
             />
           </div>
@@ -95,6 +97,7 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
               id="dl-date"
               type="date"
               value={date}
+              className={cn(!date && "text-muted-foreground")}
               onChange={(e) => setDate(e.target.value)}
               required
             />
@@ -116,13 +119,16 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
       </Card>
 
       {items.length === 0 ? (
-        <p className="text-sm text-ink-2">
-          Nothing tracked yet. Choose an application round on{" "}
-          <Link href="/colleges/list" className="font-semibold underline">
-            My list
-          </Link>{" "}
-          or add your own above.
-        </p>
+        <EmptyState
+          art="schedule"
+          title="Nothing tracked yet"
+          description="Pick an application round for a college on My list, or add your own deadline above."
+          action={
+            <Button asChild variant="secondary">
+              <Link href="/colleges/list">Open My list</Link>
+            </Button>
+          }
+        />
       ) : (
         <ul className="space-y-2.5">
           {items.map((d) => {
