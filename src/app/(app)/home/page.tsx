@@ -8,6 +8,7 @@ import { CollegeArt } from "@/components/home/art";
 import { CardHeading } from "@/components/home/card-heading";
 import { HomeMark } from "@/components/home/marks";
 import { SectionHead } from "@/components/ui/section-head";
+import { ToolCards } from "@/components/home/tool-cards";
 import { HomeHero } from "@/components/home/hero";
 import { buildAdmissionsRoadmap } from "@/lib/admissions/evaluation";
 import { computeProfileCompletion } from "@/lib/admissions/profile";
@@ -237,6 +238,11 @@ export default async function HomePage() {
           <HomeHero title={hero.title} steps={hero.steps} cta={hero.cta} say={hero.say} />
         </div>
 
+        <ToolCards
+          target={target}
+          testDate={user.profile?.satTestDate?.toISOString().slice(0, 10) ?? ""}
+        />
+
         <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-6 @min-[630px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           {/* this week's practice */}
           <section aria-label="Weekly practice" className={CARD}>
@@ -274,7 +280,7 @@ export default async function HomePage() {
                   {estimate ? <p className="num text-[clamp(18px,2.6cqw,26px)] font-semibold tracking-tight text-ink">{estimate}</p> :
                     <p className="text-[15px] font-semibold text-ink">Take a test <ChevronRight className="inline size-4" aria-hidden="true" /></p>}
                 </Link>
-                <Link href="/profile" className="flex flex-col justify-center gap-1 p-4 no-underline hover:bg-surface-2">
+                <Link href="#sat-goal" className="flex flex-col justify-center gap-1 p-4 no-underline hover:bg-surface-2">
                   <p className="text-sm text-ink-muted">Target</p>
                   {target ? <p className="num text-[clamp(18px,2.6cqw,26px)] font-semibold tracking-tight text-ink">{target}</p> :
                     <p className="text-[15px] font-semibold text-ink">Set goal <ChevronRight className="inline size-4" aria-hidden="true" /></p>}

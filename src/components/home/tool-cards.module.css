@@ -1,0 +1,251 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+.card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--line-subtle);
+  color: var(--ink);
+  text-decoration: none;
+  padding: 18px;
+  min-height: 182px;
+  cursor: pointer;
+  background: linear-gradient(158deg, var(--surface) 28%, #fff9f1 64%, #ffe8cf);
+  scroll-margin-top: 100px;
+}
+.card:hover {
+  border-color: var(--line);
+}
+.card h2,
+.title,
+.dialog h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.card p,
+.description {
+  font-size: 14px;
+  color: var(--ink-2);
+  max-width: 53%;
+  margin: 6px 0 13px;
+  line-height: 1.35;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  background: var(--ink);
+  color: white;
+  border-radius: 100px;
+  min-height: 44px;
+  padding: 0 17px;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.card img,
+.small {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 65%;
+  height: auto;
+  pointer-events: none;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, black 20%);
+}
+.card .reading {
+  width: 62%;
+  mask-image: linear-gradient(90deg, transparent, black 13%);
+}
+.card .essay {
+  width: 61%;
+  right: -3%;
+}
+.card .aid {
+  width: 51%;
+  right: -1%;
+  mask: none;
+}
+.card .dates {
+  width: 63%;
+  right: -2%;
+}
+.small {
+  width: 60%;
+  bottom: 4%;
+  right: 1%;
+  mask: none;
+}
+.small svg,
+.large svg {
+  display: block;
+  width: 100%;
+}
+.score {
+  font-size: 38px;
+  line-height: 1.1;
+  font-weight: 610;
+  letter-spacing: -0.055em;
+  margin: 4px 0 10px;
+}
+@container (width < 940px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (width < 620px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .card {
+    min-height: 168px;
+    padding: 15px;
+  }
+  .card p,
+  .description {
+    font-size: 13px;
+  }
+  .card img,
+  .small {
+    max-width: 250px;
+  }
+  .card .aid {
+    max-width: 205px;
+  }
+  .small {
+    max-width: 216px;
+  }
+}
+.dialog {
+  margin: auto;
+  border: none;
+  border-radius: 26px;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  width: min(94vw, 490px);
+  max-height: 94dvh;
+  background: #fffdfa;
+  color: var(--ink);
+  transform-origin: 0 0;
+  box-shadow: 0 30px 95px #21170035;
+}
+.dialog::backdrop {
+  background: #19141065;
+  backdrop-filter: blur(5px);
+}
+.dialog form {
+  padding: 16px 22px 22px;
+}
+.dialog header,
+.dialog label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dialog header button,
+.dialog label input {
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.dialog label {
+  font-size: 14px;
+  margin: 12px 0;
+}
+.dialog label input {
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  border-radius: 12px;
+  max-width: 100%;
+  background: var(--surface);
+}
+.dialog .pill {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+}
+.dialog p {
+  font-size: 14px;
+  color: var(--ink-2);
+  text-align: center;
+}
+.dialog p[role="alert"] {
+  color: #a4300a;
+  margin-bottom: 12px;
+}
+.dialog button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.large {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  max-width: 60dvh;
+  margin: auto;
+}
+.range {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.large:has(:focus-visible) [data-handle] circle:first-child {
+  stroke: var(--ink);
+}
+.large:active {
+  cursor: grabbing;
+}
+.large [data-handle] {
+  transform-origin: 210px 24px;
+  transition: transform 0.18s;
+}
+.large:active [data-handle] {
+  transform: scale(1.25);
+}
+.number {
+  display: flex;
+  justify-content: center;
+  font-size: clamp(54px, min(18vw, 10dvh), 84px);
+  line-height: 1;
+  font-weight: 610;
+  font-variant-numeric: tabular-nums;
+  mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
+  margin: 8px 0 14px;
+}
+.number > span {
+  overflow: hidden;
+  height: 1em;
+}
+.number span span {
+  display: block;
+  height: 2em;
+  text-align: center;
+  white-space: pre;
+}
+@media (prefers-reduced-motion: reduce) {
+  .large [data-handle] {
+    transition: none;
+  }
+}
