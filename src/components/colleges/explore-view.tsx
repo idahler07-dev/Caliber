@@ -3,7 +3,7 @@
 // Desktop keeps the comparison table. On phones, show the same net price
 // alongside admission rate and place the full filter set in a sheet.
 import Image from "next/image";
-import { StudyImage } from "@/components/icons/study-image";
+import paper from "@/components/ui/editorial.module.css";
 import * as React from "react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
@@ -159,7 +159,7 @@ export function ExploreView({
   return (
     <div className="pb-14">
       {isSignedIn ? (
-        <header className="my-3 flex items-center justify-between gap-2 rounded-[20px] bg-linear-to-br from-surface via-paper to-brand-tint px-4 py-4 ring-1 ring-line ring-inset sm:px-7 md:my-5">
+        <header className={`${paper.strip} my-3 flex items-center justify-between gap-2 rounded-[20px] px-4 py-4 ring-1 ring-line ring-inset sm:px-7 md:my-5`}>
           <div className="min-w-0">
             <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.03em] text-balance text-ink md:text-[32px]">Explore US colleges</h1>
             <p className="mt-1.5 max-w-sm text-sm leading-5 text-pretty text-ink-2 md:text-base">Compare cost, aid and admission rates.</p>
@@ -171,7 +171,7 @@ export function ExploreView({
           <div className="flex w-full items-center justify-between gap-2 md:flex-1">
             <div><h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">Explore US colleges</h1>
             <p className="t-body mt-1 text-ink-2">Compare admission rates and costs.</p></div>
-            <StudyImage name="college" className="size-14 md:size-20" />
+            <Image src="/review-art/campus.svg" alt="" width={400} height={240} className="h-auto w-[35%] max-w-44" />
           </div>
           <Button asChild>
             <Link href="/sign-in?next=%2Fcolleges%2Fexplore">Sign in to see your fit</Link>

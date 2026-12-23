@@ -1,5 +1,6 @@
 "use client";
 
+import paper from "@/components/ui/editorial.module.css";
 import Image from "next/image";
 import { BookOpen, ClipboardCheck, GraduationCap, Star, Award, Landmark } from "lucide-react";
 import * as React from "react";
@@ -438,14 +439,14 @@ export function ProfileEditor({
     <div ref={editor} className="scroll-mt-20 space-y-4">
       {!current ? (
         <div className="grid gap-4 lg:grid-cols-[1fr_1.55fr]">
-          <div className="flex items-center justify-between gap-1 rounded-[22px] bg-linear-to-br from-brand-tint to-[#ffe0bf] p-5 md:p-6">
+          <div className={`${paper.strip} flex items-center justify-between gap-1 rounded-[20px] p-5 ring-1 ring-line ring-inset md:p-6`}>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-brand-deep">Suggested step</p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-tight">{steps[next].title}</h2>
-              <p className="mt-1 text-sm text-ink-2">{steps[next].hint}</p>
-              <a data-step-link href={`#${steps[next].id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white no-underline">Continue</a>
+              <p className="text-sm font-medium text-ink-2">Suggested step</p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight">{["Add your GPA", "Set your test plan", "Add an activity", "Add an honor", "Review your college preferences"][next]}</h2>
+
+              <a data-step-link href={`#${steps[next].id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white no-underline">Open {steps[next].title.toLowerCase()}</a>
             </div>
-            <Image src="/review-art/profile.svg" alt="" width={176} height={106} className="w-[42%] max-w-44 shrink-0" />
+            <Image src="/review-art/profile.svg" alt="" width={176} height={106} className="w-[36%] max-w-44 shrink-0" />
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {steps.map((item) => (

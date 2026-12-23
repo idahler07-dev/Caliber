@@ -23,11 +23,11 @@ const STATUS: { id: BankStatus; label: string }[] = [
 ];
 
 const CHIP =
-  "group inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium text-ink outline-none transition-colors hover:border-line-strong focus-visible:ring-2 focus-visible:ring-ink/20 data-[state=open]:border-line-strong data-[state=open]:bg-surface-2";
+  "group inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium text-ink outline-none transition-colors hover:border-line-strong focus-visible:ring-2 focus-visible:ring-ink/20 data-[state=open]:border-line-strong data-[state=open]:bg-surface-2";
 const MENU =
   "z-50 min-w-[220px] rounded-[14px] bg-surface p-1.5 shadow-[0_0_0_1px_var(--line),0_12px_32px_-12px_rgba(17,17,17,.25)] origin-[var(--radix-dropdown-menu-content-transform-origin)] data-[state=open]:animate-[menu-in_140ms_cubic-bezier(0.16,1,0.3,1)]";
 const ITEM =
-  "flex h-9 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-[14px] text-ink outline-none select-none data-highlighted:bg-surface-2";
+  "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-[14px] text-ink outline-none select-none data-highlighted:bg-surface-2";
 
 function Tick({ on }: { on: boolean }) {
   return (
@@ -75,7 +75,7 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
 
   return (
     <div className="mx-auto max-w-[760px] pt-6 pb-16 md:pt-10">
-      <Link href={backHref} className="inline-flex h-8 items-center gap-1 text-[14px] text-ink-muted no-underline hover:text-ink">
+      <Link href={backHref} className="inline-flex min-h-11 items-center gap-1 text-[14px] text-ink-muted no-underline hover:text-ink">
         <ChevronLeft className="size-4" aria-hidden="true" />
         {bankLabel}
       </Link>
@@ -209,7 +209,7 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
               <button
                 type="button"
                 onClick={() => setSelected([])}
-                className="inline-flex h-9 cursor-pointer items-center rounded-full px-3 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                className="inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
               >
                 Clear
               </button>

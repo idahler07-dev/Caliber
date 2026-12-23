@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Compass } from "@/components/ui/icons";
+import { FeaturePrompt } from "@/components/ui/feature-prompt";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
-import { EmptyState } from "@/components/ui/states";
 import { MyListView, type ListItemProp } from "@/components/colleges/my-list-view";
 import { resolveRoundDeadline } from "@/lib/deadlines";
 import { getListForUser, getRoundOptions } from "@/server/college-list";
@@ -43,26 +42,14 @@ export default async function MyCollegeListPage() {
         kicker="Colleges"
         title="My college list"
         lede="Reach, match and safety, with aid."
-        aside={
+        aside={items.length > 0 && (
           <Button asChild>
             <Link href="/colleges/explore">Explore colleges</Link>
           </Button>
-        }
+        )}
       />
       {items.length === 0 ? (
-        <EmptyState
-          art="saved"
-          title="Your college list is empty"
-          description="Add two to four Reach, Match and Safety colleges from Explore. The free plan holds up to 8."
-          action={
-            <Button asChild variant="secondary">
-              <Link href="/colleges/explore">
-                <Compass className="size-4" aria-hidden="true" />
-                Browse colleges
-              </Link>
-            </Button>
-          }
-        />
+        <FeaturePrompt art="saved" title="Build your college list" body="Save colleges to compare cost, aid and your mix of reach, match and safety schools." href="/colleges/explore" label="Browse colleges" />
       ) : (
         <MyListView initialItems={items} />
       )}

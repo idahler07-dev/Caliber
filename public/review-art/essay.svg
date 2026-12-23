@@ -1,9 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
-<defs><linearGradient id="nib" x2=".65" y2="1"><stop stop-color="#ffbc4f"/><stop offset="1" stop-color="#ef4a03"/></linearGradient></defs>
-<path fill="#e7520b" d="M150 154C112 237 32 203 76 178C129 147 199 224 262 200Q283 188 244 187C293 174 295 217 230 211C173 206 131 161 88 180C42 201 111 221 145 154Z"/>
-<g transform="translate(147 157) rotate(43)">
-<path fill="url(#nib)" d="M-22-73H22Q19-47 31-29Q12-22 0 0Q-11-21-31-29Q-20-48-22-73Z"/>
-<path d="M0 0V-35M-22-34Q-17-45-17-56" stroke="#fff9e8" stroke-width="3.5" stroke-linecap="round"/><circle cy="-35" r="7" fill="#fffaed"/>
-<rect x="-29" y="-186" width="58" height="120" rx="12" fill="#242321"/>
-<path fill="#494745" d="M-24-168Q-24-181-14-181H-9V-90H-24Z"/><path stroke="#fff" stroke-width="3.5" stroke-linecap="round" d="M-18-169V-111"/>
-<path fill="#ff9027" d="M-29-84H29V-75H-29Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+  <defs>
+    <linearGradient id="gold" x2="1" y2=".2">
+      <stop stop-color="#fc6800"/>
+      <stop offset=".43" stop-color="#ffad39"/>
+      <stop offset="1" stop-color="#ff7600"/>
+    </linearGradient>
+    <linearGradient id="ebony" x2="1" y2="0">
+      <stop stop-color="#282522"/>
+      <stop offset="1" stop-color="#121110"/>
+    </linearGradient>
+  </defs>
+  <path fill="#ffad78" d="M139 216Q229 204 291 221Q210 212 139 216Z"/>
+  <path fill="#151412" d="M43 216Q62 191 113 196C170 203 193 180 241 157C293 132 341 138 346 158C353 188 292 202 257 199C302 198 348 179 339 157C331 137 286 139 245 159C198 184 171 210 113 198Q65 193 43 216Z"/>
+  <g transform="translate(113 197) rotate(42)">
+    <path fill="url(#gold)" d="M-10-64H10Q11-47 18-37Q7-23 0 0Q-6-23-18-37Q-11-47-10-64Z"/>
+    <path fill="#e94600" d="M-10-64Q-11-46-18-37Q-6-23 0 0Q-4-26-12-38Q-6-52-6-64Z"/>
+    <path fill="#ffebba" d="M-6-53Q-7-41-10-37Q-4-26-2-14L-6-37Z"/>
+    <path d="M0 0V-38" stroke="#171513" stroke-width="2"/>
+    <circle cy="-38" r="3.8" fill="#171513"/>
+    <path fill="url(#ebony)" d="M-13-60L-17-147H17L13-60Q0-67-13-60Z"/>
+    <path fill="url(#gold)" d="M-14-63Q0-70 14-63V-69Q0-76-14-69Z"/>
+    <path fill="url(#ebony)" d="M-18-143V-213Q-18-229 0-229Q18-229 18-213V-143Q0-151-18-143Z"/>
+    <path fill="url(#gold)" d="M-18-146Q0-154 18-146V-155Q0-163-18-155ZM-15-222Q0-230 15-222L17-218Q0-225-17-218Z"/>
+    <path fill="#ff8100" d="M12-221Q26-222 26-209L23-151Q22-146 19-151V-207Q19-215 12-216Z"/>
+    <path fill="#f7eee5" opacity=".76" d="M-12-212Q-12-218-8-219V-157L-12-156ZM-11-145L-8-146V-72L-10-71Z"/>
+  </g>
+</svg>

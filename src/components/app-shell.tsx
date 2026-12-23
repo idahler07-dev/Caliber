@@ -349,10 +349,10 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
             {isMatch(pathname, ["/cal", "/home", "/settings", "/sat/tests"]) ? null : (
             <Link
               href="/cal"
-              className="press ml-auto inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-medium text-ink no-underline hover:bg-surface-2"
+              className="press ml-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white no-underline motion-safe:transition-colors hover:bg-action-hover"
             >
               <span data-cal-place="dock" className="grid">
-                <CalGlyph className="size-[18px]" aria-hidden="true" />
+                <CalGlyph className="size-5" aria-hidden="true" />
               </span>
               Ask Cal
             </Link>
@@ -380,14 +380,11 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group/tab relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] leading-4 no-underline transition-colors duration-150",
+                    "group/tab relative flex h-14 flex-col items-center justify-center gap-0.5 text-[12px] leading-4 max-[360px]:text-[11px] no-underline transition-colors duration-150",
                     active ? "font-semibold text-ink" : "font-medium text-ink-muted",
                   )}
                 >
-                  {active && (
-                    <span aria-hidden="true" className="absolute -top-px h-[3px] w-7 rounded-b-full bg-brand" />
-                  )}
-                  <span data-cal-place={tab.href === "/cal" ? "dock" : undefined} className="grid">
+                  <span data-cal-place={tab.href === "/cal" && !isMatch(pathname, ["/cal", "/home"]) ? "dock" : undefined} className="grid">
                     <Icon filled={active} className="size-6 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-active/tab:scale-95" aria-hidden="true" />
                   </span>
                   <span>{tab.label}</span>
@@ -497,7 +494,7 @@ function Sidebar({
         )}
       </div>
 
-      <nav aria-label="Main" className={cn("no-scrollbar mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3", rail && "[@media(min-height:560px)]:overflow-visible")}>
+      <nav aria-label="Main" className={cn("no-scrollbar mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto pb-3", rail ? "px-2.5 [@media(min-height:610px)]:overflow-visible" : "px-3")}>
         <NavList items={GROUP_ONE} pathname={pathname} rail={rail} />
         <div className={cn("my-3 h-px bg-line-subtle", rail && "mx-auto w-6")} aria-hidden="true" />
         <NavList items={GROUP_TWO} pathname={pathname} rail={rail} />
@@ -604,19 +601,19 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
           <li key={item.href} className={cn("group/link relative", rail && "flex justify-center")}>
             <Link
               href={item.href}
-              aria-current={active ? "page" : undefined}
+              aria-current={active ? "page" : rail && inside ? "location" : undefined}
               aria-label={rail ? item.label : undefined}
               className={cn(
                 "relative flex items-center rounded-xl text-[14px] leading-5 font-medium no-underline transition-[background-color,color,box-shadow] duration-150",
-                rail ? "size-10 justify-center" : "h-10 gap-3 px-2.5",
+                rail ? "size-11 justify-center" : "min-h-11 gap-3 px-2.5",
                 inside
-                  ? "bg-surface text-ink ring-1 ring-line ring-inset"
+                  ? "bg-surface font-semibold text-ink shadow-[0_1px_3px_#211b1210,0_3px_10px_#211b1206] ring-1 ring-line-subtle ring-inset"
                   : "text-ink-2 hover:bg-surface-2",
               )}
             >
               <Icon
-                filled={active || inside}
-                className={cn("size-5 shrink-0", inside ? "text-ink" : "text-ink-muted")}
+                filled={inside}
+                className={cn("size-[21px] shrink-0", inside ? "text-ink" : "text-ink-muted")}
                 aria-hidden="true"
               />
               {rail ? null : <span className="truncate">{item.label}</span>}
@@ -666,7 +663,7 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                           <motion.span
                             layoutId={`nav-bar-${item.href}`}
                             transition={GENTLE}
-                            className="absolute top-1/2 left-[23px] size-1.5 -translate-y-1/2 rounded-full bg-brand"
+                            className="absolute top-1/2 left-[19px] h-4 w-[3px] -translate-y-1/2 rounded-full bg-brand"
                             aria-hidden="true"
                           />
                         ) : null}

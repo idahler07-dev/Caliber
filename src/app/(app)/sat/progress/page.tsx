@@ -36,15 +36,19 @@ export default async function ProgressPage() {
           ))}
         </div>
       ) : (
-        <div data-testid="totals" className="flex items-center justify-between gap-2 rounded-[20px] bg-surface-2 py-6 pl-5 md:py-8 md:pl-8">
+        <div data-testid="totals" className="flex items-center justify-between gap-2 rounded-[20px] bg-linear-to-br from-surface-2 to-brand-tint py-6 pl-5 md:py-8 md:pl-8">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-balance">Your progress starts here</h2>
             <p className="mt-2 text-sm text-ink-2">No questions answered yet.</p>
             <Button asChild className="mt-5 min-h-11"><Link href="/sat/practice">Start practice</Link></Button>
           </div>
-          <Image src="/review-art/bars.svg" alt="" width={400} height={240} className="h-auto w-[38%] max-w-56" />
+          <Image src="/review-art/bars.svg" alt="" width={400} height={240} className="h-auto w-[44%] max-w-64" />
         </div>
       )}
+      <section aria-labelledby="by-skill" className="space-y-3">
+        <h2 id="by-skill" className="text-xl font-semibold tracking-tight">By skill</h2>
+        <SkillGroups detailed skills={p.bySkill} />
+      </section>
       {p.total > 0 && (
         <section aria-labelledby="why" className="space-y-3">
           <h2 id="why" className="text-xl font-semibold tracking-tight">Why you miss questions</h2>
@@ -91,10 +95,6 @@ export default async function ProgressPage() {
           )}
         </section>
       )}
-      <section aria-labelledby="by-skill" className="space-y-3">
-        <h2 id="by-skill" className="text-xl font-semibold tracking-tight">By skill</h2>
-        <SkillGroups skills={p.bySkill} />
-      </section>
     </div>
   );
 }

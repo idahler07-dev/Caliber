@@ -3,7 +3,7 @@ import { desmosKey } from "@/lib/sat/desmos";
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 import { PublicFooter } from "@/components/public-footer";
-import { ToolIcon } from "@/components/icons/CaliberIcons";
+import { EditorialArt } from "@/components/landing3/art";
 import { PublicHeader } from "@/components/public-header";
 import { FullTestPreview, ReviewDaysPreview, SatPreview, ScorePreview, SkillsPreview, TimerPreview, ToolsPreview } from "@/components/landing/previews";
 import { Button } from "@/components/ui/button";
@@ -36,10 +36,10 @@ export default function SatPrepPublicPage() {
 
       <main>
         {/* Hero: message on the left, the player on the right */}
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-16 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-24">
+        <section className="mx-auto grid max-w-6xl items-center gap-9 px-4 pt-8 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-24">
           <div>
             <div className="mb-5 flex items-center gap-3">
-              <ToolIcon name="sat-check" size="sm" />
+              <EditorialArt id="sat" className="w-24 md:w-32" />
               <p className="text-[18px] text-ink-muted">Digital SAT prep</p>
             </div>
             <h1 className="text-[36px] leading-[42px] font-medium tracking-[-0.03em] text-ink sm:text-[52px] sm:leading-[58px]">
@@ -61,7 +61,7 @@ export default function SatPrepPublicPage() {
             </div>
           </div>
 
-          <div className="dots relative rounded-[16px] p-6 shadow-[0_0_0_1px_var(--border)] sm:p-12">
+          <div className="relative rounded-[20px] bg-[#ffebd7] p-3 sm:p-10">
             <SatPreview />
             <div className="mt-4 sm:-mb-16 sm:ml-auto sm:w-[78%]">
               <ScorePreview />

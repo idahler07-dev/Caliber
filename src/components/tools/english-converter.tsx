@@ -88,8 +88,8 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
       <ToolHero
         signedIn={isSignedIn}
         title="English converter"
-        lede="Convert IELTS, TOEFL iBT, and DET scores against college minimums."
-              />
+        lede="Compare IELTS, TOEFL and Duolingo scores with college requirements."
+      />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <Card className="gap-5 p-6">
@@ -133,8 +133,8 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
 
         </Card>
 
-        <Card className="gap-4 p-6" aria-live="polite" data-testid="english-result">
-          <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Equals</h2>
+        <Card className="gap-4 border-transparent bg-[#fff0df] p-6" aria-live="polite" data-testid="english-result">
+          <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Estimated equivalents</h2>
           {result ? (
             <dl className="divide-y">
               {result.equivalents.filter((e) => e.test !== "CEFR").map((e) => (

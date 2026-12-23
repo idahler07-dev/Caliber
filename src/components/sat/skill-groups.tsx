@@ -4,7 +4,7 @@ import type { progress } from "@/server/sat";
 
 type Skills = Awaited<ReturnType<typeof progress>>["bySkill"];
 
-export function SkillGroups({ skills }: { skills: Skills }) {
+export function SkillGroups({ skills, detailed = false }: { skills: Skills; detailed?: boolean }) {
   return (
     <div data-testid="skills" className="grid items-start gap-3 lg:grid-cols-2 lg:gap-4">
       {(["RW", "MATH"] as const).map((section) => {
@@ -12,7 +12,7 @@ export function SkillGroups({ skills }: { skills: Skills }) {
         const started = group.filter((s) => s.attempts > 0).length;
         const Icon = section === "RW" ? BookOpen : Sigma;
         return (
-          <details key={section} className="group rounded-2xl border border-line bg-surface">
+          <details key={section} open={detailed && started > 0} className="group rounded-2xl border border-line bg-surface">
             <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl p-4 hover:bg-surface-2 md:p-5 [&::-webkit-details-marker]:hidden">
               <Icon aria-hidden="true" className="size-5 shrink-0 text-ink-2" />
               <span className="flex-1 font-semibold tracking-tight text-ink">
@@ -28,6 +28,9 @@ export function SkillGroups({ skills }: { skills: Skills }) {
                     <span className="font-medium">{s.name}
                       <span className="mt-1 block text-[13px] font-normal text-ink-2">{s.blurb}</span>
                     </span>
+                    {detailed && s.pct !== null && <span aria-hidden="true" className="hidden h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-surface-2 sm:block">
+                      <span className="block h-full rounded-full bg-brand-deep" style={{width: `${s.pct}%`}} />
+                    </span>}
                     <span className="shrink-0 text-right tabular-nums">
                       {s.pct === null ? "Practice" : <><b>{s.pct}%</b><span className="block text-xs text-ink-2">{s.label}</span></>}
                     </span>

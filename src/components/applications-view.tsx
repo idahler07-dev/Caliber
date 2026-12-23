@@ -9,6 +9,7 @@ import { Grow } from "@/components/ui/bento";
 import type { AidFormStatus, DeadlineState } from "@/lib/admissions/tracker";
 import { nextStatuses, statusLabel } from "@/lib/admissions/tracker";
 import { cn } from "@/lib/utils";
+import { FeaturePrompt } from "@/components/ui/feature-prompt";
 import Image from "next/image";
 import { SectionHead } from "@/components/ui/section-head";
 import { Button } from "@/components/ui/button";
@@ -195,15 +196,16 @@ function Inside() {
   return (
     <section aria-labelledby="inside-title">
       <h2 id="inside-title" className="mb-3 text-[17px] leading-6 font-semibold tracking-tight text-ink">Application tools</h2>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid divide-y divide-line-subtle sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {INSIDE.map((x) => (
           <li key={x.href}>
-            <Link href={x.href} className="flex h-full items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-4 no-underline transition-colors hover:border-line-strong sm:flex-col sm:items-start sm:p-5">
-              <Image src={`/review-art/${x.art}.svg`} alt="" width={400} height={240} className="h-auto w-16 shrink-0 saturate-75 sm:w-20" />
+            <Link href={x.href} className="group flex h-full items-center gap-3 rounded-xl px-2 py-3 no-underline transition-colors hover:bg-paper sm:flex-col sm:items-start sm:p-4">
+              <Image src={`/review-art/${x.art}.svg`} alt="" width={400} height={240} className="h-auto w-16 shrink-0 sm:w-24" />
               <span>
                 <span className="block text-[15px] leading-6 font-semibold text-ink">{x.title}</span>
                 <span className="block text-[13px] leading-5 text-ink-muted">{x.line}</span>
               </span>
+              <ChevronRight aria-hidden="true" className="ml-auto size-4 text-ink-muted sm:hidden" />
             </Link>
           </li>
         ))}
@@ -365,14 +367,7 @@ export function ApplicationsView({
       ) : null}
 
       {applications.length === 0 && startable.length === 0 ? (
-        <section className="flex flex-col-reverse items-center gap-3 rounded-[20px] bg-linear-to-br from-paper to-brand-tint p-5 text-center ring-1 ring-line ring-inset sm:flex-row sm:justify-between sm:gap-6 sm:p-8 sm:text-left">
-          <div className="max-w-md">
-            <h2 className="text-[22px] leading-tight font-semibold tracking-tight text-balance text-ink md:text-2xl">Start your first application</h2>
-            <p className="mt-2 mb-5 text-[15px] leading-6 text-pretty text-ink-2">Save a college to get a checklist for its deadlines, essays and aid forms.</p>
-            <Button asChild><Link href="/colleges/explore">Explore colleges</Link></Button>
-          </div>
-          <Image src="/review-art/apply.svg" alt="" width={400} height={240} className="h-auto w-40 max-w-[250px] shrink-0 sm:w-[36%]" />
-        </section>
+        <FeaturePrompt art="apply" title="Start your first application" body="Save a college to get a checklist for its deadlines, essays and aid forms." href="/colleges/explore" label="Explore colleges" />
       ) : null}
       {applications.length === 0 ? <Inside /> : null}
 

@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Kbd, NativeSelect } from "@/components/ui/controls";
 import { EmptyState } from "@/components/ui/feedback";
@@ -57,6 +57,7 @@ function Context({ card }: { card: VocabCard }) {
 }
 
 export function VocabDeck() {
+  const reduced = useReducedMotion();
   const [mastery, setMastery] = React.useState<MasteryMap>({});
   const [category, setCategory] = React.useState<"" | VocabCategory>("");
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("all");
@@ -203,7 +204,7 @@ export function VocabDeck() {
             data-vocab-card
             onClick={() => setFlipped((f) => !f)}
             aria-label={flipped ? `${card.word}: ${card.definition}. Press to see the word only` : `${card.word}. Press to see the meaning`}
-            className="relative isolate flex min-h-[clamp(230px,36svh,380px)] w-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-line bg-[#ffffff] p-5 text-left shadow-[0_5px_0_-2px_white,0_6px_0_-2px_#d6d4ce,0_12px_24px_-18px_#231a1240] transition-colors hover:border-line-strong sm:p-7"
+            className="relative isolate flex min-h-[clamp(230px,36svh,380px)] w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-line bg-surface p-4 text-left shadow-[0_12px_0_-5px_var(--surface),0_13px_0_-5px_var(--line),0_18px_28px_-16px_#18181827] transition-colors hover:border-line-strong sm:p-7"
           >
             <span className="flex w-full items-center justify-between gap-3 text-label text-muted-foreground tabular-nums">
               <span>{card.category.replace("&", "and")}</span>
@@ -216,22 +217,22 @@ export function VocabDeck() {
               {!flipped ? (
                 <motion.span
                   key={card.id + "-front"}
-                  initial={{ opacity: 0, rotateX: -22, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.21, ease: EASE }}
-                  className="flex flex-1 flex-col items-center justify-center py-8 text-center"
+                  initial={reduced ? false : { opacity: 0, rotateX: -15, y: 5 }}
+                  animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                  exit={{ opacity: 0, y: reduced ? 0 : -4 }}
+                  transition={{ duration: reduced ? 0 : 0.12, ease: EASE }}
+                  className="flex w-full flex-1 flex-col items-center justify-center py-8 text-center"
                 >
-                  <span className="text-[40px] leading-[44px] font-medium tracking-[-.035em] text-ink [overflow-wrap:anywhere] max-sm:text-[clamp(24px,7.8vw,34px)] max-sm:leading-10">{card.word}</span>
+                  <span className="text-[36px] leading-[42px] font-semibold tracking-[-.035em] text-ink [overflow-wrap:anywhere] max-sm:text-[clamp(24px,7.8vw,34px)] max-sm:leading-10">{card.word}</span>
                   <span className="mt-2 text-sm text-muted-foreground">{card.partOfSpeech}</span>
                 </motion.span>
               ) : (
                 <motion.span
                   key={card.id + "-back"}
-                  initial={{ opacity: 0, rotateX: -22, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.21, ease: EASE }}
+                  initial={reduced ? false : { opacity: 0, rotateX: -15, y: 5 }}
+                  animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                  exit={{ opacity: 0, y: reduced ? 0 : -4 }}
+                  transition={{ duration: reduced ? 0 : 0.12, ease: EASE }}
                   className="flex flex-1 flex-col justify-center gap-4 py-6"
                 >
                   <span className="block">
@@ -263,12 +264,12 @@ export function VocabDeck() {
                 variant="secondary"
                 onClick={() => mark("learning")}
                 aria-pressed={mastery[card.id] === "learning"}
-                className={cn("min-h-11 max-sm:px-3 max-sm:text-[13px]", mastery[card.id] === "learning" && "bg-soft")}
+                className={cn("min-h-12 max-sm:px-3 max-sm:text-[13px] max-[370px]:px-2", mastery[card.id] === "learning" && "bg-soft")}
               >
                 Still learning
               </Button>
-              <Button type="button" onClick={() => mark("mastered")} aria-pressed={mastery[card.id] === "mastered"} className="min-h-11 max-sm:px-3 max-sm:text-[13px]">
-                <Check aria-hidden="true" />
+              <Button type="button" onClick={() => mark("mastered")} aria-pressed={mastery[card.id] === "mastered"} className="min-h-12 max-sm:px-3 max-sm:text-[13px] max-[370px]:px-2">
+                <Check aria-hidden="true" className="max-[370px]:hidden" />
                 Got it
               </Button>
             </div>

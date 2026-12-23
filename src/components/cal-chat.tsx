@@ -306,10 +306,12 @@ export function CalChat({
       animation.cancel();
       reveals.forEach((fade) => fade.cancel());
     };
+    window.addEventListener("resize", stop);
     log.addEventListener("wheel", stop);
     log.addEventListener("touchmove", stop);
     return () => {
       travel.current = null;
+      window.removeEventListener("resize", stop);
       log.removeEventListener("wheel", stop);
       log.removeEventListener("touchmove", stop);
       stop();
@@ -400,7 +402,7 @@ export function CalChat({
           {!loaded ? null : !started ? (
             <div
               key="start"
-              className="m-auto flex w-full max-w-[704px] shrink-0 flex-col items-center py-5 text-center [@media(max-height:700px)]:py-2"
+              className="@container m-auto flex w-full max-w-[720px] shrink-0 flex-col items-center py-5 text-center [@media(max-height:700px)]:py-2"
             >
               <button type="button" aria-label="Say hi to Cal" className="grid shrink-0 cursor-pointer rounded-full" onClick={() => void big.play("greet")}>
                 <CalStage stage={big} title="Cal" place="greeting" />
@@ -410,28 +412,32 @@ export function CalChat({
               </h2>
               <p data-cal-intro="" className="mt-2 text-[15px] leading-6 text-ink-muted sm:text-[17px]">What would you like to work on?</p>
               {suggestions.length > 0 ? (
-                <ul data-cal-intro="" className="mt-6 [@media(max-height:700px)]:mt-3 grid w-full grid-cols-2 gap-2.5 text-left sm:mt-8 sm:gap-3">
+                <ul data-cal-intro="" className="mt-6 [@media(max-height:700px)]:mt-3 grid w-full grid-cols-2 gap-2.5 text-left @min-[600px]:mt-8 @min-[600px]:gap-3.5">
                   {suggestions.slice(0, 4).map((s, i) => {
                     return (
                       <li key={s}>
                         <button
                           type="button"
+                          onPointerEnter={(e) => { if (e.pointerType === "mouse") big.lookAt(e.currentTarget); }}
+                          onPointerLeave={() => big.lookAt(null)}
                           onFocus={(e) => e.currentTarget.matches(":focus-visible") && big.lookAt(e.currentTarget)}
                           onBlur={() => big.lookAt(null)}
                           onClick={() => void send(s)}
                           disabled={busy || capped}
-                          className="group relative flex h-full min-h-28 w-full cursor-pointer flex-col items-start overflow-hidden rounded-2xl border border-line bg-surface p-3.5 pb-2 text-left text-[14px] leading-5 font-medium tracking-[-0.015em] text-ink transition-colors hover:border-line-strong hover:bg-surface-2/40 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[118px] sm:rounded-[20px] sm:p-5 sm:pr-[106px] sm:text-[17px] sm:leading-[23px] [@media(max-height:700px)_and_(max-width:639px)]:min-h-24 [@media(max-height:700px)_and_(max-width:639px)]:p-2.5"
+                          className="group relative flex h-full min-h-28 w-full cursor-pointer flex-col items-start rounded-2xl bg-linear-to-br from-[#fbfaf8] to-[#f5f1eb] p-3.5 pb-2 text-left text-[14px] leading-5 font-medium tracking-[-0.015em] text-ink ring-1 ring-line-subtle ring-inset motion-safe:transition-shadow hover:ring-line-strong disabled:cursor-not-allowed disabled:opacity-60 @min-[600px]:min-h-[136px] @min-[600px]:rounded-[20px] @min-[600px]:p-5 @min-[600px]:pr-[42%] @min-[600px]:text-[17px] @min-[600px]:leading-[23px] [@media(max-height:700px)_and_(max-width:639px)]:min-h-24 [@media(max-height:700px)_and_(max-width:639px)]:p-2.5"
                         >
-                          <span className="text-balance">{s}</span>
-                          <ArrowRight aria-hidden="true" className="absolute bottom-4 left-3.5 size-4 -rotate-45 text-ink-muted motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 sm:bottom-5 sm:left-5 sm:size-[18px]" />
-                          <Image
-                            src={`/review-art/${TOPICS[i]}.svg`}
-                            alt=""
-                            width={100}
-                            height={60}
-                            unoptimized
-                            className="mt-auto -mr-2 w-[80px] self-end pt-1.5 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-0.5 sm:absolute sm:right-1 sm:bottom-4 sm:m-0 sm:w-[110px] sm:pt-0 [@media(max-height:700px)_and_(max-width:639px)]:w-[66px]"
-                          />
+                          <span className="text-pretty">{s}</span>
+                          <span className="mt-auto flex w-full items-end justify-between gap-1 pt-1 @min-[600px]:pt-3">
+                            <ArrowRight aria-hidden="true" className="mb-1.5 size-4 shrink-0 -rotate-45 text-ink-muted motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 @min-[600px]:mb-0 @min-[600px]:size-[18px]" />
+                            <Image
+                              src={`/review-art/${TOPICS[i]}.svg`}
+                              alt=""
+                              width={160}
+                              height={96}
+                              unoptimized
+                              className="w-[75%] max-w-28 @min-[600px]:absolute @min-[600px]:top-1/2 @min-[600px]:right-2 @min-[600px]:w-[40%] @min-[600px]:max-w-none @min-[600px]:-translate-y-1/2 [@media(max-height:700px)_and_(max-width:639px)]:max-w-[68px]"
+                            />
+                          </span>
                         </button>
                       </li>
                     );
@@ -525,7 +531,7 @@ export function CalChat({
                     void send(text);
                   }
                 }}
-                placeholder="Ask Cal anything"
+                placeholder={started ? "Ask Cal" : "Ask Cal anything"}
                 className={cn(!started && "pl-3", "min-h-9 max-h-[25dvh] min-w-0 flex-1 resize-none self-center bg-transparent py-1.5 text-[16px] leading-6 text-ink outline-none placeholder:text-ink-muted")}
               />
               <button

@@ -29,7 +29,7 @@ export default async function SatOverviewPage() {
     <div className="mx-auto max-w-[1000px] space-y-6 md:space-y-8">
       <PageHeader title="SAT overview" />
       <div className="grid gap-3 lg:grid-cols-[3fr_2fr] lg:gap-4">
-        <section className="flex items-center justify-between rounded-[20px] bg-linear-to-br from-surface-2 via-surface-2 to-brand-tint py-6 pl-5 md:py-8 md:pl-8">
+        <section className="flex items-center justify-between rounded-[20px] bg-linear-to-br from-surface-2 via-[#fff6ea] to-[#ffdab4] py-6 pl-5 md:py-8 md:pl-8">
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-semibold tracking-tight">Daily practice</h2>
             <p className="mt-3 text-sm text-ink-2"><strong className="num text-3xl font-semibold text-ink">{quota.used}</strong> answered</p>
@@ -39,17 +39,17 @@ export default async function SatOverviewPage() {
                 <p data-testid="today-left" className="num mt-2 text-[13px] text-ink-2">{quota.left} of {quota.limit} left today</p>
               </div>
             )}
-            <Button asChild className="mt-5 min-h-11">
+            <Button asChild className="mt-5 min-h-11 max-[370px]:px-3">
               <Link href="/sat/practice"><Play className="size-4" aria-hidden="true" />Practice</Link>
             </Button>
           </div>
-          <Image src="/review-art/daily.svg" alt="" width={400} height={240} className="h-auto w-[43%] max-w-64" />
+          <Image src="/review-art/daily.svg" alt="" width={400} height={240} className="h-auto w-[48%] max-w-72" />
         </section>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-4">
           <Link href="/sat/review" className="flex min-w-0 items-center justify-between rounded-2xl border border-line px-4 py-4 no-underline hover:bg-surface-2 md:px-5">
             <div>
               <h2 className="flex items-center gap-1 text-sm font-medium text-ink-2">Review <ChevronRight aria-hidden="true" size={15} /></h2>
-              <p className="num mt-2 text-2xl font-semibold">{review.due} <span className="text-sm font-normal text-ink-2">due</span></p>
+              <p className="num mt-2 text-2xl font-semibold">{review.due ? <>{review.due} <span className="text-sm font-normal text-ink-2">due</span></> : <span className="block text-sm font-medium text-ink">All caught up</span>}</p>
             </div>
             <Image src="/review-art/marked.svg" alt="" width={400} height={240} className="hidden h-auto w-[35%] max-w-32 sm:block" />
           </Link>
@@ -58,7 +58,7 @@ export default async function SatOverviewPage() {
               <h2 className="flex items-center gap-1 text-sm font-medium text-ink-2">{ranges.total ? "Estimate" : "SAT score"} <ChevronRight aria-hidden="true" size={15} /></h2>
               {currentLabel && <p className="num mt-1 text-lg font-semibold tracking-tight sm:text-2xl">{currentLabel}</p>}
               {ranges.total && ranges.fromCheck && <p className="text-[13px] text-ink-2">From your free check</p>}
-              <p data-testid="plan-message" className="mt-1 text-sm text-ink-2">{p?.satTargetScore ? `Target ${p.satTargetScore}` : "Take a test"}</p>
+              <p data-testid="plan-message" className="mt-2 text-sm font-medium text-ink">{p?.satTargetScore ? `Target ${p.satTargetScore}` : "Take a test"}</p>
             </div>
             <Image src="/review-art/test.svg" alt="" width={400} height={240} className="hidden h-auto w-[35%] max-w-32 sm:block" />
           </Link>

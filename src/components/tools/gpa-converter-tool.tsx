@@ -87,8 +87,8 @@ export function GpaConverterTool({
       />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] md:items-start">
-        <Card className="gap-6 p-6">
-          <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3">
+        <Card className="@container gap-4 p-5">
+          <div className="grid gap-3 @min-[265px]:grid-cols-[minmax(110px,1fr)_minmax(140px,1.2fr)]">
             <div className="space-y-2">
               <Label id="gpa-scale-label">Scale</Label>
               <PickMenu
@@ -109,7 +109,8 @@ export function GpaConverterTool({
                   onChange={(e) => setRawValue(e.target.value)}
                   placeholder={activeScale.placeholder}
                   aria-invalid={invalidInput || undefined}
-                  className="h-12 pr-16 text-body font-semibold tabular-nums md:h-12"
+                  inputMode={scale === "A_LEVELS" ? "text" : "decimal"}
+                  className={`h-12 text-body font-semibold tabular-nums md:h-12 ${activeScale.suffix ? "pr-16" : ""}`}
                 />
                 {activeScale.suffix ? (
                   <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-body text-muted-foreground">
@@ -123,9 +124,9 @@ export function GpaConverterTool({
         </Card>
 
         <div className="lg:sticky lg:top-28">
-        <Card className="gap-4 p-6" data-testid="gpa-result">
+        <Card className="gap-4 border-transparent bg-[#fff0df] p-6" data-testid="gpa-result">
           <div className="text-label font-medium text-muted-foreground">Your US GPA</div>
-          <div className="tabular-nums">
+          <div className="tabular-nums" aria-live="polite">
             <span className="num text-[48px] leading-[52px] font-semibold tracking-[-0.03em] text-ink">{converted !== null ? converted.toFixed(2) : "—"}</span>
             {converted !== null ? <span className="text-lead text-muted-foreground"> / 4.0</span> : null}
           </div>
