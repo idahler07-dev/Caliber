@@ -77,7 +77,7 @@ export async function DELETE(request: Request) {
   if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const parsed = del.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "validation_error" }, { status: 400 });
-  const r = await prisma.testScore.deleteMany({ where: { id: parsed.data.id, userId: session.user.id } });
+  const r = await prisma.testScore.deleteMany({ where: { id: parsed.data.id, userId: session.user.id, testType: "SAT" } });
   if (r.count) await syncProfile(session.user.id);
   return NextResponse.json({ ok: r.count > 0 }, { status: r.count ? 200 : 404 });
 }

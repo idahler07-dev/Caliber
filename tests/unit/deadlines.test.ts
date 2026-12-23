@@ -65,11 +65,12 @@ describe.skipIf(!dl)("days left and colour (6, 9.2)", () => {
     expect(dl!.daysLeft(nov1ET, new Date(nov1ET.getTime() + 2 * DAY), "Asia/Tashkent")).toBe(-2);
   });
 
-  it("is normal at 14 days or more, amber under 14, red under 3 or passed", () => {
+  it("is normal at 14 days or more, amber 4-13, red at 3 or less", () => {
     expect(dl!.urgency(30)).toBe("normal");
     expect(dl!.urgency(14)).toBe("normal");
     expect(dl!.urgency(13)).toBe("amber");
-    expect(dl!.urgency(3)).toBe("amber");
+    expect(dl!.urgency(4)).toBe("amber");
+    expect(dl!.urgency(3)).toBe("red");
     expect(dl!.urgency(2)).toBe("red");
     expect(dl!.urgency(0)).toBe("red");
     expect(dl!.urgency(-1)).toBe("red");

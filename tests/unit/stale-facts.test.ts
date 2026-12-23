@@ -43,4 +43,14 @@ describe("evaluateCollegeFreshness", () => {
     expect(res.status).toBe("FRESH");
     expect(res.staleCategories).toEqual([]);
   });
+
+  it("clamps future checkedAt timestamps to now", () => {
+    const res = evaluateCollegeFreshness(
+      [{ category: "admissions", checkedAt: "2028-01-01T00:00:00Z" }],
+      now,
+    );
+    expect(res.newestCheckedAt?.getTime()).toBe(now.getTime());
+    expect(res.daysSinceNewest).toBe(0);
+    expect(res.status).toBe("FRESH");
+  });
 });

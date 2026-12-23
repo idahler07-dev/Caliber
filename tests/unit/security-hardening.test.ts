@@ -1,8 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { summarizeAid } from "@/lib/aid-outcomes";
 import { isValidCronAuth } from "@/lib/cron-auth";
 import { renderDigest } from "@/lib/digest";
 import { escapeHtml, textToSafeHtml } from "@/lib/html";
 import { resolveActiveTier } from "@/lib/tier";
+import { hashOtp } from "@/server/otp";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe("resolveActiveTier", () => {
   const now = new Date("2026-12-15T00:00:00Z").getTime();
@@ -70,5 +76,34 @@ describe("renderDigest timezone guard", () => {
       deadlines: [{ title: "Regular Action", dueAt: new Date("2027-01-01T12:00:00Z"), college: "MIT" }],
     });
     expect(out.text).toContain("Jan 1: MIT Regular Action");
+  });
+});
+
+describe("summarizeAid privacy trimming", () => {
+  it("trims at least one extreme on each side for n=5 through n=9", () => {
+    const five = summarizeAid([1000, 10000, 20000, 30000, 99000]);
+    expect(five).toEqual({ count: 5, shown: true, median: 20000, min: 10000, max: 30000 });
+
+    const seven = summarizeAid([500, 12000, 15000, 20000, 25000, 30000, 80000]);
+    expect(seven).toEqual({ count: 7, shown: true, median: 20000, min: 12000, max: 30000 });
+
+    const nine = summarizeAid([100, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 95000]);
+    expect(nine).toEqual({ count: 9, shown: true, median: 25000, min: 10000, max: 40000 });
+  });
+});
+
+describe("OTP secret production guard", () => {
+  it("throws in Vercel production when AUTH_SECRET is missing", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("AUTH_SECRET", "");
+    expect(() => hashOtp("student@example.com", "123456")).toThrow("AUTH_SECRET");
+  });
+
+  it("hashes with fallback outside Vercel production", () => {
+    vi.stubEnv("NODE_ENV", "test");
+    vi.stubEnv("VERCEL_ENV", "");
+    vi.stubEnv("AUTH_SECRET", "");
+    expect(hashOtp("student@example.com", "123456")).toMatch(/^[0-9a-f]{64}$/);
   });
 });

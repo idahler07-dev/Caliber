@@ -4,7 +4,7 @@ import {
   type ApplicationProp,
 } from "@/components/applications-view";
 import { aidFormsFor, deadlineState, roundLabel } from "@/lib/admissions/tracker";
-import { daysLeft, formatDeadline, resolveRoundDeadline } from "@/lib/deadlines";
+import { daysLeft, formatDeadline, resolveRoundDeadline, safeTimeZone } from "@/lib/deadlines";
 import { formatInTimeZone } from "date-fns-tz";
 import { listApplications, startableColleges } from "@/server/applications";
 import { requireCurrentUser } from "@/server/session";
@@ -14,7 +14,7 @@ export const metadata = { title: "Applications" };
 
 export default async function ApplicationsPage() {
   const user = await requireCurrentUser("/applications");
-  const tz = user.timeZone || "UTC";
+  const tz = safeTimeZone(user.timeZone, "UTC");
   const [apps, startable] = await Promise.all([
     listApplications(user.id),
     startableColleges(user.id),
@@ -34,7 +34,7 @@ export default async function ApplicationsPage() {
       deadlineDisplay = resolved.display;
       dueAt = resolved.at;
     } else if (a.deadlineAt) {
-      deadlineDisplay = formatDeadline(a.deadlineAt, "America/New_York", tz);
+      deadlineDisplay = formatDeadline(a.deadlineAt, tz, tz);
       dueAt = a.deadlineAt;
     }
     const days = dueAt ? daysLeft(dueAt, now, tz) : null;

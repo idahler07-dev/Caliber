@@ -28,7 +28,7 @@ type Result = {
   answered: number;
   questions: number;
 };
-type Saved = { token: string; count: number; answers: Record<string, string>; at: number };
+type Saved = { token: string; count: number; answers: Record<string, string>; ids?: Record<number, string>; at: number };
 
 const PROGRESS_KEY = "caliber:free-check";
 const LETTERS = ["A", "B", "C", "D"];
@@ -74,14 +74,19 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
   }
 
   const fetchQuestion = React.useCallback(async (token: string, i: number): Promise<Q | null> => {
-    const r = await fetch(`/api/sat/diagnostic?t=${encodeURIComponent(token)}&i=${i}`);
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      setError(d.error ?? "load");
+    try {
+      const r = await fetch(`/api/sat/diagnostic?t=${encodeURIComponent(token)}&i=${i}`);
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setError(d.error ?? "load");
+        return null;
+      }
+      setQuestions((prev) => ({ ...prev, [i]: d.question }));
+      return d.question as Q;
+    } catch {
+      setError("load");
       return null;
     }
-    setQuestions((prev) => ({ ...prev, [i]: d.question }));
-    return d.question as Q;
   }, []);
 
   React.useEffect(() => {
@@ -102,20 +107,40 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, index, saved?.token]);
 
+  const currentQ = questions[index];
+  const currentIsMath = currentQ ? sectionOf(currentQ.skill) === "MATH" : false;
+  // Reading and Writing has no calculator, as on test day: close it when the question changes section.
+  React.useEffect(() => {
+    if (currentQ && !currentIsMath && calcOpen) setCalcOpen(false);
+  }, [currentQ, currentIsMath, calcOpen]);
+
+  function firstUnansweredIndex(s: Saved): number {
+    if (Object.keys(s.answers).length >= s.count) return 0;
+    for (let idx = 0; idx < s.count; idx++) {
+      const qid = s.ids?.[idx] ?? questions[idx]?.id;
+      if (!qid || !s.answers[qid]) return idx;
+    }
+    return 0;
+  }
+
   async function start() {
     setError(null);
     if (saved) {
       setStage("run");
-      setIndex(Object.keys(saved.answers).length >= saved.count ? 0 : Object.keys(saved.answers).length);
+      setIndex(firstUnansweredIndex(saved));
       return;
     }
-    const r = await fetch("/api/sat/diagnostic", { method: "POST" });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) return setError(d.error ?? "start");
-    persist({ token: d.token, count: d.count, answers: {}, at: Date.now() });
-    setQuestions({});
-    setIndex(0);
-    setStage("run");
+    try {
+      const r = await fetch("/api/sat/diagnostic", { method: "POST" });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setError(d.error ?? "start");
+      persist({ token: d.token, count: d.count, answers: {}, ids: {}, at: Date.now() });
+      setQuestions({});
+      setIndex(0);
+      setStage("run");
+    } catch {
+      setError("start");
+    }
   }
 
   function restart() {
@@ -127,6 +152,8 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
     setSaved(null);
     setQuestions({});
     setResult(null);
+    setResultToken(null);
+    setCalcOpen(false);
     setStage("intro");
     setError(null);
   }
@@ -135,27 +162,32 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
     if (!saved) return;
     setStage("grading");
     setError(null);
-    const r = await fetch("/api/sat/diagnostic/grade", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ token: saved.token, answers: saved.answers }),
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      setError(d.error ?? "grade");
-      setStage("run");
-      return;
-    }
-    setResult(d.result);
-    setResultToken(d.resultToken);
     try {
-      localStorage.setItem(FREE_CHECK_RESULT_KEY, JSON.stringify({ resultToken: d.resultToken, at: Date.now() }));
-      sessionStorage.removeItem(PROGRESS_KEY);
+      const r = await fetch("/api/sat/diagnostic/grade", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: saved.token, answers: saved.answers }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setError(d.error ?? "grade");
+        setStage("run");
+        return;
+      }
+      setResult(d.result);
+      setResultToken(d.resultToken);
+      try {
+        localStorage.setItem(FREE_CHECK_RESULT_KEY, JSON.stringify({ resultToken: d.resultToken, at: Date.now() }));
+        sessionStorage.removeItem(PROGRESS_KEY);
+      } catch {
+        /* ignore */
+      }
+      setStage("done");
+      window.scrollTo({ top: 0 });
     } catch {
-      /* ignore */
+      setError("grade");
+      setStage("run");
     }
-    setStage("done");
-    window.scrollTo({ top: 0 });
   }
 
   async function saveResult() {
@@ -165,19 +197,28 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
       return;
     }
     setSaving(true);
-    const r = await fetch("/api/sat/diagnostic/claim", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ resultToken }),
-    });
-    setSaving(false);
-    if (!r.ok) return setError("save");
+    setError(null);
     try {
-      localStorage.removeItem(FREE_CHECK_RESULT_KEY);
+      const r = await fetch("/api/sat/diagnostic/claim", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ resultToken }),
+      });
+      if (!r.ok) {
+        setError("save");
+        return;
+      }
+      try {
+        localStorage.removeItem(FREE_CHECK_RESULT_KEY);
+      } catch {
+        /* ignore */
+      }
+      router.push("/sat");
     } catch {
-      /* ignore */
+      setError("save");
+    } finally {
+      setSaving(false);
     }
-    router.push("/sat");
   }
 
   if (stage === "intro") {
@@ -270,8 +311,6 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
   const answered = Object.keys(saved.answers).length;
   const last = index === saved.count - 1;
   const isMath = q ? sectionOf(q.skill) === "MATH" : false;
-  // Reading and Writing has no calculator, as on test day: close it when the question changes section.
-  if (q && !isMath && calcOpen) setCalcOpen(false);
 
   return (
     <div className="space-y-6" data-testid="free-check-run">
@@ -313,7 +352,14 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
           <MathText as="p" className="text-body-lg text-ink" text={q.stem} />
           <AnswerGroup
             value={chosen}
-            onValueChange={(v) => persist({ ...saved, answers: { ...saved.answers, [q.id]: v }, at: saved.at })}
+            onValueChange={(v) =>
+              persist({
+                ...saved,
+                answers: { ...saved.answers, [q.id]: v },
+                ids: { ...saved.ids, [index]: q.id },
+                at: saved.at,
+              })
+            }
             aria-label={`Question ${index + 1} choices`}
           >
             {q.choices.map((c, k) => (

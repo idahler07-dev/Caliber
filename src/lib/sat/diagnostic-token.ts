@@ -21,7 +21,9 @@ function make(p: Payload, secret: string): string {
 
 function read(token: string, secret: string, now: number): Payload | null {
   if (typeof token !== "string" || token.length > 6000) return null;
-  const [body, mac] = token.split(".");
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [body, mac] = parts;
   if (!body || !mac) return null;
   const expected = Buffer.from(sig(body, secret));
   const given = Buffer.from(mac);
@@ -29,7 +31,8 @@ function read(token: string, secret: string, now: number): Payload | null {
   try {
     const p = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as Payload;
     if ((p.k !== "q" && p.k !== "r") || !Array.isArray(p.ids) || typeof p.e !== "number" || p.e < now) return null;
-    if (p.ids.length === 0 || p.ids.length > 40 || !p.ids.every((x) => typeof x === "string" && x.length <= 40)) return null;
+    if (p.ids.length === 0 || p.ids.length > 40 || !p.ids.every((x) => typeof x === "string" && x.length > 0 && x.length <= 40)) return null;
+    if (new Set(p.ids).size !== p.ids.length) return null;
     return p;
   } catch {
     return null;
@@ -66,5 +69,9 @@ export function readResultToken(token: string, secret: string, now = Date.now())
 }
 
 export function diagnosticSecret(env: Record<string, string | undefined> = process.env): string {
-  return env.AUTH_SECRET ?? "caliber-dev-diagnostic-secret-change-in-production";
+  if (env.AUTH_SECRET) return env.AUTH_SECRET;
+  if (env.NODE_ENV === "production" && env.VERCEL_ENV === "production") {
+    throw new Error("AUTH_SECRET must be set in production");
+  }
+  return "caliber-dev-diagnostic-secret-change-in-production";
 }

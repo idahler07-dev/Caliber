@@ -13,6 +13,7 @@ import { profileStrength } from "@/server/profile-strength";
 import { evaluateCollegeFitDetailed } from "@/lib/admissions/suggestions";
 import { daysLeft, resolveRoundDeadline, urgency } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
+import { resolveActiveTier } from "@/lib/tier";
 import { getCollegeDetailBySlug } from "@/server/colleges";
 import { getCurrentUser } from "@/server/session";
 import { collegeFactsFromRow } from "@/server/college-facts";
@@ -31,9 +32,11 @@ export async function generateMetadata({
   }
   const { college } = detail;
   const admitText =
-    college.admitRate !== null
-      ? `${Math.round(college.admitRate * 100)}% admit rate`
-      : "US university";
+    college.openAdmission === true
+      ? "open admission"
+      : college.admitRate !== null
+        ? `${Math.round(college.admitRate * 100)}% admit rate`
+        : "US university";
   const aidText = college.aid?.meetsFullNeedIntl
     ? "meets full international need"
     : college.aid?.isfaaAccepted
@@ -98,6 +101,7 @@ export default async function CollegeDetailPage({
           gpaNormalized4: user.profile?.gpaNormalized4 ?? null,
           intendedMajor: user.profile?.intendedMajor ?? null,
           budgetBand: user.profile?.budgetBand ?? null,
+          budgetUsd: user.profile?.budgetUsd ?? null,
           country: user.profile?.country ?? null,
           preferredSize: user.preference?.preferredSize ?? null,
           preferredSetting: user.preference?.preferredSetting ?? null,
@@ -115,10 +119,15 @@ export default async function CollegeDetailPage({
           setting: college.setting,
           size: college.size,
           admitRate: college.admitRate,
+          openAdmission: college.openAdmission,
           sat25: college.sat25,
           sat75: college.sat75,
           gpaAvg: college.gpaAvg,
           costOfAttendance: college.costOfAttendance,
+          tuitionInState: college.tuitionInState,
+          tuitionOutOfState: college.tuition,
+          roomBoardOnCampus: college.roomBoardOnCampus,
+          booksSupplies: college.booksSupplies,
           testPolicy: college.testPolicy,
           popularMajors: college.popularMajors,
           aid: college.aid
@@ -269,7 +278,7 @@ export default async function CollegeDetailPage({
         user={{
           name: user.profile?.preferredName ?? user.name ?? "Student",
           email: user.email,
-          tier: user.subscription?.tier ?? "FREE",
+          tier: resolveActiveTier(user.subscription),
           profilePercent: await profileStrength(user),
         }}
       >

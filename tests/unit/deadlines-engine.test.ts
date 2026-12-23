@@ -77,10 +77,17 @@ describe("daysLeft, urgency, and email reminders", () => {
     expect(urgency(30)).toBe("normal");
     expect(urgency(14)).toBe("normal");
     expect(urgency(13)).toBe("amber");
-    expect(urgency(3)).toBe("amber");
+    expect(urgency(4)).toBe("amber");
+    expect(urgency(3)).toBe("red");
     expect(urgency(2)).toBe("red");
     expect(urgency(0)).toBe("red");
     expect(urgency(-1)).toBe("red");
+  });
+
+  it("falls back safely on invalid time zones", () => {
+    expect(formatDeadline(nov1ET, "Invalid/Zone", "Also/Bad")).toBe(
+      "Nov 1, 11:59 PM ET · Nov 2, 4:59 AM your time",
+    );
   });
 
   it("builds future reminders sorted earliest first and skips post-deadline", () => {

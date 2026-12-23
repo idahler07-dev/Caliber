@@ -44,8 +44,14 @@ function parseUsdAmount(textAfterLabel: string): number | null {
 
 function parseCountAfter(text: string): number | null {
   // Prefer number after colon/label, stripping small section numbers like H6
-  const match = text.match(/(?::|\b)\s*([0-9][0-9,]*)\s*$/);
+  const colonMatch = text.match(/:\s*([0-9][0-9,]*)\s*$/);
+  if (colonMatch) {
+    return parseIntNumber(colonMatch[1]);
+  }
+  const match = text.match(/\b([0-9][0-9,]*)\s*$/);
   if (!match) return null;
+  // Avoid mistaking trailing calendar years (e.g. "in 2025" or "2024-2025") for recipient counts.
+  if (/^20\d{2}$/.test(match[1])) return null;
   return parseIntNumber(match[1]);
 }
 
@@ -89,7 +95,7 @@ export function extractCdsSectionH6(rawText: string): CdsH6Extract {
       lower.includes("recipients")
     ) {
       let count = parseCountAfter(line);
-      if (count === null && /^[0-9][0-9,]*$/.test(nextLine)) {
+      if (count === null && /^[0-9][0-9,]*$/.test(nextLine) && !/^20\d{2}$/.test(nextLine)) {
         count = parseIntNumber(nextLine);
       }
       if (count !== null && count >= 0 && count <= 50_000) {
@@ -125,6 +131,21 @@ export function extractCdsSectionH6(rawText: string): CdsH6Extract {
       continue;
     }
 
+    const saysNotAvailable = /\bnot\s+available\b|\bno\b.*\bavailable\b|\bunavailable\b/.test(lower);
+
+    if (
+      lower.includes("financial aid is not available") ||
+      lower.includes("no institutional financial aid") ||
+      lower.includes("no aid available")
+    ) {
+      const checked = isLineChecked(line);
+      if (checked !== null) {
+        noneAvailable = checked;
+        rawMatchedLines.push(line);
+      }
+      continue;
+    }
+
     if (
       !lower.includes("non-need") &&
       (lower.includes("need-based scholarship") ||
@@ -132,7 +153,10 @@ export function extractCdsSectionH6(rawText: string): CdsH6Extract {
     ) {
       const checked = isLineChecked(line);
       if (checked !== null) {
-        needBasedAvailable = checked;
+        needBasedAvailable = saysNotAvailable ? !checked : checked;
+        rawMatchedLines.push(line);
+      } else if (saysNotAvailable) {
+        needBasedAvailable = false;
         rawMatchedLines.push(line);
       }
       continue;
@@ -144,20 +168,10 @@ export function extractCdsSectionH6(rawText: string): CdsH6Extract {
     ) {
       const checked = isLineChecked(line);
       if (checked !== null) {
-        meritAvailable = checked;
+        meritAvailable = saysNotAvailable ? !checked : checked;
         rawMatchedLines.push(line);
-      }
-      continue;
-    }
-
-    if (
-      lower.includes("financial aid is not available") ||
-      lower.includes("no institutional financial aid") ||
-      lower.includes("no aid available")
-    ) {
-      const checked = isLineChecked(line);
-      if (checked !== null) {
-        noneAvailable = checked;
+      } else if (saysNotAvailable) {
+        meritAvailable = false;
         rawMatchedLines.push(line);
       }
       continue;
@@ -202,6 +216,11 @@ export function extractCdsSectionH6(rawText: string): CdsH6Extract {
       rawText,
     );
 
+  const negatedNeedBlind =
+    /\b(?:not|never|no\s+longer|isn'?t|aren'?t|non[-\s]?)\s*need[-\s]blind\b/.test(
+      fullLower,
+    );
+
   let suggestedPolicy: CdsSuggestedAidPolicy = "UNKNOWN";
   if (
     noneAvailable === true ||
@@ -211,12 +230,9 @@ export function extractCdsSectionH6(rawText: string): CdsH6Extract {
       meritAvailable !== true)
   ) {
     suggestedPolicy = "NONE";
-  } else if (
-    /need[-\s]blind/.test(fullLower) &&
-    !/not\s+need[-\s]blind/.test(fullLower)
-  ) {
+  } else if (/need[-\s]blind/.test(fullLower) && !negatedNeedBlind) {
     suggestedPolicy = "NEED_BLIND";
-  } else if (/need[-\s]aware/.test(fullLower)) {
+  } else if (/need[-\s]aware/.test(fullLower) || /need[-\s]sensitive/.test(fullLower)) {
     suggestedPolicy = "NEED_AWARE";
   } else if (needBasedAvailable === true) {
     // Default cautiously to NEED_AWARE unless college explicitly states need-blind

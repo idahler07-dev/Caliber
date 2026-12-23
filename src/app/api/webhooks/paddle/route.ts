@@ -21,13 +21,29 @@ export async function POST(request: Request) {
   }
   const update = subscriptionFromEvent(ev);
   if (!update) return NextResponse.json({ ok: true, ignored: true });
-  const user = await prisma.user.findFirst({ where: { id: update.userId, deletedAt: null }, select: { id: true } });
-  if (!user) return NextResponse.json({ ok: true, ignored: true });
-  const { userId, ...data } = update;
-  await prisma.subscription.upsert({
-    where: { userId },
-    create: { userId, ...data },
-    update: data,
+  const occurredAt = ev.occurred_at ? new Date(ev.occurred_at) : null;
+  const validOccurredAt = occurredAt && !Number.isNaN(occurredAt.getTime()) ? occurredAt : null;
+
+  const applied = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`paddle-sub:${update.userId}`}::text))`;
+    const user = await tx.user.findFirst({ where: { id: update.userId, deletedAt: null }, select: { id: true } });
+    if (!user) return false;
+    const existing = await tx.subscription.findUnique({
+      where: { userId: update.userId },
+      select: { updatedAt: true },
+    });
+    if (existing && validOccurredAt && validOccurredAt.getTime() < existing.updatedAt.getTime()) {
+      return false;
+    }
+    const { userId, ...data } = update;
+    await tx.subscription.upsert({
+      where: { userId },
+      create: { userId, ...data },
+      update: data,
+    });
+    return true;
   });
+
+  if (!applied) return NextResponse.json({ ok: true, ignored: true });
   return NextResponse.json({ ok: true });
 }

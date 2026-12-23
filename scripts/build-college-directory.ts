@@ -22,7 +22,7 @@ import { CURATED_OVERLAYS, isCaPublicTestBlind } from "./import-scorecard";
 const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "data/colleges/directory");
 
-type CdsRow = { scorecardName: string; policy: string; avgIntlAwardUsd: number | null; intlRecipientsCount: number | null };
+type CdsRow = { scorecardName: string; state: string; policy: string; avgIntlAwardUsd: number | null; intlRecipientsCount: number | null };
 
 function main() {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "data/colleges/manifest.json"), "utf8")) as {
@@ -34,7 +34,9 @@ function main() {
   const cdsPath = path.join(ROOT, "data/cds-intl-aid.json");
   const cds = new Map<string, CdsRow>();
   if (fs.existsSync(cdsPath)) {
-    for (const r of JSON.parse(fs.readFileSync(cdsPath, "utf8")) as CdsRow[]) cds.set(r.scorecardName.toLowerCase(), r);
+    for (const r of JSON.parse(fs.readFileSync(cdsPath, "utf8")) as CdsRow[]) {
+      cds.set(`${r.scorecardName}|${r.state}`.toLowerCase(), r);
+    }
   }
 
   const colleges = loadCollegeRecords()
@@ -45,7 +47,7 @@ function main() {
   const all = [];
   for (const c of colleges) {
     const overlay = overlays.get(c.name.toLowerCase());
-    const h6 = cds.get(c.name.toLowerCase());
+    const h6 = cds.get(`${c.name}|${c.state}`.toLowerCase());
     const testing2027 = overlay?.testPolicy ?? (isCaPublicTestBlind(c.name) ? "TEST_BLIND" : null);
     const row = {
       unitid: c.scorecardId,

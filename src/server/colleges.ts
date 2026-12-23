@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { MIN_REPORTS, summarizeAid } from "@/lib/aid-outcomes";
 import { collegeWhere } from "@/server/college-scope";
 
 export async function getCollegeDetailBySlug(slug: string) {
@@ -20,28 +21,32 @@ export async function getCollegeDetailBySlug(slug: string) {
     return null;
   }
 
-  const anonymizedAid = await prisma.decision.aggregate({
+  const optedInAid = await prisma.decision.findMany({
     where: {
       application: { collegeId: college.id },
       shareAnonymizedAid: true,
       aidOfferedUsd: { not: null },
     },
-    _count: { _all: true },
-    _avg: { aidOfferedUsd: true, netCostUsd: true },
+    select: { aidOfferedUsd: true, netCostUsd: true },
   });
+
+  const aidValues = optedInAid
+    .map((d) => d.aidOfferedUsd)
+    .filter((v): v is number => v !== null);
+  const netCostValues = optedInAid
+    .map((d) => d.netCostUsd)
+    .filter((v): v is number => v !== null);
+
+  const aidSummary = summarizeAid(aidValues);
+  const netCostSummary = summarizeAid(netCostValues);
+  const shown = aidSummary.count >= MIN_REPORTS && aidSummary.shown;
 
   return {
     college,
     anonymizedOutcomes: {
-      count: anonymizedAid._count._all,
-      avgAidUsd:
-        anonymizedAid._avg.aidOfferedUsd !== null
-          ? Math.round(anonymizedAid._avg.aidOfferedUsd)
-          : null,
-      avgNetCostUsd:
-        anonymizedAid._avg.netCostUsd !== null
-          ? Math.round(anonymizedAid._avg.netCostUsd)
-          : null,
+      count: aidSummary.count,
+      avgAidUsd: shown ? aidSummary.median : null,
+      avgNetCostUsd: shown && netCostSummary.shown ? netCostSummary.median : null,
     },
   };
 }

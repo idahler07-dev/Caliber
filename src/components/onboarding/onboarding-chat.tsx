@@ -26,6 +26,7 @@ import { Flag, allCountries, searchCountries } from "@/components/ui/countries";
 import { SearchPick, type PickItem } from "@/components/ui/search-pick";
 import { CaliberMark } from "@/components/ui/logo";
 import { formatLocalBudgetRange } from "@/lib/admissions/countries";
+import { safeNextPath } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
 
@@ -554,8 +555,15 @@ function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode;
   );
 }
 
-export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) {
+export function OnboardingChat({
+  initial,
+  nextPath = "/home",
+}: {
+  initial: InitialOnboardingData;
+  nextPath?: string;
+}) {
   const router = useRouter();
+  const safeNext = safeNextPath(nextPath, "/home");
   const [answers, setAnswers] = React.useState<A>(() => answersFrom(initial));
   const [age, setAge] = React.useState(initial.ageConfirmed);
   const [step, setStep] = React.useState<Step>(() => {
@@ -741,14 +749,15 @@ export function OnboardingChat({ initial }: { initial: InitialOnboardingData }) 
       const res = await fetch("/api/onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payloadFrom(ans.current, true, RECAP_STEP), ageConfirmed: true }),
+        body: JSON.stringify({ ...payloadFrom(ans.current, true, RECAP_STEP), ageConfirmed: true, next: safeNext }),
       });
       if (!res.ok) {
         setFinishError("We couldn't finish setting up. Try again.");
         void cal.play("oops");
         return;
       }
-      router.push("/home");
+      const data = (await res.json().catch(() => ({}))) as { redirectTo?: string };
+      router.push(safeNextPath(data.redirectTo, safeNext));
       router.refresh();
     } finally {
       setSaving(false);

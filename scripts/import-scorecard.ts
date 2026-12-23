@@ -2477,11 +2477,13 @@ async function main() {
     );
 
     const cdsPath = path.resolve(process.cwd(), "data/cds-intl-aid.json");
-    const cdsByName = new Map<string, CdsIntlRow>();
+    const cdsByKey = new Map<string, CdsIntlRow>();
     if (fs.existsSync(cdsPath)) {
       const rawCds = JSON.parse(fs.readFileSync(cdsPath, "utf8")) as CdsIntlRow[];
-      for (const row of rawCds) cdsByName.set(row.scorecardName.toLowerCase(), row);
-      console.log(`Loaded ${cdsByName.size} CDS international aid records.`);
+      for (const row of rawCds) {
+        cdsByKey.set(`${row.scorecardName}|${row.state}`.toLowerCase(), row);
+      }
+      console.log(`Loaded ${cdsByKey.size} CDS international aid records.`);
     }
 
     // Existing rows: match by Scorecard ID, else (rows imported before IDs were stored) by name + city + state.
@@ -2513,7 +2515,7 @@ async function main() {
       await Promise.all(
         planned.map(async ({ c, match, slug }) => {
           const overlay = OVERLAY_BY_NAME.get(c.name.toLowerCase());
-          const cds = cdsByName.get(c.name.toLowerCase());
+          const cds = cdsByKey.get(`${c.name}|${c.state}`.toLowerCase());
           const verifiedTestPolicy = Boolean(overlay?.testPolicy) || isCaPublicTestBlind(c.name);
           const dataTestPolicy: TestPolicy =
             overlay?.testPolicy ??
@@ -2602,10 +2604,24 @@ async function main() {
           }
 
           if (overlay?.rounds && overlay.rounds.length > 0) {
-            await prisma.collegeRound.deleteMany({ where: { collegeId: college.id } });
-            await prisma.collegeRound.createMany({
-              data: overlay.rounds.map((r) => ({
-                collegeId: college.id,
+            const existingRounds = await prisma.collegeRound.findMany({
+              where: { collegeId: college.id },
+              select: { id: true, name: true, roundType: true },
+            });
+            const keepIds = new Set<string>();
+            const usedIds = new Set<string>();
+            for (const r of overlay.rounds) {
+              const existingRound =
+                existingRounds.find(
+                  (er) =>
+                    !usedIds.has(er.id) &&
+                    er.roundType === r.roundType &&
+                    er.name.toLowerCase() === r.name.toLowerCase(),
+                ) ??
+                existingRounds.find(
+                  (er) => !usedIds.has(er.id) && er.roundType === r.roundType,
+                );
+              const payload = {
                 name: r.name,
                 roundType: r.roundType,
                 deadlineAt: new Date(r.deadlineAt),
@@ -2613,7 +2629,28 @@ async function main() {
                 collegeTimeZone: r.collegeTimeZone,
                 isBinding: r.isBinding ?? false,
                 isRestrictive: r.isRestrictive ?? false,
-              })),
+              };
+              if (existingRound) {
+                usedIds.add(existingRound.id);
+                keepIds.add(existingRound.id);
+                await prisma.collegeRound.update({
+                  where: { id: existingRound.id },
+                  data: payload,
+                });
+              } else {
+                const createdRound = await prisma.collegeRound.create({
+                  data: { collegeId: college.id, ...payload },
+                });
+                keepIds.add(createdRound.id);
+              }
+            }
+            // Only remove obsolete rounds that are not referenced by any student ListEntry.
+            await prisma.collegeRound.deleteMany({
+              where: {
+                collegeId: college.id,
+                id: { notIn: [...keepIds] },
+                listEntries: { none: {} },
+              },
             });
           }
         }),

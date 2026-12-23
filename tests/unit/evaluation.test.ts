@@ -86,6 +86,21 @@ describe("evaluateProfile", () => {
     const t = evaluateProfile({ ...empty, satStatus: "BOOKED", englishTestType: "TOEFL" }).dimensions.find((d) => d.id === "testing")!;
     expect(t.score).toBe(10);
   });
+
+  it("guards NaN and Infinity numeric inputs", () => {
+    const e = evaluateProfile({
+      ...empty,
+      gpaNormalized4: Number.NaN,
+      satTakenScore: Number.POSITIVE_INFINITY,
+      listCount: Number.NaN,
+      roundsPicked: Number.NaN,
+      checklistDone: Number.NaN,
+      checklistTotal: Number.NaN,
+    });
+    expect(Number.isFinite(e.total)).toBe(true);
+    expect(e.total).toBe(0);
+    expect(e.dimensions.every((d) => Number.isFinite(d.score))).toBe(true);
+  });
 });
 
 describe("analyzeActivity", () => {

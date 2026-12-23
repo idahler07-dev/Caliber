@@ -22,6 +22,24 @@ type ZoomState = {
   baseHeight: number;
 };
 
+function namespaceSvgIds(svgHtml: string, prefix: string): string {
+  const ids = new Set<string>();
+  svgHtml.replace(/\bid="([^"]+)"/g, (_, id: string) => {
+    ids.add(id);
+    return _;
+  });
+  if (ids.size === 0) return svgHtml;
+  let out = svgHtml;
+  for (const id of ids) {
+    const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out
+      .replace(new RegExp(`\\bid="${escaped}"`, "g"), `id="${prefix}${id}"`)
+      .replace(new RegExp(`url\\(#${escaped}\\)`, "g"), `url(#${prefix}${id})`)
+      .replace(new RegExp(`((?:xlink:)?href="#)${escaped}(")`, "g"), `$1${prefix}${id}$2`);
+  }
+  return out;
+}
+
 export function MathText({
   text,
   className,
@@ -43,7 +61,7 @@ export function MathText({
     const rect = el.getBoundingClientRect();
     if (el.tagName.toLowerCase() === "svg") {
       setZoomState({
-        svgHtml: sanitizeSatHtml(el.outerHTML),
+        svgHtml: namespaceSvgIds(sanitizeSatHtml(el.outerHTML), "sat-zoom-"),
         baseWidth: rect.width || 320,
         baseHeight: rect.height || 240,
       });
@@ -136,7 +154,7 @@ export function MathText({
             key={i}
             className="math-inline"
             // KaTeX output is generated from our own parser, with HTML in the source escaped by KaTeX.
-            dangerouslySetInnerHTML={{ __html: katex.renderToString(r.tex, { throwOnError: false, strict: "ignore", output: "html" }) }}
+            dangerouslySetInnerHTML={{ __html: katex.renderToString(r.tex, { throwOnError: false, strict: "ignore", output: "htmlAndMathml" }) }}
           />
         ),
       )}

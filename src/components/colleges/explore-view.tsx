@@ -14,6 +14,7 @@ import { Sheet } from "@/components/ui/overlays";
 import { SelectSheet, SELECT_TRIGGER, usePhone } from "@/components/ui/SelectSheet";
 import { CategoryTag, EmptyState } from "@/components/ui/states";
 import { formatAdmitRate } from "@/lib/college-format";
+import { eligibleIntlAward, intlCostOfAttendance } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
 import { QuickListToggle } from "./quick-list-toggle";
@@ -27,11 +28,15 @@ export type ExploreCollegeRow = {
   control: string;
   undergradCount: number | null;
   satAverage?: number | null;
+  tuitionInState?: number | null;
   tuitionOutOfState?: number | null;
+  roomBoardOnCampus?: number | null;
+  booksSupplies?: number | null;
   medianEarnings10yr?: number | null;
   /** Testing policy from Caliber's checked list for 2026-27; null when unchecked. */
   testPolicy2027?: "REQUIRED" | "TEST_OPTIONAL" | "TEST_BLIND" | null;
   admitRate: number | null;
+  openAdmission?: boolean | null;
   sat25: number | null;
   sat75: number | null;
   costOfAttendance: number | null;
@@ -56,6 +61,11 @@ const FIT: Record<FitCategory, string> = { REACH: "Reach", MATCH: "Match", SAFET
 const TEST: Record<TestKey, string> = { optional: "Test-optional", required: "SAT required", blind: "Test-blind" };
 const SORT: Record<SortKey, string> = { best: "Best fit", admit: "Admit rate", net: "Est. net cost", name: "Name" };
 
+const AID_KEYS = new Set<AidKey>(Object.keys(AID) as AidKey[]);
+const FIT_KEYS = new Set<FitCategory>(Object.keys(FIT) as FitCategory[]);
+const TEST_KEYS = new Set<TestKey>(Object.keys(TEST) as TestKey[]);
+const SORT_KEYS = new Set<SortKey>(Object.keys(SORT) as SortKey[]);
+
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 function aidPolicyShort(policy: IntlAidPolicy): string | null {
@@ -66,18 +76,53 @@ function aidPolicyShort(policy: IntlAidPolicy): string | null {
   return null;
 }
 
-/* Estimated yearly net for an international student: cost minus the average international award, where one is given. */
+/* Estimated yearly net for an international student: out-of-state cost minus eligible average international award. */
 function estNet(c: ExploreCollegeRow): number | null {
-  if (c.costOfAttendance == null) return null;
-  const gives = c.aidPolicy === "NEED_BLIND" || c.aidPolicy === "NEED_AWARE" || c.aidPolicy === "LIMITED";
-  const award = gives && c.avgIntlAwardUsd ? Math.min(c.costOfAttendance, c.avgIntlAwardUsd) : 0;
-  return Math.max(0, c.costOfAttendance - award);
+  const cost = intlCostOfAttendance({
+    control: c.control,
+    costOfAttendance: c.costOfAttendance,
+    tuitionInState: c.tuitionInState,
+    tuitionOutOfState: c.tuitionOutOfState,
+    roomBoardOnCampus: c.roomBoardOnCampus,
+    booksSupplies: c.booksSupplies,
+  });
+  if (cost == null) return null;
+  const award = eligibleIntlAward({
+    intlAidPolicy: c.aidPolicy,
+    meritAidIntl: c.meritAidIntl,
+    avgIntlAwardUsd: c.avgIntlAwardUsd,
+  });
+  const usableAward = award != null ? Math.min(cost, award) : 0;
+  return Math.max(0, cost - usableAward);
 }
 
 function testKey(p: TestPolicy): TestKey {
   if (p === "TEST_BLIND") return "blind";
   if (p === "TEST_OPTIONAL") return "optional";
   return "required";
+}
+
+function readFiltersFromUrl(isSignedIn: boolean) {
+  const sp = new URLSearchParams(window.location.search);
+  const parseSet = <T extends string>(raw: string | null, allowed: Set<T>): Set<T> => {
+    const out = new Set<T>();
+    if (!raw) return out;
+    for (const part of raw.split(",")) {
+      const k = part.trim() as T;
+      if (allowed.has(k)) out.add(k);
+    }
+    return out;
+  };
+  const rawSort = (sp.get("sort") ?? "best") as SortKey;
+  const rawState = sp.get("state")?.trim().toUpperCase() || "ALL";
+  return {
+    search: sp.get("q") ?? "",
+    aid: parseSet(sp.get("aid"), AID_KEYS),
+    fit: isSignedIn ? parseSet(sp.get("fit"), FIT_KEYS) : new Set<FitCategory>(),
+    tests: parseSet(sp.get("test"), TEST_KEYS),
+    state: rawState,
+    sort: SORT_KEYS.has(rawSort) ? rawSort : "best",
+  };
 }
 
 export function ExploreView({
@@ -99,8 +144,44 @@ export function ExploreView({
   const [sort, setSort] = React.useState<SortKey>("best");
   const [visibleCount, setVisibleCount] = React.useState(12);
   const [sheetOpen, setSheetOpen] = React.useState(false);
+  const urlReady = React.useRef(false);
 
   const states = React.useMemo(() => [...new Set(colleges.map((c) => c.state))].sort(), [colleges]);
+
+  // Hydrate filters from URL once mounted and keep in sync on browser Back/Forward.
+  React.useEffect(() => {
+    const apply = () => {
+      const f = readFiltersFromUrl(isSignedIn);
+      setSearch(f.search);
+      setAid(f.aid);
+      setFit(f.fit);
+      setTests(f.tests);
+      setState(f.state === "ALL" || states.includes(f.state) ? f.state : "ALL");
+      setSort(f.sort);
+    };
+    apply();
+    urlReady.current = true;
+    window.addEventListener("popstate", apply);
+    return () => window.removeEventListener("popstate", apply);
+  }, [isSignedIn, states]);
+
+  // Sync filter changes back to URL without triggering a server re-fetch.
+  React.useEffect(() => {
+    if (!urlReady.current) return;
+    const sp = new URLSearchParams();
+    if (search.trim()) sp.set("q", search.trim());
+    if (aid.size) sp.set("aid", [...aid].sort().join(","));
+    if (isSignedIn && fit.size) sp.set("fit", [...fit].sort().join(","));
+    if (tests.size) sp.set("test", [...tests].sort().join(","));
+    if (state !== "ALL") sp.set("state", state);
+    if (sort !== "best") sp.set("sort", sort);
+    const qs = sp.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [search, aid, fit, tests, state, sort, isSignedIn]);
 
   const ordered = React.useMemo(() => {
     const weight = (c: ExploreCollegeRow) =>
@@ -108,7 +189,10 @@ export function ExploreView({
     const best = (a: ExploreCollegeRow, b: ExploreCollegeRow) => weight(b) - weight(a) || (b.undergradCount ?? 0) - (a.undergradCount ?? 0) || a.name.localeCompare(b.name);
     const rows = [...colleges];
     if (sort === "name") return rows.sort((a, b) => a.name.localeCompare(b.name));
-    if (sort === "admit") return rows.sort((a, b) => (a.admitRate ?? 2) - (b.admitRate ?? 2) || best(a, b));
+    if (sort === "admit") {
+      const sortRate = (c: ExploreCollegeRow) => (c.openAdmission === true ? 1 : c.admitRate ?? 2);
+      return rows.sort((a, b) => sortRate(a) - sortRate(b) || best(a, b));
+    }
     if (sort === "net") return rows.sort((a, b) => (estNet(a) ?? Infinity) - (estNet(b) ?? Infinity) || best(a, b));
     return rows.sort(best);
   }, [colleges, sort]);
@@ -307,7 +391,7 @@ export function ExploreView({
                       </div>
                     </div>
                     {isSignedIn ? <div role="cell">{c.fitCategory ? <CategoryTag category={c.fitCategory} /> : <span className="text-dis">—</span>}</div> : null}
-                    <div role="cell" className="num text-right text-sm font-medium text-ink">{formatAdmitRate(c.admitRate) ?? <span className="text-dis">—</span>}</div>
+                    <div role="cell" className="num text-right text-sm font-medium text-ink">{formatAdmitRate(c.admitRate, c.openAdmission) ?? <span className="text-dis">—</span>}</div>
                     <div role="cell" className="text-[13px] leading-tight">
                       <span className={c.meetsFullNeedIntl ? "font-medium text-ink" : "text-ink-2"}>{aidPolicyShort(c.aidPolicy) ?? <span className="text-muted-foreground">{en.brand.notVerified}</span>}</span>
                       {c.meetsFullNeedIntl ? <span className="block text-muted-foreground">Full need</span> : null}
@@ -339,7 +423,7 @@ export function ExploreView({
                       {isSignedIn ? <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} className="size-11 rounded-xl" /> : null}
                     </div>
                     <dl className="num mt-4 grid grid-cols-2 divide-x text-sm">
-                      <div><dt className="text-[13px] text-ink-2">Admit rate</dt><dd className="font-semibold">{formatAdmitRate(c.admitRate) ?? "—"}</dd></div>
+                      <div><dt className="text-[13px] text-ink-2">Admit rate</dt><dd className="font-semibold">{formatAdmitRate(c.admitRate, c.openAdmission) ?? "—"}</dd></div>
                       <div className="pl-4"><dt className="text-[13px] text-ink-2">Est. net / yr</dt><dd className="font-semibold">{net == null ? "—" : usd(net)}</dd></div>
                     </dl>
                     {badges.length ? (

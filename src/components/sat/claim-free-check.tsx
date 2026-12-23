@@ -26,23 +26,35 @@ export function ClaimFreeCheck() {
     } catch {
       token = null;
     }
-    try {
-      localStorage.removeItem(FREE_CHECK_RESULT_KEY);
-    } catch {
-      /* ignore */
+    if (!token) {
+      try {
+        localStorage.removeItem(FREE_CHECK_RESULT_KEY);
+      } catch {
+        /* ignore */
+      }
+      return;
     }
-    if (!token) return;
     void fetch("/api/sat/diagnostic/claim", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ resultToken: token }),
-    }).then(async (r) => {
-      const d = await r.json().catch(() => ({}));
-      if (r.ok && d.claimed) {
-        toast("Your free SAT check is saved to your SAT progress.");
-        router.refresh();
-      }
-    });
+    })
+      .then(async (r) => {
+        if (!r.ok && r.status !== 400) return;
+        const d = await r.json().catch(() => ({}));
+        try {
+          localStorage.removeItem(FREE_CHECK_RESULT_KEY);
+        } catch {
+          /* ignore */
+        }
+        if (r.ok && d.claimed) {
+          toast("Your free SAT check is saved to your SAT progress.");
+          router.refresh();
+        }
+      })
+      .catch(() => {
+        /* Keep stored result so we retry after reconnect. */
+      });
   }, [router]);
   return null;
 }

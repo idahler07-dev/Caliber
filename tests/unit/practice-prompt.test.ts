@@ -18,4 +18,21 @@ describe("practice chat context", () => {
     expect(prompt).toContain("Solve for x.");
     expect(prompt.length).toBeLessThanOrEqual(CAL_MAX_MESSAGE_CHARS);
   });
+
+  it("strips HTML from stem, passage, and choices", () => {
+    const prompt = practicePrompt(
+      {
+        stem: '<p>What is <math alttext="2x + 1"><mi>x</mi></math>?</p>',
+        passage: '<p>Read this <em>excerpt</em>.</p>',
+        choicesJson: ["<p><strong>3</strong></p>", "<span>5</span>"],
+        answer: "A",
+      },
+      "B",
+    );
+    expect(prompt).toContain("What is 2x + 1 ?");
+    expect(prompt).toContain("Read this excerpt.");
+    expect(prompt).toContain("A. 3\nB. 5");
+    expect(prompt).not.toContain("<p>");
+    expect(prompt).not.toContain("<math");
+  });
 });

@@ -441,6 +441,7 @@ export function ReferenceSheetWindow({ open, onClose }: { open: boolean; onClose
       <section
         ref={windowRef}
         role="dialog"
+        aria-modal={!isDesktop ? "true" : undefined}
         aria-label="Reference Sheet"
         style={isDesktop ? { left: pos.x, top: pos.y } : undefined}
         className={cn(

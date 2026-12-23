@@ -1,18 +1,30 @@
 import { redirect } from "next/navigation";
 import { OnboardingChat } from "@/components/onboarding/onboarding-chat";
+import { safeNextPath } from "@/lib/safe-redirect";
 import { requireCurrentUser } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 
-export default async function OnboardingPage() {
-  const user = await requireCurrentUser("/onboarding");
+export default async function OnboardingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const params = await searchParams;
+  const nextPath = safeNextPath(params.next, "/home");
+  const returnTo =
+    nextPath !== "/home"
+      ? `/onboarding?next=${encodeURIComponent(nextPath)}`
+      : "/onboarding";
+  const user = await requireCurrentUser(returnTo);
 
   if (user.ageConfirmedAt && user.onboardedAt) {
-    redirect("/home");
+    redirect(nextPath);
   }
 
   return (
     <OnboardingChat
+      nextPath={nextPath}
       initial={{
         preferredName: user.profile?.preferredName ?? user.name ?? "",
         ageConfirmed: Boolean(user.ageConfirmedAt),

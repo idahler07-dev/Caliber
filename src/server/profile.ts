@@ -13,6 +13,8 @@ import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { bandForUsd } from "@/lib/budget";
 import { prisma } from "@/lib/db";
 
+import { isRealYmd } from "@/lib/scores";
+
 export const MAX_ACTIVITIES = 10;
 export const MAX_HONORS = 5;
 
@@ -20,6 +22,16 @@ const optionalDateString = z
   .string()
   .trim()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine(isRealYmd, { message: "Enter a valid calendar date" })
+  .nullable()
+  .optional();
+
+const optionalSatScore = z
+  .number()
+  .int()
+  .min(400)
+  .max(1600)
+  .refine((v) => v % 10 === 0, { message: "SAT scores end in 0" })
   .nullable()
   .optional();
 
@@ -34,8 +46,8 @@ export const academicsSchema = z.object({
   budgetBand: z.nativeEnum(BudgetBand).nullable().optional(),
   budgetUsd: z.number().int().min(0).max(1_000_000).nullable().optional(),
   satStatus: z.nativeEnum(SatStatus).nullable().optional(),
-  satTakenScore: z.number().int().min(400).max(1600).nullable().optional(),
-  satTargetScore: z.number().int().min(400).max(1600).nullable().optional(),
+  satTakenScore: optionalSatScore,
+  satTargetScore: optionalSatScore,
   satTestDate: optionalDateString,
   studyWindow: z.nativeEnum(StudyWindow).nullable().optional(),
   englishTestType: z.nativeEnum(EnglishTestType).optional(),
@@ -121,6 +133,7 @@ export async function refreshUserListFit(userId: string) {
     gpaNormalized4: user.profile?.gpaNormalized4 ?? null,
     intendedMajor: user.profile?.intendedMajor ?? null,
     budgetBand: user.profile?.budgetBand ?? null,
+    budgetUsd: user.profile?.budgetUsd ?? null,
     country: user.profile?.country ?? null,
     preferredSize: user.preference?.preferredSize ?? null,
     preferredSetting: user.preference?.preferredSetting ?? null,
@@ -142,10 +155,15 @@ export async function refreshUserListFit(userId: string) {
         setting: c.setting,
         size: c.size,
         admitRate: c.admitRate,
+        openAdmission: c.openAdmission,
         sat25: c.sat25,
         sat75: c.sat75,
         gpaAvg: c.gpaAvg,
         costOfAttendance: c.costOfAttendance,
+        tuitionInState: c.tuitionInState,
+        tuitionOutOfState: c.tuition,
+        roomBoardOnCampus: c.roomBoardOnCampus,
+        booksSupplies: c.booksSupplies,
         testPolicy: c.testPolicy,
         popularMajors: c.popularMajors,
         aid: c.aid
@@ -194,8 +212,8 @@ export async function updateAcademicsAndTests(
     nextNormalized4 = input.gpaNormalized4Manual;
   } else if (
     nextScale === "OTHER" &&
-    input.gpaScale === undefined &&
-    input.gpaRaw === undefined
+    input.gpaNormalized4Manual === undefined &&
+    existing?.gpaScale === "OTHER"
   ) {
     nextNormalized4 = existing?.gpaNormalized4 ?? null;
   }
@@ -213,7 +231,10 @@ export async function updateAcademicsAndTests(
     ...(input.intendedMajor !== undefined && {
       intendedMajor: input.intendedMajor || null,
     }),
-    ...(input.budgetBand !== undefined && { budgetBand: input.budgetBand }),
+    ...(input.budgetBand !== undefined && {
+      budgetBand: input.budgetBand,
+      ...(input.budgetUsd === undefined && { budgetUsd: null }),
+    }),
     ...(input.budgetUsd !== undefined && { budgetUsd: input.budgetUsd, budgetBand: bandForUsd(input.budgetUsd) }),
     ...(input.satStatus !== undefined && { satStatus: input.satStatus }),
     ...(input.satTakenScore !== undefined && {

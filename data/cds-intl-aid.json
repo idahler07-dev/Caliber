@@ -254,9 +254,9 @@
   {
     "scorecardName": "Pomona College",
     "state": "CA",
-    "policy": "No Aid",
-    "avgIntlAwardUsd": null,
-    "intlRecipientsCount": null
+    "policy": "Need-Based",
+    "avgIntlAwardUsd": 67160,
+    "intlRecipientsCount": 84
   },
   {
     "scorecardName": "California State University-Long Beach",
@@ -612,8 +612,8 @@
     "scorecardName": "The New School",
     "state": "NY",
     "policy": "Merit",
-    "avgIntlAwardUsd": 11937,
-    "intlRecipientsCount": 94
+    "avgIntlAwardUsd": 9461,
+    "intlRecipientsCount": 1395
   },
   {
     "scorecardName": "The Evergreen State College",
@@ -1316,13 +1316,6 @@
     "intlRecipientsCount": 364
   },
   {
-    "scorecardName": "The New School",
-    "state": "NY",
-    "policy": "Merit",
-    "avgIntlAwardUsd": 9461,
-    "intlRecipientsCount": 1395
-  },
-  {
     "scorecardName": "Pepperdine University",
     "state": "CA",
     "policy": "Merit",
@@ -1335,13 +1328,6 @@
     "policy": "Need & Merit",
     "avgIntlAwardUsd": 75157,
     "intlRecipientsCount": 34
-  },
-  {
-    "scorecardName": "Pomona College",
-    "state": "CA",
-    "policy": "Need-Based",
-    "avgIntlAwardUsd": 67160,
-    "intlRecipientsCount": 84
   },
   {
     "scorecardName": "Pratt Institute-Main",
@@ -1820,13 +1806,6 @@
     "intlRecipientsCount": 21
   },
   {
-    "scorecardName": "The New School",
-    "state": "NY",
-    "policy": "Merit",
-    "avgIntlAwardUsd": 17739,
-    "intlRecipientsCount": 142
-  },
-  {
     "scorecardName": "Towson University",
     "state": "MD",
     "policy": "Merit",
@@ -2247,13 +2226,6 @@
     "intlRecipientsCount": 112
   },
   {
-    "scorecardName": "University of New Mexico-Main Campus",
-    "state": "NM",
-    "policy": "",
-    "avgIntlAwardUsd": null,
-    "intlRecipientsCount": null
-  },
-  {
     "scorecardName": "University of North Carolina Asheville",
     "state": "NC",
     "policy": "Need & Merit",
@@ -2452,7 +2424,7 @@
   {
     "scorecardName": "University of Virginia-Main Campus",
     "state": "VA",
-    "policy": "",
+    "policy": "No Aid",
     "avgIntlAwardUsd": null,
     "intlRecipientsCount": null
   },
@@ -2532,13 +2504,6 @@
     "policy": "Need & Merit",
     "avgIntlAwardUsd": 1500,
     "intlRecipientsCount": 1
-  },
-  {
-    "scorecardName": "University of Virginia-Main Campus",
-    "state": "VA",
-    "policy": "No Aid",
-    "avgIntlAwardUsd": null,
-    "intlRecipientsCount": null
   },
   {
     "scorecardName": "Wabash College",

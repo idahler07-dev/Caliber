@@ -98,6 +98,8 @@ export function studyPlan(opts: {
   }
   let message: string;
   if (weeksLeft === 0) message = "Your test date has passed. Set a new date to get a plan.";
+  else if (opts.currentScore != null && opts.targetScore != null && opts.currentScore > opts.targetScore)
+    message = "You are above your target. Keep practicing to stay sharp.";
   else if (gap === 0) message = "You are at your target. Keep practicing to stay there.";
   else if (gap != null && weeksLeft != null)
     message = `About ${perDay} questions a day for ${weeksLeft} week${weeksLeft === 1 ? "" : "s"}, plus your review items.`;
@@ -111,7 +113,7 @@ export function scoreVsRange(
   sat25: number | null,
   sat75: number | null,
 ): "below" | "within" | "above" | "unknown" {
-  if (sat25 == null || sat75 == null) return "unknown";
+  if (sat25 == null || sat75 == null || sat25 > sat75) return "unknown";
   if (score < sat25) return "below";
   if (score > sat75) return "above";
   return "within";
@@ -199,22 +201,107 @@ export function calc(expr: string): number | null {
   return Math.round(out * 1e9) / 1e9;
 }
 
+type Rational = { num: bigint; den: bigint };
+
+const SPR_RE = /^(-?)(\d+|\d*\.\d+|\d+\/\d+)$/;
+
+function normalizeMinus(v: string): string {
+  return v.replace(/[\u2212\u2013]/g, "-");
+}
+
+function bigGcd(a: bigint, b: bigint): bigint {
+  let x = a < 0n ? -a : a;
+  let y = b < 0n ? -b : b;
+  while (y !== 0n) {
+    const t = x % y;
+    x = y;
+    y = t;
+  }
+  return x === 0n ? 1n : x;
+}
+
+function parseSprRational(raw: string): Rational | null {
+  const m = SPR_RE.exec(raw);
+  if (!m) return null;
+  const neg = m[1] === "-";
+  const body = m[2]!;
+  let num: bigint;
+  let den: bigint;
+  if (body.includes("/")) {
+    const [a, b] = body.split("/");
+    num = BigInt(a!);
+    den = BigInt(b!);
+    if (den === 0n) return null;
+  } else if (body.includes(".")) {
+    const [intPart, fracPart] = body.split(".");
+    den = 10n ** BigInt(fracPart!.length);
+    num = BigInt((intPart || "0") + fracPart!);
+  } else {
+    num = BigInt(body);
+    den = 1n;
+  }
+  if (neg && num !== 0n) num = -num;
+  const g = bigGcd(num, den);
+  return { num: num / g, den: den / g };
+}
+
+function isNonTerminatingRational(r: Rational): boolean {
+  let d = r.den;
+  while (d % 2n === 0n) d /= 2n;
+  while (d % 5n === 0n) d /= 5n;
+  return d > 1n;
+}
+
+function matchesNonTerminatingApprox(given: string, expected: Rational): boolean {
+  const m = /^(-?)(\d*)\.(\d+)$/.exec(given);
+  if (!m) return false;
+  const neg = m[1] === "-";
+  const intStr = m[2]!;
+  const fracStr = m[3]!;
+  // Only accept full-width 5-char positive / 6-char negative SPR entries.
+  const maxWidth = neg ? 6 : 5;
+  if (given.length !== maxWidth) return false;
+  // Signs must match.
+  if (neg !== (expected.num < 0n)) return false;
+  // Count significant digits (strip leading zeros).
+  const allDigits = (intStr + fracStr).replace(/^0+/, "");
+  const sigDigits = allDigits.length;
+  // Accept 4-sig-fig entries, or .0xxx entries (4 digits after dot with no leading integer digit).
+  if (sigDigits !== 4 && !(intStr === "" && fracStr.length === 4)) return false;
+  const absNum = expected.num < 0n ? -expected.num : expected.num;
+  const scale = 10n ** BigInt(fracStr.length);
+  const scaled = absNum * scale;
+  const trunc = scaled / expected.den;
+  const round = (scaled * 2n + expected.den) / (2n * expected.den);
+  const givenScaled = BigInt((intStr || "0") + fracStr);
+  return givenScaled === trunc || givenScaled === round;
+}
+
+/** Validates student-produced response (grid-in) syntax strictly (no expressions, zero denominators, or trailing dots). */
+export function isValidSprAnswer(raw: string): boolean {
+  const norm = normalizeMinus(raw).trim().replace(/\s+/g, "");
+  if (!norm || norm.length > 40) return false;
+  return parseSprRational(norm) !== null;
+}
+
 /** Matches student-produced response (grid-in) answers against comma/or-separated accepted values and fractions. */
 export function isGridInCorrect(givenRaw: string, expectedRaw: string): boolean {
-  const norm = (v: string) => v.trim().replace(/\s+/g, "").toLowerCase();
+  const norm = (v: string) => normalizeMinus(v).trim().replace(/\s+/g, "").toLowerCase();
   const given = norm(givenRaw);
   if (!given || given.length > 40) return false;
-  const gVal = calc(given);
-  const alts = expectedRaw
+  const gRat = parseSprRational(given);
+  if (!gRat) return false;
+
+  const cleanedExpected = normalizeMinus(expectedRaw).replace(/(?<=\d),(?=\d{3}(?:\D|$))/g, "");
+  const alts = cleanedExpected
     .split(/[,;]|\bor\b/i)
     .map(norm)
     .filter(Boolean);
   for (const alt of alts) {
-    if (given === alt) return true;
-    if (gVal !== null) {
-      const aVal = calc(alt);
-      if (aVal !== null && Math.abs(gVal - aVal) <= 1e-3) return true;
-    }
+    const aRat = parseSprRational(alt);
+    if (!aRat) continue;
+    if (gRat.num === aRat.num && gRat.den === aRat.den) return true;
+    if (isNonTerminatingRational(aRat) && matchesNonTerminatingApprox(given, aRat)) return true;
   }
   return false;
 }

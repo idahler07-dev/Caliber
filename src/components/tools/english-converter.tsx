@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 const STATUS = {
   meets: { variant: "ok", text: "Meets minimum" },
   below: { variant: "warn", text: "Below minimum" },
-  unclear: { variant: "muted", text: "At minimum" },
+  unclear: { variant: "muted", text: "Check range" },
   none: { variant: "muted", text: "No minimum" },
 } as const;
 

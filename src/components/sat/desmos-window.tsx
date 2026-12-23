@@ -43,7 +43,7 @@ export function DesmosSlot({ mode }: { mode: CalcMode }) {
     if (!key || !host.current) return;
     let instance: DesmosInstance | null = null;
     let cancelled = false;
-    setState((s) => (s === "failed" ? s : "loading"));
+    setState("loading");
     loadDesmos(key)
       .then((D) => {
         if (cancelled || !host.current) return;
@@ -124,7 +124,7 @@ export function DesmosPlaceholder({ mode, reason = "missing" }: { mode: CalcMode
               value={expr}
               onChange={(e) => setExpr(e.target.value.slice(0, 100))}
               placeholder="2 * (14 + 3)"
-              inputMode="decimal"
+              inputMode="text"
               aria-label="Quick arithmetic"
               className="min-w-0 flex-1 bg-transparent text-base text-ink tabular-nums outline-none placeholder:text-muted-foreground"
             />
@@ -236,6 +236,7 @@ export function DesmosWindow({ onClose, exam = false }: { onClose: () => void; /
   return createPortal(
     <motion.section
       role="dialog"
+      aria-modal={phone ? "true" : undefined}
       aria-label="Calculator"
       initial={{ opacity: 0, y: phone ? 24 : 8 }}
       animate={{ opacity: 1, y: 0 }}

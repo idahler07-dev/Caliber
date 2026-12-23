@@ -18,11 +18,16 @@ function makeCollege(overrides: Partial<CollegeFitInput> = {}): CollegeFitInput 
     control: overrides.control ?? "PRIVATE",
     setting: overrides.setting ?? "URBAN",
     size: overrides.size ?? "MEDIUM",
-    admitRate: overrides.admitRate ?? 0.35,
+    admitRate: overrides.admitRate === undefined ? 0.35 : overrides.admitRate,
+    openAdmission: overrides.openAdmission,
     sat25: overrides.sat25 === undefined ? 1250 : overrides.sat25,
     sat75: overrides.sat75 === undefined ? 1420 : overrides.sat75,
     gpaAvg: overrides.gpaAvg ?? 3.7,
     costOfAttendance: overrides.costOfAttendance ?? 75000,
+    tuitionInState: overrides.tuitionInState,
+    tuitionOutOfState: overrides.tuitionOutOfState,
+    roomBoardOnCampus: overrides.roomBoardOnCampus,
+    booksSupplies: overrides.booksSupplies,
     testPolicy: overrides.testPolicy ?? "TEST_OPTIONAL",
     popularMajors: overrides.popularMajors ?? ["Computer Science", "Economics"],
     aid: overrides.aid ?? {
@@ -241,5 +246,81 @@ describe("Plan v2 fit engine (evaluateCollegeFit & suggestColleges)", () => {
     expect(suggested.filter((x) => x.fit.category === "REACH")).toHaveLength(3);
     expect(suggested.filter((x) => x.fit.category === "MATCH")).toHaveLength(3);
     expect(suggested.filter((x) => x.fit.category === "SAFETY")).toHaveLength(3);
+  });
+
+  it("uses exact budgetUsd instead of budgetBand ceiling and adjusts public out-of-state COA", () => {
+    const pub = makeCollege({
+      id: "pub-oos",
+      control: "PUBLIC",
+      admitRate: 0.65,
+      sat25: 1150,
+      sat75: 1320,
+      costOfAttendance: 35000, // in-state
+      tuitionInState: 15000,
+      tuitionOutOfState: 45000, // OOS COA = 65000
+      aid: {
+        intlAidPolicy: "NONE",
+        meetsFullNeedIntl: false,
+        meritAidIntl: false,
+        isfaaAccepted: false,
+        avgIntlAwardUsd: null,
+      },
+    });
+    // Exact budgetUsd of 36000 covers in-state 35000, NOT out-of-state 65000.
+    const fit = evaluateCollegeFit(
+      { satScore: 1450, country: "India", budgetBand: "BAND_35K_55K", budgetUsd: 36000 },
+      pub,
+    );
+    expect(fit.affordabilityRisk).toBe("BUDGET_STRETCH");
+
+    // Exact budgetUsd of 70000 inside FULL_PAY covers OOS 65000.
+    const affordable = evaluateCollegeFit(
+      { satScore: 1450, country: "India", budgetBand: "FULL_PAY", budgetUsd: 70000 },
+      pub,
+    );
+    expect(affordable.affordabilityRisk).toBe("LIKELY_AFFORDABLE");
+  });
+
+  it("uses exact budgetUsd to decide needsSubstantialAid rather than band ceiling", () => {
+    const priv = makeCollege({
+      id: "priv-na",
+      admitRate: 0.6,
+      sat25: 1100,
+      sat75: 1300,
+      costOfAttendance: 60000,
+      aid: {
+        intlAidPolicy: "NEED_AWARE",
+        meetsFullNeedIntl: false,
+        meritAidIntl: true,
+        isfaaAccepted: true,
+        avgIntlAwardUsd: 30000,
+      },
+    });
+    // BAND_20K_35K ceiling is 35000 (>= 50% of 60000), but exact budgetUsd is 25000 (< 30000).
+    const bumped = evaluateCollegeFit(
+      { satScore: 1450, country: "Kenya", budgetBand: "BAND_20K_35K", budgetUsd: 25000 },
+      priv,
+    );
+    expect(bumped.needAwareBumped).toBe(true);
+    expect(bumped.category).toBe("MATCH");
+  });
+
+  it("classifies openAdmission colleges as SAFETY", () => {
+    const open = makeCollege({
+      id: "open-u",
+      openAdmission: true,
+      admitRate: null,
+      sat25: null,
+      sat75: null,
+      aid: {
+        intlAidPolicy: "NONE",
+        meetsFullNeedIntl: false,
+        meritAidIntl: false,
+        isfaaAccepted: false,
+        avgIntlAwardUsd: null,
+      },
+    });
+    const fit = evaluateCollegeFit({ satScore: 900, country: "Brazil", budgetBand: "UNDER_10K" }, open);
+    expect(fit.category).toBe("SAFETY");
   });
 });

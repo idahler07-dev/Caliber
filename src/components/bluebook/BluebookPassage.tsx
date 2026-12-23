@@ -88,7 +88,15 @@ export function BluebookPassage({
   const [noteAt, setNoteAt] = React.useState({ x: 0, y: 0 });
   const open = annotations.find((a) => a.id === openId) ?? null;
 
-  if (isRichSatHtml(text)) {
+  const isRich = isRichSatHtml(text);
+  React.useEffect(() => {
+    if (isRich) {
+      setPending(null);
+      setOpenId(null);
+    }
+  }, [isRich]);
+
+  if (isRich) {
     return (
       <div className="bb-passage-wrap" ref={wrap}>
         <MathText as="div" className="bb-passage-body sat-rich" text={text} />

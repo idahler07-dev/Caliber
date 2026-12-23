@@ -23,7 +23,8 @@ export interface SprValidationResult {
  * - Negative max length: 6 characters (including leading "-")
  * - Cannot mix "." and "/", cannot repeat "." or "/"
  */
-export function validateSprValue(raw: string): SprValidationResult {
+export function validateSprValue(input: string): SprValidationResult {
+  const raw = input.replace(/[\u2212\u2013]/g, "-");
   const isNegative = raw.startsWith("-");
   const maxLength = isNegative ? 6 : 5;
 
@@ -86,7 +87,7 @@ export function BluebookSprInput({ value, onChange, disabled = false }: Bluebook
   const validation = useMemo(() => validateSprValue(value), [value]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const next = e.target.value.replace(/\s+/g, "");
+    const next = e.target.value.replace(/\s+/g, "").replace(/[\u2212\u2013]/g, "-");
     const check = validateSprValue(next);
 
     // Block disallowed characters or length overflow immediately, like Bluebook

@@ -66,7 +66,7 @@ export async function parentSummary(studentId: string) {
       select: { status: true, college: { select: { name: true } }, items: { select: { done: true } } },
     }),
     prisma.deadline.findMany({
-      where: { userId: studentId, completed: false, dueAt: { gte: new Date() } },
+      where: { userId: studentId, collegeId: { not: null }, completed: false, dueAt: { gte: new Date() } },
       orderBy: { dueAt: "asc" }, take: 8,
       select: { title: true, dueAt: true, college: { select: { name: true } } },
     }),

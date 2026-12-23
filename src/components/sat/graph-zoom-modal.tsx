@@ -50,7 +50,10 @@ export function GraphZoomModal({
         e.preventDefault();
         e.stopPropagation();
         onClose();
-      } else if (e.key === "+" || e.key === "=") {
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "+" || e.key === "=") {
         e.preventDefault();
         setZoom((z) => clampZoom(z + STEP_ZOOM));
       } else if (e.key === "-" || e.key === "_") {
@@ -64,6 +67,23 @@ export function GraphZoomModal({
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [open, onClose]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const el = scrollerRef.current;
+    if (!el) return;
+    const handlePinchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 2 || !pinchRef.current) return;
+      e.preventDefault();
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      if (pinchRef.current.dist <= 0) return;
+      setZoom(clampZoom((pinchRef.current.zoom * dist) / pinchRef.current.dist));
+    };
+    el.addEventListener("touchmove", handlePinchMove, { passive: false });
+    return () => el.removeEventListener("touchmove", handlePinchMove);
+  }, [open]);
 
   if (!open || (!svgHtml && !imgSrc)) return null;
 
@@ -114,13 +134,6 @@ export function GraphZoomModal({
     if (e.touches.length === 2) {
       pinchRef.current = { dist: touchDist(e.touches), zoom };
     }
-  }
-
-  function onTouchMove(e: React.TouchEvent<HTMLDivElement>) {
-    if (e.touches.length !== 2 || !pinchRef.current) return;
-    const dist = touchDist(e.touches);
-    if (pinchRef.current.dist <= 0) return;
-    setZoom(clampZoom((pinchRef.current.zoom * dist) / pinchRef.current.dist));
   }
 
   function onTouchEnd() {
@@ -191,13 +204,12 @@ export function GraphZoomModal({
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
           onTouchStart={onTouchStart}
-          onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
           className="min-h-[260px] flex-1 cursor-grab overflow-auto bg-paper p-4 outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/30 sm:p-6"
         >
           <div className="flex min-h-full min-w-full items-center justify-center">
             <div
-              className="sat-zoom-stage shrink-0 rounded-[12px] border border-line-subtle bg-white p-3 shadow-[var(--shadow-xs)]"
+              className="sat-zoom-stage box-content shrink-0 rounded-[12px] border border-line-subtle bg-white p-3 shadow-[var(--shadow-xs)]"
               style={{ width: scaledW, height: scaledH }}
             >
               {svgHtml ? (

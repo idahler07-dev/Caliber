@@ -44,7 +44,10 @@ export async function POST(request: Request) {
     }
     await requestDeletion(uid);
     const u = await prisma.user.findUnique({ where: { id: uid }, select: { deletionRequestedAt: true } });
-    return NextResponse.json({ ok: true, purgeAt: purgeDate(u!.deletionRequestedAt!) });
+    if (!u?.deletionRequestedAt) {
+      return NextResponse.json({ error: "not_found" }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true, purgeAt: purgeDate(u.deletionRequestedAt) });
   }
   await cancelDeletion(uid);
   return NextResponse.json({ ok: true });

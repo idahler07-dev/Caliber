@@ -11,15 +11,18 @@ import { BUDGET_BAND_META } from "@/lib/admissions/countries";
 import {
   fitCategory,
   fitScore as computeFitScore,
+  normalizeAdmitRate,
   type FitCategoryLower,
   type FitParts,
 } from "@/lib/fit";
+import { eligibleIntlAward, intlCostOfAttendance } from "@/lib/money";
 
 export type StudentFitInput = {
   satScore?: number | null;
   gpaNormalized4?: number | null;
   intendedMajor?: string | null;
   budgetBand?: BudgetBand | null;
+  budgetUsd?: number | null;
   country?: string | null;
   preferredSize?: CollegeSize | null;
   preferredSetting?: CampusSetting | null;
@@ -38,10 +41,15 @@ export type CollegeFitInput = {
   setting: CampusSetting;
   size: CollegeSize;
   admitRate?: number | null;
+  openAdmission?: boolean | null;
   sat25?: number | null;
   sat75?: number | null;
   gpaAvg?: number | null;
   costOfAttendance?: number | null;
+  tuitionInState?: number | null;
+  tuitionOutOfState?: number | null;
+  roomBoardOnCampus?: number | null;
+  booksSupplies?: number | null;
   testPolicy: TestPolicy;
   popularMajors: string[];
   aid?: {
@@ -78,6 +86,10 @@ function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
 }
 
+function finiteOrNull(n: number | null | undefined): number | null {
+  return typeof n === "number" && Number.isFinite(n) ? n : null;
+}
+
 function isInternationalApplicant(country?: string | null): boolean {
   if (!country) return true;
   const c = country.trim().toLowerCase();
@@ -88,44 +100,42 @@ function scoreAcademic(
   student: StudentFitInput,
   college: CollegeFitInput,
 ): { score: number | null; satPosition: "below" | "inside" | "above" | "none" } {
+  const sat = finiteOrNull(student.satScore);
+  const rawSat25 = finiteOrNull(college.sat25);
+  const rawSat75 = finiteOrNull(college.sat75);
   const hasSatSignal =
-    typeof student.satScore === "number" &&
+    sat !== null &&
     college.testPolicy !== "TEST_BLIND" &&
-    typeof college.sat25 === "number" &&
-    typeof college.sat75 === "number";
+    rawSat25 !== null &&
+    rawSat75 !== null;
 
   let satSubScore: number | null = null;
   let satPosition: "below" | "inside" | "above" | "none" = "none";
 
-  if (
-    hasSatSignal &&
-    student.satScore != null &&
-    college.sat25 != null &&
-    college.sat75 != null
-  ) {
-    const sat = student.satScore;
-    if (sat < college.sat25) {
+  if (hasSatSignal && sat !== null && rawSat25 !== null && rawSat75 !== null) {
+    const sat25 = Math.min(rawSat25, rawSat75);
+    const sat75 = Math.max(rawSat25, rawSat75);
+    if (sat < sat25) {
       satPosition = "below";
-      const diff = college.sat25 - sat;
+      const diff = sat25 - sat;
       satSubScore = clamp(64 - diff * 0.25, 22, 64);
-    } else if (sat <= college.sat75) {
+    } else if (sat <= sat75) {
       satPosition = "inside";
-      const span = Math.max(1, college.sat75 - college.sat25);
-      const ratio = (sat - college.sat25) / span;
+      const span = Math.max(1, sat75 - sat25);
+      const ratio = (sat - sat25) / span;
       satSubScore = Math.round(68 + ratio * 18);
     } else {
       satPosition = "above";
-      const surplus = sat - college.sat75;
+      const surplus = sat - sat75;
       satSubScore = clamp(Math.round(88 + surplus * 0.12), 88, 99);
     }
   }
 
   let gpaSubScore: number | null = null;
-  if (
-    typeof student.gpaNormalized4 === "number" &&
-    typeof college.gpaAvg === "number"
-  ) {
-    const delta = student.gpaNormalized4 - college.gpaAvg;
+  const studentGpa = finiteOrNull(student.gpaNormalized4);
+  const collegeGpa = finiteOrNull(college.gpaAvg);
+  if (studentGpa !== null && collegeGpa !== null) {
+    const delta = studentGpa - collegeGpa;
     gpaSubScore = clamp(Math.round(78 + delta * 45), 25, 98);
   }
 
@@ -153,17 +163,36 @@ function evaluateAffordability(
   needsSubstantialAid: boolean;
 } {
   const band = student.budgetBand ?? null;
-  const maxUsd = band ? BUDGET_BAND_META[band].maxUsd : null;
-  const coa = college.costOfAttendance ?? null;
+  const exactBudget = finiteOrNull(student.budgetUsd);
+  const maxUsd =
+    exactBudget !== null && exactBudget >= 0
+      ? exactBudget
+      : band
+        ? BUDGET_BAND_META[band].maxUsd
+        : null;
+  const coa = intlCostOfAttendance({
+    control: college.control,
+    costOfAttendance: college.costOfAttendance ?? null,
+    tuitionInState: college.tuitionInState ?? null,
+    tuitionOutOfState: college.tuitionOutOfState ?? null,
+    roomBoardOnCampus: college.roomBoardOnCampus ?? null,
+    booksSupplies: college.booksSupplies ?? null,
+  });
   const aidPolicy = college.aid?.intlAidPolicy ?? "UNKNOWN";
   const meetsFull = college.aid?.meetsFullNeedIntl ?? false;
   const merit = college.aid?.meritAidIntl ?? false;
-  const avgAward = college.aid?.avgIntlAwardUsd ?? null;
+  const avgAward = eligibleIntlAward({
+    intlAidPolicy: aidPolicy,
+    meritAidIntl: merit,
+    avgIntlAwardUsd: college.aid?.avgIntlAwardUsd ?? null,
+  });
 
   const needsSubstantialAid =
     maxUsd !== null && coa !== null
       ? maxUsd < coa * 0.5
-      : band === "UNDER_10K" || band === "BAND_10K_20K";
+      : maxUsd !== null
+        ? maxUsd < 20_000
+        : band === "UNDER_10K" || band === "BAND_10K_20K";
 
   if (maxUsd === null) {
     if (meetsFull && aidPolicy === "NEED_BLIND") {
@@ -262,28 +291,44 @@ export function evaluateCollegeFitDetailed(
     preferences: prefs,
   });
 
-  const admitRate = college.admitRate ?? null;
+  const admitRate = normalizeAdmitRate(college.admitRate);
+  const openAdmission = college.openAdmission ?? null;
   const intl = isInternationalApplicant(student.country);
   const aidPolicy = college.aid?.intlAidPolicy ?? "UNKNOWN";
+  const satScore = finiteOrNull(student.satScore);
   const effectiveSat =
-    college.testPolicy === "TEST_BLIND" ? null : (student.satScore ?? null);
+    college.testPolicy === "TEST_BLIND" ? null : satScore;
+  const rawSat25 = finiteOrNull(college.sat25);
+  const rawSat75 = finiteOrNull(college.sat75);
+  const sat25 =
+    rawSat25 !== null && rawSat75 !== null
+      ? Math.min(rawSat25, rawSat75)
+      : rawSat25;
+  const sat75 =
+    rawSat25 !== null && rawSat75 !== null
+      ? Math.max(rawSat25, rawSat75)
+      : rawSat75;
+  const gpaNormalized4 = finiteOrNull(student.gpaNormalized4);
+  const gpaAvg = finiteOrNull(college.gpaAvg);
 
   const baseLower = fitCategory({
     admitRate,
+    openAdmission,
     sat: effectiveSat,
-    sat25: college.sat25 ?? null,
-    sat75: college.sat75 ?? null,
-    gpaNormalized4: student.gpaNormalized4 ?? null,
-    gpaAvg: college.gpaAvg ?? null,
+    sat25,
+    sat75,
+    gpaNormalized4,
+    gpaAvg,
   });
 
   const finalLower = fitCategory({
     admitRate,
+    openAdmission,
     sat: effectiveSat,
-    sat25: college.sat25 ?? null,
-    sat75: college.sat75 ?? null,
-    gpaNormalized4: student.gpaNormalized4 ?? null,
-    gpaAvg: college.gpaAvg ?? null,
+    sat25,
+    sat75,
+    gpaNormalized4,
+    gpaAvg,
     isInternational: intl,
     needsSubstantialAid: afford.needsSubstantialAid,
     intlAidPolicy: aidPolicy,
@@ -297,7 +342,9 @@ export function evaluateCollegeFitDetailed(
 
   // Build concise, honest 1-line reason.
   const parts: string[] = [];
-  if (admitRate !== null && admitRate < 0.15) {
+  if (openAdmission === true) {
+    parts.push("Open admission college — admits most applicants who meet basic requirements");
+  } else if (admitRate !== null && admitRate < 0.15) {
     parts.push(`${Math.round(admitRate * 100)}% admit rate makes this a Reach for all applicants`);
   } else if (academic.satPosition === "above" && admitRate !== null && admitRate <= 0.5) {
     parts.push(
@@ -326,53 +373,59 @@ export function evaluateCollegeFitDetailed(
   // Build "What would change it" hints for the College Detail Fit tab.
   const whatWouldChange: string[] = [];
   if (
+    openAdmission !== true &&
     college.testPolicy !== "TEST_BLIND" &&
-    college.sat25 != null &&
-    college.sat75 != null
+    sat25 !== null &&
+    sat75 !== null
   ) {
-    if (student.satScore == null) {
+    if (satScore === null) {
       whatWouldChange.push(
-        `Adding an SAT score around ${college.sat25}–${college.sat75} replaces the admit-rate fallback.`,
+        `Adding an SAT score around ${sat25}–${sat75} replaces the admit-rate fallback.`,
       );
     } else if (admitRate !== null && admitRate < 0.15) {
       whatWouldChange.push(
         `Even a 1600 SAT remains Reach because the overall admit rate is under 15% (${Math.round(admitRate * 100)}%).`,
       );
-    } else if (category === "REACH" && student.satScore < college.sat25) {
+    } else if (category === "REACH" && satScore < sat25) {
       const targetCategory = fitCategory({
         admitRate,
-        sat: college.sat25,
-        sat25: college.sat25,
-        sat75: college.sat75,
+        openAdmission,
+        sat: sat25,
+        sat25,
+        sat75,
         isInternational: intl,
         needsSubstantialAid: afford.needsSubstantialAid,
         intlAidPolicy: aidPolicy,
       });
       if (targetCategory === "match") {
         whatWouldChange.push(
-          `Reaching ${college.sat25} on the SAT (+${college.sat25 - student.satScore} pts) moves your fit from Reach to Match.`,
+          `Reaching ${sat25} on the SAT (+${sat25 - satScore} pts) moves your fit from Reach to Match.`,
         );
       } else {
         whatWouldChange.push(
-          `Reaching ${college.sat25} puts you in the middle 50%, though need-aware aid still holds this at Reach.`,
+          `Reaching ${sat25} puts you in the middle 50%, though need-aware aid still holds this at Reach.`,
         );
       }
     } else if (category === "MATCH" && admitRate !== null && admitRate > 0.5 && !needAwareBumped) {
-      const safetyTarget = Math.min(1600, college.sat75 + 10);
-      if (student.satScore <= college.sat75) {
+      const safetyTarget = Math.min(1600, sat75 + 10);
+      if (satScore <= sat75) {
         whatWouldChange.push(
-          `Reaching ${safetyTarget} on the SAT (+${safetyTarget - student.satScore} pts) moves your fit from Match to Safety.`,
+          `Reaching ${safetyTarget} on the SAT (+${safetyTarget - satScore} pts) moves your fit from Match to Safety.`,
         );
       }
     }
   }
 
-  if (student.gpaNormalized4 == null) {
+  if (gpaNormalized4 === null) {
     whatWouldChange.push(
       "Adding your GPA and grading scale in Profile sharpens the academic readiness score.",
     );
   }
-  if (!student.budgetBand || student.budgetBand === "PREFER_NOT_TO_SAY") {
+  const hasBudgetUsd =
+    typeof student.budgetUsd === "number" &&
+    Number.isFinite(student.budgetUsd) &&
+    student.budgetUsd >= 0;
+  if (!hasBudgetUsd && (!student.budgetBand || student.budgetBand === "PREFER_NOT_TO_SAY")) {
     whatWouldChange.push(
       "Setting your private family budget band unlocks the 25% affordability weight.",
     );

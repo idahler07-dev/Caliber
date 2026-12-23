@@ -30,9 +30,11 @@ export function evaluateCollegeFreshness(
   let oldest: Date | null = null;
   let newest: Date | null = null;
 
+  const nowMs = now.getTime();
   for (const s of sources) {
-    const d = s.checkedAt instanceof Date ? s.checkedAt : new Date(s.checkedAt);
-    if (Number.isNaN(d.getTime())) continue;
+    const rawDate = s.checkedAt instanceof Date ? s.checkedAt : new Date(s.checkedAt);
+    if (Number.isNaN(rawDate.getTime())) continue;
+    const d = rawDate.getTime() > nowMs ? new Date(nowMs) : rawDate;
 
     if (!oldest || d < oldest) oldest = d;
     if (!newest || d > newest) newest = d;
