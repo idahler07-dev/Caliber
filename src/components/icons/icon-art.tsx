@@ -1,15 +1,16 @@
 import { cn } from "@/lib/utils";
-import { glyphs, type IconArtName } from "./masters";
+import { symbolPaths, type IconArtName } from "./masters";
 
 export type { IconArtName };
 
 export function Glyph({ name, active = true }: { name: IconArtName; active?: boolean }) {
-  const [ink, detail, solid] = glyphs[name];
+  const { body, accent, inset } = symbolPaths(name);
   return (
-    <g fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.85} strokeLinecap="round" strokeLinejoin="round">
-      <path d={ink} />
-      {solid && <path d={solid} fill="currentColor" stroke="none" />}
-      <path d={detail} stroke={active ? "var(--brand, #eb560b)" : "currentColor"} />
+    <g stroke="none" fillRule="evenodd">
+      <path d={body} fill="currentColor" />
+      {(active || !inset) && (
+        <path d={accent} fill={active ? "var(--brand, #ea580c)" : "currentColor"} />
+      )}
     </g>
   );
 }

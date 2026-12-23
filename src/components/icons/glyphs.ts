@@ -1,8 +1,8 @@
-import { glyphs, type IconArtName } from "./masters";
+import { symbolPaths, type IconArtName } from "./masters";
 
 function master(name: IconArtName): Glyph {
-  const [s, accent, f] = glyphs[name];
-  return { s, as: accent, f };
+  const { body, accent, inset } = symbolPaths(name);
+  return { f: body, af: accent, carved: true, inset };
 }
 
 /*
@@ -16,6 +16,8 @@ function master(name: IconArtName): Glyph {
  * a*: the same, for the accent part.
  */
 export type Glyph = {
+  carved?: boolean;
+  inset?: boolean;
   s?: string;
   f?: string;
   c?: [number, number, number][];
