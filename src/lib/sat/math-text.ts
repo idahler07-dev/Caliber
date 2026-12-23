@@ -9,18 +9,19 @@
 export type MathRun = { type: "text"; value: string } | { type: "math"; tex: string };
 
 const FUNCS = ["sqrt", "sin", "cos", "tan", "log", "ln", "pi"];
-const STRONG = /[\^_=<>≤≥√]|\/|sqrt\(|\d[a-zA-Z]|[a-zA-Z]\d|\b[a-z]\(/;
+const STRONG = /[\^_=<>≤≥≠÷√²³π]|!=|\/|sqrt\(|\d[a-zA-Z]|[a-zA-Z]\d|\b[a-z]\(|\|[^|]+\|/;
 const TRAIL = /[.,;:?!]+$/;
 
 /** One whitespace-free word that could be part of a formula. */
 function mathyWord(w: string): boolean {
   if (!w) return false;
-  if (/^[+\-−*×·=<>≤≥]{1,2}$/.test(w)) return true; // a lone operator
-  if (!/^[\w().,+\-−*×·=<>≤≥^{}\/√|$%π']+$/.test(w)) return false;
+  if (/^(?:!=|[+\-−*×·÷=<>≤≥≠]{1,2})$/.test(w)) return true; // a lone operator
+  if (!/^[\w().,+\-−*×·÷=<>≤≥≠!^{}\/√|$%π²³']+$/.test(w)) return false;
+  if (w.includes("!") && !w.includes("!=")) return false;
   let rest = w;
   for (const f of FUNCS) rest = rest.split(f).join(" ");
   const letterChunks = rest.match(/[A-Za-z]+/g) ?? [];
-  const hasDigitOrSign = /[\d^_=<>≤≥√]/.test(w);
+  const hasDigitOrSign = /[\d^_=<>≤≥≠÷√²³π|]/.test(w) || w.includes("!=");
   return letterChunks.every((c) => c.length === 1 || (c.length === 2 && hasDigitOrSign));
 }
 
@@ -49,7 +50,12 @@ function stripOuter(s: string): string {
 
 /** Linear math to LaTeX. */
 export function toTex(src: string): string {
-  let s = src.replace(/−/g, "-").replace(/×/g, "*").replace(/·/g, "*");
+  let s = src
+    .replace(/−/g, "-")
+    .replace(/×/g, "*")
+    .replace(/·/g, "*")
+    .replace(/²/g, "^2")
+    .replace(/³/g, "^3");
   // sqrt(...) and √(...) -> \sqrt{...}; √x -> \sqrt{x}
   for (let guard = 0; guard < 20; guard++) {
     const m = /(sqrt|√)\(/.exec(s);
@@ -70,8 +76,10 @@ export function toTex(src: string): string {
   }
   // ^200, ^-3, ^1.5 -> ^{...} so the whole number goes up, not only its first digit
   s = s.replace(/\^(-?\d+(?:\.\d+)?)(?![\d.])/g, (m, e: string) => (e.length > 1 ? `^{${e}}` : m));
-  // fractions: ATOM/ATOM
-  const atom = String.raw`\\sqrt\{[^{}]*\}|[A-Za-z0-9.]+(?:\^\{[^{}]*\}|\^[A-Za-z0-9])?`;
+  // a_10, x_max -> a_{10}, x_{max} so the whole subscript goes down
+  s = s.replace(/_([A-Za-z0-9]{2,})/g, "_{$1}");
+  // fractions: ATOM/ATOM (including sin(x)/cos(x) and parenthesized groups)
+  const atom = String.raw`\\sqrt\{[^{}]*\}|[A-Za-z0-9.]+(?:\^\{[^{}]*\}|\^[A-Za-z0-9]|_\{[^{}]*\}|_[A-Za-z0-9])?`;
   for (let guard = 0; guard < 20; guard++) {
     const slash = findFractionSlash(s, atom);
     if (!slash) break;
@@ -82,6 +90,8 @@ export function toTex(src: string): string {
     .replace(/<=/g, "\\le ")
     .replace(/>=/g, "\\ge ")
     .replace(/!=/g, "\\ne ")
+    .replace(/≠/g, "\\ne ")
+    .replace(/÷/g, "\\div ")
     .replace(/≤/g, "\\le ")
     .replace(/≥/g, "\\ge ")
     .replace(/\*/g, "\\cdot ")
@@ -91,7 +101,10 @@ export function toTex(src: string): string {
   return s;
 }
 
-/** Finds the first a/b where a and b are atoms or parenthesised groups. */
+const FUNC_CALL_LEFT_RE = /(?:sin|cos|tan|log|ln|sqrt)$/;
+const FUNC_CALL_RIGHT_RE = /^(?:sin|cos|tan|log|ln|sqrt)\(/;
+
+/** Finds the first a/b where a and b are atoms, function calls, or parenthesised groups. */
 function findFractionSlash(s: string, atom: string): { start: number; mid: number; end: number } | null {
   for (let mid = s.indexOf("/"); mid >= 0; mid = s.indexOf("/", mid + 1)) {
     // left operand
@@ -104,6 +117,8 @@ function findFractionSlash(s: string, atom: string): { start: number; mid: numbe
           depth--;
           if (depth === 0) {
             start = j;
+            const fn = FUNC_CALL_LEFT_RE.exec(s.slice(0, j));
+            if (fn) start = j - fn[0].length;
             break;
           }
         }
@@ -114,10 +129,16 @@ function findFractionSlash(s: string, atom: string): { start: number; mid: numbe
     }
     // right operand
     let end = -1;
-    if (s[mid + 1] === "(") end = groupEnd(s, mid + 1);
-    else {
-      const right = new RegExp(`^(?:${atom})`).exec(s.slice(mid + 1));
-      if (right) end = mid + 1 + right[0].length;
+    if (s[mid + 1] === "(") {
+      end = groupEnd(s, mid + 1);
+    } else {
+      const fn = FUNC_CALL_RIGHT_RE.exec(s.slice(mid + 1));
+      if (fn) {
+        end = groupEnd(s, mid + 1 + fn[0].length - 1);
+      } else {
+        const right = new RegExp(`^(?:${atom})`).exec(s.slice(mid + 1));
+        if (right) end = mid + 1 + right[0].length;
+      }
     }
     if (start >= 0 && end > mid + 1) return { start, mid, end };
   }
@@ -143,7 +164,7 @@ export function mathRuns(text: string): MathRun[] {
     let joined = buf.join("");
     const trail = TRAIL.exec(joined)?.[0] ?? "";
     joined = joined.slice(0, joined.length - trail.length);
-    const lone = /^[+\-−*×·=<>≤≥]{1,2}$/.test(joined.trim());
+    const lone = /^(?:!=|[+\-−*×·÷=<>≤≥≠]{1,2})$/.test(joined.trim());
     const prose = /^\d+s$/.test(joined.trim());
     // a lone lowercase letter other than "a" and "i" is a variable: "the value of x"
     const variable = /^[b-hj-z]$/.test(joined);
@@ -160,7 +181,7 @@ export function mathRuns(text: string): MathRun[] {
       continue;
     }
     const core = p.replace(TRAIL, "");
-    if (mathyWord(core) && (STRONG.test(core) || buf.length > 0 || /^[A-Za-z]$/.test(core) || /^[\d(]/.test(core))) {
+    if (mathyWord(core) && (STRONG.test(core) || buf.length > 0 || /^[A-Za-z]$/.test(core) || /^[\d(|]/.test(core))) {
       buf.push(p);
       if (p !== core) flushMath();
     } else {
@@ -175,10 +196,12 @@ export function mathRuns(text: string): MathRun[] {
 
 function balanced(s: string): boolean {
   let d = 0;
+  let bars = 0;
   for (const c of s) {
     if (c === "(") d++;
     else if (c === ")") d--;
+    else if (c === "|") bars++;
     if (d < 0) return false;
   }
-  return d === 0;
+  return d === 0 && bars % 2 === 0;
 }

@@ -34,7 +34,7 @@ const KNOWN_RESTRICTIVE: Record<string, RoundType> = {
   "Harvard University": "REA",
   "Stanford University": "REA",
   "University of Notre Dame": "REA",
-  "Georgetown University": "REA",
+  "Georgetown University": "EA",
   "Yale University": "SCEA",
   "Princeton University": "SCEA",
 };
@@ -205,7 +205,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
           ) : (
             <ul className="space-y-3">
               {conflicts.map((c) => (
-                <li key={c.code} className="space-y-1 border-t pt-3 first:border-t-0 first:pt-0">
+                <li key={`${c.code}-${c.collegeIds.join(",")}`} className="space-y-1 border-t pt-3 first:border-t-0 first:pt-0">
                   <Badge variant={SEVERITY[c.severity].variant}>{SEVERITY[c.severity].word}</Badge>
                   <p className="text-sm text-ink-2">{c.message}</p>
                 </li>

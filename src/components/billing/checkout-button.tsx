@@ -11,7 +11,17 @@ type PaddleGlobal = {
 };
 
 /** Opens Paddle's hosted checkout. The server learns about payment only through the signed webhook. */
-export function CheckoutButton({ tier, userId, label }: { tier: PaidTier; userId: string; label: string }) {
+export function CheckoutButton({
+  tier,
+  userId,
+  label,
+  successUrl,
+}: {
+  tier: PaidTier;
+  userId: string;
+  label: string;
+  successUrl?: string;
+}) {
   const cfg = checkoutConfig(tier);
   const [error, setError] = React.useState<string | null>(null);
   if (!cfg) return <Button disabled>{label} (not open yet)</Button>;
@@ -31,12 +41,17 @@ export function CheckoutButton({ tier, userId, label }: { tier: PaidTier; userId
     }
     const P = w.Paddle;
     if (!P) return;
+    const resolvedSuccessUrl = successUrl
+      ? successUrl.startsWith("/") && !successUrl.startsWith("//")
+        ? `${window.location.origin}${successUrl}`
+        : successUrl
+      : `${window.location.origin}/settings/plan?paid=1`;
     if (cfg.sandbox) P.Environment.set("sandbox");
     P.Initialize({ token: cfg.token });
     P.Checkout.open({
       items: [{ priceId: cfg.priceId, quantity: 1 }],
       customData: { userId, tier },
-      settings: { displayMode: "overlay", successUrl: `${window.location.origin}/settings/plan?paid=1` },
+      settings: { displayMode: "overlay", successUrl: resolvedSuccessUrl },
     });
   }
   return (

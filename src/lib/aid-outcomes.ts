@@ -7,7 +7,7 @@ export function summarizeAid(awards: number[]): { count: number; shown: boolean;
   const a = [...awards].sort((x, y) => x - y);
   const mid = Math.floor(a.length / 2);
   const median = a.length % 2 ? a[mid] : Math.round((a[mid - 1] + a[mid]) / 2);
-  // Range trims the extremes (10% each side) so one outlier cannot identify a student.
-  const trim = Math.floor(a.length * 0.1);
+  // Range trims the extremes (at least 1 / 10% each side) so one outlier cannot identify a student.
+  const trim = Math.max(1, Math.floor(a.length * 0.1));
   return { count, shown: true, median, min: a[trim], max: a[a.length - 1 - trim] };
 }

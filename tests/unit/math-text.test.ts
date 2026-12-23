@@ -57,3 +57,15 @@ describe("exponents", () => {
     expect(toTex("x^2")).toBe("x^2");
   });
 });
+
+describe("extended math syntax", () => {
+  it("handles trig fractions, superscripts, !=, division, pi, abs, and multi-char subscripts", () => {
+    expect(toTex("sin(x)/cos(x)")).toBe("\\frac{sin(x)}{cos(x)}");
+    expect(tex("What is x² + x³?")).toEqual(["x^2 + x^3"]);
+    expect(tex("Given a != b, solve.")).toEqual(["a \\ne  b"]);
+    expect(tex("Compute 6 ÷ 2.")).toEqual(["6 \\div  2"]);
+    expect(tex("The circumference is 2π.")).toEqual(["2\\pi "]);
+    expect(tex("Solve |x - 3| = 5.")).toEqual(["|x - 3| = 5"]);
+    expect(toTex("a_10")).toBe("a_{10}");
+  });
+});

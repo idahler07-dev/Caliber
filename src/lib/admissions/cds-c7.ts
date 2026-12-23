@@ -158,7 +158,7 @@ export const VERIFIED_C7: Readonly<Record<string, C7Row>> = {
   },
   "university-of-california-san-diego": {
     names: ["University of California-San Diego", "University of California, San Diego", "UC San Diego"],
-    year: "2025-2026",
+    year: "2024-2025",
     sourceUrl: "https://ir.ucsd.edu/stats/undergrad/CDS_2024-2025_Final1.pdf",
     factors: { rigor: VI, classRank: C, gpa: VI, testScores: NC, essay: VI, recommendations: NC, interview: NC, extracurriculars: I, talent: I, character: I, firstGeneration: C, alumniRelation: NC, geography: C, stateResidency: I, religion: NC, volunteer: I, work: C, interest: NC },
   },

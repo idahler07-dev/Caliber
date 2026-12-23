@@ -167,4 +167,39 @@ describe("fit category Plan v2 rules (8.5)", () => {
       }),
     ).toBe("reach");
   });
+
+  it("returns safety for openAdmission colleges even with aid need", () => {
+    expect(
+      fitCategory({
+        admitRate: null,
+        openAdmission: true,
+        sat: 900,
+        sat25: 1100,
+        sat75: 1300,
+        isInternational: true,
+        needsSubstantialAid: true,
+        intlAidPolicy: "NONE",
+      }),
+    ).toBe("safety");
+  });
+
+  it("normalizes percentage admitRate > 1, orders sat25 <= sat75, and guards NaN", () => {
+    expect(fitCategory({ admitRate: 10, sat: 1600, sat25: 1300, sat75: 1450 })).toBe("reach");
+    expect(fitCategory({ admitRate: 60, sat: 1500, sat25: 1450, sat75: 1300 })).toBe("safety");
+    expect(fitCategory({ admitRate: Number.NaN, sat: Number.NaN, sat25: 1300, sat75: 1450 })).toBeNull();
+  });
+
+  it("formats admit rate / one-in with openAdmission and validates real calendar dates", async () => {
+    const { formatAdmitOneIn, formatAdmitRate } = await import("@/lib/college-format");
+    const { isRealYmd, scoreSchema } = await import("@/lib/scores");
+    expect(formatAdmitRate(0.05, true)).toBe("Open admission");
+    expect(formatAdmitRate(Number.NaN)).toBeNull();
+    expect(formatAdmitOneIn(0.1)).toBe("1 in 10");
+    expect(formatAdmitOneIn(0.1, true)).toBe("Open admission");
+    expect(formatAdmitOneIn(Number.NaN)).toBeNull();
+    expect(isRealYmd("2024-02-29")).toBe(true);
+    expect(isRealYmd("2026-02-29")).toBe(false);
+    expect(isRealYmd("2026-02-31")).toBe(false);
+    expect(scoreSchema.safeParse({ ebrw: 700, math: 750, takenAt: "2026-02-31" }).success).toBe(false);
+  });
 });

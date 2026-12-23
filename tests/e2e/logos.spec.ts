@@ -46,9 +46,10 @@ test.describe("signed in", () => {
     test.skip(info.project.name !== "laptop", "laptop only");
   });
 
-  test("official questions page shows the College Board logo", async ({ page }) => {
+  test("official questions page has no College Board logo", async ({ page }) => {
     await page.goto("/sat/official");
-    await expectLoaded(page.getByRole("img", { name: "College Board logo" }));
+    await expect(page.getByTestId("official-note")).toBeVisible();
+    await expect(page.locator('img[data-org-logo="college-board"]')).toHaveCount(0);
   });
 
   test("practice filters keep the Bluebook switch plain, with no logo", async ({ page }) => {

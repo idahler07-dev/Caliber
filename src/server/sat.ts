@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { resolveActiveTier } from "@/lib/tier";
 import {
-  ERROR_CAUSES, REVIEW_DAYS, DAY_MS, estimateSectionScore, isGridInCorrect, mastery, nextReview, routeModule2, shuffle,
+  ERROR_CAUSES, REVIEW_DAYS, DAY_MS, estimateSectionScore, isGridInCorrect, isValidSprAnswer, mastery, nextReview, routeModule2, shuffle,
   scoreRange, sessionDone, studyPlan, totalRange, weekStartUtc, weeklySessions,
   type ErrorCause, type ScoreRange, type WeekSession,
 } from "@/lib/sat/engine";
@@ -10,9 +10,59 @@ import { isActiveBluebookRef, type BankSource, type BankStatus } from "@/lib/sat
 import { isPlayableQuestion } from "@/lib/sat/rich-html";
 import { SKILLS, SKILL_SLUGS, sectionOf, type Section } from "@/lib/sat/skills";
 import { SEED_QUESTIONS } from "@/lib/sat/bank-seed";
-import { dayKey, getTier, limitsFor } from "@/server/plans";
+import { getTier, limitsFor } from "@/server/plans";
 
 type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+export const PLAYABLE_WHERE = {
+  AND: [
+    { NOT: { stem: { contains: "[Figure/graph shown" } } },
+    { OR: [{ passage: null }, { NOT: { passage: { contains: "[Figure/graph shown" } } }] },
+  ],
+};
+
+function safeTimeZone(tz: string | null | undefined): string {
+  if (!tz) return "UTC";
+  try {
+    Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return tz;
+  } catch {
+    return "UTC";
+  }
+}
+
+function dayKeyInTz(d: Date, tz: string): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: safeTimeZone(tz),
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(d);
+  const y = parts.find((p) => p.type === "year")?.value ?? "1970";
+  const m = parts.find((p) => p.type === "month")?.value ?? "01";
+  const day = parts.find((p) => p.type === "day")?.value ?? "01";
+  return `${y}-${m}-${day}`;
+}
+
+function startOfDayInTz(now: Date, tz: string): Date {
+  const safe = safeTimeZone(tz);
+  const targetKey = dayKeyInTz(now, safe);
+  const approxUtc = new Date(`${targetKey}T00:00:00.000Z`);
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: safe,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(approxUtc);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+  const localAsUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+  const candidate = new Date(approxUtc.getTime() - (localAsUtc - approxUtc.getTime()));
+  return dayKeyInTz(candidate, safe) === targetKey ? candidate : approxUtc;
+}
 
 export function cbFilter(source: BankSource = "all") {
   const cbOn = cbBankEnabled();
@@ -36,10 +86,6 @@ export type PublicQuestion = {
 
 export function toPublic(q: { id: string; skill: string; difficulty: number; passage: string | null; stem: string; choicesJson: unknown }): PublicQuestion {
   return { id: q.id, skill: q.skill, difficulty: q.difficulty, passage: q.passage, stem: q.stem, choices: q.choicesJson as string[] };
-}
-
-function startOfDayUtc(d = new Date()): Date {
-  return new Date(`${dayKey(d)}T00:00:00.000Z`);
 }
 
 export type ImportItem = {
@@ -86,10 +132,14 @@ export async function importQuestions(items: ImportItem[]) {
 }
 
 export async function practiceQuota(userId: string) {
-  const tier = await getTier(userId);
+  const [tier, user] = await Promise.all([
+    getTier(userId),
+    prisma.user.findUnique({ where: { id: userId }, select: { timeZone: true } }),
+  ]);
   const limit = limitsFor(tier).satQuestionsPerDay;
+  const tz = safeTimeZone(user?.timeZone);
   const used = await prisma.satAttempt.count({
-    where: { userId, mode: "PRACTICE", createdAt: { gte: startOfDayUtc() } },
+    where: { userId, mode: "PRACTICE", createdAt: { gte: startOfDayInTz(new Date(), tz) } },
   });
   return { tier, limit, used, left: Math.max(0, limit - used) };
 }
@@ -99,8 +149,8 @@ export async function bankSummary() {
   await ensureBank();
   const cbOn = cbBankEnabled();
   const rows = await prisma.satQuestion.findMany({
-    where: { active: true, ...(cbOn ? {} : { NOT: { ref: { startsWith: "cb-" } } }) },
-    select: { ref: true, skill: true, difficulty: true, choicesJson: true },
+    where: { active: true, ...PLAYABLE_WHERE, ...(cbOn ? {} : { NOT: { ref: { startsWith: "cb-" } } }) },
+    select: { ref: true, skill: true, difficulty: true, stem: true, passage: true, choicesJson: true },
   });
   const bySkill = new Map<string, { cb: number; caliber: number; easy: number; medium: number; hard: number; gridIn: number; levels: { cb: [number, number, number]; caliber: [number, number, number] } }>();
   for (const s of SKILLS) {
@@ -109,6 +159,8 @@ export async function bankSummary() {
   let cbTotal = 0;
   let caliberTotal = 0;
   for (const r of rows) {
+    const choices = Array.isArray(r.choicesJson) ? (r.choicesJson as string[]) : [];
+    if (!isPlayableQuestion({ stem: r.stem, passage: r.passage, choices })) continue;
     const isCb = r.ref.startsWith("cb-");
     if (isCb) cbTotal++;
     else caliberTotal++;
@@ -121,7 +173,7 @@ export async function bankSummary() {
     if (r.difficulty === 1) bucket.easy++;
     else if (r.difficulty === 3) bucket.hard++;
     else bucket.medium++;
-    if (Array.isArray(r.choicesJson) && r.choicesJson.length === 0) bucket.gridIn++;
+    if (choices.length === 0) bucket.gridIn++;
   }
   return {
     cbEnabled: cbOn,
@@ -132,7 +184,7 @@ export async function bankSummary() {
   };
 }
 
-/** Per bank (official or Caliber) and skill: questions this student has answered at least once, and how many of those they last got right. */
+/** Per bank (official or Caliber) and skill: questions this student last got right (solved). */
 export async function bankProgress(userId: string) {
   const rows = await prisma.satAttempt.findMany({
     where: { userId, question: { active: true, ...cbFilter() } },
@@ -146,8 +198,10 @@ export async function bankProgress(userId: string) {
     seen.add(r.questionId);
     const bank = r.question.ref.startsWith("cb-") ? out.cb : out.caliber;
     const b = (bank[r.question.skill] ??= { done: 0, right: 0 });
-    b.done++;
-    if (r.correct) b.right++;
+    if (r.correct === true) {
+      b.done++;
+      b.right++;
+    }
   }
   return out;
 }
@@ -167,7 +221,7 @@ export async function nextQuestions(
   const excludeBluebook = opts.excludeBluebook ?? false;
   const where = {
     active: true,
-    NOT: { stem: { contains: "[Figure/graph shown" } },
+    ...PLAYABLE_WHERE,
     ...cbFilter(source),
     ...(skills.length ? { skill: { in: skills } } : {}),
     ...(difficulties.length ? { difficulty: { in: difficulties } } : {}),
@@ -185,19 +239,37 @@ export async function nextQuestions(
   const missed = shuffle(all.filter((q) => lastResult.get(q.id) === false));
   const right = shuffle(all.filter((q) => lastResult.get(q.id) === true));
   const ordered = status === "unseen" ? unseen : status === "missed" ? missed : [...unseen, ...missed, ...right];
-  const candidateIds = ordered.slice(0, Math.min(ordered.length, count + 20)).map((q) => q.id);
-  if (candidateIds.length === 0) return [];
-  const full = await prisma.satQuestion.findMany({ where: { id: { in: candidateIds } }, select: PUBLIC_Q });
-  const byId = new Map(full.map((q) => [q.id, q]));
-  return candidateIds
-    .map((id) => byId.get(id))
-    .filter((q): q is NonNullable<typeof q> => Boolean(q))
-    .map(toPublic)
-    .filter(isPlayableQuestion)
-    .slice(0, count);
+
+  const picked: PublicQuestion[] = [];
+  const batchSize = Math.max(count + 20, 40);
+  for (let offset = 0; offset < ordered.length && picked.length < count; offset += batchSize) {
+    const candidateIds = ordered.slice(offset, offset + batchSize).map((q) => q.id);
+    const full = await prisma.satQuestion.findMany({ where: { id: { in: candidateIds } }, select: PUBLIC_Q });
+    const byId = new Map(full.map((q) => [q.id, q]));
+    for (const id of candidateIds) {
+      const q = byId.get(id);
+      if (!q) continue;
+      const pub = toPublic(q);
+      if (isPlayableQuestion(pub)) {
+        picked.push(pub);
+        if (picked.length >= count) break;
+      }
+    }
+  }
+  return picked;
 }
 
 export async function getHint(userId: string, questionId: string) {
+  const openTests = await prisma.satTest.findMany({
+    where: { userId, status: "IN_PROGRESS" },
+    select: { m1Json: true, m2Json: true },
+  });
+  const inActiveTest = openTests.some((t) => {
+    const m1 = Array.isArray(t.m1Json) ? (t.m1Json as string[]) : [];
+    const m2 = Array.isArray(t.m2Json) ? (t.m2Json as string[]) : [];
+    return m1.includes(questionId) || m2.includes(questionId);
+  });
+  if (inActiveTest) return null;
   const q = await prisma.satQuestion.findFirst({ where: { id: questionId, active: true, ...cbFilter() }, select: { hint: true } });
   return q?.hint ?? null;
 }
@@ -221,7 +293,8 @@ export async function submitAnswer(
 
     const choices = Array.isArray(q.choicesJson) ? (q.choicesJson as string[]) : [];
     const isGridIn = choices.length === 0;
-    if (!isGridIn && !["A", "B", "C", "D"].includes(chosenTrimmed)) return { ok: false, error: "bad_choice" };
+    const normalizedChoice = isGridIn ? chosenTrimmed : chosenTrimmed.toUpperCase();
+    if (!isGridIn && !["A", "B", "C", "D"].includes(normalizedChoice)) return { ok: false, error: "bad_choice" };
 
     const now = new Date();
     let effectiveMode: "PRACTICE" | "REVIEW" = "PRACTICE";
@@ -237,21 +310,20 @@ export async function submitAnswer(
 
     let left = Infinity;
     if (effectiveMode === "PRACTICE") {
-      const [sub, used] = await Promise.all([
-        tx.subscription.findUnique({ where: { userId } }),
-        tx.satAttempt.count({
-          where: { userId, mode: "PRACTICE", createdAt: { gte: startOfDayUtc(now) } },
-        }),
-      ]);
+      const sub = await tx.subscription.findUnique({ where: { userId } });
+      const user = await tx.user.findUnique({ where: { id: userId }, select: { timeZone: true } });
+      const used = await tx.satAttempt.count({
+        where: { userId, mode: "PRACTICE", createdAt: { gte: startOfDayInTz(now, safeTimeZone(user?.timeZone)) } },
+      });
       const limit = limitsFor(resolveActiveTier(sub)).satQuestionsPerDay;
       if (used >= limit) return { ok: false, error: "daily_limit", left: 0 };
       left = limit - (used + 1);
     }
 
-    const correct = isGridIn ? isGridInCorrect(chosenTrimmed, q.answer) : chosenTrimmed === q.answer;
+    const correct = isGridIn ? isGridInCorrect(normalizedChoice, q.answer) : normalizedChoice === q.answer.toUpperCase();
     const attempt = await tx.satAttempt.create({
       data: {
-        userId, questionId: q.id, chosen: chosenTrimmed, correct, mode: effectiveMode,
+        userId, questionId: q.id, chosen: normalizedChoice, correct, mode: effectiveMode,
         timeMs: Math.max(0, Math.min(Math.round(input.timeMs ?? 0), 30 * 60_000)),
         usedHint: Boolean(input.usedHint),
       },
@@ -310,29 +382,45 @@ export async function reviewCounts(userId: string) {
 }
 
 export async function progress(userId: string) {
-  const attempts = await prisma.satAttempt.findMany({
-    where: { userId },
-    orderBy: { createdAt: "desc" },
-    take: 600,
-    select: { correct: true, createdAt: true, mode: true, errorCause: true, question: { select: { skill: true } } },
-  });
+  const [user, recentAttempts, total, right, causeGroups, streakRows] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId }, select: { timeZone: true } }),
+    prisma.satAttempt.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 600,
+      select: { correct: true, question: { select: { skill: true } } },
+    }),
+    prisma.satAttempt.count({ where: { userId } }),
+    prisma.satAttempt.count({ where: { userId, correct: true } }),
+    prisma.satAttempt.groupBy({
+      by: ["errorCause"],
+      where: { userId, correct: false, errorCause: { not: null } },
+      _count: { _all: true },
+    }),
+    prisma.satAttempt.findMany({
+      where: { userId, createdAt: { gte: new Date(Date.now() - 405 * DAY_MS) } },
+      select: { createdAt: true },
+    }),
+  ]);
   const bySkill = SKILLS.map((s) => {
-    const rows = attempts.filter((a) => a.question.skill === s.slug);
+    const rows = recentAttempts.filter((a) => a.question.skill === s.slug);
     const m = mastery(rows.map((r) => r.correct));
     return { ...s, attempts: rows.length, ...m };
   });
-  const dayStrings = new Set(attempts.map((a) => a.createdAt.toISOString().slice(0, 10)));
+  const tz = safeTimeZone(user?.timeZone);
+  const todayKey = dayKeyInTz(new Date(), tz);
+  const dayStrings = new Set(streakRows.map((a) => dayKeyInTz(a.createdAt, tz)));
   let streak = 0;
   for (let d = new Date(); ; d = new Date(d.getTime() - DAY_MS)) {
-    const k = d.toISOString().slice(0, 10);
+    const k = dayKeyInTz(d, tz);
     if (dayStrings.has(k)) streak++;
-    else if (streak > 0 || k !== dayKey()) break;
+    else if (streak > 0 || k !== todayKey) break;
     if (streak > 400) break;
   }
   const causes: Record<string, number> = {};
-  for (const a of attempts) if (!a.correct && a.errorCause) causes[a.errorCause] = (causes[a.errorCause] ?? 0) + 1;
-  const total = attempts.length;
-  const right = attempts.filter((a) => a.correct).length;
+  for (const g of causeGroups) {
+    if (g.errorCause) causes[g.errorCause] = g._count._all;
+  }
   return { bySkill, streak, causes, total, accuracy: total ? Math.round((right / total) * 100) : null };
 }
 
@@ -350,24 +438,23 @@ async function pickQuestionsTx(tx: TxClient, section: Section, difficulties: num
   const pool = await tx.satQuestion.findMany({
     where: {
       active: true,
-      NOT: { stem: { contains: "[Figure/graph shown" } },
+      ...PLAYABLE_WHERE,
       ...cbFilter(),
       skill: { in: skills },
       difficulty: { in: difficulties },
       id: { notIn: exclude },
     },
-    select: { id: true, choicesJson: true },
+    select: { id: true, stem: true, passage: true, choicesJson: true },
+  });
+  const playable = pool.filter((q) => {
+    const choices = Array.isArray(q.choicesJson) ? (q.choicesJson as string[]) : [];
+    return isPlayableQuestion({ stem: q.stem, passage: q.passage, choices });
   });
   const mcq = shuffle(
-    pool.filter(
-      (q) =>
-        Array.isArray(q.choicesJson) &&
-        q.choicesJson.length === 4 &&
-        q.choicesJson.every((c) => typeof c === "string" && c.trim().length > 0),
-    ),
+    playable.filter((q) => Array.isArray(q.choicesJson) && q.choicesJson.length === 4),
   );
   if (section !== "MATH") return mcq.slice(0, n).map((q) => q.id);
-  const spr = shuffle(pool.filter((q) => Array.isArray(q.choicesJson) && q.choicesJson.length === 0));
+  const spr = shuffle(playable.filter((q) => Array.isArray(q.choicesJson) && q.choicesJson.length === 0));
   const wantSpr = Math.min(spr.length, Math.floor(n * SPR_SHARE));
   const mcqPicked = mcq.slice(0, n - wantSpr);
   const sprPicked = spr.slice(0, n - mcqPicked.length);
@@ -380,21 +467,44 @@ export async function startTest(userId: string, section: Section, length: TestLe
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sat-test-start:${userId}`}::text))`;
     const open = await tx.satTest.findFirst({ where: { userId, status: "IN_PROGRESS" } });
     if (open) return { ok: true as const, id: open.id, resumed: true };
-    const [sub, count] = await Promise.all([
-      tx.subscription.findUnique({ where: { userId } }),
-      tx.satTest.count({ where: { userId, status: { not: "DIAGNOSTIC" } } }),
-    ]);
+    const sub = await tx.subscription.findUnique({ where: { userId } });
+    const count = await tx.satTest.count({ where: { userId, status: { not: "DIAGNOSTIC" } } });
     const limit = limitsFor(resolveActiveTier(sub)).practiceTests;
-    if (count >= limit) return { ok: false as const, error: "plan_limit" as const };
+    if (count >= limit) {
+      let allowPairedMath = false;
+      if (limit === 1 && count === 1 && section === "MATH" && length === "full") {
+        const existing = await tx.satTest.findMany({
+          where: { userId, status: { not: "DIAGNOSTIC" } },
+          select: { section: true, status: true, m1Json: true, finishedAt: true },
+        });
+        const hasMathFull = existing.some(
+          (t) => t.section === "MATH" && Array.isArray(t.m1Json) && t.m1Json.length > MODULE_SIZE,
+        );
+        const recentRwFull = existing.some(
+          (t) =>
+            t.section === "RW" &&
+            t.status === "DONE" &&
+            Array.isArray(t.m1Json) &&
+            t.m1Json.length > MODULE_SIZE &&
+            t.finishedAt !== null &&
+            Date.now() - t.finishedAt.getTime() <= DAY_MS,
+        );
+        allowPairedMath = recentRwFull && !hasMathFull;
+      }
+      if (!allowPairedMath) return { ok: false as const, error: "plan_limit" as const };
+    }
 
     let m1: string[];
     if (length === "full") {
       const skills = SKILL_SLUGS.filter((s) => sectionOf(s) === section);
       const sectionPool = await tx.satQuestion.findMany({
-        where: { active: true, ...cbFilter(), skill: { in: skills } },
-        select: { id: true, choicesJson: true },
+        where: { active: true, ...PLAYABLE_WHERE, ...cbFilter(), skill: { in: skills } },
+        select: { id: true, stem: true, passage: true, choicesJson: true },
       });
-      const totalMcq = sectionPool.filter((q) => Array.isArray(q.choicesJson) && q.choicesJson.length === 4).length;
+      const totalMcq = sectionPool.filter((q) => {
+        const choices = Array.isArray(q.choicesJson) ? (q.choicesJson as string[]) : [];
+        return choices.length === 4 && isPlayableQuestion({ stem: q.stem, passage: q.passage, choices });
+      }).length;
       const target = Math.min(FULL_MODULE_SIZE[section], Math.floor(totalMcq / 2));
       if (target < MODULE_SIZE) return { ok: false as const, error: "not_enough_questions" as const };
       m1 = await pickQuestionsTx(tx, section, [1, 2], [], target);
@@ -445,8 +555,8 @@ export async function getTest(userId: string, id: string) {
 }
 
 export async function answerTest(userId: string, id: string, questionId: string, chosen: string) {
-  const given = chosen.trim();
-  if (given.length > 6) return { ok: false as const, error: "bad_choice" as const };
+  const raw = chosen.trim().replace(/[\u2212\u2013]/g, "-");
+  if (raw.length > 6) return { ok: false as const, error: "bad_choice" as const };
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sat-test:${id}`}::text))`;
     const t = await tx.satTest.findFirst({ where: { id, userId, status: "IN_PROGRESS" } });
@@ -455,8 +565,18 @@ export async function answerTest(userId: string, id: string, questionId: string,
     if (!live.includes(questionId)) return { ok: false as const, error: "not_in_module" as const };
     const q = await tx.satQuestion.findUnique({ where: { id: questionId }, select: { choicesJson: true } });
     const isGridIn = Array.isArray(q?.choicesJson) && q.choicesJson.length === 0;
+    const given = isGridIn ? raw : raw.toUpperCase();
     /* An empty answer clears it, so a response you erased isn't graded. */
-    if (given && (isGridIn ? !/^-?[0-9./]{1,5}$/.test(given) : !["A", "B", "C", "D"].includes(given))) return { ok: false as const, error: "bad_choice" as const };
+    if (given) {
+      if (isGridIn) {
+        const maxLen = given.startsWith("-") ? 6 : 5;
+        if (given.length > maxLen || !isValidSprAnswer(given)) {
+          return { ok: false as const, error: "bad_choice" as const };
+        }
+      } else if (!["A", "B", "C", "D"].includes(given)) {
+        return { ok: false as const, error: "bad_choice" as const };
+      }
+    }
     const answers = { ...(t.answersJson as Record<string, string>) };
     if (given) answers[questionId] = given;
     else delete answers[questionId];
@@ -481,7 +601,7 @@ export async function submitModule(userId: string, id: string) {
         const r = key.get(qid);
         if (!r || !given) return false;
         const grid = Array.isArray(r.choicesJson) && r.choicesJson.length === 0;
-        return grid ? isGridInCorrect(given, r.answer) : given === r.answer;
+        return grid ? isGridInCorrect(given, r.answer) : given.toUpperCase() === r.answer.toUpperCase();
       };
     };
 
@@ -508,6 +628,7 @@ export async function submitModule(userId: string, id: string) {
     await tx.satTest.update({ where: { id }, data: { status: "DONE", finishedAt: now, scoreEstimate: score } });
     for (const q of all) {
       const chosen = answers[q] ?? null;
+      if (chosen === null) continue;
       const correct = k(q, chosen);
       await tx.satAttempt.create({ data: { userId, questionId: q, chosen, correct, mode: "TEST", testId: id } });
       await updateReviewTx(tx, userId, q, correct, now);
@@ -541,7 +662,7 @@ export async function listTests(userId: string) {
  */
 export async function latestRanges(userId: string): Promise<{ RW?: ScoreRange; MATH?: ScoreRange; total?: ScoreRange; fromCheck: boolean }> {
   const rows = await prisma.satTest.findMany({
-    where: { userId, status: { in: ["DONE", "DIAGNOSTIC"] }, scoreEstimate: { not: null } },
+    where: { userId, status: { in: ["DONE", "DIAGNOSTIC"] }, scoreEstimate: { not: null }, finishedAt: { not: null } },
     orderBy: { finishedAt: "desc" },
     select: { section: true, status: true, scoreEstimate: true, m1Json: true, m2Json: true },
   });

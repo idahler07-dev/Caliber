@@ -78,5 +78,6 @@ describe("CDS Section C7", () => {
     expect([d.rigor, d.essay, d.extracurriculars, d.character]).toEqual(Array(4).fill("VERY_IMPORTANT"));
     expect([d.stateResidency, d.religion]).toEqual(["NOT_CONSIDERED", "NOT_CONSIDERED"]);
     expect(VERIFIED_C7["reed-college"].factors.testScores).toBe("NOT_CONSIDERED");
+    expect(VERIFIED_C7["university-of-california-san-diego"].year).toBe("2024-2025");
   });
 });

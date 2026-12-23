@@ -14,6 +14,7 @@
  *   page, and an ISFAA tag (each college's own form).
  */
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -28,10 +29,17 @@ import { cn } from "@/lib/utils";
 export type MoneyRow = {
   id: string;
   name: string;
+  control?: string | null;
   policy: string;
+  intlAidPolicy?: string | null;
+  meritAidIntl?: boolean | null;
   givesIntlAid: boolean;
   meetsFullNeedIntl: boolean;
   costOfAttendance: number | null;
+  tuitionInState?: number | null;
+  tuitionOutOfState?: number | null;
+  roomBoardOnCampus?: number | null;
+  booksSupplies?: number | null;
   avgIntlAwardUsd: number | null;
   isfaa: boolean;
   css: boolean;
@@ -168,14 +176,17 @@ function Links({ r }: { r: MoneyRow }) {
 }
 
 export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; initialBudgetUsd: number | null }) {
+  const router = useRouter();
   const [text, setText] = React.useState(formatBudget(initialBudgetUsd));
   const [saved, setSaved] = React.useState<"idle" | "saving" | "saved">("idle");
   const budget = parseUsd(text);
   const lastSaved = React.useRef(initialBudgetUsd);
+  const saveSeq = React.useRef(0);
 
   // Save a moment after typing stops, to the same profile field Profile edits.
   React.useEffect(() => {
     if (budget === lastSaved.current) return;
+    const seq = ++saveSeq.current;
     const t = window.setTimeout(async () => {
       setSaved("saving");
       const res = await fetch("/api/profile", {
@@ -183,16 +194,18 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ section: "budget", budgetUsd: budget }),
       }).catch(() => null);
+      if (seq !== saveSeq.current) return;
       if (res?.ok) {
         lastSaved.current = budget;
         setSaved("saved");
+        router.refresh();
       } else {
         setSaved("idle");
         toast.error("Couldn't save your budget. Try again.");
       }
     }, 700);
     return () => window.clearTimeout(t);
-  }, [budget]);
+  }, [budget, router]);
 
   const sorted = React.useMemo(() => sortByMoney(rows, "pay"), [rows]);
   const priced = sorted.filter((r) => yearlyCost(r).pay != null);
@@ -316,11 +329,13 @@ function ShareAward({ colleges }: { colleges: { value: string; label: string }[]
   const [busy, setBusy] = React.useState(false);
 
   async function share() {
+    const parsed = parseUsd(award);
+    if (parsed == null) return;
     setBusy(true);
     const r = await fetch("/api/aid-outcomes", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ collegeId, cohortYear: Number(year), awardUsd: parseUsd(award) ?? 0 }),
+      body: JSON.stringify({ collegeId, cohortYear: Number(year), awardUsd: parsed }),
     }).catch(() => null);
     setBusy(false);
     if (!r?.ok) return void toast.error("Couldn't share. Check the numbers.");
@@ -343,23 +358,23 @@ function ShareAward({ colleges }: { colleges: { value: string; label: string }[]
         footer={
           <>
             <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button onClick={share} disabled={!parseUsd(award) || busy}>Share</Button>
+            <Button onClick={share} disabled={parseUsd(award) == null || busy}>Share</Button>
           </>
         }
       >
-        <div className="flex flex-col gap-4">
-          <div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="min-w-0">
             <span className="mb-1.5 block text-[13px] font-medium text-ink-2">College</span>
             <SelectSheet label="College" value={collegeId} options={colleges} onChange={setCollegeId} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="text-[13px] font-medium text-ink-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="min-w-0 text-[13px] font-medium text-ink-2">
               Year applied
-              <input inputMode="numeric" value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, "").slice(0, 4))} className="num mt-1.5 h-10 w-full rounded-[8px] px-3 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm" />
+              <input inputMode="numeric" value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, "").slice(0, 4))} className="num mt-1.5 h-10 w-full min-w-0 rounded-[8px] px-3 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm" />
             </label>
-            <label className="text-[13px] font-medium text-ink-2">
+            <label className="min-w-0 text-[13px] font-medium text-ink-2">
               Yearly award (USD)
-              <input inputMode="numeric" value={award} onChange={(e) => setAward(e.target.value)} onBlur={() => setAward(formatBudget(parseUsd(award)))} placeholder="$40,000" className="num mt-1.5 h-10 w-full rounded-[8px] px-3 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none placeholder:text-dis focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm" />
+              <input inputMode="numeric" value={award} onChange={(e) => setAward(e.target.value)} onBlur={() => setAward(formatBudget(parseUsd(award)))} placeholder="$40,000" className="num mt-1.5 h-10 w-full min-w-0 rounded-[8px] px-3 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none placeholder:text-dis focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm" />
             </label>
           </div>
         </div>

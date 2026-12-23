@@ -50,4 +50,14 @@ describe("evaluateEnglishValidity", () => {
     });
     expect(expiredByRd.status).toBe("EXPIRED");
   });
+
+  it("rejects impossible calendar dates like 2026-02-31", () => {
+    expect(
+      evaluateEnglishValidity({
+        testType: "IELTS",
+        testDate: "2026-02-31",
+        now,
+      }).status,
+    ).toBe("DATE_MISSING");
+  });
 });

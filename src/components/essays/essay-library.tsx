@@ -45,8 +45,11 @@ export function EssayLibrary({
 }) {
   const router = useRouter();
   const [busy, setBusy] = React.useState<string | null>(null);
+  const inFlightRef = React.useRef(false);
 
   async function post(body: unknown, key: string) {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
     setBusy(key);
     try {
       const res = await fetch("/api/essays", {
@@ -60,7 +63,11 @@ export function EssayLibrary({
         return;
       }
       router.push(`/essays/${data.id}`);
+      router.refresh();
+    } catch {
+      toast.error("Could not start that essay.");
     } finally {
+      inFlightRef.current = false;
       setBusy(null);
     }
   }
@@ -142,11 +149,20 @@ export function EssayLibrary({
             className="space-y-4"
             onSubmit={(ev) => {
               ev.preventDefault();
+              let parsedLimit: number | null = null;
+              if (limit.trim() !== "") {
+                const n = Number(limit);
+                if (!Number.isInteger(n) || n < 1 || n > 5000) {
+                  toast.error("Word limit must be a whole number between 1 and 5000.");
+                  return;
+                }
+                parsedLimit = n;
+              }
               void post(
                 {
                   title,
                   prompt,
-                  wordLimit: limit ? Number(limit) : null,
+                  wordLimit: parsedLimit,
                   collegeId: collegeId || null,
                   platform: collegeId ? null : customPlatform,
                 },

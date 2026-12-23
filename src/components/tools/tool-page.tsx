@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/app-shell";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
+import { resolveActiveTier } from "@/lib/tier";
 import { profileStrength } from "@/server/profile-strength";
 import { getCurrentUser } from "@/server/session";
 
@@ -16,7 +17,7 @@ export async function ToolPage({ children }: { children: (signedIn: boolean) => 
         user={{
           name: user.profile?.preferredName ?? user.name ?? "Student",
           email: user.email,
-          tier: user.subscription?.tier ?? "FREE",
+          tier: resolveActiveTier(user.subscription),
           profilePercent: await profileStrength(user),
         }}
       >

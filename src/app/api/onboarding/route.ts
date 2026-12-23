@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { safeNextPath } from "@/lib/safe-redirect";
 import {
   completeOnboarding,
   onboardingCompleteSchema,
@@ -41,6 +42,12 @@ export async function POST(request: Request) {
     );
   }
 
+  const rawNext =
+    json && typeof json === "object" && "next" in json && typeof (json as { next?: unknown }).next === "string"
+      ? (json as { next: string }).next
+      : null;
+  const redirectTo = safeNextPath(rawNext, "/home");
+
   const profile = await completeOnboarding(session.user.id, parsed.data);
-  return NextResponse.json({ ok: true, profile, redirectTo: "/home" });
+  return NextResponse.json({ ok: true, profile, redirectTo });
 }

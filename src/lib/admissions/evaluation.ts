@@ -165,12 +165,16 @@ export type ProfileEvaluation = {
   disclaimer: string;
 };
 
-const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+const clamp01 = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0);
+const finiteOrNull = (n: number | null | undefined): number | null =>
+  typeof n === "number" && Number.isFinite(n) ? n : null;
+const nonNeg = (n: number | null | undefined): number =>
+  typeof n === "number" && Number.isFinite(n) ? Math.max(0, n) : 0;
 
 function academics(input: EvaluationInput): Dimension {
   const tips: string[] = [];
   let score = 0;
-  const gpa = input.gpaNormalized4;
+  const gpa = finiteOrNull(input.gpaNormalized4);
   if (gpa == null) {
     tips.push("Add your GPA and grading scale so this part can be read.");
   } else {
@@ -186,12 +190,13 @@ function academics(input: EvaluationInput): Dimension {
 function testing(input: EvaluationInput): Dimension {
   const tips: string[] = [];
   let score = 0;
-  const sat = input.satTakenScore;
+  const sat = finiteOrNull(input.satTakenScore);
+  const satTarget = finiteOrNull(input.satTargetScore);
   if (sat != null && sat > 0) {
     // 1000 to 1550 maps to 0 to 20 points
     score += Math.round(clamp01((sat - 1000) / 550) * 20);
-    if (input.satTargetScore && input.satTargetScore > sat) {
-      tips.push(`Your target is ${input.satTargetScore}. Timed practice tests close the gap fastest.`);
+    if (satTarget != null && satTarget > sat) {
+      tips.push(`Your target is ${satTarget}. Timed practice tests close the gap fastest.`);
     }
   } else if (input.satStatus === "BOOKED") {
     score += 5;
@@ -223,22 +228,29 @@ function activitiesAndHonors(input: EvaluationInput): Dimension {
 
 function readiness(input: EvaluationInput): Dimension {
   const tips: string[] = [];
-  const listPts = (Math.min(input.listCount, 8) / 8) * 6;
-  const roundPts = input.listCount ? (Math.min(input.roundsPicked, input.listCount) / input.listCount) * 6 : 0;
-  const essayPts = (Math.min(input.essaysStarted, 3) / 3) * 6;
-  const checklistPts = input.checklistTotal ? (input.checklistDone / input.checklistTotal) * 7 : 0;
+  const listCount = nonNeg(input.listCount);
+  const roundsPicked = nonNeg(input.roundsPicked);
+  const essaysStarted = nonNeg(input.essaysStarted);
+  const applicationsStarted = nonNeg(input.applicationsStarted);
+  const checklistTotal = nonNeg(input.checklistTotal);
+  const checklistDone = Math.min(checklistTotal, nonNeg(input.checklistDone));
+
+  const listPts = (Math.min(listCount, 8) / 8) * 6;
+  const roundPts = listCount ? (Math.min(roundsPicked, listCount) / listCount) * 6 : 0;
+  const essayPts = (Math.min(essaysStarted, 3) / 3) * 6;
+  const checklistPts = checklistTotal ? (checklistDone / checklistTotal) * 7 : 0;
   const score = Math.round(listPts + roundPts + essayPts + checklistPts);
 
-  if (input.listCount < 8) tips.push(`Add ${8 - input.listCount} more ${8 - input.listCount === 1 ? "college" : "colleges"} to your list, with reach, match and safety choices.`);
-  else if (input.roundsPicked < input.listCount) tips.push(`Pick an application round for ${input.listCount - input.roundsPicked} more ${input.listCount - input.roundsPicked === 1 ? "college" : "colleges"} so your deadlines are set.`);
-  if (input.essaysStarted === 0) tips.push("Start your personal essay; it takes the longest.");
-  else if (input.applicationsStarted === 0) tips.push("Start an application to get its checklist.");
+  if (listCount < 8) tips.push(`Add ${8 - listCount} more ${8 - listCount === 1 ? "college" : "colleges"} to your list, with reach, match and safety choices.`);
+  else if (roundsPicked < listCount) tips.push(`Pick an application round for ${listCount - roundsPicked} more ${listCount - roundsPicked === 1 ? "college" : "colleges"} so your deadlines are set.`);
+  if (essaysStarted === 0) tips.push("Start your personal essay; it takes the longest.");
+  else if (applicationsStarted === 0) tips.push("Start an application to get its checklist.");
   return {
     id: "readiness",
     label: "Application Readiness",
     score,
     max: 25,
-    hasData: input.listCount + input.essaysStarted + input.applicationsStarted > 0,
+    hasData: listCount + essaysStarted + applicationsStarted > 0,
     tips: tips.slice(0, 2),
   };
 }
@@ -246,7 +258,7 @@ function readiness(input: EvaluationInput): Dimension {
 export function evaluateProfile(input: EvaluationInput): ProfileEvaluation {
   const dimensions = [academics(input), testing(input), activitiesAndHonors(input), readiness(input)].map((d) => ({
     ...d,
-    score: Math.max(0, Math.min(25, d.score)),
+    score: Number.isFinite(d.score) ? Math.max(0, Math.min(25, d.score)) : 0,
   }));
   return {
     total: dimensions.reduce((s, d) => s + d.score, 0),

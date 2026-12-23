@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/db";
 import { diagnosticEstimate, domainReport, formatRange, shuffle, totalRange, type DomainRow, type ScoreRange } from "@/lib/sat/engine";
+import { isPlayableQuestion } from "@/lib/sat/rich-html";
 import { SKILLS, type Section } from "@/lib/sat/skills";
-import { cbFilter, ensureBank, PUBLIC_Q, toPublic, updateReviewTx, type PublicQuestion } from "@/server/sat";
+import { cbFilter, ensureBank, PLAYABLE_WHERE, PUBLIC_Q, toPublic, updateReviewTx, type PublicQuestion } from "@/server/sat";
 
 /** Free SAT check (issue 62): 3 questions per domain, one of each difficulty where the bank has it. 24 in all. */
 import { DIAGNOSTIC_PER_SKILL } from "@/lib/sat/diagnostic";
@@ -21,17 +22,15 @@ export async function pickDiagnosticIds(rand: () => number = Math.random): Promi
   const pool = await prisma.satQuestion.findMany({
     where: {
       active: true,
-      NOT: { stem: { contains: "[Figure/graph shown" } },
+      ...PLAYABLE_WHERE,
       ...cbFilter(),
     },
-    select: { id: true, skill: true, difficulty: true, choicesJson: true },
+    select: { id: true, skill: true, difficulty: true, stem: true, passage: true, choicesJson: true },
   });
-  const mcq = pool.filter(
-    (q) =>
-      Array.isArray(q.choicesJson) &&
-      q.choicesJson.length === 4 &&
-      q.choicesJson.every((c) => typeof c === "string" && c.trim().length > 0),
-  );
+  const mcq = pool.filter((q) => {
+    const choices = Array.isArray(q.choicesJson) ? (q.choicesJson as string[]) : [];
+    return choices.length === 4 && isPlayableQuestion({ stem: q.stem, passage: q.passage, choices });
+  });
   const ids: string[] = [];
   for (const s of SKILLS) {
     const mine = mcq.filter((q) => q.skill === s.slug);
@@ -87,8 +86,16 @@ export async function claimDiagnostic(userId: string, ids: string[], answers: Re
   if (rows.length === 0) return { ok: false as const, error: "not_found" as const };
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sat-diagnostic:${userId}`}::text))`;
-    const already = await tx.satTest.findMany({ where: { userId, status: "DIAGNOSTIC" }, select: { m1Json: true } });
-    if (already.some((t) => ((t.m1Json as string[]) ?? []).every((id) => ids.includes(id)))) {
+    const sortedKey = (arr: string[]) => [...new Set(arr)].sort().join(",");
+    const targetKey = sortedKey(ids);
+    const already = await tx.satTest.findMany({ where: { userId, status: "DIAGNOSTIC" }, select: { m1Json: true, startedAt: true } });
+    const byBatch = new Map<string, string[]>();
+    for (const t of already) {
+      const k = t.startedAt.toISOString();
+      const prev = Array.isArray(t.m1Json) ? (t.m1Json as string[]) : [];
+      byBatch.set(k, [...(byBatch.get(k) ?? []), ...prev]);
+    }
+    if (targetKey && [...byBatch.values()].some((batch) => batch.length > 0 && sortedKey(batch) === targetKey)) {
       return { ok: true as const, claimed: false };
     }
     const now = new Date();
@@ -106,7 +113,8 @@ export async function claimDiagnostic(userId: string, ids: string[], answers: Re
       // Saved as test answers so they feed skills and review without using up today's free practice.
       for (const r of mine) {
         const chosen = answers[r.id] ?? null;
-        const correct = chosen !== null && chosen === r.answer;
+        if (chosen === null) continue;
+        const correct = chosen === r.answer;
         await tx.satAttempt.create({ data: { userId, questionId: r.id, chosen, correct, mode: "TEST", testId: t.id } });
         await updateReviewTx(tx, userId, r.id, correct, now);
       }

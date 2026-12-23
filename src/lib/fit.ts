@@ -26,6 +26,7 @@ export type IntlAidPolicyLike =
 
 export type FitCategoryInput = {
   admitRate: number | null;
+  openAdmission?: boolean | null;
   sat: number | null;
   sat25: number | null;
   sat75: number | null;
@@ -38,6 +39,17 @@ export type FitCategoryInput = {
 
 function clampScore(n: number): number {
   return Math.max(0, Math.min(100, n));
+}
+
+function finiteOrNull(n: number | null | undefined): number | null {
+  return typeof n === "number" && Number.isFinite(n) ? n : null;
+}
+
+export function normalizeAdmitRate(rate: number | null | undefined): number | null {
+  const n = finiteOrNull(rate);
+  if (n === null || n < 0) return null;
+  const frac = n > 1 ? n / 100 : n;
+  return frac > 1 ? 1 : frac;
 }
 
 export function fitScore(parts: FitParts): {
@@ -93,16 +105,30 @@ function bumpHarder(category: FitCategoryLower): FitCategoryLower {
 
 export function fitCategory(input: FitCategoryInput): FitCategoryLower | null {
   const {
-    admitRate,
-    sat,
-    sat25,
-    sat75,
-    gpaNormalized4 = null,
-    gpaAvg = null,
+    openAdmission = null,
     isInternational = false,
     needsSubstantialAid = false,
     intlAidPolicy = null,
   } = input;
+
+  if (openAdmission === true) {
+    return "safety";
+  }
+
+  const admitRate = normalizeAdmitRate(input.admitRate);
+  const sat = finiteOrNull(input.sat);
+  const rawSat25 = finiteOrNull(input.sat25);
+  const rawSat75 = finiteOrNull(input.sat75);
+  const sat25 =
+    rawSat25 !== null && rawSat75 !== null
+      ? Math.min(rawSat25, rawSat75)
+      : rawSat25;
+  const sat75 =
+    rawSat25 !== null && rawSat75 !== null
+      ? Math.max(rawSat25, rawSat75)
+      : rawSat75;
+  const gpaNormalized4 = finiteOrNull(input.gpaNormalized4);
+  const gpaAvg = finiteOrNull(input.gpaAvg);
 
   let base: FitCategoryLower | null = null;
 

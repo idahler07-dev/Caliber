@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DAY_MS, calc, estimateSectionScore, mastery, nextReview, routeModule2, scoreVsRange, shuffle, studyPlan,
+  DAY_MS, calc, estimateSectionScore, isGridInCorrect, isValidSprAnswer, mastery, nextReview, routeModule2, scoreVsRange, shuffle, studyPlan,
 } from "@/lib/sat/engine";
 import { SEED_QUESTIONS } from "@/lib/sat/bank-seed";
 import { SKILL_SLUGS, sectionOf } from "@/lib/sat/skills";
@@ -65,9 +65,10 @@ describe("study plan", () => {
     expect(near.perDay).toBeLessThanOrEqual(40);
     expect(far.perDay).toBeGreaterThanOrEqual(10);
   });
-  it("handles a passed date and an already-met target", () => {
+  it("handles a passed date, at-target, and above-target scores", () => {
     expect(studyPlan({ currentScore: 1200, targetScore: 1300, testDate: new Date(now.getTime() - DAY_MS), now }).message).toMatch(/passed/);
-    expect(studyPlan({ currentScore: 1400, targetScore: 1300, testDate: new Date(now.getTime() + 30 * DAY_MS), now }).message).toMatch(/at your target/);
+    expect(studyPlan({ currentScore: 1300, targetScore: 1300, testDate: new Date(now.getTime() + 30 * DAY_MS), now }).message).toMatch(/at your target/);
+    expect(studyPlan({ currentScore: 1400, targetScore: 1300, testDate: new Date(now.getTime() + 30 * DAY_MS), now }).message).toMatch(/above your target/);
   });
 });
 
@@ -77,6 +78,50 @@ describe("scoreVsRange", () => {
     expect(scoreVsRange(1450, 1400, 1550)).toBe("within");
     expect(scoreVsRange(1580, 1400, 1550)).toBe("above");
     expect(scoreVsRange(1300, null, null)).toBe("unknown");
+    expect(scoreVsRange(1450, 1550, 1400)).toBe("unknown");
+  });
+});
+
+describe("isGridInCorrect (strict rational grading)", () => {
+  it("normalizes Unicode minus and strips thousands commas in expected values", () => {
+    expect(isGridInCorrect("−3/4", "-0.75")).toBe(true);
+    expect(isGridInCorrect("–2.5", "-5/2")).toBe(true);
+    expect(isGridInCorrect("1000", "1,000")).toBe(true);
+    expect(isGridInCorrect("1000000", "1,000,000")).toBe(true);
+    expect(isGridInCorrect("2000", "1,000 or 2,000")).toBe(true);
+    expect(isGridInCorrect("1,000", "1,000")).toBe(false);
+  });
+
+  it("rejects arithmetic expressions and malformed SPR inputs", () => {
+    for (const bad of ["2+1", "1/2+1/2", "2^3", "--2", "3.", "1/2/2", "(2)", "1/0", "-0/0", "1..2"]) {
+      expect(isValidSprAnswer(bad), bad).toBe(false);
+      expect(isGridInCorrect(bad, "3"), bad).toBe(false);
+    }
+    expect(isGridInCorrect("2+1", "3")).toBe(false);
+    expect(isGridInCorrect("1/2+1/2", "1")).toBe(false);
+  });
+
+  it("never applies flat 1e-3 tolerance on terminating values or low-sig-fig inputs", () => {
+    expect(isGridInCorrect("0.001", "0")).toBe(false);
+    expect(isGridInCorrect("1/1000", "1/2000")).toBe(false);
+    expect(isGridInCorrect("0.142", "1/7")).toBe(false);
+    expect(isGridInCorrect("0.66", "2/3")).toBe(false);
+    expect(isGridInCorrect(".33", "1/3")).toBe(false);
+    expect(isGridInCorrect("-.33", "-1/3")).toBe(false);
+  });
+
+  it("accepts exact rationals and 4-sig-fig full-width approximations of non-terminating fractions", () => {
+    expect(isGridInCorrect("2/4", "0.5")).toBe(true);
+    expect(isGridInCorrect(".50", "1/2")).toBe(true);
+    expect(isGridInCorrect(".3333", "1/3")).toBe(true);
+    expect(isGridInCorrect("-.3333", "-1/3")).toBe(true);
+    expect(isGridInCorrect(".6666", "2/3")).toBe(true);
+    expect(isGridInCorrect(".6667", "2/3")).toBe(true);
+    expect(isGridInCorrect(".1428", "1/7")).toBe(true);
+    expect(isGridInCorrect(".1429", "1/7")).toBe(true);
+    expect(isGridInCorrect("1.333", "4/3")).toBe(true);
+    expect(isGridInCorrect(".3334", "1/3")).toBe(false);
+    expect(isGridInCorrect(".0476", "1/21")).toBe(true);
   });
 });
 

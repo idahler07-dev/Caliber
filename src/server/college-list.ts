@@ -3,31 +3,30 @@ import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { prisma } from "@/lib/db";
 import { resolveActiveTier } from "@/lib/tier";
 import { syncApplicationDeadlinesForUser } from "@/server/deadlines";
+import { LIMITS } from "@/server/plans";
 
-export const FREE_LIST_LIMIT = 8;
+export const FREE_LIST_LIMIT = LIMITS.FREE.listColleges;
 
 export async function addCollegeToList(userId: string, collegeId: string) {
   const result = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`list:${userId}`}::text))`;
 
-    const [college, user, existing] = await Promise.all([
-      tx.college.findUnique({
-        where: { id: collegeId },
-        include: { aid: true },
-      }),
-      tx.user.findUnique({
-        where: { id: userId },
-        include: {
-          profile: true,
-          preference: true,
-          subscription: true,
-          _count: { select: { listEntries: true } },
-        },
-      }),
-      tx.listEntry.findUnique({
-        where: { userId_collegeId: { userId, collegeId } },
-      }),
-    ]);
+    const college = await tx.college.findUnique({
+      where: { id: collegeId },
+      include: { aid: true },
+    });
+    const user = await tx.user.findUnique({
+      where: { id: userId },
+      include: {
+        profile: true,
+        preference: true,
+        subscription: true,
+        _count: { select: { listEntries: true } },
+      },
+    });
+    const existing = await tx.listEntry.findUnique({
+      where: { userId_collegeId: { userId, collegeId } },
+    });
 
     if (!college) {
       return { ok: false as const, error: "not_found" as const };
@@ -54,6 +53,7 @@ export async function addCollegeToList(userId: string, collegeId: string) {
         gpaNormalized4: user.profile?.gpaNormalized4 ?? null,
         intendedMajor: user.profile?.intendedMajor ?? null,
         budgetBand: user.profile?.budgetBand ?? null,
+        budgetUsd: user.profile?.budgetUsd ?? null,
         country: user.profile?.country ?? null,
         preferredSize: user.preference?.preferredSize ?? null,
         preferredSetting: user.preference?.preferredSetting ?? null,

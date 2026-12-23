@@ -220,11 +220,9 @@ export async function requestFeedback(userId: string, id: string) {
       select: { id: true, prompt: true, content: true, wordLimit: true },
     });
     if (!e) return { ok: false as const, error: "not_found" as const };
-    const [sub, rowCount, rl] = await Promise.all([
-      tx.subscription.findUnique({ where: { userId } }),
-      tx.essayFeedback.count({ where: { essay: { userId }, createdAt: { gte: start } } }),
-      tx.rateLimit.findUnique({ where: { key } }),
-    ]);
+    const sub = await tx.subscription.findUnique({ where: { userId } });
+    const rowCount = await tx.essayFeedback.count({ where: { essay: { userId }, createdAt: { gte: start } } });
+    const rl = await tx.rateLimit.findUnique({ where: { key } });
     const tier = resolveActiveTier(sub);
     const limit = limitsFor(tier).essayFeedbackPerMonth;
     const rlCount = rl && rl.resetAt > now ? rl.count : 0;

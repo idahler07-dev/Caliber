@@ -74,6 +74,17 @@ async function bumpDaily(userId: string, cap: number): Promise<{ ok: boolean; us
   });
 }
 
+async function refundDaily(userId: string): Promise<void> {
+  const key = `cal-day:${userId}:${dayKey()}`;
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`rl:${key}`}::text))`;
+    const row = await tx.rateLimit.findUnique({ where: { key } });
+    if (row && row.resetAt > new Date() && row.count > 0) {
+      await tx.rateLimit.update({ where: { key }, data: { count: row.count - 1 } });
+    }
+  }).catch(() => {});
+}
+
 export async function calDailyStatus(userId: string) {
   const tier = await getTier(userId);
   const cap = limitsFor(tier).calMessagesPerDay;
@@ -157,6 +168,10 @@ export async function chat(
       mode = "ai";
       await recordUsage(userId, result.model, result.inputTokens, result.outputTokens);
     } else {
+      if (useAi) {
+        await refundDaily(userId);
+        left = Math.min(cap, left + 1);
+      }
       reply = offlineAnswer(message);
     }
   }

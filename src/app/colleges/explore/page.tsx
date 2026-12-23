@@ -5,6 +5,7 @@ import { PublicHeader } from "@/components/public-header";
 import { profileStrength } from "@/server/profile-strength";
 import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { prisma } from "@/lib/db";
+import { resolveActiveTier } from "@/lib/tier";
 import { getCurrentUser } from "@/server/session";
 import { collegeWhere, dedupeColleges } from "@/server/college-scope";
 
@@ -38,6 +39,7 @@ export default async function ExploreCollegesPage() {
         gpaNormalized4: user.profile?.gpaNormalized4 ?? null,
         intendedMajor: user.profile?.intendedMajor ?? null,
         budgetBand: user.profile?.budgetBand ?? null,
+        budgetUsd: user.profile?.budgetUsd ?? null,
         country: user.profile?.country ?? null,
         preferredSize: user.preference?.preferredSize ?? null,
         preferredSetting: user.preference?.preferredSetting ?? null,
@@ -59,10 +61,15 @@ export default async function ExploreCollegesPage() {
           setting: c.setting,
           size: c.size,
           admitRate: c.admitRate,
+          openAdmission: c.openAdmission,
           sat25: c.sat25,
           sat75: c.sat75,
           gpaAvg: c.gpaAvg,
           costOfAttendance: c.costOfAttendance,
+          tuitionInState: c.tuitionInState,
+          tuitionOutOfState: c.tuition,
+          roomBoardOnCampus: c.roomBoardOnCampus,
+          booksSupplies: c.booksSupplies,
           testPolicy: c.testPolicy,
           popularMajors: c.popularMajors,
           aid: c.aid
@@ -86,10 +93,14 @@ export default async function ExploreCollegesPage() {
       control: c.control,
       undergradCount: c.undergradCount,
       satAverage: c.satAverage,
+      tuitionInState: c.tuitionInState,
       tuitionOutOfState: c.tuition,
+      roomBoardOnCampus: c.roomBoardOnCampus,
+      booksSupplies: c.booksSupplies,
       medianEarnings10yr: c.medianEarnings10yr,
       testPolicy2027: c.testPolicyVerified && c.testPolicy !== "UNKNOWN" ? c.testPolicy : null,
       admitRate: c.admitRate,
+      openAdmission: c.openAdmission,
       sat25: c.sat25,
       sat75: c.sat75,
       costOfAttendance: c.costOfAttendance,
@@ -116,7 +127,7 @@ export default async function ExploreCollegesPage() {
         user={{
           name: user.profile?.preferredName ?? user.name ?? "Student",
           email: user.email,
-          tier: user.subscription?.tier ?? "FREE",
+          tier: resolveActiveTier(user.subscription),
           profilePercent: await profileStrength(user),
         }}
       >

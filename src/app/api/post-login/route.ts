@@ -15,7 +15,14 @@ export async function GET(request: Request) {
   }
 
   if (!user.ageConfirmedAt || !user.onboardedAt) {
-    return NextResponse.redirect(new URL("/onboarding", url));
+    return NextResponse.redirect(
+      new URL(
+        safeNext !== "/home"
+          ? `/onboarding?next=${encodeURIComponent(safeNext)}`
+          : "/onboarding",
+        url,
+      ),
+    );
   }
 
   return NextResponse.redirect(new URL(safeNext, url));

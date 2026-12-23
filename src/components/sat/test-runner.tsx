@@ -122,6 +122,7 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
   /* Answers wait a moment before saving, so typing a response doesn't send every key. */
   const pending = React.useRef(new Map<string, string | null>());
   const timers = React.useRef(new Map<string, number>());
+  const inFlight = React.useRef(new Map<string, Promise<boolean>>());
 
   const isFull = t.length === "full" || t.questions.length > 8;
   const moduleSeconds = isFull ? (t.section === "RW" ? 32 * 60 : 35 * 60) : 10 * 60;
@@ -156,14 +157,26 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
     }
   }
 
-  async function save(qid: string, value: string | null) {
-    const r = await fetch(`/api/sat/tests/${t.id}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "answer", questionId: qid, chosen: value ?? "" }),
-    }).catch(() => null);
-    if (!r?.ok) setError("Your answer didn't save. Pick it again to retry.");
-    else setError(null);
+  function save(qid: string, value: string | null): Promise<boolean> {
+    const prev = inFlight.current.get(qid) ?? Promise.resolve(true);
+    const next = prev.catch(() => true).then(async () => {
+      const r = await fetch(`/api/sat/tests/${t.id}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "answer", questionId: qid, chosen: value ?? "" }),
+      }).catch(() => null);
+      if (!r?.ok) {
+        setError("Your answer didn't save. Pick it again to retry.");
+        return false;
+      }
+      setError(null);
+      return true;
+    });
+    inFlight.current.set(qid, next);
+    void next.finally(() => {
+      if (inFlight.current.get(qid) === next) inFlight.current.delete(qid);
+    });
+    return next;
   }
   function choose(qid: string, value: string | null) {
     setT((p) => ({ ...p, questions: p.questions.map((q) => (q.id === qid ? { ...q, chosen: value } : q)) }));
@@ -179,26 +192,48 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
       }, 350),
     );
   }
-  /* Before a module is submitted, send whatever is still waiting. */
-  async function flush() {
+  /* Before a module is submitted, send whatever is still waiting and wait for in-flight saves. */
+  async function flush(): Promise<boolean> {
     for (const id of timers.current.values()) window.clearTimeout(id);
     timers.current.clear();
     const todo = [...pending.current.entries()];
     pending.current.clear();
-    for (const [qid, v] of todo) await save(qid, v);
+    let allOk = true;
+    for (const [qid, v] of todo) {
+      if (!(await save(qid, v))) allOk = false;
+    }
+    const ongoing = [...inFlight.current.values()];
+    for (const p of ongoing) {
+      if (!(await p)) allOk = false;
+    }
+    return allOk;
   }
   async function submit() {
     setBusy(true);
     setError(null);
     try {
-      await flush();
+      const savedOk = await flush();
+      if (!savedOk) {
+        setError("Some answers didn't save. Check your connection and try submitting again.");
+        return;
+      }
       const r = await fetch(`/api/sat/tests/${t.id}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "submitModule" }),
       });
       if (!r.ok) return setError("The module didn't submit. Your answers are saved, so try again.");
-      const g = await fetch(`/api/sat/tests/${t.id}`).then((x) => x.json());
+      const res = await fetch(`/api/sat/tests/${t.id}`);
+      const g = await res.json().catch(() => null);
+      if (!res.ok || !g?.test) {
+        setError("The module submitted, but we couldn't load the next step. Reload the page to continue.");
+        return;
+      }
+      try {
+        localStorage.removeItem(`caliber:test:${t.id}:m${t.module}`);
+      } catch {
+        /* ignore */
+      }
       setT(g.test);
       router.refresh();
     } catch {

@@ -1,4 +1,5 @@
 import { CAL_MAX_MESSAGE_CHARS } from "@/lib/cal-rules";
+import { satHtmlToPlainText } from "@/lib/sat/rich-html";
 
 /** Keep table rows and the actual question together, even with a long passage. */
 export function practicePrompt(
@@ -6,11 +7,14 @@ export function practicePrompt(
   chosen: string | null,
 ) {
   const intro = `Explain this SAT question step by step. I chose ${chosen ?? "no answer"}. The answer is ${question.answer}.`;
+  const stem = satHtmlToPlainText(question.stem);
   const options = Array.isArray(question.choicesJson)
-    ? question.choicesJson.map((choice, i) => `${String.fromCharCode(65 + i)}. ${choice}`).join("\n")
+    ? question.choicesJson
+        .map((choice, i) => `${String.fromCharCode(65 + i)}. ${satHtmlToPlainText(String(choice ?? ""))}`)
+        .join("\n")
     : "";
-  const core = [intro, question.stem, options].filter(Boolean).join("\n\n");
-  const passage = question.passage?.trim();
+  const core = [intro, stem, options].filter(Boolean).join("\n\n");
+  const passage = satHtmlToPlainText(question.passage);
   if (core.length > CAL_MAX_MESSAGE_CHARS) {
     const marker = "\n[… shortened …]\n";
     const half = Math.floor((CAL_MAX_MESSAGE_CHARS - marker.length) / 2);

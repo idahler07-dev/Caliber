@@ -25,11 +25,15 @@ export type RoundConflict = {
   severity: "error" | "warning" | "info";
   code:
     | "MULTIPLE_ED"
+    | "MULTIPLE_ED2"
     | "ED_WITH_REA"
+    | "RESTRICTIVE_EA_WITH_ED"
     | "MULTIPLE_REA"
+    | "REA_WITH_EA"
     | "ED_AND_ED2"
     | "BINDING_WITHDRAW"
-    | "RESTRICTIVE_EARLY_LIMIT";
+    | "RESTRICTIVE_EARLY_LIMIT"
+    | "DUPLICATE_COLLEGE";
   message: string;
   collegeIds: string[];
 };
@@ -41,9 +45,11 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
   const out: RoundConflict[] = [];
   const ed = rounds.filter((r) => r.roundType === "ED");
   const ed2 = rounds.filter((r) => r.roundType === "ED2");
+  const ea = rounds.filter((r) => r.roundType === "EA" && !r.isRestrictive);
   const restrictive = rounds.filter(
     (r) => r.roundType === "REA" || r.roundType === "SCEA",
   );
+  const flagged = rounds.filter((r) => r.isRestrictive && r.roundType === "EA");
   const binding = [...ed, ...ed2];
 
   if (ed.length > 1) {
@@ -52,6 +58,15 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
       code: "MULTIPLE_ED",
       message: `Early Decision is binding, so it goes to one college only. You have ${names(ed)}.`,
       collegeIds: ed.map((r) => r.collegeId),
+    });
+  }
+
+  if (ed2.length > 1) {
+    out.push({
+      severity: "error",
+      code: "MULTIPLE_ED2",
+      message: `Early Decision II is binding, so it goes to one college only. You have ${names(ed2)}.`,
+      collegeIds: ed2.map((r) => r.collegeId),
     });
   }
 
@@ -64,12 +79,31 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
     });
   }
 
+  if (flagged.length >= 1 && ed.length > 0) {
+    out.push({
+      severity: "error",
+      code: "RESTRICTIVE_EA_WITH_ED",
+      message: `${names(flagged)} has a restrictive Early Action policy that usually rules out Early Decision at ${names(ed)}. Check both colleges' rules.`,
+      collegeIds: [...flagged, ...ed].map((r) => r.collegeId),
+    });
+  }
+
   if (restrictive.length > 1) {
     out.push({
       severity: "error",
       code: "MULTIPLE_REA",
       message: `Restrictive Early Action usually allows one college only. You have ${names(restrictive)}.`,
       collegeIds: restrictive.map((r) => r.collegeId),
+    });
+  }
+
+  if ((restrictive.length > 0 || flagged.length > 0) && ea.length > 0) {
+    const rest = [...restrictive, ...flagged];
+    out.push({
+      severity: "warning",
+      code: "REA_WITH_EA",
+      message: `${names(rest)} restricts other early applications, though many colleges allow Early Action at public universities and non-US schools. Confirm rules for ${names(ea)}.`,
+      collegeIds: [...rest, ...ea].map((r) => r.collegeId),
     });
   }
 
@@ -91,7 +125,6 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
     });
   }
 
-  const flagged = rounds.filter((r) => r.isRestrictive && r.roundType === "EA");
   if (flagged.length > 1) {
     out.push({
       severity: "warning",
@@ -99,6 +132,25 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
       message: `You marked ${names(flagged)} as limiting other early plans. Check its rules before adding more.`,
       collegeIds: flagged.map((r) => r.collegeId),
     });
+  }
+
+  const byName = new Map<string, ChosenRound[]>();
+  for (const r of rounds) {
+    const key = r.collegeName.trim().toLowerCase();
+    if (!key) continue;
+    const list = byName.get(key) ?? [];
+    list.push(r);
+    byName.set(key, list);
+  }
+  for (const dupes of byName.values()) {
+    if (dupes.length > 1) {
+      out.push({
+        severity: "warning",
+        code: "DUPLICATE_COLLEGE",
+        message: `${dupes[0].collegeName} appears ${dupes.length} times in your plan. You usually apply to each college in one round per cycle.`,
+        collegeIds: dupes.map((r) => r.collegeId),
+      });
+    }
   }
 
   return out;

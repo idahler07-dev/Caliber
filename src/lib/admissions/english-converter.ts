@@ -70,7 +70,13 @@ export const IELTS_TO_TOEFL_BAND: [number, number][] = [
   [4, 1.5],
 ];
 
-/** Duolingo: DET score, TOEFL iBT 0 to 120 range, IELTS band (IELTS column from Duolingo's IELTS table: 7 = 130–135, 7.5 = 140–145). Below 55 the table gives TOEFL 16 or less, IELTS under 4. */
+/**
+ * Duolingo: DET score, TOEFL iBT 0 to 120 range, IELTS band (IELTS column from
+ * Duolingo's IELTS table: 7 = 130–135, 7.5 = 140–145). Duolingo groups DET 55
+ * and 60 in the same 17–23 TOEFL / 4.0 IELTS concordance band, while its CEFR
+ * alignment places 60 at B1 and 55 at A2 or below. Below 55 the table gives
+ * TOEFL 16 or less and IELTS under 4.
+ */
 export const DET_ROWS: { det: number; toefl: [number, number]; ielts: number }[] = [
   { det: 160, toefl: [120, 120], ielts: 8.5 },
   { det: 155, toefl: [119, 119], ielts: 8 },
@@ -92,6 +98,7 @@ export const DET_ROWS: { det: number; toefl: [number, number]; ielts: number }[]
   { det: 75, toefl: [35, 40], ielts: 4.5 },
   { det: 70, toefl: [30, 34], ielts: 4.5 },
   { det: 65, toefl: [24, 29], ielts: 4.5 },
+  // Both 60 (CEFR B1) and 55 (CEFR A2 or below) fall inside Duolingo's 17–23 / IELTS 4.0 band.
   { det: 60, toefl: [17, 23], ielts: 4 },
   { det: 55, toefl: [17, 23], ielts: 4 },
 ];

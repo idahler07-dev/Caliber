@@ -107,9 +107,41 @@ def url(v: str | None) -> str | None:
     if not v:
         return None
     v = v.strip()
-    if not v:
+    if not v or any(ch.isspace() for ch in v):
         return None
-    return v if re.match(r"^https?://", v, re.I) else f"https://{v}"
+    candidate = v if re.match(r"^https?://", v, re.I) else f"https://{v}"
+    m = re.match(r"^(https?://)([^/?#]+)(.*)$", candidate, re.I)
+    if not m:
+        return None
+    scheme, host, rest = m.group(1).lower(), m.group(2).rstrip("."), m.group(3)
+    # Reject email addresses (e.g. foo@gmail.com) or malformed hostnames.
+    if "@" in host or not re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?::\d{1,5})?", host):
+        return None
+    return f"{scheme}{host}{rest}"
+
+
+def compute_coa_out_of_state(
+    ownership: str | None,
+    coa: int | None,
+    tuition_in: int | None,
+    tuition_out: int | None,
+    room_board: int | None,
+    books: int | None,
+) -> int | None:
+    """Estimated out-of-state COA matching src/lib/money.ts intlCostOfAttendance."""
+    is_public_or_higher = ownership == "PUBLIC" or (
+        tuition_out is not None and tuition_in is not None and tuition_out > tuition_in
+    )
+    if is_public_or_higher:
+        result = coa
+        if tuition_in is not None and tuition_out is not None and coa is not None:
+            result = coa + max(0, tuition_out - tuition_in)
+        elif tuition_in is None and tuition_out is not None and (coa is None or tuition_out > coa):
+            result = tuition_out + (room_board or 0) + (books or 0)
+        if result is not None and tuition_out is not None and result < tuition_out:
+            return tuition_out
+        return result
+    return coa
 
 
 def sat_sum(a: int | None, b: int | None) -> int | None:
@@ -263,6 +295,14 @@ def build(scorecard: str, fmr_path: str, out_dir: str, release: str | None) -> N
         admcon7 = integer(r, "ADMCON7")
         openadm = integer(r, "OPENADMP")
 
+        ownership = OWNERSHIP.get(control) if control else None
+        open_admission = True if openadm == 1 else (False if openadm == 2 else None)
+        coa = integer(r, "COSTT4_A", "COSTT4_P")
+        tuition_in = integer(r, "TUITIONFEE_IN")
+        tuition_out = integer(r, "TUITIONFEE_OUT")
+        room_board = integer(r, "ROOMBOARD_ON")
+        books = integer(r, "BOOKSUPPLY")
+
         c = {
             "scorecardId": unitid,
             "slug": slug,
@@ -281,7 +321,7 @@ def build(scorecard: str, fmr_path: str, out_dir: str, release: str | None) -> N
             "websiteUrl": url(raw(r, "INSTURL")),
             "netPriceCalcUrl": url(raw(r, "NPCURL")),
             "accreditor": raw(r, "ACCREDAGENCY"),
-            "ownership": OWNERSHIP.get(control) if control else None,
+            "ownership": ownership,
             "predominantDegree": DEGREE.get(integer(r, "PREDDEG")),
             "highestDegree": DEGREE.get(integer(r, "HIGHDEG")),
             "isMainCampus": flag(r, "MAIN"),
@@ -289,8 +329,9 @@ def build(scorecard: str, fmr_path: str, out_dir: str, release: str | None) -> N
             "currentlyOperating": flag(r, "CURROPER"),
             "distanceOnly": flag(r, "DISTANCEONLY"),
             "designations": [label for key, label in DESIGNATIONS if flag(r, key)],
-            "admitRate": rate(r, "ADM_RATE", "ADM_RATE_ALL"),
-            "openAdmission": True if openadm == 1 else (False if openadm == 2 else None),
+            # Do not fall back to branch-combined ADM_RATE_ALL for open-admission schools.
+            "admitRate": rate(r, "ADM_RATE") if open_admission else rate(r, "ADM_RATE", "ADM_RATE_ALL"),
+            "openAdmission": open_admission,
             "testPolicy": TEST_POLICY.get(admcon7) if admcon7 else None,
             "sat25": sat_sum(sat_r25, sat_m25),
             "sat75": sat_sum(sat_r75, sat_m75),
@@ -307,11 +348,15 @@ def build(scorecard: str, fmr_path: str, out_dir: str, release: str | None) -> N
             "intlPercent": rate(r, "UGDS_NRA"),
             "womenPercent": rate(r, "UGDS_WOMEN"),
             "studentFacultyRatio": integer(r, "STUFACR"),
-            "costOfAttendance": integer(r, "COSTT4_A", "COSTT4_P"),
-            "tuitionInState": integer(r, "TUITIONFEE_IN"),
-            "tuitionOutOfState": integer(r, "TUITIONFEE_OUT"),
-            "roomBoardOnCampus": integer(r, "ROOMBOARD_ON"),
-            "booksSupplies": integer(r, "BOOKSUPPLY"),
+            "costOfAttendance": coa,
+            # Note: update src/lib/admissions/college-data.ts schema before committing regenerated JSON.
+            "costOfAttendanceOutOfState": compute_coa_out_of_state(
+                ownership, coa, tuition_in, tuition_out, room_board, books
+            ),
+            "tuitionInState": tuition_in,
+            "tuitionOutOfState": tuition_out,
+            "roomBoardOnCampus": room_board,
+            "booksSupplies": books,
             "netPriceUsFederalAid": integer(r, "NPT4_PUB", "NPT4_PRIV", "NPT4_PROG", "NPT4_OTHER"),
             "netPrice0to30k": integer(r, "NPT41_PUB", "NPT41_PRIV"),
             "netPrice30to48k": integer(r, "NPT42_PUB", "NPT42_PRIV"),

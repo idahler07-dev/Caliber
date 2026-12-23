@@ -19,4 +19,11 @@ describe("official question index", () => {
     expect(officialBankEnabled({ OFFICIAL_BANK: "off" })).toBe(false);
     expect(officialBankEnabled({ OFFICIAL_BANK: " OFF " })).toBe(false);
   });
+  it("clamps negative and out-of-range offsets", () => {
+    const first = officialCodes("algebra", "EASY", 50, 0);
+    expect(officialCodes("algebra", "EASY", 50, -200).codes).toEqual(first.codes);
+    const wayPast = officialCodes("algebra", "EASY", 50, 999999);
+    expect(wayPast.codes.length).toBeGreaterThan(0);
+    expect(wayPast.codes.length).toBeLessThanOrEqual(50);
+  });
 });

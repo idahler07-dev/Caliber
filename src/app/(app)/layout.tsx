@@ -2,6 +2,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { ClaimFreeCheck } from "@/components/sat/claim-free-check";
+import { safeNextPath } from "@/lib/safe-redirect";
+import { resolveActiveTier } from "@/lib/tier";
 import { profileStrength } from "@/server/profile-strength";
 import { requireCurrentUser } from "@/server/session";
 
@@ -13,11 +15,15 @@ export default async function AuthenticatedAppLayout({
   children: React.ReactNode;
 }) {
   const hdrs = await headers();
-  const nextPath = hdrs.get("x-pathname") ?? "/home";
+  const nextPath = safeNextPath(hdrs.get("x-pathname"), "/home");
   const user = await requireCurrentUser(nextPath);
 
   if (!user.ageConfirmedAt || !user.onboardedAt) {
-    redirect("/onboarding");
+    redirect(
+      nextPath !== "/home"
+        ? `/onboarding?next=${encodeURIComponent(nextPath)}`
+        : "/onboarding",
+    );
   }
 
 
@@ -27,7 +33,7 @@ export default async function AuthenticatedAppLayout({
         name: user.profile?.preferredName ?? user.name ?? "Student",
         email: user.email,
         role: user.role,
-        tier: user.subscription?.tier ?? "FREE",
+        tier: resolveActiveTier(user.subscription),
         profilePercent: await profileStrength(user),
         classOf: user.profile?.graduationYear ?? null,
       }}

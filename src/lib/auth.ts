@@ -32,8 +32,13 @@ export const isGoogleAuthEnabled = Boolean(
  * go to a file nobody can read, so without the demo nobody can get in. Real
  * email switches it off unless DEMO_MODE asks for it.
  */
+const isRealProd = process.env.VERCEL_ENV === "production";
 const mailConfigured = ["smtp", "resend"].includes((process.env.MAIL_TRANSPORT ?? "").toLowerCase());
-export const isDemoAuthEnabled = process.env.DEMO_MODE === "true" || !mailConfigured;
+export const isDemoAuthEnabled =
+  !isRealProd &&
+  (process.env.DEMO_MODE === "true" ||
+    (!mailConfigured &&
+      (process.env.NODE_ENV !== "production" || process.env.VERCEL_ENV === "preview")));
 
 const providers: Provider[] = [
   Credentials({
@@ -73,16 +78,55 @@ if (isDemoAuthEnabled) {
         email: { label: "Demo email", type: "email" },
       },
       async authorize(credentials) {
-        const rawEmail =
+        if (process.env.VERCEL_ENV === "production") {
+          return null;
+        }
+        const explicitDemoMode = process.env.DEMO_MODE === "true";
+        const requestedEmail =
           typeof credentials?.email === "string" && credentials.email.trim()
             ? credentials.email.trim().toLowerCase()
             : "demo@caliber.example";
 
-        const user = await prisma.user.upsert({
-          where: { email: rawEmail },
-          update: { emailVerified: new Date() },
-          create: {
-            email: rawEmail,
+        if (!explicitDemoMode && requestedEmail !== "demo@caliber.example") {
+          return null;
+        }
+
+        const existing = await prisma.user.findUnique({
+          where: { email: requestedEmail },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            image: true,
+            role: true,
+            deletedAt: true,
+          },
+        });
+
+        if (existing?.deletedAt) {
+          return null;
+        }
+        if (!explicitDemoMode && existing?.role === "ADMIN") {
+          return null;
+        }
+
+        if (existing) {
+          return prisma.user.update({
+            where: { id: existing.id },
+            data: { emailVerified: new Date() },
+            select: {
+              id: true,
+              email: true,
+              name: true,
+              image: true,
+              role: true,
+            },
+          });
+        }
+
+        return prisma.user.create({
+          data: {
+            email: requestedEmail,
             name: "Alex Morgan",
             emailVerified: new Date(),
             timeZone: "UTC",
@@ -95,8 +139,6 @@ if (isDemoAuthEnabled) {
             role: true,
           },
         });
-
-        return user;
       },
     }),
   );

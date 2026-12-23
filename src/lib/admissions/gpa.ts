@@ -14,7 +14,7 @@ function round2(n: number): number {
 }
 
 function parseALevels(raw: string): number | null {
-  const cleaned = raw.trim().toUpperCase().replace(/[\s,/+-]+/g, "");
+  const cleaned = raw.trim().toUpperCase().replace(/[\s,/]+/g, "");
   if (!cleaned) return null;
 
   const tokens = cleaned.match(/A\*|[ABCDE]/g);
@@ -36,11 +36,16 @@ export function normalizeGpaTo4(
   if (!scale || raw === null || raw === undefined) return null;
   if (scale === "OTHER") return null;
 
+  if (typeof raw === "number" && !Number.isFinite(raw)) return null;
   const rawString = typeof raw === "number" ? String(raw) : raw.trim();
   if (!rawString) return null;
 
   if (scale === "A_LEVELS") {
     return parseALevels(rawString);
+  }
+
+  if (!/^\d+(?:\.\d+)?$/.test(rawString)) {
+    return null;
   }
 
   const num = Number(rawString);

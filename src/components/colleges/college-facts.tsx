@@ -4,6 +4,7 @@ import * as React from "react";
 import { ExternalLink } from "lucide-react";
 import { Card, Overline } from "@/components/ui/controls";
 import { FactRow, SourceNote } from "@/components/ui/data";
+import { intlCostOfAttendance } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 /*
@@ -112,6 +113,16 @@ export function CollegeFacts({ facts }: { facts: CollegeFactsProp }) {
   const inState = f.isPublic ? " (in-state)" : "";
   const satRange = range(f.sat25, f.sat75);
   const actRange = range(f.act25, f.act75);
+  const intlCoa = f.isPublic
+    ? intlCostOfAttendance({
+        control: "PUBLIC",
+        costOfAttendance: f.costOfAttendance,
+        tuitionInState: f.tuitionInState,
+        tuitionOutOfState: f.tuitionOutOfState,
+      })
+    : null;
+  const showEstOosCoa =
+    f.isPublic && intlCoa !== null && intlCoa !== f.costOfAttendance;
 
   return (
     <section aria-labelledby="college-facts-title" className="space-y-4">
@@ -151,14 +162,17 @@ export function CollegeFacts({ facts }: { facts: CollegeFactsProp }) {
           note={
             <>
               {source}. Net price is what US students on federal aid paid on average
-              {f.isPublic ? ", at in-state tuition" : ""}. International students usually pay the full cost.
+              {f.isPublic ? ", at in-state tuition" : ""}. International students usually pay the full{f.isPublic ? " out-of-state" : ""} cost.
             </>
           }
         >
           <Facts>
             {f.isPublic ? <FactRow missingText={NOT_REPORTED} label="Tuition, in-state" value={usd(f.tuitionInState)} /> : null}
             <FactRow missingText={NOT_REPORTED} label={f.isPublic ? "Tuition, out-of-state" : "Tuition"} value={usd(f.tuitionOutOfState)} />
-            <FactRow missingText={NOT_REPORTED} label="Full cost of attendance" value={usd(f.costOfAttendance)} />
+            <FactRow missingText={NOT_REPORTED} label={f.isPublic ? "Full cost of attendance (in-state)" : "Full cost of attendance"} value={usd(f.costOfAttendance)} />
+            {showEstOosCoa ? (
+              <FactRow missingText={NOT_REPORTED} label="Est. full cost (out-of-state)" value={usd(intlCoa)} />
+            ) : null}
             <FactRow missingText={NOT_REPORTED} label={`Average net price${inState}`} value={usd(f.netPriceAvg)} />
           </Facts>
           <div className="pt-2">

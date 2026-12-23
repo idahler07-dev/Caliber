@@ -133,7 +133,7 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
         <ul className="space-y-2.5">
           {items.map((d) => {
             const passed = d.days < 0 && !d.completed;
-            const soon = !d.completed && d.days <= 3;
+            const soon = !d.completed && d.days >= 0 && d.days <= 3;
             return (
               <li key={d.id}>
                 <Card className="flex flex-row flex-wrap items-center justify-between gap-3 p-4">

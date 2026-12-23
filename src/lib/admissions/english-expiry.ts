@@ -1,3 +1,5 @@
+import { isRealYmd } from "@/lib/scores";
+
 export type EnglishValidityStatus =
   | "NONE"
   | "WAIVED"
@@ -17,6 +19,11 @@ const SOON_WINDOW_DAYS = 90;
 
 function parseDate(value: Date | string | null | undefined): Date | null {
   if (!value) return null;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    const ymdMatch = trimmed.match(/^(\d{4}-\d{2}-\d{2})(?:$|T)/);
+    if (ymdMatch && !isRealYmd(ymdMatch[1])) return null;
+  }
   const d = value instanceof Date ? value : new Date(value);
   return Number.isNaN(d.getTime()) ? null : d;
 }

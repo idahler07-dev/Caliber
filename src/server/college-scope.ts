@@ -9,17 +9,26 @@ import { prisma } from "@/lib/db";
  * every count on every page comes from countColleges(), so Home and Explore
  * can never disagree.
  */
-let scope: Promise<Prisma.CollegeWhereInput> | null = null;
+let positiveScope: Prisma.CollegeWhereInput | null = null;
+let pendingScope: Promise<Prisma.CollegeWhereInput> | null = null;
 
 export function collegeWhere(): Promise<Prisma.CollegeWhereInput> {
-  scope ??= prisma.college
+  if (positiveScope) return Promise.resolve(positiveScope);
+  pendingScope ??= prisma.college
     .count({ where: { isSample: false } })
-    .then((real) => (real > 0 ? { isSample: false, currentlyOperating: true } : {}))
+    .then((real) => {
+      pendingScope = null;
+      if (real > 0) {
+        positiveScope = { isSample: false, currentlyOperating: true };
+        return positiveScope;
+      }
+      return {};
+    })
     .catch(() => {
-      scope = null;
+      pendingScope = null;
       return {};
     });
-  return scope;
+  return pendingScope;
 }
 
 export async function countColleges(): Promise<number> {

@@ -35,5 +35,23 @@ describe("money comparison", () => {
     expect(moneyScale(rows, 100000)).toBe(100000);
     expect(pct(40000, 80000)).toBe(50);
     expect(pct(120000, 80000)).toBe(100);
+    expect(pct(50, 0)).toBe(0);
+    expect(pct(Number.NaN, 80000)).toBe(0);
+    expect(pct(50, Number.NaN)).toBe(0);
+  });
+
+  it("uses out-of-state cost and clamps negative/NaN awards", () => {
+    expect(
+      yearlyCost({
+        control: "PUBLIC",
+        costOfAttendance: 35000,
+        tuitionInState: 15000,
+        tuitionOutOfState: 45000,
+        avgIntlAwardUsd: 10000,
+        givesIntlAid: false,
+        intlAidPolicy: "NONE",
+        meritAidIntl: true,
+      }),
+    ).toEqual({ cost: 65000, aid: 10000, pay: 55000 });
   });
 });

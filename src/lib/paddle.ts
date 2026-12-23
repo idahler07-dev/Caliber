@@ -35,10 +35,12 @@ export function verifyPaddleSignature(
 
 export type PaddleEvent = {
   event_type?: string;
+  occurred_at?: string;
   data?: {
     id?: string;
     status?: string;
     customer_id?: string;
+    items?: { price?: { id?: string } | null }[];
     custom_data?: { userId?: string; tier?: string; regionTier?: string } | null;
     current_billing_period?: { ends_at?: string } | null;
   };
@@ -62,18 +64,47 @@ export function subscriptionFromEvent(ev: PaddleEvent, now = new Date()): Subscr
   const type = ev.event_type ?? "";
   const userId = d?.custom_data?.userId;
   const tierRaw = d?.custom_data?.tier;
-  if (!d || !userId || (tierRaw !== "PLUS" && tierRaw !== "SEASON_PASS")) return null;
+  if (!d || !userId) return null;
+
+  const plusPrice = (process.env.PADDLE_PRICE_PLUS || process.env.NEXT_PUBLIC_PADDLE_PRICE_PLUS)?.trim() || null;
+  const seasonPrice = (process.env.PADDLE_PRICE_SEASON || process.env.NEXT_PUBLIC_PADDLE_PRICE_SEASON)?.trim() || null;
+  let tier: "PLUS" | "SEASON_PASS" | null =
+    tierRaw === "PLUS" || tierRaw === "SEASON_PASS" ? tierRaw : null;
+
+  if ((plusPrice || seasonPrice) && d.items && d.items.length > 0) {
+    const priceIds = d.items
+      .map((it) => it?.price?.id?.trim())
+      .filter((id): id is string => Boolean(id));
+    if (priceIds.length === 0) return null;
+    const matched = priceIds.map((pid) =>
+      plusPrice && pid === plusPrice
+        ? "PLUS"
+        : seasonPrice && pid === seasonPrice
+          ? "SEASON_PASS"
+          : null,
+    );
+    if (matched.some((t) => t === null)) return null;
+    const unique = new Set(matched);
+    if (unique.size !== 1) return null;
+    const priceTier = matched[0]!;
+    if (tierRaw && tierRaw !== priceTier) return null;
+    tier = priceTier;
+  }
+
+  if (!tier) return null;
+
   const base = {
     userId,
     paddleCustomerId: d.customer_id ?? null,
     regionTier: d.custom_data?.regionTier ?? null,
   };
-  if (type === "transaction.completed" && tierRaw === "SEASON_PASS") {
+  if (type === "transaction.completed" && tier === "SEASON_PASS") {
+    if (d.status && d.status !== "completed") return null;
     const end = new Date(now);
     end.setUTCMonth(end.getUTCMonth() + SEASON_MONTHS);
     return { ...base, tier: "SEASON_PASS", status: "ACTIVE", paddleSubscriptionId: null, currentPeriodEnd: end };
   }
-  if (type.startsWith("subscription.") && tierRaw === "PLUS") {
+  if (type.startsWith("subscription.") && tier === "PLUS") {
     const end = d.current_billing_period?.ends_at ? new Date(d.current_billing_period.ends_at) : null;
     const validEnd = end && !Number.isNaN(end.getTime()) ? end : null;
     const status =

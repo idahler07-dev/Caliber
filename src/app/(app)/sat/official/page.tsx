@@ -5,7 +5,6 @@ import { Tile } from "@/components/ui/bento";
 import { ExternalLink, Info } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/layout";
-import { OrgLogo } from "@/components/ui/org-logo";
 import { DIFFICULTIES, OFFICIAL_BANK_URL, officialBankEnabled, officialCodes, officialCounts, type Difficulty } from "@/lib/sat/official";
 import { requireCurrentUser } from "@/server/session";
 
@@ -19,9 +18,12 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
   await requireCurrentUser("/sat/official");
   const sp = await searchParams;
   const rows = officialCounts();
-  const skill = rows.find((r) => r.slug === sp.skill)?.slug;
+  const pickedRow = rows.find((r) => r.slug === sp.skill);
+  const skill = pickedRow?.slug;
   const level = (DIFFICULTIES as string[]).includes(sp.level ?? "") ? (sp.level as Difficulty) : "EASY";
-  const page = Math.max(0, Number.parseInt(sp.page ?? "0", 10) || 0);
+  const rawPage = Math.max(0, Number.parseInt(sp.page ?? "0", 10) || 0);
+  const maxPage = pickedRow && pickedRow.counts[level] > 0 ? Math.floor((pickedRow.counts[level] - 1) / PAGE) : 0;
+  const page = Math.min(rawPage, maxPage);
   const list = skill ? officialCodes(skill, level, PAGE, page * PAGE) : null;
   const lv = (d: string) => d[0] + d.slice(1).toLowerCase();
   return (
@@ -41,7 +43,6 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
       />
       <div className="grid grid-cols-1 gap-4 pt-6 lg:grid-cols-3">
         <Tile title="How it works" icon={Info} className="lg:col-span-3">
-          <OrgLogo id="college-board" size="sm" className="mb-1 self-start" />
           <p className="text-sm text-ink-2" data-testid="official-note">
             These are question codes only. We do not copy the questions. Pick a topic and level here, open the College Board question bank with the same filters, and look for the code.
           </p>
@@ -61,7 +62,7 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
                       <span key={d} className={cn("h-full", ["bg-input", "bg-muted-foreground", "bg-ink"][i] ?? "bg-ink")} style={{ width: `${(r.counts[d] / all) * 100}%` }} />
                     ))}
                   </span>
-                  <span className="flex shrink-0 items-center gap-1">
+                  <span className="flex flex-wrap items-center gap-1">
                     {DIFFICULTIES.map((d) => {
                       const on = skill === r.slug && level === d;
                       return (

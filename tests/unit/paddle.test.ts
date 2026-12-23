@@ -1,6 +1,10 @@
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { subscriptionFromEvent, verifyPaddleSignature } from "@/lib/paddle";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 const secret = "pdl_ntfset_test";
 const body = JSON.stringify({ event_type: "subscription.created", data: { id: "sub_1" } });
@@ -42,6 +46,56 @@ describe("subscriptionFromEvent", () => {
     const r = subscriptionFromEvent({ event_type: "transaction.completed", data: { custom_data: { userId: "u1", tier: "SEASON_PASS" } } }, now);
     expect(r?.tier).toBe("SEASON_PASS");
     expect(r?.currentPeriodEnd?.toISOString()).toBe("2027-06-14T00:00:00.000Z");
+  });
+  it("rejects transaction.completed when status is present and not completed", () => {
+    expect(
+      subscriptionFromEvent({
+        event_type: "transaction.completed",
+        data: { status: "billed", custom_data: { userId: "u1", tier: "SEASON_PASS" } },
+      }),
+    ).toBeNull();
+    expect(
+      subscriptionFromEvent({
+        event_type: "transaction.completed",
+        data: { status: "completed", custom_data: { userId: "u1", tier: "SEASON_PASS" } },
+      })?.tier,
+    ).toBe("SEASON_PASS");
+  });
+  it("verifies and derives tier from Paddle price IDs when configured and present", () => {
+    vi.stubEnv("PADDLE_PRICE_PLUS", "pri_plus123");
+    vi.stubEnv("PADDLE_PRICE_SEASON", "pri_season456");
+
+    // Matching price ID works
+    expect(
+      subscriptionFromEvent({
+        event_type: "subscription.updated",
+        data: { id: "sub_1", status: "active", items: [{ price: { id: "pri_plus123" } }], custom_data: custom },
+      })?.tier,
+    ).toBe("PLUS");
+
+    // Derives tier from price ID even when custom_data.tier is omitted
+    expect(
+      subscriptionFromEvent({
+        event_type: "transaction.completed",
+        data: { status: "completed", items: [{ price: { id: "pri_season456" } }], custom_data: { userId: "u1" } },
+      })?.tier,
+    ).toBe("SEASON_PASS");
+
+    // Rejects custom_data.tier mismatch against billed price ID
+    expect(
+      subscriptionFromEvent({
+        event_type: "transaction.completed",
+        data: { status: "completed", items: [{ price: { id: "pri_plus123" } }], custom_data: { userId: "u1", tier: "SEASON_PASS" } },
+      }),
+    ).toBeNull();
+
+    // Rejects unknown price ID
+    expect(
+      subscriptionFromEvent({
+        event_type: "subscription.updated",
+        data: { id: "sub_1", status: "active", items: [{ price: { id: "pri_evil" } }], custom_data: custom },
+      }),
+    ).toBeNull();
   });
   it("ignores events without our userId/tier, unknown tiers and unknown statuses", () => {
     expect(subscriptionFromEvent({ event_type: "subscription.created", data: { status: "active" } })).toBeNull();

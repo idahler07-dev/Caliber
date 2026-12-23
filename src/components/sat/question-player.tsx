@@ -141,6 +141,8 @@ export function QuestionPlayer({
   const [crossMode, setCrossMode] = React.useState(false);
 
   const started = React.useRef(Date.now());
+  const activeMsRef = React.useRef(0);
+  const activeSinceRef = React.useRef<number | null>(Date.now());
   const resultRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -176,6 +178,7 @@ export function QuestionPlayer({
   }, [load]);
 
   const q = queue?.[i];
+  const isMathQuestion = q ? sectionOf(q.skill) === "MATH" : false;
   const chosen = q ? (answersById[q.id] ?? "") : "";
   const result = q ? (resultsById[q.id] ?? null) : null;
   const hint = q ? (hintsById[q.id] ?? null) : null;
@@ -186,11 +189,30 @@ export function QuestionPlayer({
 
   React.useEffect(() => {
     started.current = Date.now();
+    activeMsRef.current = 0;
+    activeSinceRef.current = Date.now();
     setError(null);
     setTimerPaused(false);
     setNotesOpen(false);
     setExplainOpen(false);
   }, [q?.id]);
+
+  // Close math-only tools when moving to a Reading and Writing question.
+  React.useEffect(() => {
+    if (!isMathQuestion) setTool(null);
+  }, [isMathQuestion]);
+
+  // Accumulate active (unpaused) question time accurately.
+  React.useEffect(() => {
+    if (result || timerPaused) {
+      if (activeSinceRef.current !== null) {
+        activeMsRef.current += Math.max(0, Date.now() - activeSinceRef.current);
+        activeSinceRef.current = null;
+      }
+    } else if (activeSinceRef.current === null) {
+      activeSinceRef.current = Date.now();
+    }
+  }, [timerPaused, result]);
 
   /* Keyboard: 1-4 or A-D pick, X cross-out mode, F flag, Enter check / next. */
   const keysRef = React.useRef<(e: KeyboardEvent) => void>(() => {});
@@ -250,7 +272,7 @@ export function QuestionPlayer({
   }
   if (!q) return shell(<>{onEmpty}</>);
 
-  const isMath = sectionOf(q.skill) === "MATH";
+  const isMath = isMathQuestion;
   const skillName = skillBySlug(q.skill)?.name ?? "SAT";
   const isFlagged = Boolean(flaggedIds[q.id]);
   const noteValue = notesById[q.id] ?? "";
@@ -300,8 +322,10 @@ export function QuestionPlayer({
   }
 
   async function check() {
-    if (!chosen || !q || checking || result) return;
+    if (!chosen || !q || checking || result || timerPaused) return;
     const qid = q.id;
+    const activeTimeMs =
+      activeMsRef.current + (activeSinceRef.current !== null ? Math.max(0, Date.now() - activeSinceRef.current) : 0);
     setError(null);
     setChecking(true);
     try {
@@ -311,7 +335,7 @@ export function QuestionPlayer({
         body: JSON.stringify({
           questionId: qid,
           chosen,
-          timeMs: Math.max(elapsedSec * 1000, Date.now() - started.current),
+          timeMs: Math.max(elapsedSec * 1000, Math.round(activeTimeMs)),
           usedHint: hint !== null,
           mode,
         }),
@@ -335,19 +359,20 @@ export function QuestionPlayer({
       if (tool) return setTool(null);
       return onExit?.();
     }
-    if (document.querySelector('[role="dialog"]')) return;
+    if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
     const el = e.target as HTMLElement | null;
     if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
     const key = e.key.toUpperCase();
     if (key === "ENTER") {
       if (el?.closest("button, a, [role=button]")) return;
+      if (!result && timerPaused) return;
       e.preventDefault();
       if (result) advance();
       else void check();
       return;
     }
     if (key === "F") return toggleFlag();
-    if (result || checking || q.choices.length === 0) return;
+    if (result || checking || timerPaused || q.choices.length === 0) return;
     if (key === "X") return setCrossMode((c) => !c);
     const idx = "1234".indexOf(key) >= 0 ? "1234".indexOf(key) : "ABCD".indexOf(key);
     if (idx < 0 || idx >= q.choices.length) return;
@@ -367,30 +392,64 @@ export function QuestionPlayer({
   async function tag(c: string) {
     if (!result || !q) return;
     const qid = q.id;
+    const prevCause = causesById[qid];
     setCausesById((prev) => ({ ...prev, [qid]: c }));
-    await fetch("/api/sat/error-cause", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ attemptId: result.attemptId, cause: c }),
-    }).catch(() => null);
+    try {
+      const r = await fetch("/api/sat/error-cause", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ attemptId: result.attemptId, cause: c }),
+      });
+      if (!r.ok) throw new Error("tag_failed");
+    } catch {
+      setCausesById((prev) => {
+        const next = { ...prev };
+        if (prevCause === undefined) delete next[qid];
+        else next[qid] = prevCause;
+        return next;
+      });
+      setError("Couldn't save your tag. Try again.");
+    }
   }
 
   async function report() {
     if (!q) return;
     const qid = q.id;
+    const prevReported = reportedById[qid];
     setReportedById((prev) => ({ ...prev, [qid]: true }));
-    await fetch("/api/sat/report", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ questionId: qid }),
-    }).catch(() => null);
+    try {
+      const r = await fetch("/api/sat/report", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ questionId: qid }),
+      });
+      if (!r.ok) throw new Error("report_failed");
+    } catch {
+      setReportedById((prev) => {
+        const next = { ...prev };
+        if (prevReported === undefined) delete next[qid];
+        else next[qid] = prevReported;
+        return next;
+      });
+      setError("Couldn't send the report. Try again.");
+    }
   }
 
   const last = i >= (queue?.length ?? 0) - 1;
   const plainStem = satHtmlToPlainText(q.stem, 240);
+  const plainPassage = q.passage ? satHtmlToPlainText(q.passage, 350) : "";
+  const plainChoices = q.choices.length > 0
+    ? q.choices.map((c, idx) => `${LETTERS[idx]}. ${satHtmlToPlainText(c, 80)}`).join(" | ")
+    : "";
+  const preCheckPrompt = [
+    `Help me with this SAT ${skillName} question, without giving the answer:`,
+    plainPassage ? `Passage: ${plainPassage}` : "",
+    `Question: ${plainStem}`,
+    plainChoices ? `Choices: ${plainChoices}` : "",
+  ].filter(Boolean).join("\n\n");
   const calHref = result
     ? `/cal?attempt=${encodeURIComponent(result.attemptId)}`
-    : `/cal?q=${encodeURIComponent(`Help me with this SAT ${skillName} question, without giving the answer: ${plainStem}`)}`;
+    : `/cal?q=${encodeURIComponent(preCheckPrompt)}`;
 
   const toolPanel =
     tool === "ref" ? (
@@ -442,7 +501,7 @@ export function QuestionPlayer({
           <Input
             id="grid-in-answer"
             type="text"
-            inputMode="decimal"
+            inputMode="text"
             value={chosen}
             onChange={(e) => !result && !checking && setChosen(e.target.value)}
             disabled={Boolean(result) || checking}
@@ -472,7 +531,7 @@ export function QuestionPlayer({
 
       {!result ? (
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <Button variant="tactile" onClick={check} disabled={!chosen || checking} aria-busy={checking} className="max-sm:flex-1">
+          <Button variant="tactile" onClick={check} disabled={!chosen || checking || timerPaused} aria-busy={checking} className="max-sm:flex-1">
             Check answer
           </Button>
           <Button variant="ghost" onClick={showHint} disabled={hint !== null}>
@@ -572,7 +631,7 @@ export function QuestionPlayer({
           <Input
             id="grid-in-answer"
             type="text"
-            inputMode="decimal"
+            inputMode="text"
             value={chosen}
             onChange={(e) => !result && !checking && setChosen(e.target.value)}
             disabled={Boolean(result) || checking}
@@ -784,7 +843,7 @@ export function QuestionPlayer({
                 <span>Explanation</span>
               </button>
               {!result ? (
-                <Button onClick={check} disabled={!chosen || checking} aria-busy={checking} className="order-4 h-11 rounded-[10px] px-5 sm:h-10">
+                <Button onClick={check} disabled={!chosen || checking || timerPaused} aria-busy={checking} className="order-4 h-11 rounded-[10px] px-5 sm:h-10">
                   Check answer
                 </Button>
               ) : (
@@ -1079,6 +1138,7 @@ function QuestionNavSheet({
       <section
         id="question-nav-sheet"
         role="dialog"
+        aria-modal="true"
         aria-label="Question navigator"
         className={cn(
           "absolute flex flex-col overflow-hidden border border-line bg-surface shadow-[var(--shadow-lg)]",
@@ -1193,6 +1253,7 @@ function ExplanationDrawer({ open, onClose, children }: { open: boolean; onClose
       <div aria-hidden="true" className="absolute inset-0 cursor-default bg-[rgba(17,17,17,0.28)]" onClick={onClose} />
       <section
         role="dialog"
+        aria-modal="true"
         aria-label="Explanation"
         className="absolute flex flex-col overflow-hidden bg-surface shadow-[0_0_0_1px_var(--line),var(--sh-lg)] max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[82dvh] max-md:rounded-t-[20px] md:top-3 md:right-3 md:bottom-3 md:w-[440px] md:rounded-[18px]"
       >

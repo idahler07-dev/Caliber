@@ -60,4 +60,16 @@ describe("extractCdsSectionH6", () => {
     expect(junk.suggestedPolicy).toBe("UNKNOWN");
     expect(junk.warnings.length).toBeGreaterThan(0);
   });
+
+  it("handles negated need-blind, not-available checkboxes, and ignores trailing years", () => {
+    const sample = `
+      [X] Institutional need-based aid is not available
+      Note: Admissions are never need-blind for international applicants (need-sensitive).
+      Number of undergraduate nonresidents who were awarded aid in 2025
+    `;
+    const res = extractCdsSectionH6(sample);
+    expect(res.needBasedAvailable).toBe(false);
+    expect(res.intlRecipientsCount).toBeNull();
+    expect(res.suggestedPolicy).toBe("NEED_AWARE");
+  });
 });

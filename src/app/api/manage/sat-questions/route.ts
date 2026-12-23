@@ -11,10 +11,20 @@ const item = z.object({
   difficulty: z.number().int().min(1).max(3),
   passage: z.string().max(4000).nullish(),
   stem: z.string().trim().min(1).max(2000),
-  choices: z.array(z.string().trim().min(1).max(500)).length(4),
-  answer: z.enum(["A", "B", "C", "D"]),
+  choices: z.array(z.string().trim().min(1).max(500)).max(4),
+  answer: z.string().trim().min(1).max(40),
   hint: z.string().trim().min(1).max(500),
   explanation: z.string().trim().min(1).max(2000),
+}).superRefine((val, ctx) => {
+  if (val.choices.length === 0) {
+    if (!val.answer.trim()) {
+      ctx.addIssue({ code: "custom", path: ["answer"], message: "SPR answer is required" });
+    }
+  } else if (val.choices.length !== 4) {
+    ctx.addIssue({ code: "custom", path: ["choices"], message: "MCQ must have 4 choices" });
+  } else if (!["A", "B", "C", "D"].includes(val.answer)) {
+    ctx.addIssue({ code: "custom", path: ["answer"], message: "MCQ answer must be A, B, C, or D" });
+  }
 });
 const body = z.object({ questions: z.array(item).min(1).max(500) });
 

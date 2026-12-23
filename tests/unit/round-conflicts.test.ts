@@ -43,4 +43,32 @@ describe("checkRoundConflicts", () => {
   it("no withdraw note when ED is the only college", () => {
     expect(checkRoundConflicts([r("a", "ED")])).toEqual([]);
   });
+
+  it("errors on two ED2 colleges", () => {
+    const c = checkRoundConflicts([r("a", "ED2"), r("b", "ED2")]);
+    expect(c.some((x) => x.code === "MULTIPLE_ED2" && x.severity === "error")).toBe(true);
+  });
+
+  it("errors on restrictive EA combined with ED (e.g. Georgetown EA + ED)", () => {
+    const c = checkRoundConflicts([
+      { collegeId: "gt", collegeName: "Georgetown University", roundType: "EA", isRestrictive: true },
+      r("brown", "ED"),
+    ]);
+    expect(c.some((x) => x.code === "RESTRICTIVE_EA_WITH_ED" && x.severity === "error")).toBe(true);
+  });
+
+  it("warns on REA/SCEA with EA noting public/non-US exception", () => {
+    const c = checkRoundConflicts([r("harvard", "REA"), r("umich", "EA")]);
+    const w = c.find((x) => x.code === "REA_WITH_EA");
+    expect(w?.severity).toBe("warning");
+    expect(w?.message).toMatch(/public/i);
+  });
+
+  it("warns on duplicate college names", () => {
+    const c = checkRoundConflicts([
+      { collegeId: "1", collegeName: "MIT", roundType: "EA" },
+      { collegeId: "2", collegeName: " mit ", roundType: "RD" },
+    ]);
+    expect(c.some((x) => x.code === "DUPLICATE_COLLEGE" && x.severity === "warning")).toBe(true);
+  });
 });

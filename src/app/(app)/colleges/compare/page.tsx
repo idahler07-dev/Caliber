@@ -51,11 +51,13 @@ export default async function CompareCollegesPage({
 
   const rows = await getCollegesForCompare(targetSlugs);
 
+  const now = new Date();
   const studentFit = {
     satScore: user.profile?.satTakenScore ?? null,
     gpaNormalized4: user.profile?.gpaNormalized4 ?? null,
     intendedMajor: user.profile?.intendedMajor ?? null,
     budgetBand: user.profile?.budgetBand ?? null,
+    budgetUsd: user.profile?.budgetUsd ?? null,
     country: user.profile?.country ?? null,
     preferredSize: user.preference?.preferredSize ?? null,
     preferredSetting: user.preference?.preferredSetting ?? null,
@@ -75,10 +77,15 @@ export default async function CompareCollegesPage({
       setting: c.setting,
       size: c.size,
       admitRate: c.admitRate,
+      openAdmission: c.openAdmission,
       sat25: c.sat25,
       sat75: c.sat75,
       gpaAvg: c.gpaAvg,
       costOfAttendance: c.costOfAttendance,
+      tuitionInState: c.tuitionInState,
+      tuitionOutOfState: c.tuition,
+      roomBoardOnCampus: c.roomBoardOnCampus,
+      booksSupplies: c.booksSupplies,
       testPolicy: c.testPolicy,
       popularMajors: c.popularMajors,
       aid: c.aid
@@ -106,16 +113,19 @@ export default async function CompareCollegesPage({
       englishParts.push("Waiver eligible");
     }
 
-    const firstRound = c.rounds[0];
-    const earliestDeadline = firstRound
-      ? `${firstRound.name}: ${
-          resolveRoundDeadline(
-            firstRound.deadlineAt,
-            firstRound.timeRule,
-            firstRound.collegeTimeZone,
-            tz,
-          ).display
-        }`
+    const resolvedRounds = c.rounds.map((r) => ({
+      round: r,
+      resolved: resolveRoundDeadline(
+        r.deadlineAt,
+        r.timeRule,
+        r.collegeTimeZone,
+        tz,
+      ),
+    }));
+    const upcomingRound = resolvedRounds.find((x) => x.resolved.at.getTime() >= now.getTime());
+    const chosenRound = upcomingRound ?? resolvedRounds[0];
+    const earliestDeadline = chosenRound
+      ? `${chosenRound.round.name}: ${chosenRound.resolved.display}`
       : "Not verified";
 
     return {
@@ -124,11 +134,17 @@ export default async function CompareCollegesPage({
       name: c.name,
       shortName: c.shortName,
       location: `${c.city}, ${c.state}`,
+      control: c.control,
       admitRate: c.admitRate,
+      openAdmission: c.openAdmission,
       sat25: c.sat25,
       sat75: c.sat75,
       testPolicy: c.testPolicy,
       costOfAttendance: c.costOfAttendance,
+      tuitionInState: c.tuitionInState,
+      tuitionOutOfState: c.tuition,
+      roomBoardOnCampus: c.roomBoardOnCampus,
+      booksSupplies: c.booksSupplies,
       intlAidPolicy: c.aid?.intlAidPolicy ?? "UNKNOWN",
       meetsFullNeedIntl: c.aid?.meetsFullNeedIntl ?? null,
       isfaaAccepted: c.aid?.isfaaAccepted ?? null,

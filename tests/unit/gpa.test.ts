@@ -27,10 +27,18 @@ describe("normalizeGpaTo4", () => {
     expect(normalizeGpaTo4("IB_45", "46")).toBeNull();
   });
 
-  it("parses A-Level letter grades and rejects unknown tokens", () => {
+  it("parses A-Level letter grades and rejects unknown tokens or +/-", () => {
     expect(normalizeGpaTo4("A_LEVELS", "A*AA")).toBe(3.93);
     expect(normalizeGpaTo4("A_LEVELS", "A* A B")).toBe(3.77);
     expect(normalizeGpaTo4("A_LEVELS", "XYZ")).toBeNull();
+    expect(normalizeGpaTo4("A_LEVELS", "A- A+ B")).toBeNull();
+  });
+
+  it("rejects hex, scientific notation, and non-finite inputs", () => {
+    expect(normalizeGpaTo4("GPA_4", "0x3")).toBeNull();
+    expect(normalizeGpaTo4("GPA_4", "3e0")).toBeNull();
+    expect(normalizeGpaTo4("GPA_4", Number.NaN)).toBeNull();
+    expect(normalizeGpaTo4("PERCENT_100", "9e1")).toBeNull();
   });
 
   it("returns null for OTHER or missing input", () => {

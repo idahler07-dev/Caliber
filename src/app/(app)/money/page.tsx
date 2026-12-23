@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/states";
 import { CostCalculator, type MoneyRow } from "@/components/money/cost-calculator";
 import { MIN_REPORTS, summarizeAid } from "@/lib/aid-outcomes";
 import { budgetUsdOf } from "@/lib/budget";
-import { policyGivesAid } from "@/lib/money";
+import { eligibleIntlAward, intlCostOfAttendance, policyGivesAid } from "@/lib/money";
 import { prisma } from "@/lib/db";
 import { requireCurrentUser } from "@/server/session";
 
@@ -18,7 +18,21 @@ export default async function MoneyPage() {
   const entries = await prisma.listEntry.findMany({
     where: { userId: user.id },
     orderBy: { position: "asc" },
-    select: { college: { select: { id: true, name: true, costOfAttendance: true, aid: true } } },
+    select: {
+      college: {
+        select: {
+          id: true,
+          name: true,
+          control: true,
+          costOfAttendance: true,
+          tuition: true,
+          tuitionInState: true,
+          roomBoardOnCampus: true,
+          booksSupplies: true,
+          aid: true,
+        },
+      },
+    },
   });
   const ids = entries.map((e) => e.college.id);
   const outcomes = ids.length
@@ -29,14 +43,36 @@ export default async function MoneyPage() {
 
   const rows: MoneyRow[] = entries.map(({ college: c }) => {
     const sum = summarizeAid(byCollege.get(c.id) ?? []);
+    const policy = c.aid?.intlAidPolicy ?? "UNKNOWN";
+    const meritAidIntl = c.aid?.meritAidIntl ?? false;
+    const cost = intlCostOfAttendance({
+      control: c.control,
+      costOfAttendance: c.costOfAttendance,
+      tuitionInState: c.tuitionInState,
+      tuitionOutOfState: c.tuition,
+      roomBoardOnCampus: c.roomBoardOnCampus,
+      booksSupplies: c.booksSupplies,
+    });
+    const avgAward = eligibleIntlAward({
+      intlAidPolicy: policy,
+      meritAidIntl,
+      avgIntlAwardUsd: c.aid?.avgIntlAwardUsd ?? null,
+    });
     return {
       id: c.id,
       name: c.name,
-      policy: c.aid?.intlAidPolicy ?? "UNKNOWN",
-      givesIntlAid: policyGivesAid(c.aid?.intlAidPolicy ?? "UNKNOWN"),
+      control: c.control,
+      policy,
+      intlAidPolicy: policy,
+      meritAidIntl,
+      givesIntlAid: policyGivesAid(policy) || meritAidIntl,
       meetsFullNeedIntl: c.aid?.meetsFullNeedIntl ?? false,
-      costOfAttendance: c.costOfAttendance,
-      avgIntlAwardUsd: c.aid?.avgIntlAwardUsd ?? null,
+      costOfAttendance: cost,
+      tuitionInState: c.tuitionInState,
+      tuitionOutOfState: c.tuition,
+      roomBoardOnCampus: c.roomBoardOnCampus,
+      booksSupplies: c.booksSupplies,
+      avgIntlAwardUsd: avgAward,
       isfaa: c.aid?.isfaaAccepted ?? false,
       css: c.aid?.cssProfileRequired ?? false,
       netPriceCalcUrl: c.aid?.netPriceCalcUrl ?? null,

@@ -47,6 +47,20 @@ export function PracticeClient({
     setExcludeBluebook(false);
   }
 
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const qs = new URLSearchParams();
+    if (skills.length) qs.set("skills", skills.join(","));
+    if (bankSource !== "all") qs.set("source", bankSource);
+    if (difficulty.length) qs.set("difficulty", difficulty.join(","));
+    if (status !== "all") qs.set("status", status);
+    if (excludeBluebook) qs.set("excludeBluebook", "1");
+    const next = qs.toString() ? `${window.location.pathname}?${qs.toString()}` : window.location.pathname;
+    if (next !== `${window.location.pathname}${window.location.search}`) {
+      window.history.replaceState(null, "", next);
+    }
+  }, [skills, bankSource, difficulty, status, excludeBluebook]);
+
   const source = React.useCallback(async () => {
     const qs = new URLSearchParams({ count: setSize });
     if (skills.length) qs.set("skills", skills.join(","));

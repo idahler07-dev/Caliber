@@ -45,5 +45,9 @@ export function officialCounts(): { slug: string; name: string; counts: Record<D
 export function officialCodes(slug: string, difficulty: Difficulty, limit = 50, offset = 0): { codes: string[]; total: number } {
   const key = Object.keys(DOMAIN_TO_SKILL).find((k) => DOMAIN_TO_SKILL[k] === slug);
   const all = (key && DOMAINS[key]?.[difficulty]) || [];
-  return { codes: all.slice(offset, offset + limit), total: all.length };
+  const safeLimit = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : 50;
+  const maxOffset = all.length > 0 ? Math.floor((all.length - 1) / safeLimit) * safeLimit : 0;
+  const rawOffset = Number.isFinite(offset) ? Math.floor(offset) : 0;
+  const safeOffset = Math.max(0, Math.min(rawOffset, maxOffset));
+  return { codes: all.slice(safeOffset, safeOffset + safeLimit), total: all.length };
 }

@@ -72,20 +72,13 @@ test("aid outcomes: anonymous, hidden below 5 reports, shown after", async ({ re
   expect(cols.sort()).toEqual(["awardUsd", "cohortYear", "collegeId", "createdAt", "id"]);
 });
 
-test("parent pay link: made by a student, opens signed out, shows no private details, bad tokens 404", async ({ request, browser }) => {
+test("parent pay link: refused when checkout is not configured, bad tokens 404", async ({ request, browser }) => {
   const r = await request.post("/api/pay");
-  expect(r.status()).toBe(201);
-  const { url } = await r.json();
+  expect(r.status()).toBe(503);
+  const body = await r.json();
+  expect(body.error).toBe("not_configured");
   const anon = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const p = await anon.newPage();
-  await p.goto(url);
-  await expect(p.getByRole("heading", { name: /Season Pass/ })).toBeVisible();
-  const text = await p.locator("body").innerText();
-  expect(text).not.toContain(TEST_STUDENT);
-  // checkout is unavailable until Paddle is configured, and says so
-  await expect(p.getByRole("button", { name: /not open yet/ })).toBeDisabled();
-  await p.goto(url.slice(0, -3) + "abc");
-  await expect(p.getByText("Page not found")).toBeVisible();
   await p.goto("/pay/garbage");
   await expect(p.getByText("Page not found")).toBeVisible();
   await anon.close();

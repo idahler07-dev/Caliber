@@ -10,6 +10,7 @@ export function WaitlistButton({ tier, initialOn, label }: { tier: "PLUS" | "SEA
   const [on, setOn] = React.useState(initialOn);
   const [busy, setBusy] = React.useState(false);
   async function toggle() {
+    if (busy) return;
     setBusy(true);
     try {
       const res = await fetch("/api/waitlist", {
@@ -22,6 +23,8 @@ export function WaitlistButton({ tier, initialOn, label }: { tier: "PLUS" | "SEA
         return;
       }
       setOn(!on);
+    } catch {
+      toast.error("Could not save. Try again.");
     } finally {
       setBusy(false);
     }

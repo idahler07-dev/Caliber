@@ -6,6 +6,7 @@ import {
   GpaConverterTool,
   type ToolCollegeRow,
 } from "@/components/tools/gpa-converter-tool";
+import { resolveActiveTier } from "@/lib/tier";
 import { profileStrength } from "@/server/profile-strength";
 import { listCollegesForTools } from "@/server/colleges";
 import { getCurrentUser } from "@/server/session";
@@ -52,7 +53,7 @@ export default async function GpaConverterPage() {
         user={{
           name: user.profile?.preferredName ?? user.name ?? "Student",
           email: user.email,
-          tier: user.subscription?.tier ?? "FREE",
+          tier: resolveActiveTier(user.subscription),
           profilePercent: await profileStrength(user),
         }}
       >

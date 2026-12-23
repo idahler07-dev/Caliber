@@ -4,11 +4,7 @@ import { prisma } from "@/lib/db";
 import { isDisposableEmail, normalizeEmail } from "@/lib/disposable-emails";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { sendOtpEmail } from "@/server/mail";
-import {
-  checkAndIncrementRateLimit,
-  checkRateLimit,
-  resetRateLimit,
-} from "@/server/rate-limit";
+import { checkAndIncrementRateLimit } from "@/server/rate-limit";
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 30 * 1000;
@@ -22,10 +18,12 @@ const MAX_VERIFY_ATTEMPTS = 5;
 const emailSchema = z.string().email();
 
 function getOtpSecret(): string {
-  return (
-    process.env.AUTH_SECRET ??
-    "caliber-dev-otp-fallback-secret-change-in-production"
-  );
+  const secret = process.env.AUTH_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production" && process.env.VERCEL_ENV === "production") {
+    throw new Error("AUTH_SECRET is required for OTP hashing in production.");
+  }
+  return "caliber-dev-otp-fallback-secret-change-in-production";
 }
 
 export function hashOtp(email: string, code: string): string {
@@ -158,70 +156,104 @@ export async function verifyEmailOtp({
   }
 
   const verifyKey = `otp:verify:${email}`;
-  const currentLimit = await checkRateLimit({
-    key: verifyKey,
-    limit: MAX_VERIFY_ATTEMPTS,
-  });
-  if (!currentLimit.allowed) {
-    return { ok: false, reason: "rate_limited" };
-  }
-
   const identifier = otpIdentifier(email);
-  const tokenRecord = await prisma.verificationToken.findFirst({
-    where: { identifier },
-    orderBy: { expires: "desc" },
-  });
+  const now = new Date();
+  const nextReset = new Date(now.getTime() + VERIFY_WINDOW_MS);
 
-  if (!tokenRecord) {
-    await checkAndIncrementRateLimit({
-      key: verifyKey,
-      limit: MAX_VERIFY_ATTEMPTS,
-      windowMs: VERIFY_WINDOW_MS,
-    });
-    return { ok: false, reason: "invalid" };
-  }
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`rl:${verifyKey}`}::text))`;
 
-  if (tokenRecord.expires <= new Date()) {
-    await prisma.verificationToken.deleteMany({ where: { identifier } });
-    return { ok: false, reason: "expired" };
-  }
-
-  const expectedHash = hashOtp(email, code);
-  const a = Buffer.from(tokenRecord.token, "hex");
-  const b = Buffer.from(expectedHash, "hex");
-  const matches = a.length === b.length && crypto.timingSafeEqual(a, b);
-
-  if (!matches) {
-    const incremented = await checkAndIncrementRateLimit({
-      key: verifyKey,
-      limit: MAX_VERIFY_ATTEMPTS,
-      windowMs: VERIFY_WINDOW_MS,
-    });
-    if (!incremented.allowed) {
-      return { ok: false, reason: "rate_limited" };
+    const rl = await tx.rateLimit.findUnique({ where: { key: verifyKey } });
+    if (rl && rl.resetAt > now && rl.count >= MAX_VERIFY_ATTEMPTS) {
+      return { ok: false as const, reason: "rate_limited" as const };
     }
-    return { ok: false, reason: "invalid" };
-  }
 
-  await prisma.verificationToken.deleteMany({ where: { identifier } });
-  await resetRateLimit(verifyKey);
+    const recordFailure = async (): Promise<VerifyOtpResult> => {
+      if (!rl || rl.resetAt <= now) {
+        await tx.rateLimit.upsert({
+          where: { key: verifyKey },
+          create: { key: verifyKey, count: 1, resetAt: nextReset },
+          update: { count: 1, resetAt: nextReset },
+        });
+        return { ok: false, reason: "invalid" };
+      }
+      const updated = await tx.rateLimit.update({
+        where: { key: verifyKey },
+        data: { count: { increment: 1 } },
+      });
+      if (updated.count >= MAX_VERIFY_ATTEMPTS) {
+        return { ok: false, reason: "rate_limited" };
+      }
+      return { ok: false, reason: "invalid" };
+    };
 
-  const user = await prisma.user.upsert({
-    where: { email },
-    update: { emailVerified: new Date() },
-    create: {
-      email,
-      emailVerified: new Date(),
-      timeZone: "UTC",
-    },
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      image: true,
-      role: true,
-    },
+    const tokenRecord = await tx.verificationToken.findFirst({
+      where: { identifier },
+      orderBy: { expires: "desc" },
+    });
+
+    if (!tokenRecord) {
+      return recordFailure();
+    }
+
+    if (tokenRecord.expires <= now) {
+      await tx.verificationToken.deleteMany({ where: { identifier } });
+      return { ok: false as const, reason: "expired" as const };
+    }
+
+    const expectedHash = hashOtp(email, code);
+    const a = Buffer.from(tokenRecord.token, "hex");
+    const b = Buffer.from(expectedHash, "hex");
+    const matches = a.length === b.length && crypto.timingSafeEqual(a, b);
+
+    if (!matches) {
+      return recordFailure();
+    }
+
+    const consumed = await tx.verificationToken.deleteMany({
+      where: { identifier, token: tokenRecord.token },
+    });
+    if (consumed.count !== 1) {
+      return { ok: false as const, reason: "invalid" as const };
+    }
+    await tx.verificationToken.deleteMany({ where: { identifier } });
+    await tx.rateLimit.deleteMany({ where: { key: verifyKey } });
+
+    const existing = await tx.user.findUnique({
+      where: { email },
+      select: { id: true, deletedAt: true },
+    });
+    if (existing?.deletedAt) {
+      return { ok: false as const, reason: "invalid" as const };
+    }
+
+    const user = existing
+      ? await tx.user.update({
+          where: { id: existing.id },
+          data: { emailVerified: now },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            image: true,
+            role: true,
+          },
+        })
+      : await tx.user.create({
+          data: {
+            email,
+            emailVerified: now,
+            timeZone: "UTC",
+          },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            image: true,
+            role: true,
+          },
+        });
+
+    return { ok: true as const, user };
   });
-
-  return { ok: true, user };
 }

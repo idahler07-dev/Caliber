@@ -831,21 +831,22 @@ export function CollegeDetailView({
 
               <Card className="gap-2 p-6">
                 <Overline className="mb-0">Opt-in anonymized aid outcomes</Overline>
-                {college.anonymizedOutcomes.count > 0 ? (
+                {college.anonymizedOutcomes.avgAidUsd != null ||
+                college.anonymizedOutcomes.avgNetCostUsd != null ? (
                   <div className="space-y-1 text-sm text-ink-2">
                     <p>
                       Based on{" "}
                       <strong className="text-ink">
                         {college.anonymizedOutcomes.count}
                       </strong>{" "}
-                      anonymized admitted student package(s):
+                      anonymized admitted student packages:
                     </p>
                     <p>
-                      Average grant:{" "}
+                      Median grant:{" "}
                       <strong className="text-ink">
                         {formatUsd(college.anonymizedOutcomes.avgAidUsd)}
                       </strong>{" "}
-                      · Average net cost:{" "}
+                      · Median net cost:{" "}
                       <strong className="text-ink">
                         {formatUsd(college.anonymizedOutcomes.avgNetCostUsd)}
                       </strong>
@@ -853,7 +854,7 @@ export function CollegeDetailView({
                   </div>
                 ) : (
                   <p className="text-sm text-ink-2">
-                    No anonymized student aid packages have been shared for this college yet. Admitted Caliber students can optionally share theirs after decisions arrive.
+                    Aggregates appear once at least 5 admitted students share anonymized packages, to protect privacy.
                   </p>
                 )}
               </Card>

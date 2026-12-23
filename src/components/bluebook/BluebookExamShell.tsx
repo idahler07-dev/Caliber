@@ -8,6 +8,7 @@ import { BluebookReferenceModal } from "./BluebookReferenceModal";
 import "./bluebook.css";
 import { Flag, Pencil, Strikethrough } from "@/components/ui/icons";
 import { MathText } from "@/components/sat/math-text";
+import { isRichSatHtml } from "@/lib/sat/rich-html";
 
 type MorePanel = "help" | "shortcuts" | "assistive" | "break" | null;
 
@@ -95,12 +96,12 @@ export function BluebookExamShell({
   answersRef.current = answers;
 
   useEffect(() => {
-    // moduleEndsAt survives a reload: read it back if this module is still running
+    // moduleEndsAt survives a reload: read it back even if already expired so reload can't reset the clock
     const key = `bb-ends:${module.id}`;
     let ends = Date.now() + module.durationSeconds * 1000;
     try {
       const saved = Number(window.localStorage.getItem(key));
-      if (saved > Date.now() && saved <= ends) ends = saved;
+      if (Number.isFinite(saved) && saved > 0 && saved <= ends) ends = saved;
       else window.localStorage.setItem(key, String(ends));
     } catch {}
     endsAtRef.current = ends;
@@ -154,20 +155,19 @@ export function BluebookExamShell({
     return () => window.clearTimeout(id);
   }, [secondsLeft, untimed]);
 
-  // Close overlays on Escape
+  // Close only the topmost overlay on Escape
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setDirectionsOpen(false);
-        setNavigatorOpen(false);
-        setReferenceOpen(false);
-        setMoreOpen(false);
-        setMorePanel(null);
-      }
+      if (e.key !== "Escape") return;
+      if (morePanel) return setMorePanel(null);
+      if (moreOpen) return setMoreOpen(false);
+      if (referenceOpen) return setReferenceOpen(false);
+      if (directionsOpen) return setDirectionsOpen(false);
+      if (navigatorOpen) return setNavigatorOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [morePanel, moreOpen, referenceOpen, directionsOpen, navigatorOpen]);
 
   // Split-pane drag listeners
   const startResize = useCallback((e: React.PointerEvent) => {
@@ -298,10 +298,17 @@ export function BluebookExamShell({
     if (currentIndex > 0) setCurrentIndex((i) => i - 1);
   };
 
+  const anyOverlayOpen = directionsOpen || navigatorOpen || referenceOpen || moreOpen || Boolean(morePanel) || calculatorOpen;
+  const isRichPassage = isRichSatHtml(currentQuestion?.passage);
+
+  useEffect(() => {
+    if (isRichPassage && annotating) setAnnotating(false);
+  }, [isRichPassage, annotating]);
+
   // Keyboard shortcuts listed under More > Shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!e.altKey || stage !== "question") return;
+      if (!e.altKey || stage !== "question" || anyOverlayOpen) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       const k = e.key.toLowerCase();
@@ -403,10 +410,12 @@ export function BluebookExamShell({
           ) : (
             <button
               type="button"
-              className={`bb-tool-btn ${annotating ? "is-pressed" : ""}`}
+              className={`bb-tool-btn ${annotating && !isRichPassage ? "is-pressed" : ""}`}
               aria-label="Highlights and Notes"
-              aria-pressed={annotating}
-              onClick={() => setAnnotating((v) => !v)}
+              aria-pressed={annotating && !isRichPassage}
+              disabled={isRichPassage}
+              title={isRichPassage ? "Highlights & notes are unavailable for formatted passages" : undefined}
+              onClick={() => !isRichPassage && setAnnotating((v) => !v)}
             >
               <Pencil className="size-[18px]" aria-hidden="true" />
               <span>Highlights &amp; Notes</span>

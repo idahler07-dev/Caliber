@@ -14,8 +14,13 @@ export const metadata = { title: "Plan & billing" };
 
 type Tier = "FREE" | "PLUS" | "SEASON_PASS";
 
-export default async function PlanSettingsPage() {
-  const user = await requireCurrentUser("/settings/plan");
+export default async function PlanSettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ paid?: string; plan?: string }>;
+}) {
+  const [user, params] = await Promise.all([requireCurrentUser("/settings/plan"), searchParams]);
+  const paidBanner = params.paid === "1";
   const tier = (await getTier(user.id)) as Tier;
   const [sub, waits] = await Promise.all([
     prisma.subscription.findUnique({ where: { userId: user.id } }),
@@ -58,6 +63,17 @@ export default async function PlanSettingsPage() {
 
   return (
     <div className="space-y-6">
+      {paidBanner ? (
+        <div
+          role="status"
+          data-testid="paid-banner"
+          className="rounded-[12px] border border-ok-line bg-ok-bg/60 px-4 py-3 text-sm text-ink"
+        >
+          {tier !== "FREE"
+            ? "Your payment is confirmed and your plan is active."
+            : "Payment received. Your plan will update automatically as soon as Paddle confirms it."}
+        </div>
+      ) : null}
       <div className="grid gap-4 md:grid-cols-3">
         {plans.map((p) => {
           const current = p.id === tier;
@@ -102,7 +118,7 @@ export default async function PlanSettingsPage() {
       <p className="text-sm text-muted-foreground" data-testid="checkout-note">
         {open.PLUS || open.SEASON_PASS
           ? "Checkout is handled securely by Paddle."
-          : "Paid plans are not open yet. Regional pricing opens soon."}
+          : "Checkout is not open yet. Paid plans open soon."}
       </p>
     </div>
   );

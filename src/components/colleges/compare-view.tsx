@@ -18,6 +18,7 @@ import {
   CategoryTag,
   EmptyState,
 } from "@/components/ui/states";
+import { intlCostOfAttendance } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
 
@@ -34,11 +35,17 @@ export type CompareCollegeProp = {
   name: string;
   shortName: string | null;
   location: string;
+  control?: string | null;
   admitRate: number | null;
+  openAdmission?: boolean | null;
   sat25: number | null;
   sat75: number | null;
   testPolicy: TestPolicy;
   costOfAttendance: number | null;
+  tuitionInState?: number | null;
+  tuitionOutOfState?: number | null;
+  roomBoardOnCampus?: number | null;
+  booksSupplies?: number | null;
   intlAidPolicy: IntlAidPolicy;
   meetsFullNeedIntl: boolean | null;
   isfaaAccepted: boolean | null;
@@ -140,23 +147,36 @@ const DETAIL_ROWS: DetailRow[] = [
   { id: "deadline", label: "First deadline", render: (c) => c.earliestDeadline },
 ];
 
-const frac = (rate: number | null) => (rate == null ? null : rate > 1 ? rate / 100 : rate);
-const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+const frac = (rate: number | null) => {
+  if (rate == null || !Number.isFinite(rate) || rate < 0) return null;
+  const f = rate > 1 ? rate / 100 : rate;
+  return f > 1 ? 1 : f;
+};
+const money = (n: number) => (Number.isFinite(n) ? `$${Math.round(n).toLocaleString("en-US")}` : en.brand.notVerified);
+const costOf = (c: CompareCollegeProp) =>
+  intlCostOfAttendance({
+    control: c.control,
+    costOfAttendance: c.costOfAttendance,
+    tuitionInState: c.tuitionInState,
+    tuitionOutOfState: c.tuitionOutOfState,
+    roomBoardOnCampus: c.roomBoardOnCampus,
+    booksSupplies: c.booksSupplies,
+  });
 
 type Tone = "ok" | "warn" | "bad";
 const TONE_TEXT: Record<Tone, string> = { ok: "text-ok-ink", warn: "text-warn-ink", bad: "text-bad-ink" };
 
 /* One SAT scale for the whole page, so every bar can be read against the same ruler. */
 function axisMin(colleges: CompareCollegeProp[], you: number | null): 800 | 1000 {
-  const lows = colleges.flatMap((c) => (c.sat25 != null ? [c.sat25] : []));
-  if (you != null) lows.push(you);
+  const lows = colleges.flatMap((c) => (c.sat25 != null && Number.isFinite(c.sat25) ? [c.sat25] : []));
+  if (you != null && Number.isFinite(you)) lows.push(you);
   return lows.length > 0 && Math.min(...lows) < 1000 ? 800 : 1000;
 }
 const pct = (v: number, min: number) => ((Math.min(1600, Math.max(min, v)) - min) / (1600 - min)) * 100;
 const ticksFor = (min: number) => (min === 800 ? [800, 1200, 1600] : [1000, 1200, 1400, 1600]);
 
 function satVerdict(lo: number, hi: number, you: number | null): { text: string; tone: Tone } | null {
-  if (you == null) return null;
+  if (you == null || !Number.isFinite(you)) return null;
   if (you > hi) return { text: `${you - hi} above range`, tone: "ok" };
   if (you >= lo) return { text: "In range", tone: "ok" };
   return { text: `${lo - you} below range`, tone: lo - you <= 100 ? "warn" : "bad" };
@@ -179,7 +199,8 @@ const AID_VERDICT: Record<CompareCollegeProp["fit"]["affordabilityRisk"], { text
 };
 
 /** Admit rate is always one whole percent, the same on every page ("8%", "<1%"). */
-function admitText(rate: number | null): string | null {
+function admitText(rate: number | null, openAdmission?: boolean | null): string | null {
+  if (openAdmission === true) return "Open admission";
   const f = frac(rate);
   if (f == null || f <= 0) return null;
   const p = f * 100;
@@ -197,8 +218,12 @@ function winners(vals: { id: string; v: number }[], pick: "min" | "max"): Set<st
   return new Set(vals.filter((x) => x.v === target).map((x) => x.id));
 }
 function bestOf(colleges: CompareCollegeProp[]): Best {
-  const cost = colleges.flatMap((c) => (c.costOfAttendance != null ? [{ id: c.id, v: c.costOfAttendance }] : []));
+  const cost = colleges.flatMap((c) => {
+    const v = costOf(c);
+    return v != null ? [{ id: c.id, v }] : [];
+  });
   const admit = colleges.flatMap((c) => {
+    if (c.openAdmission === true) return [{ id: c.id, v: 100 }];
     const f = frac(c.admitRate);
     if (f == null || f <= 0) return [];
     const p = f * 100;
@@ -230,20 +255,28 @@ type Fact = {
 /* One fact for one college, so the laptop columns and the phone rows show exactly the same thing. */
 function keyFact(row: KeyRow, c: CompareCollegeProp, you: number | null, best: Best): Fact {
   if (row === "cost") {
+    const v = costOf(c);
     return {
-      value: c.costOfAttendance != null ? money(c.costOfAttendance) : null,
+      value: v != null ? money(v) : null,
       tag: best.cost.has(c.id) ? "Lowest" : undefined,
     };
   }
   if (row === "admit") {
-    const text = admitText(c.admitRate);
+    if (c.openAdmission === true) {
+      return { value: "Open admission", note: "Most get in", tag: best.admit.has(c.id) ? "Highest" : undefined };
+    }
+    const text = admitText(c.admitRate, c.openAdmission);
     const f = frac(c.admitRate);
     if (!text || f == null) return { value: null };
     return { value: text, note: selectivity(f * 100), tag: best.admit.has(c.id) ? "Highest" : undefined };
   }
   if (row === "sat") {
-    if (c.sat25 == null || c.sat75 == null) return { value: c.testPolicy === "TEST_BLIND" ? "Test-blind" : null };
-    return { value: `${c.sat25}–${c.sat75}`, range: { lo: c.sat25, hi: c.sat75 }, verdict: satVerdict(c.sat25, c.sat75, you) };
+    if (c.sat25 == null || c.sat75 == null || !Number.isFinite(c.sat25) || !Number.isFinite(c.sat75)) {
+      return { value: c.testPolicy === "TEST_BLIND" ? "Test-blind" : null };
+    }
+    const lo = Math.min(c.sat25, c.sat75);
+    const hi = Math.max(c.sat25, c.sat75);
+    return { value: `${lo}–${hi}`, range: { lo, hi }, verdict: satVerdict(lo, hi, you) };
   }
   /* Aid: the verdict is the answer, the college's policy the note under it. */
   const verdict = AID_VERDICT[c.fit.affordabilityRisk];

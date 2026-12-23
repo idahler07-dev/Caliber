@@ -20,8 +20,20 @@ export function placeAnnotation(list: Annotation[], next: Annotation): Annotatio
       out.push(a);
       continue;
     }
-    if (a.start < next.start) out.push({ ...a, id: `${a.id}l`, end: next.start });
-    if (a.end > next.end) out.push({ ...a, id: `${a.id}r`, start: next.end });
+    let hadLeft = false;
+    if (a.start < next.start) {
+      out.push({ ...a, id: `${a.id}l`, end: next.start });
+      hadLeft = true;
+    }
+    if (a.end > next.end) {
+      if (hadLeft) {
+        const rest = { ...a };
+        delete rest.note;
+        out.push({ ...rest, id: `${a.id}r`, start: next.end });
+      } else {
+        out.push({ ...a, id: `${a.id}r`, start: next.end });
+      }
+    }
   }
   return [...out, next].sort((x, y) => x.start - y.start);
 }

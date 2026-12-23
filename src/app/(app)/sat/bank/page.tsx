@@ -72,7 +72,7 @@ export default async function SatBankPage() {
         <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-ink md:text-[32px] md:leading-10">Question bank</h1>
       </div>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         <BankCard href="/sat/bank/caliber" title={BANKS.caliber.title} line={BANKS.caliber.line} {...bankStats("caliber")} art={<CaliberArt className="h-full w-full" />} />
         {showCb ? (
           <BankCard href="/sat/bank/college-board" title={BANKS["college-board"].title} line={BANKS["college-board"].line} {...bankStats("cb")} art={<OfficialArt className="h-full w-full" />} />
@@ -92,7 +92,7 @@ export default async function SatBankPage() {
                 </span>
               </>
             );
-            const cls = cn("flex flex-col px-5 py-4", i % 2 === 1 && "border-l border-line", i >= 2 && "border-t border-line md:border-t-0", i === 2 && "md:border-l");
+            const cls = cn("flex min-w-0 flex-col px-5 py-4", i % 2 === 1 && "border-l border-line", i >= 2 && "border-t border-line md:border-t-0", i === 2 && "md:border-l");
             return s.href ? (
               <Link key={s.label} href={s.href} className={cn(cls, "no-underline transition-colors hover:bg-surface-2")}>
                 {inner}
@@ -105,9 +105,9 @@ export default async function SatBankPage() {
           })}
         </div>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           {(["RW", "MATH"] as const).map((sec) => (
-            <div key={sec} className={cn(CARD, "p-5")}>
+            <div key={sec} className={cn(CARD, "min-w-0 p-5")}>
               <h3 className="text-[15px] font-medium text-ink">{sec === "RW" ? "Reading and Writing" : "Math"}</h3>
               <p className="text-[13px] text-ink-muted">Accuracy by domain</p>
               <ul className="mt-3 flex flex-col">

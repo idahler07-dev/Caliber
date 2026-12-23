@@ -12,7 +12,7 @@ import { HomeHero } from "@/components/home/hero";
 import { buildAdmissionsRoadmap } from "@/lib/admissions/evaluation";
 import { computeProfileCompletion } from "@/lib/admissions/profile";
 import { evaluateCollegeFit, type CollegeFitInput, type StudentFitInput } from "@/lib/admissions/suggestions";
-import { daysLeft } from "@/lib/deadlines";
+import { daysLeft, safeTimeZone } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
 import { cn } from "@/lib/utils";
 import { loadAdmissionsSignals, toEvaluationInput } from "@/server/admissions";
@@ -35,15 +35,16 @@ import { requireCurrentUser } from "@/server/session";
 export const dynamic = "force-dynamic";
 
 function clock(timeZone: string) {
-  let tz = timeZone || "UTC";
-  try {
-    Intl.DateTimeFormat(undefined, { timeZone: tz });
-  } catch {
-    tz = "UTC";
-  }
+  const tz = safeTimeZone(timeZone, "UTC");
   const hour = Number(formatInTimeZone(new Date(), tz, "H"));
   const greeting = hour < 5 ? "Good evening" : hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   return { greeting, dateLabel: formatInTimeZone(new Date(), tz, "EEEE, MMMM d"), tz };
+}
+
+function daysUntilUtcDate(target: Date, now: Date, studentTimeZone: string): number {
+  const [ty, tm, td] = formatInTimeZone(target, "UTC", "yyyy-MM-dd").split("-").map(Number);
+  const [ny, nm, nd] = formatInTimeZone(now, studentTimeZone, "yyyy-MM-dd").split("-").map(Number);
+  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(ny, nm - 1, nd)) / 86_400_000);
 }
 
 const CARD = "overflow-hidden rounded-[16px] border border-line bg-surface";
@@ -88,7 +89,8 @@ export default async function HomePage() {
     .filter((d) => !d.completed && d.dueAt.getTime() >= now.getTime() - 86_400_000)
     .map((d) => ({ id: d.id, title: d.title, category: d.category === "application" ? "Application" : d.category, days: daysLeft(d.dueAt, now, tz), date: d.dueAt }));
   const upcoming = (tracked.length ? tracked : listRounds.rows.map((d) => ({ id: d.id, title: d.title, category: d.category, days: daysLeft(d.dueAt, now, tz), date: d.dueAt }))).slice(0, 4);
-  const satDate = user.profile?.satTestDate && user.profile.satTestDate.getTime() > now.getTime() ? user.profile.satTestDate : null;
+  const satDays = user.profile?.satTestDate ? daysUntilUtcDate(user.profile.satTestDate, now, tz) : null;
+  const satDate = user.profile?.satTestDate && satDays !== null && satDays >= 0 ? user.profile.satTestDate : null;
 
   const setup = computeProfileCompletion({
     ageConfirmedAt: user.ageConfirmedAt,
@@ -116,6 +118,7 @@ export default async function HomePage() {
     gpaNormalized4: user.profile?.gpaNormalized4 ?? null,
     intendedMajor: user.profile?.intendedMajor ?? null,
     budgetBand: user.profile?.budgetBand ?? null,
+    budgetUsd: user.profile?.budgetUsd ?? null,
     country: user.profile?.country ?? null,
     preferredSize: user.preference?.preferredSize ?? null,
     preferredSetting: user.preference?.preferredSetting ?? null,
@@ -135,10 +138,15 @@ export default async function HomePage() {
       setting: c.setting,
       size: c.size,
       admitRate: c.admitRate,
+      openAdmission: c.openAdmission,
       sat25: c.sat25,
       sat75: c.sat75,
       gpaAvg: c.gpaAvg,
       costOfAttendance: c.costOfAttendance,
+      tuitionInState: c.tuitionInState,
+      tuitionOutOfState: c.tuition,
+      roomBoardOnCampus: c.roomBoardOnCampus,
+      booksSupplies: c.booksSupplies,
       testPolicy: c.testPolicy,
       popularMajors: c.popularMajors,
       aid: c.aid
@@ -207,11 +215,11 @@ export default async function HomePage() {
               <>
                 <p className="mt-1 flex items-baseline gap-1.5">
                   <span className="num text-[30px] leading-9 font-semibold tracking-[-0.03em] text-ink">
-                    <CountUp to={Math.max(0, daysLeft(satDate, now, tz))} />
+                    <CountUp to={Math.max(0, satDays ?? 0)} />
                   </span>
                   <span className="text-[15px] text-ink-muted">days</span>
                 </p>
-                <p className="num text-[14px] text-ink-2">{formatInTimeZone(satDate, tz, "EEEE, MMMM d")}</p>
+                <p className="num text-[14px] text-ink-2">{formatInTimeZone(satDate, "UTC", "EEEE, MMMM d")}</p>
               </>
             ) : (
               <>

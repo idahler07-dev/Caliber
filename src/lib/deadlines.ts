@@ -22,6 +22,28 @@ const US_ZONE_ABBR: Record<string, string> = {
   "Pacific/Honolulu": "HT",
 };
 
+/** Returns a valid IANA time zone, falling back to fallback (default "UTC"). */
+export function safeTimeZone(
+  tz: string | null | undefined,
+  fallback = "UTC",
+): string {
+  const candidate = (tz ?? "").trim();
+  if (candidate) {
+    try {
+      Intl.DateTimeFormat(undefined, { timeZone: candidate });
+      return candidate;
+    } catch {
+      // fall through to fallback
+    }
+  }
+  try {
+    Intl.DateTimeFormat(undefined, { timeZone: fallback });
+    return fallback;
+  } catch {
+    return "UTC";
+  }
+}
+
 function zoneLabel(timeZone: string, at: Date): string {
   if (US_ZONE_ABBR[timeZone]) {
     return US_ZONE_ABBR[timeZone];
@@ -34,21 +56,23 @@ export function formatDeadline(
   collegeTimeZone: string,
   studentTimeZone: string,
 ): string {
+  const safeCollegeTz = safeTimeZone(collegeTimeZone, "America/New_York");
+  const safeStudentTz = safeTimeZone(studentTimeZone, "UTC");
   const collegeDateTime = formatInTimeZone(
     at,
-    collegeTimeZone,
+    safeCollegeTz,
     "MMM d, h:mm a",
     { locale: enUS },
   );
-  const collegePart = `${collegeDateTime} ${zoneLabel(collegeTimeZone, at)}`;
+  const collegePart = `${collegeDateTime} ${zoneLabel(safeCollegeTz, at)}`;
 
-  if (collegeTimeZone === studentTimeZone) {
+  if (safeCollegeTz === safeStudentTz) {
     return `${collegePart} (your time)`;
   }
 
   const studentDateTime = formatInTimeZone(
     at,
-    studentTimeZone,
+    safeStudentTz,
     "MMM d, h:mm a",
     { locale: enUS },
   );
@@ -61,7 +85,7 @@ export function resolveRoundDeadline(
   collegeTimeZone: string,
   studentTimeZone: string,
 ): { at: Date; effectiveTimeZone: string; display: string } {
-  const safeStudentTz = studentTimeZone || "UTC";
+  const safeStudentTz = safeTimeZone(studentTimeZone, "UTC");
 
   if (timeRule === "US_EASTERN") {
     const effectiveTimeZone = "America/New_York";
@@ -73,7 +97,7 @@ export function resolveRoundDeadline(
   }
 
   if (timeRule === "COLLEGE_LOCAL") {
-    const effectiveTimeZone = collegeTimeZone || "America/New_York";
+    const effectiveTimeZone = safeTimeZone(collegeTimeZone, "America/New_York");
     return {
       at: roundDate,
       effectiveTimeZone,
@@ -82,7 +106,7 @@ export function resolveRoundDeadline(
   }
 
   // APPLICANT_LOCAL: 11:59 PM on the advertised calendar date in the student's own zone.
-  const sourceTz = collegeTimeZone || "America/New_York";
+  const sourceTz = safeTimeZone(collegeTimeZone, "America/New_York");
   const ymd = formatInTimeZone(roundDate, sourceTz, "yyyy-MM-dd", {
     locale: enUS,
   });
@@ -99,7 +123,7 @@ export function resolveRoundDeadline(
 }
 
 function calendarDayUtcMs(date: Date, timeZone: string): number {
-  const ymd = formatInTimeZone(date, timeZone, "yyyy-MM-dd", {
+  const ymd = formatInTimeZone(date, safeTimeZone(timeZone, "UTC"), "yyyy-MM-dd", {
     locale: enUS,
   });
   const [y, m, d] = ymd.split("-").map(Number);
@@ -111,13 +135,14 @@ export function daysLeft(
   now: Date,
   studentTimeZone: string,
 ): number {
-  const atDay = calendarDayUtcMs(at, studentTimeZone || "UTC");
-  const nowDay = calendarDayUtcMs(now, studentTimeZone || "UTC");
+  const safeStudentTz = safeTimeZone(studentTimeZone, "UTC");
+  const atDay = calendarDayUtcMs(at, safeStudentTz);
+  const nowDay = calendarDayUtcMs(now, safeStudentTz);
   return Math.round((atDay - nowDay) / DAY_MS);
 }
 
 export function urgency(days: number): Urgency {
-  if (days < 3) return "red";
+  if (days <= 3) return "red";
   if (days < 14) return "amber";
   return "normal";
 }

@@ -18,7 +18,7 @@ const SOURCES: { value: Source; text: string }[] = [
 ];
 
 /* A short sample so a visitor on a phone can see the score without pasting a draft. Written for Caliber. */
-const SAMPLE = `My grandmother counts every receipt twice. When I was nine I thought she did not trust the shopkeepers in our Tashkent bazaar. Last winter, helping her sort a shoebox of them, I asked why.
+const SAMPLE = `My grandmother counts every receipt twice. When I was nine I thought she did not trust the shopkeepers at our neighborhood market. Last winter, helping her sort a shoebox of them, I asked why.
 
 "The first count is for the money," she said. "The second is for remembering what we needed."
 

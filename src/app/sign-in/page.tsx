@@ -9,10 +9,14 @@ export const dynamic = "force-dynamic";
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; email?: string }>;
+  searchParams: Promise<{ next?: string; email?: string; plan?: string }>;
 }) {
   const params = await searchParams;
-  const nextPath = safeNextPath(params.next, "/home");
+  const planFallback =
+    params.plan === "plus" || params.plan === "pass"
+      ? `/settings/plan?plan=${params.plan}`
+      : "/home";
+  const nextPath = safeNextPath(params.next, planFallback);
 
   const existingUser = await getCurrentUser();
   if (existingUser) {

@@ -152,11 +152,12 @@ def _replace_one_mfenced(match: re.Match[str]) -> str:
     inner = match.group(2)
     open_ch = _attr_val(attrs, "open", "(")
     close_ch = _attr_val(attrs, "close", ")")
-    seps = _attr_val(attrs, "separators", ",")
-    if seps == "":
-        sep_list: list[str] = []
+    has_seps_attr = re.search(r"\bseparators\s*=", attrs, re.I) is not None
+    if has_seps_attr:
+        seps = _attr_val(attrs, "separators", "")
+        sep_list = [ch for ch in seps if not ch.isspace()]
     else:
-        sep_list = [ch for ch in seps if not ch.isspace()] or [","]
+        sep_list = [","]
 
     children = _split_top_level_elements(inner)
     pieces: list[str] = []
@@ -165,7 +166,10 @@ def _replace_one_mfenced(match: re.Match[str]) -> str:
     for idx, child in enumerate(children):
         if idx > 0 and sep_list:
             sep = sep_list[min(idx - 1, len(sep_list) - 1)]
-            pieces.append(f"<mo>{html.escape(sep)}</mo>")
+            prev_is_sep = re.fullmatch(r"\s*<mo[^>]*>\s*[,;]\s*</mo>\s*", children[idx - 1], re.I) is not None
+            curr_is_sep = re.fullmatch(r"\s*<mo[^>]*>\s*[,;]\s*</mo>\s*", child, re.I) is not None
+            if not prev_is_sep and not curr_is_sep:
+                pieces.append(f"<mo>{html.escape(sep)}</mo>")
         pieces.append(child)
     if close_ch:
         pieces.append(f"<mo>{html.escape(close_ch)}</mo>")
@@ -194,6 +198,28 @@ def normalize_svg_tag(match: re.Match[str]) -> str:
     return f"<svg{attrs}>"
 
 
+_STRUCTURAL_TAGS = {
+    "p", "div", "table", "thead", "tbody", "tfoot", "tr", "th", "td",
+    "ul", "ol", "li", "figure", "figcaption", "blockquote", "br", "hr",
+    "svg", "g", "defs", "clippath", "marker", "lineargradient", "radialgradient",
+    "math", "mrow", "mfrac", "msqrt", "mroot", "msup", "msub", "msubsup",
+    "mover", "munder", "munderover", "mtable", "mtr", "mtd", "colgroup", "col",
+}
+
+
+def _collapse_intertag_ws(s: str) -> str:
+    """Drop whitespace between structural tags, but preserve a single space between inline tags."""
+    pattern = re.compile(r"(<(/?)([a-zA-Z0-9:_-]+)(?:[^>]*)>)(\s+)(?=<(/?)([a-zA-Z0-9:_-]+))")
+
+    def repl(m: re.Match[str]) -> str:
+        left_tag = m.group(3).lower()
+        right_tag = m.group(6).lower()
+        sep = "" if (left_tag in _STRUCTURAL_TAGS or right_tag in _STRUCTURAL_TAGS) else " "
+        return f"{m.group(1)}{sep}"
+
+    return pattern.sub(repl, s)
+
+
 def sanitize_html(raw: str | None) -> str:
     if not raw:
         return ""
@@ -209,9 +235,8 @@ def sanitize_html(raw: str | None) -> str:
     s = re.sub(r"<svg\b([^>]*)>", normalize_svg_tag, s, flags=re.I)
     # Remove xmlns noise on inner divs/tables if present while preserving SVG xmlns.
     s = re.sub(r'\s+xmlns="http://www\.imsglobal\.org/[^"]*"', "", s, flags=re.I)
-    # Strip redundant text-align / font-size / width inline styles only on <p> and <span> that don't affect layout semantics.
-    s = re.sub(r">\s+<", "><", s)
     s = s.replace("\r\n", "\n").replace("\r", "\n")
+    s = _collapse_intertag_ws(s)
     s = re.sub(r"[ \t]+", " ", s)
     s = re.sub(r"\n+", "\n", s)
     return s.strip()
@@ -233,16 +258,20 @@ def unwrap_outer_p(fragment: str) -> str:
 def has_visible_content(fragment: str) -> bool:
     if not fragment:
         return False
-    if re.search(r"<(?:svg|img|math|table)\b", fragment, re.I):
+    if re.search(r"""<img\b[^>]*\bsrc\s*=\s*["']data:image/(?:png|jpe?g|gif|webp);base64,[^"']+["']""", fragment, re.I):
         return True
-    plain = html.unescape(re.sub(r"<[^>]+>", "", fragment)).replace("\xa0", " ").strip()
+    if re.search(r"<svg\b[\s\S]*?<(?:path|circle|ellipse|rect|line|polyline|polygon|text)\b", fragment, re.I):
+        return True
+    if re.search(r"""<math\b[^>]*\balttext\s*=\s*["'][^"']*\S[^"']*["']""", fragment, re.I):
+        return True
+    plain = html.unescape(re.sub(r"</?[a-zA-Z][a-zA-Z0-9:_-]*(?:\s[^>]*)?/?>", "", fragment)).replace("\xa0", " ").strip()
     return len(plain) > 0
 
 
 def _strip_tags_keep_alt(fragment: str) -> str:
     s = re.sub(r"""<math\b[^>]*alttext\s*=\s*["']([^"']*)["'][^>]*>.*?</math>""", r" \1 ", fragment, flags=re.I | re.S)
     s = re.sub(r"""<img\b[^>]*alt\s*=\s*["']([^"']*)["'][^>]*>""", r" \1 ", s, flags=re.I)
-    s = re.sub(r"<[^>]+>", " ", s)
+    s = re.sub(r"</?[a-zA-Z][a-zA-Z0-9:_-]*(?:\s[^>]*)?/?>", " ", s)
     return html.unescape(s).replace("\xa0", " ")
 
 
@@ -260,8 +289,9 @@ _DENOMS = {
 
 
 def _parse_alt_value(alt: str) -> str | None:
-    t = alt.strip().lower()
-    if re.match(r"^-?\d+(?:\.\d+)?(?:/\d+)?$", t):
+    t = alt.strip().lower().replace("\u2212", "-").replace("\u2013", "-")
+    t = re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", t)
+    if re.match(r"^-?(?:\d+/\d+|\d*\.\d+|\d+)$", t):
         return t
     m = re.match(r"^(negative\s+)?(\w+)\s+(halves|half|thirds?|fourths?|quarters?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?)$", t)
     if m and m.group(2) in _WORD_NUMS:
@@ -270,9 +300,14 @@ def _parse_alt_value(alt: str) -> str | None:
     return None
 
 
+def _normalize_spr_plain(text: str) -> str:
+    s = text.replace("\u2212", "-").replace("\u2013", "-")
+    s = re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def extract_ibn_spr_answer(rationale_html: str) -> str | None:
-    plain = _strip_tags_keep_alt(rationale_html)
-    plain = re.sub(r"\s+", " ", plain).strip()
+    plain = _normalize_spr_plain(_strip_tags_keep_alt(rationale_html))
 
     # Pattern 1: "Note that 3/2 and 1.5 are examples of ways to enter a correct answer."
     examples_match = re.search(
@@ -297,9 +332,13 @@ def extract_ibn_spr_answer(rationale_html: str) -> str | None:
             return ", ".join(dict.fromkeys(vals))
 
     # Pattern 3: leading img alt right after "The correct answer is "
-    img_m = re.search(r"The correct answer is\s*<span[^>]*>\s*<img\b[^>]*alt=\"([^\"]+)\"", rationale_html, re.I)
+    img_m = re.search(
+        r"""The correct answer is\s*(?:<span[^>]*>\s*)?<img\b[^>]*\balt\s*=\s*(?:"([^"]+)"|'([^']+)')""",
+        rationale_html,
+        re.I,
+    )
     if img_m:
-        parsed = _parse_alt_value(img_m.group(1))
+        parsed = _parse_alt_value(img_m.group(1) or img_m.group(2) or "")
         if parsed:
             return parsed
 
