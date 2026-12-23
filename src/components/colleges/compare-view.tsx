@@ -19,6 +19,7 @@ import {
   CategoryTag,
   EmptyState,
 } from "@/components/ui/states";
+import { formatAdmitRate } from "@/lib/college-format";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
 
@@ -56,15 +57,6 @@ export type CompareCollegeProp = {
     affordabilityRisk: AffordabilityRisk;
   };
 };
-
-function formatAdmitOneIn(rate: number | null): string {
-  if (rate == null || rate <= 0) return en.brand.notVerified;
-  const frac = rate > 1 ? rate / 100 : rate;
-  if (frac <= 0) return en.brand.notVerified;
-  if (frac >= 0.67) return `${Math.round(frac * 100)}%`;
-  const denom = Math.max(1, Math.round(1 / frac));
-  return `1 in ${denom}`;
-}
 
 function formatAidPolicy(p: IntlAidPolicy): string {
   switch (p) {
@@ -113,6 +105,7 @@ function formatBool(v: boolean | null): string {
 type CompareRowDef = {
   id: string;
   label: string;
+  shortLabel?: string;
   keyForDiff: (c: CompareCollegeProp) => string;
   score?: (c: CompareCollegeProp) => number | null;
   prefer?: "max" | "min";
@@ -129,7 +122,7 @@ const COMPARE_ROWS: CompareRowDef[] = [
     render: (c) => (
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <CategoryTag category={c.fit.category} />
+          <CategoryTag category={c.fit.category} className="max-sm:px-1.5 max-sm:text-xs" />
           {c.fit.fitScore !== null ? (
             <span className="font-semibold tabular-nums">{c.fit.fitScore}%</span>
           ) : null}
@@ -145,23 +138,26 @@ const COMPARE_ROWS: CompareRowDef[] = [
   {
     id: "affordability",
     label: "Affordability risk",
+    shortLabel: "Cost risk",
     keyForDiff: (c) => c.fit.affordabilityRisk,
-    render: (c) => <AffordabilityBadge risk={c.fit.affordabilityRisk} />,
+    render: (c) => <AffordabilityBadge risk={c.fit.affordabilityRisk} className="max-sm:items-baseline max-sm:gap-1 max-sm:text-xs max-sm:whitespace-normal max-sm:[&>span]:shrink-0" />,
   },
   {
     id: "admit",
     label: "Admission rate",
+    shortLabel: "Admit rate",
     keyForDiff: (c) =>
-      c.admitRate !== null ? String(Math.round(c.admitRate * 100)) : "na",
+      formatAdmitRate(c.admitRate) ?? "na",
     score: (c) => (c.admitRate !== null ? (c.admitRate > 1 ? c.admitRate / 100 : c.admitRate) : null),
     prefer: "max",
     render: (c) => (
-      <span className="tabular-nums">{formatAdmitOneIn(c.admitRate)}</span>
+      <span className="tabular-nums">{formatAdmitRate(c.admitRate) ?? en.brand.notVerified}</span>
     ),
   },
   {
     id: "sat",
     label: "SAT middle 50%",
+    shortLabel: "SAT 25–75%",
     keyForDiff: (c) =>
       `${c.sat25 ?? ""}-${c.sat75 ?? ""}:${c.testPolicy}`,
     render: (c) => (
@@ -231,12 +227,14 @@ const COMPARE_ROWS: CompareRowDef[] = [
   {
     id: "platform",
     label: "Application platform",
+    shortLabel: "Platform",
     keyForDiff: (c) => String(c.platform ?? "na"),
     render: (c) => formatPlatform(c.platform),
   },
   {
     id: "supplements",
     label: "Supplemental essays",
+    shortLabel: "Extra essays",
     keyForDiff: (c) => String(c.supplementCount ?? "na"),
     score: (c) => c.supplementCount,
     prefer: "min",
@@ -248,6 +246,7 @@ const COMPARE_ROWS: CompareRowDef[] = [
   {
     id: "english",
     label: "English proof & waiver",
+    shortLabel: "English test & waiver",
     keyForDiff: (c) => c.englishSummary,
     render: (c) => c.englishSummary,
   },
@@ -366,35 +365,40 @@ export function CompareView({
             Show differences only ({differentRows.length})
           </label>
         )}
-        <div role="region" aria-label="College comparison" tabIndex={0} className="overflow-x-auto rounded-2xl border border-line bg-surface">
-          <table className="w-full min-w-[640px] max-sm:min-w-full border-collapse text-left text-sm">
+        {colleges.length > 2 && <p className="text-xs text-ink-2 sm:hidden">Swipe to compare all {colleges.length} colleges.</p>}
+        <div role="region" aria-label="College comparison" tabIndex={0} className="@container min-w-0 overflow-x-auto rounded-2xl border border-line bg-surface">
+          <table
+            className="w-full border-collapse text-left text-sm max-sm:w-[var(--comparison-width)] max-sm:table-fixed max-sm:text-[13px] max-sm:leading-5 max-sm:[overflow-wrap:anywhere] sm:min-w-[640px]"
+            style={{ "--comparison-width": `${30 + Math.max(2, colleges.length) * 35}%` } as React.CSSProperties}
+          >
             <thead>
               <tr className="border-b align-top">
-                <th className="sticky left-0 z-10 w-48 border-r border-line bg-paper px-5 py-4 max-sm:w-28 max-sm:px-2 text-[13px] font-medium text-muted-foreground">
+                <th className="sticky left-0 z-10 w-48 border-r border-line bg-paper px-5 py-4 max-sm:w-[30cqw] max-sm:px-1.5 text-[13px] font-medium text-muted-foreground">
                   Fact
                 </th>
                 {colleges.map((c) => (
-                  <th key={c.id} className="min-w-[204px] px-4 py-4 max-sm:min-w-[178px] max-sm:px-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex min-w-0 items-start gap-2.5">
-                        <CollegeLogo name={c.name} size={36} className="mt-0.5 max-sm:hidden" />
-                        <div className="min-w-0">
+                  <th key={c.id} className="px-1.5 py-2 sm:min-w-[204px] sm:px-4 sm:py-4">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-start sm:gap-2">
+                      <CollegeLogo name={c.name} slug={c.slug} size={32} />
+                      <div className="min-w-0 max-sm:col-span-2 max-sm:row-start-2">
                           <Link
                             href={`/colleges/${c.slug}`}
-                            className="block font-medium text-ink no-underline underline-offset-4 hover:underline"
+                            title={c.name}
+                            aria-label={c.name}
+                            className="block font-semibold text-ink no-underline underline-offset-4 hover:underline max-sm:line-clamp-2"
                           >
-                            {c.name}
+                            <span className="sm:hidden">{c.shortName || c.name}</span>
+                            <span className="max-sm:hidden">{c.name}</span>
                           </Link>
-                          <div className="text-[13px] font-normal text-muted-foreground">
+                          <div className="text-[13px] font-normal text-muted-foreground max-sm:hidden">
                             {c.location}
                           </div>
-                        </div>
                       </div>
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="min-h-11 min-w-11 shrink-0"
+                        className="min-h-11 min-w-11 shrink-0 max-sm:col-start-2 max-sm:row-start-1"
                         aria-label={`Remove ${c.name} from comparison`}
                         onClick={() => handleRemove(c.slug)}
                       >
@@ -417,7 +421,12 @@ export function CompareView({
                       scope="row"
                       className="sticky left-0 border-r border-line bg-paper px-5 py-3 align-top font-normal text-ink-2 max-sm:px-2 max-sm:text-xs"
                     >
-                      {row.label}
+                      {row.shortLabel ? (
+                        <>
+                          <span className="sm:hidden">{row.shortLabel}</span>
+                          <span className="max-sm:hidden">{row.label}</span>
+                        </>
+                      ) : row.label}
                     </th>
                     {colleges.map((c) => {
                       const isBest = best?.has(c.slug);
@@ -425,7 +434,7 @@ export function CompareView({
                         <td
                           key={c.id}
                           className={cn(
-                            "px-4 py-3 align-top tabular-nums max-sm:px-2",
+                            "px-4 py-3 align-top tabular-nums max-sm:px-1.5",
                             best
                               ? isBest
                                 ? "font-medium text-ink"

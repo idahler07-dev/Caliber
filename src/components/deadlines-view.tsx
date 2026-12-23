@@ -17,6 +17,7 @@ export type DeadlineItemProp = {
   month: string;
   day: string;
   display: string;
+  sourceDisplay: string | null;
   days: number;
   level: "normal" | "amber" | "red";
   slug: string | null;
@@ -193,8 +194,13 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
                         d.completed && "line-through decoration-ink-2",
                       )}
                     >
-                      {d.display}
+                      {d.display} your time
                     </span>
+                    {d.sourceDisplay && (
+                      <span className="mt-0.5 block text-xs text-ink-muted tabular-nums">
+                        {d.category === "custom" ? "Original" : "College"} · {d.sourceDisplay}
+                      </span>
+                    )}
                   </div>
                   <span
                     className={cn(

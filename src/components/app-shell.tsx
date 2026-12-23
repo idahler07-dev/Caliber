@@ -313,7 +313,9 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
       </header>
 
       <div className="flex md:h-dvh">
+        {/* Snap at the responsive breakpoint. Animate only intentional toggles. */}
         <Sidebar
+          key={wide ? "desktop" : "tablet"}
           user={user}
           initials={initials}
           pathname={pathname}
@@ -623,7 +625,7 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                 <div
                   className={cn(
                     "invisible absolute left-full z-50 w-[200px] rounded-xl border border-line bg-surface p-1 opacity-0 shadow-[var(--shadow-md)]",
-                    "transition-[opacity,visibility] duration-100 group-focus-within/link:visible group-focus-within/link:opacity-100 group-hover/link:visible group-hover/link:opacity-100 group-hover/link:delay-[120ms]",
+                    "transition-[opacity,visibility] duration-100 delay-100 group-focus-within/link:visible group-focus-within/link:opacity-100 group-focus-within/link:delay-0 group-hover/link:visible group-hover/link:opacity-100 group-hover/link:delay-0",
                     item.href === "/sat" ? "bottom-0" : "top-0",
                   )}
                 >
@@ -646,8 +648,8 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                 <Tip>{item.label}</Tip>
               )
             ) : null}
-            <AnimatePresence initial={false}>
-              {!rail && inside && item.children ? (
+            {!rail && <AnimatePresence initial={false}>
+              {inside && item.children ? (
                 <motion.ul
                   initial={still ? false : { height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
@@ -682,7 +684,7 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                   })}
                 </motion.ul>
               ) : null}
-            </AnimatePresence>
+            </AnimatePresence>}
           </li>
         );
       })}

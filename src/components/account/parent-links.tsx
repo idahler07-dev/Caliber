@@ -57,7 +57,7 @@ export function ParentLinks({ links }: { links: LinkRow[] }) {
           </div>
         ) : null}
       </Card>
-      <Card className="gap-1 py-2 empty:hidden">
+      <Card className={cn("gap-1 py-2", links.length === 0 && "hidden")}>
         <ul className="flex flex-col divide-y" data-testid="parent-links">
           {links.map((l) => {
             const expired = new Date(l.expiresAt).getTime() <= now;

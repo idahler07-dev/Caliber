@@ -9,7 +9,6 @@ import { Grow } from "@/components/ui/bento";
 import type { AidFormStatus, DeadlineState } from "@/lib/admissions/tracker";
 import { nextStatuses, statusLabel } from "@/lib/admissions/tracker";
 import { cn } from "@/lib/utils";
-import { FeaturePrompt } from "@/components/ui/feature-prompt";
 import { Calendar, Pencil, Wallet } from "@/components/ui/icons";
 import { SectionHead } from "@/components/ui/section-head";
 import { Button } from "@/components/ui/button";
@@ -369,7 +368,20 @@ export function ApplicationsView({
       ) : null}
 
       {applications.length === 0 && startable.length === 0 ? (
-        <FeaturePrompt art="apply" title="Start your first application" body="Save a college to get a checklist for its deadlines, essays and aid forms." href="/colleges/explore" label="Explore colleges" />
+        <section className="grid items-center gap-5 rounded-2xl border border-line p-5 sm:grid-cols-2 sm:p-7">
+          <div>
+            <h2 className="text-[22px] font-semibold leading-tight tracking-tight">Start your first application</h2>
+            <Button asChild className="mt-4 min-h-11"><Link href="/colleges/explore">Explore colleges</Link></Button>
+          </div>
+          <ol className="space-y-3 border-line text-sm max-sm:border-t max-sm:pt-4 sm:border-l sm:pl-6">
+            {["Save a college to your list", "Choose an application round", "Track essays, aid forms and deadlines"].map((step, i) => (
+              <li className="flex items-center gap-3" key={step}>
+                <span className={cn("grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold", i === 0 ? "bg-ink text-white" : "bg-surface-2 text-ink-2")}>{i+1}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </section>
       ) : null}
       {applications.length === 0 ? <Inside /> : null}
 

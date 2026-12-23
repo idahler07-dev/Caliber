@@ -1,7 +1,7 @@
 import { formatInTimeZone } from "date-fns-tz";
 import { PageHeader } from "@/components/ui/layout";
 import { DeadlinesView, type DeadlineItemProp } from "@/components/deadlines-view";
-import { daysLeft, formatDeadline, urgency } from "@/lib/deadlines";
+import { daysLeft, urgency } from "@/lib/deadlines";
 import { listDeadlines, syncApplicationDeadlines } from "@/server/deadlines";
 import { requireCurrentUser } from "@/server/session";
 
@@ -24,7 +24,10 @@ export default async function DeadlinesPage() {
       completed: d.completed,
       month: formatInTimeZone(d.dueAt, tz, "MMM"),
       day: formatInTimeZone(d.dueAt, tz, "d"),
-      display: formatDeadline(d.dueAt, d.sourceTimeZone || "UTC", tz),
+      display: formatInTimeZone(d.dueAt, tz, "MMM d, h:mm a"),
+      sourceDisplay: d.sourceTimeZone && d.sourceTimeZone !== tz
+        ? formatInTimeZone(d.dueAt, d.sourceTimeZone, "MMM d, h:mm a zzz")
+        : null,
       days,
       level: urgency(days),
       slug: d.college?.slug ?? null,
