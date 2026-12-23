@@ -449,7 +449,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 24px;
-    scrollbar-gutter: stable;
+    @media (min-width: 768px) { scrollbar-gutter: stable; }
   }
   body {
     background: var(--paper);

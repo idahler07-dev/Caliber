@@ -153,7 +153,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
                 maxLength={20000}
                 spellCheck
                 onChange={(e) => setContent(e.target.value)}
-                className="min-h-[300px] resize-y rounded-none border-0 text-base leading-relaxed shadow-none focus-visible:shadow-none focus-visible:outline-none"
+                className="min-h-[160px] max-sm:field-sizing-content sm:min-h-[300px] resize-y rounded-none border-0 text-base leading-relaxed shadow-none focus-visible:shadow-none focus-visible:outline-none"
                 placeholder="Paste your draft"
               />
               <div className="flex items-center justify-end border-t bg-subtle px-3 py-2">

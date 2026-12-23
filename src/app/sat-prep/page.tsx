@@ -36,11 +36,11 @@ export default function SatPrepPublicPage() {
 
       <main>
         {/* Hero: message on the left, the player on the right */}
-        <section className="mx-auto grid max-w-6xl items-center gap-9 px-4 pt-8 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-24">
+        <section className="mx-auto grid max-w-6xl items-center gap-5 lg:gap-9 px-4 pt-8 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-24">
           <div>
             <div className="mb-5 flex items-center gap-3">
               <EditorialArt id="sat" className="w-24 md:w-32" />
-              <p className="text-[18px] text-ink-muted">Digital SAT prep</p>
+              <p className="text-[18px] text-ink-muted">SAT prep</p>
             </div>
             <h1 className="text-[36px] leading-[42px] font-medium tracking-[-0.03em] text-ink sm:text-[52px] sm:leading-[58px]">
               Digital SAT® practice that finds your weak spots.
@@ -48,14 +48,14 @@ export default function SatPrepPublicPage() {
             <p className="mt-4 max-w-[46ch] text-lead text-ink-2">
               The real test layout, timed modules and full practice tests, focused on the skills you miss most.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-5 sm:mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
                 <Link href="/free-sat-test">
                   Take the free SAT check
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
-              <Button asChild variant="secondary" size="lg">
+              <Button className="max-sm:hidden" asChild variant="secondary" size="lg">
                 <Link href="/sign-in">Start free</Link>
               </Button>
             </div>

@@ -29,3 +29,21 @@ Treat the edge sweep as part of the composition. Align its tangent with the obje
 The setup drawing still takes substantial height on a short phone. If the first practice task disappears below the fold in usability testing, shrink the scene before shrinking the labels. The Cal starter grid repeats objects from elsewhere. Test whether students choose a prompt faster with the drawings. If the pictures distract, remove the secondary illustrations first.
 
 Local previews use demo data and a simulated Cal reply. A production-sized catalog, live AI streaming, paid states and every authenticated data combination still need separate checks.
+
+## Independent review of 483ad9d
+
+These are subjective scores from three AI reviewers before the corrective pass. They describe the local screenshots, including empty states. They are not usability study results.
+
+| Reviewer | Scores out of ten |
+| --- | --- |
+| Visual critic | Cal 9, Applications 8.5, Home desktop 8, Home 390 8, Cal reply 8, Colleges 7.5, Profile 7, Home 320 7 |
+| Product designer | Home 8, Landing 7.5, Metrics 7, SAT prep 7, English converter 7, Essay grader 6, GPA converter 8, Round checker 5.5 |
+| Student perspective | SAT overview 8, Bank 8, Caliber Bank 5, Topics 7, Vocabulary 9, Progress 5, Essays 8, Money 6, Deadlines 4, College list 7 |
+
+### Coordinator decisions
+
+1. Protect the first task. Reclaim the 15 px mobile gutter, tighten the greeting and scene, and remove session numbers on very narrow phones. The Start action must clear the bottom navigation.
+2. Put the result first. Collapse the add form when deadlines exist. Keep the college time alongside local time because choosing the wrong date can cost an application. Show conflict counts over the mobile round plan and jump directly to the full analysis.
+3. Explain skill mastery. Overall accuracy counts answers equally. Mastery weights recent attempts more heavily. Keep practice links and recenter the selected section on viewport changes.
+4. Consolidate repeated UI. Route back from Caliber topics to the main bank. Preserve old deep links. Group profile shortcuts on one surface, shorten the mobile essay editor and remove the repeated phone signup beside the SAT sample.
+5. Still worth testing with students: whether a budget estimate should be possible before saving a school, how to show long essay prompts sooner, and whether the landing preview remains crisp on low-density displays.

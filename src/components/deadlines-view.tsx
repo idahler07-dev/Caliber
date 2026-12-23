@@ -77,42 +77,45 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
 
   return (
     <div className="space-y-6">
-      <Card className="p-5">
-        <form onSubmit={add} className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
-          <div className="space-y-1">
-            <Label htmlFor="dl-title">Add your own deadline</Label>
-            <Input
-              id="dl-title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              maxLength={120}
-              required
-            />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="dl-date">Date</Label>
-            <Input
-              id="dl-date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              required
-            />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="dl-time">Time</Label>
-            <Input
-              id="dl-time"
-              type="time"
-              value={time}
-              onChange={(e) => setTime(e.target.value)}
-              required
-            />
-          </div>
-          <Button type="submit" disabled={busy} aria-busy={busy}>
-            Add
-          </Button>
-        </form>
+      <Card className="px-4 py-0 md:py-0">
+        <details open={items.length === 0}>
+          <summary className="cursor-pointer py-3 text-sm font-semibold text-ink">Add deadline</summary>
+          <form onSubmit={add} className="grid gap-3 pb-4 lg:grid-cols-[1fr_auto_auto_auto] lg:items-end">
+            <div className="space-y-1">
+              <Label htmlFor="dl-title">Add your own deadline</Label>
+              <Input
+                id="dl-title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                maxLength={120}
+                required
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="dl-date">Date</Label>
+              <Input
+                id="dl-date"
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="dl-time">Time</Label>
+              <Input
+                id="dl-time"
+                type="time"
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+                required
+              />
+            </div>
+            <Button type="submit" disabled={busy} aria-busy={busy}>
+              Add
+            </Button>
+          </form>
+        </details>
       </Card>
 
       {items.length === 0 ? (

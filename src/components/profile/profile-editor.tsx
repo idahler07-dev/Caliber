@@ -448,15 +448,15 @@ export function ProfileEditor({
             </div>
             <Image src="/review-art/profile.svg" alt="" width={176} height={106} className="w-[36%] max-w-44 shrink-0" />
           </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-line sm:grid-cols-3">
             {steps.map((item) => (
-              <a key={item.id} href={`#${item.id}`} className="flex flex-col items-start rounded-2xl border bg-surface p-3.5 no-underline hover:border-line-strong hover:bg-surface-2">
+              <a key={item.id} href={`#${item.id}`} className="flex flex-col items-start bg-surface p-3 no-underline hover:bg-surface-2 focus-visible:outline-offset-[-3px]">
                 <item.icon className="mb-1 size-5 text-ink-2" strokeWidth={1.85} aria-hidden="true" />
                 <div><h2 className="mt-1 font-semibold text-ink">{item.title}</h2>
                 <p className="text-[13px] text-ink-2">{item.hint}</p></div>
               </a>
             ))}
-            <a href="/sat#scores" className="flex flex-col items-start rounded-2xl border bg-surface p-3.5 no-underline hover:border-line-strong hover:bg-surface-2">
+            <a href="/sat#scores" className="flex flex-col items-start bg-surface p-3 no-underline hover:bg-surface-2 focus-visible:outline-offset-[-3px]">
               <ClipboardCheck className="mb-1 size-5 text-ink-2" strokeWidth={1.85} aria-hidden="true" />
               <h2 className="mt-1 font-semibold text-ink">SAT scores</h2>
               <p className="text-[13px] text-ink-2">Official results</p>

@@ -95,7 +95,13 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
       />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_320px] md:items-start">
-        <Card className="gap-4 p-6">
+        <Card className="gap-4 p-4 sm:p-6">
+          {named > 0 && (
+            <a className="flex min-h-11 items-center justify-between gap-2 border-b pb-3 text-sm text-ink no-underline md:hidden" href="#round-result">
+              <strong>{errors === 0 ? "No conflicts" : `${errors} conflict${errors === 1 ? "" : "s"}`}</strong>
+              <span className="underline underline-offset-4">See details</span>
+            </a>
+          )}
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Your plan</h2>
             <span className="flex items-center gap-3">

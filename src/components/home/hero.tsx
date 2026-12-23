@@ -30,11 +30,11 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
               <CalStage stage={cal} title="Cal" place="home" />
             </button>
           </div>
-          <div className="relative mb-[clamp(125px,41cqw,200px)] w-full p-5 pb-0 @min-[580px]:mb-0 @min-[580px]:w-[49%] @min-[580px]:p-6 @min-[820px]:p-8">
+          <div className="relative mb-[clamp(94px,35cqw,200px)] w-full p-4 pb-0 @min-[580px]:mb-0 @min-[580px]:w-[49%] @min-[580px]:p-6 @min-[820px]:p-8">
             {current && <p className="mb-2 text-[13px] font-medium text-ink-muted">{title}{current.minutes ? ` · ${current.minutes} min` : ""}</p>}
             <h2 className="text-[24px] leading-tight font-semibold tracking-tight text-balance text-ink @min-[820px]:text-[28px]">{current?.title ?? title}</h2>
             <p className="mt-2 max-w-[37ch] text-[15px] leading-[22px] text-ink-2">{say}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-4" onPointerEnter={e => cal.lookAt(e.currentTarget)} onPointerLeave={() => cal.lookAt(null)}>
+            <div className="mt-3 @min-[580px]:mt-5 flex flex-wrap items-center gap-x-4" onPointerEnter={e => cal.lookAt(e.currentTarget)} onPointerLeave={() => cal.lookAt(null)}>
                 <Link
                   href={cta.href}
                   className="group inline-flex h-11 items-center gap-2 rounded-full bg-brand-deep px-5 text-[15px] font-semibold text-white no-underline transition-colors hover:bg-action"

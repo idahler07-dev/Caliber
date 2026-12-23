@@ -46,7 +46,8 @@ export default async function ProgressPage() {
         </div>
       )}
       <section aria-labelledby="by-skill" className="space-y-3">
-        <h2 id="by-skill" className="text-xl font-semibold tracking-tight">By skill</h2>
+        <h2 id="by-skill" className="text-xl font-semibold tracking-tight">Skill mastery</h2>
+        <p className="max-w-[60ch] text-sm text-ink-2">Mastery gives recent answers more weight, using up to 10 attempts per skill. Choose a skill to practice.</p>
         <SkillGroups detailed skills={p.bySkill} />
       </section>
       {p.total > 0 && (

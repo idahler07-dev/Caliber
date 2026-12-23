@@ -190,7 +190,7 @@ export default async function HomePage() {
 
   return (
     <div className="relative pb-20">
-      <div className="@container relative mx-auto max-w-[1000px] pt-4 md:pt-6">
+      <div className="@container relative mx-auto max-w-[1000px] pt-1 md:pt-6">
         {/* greeting and the SAT countdown */}
         <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
           <div className="contents @min-[520px]:block">
@@ -209,19 +209,19 @@ export default async function HomePage() {
           </Link>
         </header>
 
-        <div className="mt-5">
+        <div className="mt-2 md:mt-5">
           <HomeHero title={hero.title} steps={hero.steps} cta={hero.cta} say={hero.say} />
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-5 @min-[630px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="mt-3 md:mt-5 grid grid-cols-1 gap-5 @min-[630px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           {/* this week's practice */}
           <section aria-label="Weekly practice" className={cn(CARD,"flex flex-col")}>
             <CardHeading scene="practice" title="Weekly practice" detail={`${week.doneCount} of ${week.sessions.length} done`} href="/sat" action="SAT" />
             <ul className="flex flex-1 flex-col divide-y divide-line-subtle">
               {sessions.map((s, index) => (
                 <li key={s.key} className="flex-1">
-                  <Link href={s.href} className="group flex h-full min-h-[72px] items-center gap-3 px-4 py-3 no-underline hover:bg-surface-2/60 max-sm:px-4">
-                    <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", s.done ? "bg-ok-ink text-white" : "num text-sm font-medium text-ink-muted")}>
+                  <Link href={s.href} className="group flex h-full min-h-[72px] items-center gap-3 px-4 py-3 no-underline hover:bg-surface-2/60 max-[360px]:gap-1 max-[360px]:px-3">
+                    <span className={cn("grid size-5 shrink-0 place-items-center rounded-full max-[360px]:hidden", s.done ? "bg-ok-ink text-white" : "num text-sm font-medium text-ink-muted")}>
                       {s.done ? <><Check className="size-3" aria-hidden="true" /><span className="sr-only">Completed</span></> : String(index + 1).padStart(2, "0")}
                     </span>
                     <span className="min-w-0 flex-1">

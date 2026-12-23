@@ -27,7 +27,7 @@ export function SubjectPicker({ bank, summary, progress }: {
       {summary.cbEnabled && summary.cbTotal > 0 && (
         <nav aria-label="Question source" className="mt-4 flex w-fit rounded-xl bg-surface-2 p-1">
           {(["caliber", "college-board"] as const).map(key => (
-            <Link key={key} href={`/sat/bank/${key}`} aria-current={bank === key ? "page" : undefined}
+            <Link key={key} href={key === "caliber" ? "/sat/bank" : `/sat/bank/${key}`} aria-current={bank === key ? "page" : undefined}
               className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-2 no-underline aria-current:bg-surface aria-current:text-ink aria-current:shadow-sm">
               {BANKS[key].title}
             </Link>

@@ -219,7 +219,14 @@ function SatSections({ current }: { current?: string }) {
     const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!nav || !active) return;
     // Only scroll the tab strip. Leave the document and any score anchor untouched.
-    nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+    const center = () => {
+      if (nav.clientWidth) nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+    };
+    center();
+    const observer = new ResizeObserver(center);
+    observer.observe(nav);
+    observer.observe(active);
+    return () => observer.disconnect();
   }, [current]);
   return (
     <nav ref={strip} aria-label="Section" className="no-scrollbar relative -mx-5 mt-3 flex scroll-px-5 gap-6 overflow-x-auto border-b border-line px-5 [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-16px),transparent)] md:hidden">
