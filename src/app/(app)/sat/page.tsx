@@ -70,7 +70,7 @@ export default async function SatOverviewPage() {
               {currentLabel && <p className="num mt-1 text-lg font-semibold tracking-tight sm:text-2xl">{currentLabel}</p>}
               <p data-testid="plan-message" className="mt-2 text-sm font-medium text-ink">{p?.satTargetScore ? `Target ${p.satTargetScore}` : currentLabel ? "Practice tests" : "Take a test"}</p>
             </div>
-            <Image src="/review-art/test.svg" alt="" width={400} height={240} className="h-auto w-[35%] max-w-32" />
+            <Image src="/review-art/estimate.svg" alt="" width={400} height={240} className="h-auto w-[35%] max-w-32" />
           </Link>
         </div>
       </div>
