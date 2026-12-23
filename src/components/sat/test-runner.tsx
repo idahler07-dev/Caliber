@@ -6,6 +6,7 @@
  * right out of total as a bar, then each question as a row with its explanation under a disclosure.
  */
 import * as React from "react";
+import { SessionPanel } from "./session-panel";
 import { MathText } from "./math-text";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -487,12 +488,12 @@ export function StartTest({ disabledReason }: { disabledReason: string | null })
   }
   const lengthLine =
     length === "exam"
-      ? "Reading and Writing, a 10-minute break, then Math: 4 timed modules, about 2 hours 14 minutes, as on test day."
+      ? "4 modules · 134 minutes of testing plus a 10-minute break between sections."
       : length === "short"
-      ? "2 short modules of 4 questions, 10 minutes each."
+      ? "2 modules · 10 minutes and 4 questions each."
       : section === "RW"
-        ? "2 timed modules of up to 27 questions, 32 minutes each, as on test day."
-        : "2 timed modules of up to 22 questions, 35 minutes each, as on test day.";
+        ? "2 modules · 32 minutes and up to 27 questions each."
+        : "2 modules · 35 minutes and up to 22 questions each.";
 
   if (disabledReason || error === "plan") {
     return (
@@ -509,35 +510,15 @@ export function StartTest({ disabledReason }: { disabledReason: string | null })
     );
   }
   return (
-    <Tile title="Start a practice test" art="timer">
-      <div className="grid gap-4 sm:grid-cols-2">
-        {length !== "exam" ? (
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-label font-medium text-muted-foreground">Section</span>
-          <Segmented
-            label="Section"
-            value={section}
-            onChange={setSection}
-            className="w-full [&>*]:flex-1 [&>*]:justify-center"
-            options={[
-              { value: "RW", label: "Reading and Writing" },
-              { value: "MATH", label: "Math" },
-            ]}
-          />
-        </div>
-        ) : (
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <span className="text-label font-medium text-muted-foreground">Sections</span>
-            <p className="flex min-h-10 items-center text-sm font-medium text-ink">Reading and Writing, then Math</p>
-          </div>
-        )}
+    <SessionPanel title="Start a practice test" description={lengthLine} art="test">
+      <div className="grid gap-5">
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="text-label font-medium text-muted-foreground">Length</span>
           <Segmented
             label="Test length"
             value={length}
             onChange={setLength}
-            className="w-full [&>*]:flex-1 [&>*]:justify-center"
+            className="h-11 w-full md:h-11 [&>button]:px-1 [&>button]:whitespace-normal [&>button]:leading-4"
             options={[
               { value: "short", label: "Quick" },
               { value: "full", label: "One section" },
@@ -545,9 +526,29 @@ export function StartTest({ disabledReason }: { disabledReason: string | null })
             ]}
           />
         </div>
+        {length !== "exam" ? (
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <span className="text-label font-medium text-muted-foreground">Section</span>
+            <Segmented
+              label="Section"
+              value={section}
+              onChange={setSection}
+              className="h-11 w-full md:h-11 [&>button]:px-1 [&>button]:whitespace-normal [&>button]:leading-4"
+              options={[
+                { value: "RW", label: "Reading and Writing" },
+                { value: "MATH", label: "Math" },
+              ]}
+            />
+          </div>
+        ) : (
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <span className="text-label font-medium text-muted-foreground">Sections</span>
+            <p className="flex min-h-10 items-center text-sm font-medium text-ink">Reading and Writing, then Math</p>
+          </div>
+        )}
       </div>
-      <p className="text-sm text-ink-2" aria-live="polite">
-        {lengthLine} The first module decides how hard the second one is.
+      <p className="my-5 border-t border-line pt-4 text-sm text-ink-2">
+        The second module adapts to your answers in the first.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={() => void start()} disabled={busy} aria-busy={busy} className="max-sm:w-full">
@@ -560,6 +561,6 @@ export function StartTest({ disabledReason }: { disabledReason: string | null })
           </p>
         ) : null}
       </div>
-    </Tile>
+    </SessionPanel>
   );
 }

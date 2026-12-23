@@ -13,7 +13,6 @@
  * - Links kept: the college's net price calculator, College Board's CSS Profile
  *   page, and an ISFAA tag (each college's own form).
  */
-import Image from "next/image";
 import * as React from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -98,7 +97,7 @@ function SplitBar({ r, ok }: { r: MoneyRow; ok: boolean | null }) {
   );
 }
 
-/* The receipt for the cheapest college, after OnePrep's cost receipt: a static breakdown alongside the animated coins. */
+/* The receipt for the cheapest college, after OnePrep's cost receipt: a static breakdown of cost and aid. */
 function Receipt({ r }: { r: MoneyRow }) {
   const { cost, aid, pay } = yearlyCost(r);
   if (cost == null || pay == null) return null;
@@ -195,10 +194,48 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
   const cheapestPay = cheapest ? (yearlyCost(cheapest).pay ?? 0) : null;
   const within = budget != null ? priced.filter((r) => (yearlyCost(r).pay ?? 0) <= budget).length : null;
 
+  const budgetField = (
+    <div className="min-w-0 flex-1">
+      <label htmlFor="budget" className="text-[13px] font-medium text-ink-2">
+        Your budget per year
+      </label>
+      <div className="mt-1.5 flex h-12 items-center rounded-xl bg-surface shadow-[inset_0_0_0_1px_var(--line-strong)] focus-within:shadow-[inset_0_0_0_1.5px_var(--action)]">
+        <input
+          id="budget"
+          inputMode="numeric"
+          autoComplete="off"
+          value={text}
+          onChange={(e) => {
+            setSaved("idle");
+            setText(e.target.value.replace(/[^0-9$,]/g, "").slice(0, 11));
+          }}
+          onBlur={() => setText(formatBudget(parseUsd(text)))}
+          placeholder="$20,000"
+          className="num h-full min-w-0 flex-1 bg-transparent px-3 text-lg font-semibold text-ink outline-none placeholder:font-normal placeholder:text-ink-faint"
+        />
+      </div>
+      <p className="mt-1.5 text-xs text-ink-muted" aria-live="polite">
+        {saved === "saving" ? "Saving…" : saved === "saved" ? "Saved to your profile." : "Private to you. Saves automatically."}
+      </p>
+    </div>
+  );
+
+  if (!rows.length) {
+    return (
+      <section className="mt-6 grid items-center gap-4 rounded-2xl border border-line p-5 sm:grid-cols-[1fr_minmax(240px,36%)] sm:gap-8 sm:p-6">
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight">Plan your budget</h2>
+          <p className="mt-1 max-w-sm text-sm leading-5 text-ink-2">Enter what your family can pay each year in US dollars, including tuition, housing and meals.</p>
+        </div>
+        {budgetField}
+      </section>
+    );
+  }
+
   return (
     <div className="mt-6 space-y-8">
       {/* The answer, in words, with the budget beside it */}
-      <section aria-label="Summary" className="grid items-center gap-6 rounded-[20px] border border-line bg-linear-to-br from-paper to-brand-tint p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 lg:p-8">
+      <section aria-label="Summary" className="grid items-center gap-6 rounded-[20px] border border-line bg-paper p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 lg:p-8">
         <div className="min-w-0 space-y-6" data-testid="money-answer">
         <div>
           {cheapest && cheapestPay != null ? (
@@ -221,29 +258,7 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
             )}
           </p>
         </div>
-        <div className="flex max-w-[490px] items-center gap-4">
-        <div className="min-w-0 flex-1">
-          <label htmlFor="budget" className="text-[13px] font-medium text-ink-2">
-            Your budget per year
-          </label>
-          <div className="mt-1.5 flex h-12 items-center rounded-xl bg-surface shadow-[inset_0_0_0_1px_var(--line-strong)] focus-within:shadow-[inset_0_0_0_1.5px_var(--action)]">
-            <input
-              id="budget"
-              inputMode="numeric"
-              autoComplete="off"
-              value={text}
-              onChange={(e) => setText(e.target.value.replace(/[^0-9$,]/g, "").slice(0, 11))}
-              onBlur={() => setText(formatBudget(parseUsd(text)))}
-              placeholder="$20,000"
-              className="num h-full min-w-0 flex-1 bg-transparent px-3 text-lg font-semibold text-ink outline-none placeholder:font-normal placeholder:text-ink-faint"
-            />
-          </div>
-          <p className="mt-1.5 text-xs text-ink-muted" aria-live="polite">
-            {saved === "saving" ? "Saving…" : "Saved to your profile. Parents never see it."}
-          </p>
-        </div>
-        <Image src="/review-art/receipt.svg" width={400} height={240} alt="" className="h-auto w-[32%] max-w-36 shrink-0 max-[365px]:hidden" />
-        </div>
+          {budgetField}
         </div>
         {cheapest ? <Receipt r={cheapest} /> : null}
       </section>

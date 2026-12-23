@@ -665,7 +665,7 @@ function PhoneDemo({scene, b}: {scene: SceneId; b: number}) {
     scene === "essay" ? (b >= 4 ? "Which test changed your mind? Give the reader one detail." : "Your first line puts us in the middle of a disagreement.") :
     (b >= 2 ? "Larger parks also had more flowers. Can we separate the effects?" : "Look for the word that limits the claim.");
   return (
-    <div className="mx-auto max-w-lg rounded-3xl bg-surface p-4 text-left ring-1 ring-line-subtle shadow-[0_16px_36px_-18px_#261e1426]">
+    <div className="mx-auto max-w-lg rounded-[18px] border border-line bg-surface p-4 text-left sm:p-6 md:grid md:max-w-4xl md:grid-cols-2 md:gap-x-8">
       <AnimatePresence initial={false} mode="popLayout">
       <motion.div key={scene} initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration:0.5,ease:EASE}} className="min-h-64">
         {scene === "list" ? <>
@@ -683,12 +683,12 @@ function PhoneDemo({scene, b}: {scene: SceneId; b: number}) {
         </>}
       </motion.div>
       </AnimatePresence>
-      <div className="mt-3">
+      <div className="mt-3 md:mt-0">
         <PlanCard scene={scene} b={b} compact />
       </div>
-      <div className="mt-4 flex min-h-24 items-center gap-3 border-t border-line pt-3">
+      <div className="col-span-full mt-4 flex min-h-24 items-center gap-3 border-t border-line pt-3">
         <Cal size={38} mood={added ? "happy" : "calm"} />
-        <motion.p key={tip} initial={{opacity:0}} animate={{opacity:1}} className="flex-1 text-sm leading-5">{tip}</motion.p>
+        <motion.p key={tip} initial={false} animate={{opacity:1}} className="flex-1 text-sm leading-5">{tip}</motion.p>
       </div>
     </div>
   );
@@ -699,9 +699,9 @@ const STAGE_H = 664;
 const TOP = 88; /* sticky offset under the nav */
 const CAPTION_H = 96;
 const CHAPTERS: { id: string; label: string; line: string; frame: string; edge: string }[] = [
-  { id: "list", label: "Colleges", line: "A balanced list, gap spotted", frame: "#ffebd9", edge: "#ffb675" },
-  { id: "essay", label: "Essays", line: "Questions, never a rewrite", frame: "#ddeaff", edge: "#f1e2b4" },
-  { id: "sat", label: "SAT", line: "Hints, not answers", frame: "#e7edf6", edge: "#d8e0ea" },
+  { id: "list", label: "Colleges", line: "A balanced list, gap spotted", frame: "var(--surface-2)", edge: "var(--line)" },
+  { id: "essay", label: "Essays", line: "Questions, never a rewrite", frame: "var(--surface-2)", edge: "var(--line)" },
+  { id: "sat", label: "SAT", line: "Hints, not answers", frame: "var(--ink)", edge: "var(--ink)" },
 ];
 
 /** Where each scene starts and ends on the 0..1 scroll track. */
@@ -869,12 +869,12 @@ export function LivePreview() {
             onClick={() => select(i)}
             className={cn(
               "relative flex min-h-12 items-center justify-center gap-1.5 px-1 text-center md:gap-3 md:p-2.5 md:text-left",
-              on ? "text-ink" : "text-ink-muted hover:text-ink",
+              on ? "bg-surface-2 text-ink" : "text-ink-muted hover:bg-surface hover:text-ink",
             )}
           >
             <Icon filled={on} className="size-5 shrink-0 max-[380px]:hidden md:size-6" />
             <span className="min-w-0">
-              <span className="block text-[14px] leading-5 font-medium text-ink">{c.label}</span>
+              <span className="block text-[14px] leading-5 font-semibold">{c.label}</span>
               <span className="hidden text-[12px] leading-4 text-ink-muted lg:block">{c.line}</span>
             </span>
             <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-line-subtle">

@@ -1,3 +1,4 @@
+import { formatInTimeZone } from "date-fns-tz";
 import { PageHeader } from "@/components/ui/layout";
 import { DeadlinesView, type DeadlineItemProp } from "@/components/deadlines-view";
 import { daysLeft, formatDeadline, urgency } from "@/lib/deadlines";
@@ -21,6 +22,8 @@ export default async function DeadlinesPage() {
       title: d.title,
       category: d.category,
       completed: d.completed,
+      month: formatInTimeZone(d.dueAt, tz, "MMM"),
+      day: formatInTimeZone(d.dueAt, tz, "d"),
       display: formatDeadline(d.dueAt, d.sourceTimeZone || "UTC", tz),
       days,
       level: urgency(days),
@@ -33,7 +36,7 @@ export default async function DeadlinesPage() {
       <PageHeader
         kicker="Apply"
         title="Deadlines"
-        lede={`Application rounds from your list plus your own tasks, shown in your time zone (${tz}).`}
+        lede={`Application rounds and tasks in your time zone (${tz}).`}
       />
       <DeadlinesView items={items} />
     </div>

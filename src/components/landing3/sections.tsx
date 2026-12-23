@@ -17,7 +17,7 @@ import { LivePreview, NoteDot } from "./preview";
 import { EditorialArt, TOOL_ART, type ArtId } from "./art";
 
 /* Section tints, the same as the hero preview chapters. */
-const TINT = { list: "#ffebd9", essay: "#ddeaff", sat: "#e7edf6", cost: "#ddf5ef" } as const;
+const TINT = { list: "var(--surface-2)", essay: "var(--surface-2)", sat: "var(--ink)", cost: "var(--surface-2)" } as const;
 
 const WRAP = "mx-auto w-full max-w-[1240px] px-5 md:px-10";
 const SECTION = "py-16 md:py-24";
@@ -27,26 +27,26 @@ export function Hero({ total }: { total: string }) {
   const reduced = useReducedMotion();
   const enter = (d: number) => ({ initial: { y: reduced ? 0 : 10 }, animate: { y: 0 }, transition: { duration: 0.5, ease: EASE, delay: d } });
   return (
-    <section className="relative overflow-clip pt-9 md:pt-16">
+    <section className="relative overflow-clip pt-10 md:pt-16">
       <div className={cn(WRAP, "relative text-center")}>
         <motion.h1 className="mx-auto max-w-[900px] text-l-display-sm text-ink max-[399px]:text-[8.6vw] max-[399px]:leading-[1.18] md:text-l-display" {...enter(0)}>
           Your <Underlined>US college</Underlined> plan,
           <br />
           from search to SAT.
         </motion.h1>
-        <motion.p className="mx-auto mt-5 max-w-[600px] text-l-lead-sm text-ink-muted md:mt-6 md:text-l-lead" {...enter(0.08)}>
+        <motion.p className="mx-auto mt-5 max-w-[560px] text-balance text-l-lead-sm text-ink-muted md:mt-6 md:text-l-lead" {...enter(0.08)}>
           Compare costs, refine your essays and practice for the SAT with Cal.
         </motion.p>
-        <motion.div className="mt-7 flex flex-wrap justify-center items-center gap-4" {...enter(0.16)}>
+        <motion.div className="mt-7 flex flex-wrap justify-center items-center gap-1 sm:gap-6" {...enter(0.16)}>
           <Button asChild size="lg" shape="round" className="h-12 w-full px-7 text-[16px] sm:w-auto">
-            <Link href="/sign-in?start=1">Start free</Link>
+            <Link href="/sign-in?start=1">Start free <ArrowRight aria-hidden="true" /></Link>
           </Button>
-          <Link href="/colleges/explore" className="text-[15px] font-medium text-ink-2 underline-offset-4 transition-colors hover:text-ink hover:underline">
-            Explore {total} colleges →
+          <Link href="/colleges/explore" className="inline-flex min-h-11 items-center text-[15px] font-medium text-ink-2 underline-offset-4 transition-colors hover:text-ink hover:underline">
+            Explore {total} colleges
           </Link>
         </motion.div>
       </div>
-      <div className="mx-auto mt-9 w-full max-w-[1360px] px-4 md:mt-12 md:px-10">
+      <div className="mx-auto mt-6 w-full max-w-[1360px] px-4 md:mt-9 md:px-10">
         <LivePreview />
       </div>
     </section>
@@ -615,13 +615,13 @@ type Metric = { value: number; suffix: string; label: string; art: keyof typeof 
 export function NumbersBand({ numbers }: { numbers: Metric[] }) {
   if (!numbers.length) return null;
   return (
-    <section aria-label="Explore Caliber" className="bg-linear-to-br from-[#fff4e3] via-[#ffebd7] to-[#ffcf97]">
+    <section aria-label="Explore Caliber" className="border-y border-line bg-surface-2">
       <div className={cn(WRAP, "flex items-center justify-between gap-1 py-6 sm:gap-5 md:py-10 lg:py-12")}>
-        <div className="grid flex-1 divide-y divide-black/10 sm:grid-cols-2 sm:gap-4 sm:divide-y-0 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+        <div className="grid flex-1 grid-cols-2 gap-5 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:divide-x lg:divide-line-strong">
           {numbers.map(n => (
-            <Link key={n.art} href={destinations[n.art]} className="group min-w-0 py-3 no-underline">
-              <span className="num block text-[32px] leading-none font-semibold tracking-[-.045em] text-ink md:text-[40px] xl:text-[48px]">
-                {n.value.toLocaleString("en-US")}{n.suffix}
+            <Link key={n.art} href={destinations[n.art]} className="group min-w-0 py-3 no-underline lg:not-first:pl-6">
+              <span className="num block text-[clamp(24px,7vw,48px)] leading-none font-semibold tracking-[-.045em] text-ink">
+                {n.value.toLocaleString("en-US")}<span className="text-brand-deep">{n.suffix}</span>
               </span>
               <span className="mt-2 inline-flex items-center gap-1.5 text-sm leading-5 font-medium text-pretty text-ink-2 group-hover:underline">
                 {n.label}<ArrowRight aria-hidden="true" className="size-4 shrink-0 motion-safe:transition-transform group-hover:translate-x-1" />
@@ -629,7 +629,6 @@ export function NumbersBand({ numbers }: { numbers: Metric[] }) {
             </Link>
           ))}
         </div>
-        <EditorialArt id="list" className="w-[37%] max-w-72 sm:w-[31%] lg:w-[24%]" />
       </div>
     </section>
   );
@@ -849,20 +848,20 @@ export function Pricing() {
         </div>
         <div className="mx-auto mt-10 grid max-w-[1120px] gap-4 lg:grid-cols-3">
           {plans.map((p, i) => (
-            <Reveal key={p.name} delay={i * 0.08} className={cn("flex flex-col rounded-[24px] border bg-surface p-8", p.primary ? "border-ink" : "border-line")}>
-              <p className="text-[20px] leading-7 font-medium text-ink">{p.name}</p>
-              <p className="mt-1 text-[14px] text-ink-muted">{p.line}</p>
+            <Reveal key={p.name} delay={i * 0.08} className={cn("flex flex-col rounded-[20px] border p-6 xl:p-8", p.primary ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink")}>
+              <h3 className="flex items-center gap-2 text-[20px] leading-7 font-semibold">{p.primary && <span aria-hidden="true" className="size-2 rounded-full bg-brand" />}{p.name}</h3>
+              <p className={cn("mt-1 text-sm", p.primary ? "text-white/75" : "text-ink-muted")}>{p.line}</p>
               <p className="mt-6 flex items-baseline gap-1.5">
-                <span className="num text-[44px] leading-[48px] font-medium tracking-[-0.03em] text-ink">{p.price}</span>
-                {p.per ? <span className="text-[15px] text-ink-muted">{p.per}</span> : null}
+                <span className="num text-[44px] leading-[48px] font-medium tracking-[-0.03em]">{p.price}</span>
+                {p.per ? <span className={cn("text-[15px]", p.primary ? "text-white/75" : "text-ink-muted")}>{p.per}</span> : null}
               </p>
-              <Button asChild size="lg" variant={p.primary ? "default" : "secondary"} shape="round" className="mt-6 w-full">
+              <Button asChild size="lg" variant={p.primary ? "night" : "secondary"} shape="round" className="mt-6 w-full">
                 <Link href={p.cta[1]!}>{p.cta[0]}</Link>
               </Button>
               <ul className="mt-7 flex flex-col gap-3">
                 {p.features.map((f) => (
-                  <li key={f} className="flex items-center gap-2.5 text-[15px] text-ink-2">
-                    <Check className="size-4 shrink-0 text-ink" />
+                  <li key={f} className={cn("flex items-center gap-2.5 text-[15px]", p.primary ? "text-white/90" : "text-ink-2")}>
+                    <Check aria-hidden="true" className={cn("size-4 shrink-0", p.primary ? "text-brand" : "text-ink")} />
                     {f}
                   </li>
                 ))}
@@ -932,7 +931,7 @@ export function FinalCta() {
           <p className="mt-4 text-l-lead-sm text-ink-muted md:text-l-lead">Five minutes to your first college list.</p>
           <div className="mt-8 flex justify-center">
             <Button asChild size="lg" shape="round" className="h-12 px-6 text-[16px]">
-              <Link href="/sign-in?start=1">Start free</Link>
+              <Link href="/sign-in?start=1">Start free <ArrowRight aria-hidden="true" /></Link>
             </Button>
           </div>
         </Reveal>

@@ -56,7 +56,7 @@ export function LandingNav({ search = false, inner = "max-w-[1240px] px-5 md:px-
       <header
         className={cn(
           "sticky top-0 z-30 border-b transition-[background-color,border-color,backdrop-filter] duration-(--dur-base)",
-          scrolled ? "border-line-subtle bg-[color-mix(in_srgb,var(--paper)_82%,transparent)] backdrop-blur-[12px] backdrop-saturate-[1.4]" : "border-transparent bg-transparent",
+          scrolled ? "border-line-subtle bg-[color-mix(in_srgb,var(--paper)_82%,transparent)] backdrop-blur-[12px] backdrop-saturate-[1.4]" : "border-line bg-paper",
         )}
       >
         <div className={cn("relative mx-auto flex h-14 items-center justify-between md:h-16", inner)}>
@@ -69,14 +69,14 @@ export function LandingNav({ search = false, inner = "max-w-[1240px] px-5 md:px-
             </span>
           </Link>
 
-          <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 lg:flex">
+          <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-5 lg:flex xl:gap-8">
             {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="text-body-sm font-medium text-ink-2 transition-colors duration-(--dur-fast) hover:text-ink">
+              <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-body-sm font-medium text-ink-2 transition-colors duration-(--dur-fast) hover:text-ink">
                 {l.label}
               </Link>
             ))}
             <Menu>
-              <MenuTrigger className="inline-flex items-center gap-1 text-body-sm font-medium text-ink-2 outline-none hover:text-ink data-[state=open]:text-ink">
+              <MenuTrigger className="inline-flex min-h-11 items-center gap-1 text-body-sm font-medium text-ink-2 outline-none hover:text-ink data-[state=open]:text-ink">
                 Free tools
                 <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" aria-hidden="true">
                   <path d="m4 6 4 4 4-4" />

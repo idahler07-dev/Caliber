@@ -280,6 +280,8 @@ export function CompareView({
   allOptions: CompareOptionProp[];
 }) {
   const router = useRouter();
+  const [differencesOnly, setDifferencesOnly] = React.useState(false);
+  const differentRows = COMPARE_ROWS.filter(row => new Set(colleges.map(c => row.keyForDiff(c))).size > 1);
   const [pickSlug, setPickSlug] = React.useState("");
 
   const selectedSlugs = colleges.map((c) => c.slug);
@@ -311,18 +313,17 @@ export function CompareView({
         <div className="text-sm text-ink-2 tabular-nums">
           Comparing {colleges.length} of 4 colleges
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <NativeSelect wrapperClassName="w-auto"
-      aria-label="Add college to compare"
-      
-      value={pickSlug}
-      onChange={(e) => setPickSlug(e.target.value)}
+        <div className="flex w-full min-w-0 items-center gap-2 sm:max-w-md">
+          <NativeSelect wrapperClassName="flex-1"
+            aria-label="Add college to compare"
+            value={pickSlug}
+            onChange={(e) => setPickSlug(e.target.value)}
             disabled={colleges.length >= 4 || availableOptions.length === 0}
           >
             <option value="">
               {colleges.length >= 4
                 ? "Max 4 colleges selected"
-                : "Select a college to add..."}
+                : "Choose a college"}
             </option>
             {availableOptions.map((o) => (
               <option key={o.slug} value={o.slug}>
@@ -333,7 +334,7 @@ export function CompareView({
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            className="min-h-11 shrink-0"
             disabled={!pickSlug || colleges.length >= 4}
             onClick={handleAdd}
           >
@@ -358,15 +359,22 @@ export function CompareView({
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
+        <>
+        {colleges.length > 1 && (
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+            <input type="checkbox" className="size-4 accent-ink" checked={differencesOnly} onChange={e => setDifferencesOnly(e.currentTarget.checked)} />
+            Show differences only ({differentRows.length})
+          </label>
+        )}
+        <div role="region" aria-label="College comparison" tabIndex={0} className="overflow-x-auto rounded-2xl border border-line bg-surface">
           <table className="w-full min-w-[640px] max-sm:min-w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b align-top">
-                <th className="sticky left-0 z-10 w-48 bg-white px-5 py-4 max-sm:w-28 max-sm:px-2 text-[13px] font-medium text-muted-foreground">
+                <th className="sticky left-0 z-10 w-48 border-r border-line bg-paper px-5 py-4 max-sm:w-28 max-sm:px-2 text-[13px] font-medium text-muted-foreground">
                   Fact
                 </th>
                 {colleges.map((c) => (
-                  <th key={c.id} className="min-w-[204px] px-4 py-4 max-sm:px-2">
+                  <th key={c.id} className="min-w-[204px] px-4 py-4 max-sm:min-w-[178px] max-sm:px-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 items-start gap-2.5">
                         <CollegeLogo name={c.name} size={36} className="mt-0.5 max-sm:hidden" />
@@ -398,10 +406,7 @@ export function CompareView({
               </tr>
             </thead>
             <tbody className="divide-y">
-              {COMPARE_ROWS.map((row) => {
-                const differs =
-                  colleges.length > 1 &&
-                  new Set(colleges.map((c) => row.keyForDiff(c))).size > 1;
+              {(differencesOnly && colleges.length > 1 ? differentRows : COMPARE_ROWS).map((row) => {
                 const best = findBestSlugs(row, colleges);
                 return (
                   <tr
@@ -410,20 +415,9 @@ export function CompareView({
                   >
                     <th
                       scope="row"
-                      className="sticky left-0 bg-white px-5 py-3 align-top font-normal text-ink-2 max-sm:px-2 max-sm:text-xs"
+                      className="sticky left-0 border-r border-line bg-paper px-5 py-3 align-top font-normal text-ink-2 max-sm:px-2 max-sm:text-xs"
                     >
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span>{row.label}</span>
-                        {differs ? (
-                          <>
-                            <span
-                              aria-hidden="true"
-                              className="size-1.5 rounded-full bg-muted-foreground"
-                            />
-                            <span className="sr-only">Values differ</span>
-                          </>
-                        ) : null}
-                      </div>
+                      {row.label}
                     </th>
                     {colleges.map((c) => {
                       const isBest = best?.has(c.slug);
@@ -431,7 +425,7 @@ export function CompareView({
                         <td
                           key={c.id}
                           className={cn(
-                            "px-4 py-3 align-top tabular-nums",
+                            "px-4 py-3 align-top tabular-nums max-sm:px-2",
                             best
                               ? isBest
                                 ? "font-medium text-ink"
@@ -448,7 +442,9 @@ export function CompareView({
               })}
             </tbody>
           </table>
+          {differencesOnly && colleges.length > 1 && !differentRows.length && <p className="p-4 text-sm">All listed values match.</p>}
         </div>
+        </>
       )}
 
       <p className="text-[13px] text-muted-foreground">

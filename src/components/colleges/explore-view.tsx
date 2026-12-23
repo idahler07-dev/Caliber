@@ -197,7 +197,7 @@ export function ExploreView({
           </div>
         </div>
         {chips.length ? (
-          <div className="flex h-10 items-center gap-1.5 py-1">
+          <div className="flex min-h-10 flex-wrap items-center gap-1.5 py-1">
             {chips.map((c) => (
               <ActiveChip key={c.key} label={c.label} onClear={c.clear} />
             ))}
@@ -262,7 +262,12 @@ export function ExploreView({
       </Sheet>
 
       <div className="pt-3 md:pt-4">
-        <div className="mb-2 md:hidden">{counts}</div>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 md:hidden">
+          {counts}
+          {chips.length > 0 && (
+            <button type="button" className="min-h-10 text-[13px] font-medium text-ink-2 underline underline-offset-4" onClick={resetFilters}>Clear filters</button>
+          )}
+        </div>
         {filtered.length === 0 ? (
           <EmptyState
             art="search"
@@ -336,7 +341,7 @@ export function ExploreView({
             <ul className="grid gap-3 @[580px]:grid-cols-2 @[800px]:hidden">
               {visible.map((c) => {
                 const net = estNet(c);
-                const badges = [c.fitCategory ? FIT[c.fitCategory] : null, c.aidPolicy === "NEED_BLIND" ? "Need-blind" : null, c.meetsFullNeedIntl ? "Full need" : null, c.isfaaAccepted ? "ISFAA" : null].filter(Boolean) as string[];
+                const badges = [c.aidPolicy === "NEED_BLIND" ? "Need-blind" : null, c.meetsFullNeedIntl ? "Full need" : null, c.isfaaAccepted ? "ISFAA" : null].filter(Boolean) as string[];
                 return (
                   <li key={c.id} className="rounded-2xl border bg-surface p-4">
                     <div className="flex items-start gap-3">
@@ -347,12 +352,14 @@ export function ExploreView({
                       </Link>
                       {isSignedIn ? <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} className="size-11 rounded-full" /> : null}
                     </div>
-                    <dl className="num mt-3 grid grid-cols-2 divide-x border-t border-line-subtle pt-3 text-base">
+                    <dl className="num mt-3 grid grid-cols-[1fr_1.1fr_1.25fr] max-[365px]:grid-cols-[1fr_1fr_1.3fr] max-[365px]:[&_dt]:text-[12px] divide-x border-t border-line-subtle pt-3 text-[15px] max-[365px]:text-[13px]">
                       <div><dt className="text-[13px] text-ink-2">Admit rate</dt><dd className="font-semibold">{formatAdmitRate(c.admitRate) ?? "—"}</dd></div>
-                      <div className="pl-4"><dt className="text-[13px] text-ink-2">Est. net / yr</dt><dd className="font-semibold">{net == null ? "—" : usd(net)}</dd></div>
+                      <div className="pl-2"><dt className="text-[13px] text-ink-2">Est. net / yr</dt><dd className="font-semibold">{net == null ? "—" : usd(net)}</dd></div>
+                      <div className="pl-2"><dt className="text-[13px] text-ink-2">SAT range</dt><dd className="font-semibold">{c.sat25 != null && c.sat75 != null ? `${c.sat25}–${c.sat75}` : "—"}</dd></div>
                     </dl>
-                    {badges.length ? (
-                      <div className="mt-3 flex flex-wrap gap-1">
+                    {badges.length || c.fitCategory ? (
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                        {c.fitCategory && <CategoryTag category={c.fitCategory} />}
                         {badges.map((b) => (
                           <span key={b} className="inline-flex h-6 items-center rounded-[6px] bg-surface-2 px-2 text-xs font-medium text-ink">{b}</span>
                         ))}

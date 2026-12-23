@@ -444,20 +444,20 @@ export function ProfileEditor({
               <p className="text-sm font-medium text-ink-2">Suggested step</p>
               <h2 className="mt-1 text-2xl font-semibold tracking-tight">{["Add your GPA", "Set your test plan", "Add an activity", "Add an honor", "Review your college preferences"][next]}</h2>
 
-              <a data-step-link href={`#${steps[next].id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white no-underline">Open {steps[next].title.toLowerCase()}</a>
+              <a data-step-link href={`#${steps[next].id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-semibold text-white no-underline">Open {steps[next].title.toLowerCase()}</a>
             </div>
             <Image src="/review-art/profile.svg" alt="" width={176} height={106} className="w-[36%] max-w-44 shrink-0" />
           </div>
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-line sm:grid-cols-3">
             {steps.map((item) => (
-              <a key={item.id} href={`#${item.id}`} className="flex flex-col items-start bg-surface p-3 no-underline hover:bg-surface-2 focus-visible:outline-offset-[-3px]">
-                <item.icon className="mb-1 size-5 text-ink-2" strokeWidth={1.85} aria-hidden="true" />
+              <a key={item.id} href={`#${item.id}`} className="group flex flex-col items-start bg-surface p-3.5 no-underline transition-colors hover:bg-paper sm:p-4 focus-visible:outline-offset-[-3px]">
+                <item.icon className="mb-1 size-5 text-ink-2 group-hover:text-brand-deep" strokeWidth={1.85} aria-hidden="true" />
                 <div><h2 className="mt-1 font-semibold text-ink">{item.title}</h2>
                 <p className="text-[13px] text-ink-2">{item.hint}</p></div>
               </a>
             ))}
-            <a href="/sat#scores" className="flex flex-col items-start bg-surface p-3 no-underline hover:bg-surface-2 focus-visible:outline-offset-[-3px]">
-              <ClipboardCheck className="mb-1 size-5 text-ink-2" strokeWidth={1.85} aria-hidden="true" />
+            <a href="/sat#scores" className="group flex flex-col items-start bg-surface p-3.5 no-underline transition-colors hover:bg-paper sm:p-4 focus-visible:outline-offset-[-3px]">
+              <ClipboardCheck className="mb-1 size-5 text-ink-2 group-hover:text-brand-deep" strokeWidth={1.85} aria-hidden="true" />
               <h2 className="mt-1 font-semibold text-ink">SAT scores</h2>
               <p className="text-[13px] text-ink-2">Official results</p>
             </a>
@@ -466,7 +466,12 @@ export function ProfileEditor({
       ) : (
         <div className="flex items-center justify-between gap-2 text-[13px] font-medium sm:text-sm">
           <a data-step-link className="inline-flex min-h-11 items-center" href="#sections">All sections</a>
-          <span>Step {step + 1} of {steps.length}</span>
+          <span className="flex flex-col items-center gap-1.5 tabular-nums">
+            Step {step + 1} of {steps.length}
+            <span className="flex gap-1" aria-hidden="true">
+              {steps.map((item, i) => <span key={item.id} className={`h-1 w-3.5 rounded-full ${i === step ? "bg-brand" : "bg-track"}`} />)}
+            </span>
+          </span>
           <a className="inline-flex min-h-11 items-center" href={`#${steps[step + 1]?.id ?? "sections"}`}>{steps[step + 1] ? "Next section" : "Overview"}</a>
         </div>
       )}

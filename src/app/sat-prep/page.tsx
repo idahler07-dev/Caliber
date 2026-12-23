@@ -3,7 +3,6 @@ import { desmosKey } from "@/lib/sat/desmos";
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 import { PublicFooter } from "@/components/public-footer";
-import { EditorialArt } from "@/components/landing3/art";
 import { PublicHeader } from "@/components/public-header";
 import { FullTestPreview, ReviewDaysPreview, SatPreview, ScorePreview, SkillsPreview, TimerPreview, ToolsPreview } from "@/components/landing/previews";
 import { Button } from "@/components/ui/button";
@@ -39,8 +38,8 @@ export default function SatPrepPublicPage() {
         <section className="mx-auto grid max-w-6xl items-center gap-5 lg:gap-9 px-4 pt-8 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-24">
           <div>
             <div className="mb-5 flex items-center gap-3">
-              <EditorialArt id="sat" className="w-24 md:w-32" />
-              <p className="text-[18px] text-ink-muted">SAT prep</p>
+              <span aria-hidden="true" className="h-0.5 w-8 bg-brand" />
+              <p className="text-sm font-semibold text-ink-2">SAT prep</p>
             </div>
             <h1 className="text-[36px] leading-[42px] font-medium tracking-[-0.03em] text-ink sm:text-[52px] sm:leading-[58px]">
               Digital SAT® practice that finds your weak spots.
@@ -61,9 +60,9 @@ export default function SatPrepPublicPage() {
             </div>
           </div>
 
-          <div className="relative rounded-[20px] bg-[#ffebd7] p-3 sm:p-10">
+          <div className="relative rounded-[20px] bg-ink p-3 sm:p-8">
             <SatPreview />
-            <div className="mt-4 sm:-mb-16 sm:ml-auto sm:w-[78%]">
+            <div className="mt-4 sm:ml-auto sm:w-[86%]">
               <ScorePreview />
             </div>
           </div>
@@ -78,13 +77,13 @@ export default function SatPrepPublicPage() {
                 From your first check to your target score.
               </h2>
             </div>
-            <ol className="mt-12 grid gap-4 md:grid-cols-3">
+            <ol className="mt-12 grid gap-4 lg:grid-cols-3">
               {STEPS.map((s) => (
                 <li key={s.n} className="flex flex-col rounded-[16px] bg-white p-6 shadow-[0_0_0_1px_var(--border)]">
                   <span className="grid size-8 place-items-center rounded-full bg-ink text-sm font-semibold text-white tabular-nums">{s.n}</span>
                   <h3 className="mt-4 text-title font-semibold text-ink">{s.title}</h3>
                   <p className="mt-1.5 text-body text-ink-2">{s.body}</p>
-                  <div className="dots mt-5 flex flex-1 items-center rounded-[16px] p-4">
+                  <div className="mt-5 flex flex-1 items-center border-t border-line pt-5">
                     <div className="w-full">{s.mock}</div>
                   </div>
                 </li>
@@ -101,7 +100,7 @@ export default function SatPrepPublicPage() {
                 Practice that feels like test day.
               </h2>
             </div>
-            <div className="mt-12 grid gap-4 md:grid-cols-3">
+            <div className="mt-12 grid gap-4 lg:grid-cols-3">
               {FEATURES.map((f) => (
                 <div key={f.title} className="flex flex-col rounded-[16px] bg-subtle p-6 shadow-[0_0_0_1px_var(--border)]">
                   <div className="flex min-h-36 items-center">

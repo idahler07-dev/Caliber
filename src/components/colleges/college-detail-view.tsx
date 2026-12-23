@@ -351,9 +351,9 @@ export function CollegeDetailView({
   );
 
   return (
-    <div className={cn("space-y-8 pt-6", isSignedIn ? "pb-24 lg:pb-12" : "pb-24 md:pb-12")}>
-      {/* Back link */}
-      <div>
+    <div className={cn("space-y-5 pt-2 md:space-y-8 md:pt-6", isSignedIn ? "pb-24 lg:pb-12" : "pb-24 md:pb-12")}>
+      {/* The signed-in phone shell already supplies a back link. */}
+      <div className={isSignedIn ? "max-md:hidden" : undefined}>
         <Link
           href="/colleges/explore"
           className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink"
@@ -411,7 +411,7 @@ export function CollegeDetailView({
                   onClick={() => setActiveTab(tab.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
                   className={cn(
-                    "min-h-11 shrink-0 cursor-pointer border-b-2 px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                    "min-h-11 shrink-0 cursor-pointer border-b-2 px-3 text-sm md:px-4 font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                     selected
                       ? "border-ink text-ink"
                       : "border-transparent text-muted-foreground hover:text-ink",
@@ -439,7 +439,7 @@ export function CollegeDetailView({
             >
               {fit ? (
                 <>
-                  <Card className="gap-4 p-6">
+                  <Card className="gap-4 p-4 sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <Overline className="mb-1">How your fit is built</Overline>
@@ -508,7 +508,7 @@ export function CollegeDetailView({
                     </p>
                   </Card>
 
-                  <Card className="gap-3 p-6">
+                  <Card className="gap-3 p-4 sm:p-6">
                     <Overline className="mb-0">What would change it</Overline>
                     {fit.whatWouldChange.length === 0 ? (
                       <p className="text-sm text-ink-2">
@@ -530,7 +530,7 @@ export function CollegeDetailView({
                   </Card>
                 </>
               ) : (
-                <Card className="gap-4 p-6">
+                <Card className="gap-4 p-4 sm:p-6">
                   <Overline className="mb-0">Personalized fit</Overline>
                   <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
                     See whether {college.shortName || college.name} is a Reach, Match, or Safety for you
@@ -560,7 +560,7 @@ export function CollegeDetailView({
               aria-labelledby="tab-applying"
               className="space-y-6"
             >
-              <Card className="gap-4 p-6">
+              <Card className="gap-4 p-4 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <Overline className="mb-1">Rounds &amp; deadlines</Overline>
@@ -627,7 +627,7 @@ export function CollegeDetailView({
                 )}
               </Card>
 
-              <Card className="gap-0 divide-y p-6">
+              <Card className="gap-0 divide-y p-4 sm:p-6">
                 <Overline className="mb-2">Application requirements</Overline>
                 <FactRow
                   label="Application platform"
@@ -718,7 +718,7 @@ export function CollegeDetailView({
               college.costOfAttendance > 0 &&
               college.aid?.avgIntlAwardUsd != null &&
               college.aid.avgIntlAwardUsd > 0 ? (
-                <Card className="gap-4 p-6">
+                <Card className="gap-4 p-4 sm:p-6">
                   <Overline className="mb-0">Estimated cost split (per year)</Overline>
                   {(() => {
                     const coa = college.costOfAttendance;
@@ -764,7 +764,7 @@ export function CollegeDetailView({
                 </Card>
               ) : null}
 
-              <Card className="gap-0 divide-y p-6">
+              <Card className="gap-0 divide-y p-4 sm:p-6">
                 <Overline className="mb-2">Costs &amp; international financial aid</Overline>
                 <FactRow
                   label="Estimated cost of attendance (COA)"
@@ -868,7 +868,7 @@ export function CollegeDetailView({
               aria-labelledby="tab-academics"
               className="space-y-6"
             >
-              <Card className="gap-4 p-6">
+              <Card className="gap-4 p-4 sm:p-6">
                 <Overline className="mb-0">Popular majors</Overline>
                 {college.popularMajors.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
@@ -904,7 +904,7 @@ export function CollegeDetailView({
                 )}
               </Card>
 
-              <Card className="gap-0 divide-y p-6">
+              <Card className="gap-0 divide-y p-4 sm:p-6">
                 <Overline className="mb-2">Academic profile</Overline>
                 <FactRow
                   label="Institution type"
@@ -949,7 +949,7 @@ export function CollegeDetailView({
               aria-labelledby="tab-students"
               className="space-y-6"
             >
-              <Card className="gap-0 divide-y p-6">
+              <Card className="gap-0 divide-y p-4 sm:p-6">
                 <Overline className="mb-2">Student community</Overline>
                 <FactRow
                   label="Undergraduate enrollment"

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { PickMenu } from "@/components/tools/pick-menu";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
@@ -54,28 +55,33 @@ function PromptRow({
   const similar = similarLibraryPrompts(prompt.key).slice(0, 2);
   return (
     <li>
-      <Card className="flex-row items-start gap-4 p-4 sm:p-5">
-        <span aria-hidden="true" className="mt-0.5 w-5 shrink-0 text-label font-medium text-muted-foreground tabular-nums">
-          {index}
+      <Card className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 p-4 sm:p-5">
+        <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-paper text-[13px] font-semibold text-ink-2 tabular-nums ring-1 ring-line ring-inset">
+          {String(index).padStart(2, "0")}
         </span>
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <p className="font-medium text-ink">{prompt.title}</p>
-          <blockquote className="text-body-sm text-ink-2 max-sm:-ml-8 max-sm:w-[calc(100%+6.25rem)] max-sm:pt-1">{prompt.prompt}</blockquote>
-          <p className="text-caption text-muted-foreground max-sm:-ml-8 max-sm:w-[calc(100%+6.25rem)]">
-            {limitText(prompt)}
-            {similar.length ? ` · same story could fit ${similar.map((s) => `${s.group.name}: ${s.title}`).join("; ")}` : ""}
-          </p>
-        </div>
+        <p className="font-semibold tracking-tight text-ink">{prompt.title}</p>
         <Button
           variant="secondary"
           size="sm"
-          className="shrink-0"
+          className="min-h-11 shrink-0"
           disabled={busy}
           onClick={onStart}
           aria-label={`Start essay: ${prompt.title}`}
         >
           Start
         </Button>
+        <blockquote className="col-span-full text-[15px] leading-6 text-ink-2 sm:col-start-2 sm:col-end-4 sm:max-w-[72ch]">{prompt.prompt}</blockquote>
+        <div className="col-span-full flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[13px] text-muted-foreground sm:col-start-2 sm:col-end-4">
+          <span className="tabular-nums">{limitText(prompt)}</span>
+          {similar.length ? (
+            <details>
+              <summary className="cursor-pointer font-medium text-ink-2 hover:text-ink">Related prompts</summary>
+              <ul className="mt-1 space-y-1">
+                {similar.map((s) => <li key={s.key}>{s.group.name} · {s.title}</li>)}
+              </ul>
+            </details>
+          ) : null}
+        </div>
       </Card>
     </li>
   );
@@ -112,7 +118,7 @@ export function PromptPicker({
           onChange={setMode}
           options={[
             { value: "main", label: "Main essay" },
-            { value: "supplements", label: onListCount ? `Supplements · ${onListCount} on your list` : "Supplements" },
+            { value: "supplements", label: onListCount ? `Supplements · ${onListCount}` : "Supplements" },
           ]}
         />
       </div>
@@ -131,7 +137,7 @@ export function PromptPicker({
                 <span className="flex items-center gap-3">
                   <span className={cn("flex h-9 items-center", g.logo.onDark && "overflow-hidden rounded-md")}>
                     {/* Official logo from the organisation's own site; see public/brand/platforms/SOURCES.md. */}
-                    <img src={g.logo.src} alt={g.logo.alt} width={g.logo.width} height={g.logo.height} className="h-full w-auto max-w-[150px] object-contain" />
+                    <Image unoptimized src={g.logo.src} alt={g.logo.alt} width={g.logo.width} height={g.logo.height} className="h-full w-auto max-w-[150px] object-contain" />
                   </span>
                   <span className="text-caption font-medium text-muted-foreground">{g.rule}</span>
                 </span>

@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
+import { ToolPanel } from "@/components/tools/tool-panel";
 import { ToolHero } from "@/components/tools/tool-hero";
 import {
   ENGLISH_TESTS,
@@ -55,8 +56,8 @@ function Segmented<T extends string>({ label, value, options, onChange, small }:
             aria-checked={on}
             onClick={() => onChange(o.id)}
             className={cn(
-              "flex-1 rounded-[8px] px-3 font-medium whitespace-nowrap transition-colors",
-              small ? "h-8 text-[13px]" : "h-10 text-sm",
+              "flex-1 rounded-[8px] px-1.5 sm:px-3 font-medium whitespace-nowrap transition-colors",
+              small ? "h-10 text-[13px]" : "h-10 text-sm",
               on ? "bg-surface text-ink shadow-[0_0_0_1px_var(--border-default)]" : "text-ink-2 hover:text-ink",
             )}
           >
@@ -84,16 +85,17 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
   const withMins = colleges.filter((c) => c.ielts != null || c.toefl != null || c.det != null);
 
   return (
-    <div className="mx-auto max-w-[880px] space-y-8 pb-6">
+    <div className="mx-auto max-w-[960px] space-y-6 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="English converter"
         lede="Compare IELTS, TOEFL and Duolingo scores with college requirements."
       />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+      <ToolPanel>
         <Card className="gap-5 p-6">
           <div className="space-y-2">
+            <h2 className="mb-4 text-title font-semibold tracking-tight">Your test</h2>
             <Segmented
               label="Test"
               value={familyOf(test)}
@@ -126,14 +128,14 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
               onChange={(e) => setRaw(e.target.value)}
               placeholder={String(meta.example)}
               aria-invalid={invalid || undefined}
-              className="num max-w-xs text-base"
+              className="num h-12 text-base md:h-12"
             />
             <FieldError msg={invalid ? `Enter a ${meta.short} score from ${meta.min} to ${meta.max}, in steps of ${meta.step}.` : undefined} />
           </div>
 
         </Card>
 
-        <Card className="gap-4 border-transparent bg-[#fff0df] p-6" aria-live="polite" data-testid="english-result">
+        <Card className="gap-4 p-6" aria-live="polite" data-testid="english-result">
           <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Estimated equivalents</h2>
           {result ? (
             <dl className="divide-y">
@@ -142,24 +144,24 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
                   <dt className="min-w-0 text-sm text-ink-2" title={e.source}>
                     {e.test in SCALE_LABEL ? SCALE_LABEL[e.test as EnglishTest] : e.label}
                   </dt>
-                  <dd className="shrink-0 text-right text-sm font-semibold text-ink tabular-nums">{e.value}</dd>
+                  <dd className="shrink-0 text-right text-lg font-semibold tracking-tight text-ink tabular-nums">{e.value}</dd>
                 </div>
               ))}
             </dl>
           ) : (
-            <p className="text-sm text-muted-foreground">—</p>
+            <p className="text-sm text-muted-foreground">Enter a valid score to see equivalents.</p>
           )}
           {result ? (
             <Link
               href={isSignedIn ? "/profile" : "/sign-in?next=%2Fprofile"}
-              className="group mt-1 flex min-h-12 items-center justify-between gap-3 rounded-[14px] bg-ink px-4 text-body font-semibold text-white outline-2 outline-offset-2 outline-transparent active:scale-[0.98] focus-visible:outline-ring"
+              className="group mt-1 flex min-h-12 items-center justify-between gap-3 rounded-full bg-ink px-5 hover:bg-ink/90 text-body font-semibold text-white outline-2 outline-offset-2 outline-transparent active:scale-[0.98] focus-visible:outline-ring"
             >
               Save {SAVE_NAME[test]} {raw.trim()}
               <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           ) : null}
         </Card>
-      </div>
+      </ToolPanel>
 
       <Card className="gap-4 p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -184,7 +186,7 @@ export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMi
                 <li key={c.slug} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                   <CollegeLogo name={c.name} size={36} />
                   <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
                       <Link href={`/colleges/${c.slug}`} className="text-sm font-semibold text-ink underline-offset-4 hover:underline">
                         {c.name}
                       </Link>

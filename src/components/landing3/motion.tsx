@@ -37,25 +37,9 @@ export function Reveal({ children, className, style, delay = 0, as = "div" }: { 
 
 /** One word with a hand-drawn orange stroke under it that draws left to right when seen (aspect 5). */
 export function Underlined({ children }: { children: React.ReactNode }) {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.8 });
-  const reduced = useReducedMotion();
   return (
-    <span ref={ref} className="relative inline-block whitespace-nowrap">
+    <span className="relative inline-block whitespace-nowrap after:absolute after:inset-x-0 after:bottom-0 after:h-[0.055em] after:rounded-full after:bg-brand">
       {children}
-      <svg viewBox="0 0 200 12" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-[0.12em] left-0 h-[0.2em] w-full overflow-visible" aria-hidden="true">
-        <motion.path
-          d="M2 8.5C40 4.5 92 3 136 4.2c22 .6 42 2 62 3.6"
-          fill="none"
-          stroke="var(--brand)"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-          initial={{ pathLength: reduced ? 1 : 0 }}
-          animate={{ pathLength: inView || reduced ? 1 : 0 }}
-          transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1], delay: 0.15 }}
-        />
-      </svg>
     </span>
   );
 }

@@ -5,8 +5,8 @@ export const metadata = { title: "SAT review" };
 
 export default function ReviewPage() {
   return (
-    <div className="space-y-8">
-      <PageHeader kicker="Prepare · SAT" title="Review" lede="Missed questions return after 1, 3, 7 and 21 days." />
+    <div className="mx-auto max-w-[1000px] space-y-6">
+      <PageHeader title="Review" />
       <ReviewClient />
     </div>
   );

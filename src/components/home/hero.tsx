@@ -23,26 +23,26 @@ export function HomeHero({ title, steps, cta, say }: { title: string; steps: Ste
       className="relative overflow-hidden rounded-[20px] border border-line bg-surface"
     >
       <div className="@container">
-        <div className="relative isolate flow-root bg-linear-to-br from-white via-white to-[#fff0db]">
+        <div className="relative isolate flow-root bg-linear-to-br from-[#18191b] to-[#303237] text-white">
           <div className="absolute right-0 bottom-0 aspect-[500/220] w-full max-w-[470px] @min-[580px]:w-[52%] @min-[580px]:max-w-none">
             <RouteArt />
-            <button type="button" aria-label="Say hello to Cal" className="absolute bottom-[14%] left-[40%] -translate-x-1/2 origin-bottom scale-[0.72] focus-visible:outline-2 rounded-full @min-[780px]:scale-100" onClick={() => void cal.play("wiggle")}>
+            <button type="button" aria-label="Say hello to Cal" className="absolute bottom-[14%] left-[24%] -translate-x-1/2 origin-bottom scale-[0.64] focus-visible:outline-2 rounded-full @min-[780px]:scale-100" onClick={() => void cal.play("wiggle")}>
               <CalStage stage={cal} title="Cal" place="home" />
             </button>
           </div>
-          <div className="relative mb-[clamp(94px,35cqw,200px)] w-full p-4 pb-0 @min-[580px]:mb-0 @min-[580px]:w-[49%] @min-[580px]:p-6 @min-[820px]:p-8">
-            {current && <p className="mb-2 text-[13px] font-medium text-ink-muted">{title}{current.minutes ? ` · ${current.minutes} min` : ""}</p>}
-            <h2 className="text-[24px] leading-tight font-semibold tracking-tight text-balance text-ink @min-[820px]:text-[28px]">{current?.title ?? title}</h2>
-            <p className="mt-2 max-w-[37ch] text-[15px] leading-[22px] text-ink-2">{say}</p>
+          <div className="relative mb-[clamp(104px,37cqw,200px)] w-full p-4 pb-0 @min-[580px]:mb-0 @min-[580px]:w-[49%] @min-[580px]:p-6 @min-[820px]:p-8">
+            {current && <p className="mb-2 text-[13px] font-medium text-[#c3c6ce]">{title}{current.minutes ? ` · ${current.minutes} min` : ""}</p>}
+            <h2 className="text-[24px] leading-tight font-semibold tracking-tight text-balance text-white @min-[820px]:text-[28px]">{current?.title ?? title}</h2>
+            <p className="mt-2 max-w-[37ch] text-[15px] leading-[22px] text-[#e1e3e7]">{say}</p>
             <div className="mt-3 @min-[580px]:mt-5 flex flex-wrap items-center gap-x-4" onPointerEnter={e => cal.lookAt(e.currentTarget)} onPointerLeave={() => cal.lookAt(null)}>
                 <Link
                   href={cta.href}
-                  className="group inline-flex h-11 items-center gap-2 rounded-full bg-brand-deep px-5 text-[15px] font-semibold text-white no-underline transition-colors hover:bg-action"
+                  className="group inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#18191b] no-underline transition-colors hover:bg-[#ffd8bc]"
                 >
                   {cta.label}
                   <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
-                {steps.length > 1 && <button aria-expanded={expanded} className="min-h-11 text-sm font-medium text-ink hover:underline" onClick={() => {
+                {steps.length > 1 && <button aria-expanded={expanded} className="min-h-11 text-sm font-medium text-white hover:underline" onClick={() => {
                   setExpanded(!expanded);
                   void cal.play(expanded ? "nod" : "wiggle");
                 }}>{expanded ? "Show less" : "All steps"}</button>}

@@ -2,7 +2,6 @@ import paper from "@/components/ui/editorial.module.css";
 import Link from "next/link";
 import { formatInTimeZone } from "date-fns-tz";
 import { Check, ChevronRight } from "@/components/ui/icons";
-import { CountUp } from "@/components/ui/kit";
 import { CollegeLogo } from "@/components/ui/data";
 import { AskCalLink } from "@/components/ui/ask-cal-link";
 import Image from "next/image";
@@ -264,7 +263,7 @@ export default async function HomePage() {
                   const body = (
                     <>
                       <p className="num text-[24px] leading-8 font-semibold tracking-[-0.03em] text-ink">
-                        {/^\d+$/.test(t.value) ? <CountUp to={Number(t.value)} /> : t.value}
+                        {t.value}
                       </p>
                       <p className="flex items-center gap-1 text-[14px] text-ink-muted">
                         {t.label}
@@ -300,7 +299,7 @@ export default async function HomePage() {
                         {t.label}
                       </p>
                       <p className="num text-[22px] leading-8 font-semibold tracking-[-0.02em] text-ink">
-                        <CountUp to={t.n} />
+                        {t.n}
                       </p>
                     </div>
                   ))}
@@ -361,7 +360,7 @@ export default async function HomePage() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-2 text-[14px] leading-5 text-ink">{d.title}</span>
-                        <span className={cn("num block text-[13px]", d.days <= 7 ? "font-medium text-win-ink" : "text-ink-muted")}>{when(d.days)}</span>
+                        <span className={cn("num block text-[13px]", d.days <= 7 ? "font-medium text-warn-ink" : "text-ink-muted")}>{when(d.days)}</span>
                       </span>
                     </Link>
                   </li>
@@ -378,7 +377,7 @@ export default async function HomePage() {
             <ul className={cn(CARD, "divide-y divide-line-subtle overflow-hidden")}>
               {ASK.map((q) => (
                 <li key={q}>
-                  <Link href={`/cal?q=${encodeURIComponent(q)}`} className="group flex h-12 items-center justify-between gap-4 px-5 text-[15px] text-ink no-underline hover:bg-surface-2/60 max-sm:px-4">
+                  <Link href={`/cal?q=${encodeURIComponent(q)}`} className="group flex min-h-12 items-center justify-between gap-4 px-5 py-2 text-[15px] text-ink no-underline hover:bg-surface-2/60 max-sm:px-4">
                     <span className="min-w-0">{q}</span>
                     <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M5 11l6-6M6.5 5H11v4.5" />

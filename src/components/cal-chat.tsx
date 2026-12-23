@@ -408,7 +408,7 @@ export function CalChat({
                 <CalStage stage={big} title="Cal" place="greeting" />
               </button>
               <h2 data-cal-intro="" className="mt-4 max-w-full [@media(max-height:700px)]:mt-2 text-[30px] leading-[1.12] font-semibold tracking-[-0.045em] text-balance text-ink sm:text-[38px]">
-                {hi} I’m <span className="text-brand-deep">Cal.</span>
+                {hi} I’m <span className="text-ink">Cal.</span>
               </h2>
               <p data-cal-intro="" className="mt-2 text-[15px] leading-6 text-ink-muted sm:text-[17px]">What would you like to work on?</p>
               {suggestions.length > 0 ? (
@@ -424,7 +424,7 @@ export function CalChat({
                           onBlur={() => big.lookAt(null)}
                           onClick={() => void send(s)}
                           disabled={busy || capped}
-                          className="group relative flex h-full min-h-28 w-full cursor-pointer flex-col items-start rounded-2xl bg-linear-to-br from-[#fbfaf8] to-[#f5f1eb] p-3.5 pb-2 text-left text-[14px] leading-5 font-medium tracking-[-0.015em] text-ink ring-1 ring-line-subtle ring-inset motion-safe:transition-shadow hover:ring-line-strong disabled:cursor-not-allowed disabled:opacity-60 @min-[600px]:min-h-[136px] @min-[600px]:rounded-[20px] @min-[600px]:p-5 @min-[600px]:pr-[42%] @min-[600px]:text-[17px] @min-[600px]:leading-[23px] [@media(max-height:700px)_and_(max-width:639px)]:min-h-24 [@media(max-height:700px)_and_(max-width:639px)]:p-2.5"
+                          className="group relative flex h-full min-h-28 w-full cursor-pointer flex-col items-start rounded-2xl bg-[#f6f7f9] hover:bg-white p-3.5 pb-2 text-left text-[14px] leading-5 font-medium tracking-[-0.015em] text-ink ring-1 ring-line-subtle ring-inset motion-safe:transition-shadow hover:ring-line-strong disabled:cursor-not-allowed disabled:opacity-60 @min-[600px]:min-h-[136px] @min-[600px]:rounded-[20px] @min-[600px]:p-5 @min-[600px]:pr-[42%] @min-[600px]:text-[17px] @min-[600px]:leading-[23px] [@media(max-height:700px)_and_(max-width:639px)]:min-h-24 [@media(max-height:700px)_and_(max-width:639px)]:p-2.5"
                         >
                           <span className="text-pretty">{s}</span>
                           <span className="mt-auto flex w-full items-end justify-between gap-1 pt-1 @min-[600px]:pt-3">
@@ -435,7 +435,7 @@ export function CalChat({
                               width={160}
                               height={96}
                               unoptimized
-                              className="w-[75%] max-w-28 @min-[600px]:absolute @min-[600px]:top-1/2 @min-[600px]:right-2 @min-[600px]:w-[40%] @min-[600px]:max-w-none @min-[600px]:-translate-y-1/2 [@media(max-height:700px)_and_(max-width:639px)]:max-w-[68px]"
+                              className="motion-safe:transition-transform motion-safe:group-hover:scale-105 w-[64%] max-w-[94px] @min-[600px]:absolute @min-[600px]:top-1/2 @min-[600px]:right-2 @min-[600px]:w-[40%] @min-[600px]:max-w-none @min-[600px]:-translate-y-1/2 [@media(max-height:700px)_and_(max-width:639px)]:max-w-[68px]"
                             />
                           </span>
                         </button>

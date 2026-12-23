@@ -1,25 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
-  <g id="binding" fill="#17181b">
-    <path d="M36 191 62 87Q63 84 67 85L177 175 315 101Q319 101 320 104L361 196Q362 200 358 200L203 199C199 209 172 210 168 197Q143 189 40 196Q35 196 36 191Z"/>
-  </g>
-  <path id="ribbon" fill="#ef4800" d="M151 157C133 176 151 189 99 233L126 226 133 237Q151 210 154 185Q156 170 166 164Z"/>
-  <g id="paper">
-    <path fill="#ffbd8e" d="M47 182 82 70 178 159Q230 96 310 99 352 193C281 184 212 170 189 196L177 194Q152 139 47 182Z"/>
-    <path fill="#fff6ec" d="M47 182 77 93 136 83 179 158Q225 95 310 93L352 193C262 183 210 161 188 195H177C156 145 90 145 47 182Z"/>
-    <path fill="#ed996d" d="M55 165Q139 126 173 182Q137 135 55 165ZM190 190Q197 149 341 184C267 176 210 153 190 190Z"/>
-    <path fill="#ffba8b" d="M68 148 99 51Q127 63 140 86L152 34Q178 57 178 176Q145 118 68 148Z"/>
-    <path fill="#fffefa" d="M71 139 99 51Q158 78 176 169Q146 103 71 139ZM141 81 152 34Q177 59 176 153Q165 101 141 81Z"/>
-    <path fill="#ff9961" d="M176 100Q183 1 238 11Q247 12 256 20Q211 8 176 100Z"/>
-    <path fill="#ffb280" d="M178 147Q184 7 283 49Q233 37 178 147Z"/>
-    <path fill="#ff9961" d="M181 160Q230 52 286 90Q225 74 181 160Z"/>
-    <path fill="#ffcfaa" d="M185 168Q217 105 296 98Q216 119 185 168Z"/>
-  </g>
-  <g data-part="move" id="pencil" transform="translate(246 162) rotate(-58)">
-    <path fill="#ffb57a" d="M0 0 30-9H145Q154-9 154 0T145 9H30Z"/>
-    <path fill="#16171a" d="M0 0 13-4V4Z"/>
-    <path fill="#ff6900" d="M30-9H126V9H30Z"/>
-    <path fill="#dc3c00" d="M30 1H126V9H30Z"/>
-    <path fill="#16171a" d="M126-9H141V9H126Z"/>
-    <path stroke="#fff6ec" stroke-width="2.5" d="M134-9V9"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="#202225" stroke-width="4" d="M15 34Q61 25 100 49Q139 25 185 34V100Q141 91 100 108Q59 91 15 100Z"/>
+  <path fill="#fff" d="M25 23Q63 17 100 45L100 104Q61 78 25 86Z"/>
+  <path stroke="#202225" stroke-width="5" d="M100 105V45Q61 17 25 23V86Q63 80 100 105Q136 80 175 86V23Q137 17 100 45"/>
+  <path stroke="#858b92" stroke-width="3" d="M41 42L77 50M41 58L69 64M123 65L156 57"/>
+  <path stroke="#f65a08" stroke-width="8" d="M123 49L156 41"/>
 </svg>

@@ -17,8 +17,8 @@ export default async function PracticePage({
   const parsedStatus: BankStatus = status === "unseen" || status === "missed" ? status : "all";
   const parsedExcludeBluebook = excludeBluebook === "1" || excludeBluebook === "true";
   return (
-    <div className="space-y-4">
-      <PageHeader kicker="Prepare · SAT" title="Practice" />
+    <div className="mx-auto max-w-[1000px] space-y-6">
+      <PageHeader title="Practice" />
       <PracticeClient
         initialSkills={parsedSkills}
         initialSource={parsedSource}

@@ -405,7 +405,7 @@ function AvatarDot({ initials, size }: { initials: string; size: 28 | 32 }) {
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-tint-sage font-semibold text-ink shadow-[inset_0_0_0_1px_var(--line)]",
+        "grid shrink-0 place-items-center rounded-full bg-surface-2 font-semibold text-ink shadow-[inset_0_0_0_1px_var(--line)]",
         size === 28 ? "size-7 text-[11px]" : "size-8 text-xs",
       )}
       aria-hidden="true"
@@ -634,7 +634,7 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                       href={c.href}
                       aria-current={child === c.href ? "page" : undefined}
                       className={cn(
-                        "flex h-8 items-center rounded-[8px] px-2.5 text-[13px] leading-[18px] font-medium no-underline hover:bg-surface-2",
+                        "flex min-h-9 items-center rounded-[8px] px-2.5 text-[13px] leading-[18px] font-medium no-underline hover:bg-surface-2",
                         child === c.href ? "text-ink" : "text-ink-2",
                       )}
                     >
@@ -932,7 +932,7 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
                 Cancel
               </button>
             </div>
-            <div id="qs-list" role="listbox" className="max-h-[min(60dvh,380px)] overflow-y-auto p-1">
+            <div id="qs-list" role="listbox" className="max-h-[min(60dvh,420px)] overflow-y-auto overscroll-contain p-1.5">
               {hits.length === 0 ? (
                 <p className="px-3 py-8 text-center text-sm text-muted-foreground">No matches. Try a page, college name or city.</p>
               ) : (
@@ -950,13 +950,13 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
                       onClick={() => go(h)}
                       className={cn(
                         "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[8px] px-3 text-left text-sm font-medium text-ink",
-                        i === active && "bg-subtle",
+                        i === active && "bg-surface-2 shadow-[inset_3px_0_var(--brand)]",
                       )}
                     >
                       {h.tool ? <ToolTile id={h.tool} size="sm" className="size-7 rounded-[7px]" /> : null}
                       <span className="min-w-0 flex-1">{h.line ? h.label : h.label.split(": ").at(-1)}</span>
                       {!h.line && h.label.includes(": ") && <span className="text-xs text-ink-muted">{h.label.split(": ")[0]}</span>}
-                      {h.line ? <span className="shrink-0 text-xs text-muted-foreground">{h.line}</span> : null}
+                      {h.line ? <span className="max-w-[36%] text-right text-xs leading-4 text-muted-foreground">{h.line}</span> : null}
                     </button>
                   </React.Fragment>
                 ))

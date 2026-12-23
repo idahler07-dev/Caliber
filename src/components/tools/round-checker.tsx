@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, CheckCircle, Plus, Trash } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Checkbox, Input, Label, NativeSelect } from "@/components/ui/controls";
+import { ToolPanel } from "@/components/tools/tool-panel";
 import { ToolHero } from "@/components/tools/tool-hero";
 import { checkRoundConflicts, type RoundType } from "@/lib/admissions/round-conflicts";
 import { listRowMotion } from "@/lib/motion";
@@ -87,14 +88,14 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
   }
 
   return (
-    <div className="mx-auto max-w-[880px] space-y-8 pb-6">
+    <div className="mx-auto max-w-[960px] space-y-6 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="Round checker"
-        lede="Which early plans can go together."
+        lede="Check which early application rounds work together."
       />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_320px] md:items-start">
+      <ToolPanel wide>
         <Card className="gap-4 p-4 sm:p-6">
           {named > 0 && (
             <a className="flex min-h-11 items-center justify-between gap-2 border-b pb-3 text-sm text-ink no-underline md:hidden" href="#round-result">
@@ -191,7 +192,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
           </Button>
         </Card>
 
-        <Card id="round-result" className="scroll-mt-24 gap-4 p-6 md:sticky md:top-28" aria-live="polite" data-testid="round-result">
+        <Card id="round-result" className="scroll-mt-24 gap-4 p-6" aria-live="polite" data-testid="round-result">
           {named === 0 ? (
             <p className="text-sm text-muted-foreground">Add a college to check your plan.</p>
           ) : (
@@ -222,14 +223,14 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
           )}
           <Link
             href={isSignedIn ? "/applications" : "/sign-in?next=%2Fapplications"}
-            className="group flex min-h-12 items-center justify-between gap-3 rounded-[14px] bg-ink px-4 text-body font-semibold text-white outline-2 outline-offset-2 outline-transparent active:scale-[0.98] focus-visible:outline-ring"
+            className="group flex min-h-12 items-center justify-between gap-3 rounded-full bg-ink px-5 hover:bg-ink/90 text-body font-semibold text-white outline-2 outline-offset-2 outline-transparent active:scale-[0.98] focus-visible:outline-ring"
           >
             Track these {rows.length} deadlines
             <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
           <p className="text-caption text-muted-foreground">Each college&apos;s own rules come first.</p>
         </Card>
-      </div>
+      </ToolPanel>
 
     </div>
   );

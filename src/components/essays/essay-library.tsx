@@ -72,7 +72,7 @@ export function EssayLibrary({
   const [customPlatform, setCustomPlatform] = React.useState<CustomPlatform | null>(null);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-7 md:space-y-10">
       <section aria-label="My essays">
         {essays.length > 0 && <SectionHead id="my-essays" icon="essay" title="My essays" />}
         {essays.length === 0 ? (
@@ -83,7 +83,7 @@ export function EssayLibrary({
               const st = limitState(e.wordCount, e.wordLimit);
               return (
                 <li key={e.id}>
-                  <Card className="gap-3 p-5">
+                  <Card className="h-full gap-3 p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-2 text-label font-medium text-muted-foreground">
                         {(() => {
@@ -99,7 +99,7 @@ export function EssayLibrary({
                     <Link href={`/essays/${e.id}`} className="text-base font-semibold text-ink hover:underline">
                       {e.title}
                     </Link>
-                    <p className="line-clamp-2 text-sm text-muted-foreground">{e.prompt}</p>
+                    <p className="mb-auto line-clamp-2 text-sm text-muted-foreground">{e.prompt}</p>
                     {e.wordLimit && e.wordLimit > 0 ? (
                       <MeterBar value={(e.wordCount / e.wordLimit) * 100} label={`${e.title} word count`} />
                     ) : null}

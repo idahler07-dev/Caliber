@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240"><defs><linearGradient id="orange" x2=".35" y2="1"><stop stop-color="#ff9b35"/><stop offset="1" stop-color="#ed5006"/></linearGradient><linearGradient id="ink" x2=".35" y2="1"><stop stop-color="#44433f"/><stop offset="1" stop-color="#1b1918"/></linearGradient></defs><path fill="url(#ink)" d="M57 200V155Q57 147 65 147H115Q123 147 123 155V200ZM147 200V116Q147 108 155 108H205Q213 108 213 116V200Z"/><rect x="237" y="60" width="66" height="140" rx="8" fill="url(#orange)"/><path stroke="#282520" stroke-width="9" stroke-linecap="round" d="M43 202H329"/><path stroke="#fb6510" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M65 111Q158 98 224 30L190 30M224 30L222 63"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="#cdd1d6" stroke-width="1.2" d="M40 12V108M70 12V108M100 12V108M130 12V108M160 12V108M16 30H184M16 60H184M16 90H184"/>
+  <path stroke="#202225" stroke-width="23" d="M42 94V76M96 94V58M150 94V42"/>
+  <path stroke="#f65a08" stroke-width="5" d="M26 57L80 26L112 35L154 13"/>
+</svg>

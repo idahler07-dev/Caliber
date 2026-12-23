@@ -46,13 +46,12 @@ export default async function MoneyPage() {
   return (
     <div className="mx-auto max-w-[1040px] pb-14">
       <PageHeader title="Money & Aid" lede="Compare yearly costs after financial aid." />
-      {rows.length === 0 ? (
+      {rows.length === 0 && (
         <div className="mt-5">
-          <FeaturePrompt art="receipt" title="Compare your college costs" body="Save a college to see its estimated yearly cost, compare it with your budget and check aid forms." href="/colleges/explore" label="Explore colleges" />
+          <FeaturePrompt art="receipt" title="Compare college costs" body="Save colleges to compare yearly costs with your budget and see which aid forms you need." href="/colleges/explore" label="Explore colleges" />
         </div>
-      ) : (
-        <CostCalculator rows={rows} initialBudgetUsd={budgetUsdOf(user.profile)} />
       )}
+      <CostCalculator rows={rows} initialBudgetUsd={budgetUsdOf(user.profile)} />
     </div>
   );
 }

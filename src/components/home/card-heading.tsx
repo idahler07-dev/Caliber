@@ -42,7 +42,7 @@ export function CardHeading({ scene, title, href, action, detail }: {
 }) {
   return (
     <header>
-      <Link href={href} className={`${scene === "analytics" || scene === "deadlines" ? "bg-surface" : paper.strip} group flex min-h-[88px] items-center justify-between gap-2 border-b border-line-subtle px-4 py-2 no-underline sm:px-5`}>
+      <Link href={href} className={`${scene === "analytics" || scene === "deadlines" ? "bg-surface" : paper.strip} group flex min-h-[82px] items-center justify-between gap-2 border-b border-line-subtle px-4 py-2 no-underline sm:px-5`}>
         <div className="min-w-0">
           <h2 className="text-[18px] leading-6 font-semibold tracking-tight text-ink">{title}</h2>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm">
@@ -54,7 +54,7 @@ export function CardHeading({ scene, title, href, action, detail }: {
         </div>
         {scene === "practice" || scene === "scores" ? (
           <Image src={scene === "practice" ? "/review-art/layers.svg" : "/review-art/goal.svg"} width={400} height={240} alt=""
-            className="pointer-events-none w-[39%] max-w-[152px] shrink-0" />
+            className="pointer-events-none w-[34%] max-w-[120px] shrink-0" />
         ) : (
           <svg aria-hidden="true" viewBox="0 0 194 110" className="pointer-events-none w-[34%] max-w-[112px] shrink-0">
             {scenes[scene]}

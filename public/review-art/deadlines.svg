@@ -1,22 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
-  <defs>
-    <linearGradient id="desk-sheet" x2=".6" y2="1">
-      <stop stop-color="#fff"/>
-      <stop offset="1" stop-color="#ffeed6"/>
-    </linearGradient>
-  </defs>
-  <g transform="rotate(-5 200 120)">
-    <path d="M115 59Q115 46 130 46H292Q303 46 308 60L337 176Q340 191 329 192L269 205H75Q64 205 70 191Z" fill="#211f1d"/>
-    <path d="M275 197L324 186L298 83Z" fill="#ff9149"/>
-    <path d="M100 64Q102 45 122 45H294Q304 45 305 55L282 185Q279 198 269 198H78Q68 198 71 185Z" fill="#ffb479"/>
-    <g transform="translate(100 45) skewX(-11)">
-      <rect width="207" height="145" rx="12" fill="url(#desk-sheet)" stroke="#ffb479" stroke-width="2.5"/>
-      <path d="M0 36V14Q0 0 14 0H193Q207 0 207 14V36Z" fill="#ea580c"/>
-      <path d="M1 9Q3 0 14 0H193Q204 0 206 10Q197 6 190 6H18Q7 6 1 9" fill="#ff9d57"/>
-      <path d="M39-14V17M168-14V17" stroke="#fff1db" stroke-linecap="round" stroke-width="19"/>
-      <path d="M39-14V17M168-14V17" stroke="#211f1d" stroke-linecap="round" stroke-width="12"/>
-      <path d="M26 61H185M26 91H185M26 121H185" stroke="#393431" stroke-width="11" stroke-dasharray="15 20"/>
-      <path data-part="move" d="M150 72C129 69 115 82 117 97C120 115 157 112 160 93Q162 78 142 77" fill="none" stroke="#f35c0e" stroke-linecap="round" stroke-width="8"/>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="#cdd1d6" stroke-width="1.2" d="M40 12V108M70 12V108M100 12V108M130 12V108M160 12V108M16 30H184M16 60H184M16 90H184"/>
+  <path stroke="#858b92" stroke-width="2" d="M17 77H183M141 19V99"/>
+  <path stroke="#202225" stroke-width="7" d="M25 77H141"/>
+  <circle cx="141" cy="77" r="8" fill="white" stroke="#f65a08" stroke-width="4"/>
+  <path fill="#f65a08" d="M139 15H176L164 26L176 37H139Z"/>
 </svg>

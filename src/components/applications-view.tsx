@@ -10,7 +10,7 @@ import type { AidFormStatus, DeadlineState } from "@/lib/admissions/tracker";
 import { nextStatuses, statusLabel } from "@/lib/admissions/tracker";
 import { cn } from "@/lib/utils";
 import { FeaturePrompt } from "@/components/ui/feature-prompt";
-import Image from "next/image";
+import { Calendar, Pencil, Wallet } from "@/components/ui/icons";
 import { SectionHead } from "@/components/ui/section-head";
 import { Button } from "@/components/ui/button";
 import { Card, NativeSelect } from "@/components/ui/controls";
@@ -185,10 +185,10 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
   );
 }
 
-const INSIDE: { art: string; title: string; line: string; href: string }[] = [
-  { art: "deadlines", title: "Deadlines", line: "Dates in your time zone", href: "/deadlines" },
-  { art: "essay", title: "Essays", line: "Prompts and word counts", href: "/essays" },
-  { art: "receipt", title: "Money & aid", line: "Costs and required forms", href: "/money" },
+const INSIDE = [
+  { icon: Calendar, title: "Deadlines", line: "Dates in your time zone", href: "/deadlines" },
+  { icon: Pencil, title: "Essays", line: "Prompts and word counts", href: "/essays" },
+  { icon: Wallet, title: "Money & aid", line: "Costs and required forms", href: "/money" },
 ];
 
 /** What an application brings together, shown until the first one is started. */
@@ -196,16 +196,18 @@ function Inside() {
   return (
     <section aria-labelledby="inside-title">
       <h2 id="inside-title" className="mb-3 text-[17px] leading-6 font-semibold tracking-tight text-ink">Application tools</h2>
-      <ul className="grid divide-y divide-line-subtle sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <ul className="grid divide-y divide-line-subtle overflow-hidden rounded-2xl border border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {INSIDE.map((x) => (
           <li key={x.href}>
-            <Link href={x.href} className="group flex h-full items-center gap-3 rounded-xl px-2 py-3 no-underline transition-colors hover:bg-paper sm:flex-col sm:items-start sm:p-4">
-              <Image src={`/review-art/${x.art}.svg`} alt="" width={400} height={240} className="h-auto w-16 shrink-0 sm:w-24" />
-              <span>
+            <Link href={x.href} className="group grid h-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 no-underline transition-colors hover:bg-paper sm:grid-cols-[minmax(0,1fr)_auto] sm:p-5">
+              <span className="grid size-10 place-items-center rounded-xl border border-line bg-paper text-ink transition-colors group-hover:text-brand-deep">
+                <x.icon aria-hidden="true" className="size-5" />
+              </span>
+              <span className="sm:col-span-2 sm:row-start-2">
                 <span className="block text-[15px] leading-6 font-semibold text-ink">{x.title}</span>
                 <span className="block text-[13px] leading-5 text-ink-muted">{x.line}</span>
               </span>
-              <ChevronRight aria-hidden="true" className="ml-auto size-4 text-ink-muted sm:hidden" />
+              <ChevronRight aria-hidden="true" className="ml-auto size-4 text-ink-muted motion-safe:transition-transform group-hover:translate-x-0.5" />
             </Link>
           </li>
         ))}
@@ -371,10 +373,9 @@ export function ApplicationsView({
       ) : null}
       {applications.length === 0 ? <Inside /> : null}
 
-      <p className="text-xs text-ink-2">
-        Checklists are a starting point built from our data. Always confirm requirements on
-        the college&apos;s own site.
-      </p>
+      {applications.length > 0 && (
+        <p className="text-xs text-ink-2">Confirm checklist requirements on each college&apos;s website.</p>
+      )}
     </div>
   );
 }

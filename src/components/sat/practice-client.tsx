@@ -1,6 +1,6 @@
 "use client";
 
-import { StudyImage } from "@/components/icons/study-image";
+import { SessionPanel } from "./session-panel";
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/feedback";
 import { Play } from "@/components/ui/icons";
 
 import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
+import { REVIEW_DAYS } from "@/lib/sat/engine";
 import { SKILLS } from "@/lib/sat/skills";
 import { FilterField } from "./parts";
 import { QuestionPlayer, type PlayerQuestion } from "./question-player";
@@ -101,16 +102,12 @@ export function PracticeClient({
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      {/* One quiet filter row: selects for the lists, a switch for on and off */}
-      <section aria-label="Choose questions" className="grid grid-cols-2 gap-4 rounded-[20px] border bg-surface p-4 md:p-6">
-        <div className="col-span-2 flex items-center justify-between rounded-2xl bg-win-tint px-4 py-2">
-          <div>
-            <h2 className="text-lg font-semibold text-ink">Focus session</h2>
-            <p className="text-sm text-ink-2">{setSize} questions · Timed</p>
-          </div>
-          <StudyImage name="target" className="size-16" />
-        </div>
+    <SessionPanel
+      title="Focus session"
+      art="goal"
+      description={<span className="tabular-nums">Up to {setSize} questions · {skills.length ? skills.length === 1 ? SKILLS.find((s) => s.slug === skills[0])?.name : `${skills.length} skills` : "All skills"}</span>}
+    >
+      <section aria-label="Choose questions" className="grid grid-cols-2 gap-3 sm:gap-4">
         <FilterField id="f-skill" label="Skill" className="col-span-2">
           <NativeSelect id="f-skill" value={skills.length > 1 ? "__many" : (skills[0] ?? "")} onChange={(e) => setSkills(e.target.value && e.target.value !== "__many" ? [e.target.value] : [])}>
             <option value="">All skills</option>
@@ -133,7 +130,7 @@ export function PracticeClient({
         </FilterField>
         <FilterField id="f-level" label="Level">
           <NativeSelect id="f-level" value={difficulty.length > 1 ? "__many" : (difficulty[0] ?? "")} onChange={(e) => setDifficulty(e.target.value && e.target.value !== "__many" ? [Number(e.target.value)] : [])}>
-            <option value="">Any level</option>
+            <option value="">Any</option>
             {difficulty.length > 1 ? <option value="__many">{difficulty.length} levels chosen</option> : null}
             <option value="1">Easy</option>
             <option value="2">Medium</option>
@@ -143,8 +140,8 @@ export function PracticeClient({
         <FilterField id="f-status" label="Questions">
           <NativeSelect id="f-status" value={status} onChange={(e) => setStatus(e.target.value as BankStatus)}>
             <option value="all">All</option>
-            <option value="unseen">Not seen yet</option>
-            <option value="missed">Missed before</option>
+            <option value="unseen">Unseen</option>
+            <option value="missed">Missed</option>
           </NativeSelect>
         </FilterField>
         <FilterField id="f-source" label="Source" className="col-span-2">
@@ -158,6 +155,7 @@ export function PracticeClient({
           <span className="text-label font-medium text-muted-foreground">Set length</span>
           <Segmented
             label="Number of questions"
+            className="h-11 md:h-11 max-sm:w-full [&>button]:px-2"
             value={setSize}
             onChange={setSetSize}
             options={[
@@ -186,13 +184,13 @@ export function PracticeClient({
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+      <div className="flex flex-wrap items-center mt-5 gap-x-4 gap-y-3">
         <Button size="lg" onClick={() => setPlaying(true)} className="w-full">
           <Play filled aria-hidden="true" />
           Start practice
         </Button>
       </div>
-    </div>
+    </SessionPanel>
   );
 }
 
@@ -208,17 +206,22 @@ export function ReviewClient() {
       mode="REVIEW"
       source={source}
       onEmpty={
-        <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]" data-testid="review-empty">
-          <EmptyState
-            art="done"
-            title="Nothing to review right now"
-            line="Missed questions come back after 1, 3, 7 and 21 days, so they stick."
-            action={
-              <Button asChild variant="secondary">
-                <Link href="/sat/practice">Practice a few</Link>
-              </Button>
-            }
-          />
+        <div data-testid="review-empty">
+          <SessionPanel title="All caught up" art="marked" description="No questions are due for review right now.">
+            <h3 className="font-semibold tracking-tight">Review schedule</h3>
+            <p className="mt-2 text-sm text-ink-2">Each correct review gives you more time before the question returns.</p>
+            <ol className="my-6 flex justify-between" aria-label="Intervals between reviews">
+              {REVIEW_DAYS.map((days) => (
+                <li className="relative flex flex-1 flex-col items-center gap-2 text-[13px] font-medium tabular-nums before:absolute before:inset-x-0 before:top-1.5 before:border-t before:border-line-strong first:before:left-1/2 last:before:right-1/2" key={days}>
+                  <span className="relative size-3 rounded-full border-2 border-brand-deep bg-surface" />
+                  {days} {days === 1 ? "day" : "days"}
+                </li>
+              ))}
+            </ol>
+            <Button asChild className="min-h-11 max-sm:w-full">
+              <Link href="/sat/practice">Practice a few</Link>
+            </Button>
+          </SessionPanel>
         </div>
       }
     />
