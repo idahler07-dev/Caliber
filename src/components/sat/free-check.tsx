@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { AnswerChoice, AnswerGroup, Card } from "@/components/ui/controls";
 import { ArrowLeft, ArrowRight, Calculator, Check } from "@/components/ui/icons";
+import { ToolPanel } from "@/components/tools/tool-panel";
 import { ToolHero } from "@/components/tools/tool-hero";
 import { ScorePreview, SkillsPreview } from "@/components/landing/previews";
 import { PageHeader } from "@/components/ui/layout";
@@ -182,14 +183,13 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
 
   if (stage === "intro") {
     return (
-      <div className="space-y-8 pb-6" data-testid="free-check">
+      <div className="mx-auto max-w-[1040px] space-y-6 pb-6" data-testid="free-check">
         <ToolHero
           signedIn={signedIn}
           title="Free SAT check"
-          lede="A score range and your weakest skills."
-          facts={[`${count} questions`, `~${minutes} min`, "All 8 skill areas"]}
+          lede={`${count} questions across 8 skill areas. About ${minutes} minutes.`}
         />
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+        <ToolPanel>
           <Card className="gap-5 p-6 sm:p-8">
             <h2 className="text-title font-semibold tracking-[-.01em] text-ink">What you get</h2>
             <ul className="space-y-3 text-body text-ink-2">
@@ -217,12 +217,12 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
             </div>
             <p className="text-caption text-muted-foreground">Answers stay in this browser until you save.</p>
           </Card>
-          <div className="dots space-y-4 rounded-[16px] p-4 shadow-[0_0_0_1px_var(--border)] sm:p-8" role="group" aria-label="Example result">
+          <div className="flex flex-col justify-center gap-4" role="group" aria-label="Example result">
             <ScorePreview />
             <SkillsPreview />
             <p className="text-center text-caption text-muted-foreground">A short check gives a range, not an official score.</p>
           </div>
-        </div>
+        </ToolPanel>
       </div>
     );
   }

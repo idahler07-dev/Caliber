@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Card, Input, Label, NativeSelect, Textarea } from "@/components/ui/controls";
+import { ToolPanel } from "@/components/tools/tool-panel";
 import { ToolHero } from "@/components/tools/tool-hero";
 import { RubricCard } from "@/components/essays/rubric-card";
 import { ESSAY_TYPES, type EssayType } from "@/lib/essays/feedback";
@@ -54,14 +55,14 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
   }
 
   return (
-    <div className="space-y-8 pb-6">
+    <div className="mx-auto max-w-[1040px] space-y-6 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="Essay grader"
         lede="Rubric scoring and focused questions, without rewriting your voice."
       />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)] lg:items-start">
+      <ToolPanel wide>
         <Card className="gap-4 p-6">
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
@@ -153,7 +154,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
                 maxLength={20000}
                 spellCheck
                 onChange={(e) => setContent(e.target.value)}
-                className="min-h-[300px] resize-y rounded-none border-0 text-base leading-relaxed shadow-none focus-visible:shadow-none focus-visible:outline-none"
+                className="min-h-[160px] max-sm:field-sizing-content sm:min-h-[300px] resize-y rounded-none border-0 text-base leading-relaxed shadow-none focus-visible:shadow-none focus-visible:outline-none"
                 placeholder="Paste your draft"
               />
               <div className="flex items-center justify-end border-t bg-subtle px-3 py-2">
@@ -180,9 +181,8 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
           cta={{ href: isSignedIn ? "/essays" : "/sign-in?next=%2Fessays", label: "Save this draft" }}
           defaultOpen
           idPrefix="grader"
-          className="lg:sticky lg:top-28"
         />
-      </div>
+      </ToolPanel>
     </div>
   );
 }

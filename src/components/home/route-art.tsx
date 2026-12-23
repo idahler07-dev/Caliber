@@ -1,22 +1,26 @@
 import styles from "./entrance.module.css";
-import { apricot, ice, ink, orange, SpeedLines } from "./art";
 
-// The sheet crosses the mascot's baseline at (200, 182).
+// Cal shares the horizontal axis with the origin of the flight path.
 export function RouteArt() {
   return (
     <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 500 220">
-      <path d="M0 220Q150 157 255 181T500 140V220Z" fill="#e8f2ff" />
-      <path d="M80 220Q209 169 308 187T500 163V220Z" fill={ice} />
-      <path d="M94 186Q178 162 302 181L250 198Q164 190 94 186Z" fill="white" />
-      <ellipse cx="200" cy="182" rx="41" ry="5" fill={ink} opacity=".09" />
-      <SpeedLines transform="translate(65 90) scale(1.14)" />
-      <path className={styles.trail} d="M247 153C287 164 326 121 305 109S269 149 326 142Q357 139 377 103"
-        stroke={ink} strokeWidth="3" strokeDasharray="8 8" strokeLinecap="round" fill="none" />
-      <g className={styles.plane} strokeLinejoin="round">
-        <path d="M312 63 459 21 408 116 371 85 352 77Z" fill={apricot} />
-        <path d="M352 77 459 21 371 85 363 110Z" fill={ink} />
-        <path d="M363 110 371 85 387 98Z" fill={ice} />
-        <path d="M371 85 459 21 408 116Z" fill={orange} />
+      <g fill="none" stroke="white" strokeWidth="1.4" opacity=".13">
+        <path d="M72 76V220M120 56V220M168 42V220M216 26V220M264 24V220M312 24V220M360 24V220M408 24V220M456 24V220" />
+        <path d="M42 182H500M58 134H500M84 86H500M148 38H500" />
+      </g>
+      <path d="M46 182H500M120 206V42" stroke="#97999e" strokeWidth="2" />
+      <ellipse cx="120" cy="182" rx="43" ry="5" fill="#000" opacity=".4" />
+      <g className={styles.trail}>
+        <path d="M180 168Q288 162 388 71" fill="none" stroke="white" strokeLinecap="round" strokeWidth="5" />
+        <g fill="#202124" stroke="#ff792f" strokeWidth="5">
+          <circle cx="180" cy="168" r="7" />
+          <circle cx="286" cy="141" r="7" />
+        </g>
+      </g>
+      <g className={styles.plane} strokeLinejoin="round" strokeWidth="3">
+        <path d="M349 53 455 19 418 105 389 76 373 95 373 67Z" fill="#fff" stroke="#fff" />
+        <path d="M373 67 455 19 389 76 373 95Z" fill="#ff6819" stroke="#ff6819" />
+        <path d="M389 76 455 19 418 105Z" fill="#ffac75" stroke="#ffac75" />
       </g>
     </svg>
   );

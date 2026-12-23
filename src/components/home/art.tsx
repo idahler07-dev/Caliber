@@ -1,6 +1,6 @@
 export const ink = "var(--art-ink)";
 export const orange = "var(--brand)";
-export const ice = "var(--art-blue)";
+export const ice = "var(--art-peach)";
 export const apricot = "var(--art-apricot)";
 
 export function SpeedLines({ transform }: { transform?: string }) {

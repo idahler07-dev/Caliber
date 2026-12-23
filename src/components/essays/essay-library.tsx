@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
 import { MeterBar } from "@/components/ui/data";
-import { EmptyState } from "@/components/ui/states";
+import { FeaturePrompt } from "@/components/ui/feature-prompt";
 import { SectionHead } from "@/components/ui/section-head";
 import { PromptPicker } from "./prompt-picker";
 import { PlatformLogo, PlatformLogoChoice, platformIdForStored } from "./platform-logo";
@@ -72,27 +72,18 @@ export function EssayLibrary({
   const [customPlatform, setCustomPlatform] = React.useState<CustomPlatform | null>(null);
 
   return (
-    <div className="space-y-10">
-      <section aria-labelledby="my-essays">
-        <SectionHead id="my-essays" icon="essay" title="My essays" />
+    <div className="space-y-7 md:space-y-10">
+      <section aria-label="My essays">
+        {essays.length > 0 && <SectionHead id="my-essays" icon="essay" title="My essays" />}
         {essays.length === 0 ? (
-          <EmptyState
-            art="essay"
-            title="No essays yet"
-            description="Pick a prompt below, or start from your memories."
-            action={
-              <Button asChild variant="secondary">
-                <Link href="/essays/build">Build my essay</Link>
-              </Button>
-            }
-          />
+          <FeaturePrompt art="essay" title="Find your opening story" body="Start with a memory, or choose a prompt below to begin your first draft." href="/essays/build" label="Build my essay" />
         ) : (
           <ul className="grid gap-3 md:grid-cols-2" data-testid="essay-list">
             {essays.map((e) => {
               const st = limitState(e.wordCount, e.wordLimit);
               return (
                 <li key={e.id}>
-                  <Card className="gap-3 p-5">
+                  <Card className="h-full gap-3 p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-2 text-label font-medium text-muted-foreground">
                         {(() => {
@@ -108,7 +99,7 @@ export function EssayLibrary({
                     <Link href={`/essays/${e.id}`} className="text-base font-semibold text-ink hover:underline">
                       {e.title}
                     </Link>
-                    <p className="line-clamp-2 text-sm text-muted-foreground">{e.prompt}</p>
+                    <p className="mb-auto line-clamp-2 text-sm text-muted-foreground">{e.prompt}</p>
                     {e.wordLimit && e.wordLimit > 0 ? (
                       <MeterBar value={(e.wordCount / e.wordLimit) * 100} label={`${e.title} word count`} />
                     ) : null}

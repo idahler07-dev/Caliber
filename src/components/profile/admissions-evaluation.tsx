@@ -21,7 +21,7 @@ export function ProfileEvaluationCard({ evaluation }: { evaluation: ProfileEvalu
           <li key={d.id}>
             <a
               href={DIMENSION_HREF[d.id] ?? "#academics"}
-              className="group flex h-full flex-col gap-1 rounded-xl bg-subtle p-3 transition-colors hover:bg-subtle"
+              className="group flex h-full flex-col gap-1 rounded-xl border border-line p-3.5 transition-colors hover:bg-paper"
             >
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-sm text-ink">{d.label}</span>
@@ -29,6 +29,13 @@ export function ProfileEvaluationCard({ evaluation }: { evaluation: ProfileEvalu
                 {d.hasData ? d.score : <span className="font-normal text-muted-foreground">—</span>}
                 {d.hasData ? <span className="font-normal text-muted-foreground"> / 25</span> : null}
               </span>
+            </div>
+            <div className="my-1.5 grid grid-cols-5 gap-1" aria-hidden="true">
+              {[0, 5, 10, 15, 20].map((offset) => (
+                <span key={offset} className="h-1.5 overflow-hidden rounded-sm bg-track">
+                  <span className="block h-full bg-ink" style={{ width: `${d.hasData ? Math.min(100, Math.max(0, (d.score - offset) * 20)) : 0}%` }} />
+                </span>
+              ))}
             </div>
             {d.tips[0] ? <p className="text-[13px] text-muted-foreground group-hover:text-ink-2">{d.tips[0]}</p> : null}
             </a>

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CaliberLogo } from "@/components/ui/logo";
 import { Menu, MenuContent, MenuTrigger } from "@/components/ui/kit";
 import { DropdownMenu } from "radix-ui";
-import { ToolTile } from "@/components/landing2/tool-glyph";
+import { ChevronRight } from "@/components/ui/icons";
 import { TOOLS } from "@/components/landing2/data";
 import { CommandSearch } from "@/components/command-search";
 import { cn } from "@/lib/utils";
@@ -56,7 +56,7 @@ export function LandingNav({ search = false, inner = "max-w-[1240px] px-5 md:px-
       <header
         className={cn(
           "sticky top-0 z-30 border-b transition-[background-color,border-color,backdrop-filter] duration-(--dur-base)",
-          scrolled ? "border-line-subtle bg-[color-mix(in_srgb,var(--paper)_82%,transparent)] backdrop-blur-[12px] backdrop-saturate-[1.4]" : "border-transparent bg-transparent",
+          scrolled ? "border-line-subtle bg-[color-mix(in_srgb,var(--paper)_82%,transparent)] backdrop-blur-[12px] backdrop-saturate-[1.4]" : "border-line bg-paper",
         )}
       >
         <div className={cn("relative mx-auto flex h-14 items-center justify-between md:h-16", inner)}>
@@ -69,14 +69,14 @@ export function LandingNav({ search = false, inner = "max-w-[1240px] px-5 md:px-
             </span>
           </Link>
 
-          <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 lg:flex">
+          <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-5 lg:flex xl:gap-8">
             {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="text-body-sm font-medium text-ink-2 transition-colors duration-(--dur-fast) hover:text-ink">
+              <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-body-sm font-medium text-ink-2 transition-colors duration-(--dur-fast) hover:text-ink">
                 {l.label}
               </Link>
             ))}
             <Menu>
-              <MenuTrigger className="inline-flex items-center gap-1 text-body-sm font-medium text-ink-2 outline-none hover:text-ink data-[state=open]:text-ink">
+              <MenuTrigger className="inline-flex min-h-11 items-center gap-1 text-body-sm font-medium text-ink-2 outline-none hover:text-ink data-[state=open]:text-ink">
                 Free tools
                 <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" aria-hidden="true">
                   <path d="m4 6 4 4 4-4" />
@@ -86,7 +86,6 @@ export function LandingNav({ search = false, inner = "max-w-[1240px] px-5 md:px-
                 {TOOLS.map((t) => (
                   <DropdownMenu.Item key={t.href} asChild>
                     <Link href={t.href} className="flex items-center gap-3 rounded-[12px] p-2 outline-none data-highlighted:bg-surface-2">
-                      <ToolTile href={t.href} className="size-10" />
                       <span className="min-w-0">
                         <span className="block text-body-sm font-medium text-ink">{t.title}</span>
                         <span className="block text-caption text-ink-muted">{t.menu}</span>
@@ -159,9 +158,8 @@ export function LandingNav({ search = false, inner = "max-w-[1240px] px-5 md:px-
               ))}
               <p className="px-5 pt-6 pb-2 text-kicker text-ink-muted">Free tools</p>
               {TOOLS.map((t) => (
-                <Link key={t.href} href={t.href} onClick={() => setOpen(false)} className="flex h-12 items-center gap-3 px-5 text-body text-ink">
-                  <ToolTile href={t.href} className="size-8" />
-                  {t.title}
+                <Link key={t.href} href={t.href} onClick={() => setOpen(false)} className="flex h-12 items-center justify-between gap-3 px-5 text-body text-ink">
+                  {t.title}<ChevronRight aria-hidden="true" className="size-4" />
                 </Link>
               ))}
             </nav>

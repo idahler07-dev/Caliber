@@ -62,11 +62,10 @@ export default async function ApplicationsPage() {
   });
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-[1040px] space-y-5 pb-12">
       <PageHeader
-        kicker="Apply"
         title="Applications"
-        lede="Forms, essays and rounds for every college."
+        lede="Track deadlines, forms and essays in one place."
       />
       <ApplicationsView applications={applications} startable={startable} />
     </div>

@@ -11,6 +11,7 @@
  * - Tabs: underline tabs for pages; a pill slides under the current tab.
  */
 import * as React from "react";
+import Image from "next/image";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { motion } from "motion/react";
 import { Check, HelpCircle, Info, type Icon } from "./icons";
@@ -145,7 +146,6 @@ export function CollegeLogo({
   src,
   source,
   size = 36,
-  color,
   className,
 }: {
   name: string;
@@ -164,18 +164,17 @@ export function CollegeLogo({
   const words = name.replace(/^(The)\s+/i, "").split(/\s+/);
   const core = words.filter((w) => /^[A-Z]/.test(w) && !/^(University|College|Institute|Of)$/i.test(w));
   const initials = (core.length ? core : words).slice(0, 2).map((w) => w[0]).join("");
-  /* One tile for every crest and monogram (Dec 19): white, 1px hairline, 8px
-     radius at 36px (scaled for larger sizes), 4px inner padding, contain. */
+  /* Reserve a quiet tile for the fallback initials. */
   const radius = Math.max(6, Math.round(size * 0.22));
   const show = file && !broken;
   return (
     <span
       title={show && credit ? `${name} logo · ${credit}` : undefined}
-      className={cn("relative grid shrink-0 place-items-center overflow-hidden border border-line bg-white", className)}
+      className={cn("relative grid shrink-0 place-items-center overflow-hidden", show ? "bg-white" : "bg-surface-2", className)}
       style={{ width: size, height: size, borderRadius: radius }}
     >
       {show ? (
-        <img src={file} alt={`${name} logo`} loading="lazy" decoding="async" className="absolute inset-0 size-full object-contain p-[11%]" onError={() => setBroken(true)} />
+        <Image unoptimized width={size} height={size} src={file} alt={`${name} logo`} loading="lazy" decoding="async" className="absolute inset-0 size-full object-contain p-[6%]" onError={() => setBroken(true)} />
       ) : (
         <span
           aria-hidden="true"
@@ -328,7 +327,7 @@ export function CardTitle({ icon: I, title, aside, className }: { icon: Icon; ti
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
       <IconChip icon={I} />
-      <h2 className="min-w-0 flex-1 truncate text-body font-semibold tracking-[-.01em] text-ink">{title}</h2>
+      <h2 className="min-w-0 flex-1 text-pretty break-words text-body font-semibold tracking-[-.01em] text-ink">{title}</h2>
       {aside}
     </div>
   );

@@ -1,3 +1,4 @@
+import { CaliberLogo } from "@/components/ui/logo";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/ui/controls";
 import { CheckoutButton } from "@/components/billing/checkout-button";
@@ -19,15 +20,16 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
   if (!student) notFound();
   const first = student.name?.split(" ")[0] ?? "your student";
   return (
-    <main className="mx-auto max-w-xl space-y-6 px-6 py-12">
+    <main className="mx-auto max-w-[520px] space-y-6 px-4 py-12 sm:py-20">
+      <CaliberLogo />
       <h1 className="text-3xl font-semibold tracking-[-0.025em] text-ink">Pay for {first}&apos;s Season Pass</h1>
-      <Card>
-        <p className="text-sm">
+      <Card className="gap-5 rounded-[20px] p-5 sm:p-8">
+        <p className="text-base leading-7 text-ink-2">
           The Season Pass gives {first} everything in Plus for one application season (6 months). One payment, no renewal.
           You will not see {first}&apos;s essays or any other private details.
         </p>
         <CheckoutButton tier="SEASON_PASS" userId={t.userId} label="Pay for the Season Pass" />
-        <p className="text-xs text-muted-foreground">Payment is handled securely by Paddle. This link expires and only lets you pay.</p>
+        <p className="border-t border-line pt-4 text-[13px] leading-5 text-muted-foreground">Payment is handled securely by Paddle. This link expires and only lets you pay.</p>
       </Card>
     </main>
   );

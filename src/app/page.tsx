@@ -31,8 +31,8 @@ export default async function LandingPage() {
   const band = [
     n.colleges ? { value: floor100(n.colleges), suffix: "+", label: "US colleges", art: "list" as const } : null,
     n.questions >= 100 ? { value: floor100(n.questions), suffix: "+", label: "SAT practice questions", art: "sat" as const } : null,
-    n.rounds >= 100 ? { value: floor100(n.rounds), suffix: "+", label: "Application deadlines tracked", art: "rounds" as const } : null,
-    { value: TOOLS.length, suffix: "", label: "Free tools, no sign-up", art: "gpa" as const },
+    n.rounds >= 100 ? { value: floor100(n.rounds), suffix: "+", label: "Application deadlines", art: "rounds" as const } : null,
+    { value: TOOLS.length, suffix: "", label: "Free tools", art: "gpa" as const },
   ].filter((x) => x !== null);
 
   return (

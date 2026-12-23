@@ -1,8 +1,6 @@
-import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
-import { EmptyState } from "@/components/ui/states";
+import { FeaturePrompt } from "@/components/ui/feature-prompt";
 import { CostCalculator, type MoneyRow } from "@/components/money/cost-calculator";
 import { MIN_REPORTS, summarizeAid } from "@/lib/aid-outcomes";
 import { budgetUsdOf } from "@/lib/budget";
@@ -46,23 +44,14 @@ export default async function MoneyPage() {
   });
 
   return (
-    <div className="pb-14">
-      <PageHeader title="Money & Aid" lede="What each college on your list may cost, and the aid forms it needs." />
-      {rows.length === 0 ? (
-        <EmptyState
-          art="costs"
-          className="mt-6"
-          title="Add colleges to see costs"
-          description="Add colleges from Explore to compare costs and the aid forms each one needs."
-          action={
-            <Button asChild>
-              <Link href="/colleges/explore">Explore colleges</Link>
-            </Button>
-          }
-        />
-      ) : (
-        <CostCalculator rows={rows} initialBudgetUsd={budgetUsdOf(user.profile)} />
+    <div className="mx-auto max-w-[1040px] pb-14">
+      <PageHeader title="Money & Aid" lede="Compare yearly costs after financial aid." />
+      {rows.length === 0 && (
+        <div className="mt-5">
+          <FeaturePrompt art="receipt" title="Compare college costs" body="Save colleges to compare yearly costs with your budget and see which aid forms you need." href="/colleges/explore" label="Explore colleges" />
+        </div>
       )}
+      <CostCalculator rows={rows} initialBudgetUsd={budgetUsdOf(user.profile)} />
     </div>
   );
 }

@@ -25,8 +25,8 @@ export default async function TestsPage() {
   const reason = !open && tests.filter((t) => t.status !== "DIAGNOSTIC").length >= limit ? "The free plan includes one practice test, and you have used it." : null;
   const tz = user.timeZone || "UTC";
   return (
-    <div className="space-y-6 pb-14">
-      <PageHeader kicker="Prepare · SAT" title="Practice tests" lede="Adaptive, like test day." />
+    <div className="mx-auto max-w-[1000px] space-y-6 pb-14">
+      <PageHeader title="Practice tests" />
 
       {open ? (
         /* The one dark tile: a test you started, with the one main action */

@@ -1,29 +1,25 @@
-import { ToolIcon, type CaliberIconName } from "@/components/icons/CaliberIcons";
+import { EditorialArt, type ArtId } from "@/components/landing3/art";
 
-/*
- * Header for the free tools: the title, one line, and the action on the
- * right (under the title on phone). Nothing else: the page itself shows what
- * the tool does (Dec 18 redesign, design/REDESIGN.md).
- */
-const ICON: Record<string, CaliberIconName> = {
-  "Free SAT check": "sat-check",
+const illustrations: Record<string, ArtId> = {
+  "Free SAT check": "sat",
   "GPA converter": "gpa",
-  "Essay grader": "essay",
+  "Essay grader": "grader",
   "English converter": "english",
   "Round checker": "rounds",
 };
 
 export function ToolHero({ title, lede, aside }: { title: string; lede: string; facts?: string[]; aside?: React.ReactNode; signedIn?: boolean }) {
-  const icon = ICON[title];
+  const drawing = illustrations[title];
   return (
-    <div className="flex items-end justify-between gap-6 pt-14 pb-10 max-md:flex-col max-md:items-start max-md:gap-5 max-md:pt-8 max-md:pb-6">
-      <div className="min-w-0">
-        {/* The same icon tile the landing and the Free tools menu use for this tool. */}
-        {icon ? <ToolIcon name={icon} size="sm" className="mb-5 max-md:mb-4" /> : null}
-        <h1 className="text-[40px] leading-[44px] font-semibold tracking-[-0.035em] text-balance text-ink max-md:text-[30px] max-md:leading-9">{title}</h1>
-        <p className="mt-3 max-w-[52ch] text-lead text-ink-2">{lede}</p>
+    <header className="@container pt-6 md:pt-9">
+      <div className="flex items-center justify-between gap-2 @min-[520px]:gap-6">
+        <div className="min-w-0">
+          <h1 className="text-[clamp(26px,7.25cqw,40px)] leading-[1.12] font-semibold tracking-[-0.035em] text-balance text-ink">{title}</h1>
+          <p className="mt-2 max-w-[46ch] text-base leading-6 text-pretty text-ink-2 md:text-lead">{lede}</p>
+          {aside && <div className="mt-4 flex flex-wrap items-center gap-2">{aside}</div>}
+        </div>
+        {drawing && <EditorialArt id={drawing} className="hidden w-[23%] max-w-[174px] @min-[350px]:block" />}
       </div>
-      {aside && <div className="flex shrink-0 items-center gap-2">{aside}</div>}
-    </div>
+    </header>
   );
 }

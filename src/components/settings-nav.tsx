@@ -26,11 +26,11 @@ export function SettingsNav() {
                 aria-current={on ? "page" : undefined}
                 className={cn(
                   "relative inline-flex h-11 items-center text-[13px] whitespace-nowrap sm:text-sm transition-colors",
-                  on ? "font-medium text-ink" : "text-ink-2 hover:text-ink",
+                  on ? "font-semibold text-ink" : "text-ink-2 hover:text-ink",
                 )}
               >
                 {t.label}
-                {on ? <span aria-hidden="true" className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" /> : null}
+                {on ? <span aria-hidden="true" className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-brand" /> : null}
               </Link>
             </li>
           );

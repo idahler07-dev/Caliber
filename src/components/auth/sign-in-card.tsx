@@ -194,8 +194,8 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
   };
 
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EO }} className="w-full max-w-[420px]">
-        <Card className="relative gap-0 rounded-[16px] p-8 max-sm:p-6">
+    <motion.div initial={false} className="w-full min-w-0 max-w-[440px]">
+        <Card className="relative gap-0 rounded-[20px] p-4 sm:p-8 md:p-9">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={step}
@@ -208,7 +208,7 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
                   <Link href="/" aria-label="Caliber home" className="inline-flex">
                     <CaliberLogo />
                   </Link>
-                  <h1 className="mt-8 text-[28px] leading-9 font-semibold tracking-[-.025em]">{en.auth.heading}</h1>
+                  <h1 className="mt-8 text-[28px] leading-tight sm:text-[32px] font-semibold tracking-[-.025em]">{en.auth.heading}</h1>
                   <p className="mt-1.5 text-body leading-6 text-ink-2">New here? Signing in creates your account.</p>
                   {googleEnabled ? (
                     <>
@@ -355,7 +355,7 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
               )}
             </motion.div>
           </AnimatePresence>
-          <p className="mt-7 border-t pt-5 text-[12.5px] leading-5 text-muted-foreground">
+          <p className="mt-7 border-t pt-5 text-[13px] leading-5 text-muted-foreground">
             By continuing, you agree to the{" "}
             <Link href="/terms" className="font-medium text-ink-2 underline decoration-ink/25 underline-offset-2 hover:decoration-current">
               Terms

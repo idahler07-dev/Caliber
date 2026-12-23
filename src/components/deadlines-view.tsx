@@ -14,6 +14,8 @@ export type DeadlineItemProp = {
   title: string;
   category: string;
   completed: boolean;
+  month: string;
+  day: string;
   display: string;
   days: number;
   level: "normal" | "amber" | "red";
@@ -75,44 +77,57 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
     router.refresh();
   }
 
+  const complete = items.filter((item) => item.completed).length;
   return (
-    <div className="space-y-6">
-      <Card className="p-5">
-        <form onSubmit={add} className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
-          <div className="space-y-1">
-            <Label htmlFor="dl-title">Add your own deadline</Label>
-            <Input
-              id="dl-title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              maxLength={120}
-              required
-            />
+    <div className="space-y-5">
+      {items.length > 0 && (
+        <div className="flex items-center gap-4">
+          <h2 className="text-base font-semibold tracking-tight">Schedule</h2>
+          <div aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded-full bg-track">
+            <div className="h-full rounded-full bg-brand motion-safe:transition-[width]" style={{ width: `${100 * complete / items.length}%` }} />
           </div>
-          <div className="space-y-1">
-            <Label htmlFor="dl-date">Date</Label>
-            <Input
-              id="dl-date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              required
-            />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="dl-time">Time</Label>
-            <Input
-              id="dl-time"
-              type="time"
-              value={time}
-              onChange={(e) => setTime(e.target.value)}
-              required
-            />
-          </div>
-          <Button type="submit" disabled={busy} aria-busy={busy}>
-            Add
-          </Button>
-        </form>
+          <span className="text-[13px] text-ink-2 tabular-nums" aria-live="polite">{complete} of {items.length} done</span>
+        </div>
+      )}
+      <Card className="px-4 py-0 md:py-0">
+        <details open={items.length === 0}>
+          <summary className="cursor-pointer py-3 text-sm font-semibold text-ink marker:text-brand">Add deadline</summary>
+          <form onSubmit={add} className="grid gap-3 pb-4 lg:grid-cols-[1fr_auto_auto_auto] lg:items-end">
+            <div className="space-y-1">
+              <Label htmlFor="dl-title">Add your own deadline</Label>
+              <Input
+                id="dl-title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                maxLength={120}
+                required
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="dl-date">Date</Label>
+              <Input
+                id="dl-date"
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="dl-time">Time</Label>
+              <Input
+                id="dl-time"
+                type="time"
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+                required
+              />
+            </div>
+            <Button type="submit" disabled={busy} aria-busy={busy}>
+              Add
+            </Button>
+          </form>
+        </details>
       </Card>
 
       {items.length === 0 ? (
@@ -124,57 +139,72 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
           or add your own above.
         </p>
       ) : (
-        <ul className="space-y-2.5">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
           {items.map((d) => {
-            const passed = d.days < 0 && !d.completed;
             const soon = !d.completed && d.days <= 3;
             return (
               <li key={d.id}>
-                <Card className="flex flex-row flex-wrap items-center justify-between gap-3 p-4">
-                  <label className="flex min-w-0 flex-1 items-start gap-3">
-                    <input
-                      type="checkbox"
-                      className="mt-1 size-5"
-                      checked={d.completed}
-                      onChange={(e) => toggle(d.id, e.target.checked)}
-                      aria-label={`Mark ${d.title} done`}
-                    />
-                    <span className="min-w-0">
-                      <span
-                        className={cn(
-                          "block text-sm font-semibold",
-                          d.completed || passed
-                            ? "text-ink-2 line-through decoration-ink-2"
-                            : "text-ink",
-                        )}
+                <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:gap-x-5 sm:px-5">
+                  <div aria-hidden="true" className="col-start-1 row-span-2 row-start-1 flex w-11 flex-col items-center rounded-xl border border-line bg-paper py-1.5 sm:row-span-1 sm:w-13">
+                    <span className={cn("text-[11px] font-semibold tracking-wider uppercase", d.completed ? "text-ink-muted" : "text-brand-deep")}>{d.month}</span>
+                    <span className="text-xl leading-6 font-semibold tabular-nums">{d.day}</span>
+                  </div>
+                  <div className="col-start-3 row-span-2 row-start-1 flex flex-col items-center sm:col-start-4 sm:row-span-1 sm:flex-row">
+                    <label className="grid size-11 cursor-pointer place-items-center">
+                      <input
+                        type="checkbox"
+                        className="size-5 cursor-pointer accent-ink"
+                        checked={d.completed}
+                        onChange={(e) => toggle(d.id, e.target.checked)}
+                        aria-label={`Mark ${d.title} done`}
+                      />
+                    </label>
+                    {d.category === "custom" ? (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Delete ${d.title}`}
+                        onClick={() => remove(d.id)}
                       >
-                        {d.slug ? (
-                          <Link href={`/colleges/${d.slug}`} className="hover:underline">
-                            {d.title}
-                          </Link>
-                        ) : (
-                          d.title
-                        )}
-                      </span>
-                      <span
-                        className={cn(
-                          "block text-xs text-muted-foreground tabular-nums",
-                          (d.completed || passed) && "line-through decoration-ink-2",
-                        )}
-                      >
-                        {d.display}
-                      </span>
+                        <Trash className="size-4" aria-hidden="true" />
+                      </Button>
+                    ) : null}
+                  </div>
+                  <div className="col-start-2 row-start-1 min-w-0 [overflow-wrap:anywhere]">
+                    <span
+                      className={cn(
+                        "block text-[15px] font-semibold",
+                        d.completed
+                          ? "text-ink-2 line-through decoration-ink-2"
+                          : "text-ink",
+                      )}
+                    >
+                      {d.slug ? (
+                        <Link href={`/colleges/${d.slug}`} className="hover:underline">
+                          {d.title}
+                        </Link>
+                      ) : (
+                        d.title
+                      )}
                     </span>
-                  </label>
+                    <span
+                      className={cn(
+                        "mt-1 block text-[13px] text-muted-foreground tabular-nums",
+                        d.completed && "line-through decoration-ink-2",
+                      )}
+                    >
+                      {d.display}
+                    </span>
+                  </div>
                   <span
                     className={cn(
-                      "inline-flex items-center gap-1.5 text-sm font-medium tabular-nums",
+                      "col-start-2 inline-flex items-center gap-1.5 text-[13px] font-medium tabular-nums sm:col-start-3 sm:row-start-1 sm:text-sm",
                       d.completed
                         ? "text-muted-foreground"
                         : soon
                           ? "text-bad-dark"
                           : d.level === "amber"
-                            ? "text-warn"
+                            ? "text-warn-ink"
                             : "text-ink-2",
                     )}
                   >
@@ -183,17 +213,7 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
                     ) : null}
                     {daysText(d.days, d.completed)}
                   </span>
-                  {d.category === "custom" ? (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Delete ${d.title}`}
-                      onClick={() => remove(d.id)}
-                    >
-                      <Trash className="size-4" aria-hidden="true" />
-                    </Button>
-                  ) : null}
-                </Card>
+                </div>
               </li>
             );
           })}

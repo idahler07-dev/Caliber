@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { DropdownMenu } from "radix-ui";
@@ -23,11 +24,11 @@ const STATUS: { id: BankStatus; label: string }[] = [
 ];
 
 const CHIP =
-  "group inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium text-ink outline-none transition-colors hover:border-line-strong focus-visible:ring-2 focus-visible:ring-ink/20 data-[state=open]:border-line-strong data-[state=open]:bg-surface-2";
+  "group inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium text-ink outline-none transition-colors hover:border-line-strong focus-visible:ring-2 focus-visible:ring-ink/20 data-[state=open]:border-line-strong data-[state=open]:bg-surface-2";
 const MENU =
   "z-50 min-w-[220px] rounded-[14px] bg-surface p-1.5 shadow-[0_0_0_1px_var(--line),0_12px_32px_-12px_rgba(17,17,17,.25)] origin-[var(--radix-dropdown-menu-content-transform-origin)] data-[state=open]:animate-[menu-in_140ms_cubic-bezier(0.16,1,0.3,1)]";
 const ITEM =
-  "flex h-9 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-[14px] text-ink outline-none select-none data-highlighted:bg-surface-2";
+  "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-[14px] text-ink outline-none select-none data-highlighted:bg-surface-2";
 
 function Tick({ on }: { on: boolean }) {
   return (
@@ -74,8 +75,8 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
   const statusLabel = STATUS.find((s) => s.id === status)!.label;
 
   return (
-    <div className="mx-auto max-w-[760px] pt-6 pb-16 md:pt-10">
-      <Link href={backHref} className="inline-flex h-8 items-center gap-1 text-[14px] text-ink-muted no-underline hover:text-ink">
+    <div className="mx-auto max-w-[880px] pb-16">
+      <Link href={backHref} className="inline-flex min-h-11 items-center gap-1 text-[14px] text-ink-muted no-underline hover:text-ink">
         <ChevronLeft className="size-4" aria-hidden="true" />
         {bankLabel}
       </Link>
@@ -131,13 +132,14 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
         </button>
       </div>
 
-      <div className="mt-5 flex items-center gap-4 rounded-[16px] border border-line bg-surface p-4 md:p-5">
+      <div className="mt-5 flex items-center gap-3 overflow-hidden rounded-[18px] border border-line bg-paper p-4 sm:py-2 md:px-6">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[16px] font-medium text-ink">Practice all topics</h2>
+          <h2 className="text-lg font-semibold tracking-tight text-ink">Practice all topics</h2>
           <p className="num text-[13px] text-ink-muted">
             {topics.length} domains · {total.toLocaleString("en-US")} questions
           </p>
         </div>
+        <Image src="/review-art/layers.svg" width={400} height={240} alt="" className="hidden h-auto w-40 sm:block" />
         <Link
           href={href(topics.map((t) => t.slug))}
           className="group inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-[14px] font-medium text-white no-underline transition-colors hover:bg-ink-2"
@@ -147,7 +149,7 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
         </Link>
       </div>
 
-      <div className="mt-8 flex items-center justify-between border-b border-line pb-2 text-[13px] text-ink-muted">
+      <div className="mt-5 flex items-center justify-between rounded-t-2xl border border-line bg-paper px-4 py-3 text-[13px] text-ink-muted">
         <label className="flex cursor-pointer items-center gap-3">
           <Checkbox
             checked={allOn ? true : selected.length ? "indeterminate" : false}
@@ -156,24 +158,24 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
           />
           Topic
         </label>
-        <span>Progress</span>
+        <span>{levels.length > 0 && levels.length < 3 ? "By difficulty" : "Progress"}</span>
       </div>
 
-      <ul className={cn(selected.length > 0 && "max-md:pb-24")}>
+      <ul className="overflow-hidden rounded-b-2xl border-x border-b border-line">
         {topics.map((t) => {
           const all = countOf(t);
           const pct = t.total ? Math.round((t.done / t.total) * 100) : 0;
           const on = selected.includes(t.slug);
           const id = `topic-${t.slug}`;
           return (
-            <li key={t.slug} className={cn("flex flex-wrap items-center gap-3 border-b border-line py-3.5 transition-colors", on && "bg-surface-2/60")}>
+            <li key={t.slug} className={cn("flex flex-wrap items-center gap-3 border-b border-line px-4 py-4 transition-colors last:border-b-0", on ? "bg-brand-tint" : "hover:bg-paper")}>
               <Checkbox id={id} checked={on} onCheckedChange={() => toggle(t.slug)} />
               <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
-                <span className="block text-[15px] leading-6 text-ink">{t.name}</span>
+                <span className="block text-[15px] leading-6 font-medium text-ink">{t.name}</span>
                 <span className="block text-[13px] leading-5 text-ink-muted">{t.blurb}</span>
               </label>
               <span className="h-1.5 w-24 shrink-0 overflow-hidden rounded-full bg-surface-2 max-sm:order-last max-sm:ml-8 max-sm:w-[calc(100%-2rem)]" role="img" aria-label={`${pct}% done`}>
-                <span className="block h-full rounded-full bg-ink" style={{ width: `${Math.max(pct, t.done ? 3 : 0)}%` }} />
+                <span className="block h-full rounded-full bg-brand-deep" style={{ width: `${Math.max(pct, t.done ? 3 : 0)}%` }} />
               </span>
               <span className="num w-20 shrink-0 text-right text-[13px] text-ink-muted">
                 {levels.length > 0 && levels.length < 3 ? (
@@ -199,7 +201,7 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
             className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 mt-6 flex justify-center md:bottom-6"
           >
-            <div role="status" className="flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-5 text-white shadow-[0_12px_32px_-10px_rgba(17,17,17,.55)]">
+            <div role="status" className="flex items-center gap-1 rounded-[24px] bg-ink py-2 pr-2 pl-4 sm:gap-3 sm:rounded-full text-white shadow-[0_12px_32px_-10px_rgba(17,17,17,.55)]">
               <span className="leading-tight">
                 <span className="block text-[14px] font-medium">
                   {selected.length} {selected.length === 1 ? "topic" : "topics"} selected
@@ -209,13 +211,13 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
               <button
                 type="button"
                 onClick={() => setSelected([])}
-                className="inline-flex h-9 cursor-pointer items-center rounded-full px-3 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                className="inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
               >
                 Clear
               </button>
               <Link
                 href={href(chosen.map((t) => t.slug))}
-                className="group inline-flex h-10 items-center gap-1.5 rounded-full bg-brand-deep px-4 text-[14px] font-medium text-white no-underline transition-colors hover:bg-action-hover"
+                className="group inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-deep px-4 text-[14px] font-medium text-white no-underline transition-colors hover:bg-action-hover"
               >
                 Start
                 <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />

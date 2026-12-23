@@ -1,10 +1,10 @@
+import paper from "@/components/ui/editorial.module.css";
 import Link from "next/link";
 import { formatInTimeZone } from "date-fns-tz";
 import { Check, ChevronRight } from "@/components/ui/icons";
-import { CountUp } from "@/components/ui/kit";
 import { CollegeLogo } from "@/components/ui/data";
 import { AskCalLink } from "@/components/ui/ask-cal-link";
-import { CollegeArt } from "@/components/home/art";
+import Image from "next/image";
 import { CardHeading } from "@/components/home/card-heading";
 import { HomeMark } from "@/components/home/marks";
 import { SectionHead } from "@/components/ui/section-head";
@@ -46,7 +46,7 @@ function clock(timeZone: string) {
   return { greeting, dateLabel: formatInTimeZone(new Date(), tz, "EEEE, MMMM d"), tz };
 }
 
-const CARD = "overflow-hidden rounded-[16px] border border-line bg-surface";
+const CARD = "overflow-hidden rounded-[18px] border border-line bg-surface shadow-[0_3px_10px_#20160806]";
 const when = (d: number) => (d < 0 ? "Overdue" : d === 0 ? "Today" : d === 1 ? "Tomorrow" : `In ${d} days`);
 
 const ASK = ["Is my college list balanced?", "What should I do this week?", "How do I raise my Reading score?"];
@@ -162,7 +162,7 @@ export default async function HomePage() {
     ? {
         title: `Profile setup · ${setup.stage2CompleteCount} of ${setup.stage2TotalCount} done`,
         steps: setup.checklist.map((s) => ({ id: s.id, title: s.title, href: s.href, done: s.done, minutes: s.minutes })),
-        cta: { label: "Continue", href: firstLeft.href },
+        cta: { label: ({ gpa: "Add GPA", sat: "Set up SAT", english: "Add test details", activities: "Add activities", list: "Find colleges" } as Record<string, string>)[firstLeft.id] ?? "Open profile", href: firstLeft.href },
         say: SAY[firstLeft.id] ?? "One step at a time. I'm here if you get stuck.",
       }
     : {
@@ -177,6 +177,7 @@ export default async function HomePage() {
   const target = user.profile?.satTargetScore ?? null;
   const classOf = user.profile?.graduationYear;
   const sessions = week.sessions;
+  const firstOpen = sessions.findIndex(s => !s.done);
   const chip = (s: (typeof sessions)[number]) =>
     s.kind === "review" ? "Review" : s.kind === "test" ? "Test" : s.skill ? (sectionOf(s.skill) === "MATH" ? "Math" : "R&W") : "Practice";
   const stats: { label: string; value: string; href?: string }[] = [
@@ -188,56 +189,38 @@ export default async function HomePage() {
 
   return (
     <div className="relative pb-20">
-      <div className="@container relative mx-auto max-w-[1000px] pt-4 md:pt-6">
+      <div className="@container relative mx-auto max-w-[1000px] pt-1 md:pt-6">
         {/* greeting and the SAT countdown */}
-        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <div className="min-w-0">
-            <h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-ink max-md:text-[28px] max-md:leading-9">
-              {greeting}, <span className="text-ink-muted">{firstName}</span>
+        <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
+          <div className="contents @min-[520px]:block">
+            <h1 className="col-span-2 break-words text-[32px] leading-10 font-semibold tracking-[-0.025em] text-ink max-md:text-[28px] max-md:leading-9">
+              <span className="hidden @min-[320px]:inline">{greeting}</span><span className="@min-[320px]:hidden">Hi</span>, <span className="text-ink-muted">{firstName}</span>
             </h1>
-            <p className="mt-2 flex flex-wrap items-center gap-2 text-[15px] text-ink-muted">
-              {dateLabel}
+            <p className="flex flex-wrap items-center gap-2 text-sm @min-[520px]:mt-1 text-ink-muted">
+              <span className="hidden @min-[360px]:inline">{dateLabel}</span>
+              <span className="@min-[360px]:hidden">{formatInTimeZone(now, tz, "EEE, MMM d")}</span>
               {classOf ? <span className="num rounded-full border border-line bg-surface px-2 py-px text-[12px] text-ink-2">Class of &rsquo;{String(classOf).slice(-2)}</span> : null}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-          <section aria-label="SAT countdown" className="shrink-0">
-            {satDate && <p className="text-sm text-ink-muted">SAT countdown</p>}
-            {satDate ? (
-              <>
-                <p className="mt-1 flex items-baseline gap-1.5">
-                  <span className="num text-[30px] leading-9 font-semibold tracking-[-0.03em] text-ink">
-                    <CountUp to={Math.max(0, daysLeft(satDate, now, tz))} />
-                  </span>
-                  <span className="text-[15px] text-ink-muted">days</span>
-                </p>
-                <p className="num text-[14px] text-ink-2">{formatInTimeZone(satDate, tz, "EEEE, MMMM d")}</p>
-              </>
-            ) : (
-              <>
-                <Link href="/profile" className="inline-flex h-11 items-center rounded-full bg-surface-2 px-4 text-[14px] font-medium text-ink no-underline hover:bg-surface-3">
-                  Set SAT date
-                </Link>
-              </>
-            )}
-          </section>
-          <AskCalLink />
-          </div>
+          <div className="hidden @min-[520px]:block"><AskCalLink /></div>
+          <Link href="/cal" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink no-underline @min-[520px]:hidden">
+            Ask Cal <ChevronRight className="size-4" aria-hidden="true" />
+          </Link>
         </header>
 
-        <div className="mt-5">
+        <div className="mt-2 md:mt-5">
           <HomeHero title={hero.title} steps={hero.steps} cta={hero.cta} say={hero.say} />
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-6 @min-[630px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="mt-3 md:mt-5 grid grid-cols-1 gap-5 @min-[630px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           {/* this week's practice */}
-          <section aria-label="Weekly practice" className={CARD}>
+          <section aria-label="Weekly practice" className={cn(CARD,"flex flex-col")}>
             <CardHeading scene="practice" title="Weekly practice" detail={`${week.doneCount} of ${week.sessions.length} done`} href="/sat" action="SAT" />
-            <ul className="divide-y divide-line-subtle">
+            <ul className="flex flex-1 flex-col divide-y divide-line-subtle">
               {sessions.map((s, index) => (
-                <li key={s.key}>
-                  <Link href={s.href} className="group flex items-center gap-3 px-4 py-3 no-underline hover:bg-surface-2/60 max-sm:px-4">
-                    <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", s.done ? "bg-ok-ink text-white" : "num text-sm font-medium text-ink-muted")}>
+                <li key={s.key} className="flex-1">
+                  <Link href={s.href} className="group flex h-full min-h-[72px] items-center gap-3 px-4 py-3 no-underline hover:bg-surface-2/60 max-[360px]:gap-1 max-[360px]:px-3">
+                    <span className={cn("grid size-5 shrink-0 place-items-center rounded-full max-[360px]:hidden", s.done ? "bg-ok-ink text-white" : "num text-sm font-medium text-ink-muted")}>
                       {s.done ? <><Check className="size-3" aria-hidden="true" /><span className="sr-only">Completed</span></> : String(index + 1).padStart(2, "0")}
                     </span>
                     <span className="min-w-0 flex-1">
@@ -246,8 +229,8 @@ export default async function HomePage() {
                       </span>
                       <span className="mt-0.5 block text-[13px] text-ink-muted">{["Math","R&W"].includes(chip(s)) ? chip(s) + " · " : ""}{s.detail}</span>
                     </span>
-                    <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 max-sm:bg-transparent max-sm:px-0 text-[13px] font-medium text-ink group-hover:bg-action group-hover:text-on-action sm:inline-flex">
-                      {s.done ? "Again" : "Start"}
+                    <span className={cn("inline-flex h-8 shrink-0 items-center gap-1 rounded-full text-[13px] font-medium", index === firstOpen ? "bg-action px-3 text-on-action" : "text-ink-muted group-hover:text-ink")}>
+                      {s.done ? "Again" : index === firstOpen ? "Start" : <span className="sr-only">Start</span>}
                       <ChevronRight className="size-3.5" aria-hidden="true" />
                     </span>
                   </Link>
@@ -259,14 +242,14 @@ export default async function HomePage() {
           {/* scores and analytics */}
           <div className="flex flex-col gap-5">
             <section aria-label="SAT scores" className={CARD}>
-              <CardHeading scene="scores" title="Scores" href="/sat/progress" action="Progress" />
+              <CardHeading scene="scores" title="Scores" href="/profile#testing" action={satDate ? `SAT · ${formatInTimeZone(satDate, tz, "MMM d")} · ${Math.max(0, daysLeft(satDate, now, tz))} days left` : "Set SAT date"} />
               <div className="grid grid-cols-[1.15fr_1fr] divide-x divide-line-subtle">
-                <Link href={estimate ? "/sat/progress" : "/sat/tests"} className="flex flex-col justify-center gap-1 p-4 no-underline hover:bg-surface-2">
+                <Link href={estimate ? "/sat/progress" : "/sat/tests"} className="flex flex-col justify-center gap-1 px-4 py-5 no-underline hover:bg-surface-2">
                   <p className="text-sm text-ink-muted">Estimate</p>
                   {estimate ? <p className="num text-[clamp(18px,2.6cqw,26px)] font-semibold tracking-tight text-ink">{estimate}</p> :
                     <p className="text-[15px] font-semibold text-ink">Take a test <ChevronRight className="inline size-4" aria-hidden="true" /></p>}
                 </Link>
-                <Link href="/profile" className="flex flex-col justify-center gap-1 p-4 no-underline hover:bg-surface-2">
+                <Link href="/profile#testing" className="flex flex-col justify-center gap-1 px-4 py-5 no-underline hover:bg-surface-2">
                   <p className="text-sm text-ink-muted">Target</p>
                   {target ? <p className="num text-[clamp(18px,2.6cqw,26px)] font-semibold tracking-tight text-ink">{target}</p> :
                     <p className="text-[15px] font-semibold text-ink">Set goal <ChevronRight className="inline size-4" aria-hidden="true" /></p>}
@@ -274,13 +257,13 @@ export default async function HomePage() {
               </div>
             </section>
             <section aria-label="Analytics" className={CARD}>
-              <CardHeading scene="analytics" title="Analytics" href="/sat/review" action="Review mistakes" />
+              <CardHeading scene="analytics" title="Analytics" href={satReview.due ? "/sat/review" : "/sat/progress"} action={satReview.due ? "Review mistakes" : "See progress"} />
               <div className="grid grid-cols-2">
                 {stats.map((t, i) => {
                   const body = (
                     <>
                       <p className="num text-[24px] leading-8 font-semibold tracking-[-0.03em] text-ink">
-                        {/^\d+$/.test(t.value) ? <CountUp to={Number(t.value)} /> : t.value}
+                        {t.value}
                       </p>
                       <p className="flex items-center gap-1 text-[14px] text-ink-muted">
                         {t.label}
@@ -316,7 +299,7 @@ export default async function HomePage() {
                         {t.label}
                       </p>
                       <p className="num text-[22px] leading-8 font-semibold tracking-[-0.02em] text-ink">
-                        <CountUp to={t.n} />
+                        {t.n}
                       </p>
                     </div>
                   ))}
@@ -347,16 +330,16 @@ export default async function HomePage() {
                 </ul>
               </div>
             ) : (
-              <Link href="/colleges/explore" className={cn(CARD, "group block no-underline hover:border-line-strong")}>
+              <Link href="/colleges/explore" className={cn(CARD, paper.strip, "group block no-underline hover:border-line-strong")}>
                 <div className="flex items-center justify-between gap-4 p-5">
                   <div>
                     <p className="text-lg font-semibold tracking-tight text-ink">Build your college list</p>
-                    <p className="mt-1 max-w-[34ch] text-sm leading-5 text-ink-muted">Save schools to see your reach, match and safety mix.</p>
+                    <p className="mt-1 max-w-[34ch] text-sm leading-5 text-ink-muted">See your mix of reach, match and safety colleges.</p>
                     <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ink group-hover:underline">
                       Find colleges <ChevronRight className="size-4" aria-hidden="true" />
                     </span>
                   </div>
-                  <CollegeArt />
+                  <Image alt="" src="/review-art/campus.svg" width={200} height={120} className="w-[39%] max-w-52 shrink-0" />
                 </div>
               </Link>
             )}
@@ -377,7 +360,7 @@ export default async function HomePage() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-2 text-[14px] leading-5 text-ink">{d.title}</span>
-                        <span className={cn("num block text-[13px]", d.days <= 7 ? "font-medium text-win-ink" : "text-ink-muted")}>{when(d.days)}</span>
+                        <span className={cn("num block text-[13px]", d.days <= 7 ? "font-medium text-warn-ink" : "text-ink-muted")}>{when(d.days)}</span>
                       </span>
                     </Link>
                   </li>
@@ -394,7 +377,7 @@ export default async function HomePage() {
             <ul className={cn(CARD, "divide-y divide-line-subtle overflow-hidden")}>
               {ASK.map((q) => (
                 <li key={q}>
-                  <Link href={`/cal?q=${encodeURIComponent(q)}`} className="group flex h-12 items-center justify-between gap-4 px-5 text-[15px] text-ink no-underline hover:bg-surface-2/60 max-sm:px-4">
+                  <Link href={`/cal?q=${encodeURIComponent(q)}`} className="group flex min-h-12 items-center justify-between gap-4 px-5 py-2 text-[15px] text-ink no-underline hover:bg-surface-2/60 max-sm:px-4">
                     <span className="min-w-0">{q}</span>
                     <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M5 11l6-6M6.5 5H11v4.5" />

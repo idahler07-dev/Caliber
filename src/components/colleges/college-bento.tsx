@@ -60,9 +60,14 @@ function FitTile({ college, fit, studentSat, signInUrl }: { college: CollegeDeta
         {band ? (
           <>
             <div role="img" aria-label={`Admitted students' SAT, middle 50% ${band[0]} to ${band[1]}${studentSat ? `; you ${studentSat}` : ""}`} className="relative h-8">
+              <div aria-hidden="true" className="absolute inset-0 flex items-center justify-between">
+                {Array.from({ length: 13 }, (_, i) => (
+                  <span key={i} className={cn("w-px bg-line", i % 3 === 0 ? "h-5" : "h-3")} />
+                ))}
+              </div>
               <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-track" />
               <motion.div
-                className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-input"
+                className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-ink"
                 style={{ left: `${at(band[0])}%` }}
                 initial={{ width: 0 }}
                 whileInView={{ width: `${at(band[1]) - at(band[0])}%` }}
@@ -71,11 +76,12 @@ function FitTile({ college, fit, studentSat, signInUrl }: { college: CollegeDeta
               />
               {studentSat != null && (
                 <span className="absolute top-0 bottom-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${at(studentSat)}%` }}>
-                  <span className="h-full w-[2px] rounded-full bg-ink" />
+                  <span className="h-full w-[2px] rounded-full bg-brand" />
+                  <span className="absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full border-2 border-brand bg-white" />
                 </span>
               )}
             </div>
-            <div className="flex justify-between text-[12px] text-muted-foreground tabular-nums">
+            <div className="flex justify-between gap-2 text-center text-[12px] text-muted-foreground tabular-nums">
               <span>{lo}</span>
               <span>
                 Middle 50% <span className="font-medium text-ink">{band[0]}–{band[1]}</span>
