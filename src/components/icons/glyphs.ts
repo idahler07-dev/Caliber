@@ -95,7 +95,7 @@ export const GLYPHS = {
   Pencil: master("essay"),
   PenNib: { s: PENCIL, as: "M13.5 6.75l3.75 3.75" },
   GoalFlag: master("flag"),
-  Flag: { s: "M5.5 21V4", af: "M5.5 4.5h11.25l-2.5 4 2.5 4H5.5z" },
+  Flag: master("flag"),
   Lightning: master("bolt"),
   AlertTriangle: master("error"),
   Calculator: {
