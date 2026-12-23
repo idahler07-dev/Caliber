@@ -1,88 +1,213 @@
 "use client";
-import * as React from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Check } from "@/components/ui/icons";
+import type { AdmissionsRoadmap } from "@/lib/admissions/evaluation";
 import { CalStage, useCalStage } from "@/components/ui/cal-stage";
-import { RouteArt } from "./route-art";
+import { TaskArt } from "@/components/ui/task-art";
 import { cn } from "@/lib/utils";
 
-type Step = { id: string; title: string; href: string; done: boolean; minutes?: number };
-const EASE = [0.16, 1, 0.3, 1] as const;
+export function GreetingCal({ day }: { day: string }) {
+  const cal = useCalStage(68);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("cal-home-day") === day) return;
+      localStorage.setItem("cal-home-day", day);
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        void cal.play("wiggle");
+    } catch {
+      /* Storage is optional. */
+    }
+  }, [cal, day]);
+  return (
+    <Link href="/cal" aria-label="Ask Cal" className="shrink-0 rounded-full">
+      <CalStage stage={cal} title="Cal" place="home" />
+    </Link>
+  );
+}
 
-export function HomeHero({ title, steps, cta, say }: { title: string; steps: Step[]; cta: { label: string; href: string }; say: string }) {
-  const cal = useCalStage(88);
-  const reduced = useReducedMotion();
-  const [expanded, setExpanded] = React.useState(false);
-  const current = steps.find((s) => !s.done);
-  const next = current?.id;
+function ProfileBadge() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 240 190" className="w-full">
+      <defs>
+        <linearGradient id="lanyard" x2=".3" y2="1">
+          <stop stopColor="#ffac57" />
+          <stop offset="1" stopColor="#fa5504" />
+        </linearGradient>
+        <linearGradient id="pass" x2=".4" y2="1">
+          <stop stopColor="#394350" />
+          <stop offset="1" stopColor="#13171e" />
+        </linearGradient>
+      </defs>
+      <g transform="rotate(11 120 95)">
+        <rect
+          x="21"
+          y="48"
+          width="198"
+          height="127"
+          rx="20"
+          fill="#101721"
+          opacity=".09"
+        />
+        <rect
+          x="21"
+          y="40"
+          width="198"
+          height="127"
+          rx="20"
+          fill="url(#pass)"
+        />
+        <rect
+          x="21"
+          y="40"
+          width="198"
+          height="122"
+          rx="20"
+          fill="url(#pass)"
+          stroke="#545c67"
+        />
+        <rect x="94" y="51" width="52" height="10" rx="5" fill="#080b10" />
+        <rect
+          x="105"
+          y="-15"
+          width="30"
+          height="72"
+          rx="6"
+          fill="url(#lanyard)"
+        />
+        <circle cx="120" cy="42" r="5" fill="white" />
+        <rect
+          x="40"
+          y="73"
+          width="65"
+          height="71"
+          rx="12"
+          fill="url(#lanyard)"
+        />
+        <circle cx="72" cy="98" r="13" fill="#fff8ee" />
+        <path d="M49 135a23 20 0 0 1 46 0" fill="#fff8ee" />
+        <path
+          d="M124 87h64M124 107h44M124 127h56"
+          stroke="#fff"
+          strokeWidth="8"
+          strokeLinecap="round"
+        />
+      </g>
+    </svg>
+  );
+}
 
+export function HomeHero({
+  roadmap,
+  needsGpa,
+}: {
+  roadmap: AdmissionsRoadmap;
+  needsGpa: boolean;
+}) {
+  const sheet = useRef<HTMLDialogElement>(null);
+  const next = roadmap.next;
+  const gpa = next?.id === "profile" && needsGpa;
+  const title = gpa ? "Add your GPA" : (next?.title ?? "You’re set for today");
+  const info = gpa
+    ? "Your grades help sort colleges into reach, match and safety."
+    : (next?.line ?? "Keep your SAT practice going with a short session.");
+  const action = gpa
+    ? "Add GPA"
+    : next
+      ? ({
+          profile: "Edit profile",
+          testing: "Plan tests",
+          activities: "Add activities",
+          list: "Explore colleges",
+          rounds: "Pick rounds",
+          applications: "Get started",
+        }[next.id] ?? "Continue")
+      : "Set up practice";
+  const primary =
+    "inline-flex min-h-11 items-center rounded-full bg-action px-5 text-sm font-semibold text-on-action no-underline hover:bg-action-hover";
   return (
     <section
-      aria-label="Next steps"
-      className="relative overflow-hidden rounded-[20px] border border-line bg-surface"
+      aria-label="Today"
+      className="relative isolate overflow-hidden rounded-[20px] bg-surface-2 p-5 @min-[580px]:p-7"
     >
-      <div className="@container">
-        <div className="relative isolate flow-root bg-white">
-          <div className="absolute right-0 bottom-0 aspect-[500/220] w-full max-w-[470px] @min-[580px]:w-[52%] @min-[580px]:max-w-none">
-            <RouteArt />
-            <button type="button" aria-label="Say hello to Cal" className="absolute bottom-[11%] left-[40%] -translate-x-1/2 origin-bottom scale-[0.72] rounded-full @min-[780px]:scale-100" onClick={() => void cal.play("wiggle")}>
-              <CalStage stage={cal} title="Cal" place="home" />
-            </button>
-          </div>
-          <div className="relative mb-[clamp(125px,44cqw,207px)] w-full p-5 pb-0 @min-[580px]:mb-0 @min-[580px]:w-[49%] @min-[580px]:p-6 @min-[820px]:p-8">
-            {current && <p className="mb-2 text-[13px] font-medium text-ink-muted">{title}{current.minutes ? ` · ${current.minutes} min` : ""}</p>}
-            <h2 className="text-[24px] leading-tight font-semibold tracking-tight text-balance text-ink @min-[820px]:text-[28px]">{current?.title ?? title}</h2>
-            <p className="mt-2 max-w-[37ch] text-[15px] leading-[22px] text-ink-2">{say}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-4" onPointerEnter={e => cal.lookAt(e.currentTarget)} onPointerLeave={() => cal.lookAt(null)}>
-                <Link
-                  href={cta.href}
-                  className="group inline-flex h-11 items-center gap-2 rounded-full bg-brand-deep px-5 text-[15px] font-semibold text-white no-underline transition-colors hover:bg-action"
-                >
-                  {cta.label}
-                  <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-                </Link>
-                {steps.length > 1 && <button aria-expanded={expanded} className="min-h-11 text-sm font-medium text-ink hover:underline" onClick={() => {
-                  setExpanded(!expanded);
-                  void cal.play(expanded ? "nod" : "wiggle");
-                }}>{expanded ? "Show less" : "All steps"}</button>}
-            </div>
-          </div>
-        </div>
-        {expanded && (
-          <ul className="grid gap-x-8 gap-y-3 border-t border-line p-5 @min-[680px]:grid-cols-2">
-            {steps.map((s, i) => (
-              <motion.li
-                key={s.id}
-                onFocus={(e) => e.target.matches(":focus-visible") && cal.lookAt(e.currentTarget)}
-                onBlur={() => cal.lookAt(null)}
-                onPointerEnter={(e) => cal.lookAt(e.currentTarget)}
-                onPointerLeave={() => cal.lookAt(null)}
-                initial={reduced ? false : { x: -6 }}
-                animate={{ x: 0 }}
-                transition={{ duration: 0.35, ease: EASE, delay: 0.15 + i * 0.06 }}
-              >
-                <Link href={s.href} className="group flex items-center gap-3 text-[15px] leading-6 no-underline">
-                  {s.done ? (
-                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ok-ink text-white">
-                      <Check className="size-3" aria-hidden="true" />
-                    </span>
-                  ) : (
-                    <span aria-hidden="true" className={cn("grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] bg-surface", s.id === next ? "border-brand" : "border-line-strong")}>
-                      {s.id === next ? <span className="size-2 rounded-full bg-brand" /> : null}
-                    </span>
-                  )}
-                  <span className={cn("min-w-0 flex-1", s.done ? "text-ink-muted" : s.id === next ? "font-medium text-ink group-hover:underline group-hover:underline-offset-4" : "text-ink-2 group-hover:text-ink")}>
-                    {s.title}
-                  </span>
-                  {!s.done && s.minutes ? <span className="num shrink-0 text-[13px] text-ink-muted">{s.minutes} min</span> : null}
-                  <span className="sr-only">{s.done ? "Done" : s.id === next ? "Next" : ""}</span>
-                </Link>
-              </motion.li>
-            ))}
-          </ul>
+      <div className="absolute top-3 right-4 -z-10 hidden w-[22%] max-w-[95px] @min-[320px]:block @min-[580px]:top-1/2 @min-[580px]:right-5 @min-[580px]:w-[30%] @min-[580px]:max-w-[220px] @min-[580px]:-translate-y-1/2">
+        {next?.id === "list" ? (
+          <TaskArt name="campus" />
+        ) : next?.id === "applications" ? (
+          <TaskArt name="essay" />
+        ) : next?.id === "rounds" || next?.id === "testing" ? (
+          <TaskArt name="dates" />
+        ) : (
+          <ProfileBadge />
         )}
       </div>
+      <div className="@min-[580px]:w-[64%]">
+        <p className="text-sm font-medium text-ink-muted">Next step</p>
+        <h2 className="mt-1 @min-[320px]:pr-[25%] @min-[580px]:pr-0 text-[25px] leading-tight font-semibold tracking-tight">
+          {title}
+        </h2>
+        <p className="mt-2 max-w-[40ch] text-[15px] @min-[320px]:@max-[580px]:pt-2 leading-5 text-ink-2">
+          {info}
+        </p>
+        <div className="my-3 flex flex-wrap items-center gap-x-5">
+          <Link className={primary} href={next?.href ?? "/sat/practice"}>
+            {action}
+          </Link>
+          <button
+            type="button"
+            className="min-h-11 text-sm font-medium hover:underline"
+            onClick={() => sheet.current?.showModal()}
+          >
+            All steps
+          </button>
+        </div>
+        <div className="flex items-center gap-3 text-[13px] text-ink-2">
+          <div className="flex max-w-[210px] flex-1 gap-1" aria-hidden="true">
+            {roadmap.stages.map((s) => (
+              <span
+                key={s.id}
+                className={cn(
+                  "h-1.5 flex-1 rounded-full",
+                  s.done ? "bg-brand" : "bg-line",
+                )}
+              />
+            ))}
+          </div>
+          {roadmap.doneCount} of {roadmap.stages.length} done
+        </div>
+      </div>
+      <dialog
+        ref={sheet}
+        aria-label="Admissions roadmap"
+        className="fixed m-auto max-h-[90dvh] w-[min(94vw,460px)] overflow-auto rounded-[24px] bg-surface p-5 text-ink backdrop:bg-black/30 backdrop:backdrop-blur-sm"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-semibold">All steps</h2>
+          <button
+            className="min-h-11 px-2"
+            onClick={() => sheet.current?.close()}
+          >
+            Close
+          </button>
+        </div>
+        <p className="text-sm text-ink-muted">
+          {roadmap.doneCount} of {roadmap.stages.length} stages done
+        </p>
+        <ol className="mt-3 divide-y divide-line-subtle">
+          {roadmap.stages.map((s) => (
+            <li key={s.id} className="py-3">
+              <p className="font-medium">{s.title}</p>
+              <p className="text-sm text-ink-muted">
+                {s.done ? "Done" : s.line}
+              </p>
+              {next?.id === s.id && (
+                <Link href={s.href} className={cn(primary, "mt-2")}>
+                  {action}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ol>
+      </dialog>
     </section>
   );
 }

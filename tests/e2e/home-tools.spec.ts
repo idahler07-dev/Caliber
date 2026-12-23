@@ -3,24 +3,15 @@ import { STORAGE } from "./routes";
 
 test.use({ storageState: STORAGE });
 
-test("Home tools link to full pages and the dial edits only the goal", async ({
-  page,
-}) => {
+test("Home keeps one SAT dial and edits only the goal", async ({ page }) => {
   await page.goto("/home");
-  const tools = page.getByRole("region", { name: "Quick tools" });
-  const links = tools.getByRole("link");
-  await expect(links).toHaveCount(5);
-  for (const href of [
-    "/colleges/explore",
-    "/sat/bank/caliber/reading-writing",
-    "/essays",
-    "/deadlines",
-    "/money",
-  ]) {
-    const link = tools.locator(`a[href="${href}"]`);
-    await expect(link).toHaveAttribute("target", "_blank");
-    await expect(link).toHaveAttribute("rel", /noopener/);
-  }
+  await expect(page.getByRole("region", { name: "Quick tools" })).toHaveCount(
+    0,
+  );
+  await expect(
+    page.getByRole("link", { name: "See progress" }),
+  ).toHaveAttribute("href", "/sat/progress");
+  const tools = page.getByRole("region", { name: "SAT", exact: true });
 
   // Exercise the error path without changing the shared student's settings.
   await page.route("**/api/profile", (route) =>

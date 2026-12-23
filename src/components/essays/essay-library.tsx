@@ -1,5 +1,6 @@
 "use client";
 
+import { TaskArt } from "@/components/ui/task-art";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -84,7 +85,7 @@ export function EssayLibrary({
         <SectionHead id="my-essays" icon="essay" title="My essays" />
         {essays.length === 0 ? (
           <EmptyState
-            art="essay"
+            art={<TaskArt name="essay" className="w-full max-w-[260px]" />}
             title="No essays yet"
             description="Pick a prompt below, or start from your memories."
             action={

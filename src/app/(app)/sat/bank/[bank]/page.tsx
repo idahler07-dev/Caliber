@@ -1,7 +1,8 @@
+import { TaskArt } from "@/components/ui/task-art";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import { MathArt, ReadingArt } from "@/components/sat/bank-art";
+import { MathArt } from "@/components/sat/bank-art";
 import { BankCard } from "@/components/sat/bank-card";
 import { BANKS, type BankSlug } from "@/lib/sat/banks";
 import type { Section } from "@/lib/sat/skills";
@@ -44,7 +45,7 @@ export default async function BankPage({ params }: { params: Promise<{ bank: str
         {b.line} · {(rw.total + math.total).toLocaleString("en-US")} questions
       </p>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <BankCard href={`/sat/bank/${bank}/reading-writing`} title="Reading and Writing" solved={rw.solved} total={rw.total} art={<ReadingArt className="h-full w-full" />} />
+        <BankCard href={`/sat/bank/${bank}/reading-writing`} title="Reading and Writing" solved={rw.solved} total={rw.total} art={<TaskArt name="reading" className="absolute right-0 bottom-0 w-[82%] max-w-[245px]" />} />
         <BankCard href={`/sat/bank/${bank}/math`} title="Math" solved={math.solved} total={math.total} art={<MathArt className="h-full w-full" />} />
       </div>
     </div>

@@ -1,134 +1,56 @@
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 24px;
-}
 .card {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  overflow: hidden;
-  border-radius: 18px;
-  border: 1px solid var(--line-subtle);
-  color: var(--ink);
-  text-decoration: none;
-  padding: 18px;
-  min-height: 182px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 8px;
+  align-items: center;
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-subtle);
   cursor: pointer;
-  background: linear-gradient(158deg, var(--surface) 28%, #fff9f1 64%, #ffe8cf);
-  scroll-margin-top: 100px;
+  text-align: left;
 }
-.card:hover {
-  border-color: var(--line);
-}
-.card h2,
-.title,
-.dialog h2 {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.2;
-}
-.card p,
-.description {
+.title {
   font-size: 14px;
   color: var(--ink-2);
-  max-width: 53%;
-  margin: 6px 0 13px;
-  line-height: 1.35;
+}
+.score {
+  font-size: 34px;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+  font-weight: 600;
+}
+.small {
+  grid-area: 1 / 2 / 4 / 3;
+  align-self: end;
+  justify-self: end;
+  width: 100%;
+  max-width: 180px;
+}
+.small svg,
+.large svg {
+  width: 100%;
+  display: block;
 }
 .pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: auto;
+  min-height: 36px;
+  width: fit-content;
   background: var(--ink);
   color: white;
   border-radius: 100px;
-  min-height: 44px;
-  padding: 0 17px;
+  padding: 0 14px;
   font-size: 14px;
   font-weight: 550;
   cursor: pointer;
+  margin-top: 10px;
 }
-.card img,
-.small {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 65%;
-  height: auto;
-  pointer-events: none;
-  z-index: -1;
-  mask-image: linear-gradient(90deg, transparent, black 20%);
-}
-.card .reading {
-  width: 62%;
-  mask-image: linear-gradient(90deg, transparent, black 13%);
-}
-.card .essay {
-  width: 61%;
-  right: -3%;
-}
-.card .aid {
-  width: 51%;
-  right: -1%;
-  mask: none;
-}
-.card .dates {
-  width: 63%;
-  right: -2%;
-}
-.small {
-  width: 60%;
-  bottom: 4%;
-  right: 1%;
-  mask: none;
-}
-.small svg,
-.large svg {
-  display: block;
-  width: 100%;
-}
-.score {
-  font-size: 38px;
-  line-height: 1.1;
-  font-weight: 610;
-  letter-spacing: -0.055em;
-  margin: 4px 0 10px;
-}
-@container (width < 940px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container (width < 620px) {
-  .grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .card {
-    min-height: 168px;
-    padding: 15px;
-  }
-  .card p,
-  .description {
-    font-size: 13px;
-  }
-  .card img,
-  .small {
-    max-width: 250px;
-  }
-  .card .aid {
-    max-width: 205px;
-  }
-  .small {
-    max-width: 216px;
-  }
+.dialog h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
 }
 .dialog {
   margin: auto;

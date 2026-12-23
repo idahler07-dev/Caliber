@@ -17,7 +17,7 @@ export function EmptyState({
 }: {
   icon?: React.ReactNode;
   /** A spot illustration in place of the icon tile (design/illustrations). */
-  art?: IllustrationName;
+  art?: IllustrationName | React.ReactElement;
   title: string;
   description: string;
   action?: React.ReactNode;
@@ -30,7 +30,7 @@ export function EmptyState({
         className,
       )}
     >
-      {art ? (
+      {React.isValidElement(art) ? art : art ? (
         <Illustration name={art} />
       ) : icon ? (
         <div className={cn(ICON_CHIP, "size-11 rounded-[12px]")}>{icon}</div>

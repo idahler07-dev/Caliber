@@ -213,13 +213,11 @@ export function ScoreGoal({
         onClick={open}
       >
         <span className={styles.title}>Score goal</span>
-        {saved == null ? (
-          <span className={styles.description}>Set your SAT target.</span>
-        ) : (
+        {saved != null && (
           <span className={styles.score}>{saved}</span>
         )}
         <span className={styles.pill}>
-          {saved == null ? "Set goal" : "Edit goal"}
+          {!savedDate ? "Set SAT date" : saved == null ? "Set goal" : "Edit goal"}
         </span>
         <span
           ref={small}

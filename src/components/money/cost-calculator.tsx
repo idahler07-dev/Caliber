@@ -13,6 +13,7 @@
  * - Links kept: the college's net price calculator, College Board's CSS Profile
  *   page, and an ISFAA tag (each college's own form).
  */
+import { TaskArt } from "@/components/ui/task-art";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
@@ -239,25 +240,28 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
             )}
           </p>
         </div>
-        <div className="max-w-[300px]">
-          <label htmlFor="budget" className="text-[13px] font-medium text-ink-2">
-            Your budget per year
-          </label>
-          <div className="mt-1.5 flex h-11 items-center rounded-[10px] bg-surface shadow-[inset_0_0_0_1px_var(--line-strong)] focus-within:shadow-[inset_0_0_0_1.5px_var(--action)]">
-            <input
-              id="budget"
-              inputMode="numeric"
-              autoComplete="off"
-              value={text}
-              onChange={(e) => setText(e.target.value.replace(/[^0-9$,]/g, "").slice(0, 11))}
-              onBlur={() => setText(formatBudget(parseUsd(text)))}
-              placeholder="$20,000"
-              className="num h-full min-w-0 flex-1 bg-transparent px-3 text-base font-semibold text-ink outline-none placeholder:font-normal placeholder:text-ink-faint"
-            />
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0 max-w-[300px] flex-1">
+            <label htmlFor="budget" className="text-[13px] font-medium text-ink-2">
+              Your budget per year
+            </label>
+            <div className="mt-1.5 flex h-11 items-center rounded-[10px] bg-surface shadow-[inset_0_0_0_1px_var(--line-strong)] focus-within:shadow-[inset_0_0_0_1.5px_var(--action)]">
+              <input
+                id="budget"
+                inputMode="numeric"
+                autoComplete="off"
+                value={text}
+                onChange={(e) => setText(e.target.value.replace(/[^0-9$,]/g, "").slice(0, 11))}
+                onBlur={() => setText(formatBudget(parseUsd(text)))}
+                placeholder="$20,000"
+                className="num h-full min-w-0 flex-1 bg-transparent px-3 text-base font-semibold text-ink outline-none placeholder:font-normal placeholder:text-ink-faint"
+              />
+            </div>
+            <p className="mt-1.5 text-xs text-ink-muted" aria-live="polite">
+              {saved === "saving" ? "Saving…" : "Saved to your profile. Parents never see it."}
+            </p>
           </div>
-          <p className="mt-1.5 text-xs text-ink-muted" aria-live="polite">
-            {saved === "saving" ? "Saving…" : "Saved to your profile. Parents never see it."}
-          </p>
+          <TaskArt name="aid" className="w-[34%] max-w-[184px] md:hidden xl:block" />
         </div>
         </div>
         {cheapest ? <Receipt r={cheapest} /> : null}
