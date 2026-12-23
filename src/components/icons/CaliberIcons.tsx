@@ -207,7 +207,7 @@ export const ART_FOR: Record<CaliberIconName, IconArtName> = {
   shortlist: "list",
 };
 
-/* ToolIcon: an icon of the shared family by its old name. The tile is part of the drawing. */
+/* ToolIcon: an icon of the shared family by its old name. */
 export function ToolIcon({ name, size = "md", className }: { name: CaliberIconName; size?: "sm" | "md" | "lg"; className?: string }) {
   return <IconArt name={ART_FOR[name]} className={cn(size === "lg" ? "size-14" : size === "sm" ? "size-10" : "size-12", className)} />;
 }

@@ -5,12 +5,11 @@ export type { IllustrationName };
 
 /*
  * Spot illustrations for empty, error and not-found states.
- * Drawn by design/illustrations/build.mjs in the same style as the icons (icons/icon-art.tsx).
  * Decorative only: the state's title and line carry the meaning.
  */
-const spots: Partial<Record<IllustrationName, string>> = {
+const spots: Record<IllustrationName, string> = {
   book: "layers", chart: "bars", compare: "scales", costs: "receipt",
-  done: "trophy", essay: "essay", private: "shield", saved: "saved",
+  error: "plug", locked: "shield", done: "trophy", essay: "essay", private: "shield", saved: "saved",
   schedule: "deadlines", search: "lens", tests: "test",
 };
 const SIZES = { sm: 128, md: 160 } as const;
@@ -26,11 +25,11 @@ export function Illustration({
 }) {
   const w = SIZES[size];
   const spot = spots[name];
-  const h = w * (spot ? 0.6 : 0.75);
+  const h = w * 0.6;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={spot ? `/review-art/${spot}.svg` : `/illustrations/${name}.svg`}
+      src={`/review-art/${spot}.svg`}
       alt=""
       aria-hidden="true"
       width={w}

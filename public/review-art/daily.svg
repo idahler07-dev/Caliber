@@ -1,6 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="#cdd1d6" stroke-width="3" d="M32 37H168M35 86H165"/>
-  <path stroke="#202225" stroke-width="5" d="M40 60V71M60 60V71M80 60V71M100 60V71M120 60V71M140 60V71M160 60V71"/>
-  <circle cx="100" cy="65" r="15" fill="none" stroke="#f65a08" stroke-width="5"/>
-  <path stroke="#f65a08" stroke-width="6" d="M88 22H112"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" aria-hidden="true">
+  <defs>
+    <linearGradient id="day-sheet" x2=".85" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff0d8"/>
+    </linearGradient>
+    <linearGradient id="day-flip" x2=".6" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#ffc08a"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4 2.4) scale(.98) rotate(-9 200 120)">
+    <rect x="98" y="52" width="204" height="151" rx="19" fill="#211f1d"/>
+    <rect x="99" y="48" width="202" height="146" rx="17" fill="#ff9149"/>
+    <rect x="100" y="44" width="200" height="142" rx="15" fill="#ffc28d"/>
+    <path d="M100 60Q100 40 119 40H281Q300 40 300 60V128Q299 155 240 177H117Q100 177 100 160Z" fill="url(#day-sheet)" stroke="#fba46d" stroke-width="2"/>
+    <path d="M100 73V56Q100 39 118 39H282Q300 39 300 56V73Z" fill="#f76517"/>
+    <path d="M103 49Q106 39 118 39H282Q295 39 298 50Q291 45 279 45H121Q109 45 103 49" fill="#ff9d57"/>
+    <path d="M142 34V55M258 34V55" stroke="#fff1db" stroke-width="19" stroke-linecap="round"/>
+    <path d="M142 33V55M258 33V55" stroke="#211f1d" stroke-width="12" stroke-linecap="round"/>
+    <path d="M240 177Q256 161 246 136Q274 141 300 124Q294 155 240 177" fill="#e6a575"/>
+    <path d="M240 177Q251 157 230 128Q279 138 300 120Q292 154 240 177" fill="url(#day-flip)"/>
+    <path d="M230 128Q278 136 300 120Q282 140 238 137L230 128" fill="#fff"/>
+    <path data-part="move" d="M153 118L181 144L239 92" fill="none" stroke="#ea580c" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
 </svg>

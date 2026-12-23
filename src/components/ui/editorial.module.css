@@ -10,7 +10,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(105deg, transparent 30%, #eef1f5);
+  background: linear-gradient(105deg, transparent 30%, #ffead6);
 }
 .strip::before { opacity: .6; }
 .strip:focus-visible { outline-offset: -4px; }
