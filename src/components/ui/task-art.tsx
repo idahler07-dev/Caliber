@@ -1,3 +1,4 @@
+import styles from "./task-art.module.css";
 import Image from "next/image";
 
 export function TaskArt({
@@ -8,13 +9,16 @@ export function TaskArt({
   className?: string;
 }) {
   return (
-    <Image
-      src={`/home-tools/${name}.svg`}
-      alt=""
-      width={420}
-      height={210}
-      unoptimized
-      className={className}
-    />
+    <span aria-hidden="true" className={className}>
+      <span className={styles.art + " " + styles[name]}>
+        <Image
+          src={`/home-tools/${name}.svg`}
+          alt=""
+          width={420}
+          height={210}
+          unoptimized
+        />
+      </span>
+    </span>
   );
 }

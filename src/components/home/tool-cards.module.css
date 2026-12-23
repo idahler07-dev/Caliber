@@ -3,12 +3,26 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0 8px;
   align-items: center;
-  width: 100%;
-  margin-top: 14px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-subtle);
+  width: calc(100% + 2.5rem);
+  margin: 14px -1.25rem -1rem;
+  padding: 16px 1.25rem 1rem;
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(
+    ellipse 85% 105% at 80% 100%,
+    #ffead5 0%,
+    #fff6eb 48%,
+    transparent 98%
+  );
   cursor: pointer;
   text-align: left;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 1.25rem auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-subtle), transparent 92%);
 }
 .title {
   font-size: 14px;
@@ -24,8 +38,14 @@
   grid-area: 1 / 2 / 4 / 3;
   align-self: end;
   justify-self: end;
-  width: 100%;
-  max-width: 180px;
+  position: relative;
+  width: min(calc(100% + 18px), 205px);
+  margin-right: -16px;
+  margin-bottom: -13px;
+  z-index: -1;
+}
+.small svg {
+  overflow: visible;
 }
 .small svg,
 .large svg {

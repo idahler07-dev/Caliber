@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import type { AdmissionsRoadmap } from "@/lib/admissions/evaluation";
 import { CalStage, useCalStage } from "@/components/ui/cal-stage";
+import art from "@/components/ui/task-art.module.css";
 import { TaskArt } from "@/components/ui/task-art";
 import { cn } from "@/lib/utils";
 
@@ -137,7 +138,7 @@ export function HomeHero({
         ) : next?.id === "rounds" || next?.id === "testing" ? (
           <TaskArt name="dates" />
         ) : (
-          <ProfileBadge />
+          <span className={cn(art.art,art.profile)}><ProfileBadge /></span>
         )}
       </div>
       <div className="@min-[580px]:w-[64%]">

@@ -27,6 +27,7 @@ export function EmptyState({
     <Card
       className={cn(
         "items-center justify-center rounded-[16px] bg-white py-12 text-center",
+        React.isValidElement(art) && "isolate overflow-hidden",
         className,
       )}
     >

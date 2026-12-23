@@ -9,78 +9,102 @@ export function Gauge({
 }) {
   const id = useId();
   const angle = (value - 1000) * 0.15;
+  const paint = (name: string) => `url(#${id}-${name})`;
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 420 244"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 420 244" aria-hidden="true" fill="none">
       <defs>
-        <linearGradient id={id + "arc"}>
-          <stop stopColor="#ffb35d" />
-          <stop offset=".55" stopColor="#ff751b" />
-          <stop offset="1" stopColor="#ee4900" />
+        <linearGradient id={id + "-rim"} x2="0" y2="1">
+          <stop stopColor="#a6adb4" />
+          <stop offset=".48" stopColor="#eff0ef" />
+          <stop offset="1" stopColor="#b3b6b9" />
         </linearGradient>
-        <linearGradient id={id + "hand"}>
-          <stop stopColor="#ed4c07" />
-          <stop offset=".5" stopColor="#ff8a24" />
-          <stop offset=".51" stopColor="#ff630c" />
-          <stop offset="1" stopColor="#dc3e00" />
+        <linearGradient id={id + "-hot"}>
+          <stop stopColor="#ffa347" />
+          <stop offset=".58" stopColor="#ff7219" />
+          <stop offset="1" stopColor="#f45208" />
         </linearGradient>
-        <linearGradient id={id + "hub"} x2=".45" y2="1">
-          <stop stopColor="#615954" />
-          <stop offset=".6" stopColor="#242120" />
-          <stop offset="1" stopColor="#161515" />
+        <linearGradient id={id + "-steel"} x1="0" y1="0" x2=".8" y2="1">
+          <stop stopColor="#fff" />
+          <stop offset=".3" stopColor="#b9bdc2" />
+          <stop offset=".54" stopColor="#f4f4f1" />
+          <stop offset="1" stopColor="#888e96" />
         </linearGradient>
-        <linearGradient id={id + "face"} x2="0" y2="1">
-          <stop stopColor="#fffefa" />
-          <stop offset="1" stopColor="#ffecd4" />
+        <linearGradient id={id + "-cap"} x2=".4" y2="1">
+          <stop stopColor="#535a61" />
+          <stop offset="1" stopColor="#15191e" />
         </linearGradient>
-        <radialGradient id={id + "shade"}>
-          <stop stopColor="#753500" stopOpacity=".18" />
-          <stop offset="1" stopColor="#b65900" stopOpacity="0" />
+        <radialGradient id={id + "-shade"}>
+          <stop stopColor="#593513" stopOpacity=".24" />
+          <stop offset="1" stopColor="#593513" stopOpacity="0" />
         </radialGradient>
+        <mask id={id + "-slots"}>
+          <path
+            d="M32 202A178 178 0 0 1 388 202"
+            stroke="white"
+            strokeWidth="22"
+          />
+          {Array.from({ length: 11 }, (_, i) => (
+            <path
+              key={i}
+              d="M210 10V38"
+              transform={`rotate(${(i + 1) * 15 - 90} 210 202)`}
+              stroke="black"
+              strokeWidth="3.5"
+            />
+          ))}
+        </mask>
       </defs>
-      <ellipse cx="210" cy="217" rx="198" ry="13" fill={`url(#${id}shade)`} />
+      {!expanded && (
+        <g stroke="#d88642" strokeWidth="1.6">
+          <circle cx="210" cy="202" r="204" opacity=".22" />
+          <circle cx="210" cy="202" r="225" opacity=".14" />
+          <circle cx="210" cy="202" r="246" opacity=".08" />
+        </g>
+      )}
       <path
-        d="M29 202A181 181 0 0 1 391 202L391 210H29Z"
-        fill={`url(#${id}face)`}
+        d="M17 202A193 193 0 0 1 403 202"
+        stroke={paint("rim")}
+        strokeWidth="2.5"
       />
-      <path
-        d="M32 202A178 178 0 0 1 388 202"
-        stroke={`url(#${id}hub)`}
-        strokeWidth="15"
-        fill="none"
-      />
-      <path
-        d="M32 202A178 178 0 0 1 388 202"
-        pathLength="1200"
-        strokeDasharray="1200 1200"
-        strokeDashoffset={1600 - value}
-        stroke={`url(#${id}arc)`}
-        strokeWidth="15"
-        fill="none"
-      />
-      <path d="M47 202A163 163 0 0 1 373 202" stroke="#dfd0ba" fill="none" />
+      <g mask={paint("slots")}>
+        <path
+          d="M32 202A178 178 0 0 1 388 202"
+          stroke="#30363d"
+          strokeWidth="22"
+        />
+        <path
+          d="M32 202A178 178 0 0 1 388 202"
+          pathLength="1200"
+          strokeDasharray="1200 1200"
+          strokeDashoffset={1600 - value}
+          stroke={paint("hot")}
+          strokeWidth="22"
+        />
+        <path
+          d="M24 202A186 186 0 0 1 396 202"
+          stroke="#fff"
+          strokeOpacity=".32"
+          strokeWidth="2"
+        />
+      </g>
       {Array.from({ length: 61 }, (_, i) => {
         const major = i % 10 === 0,
           mid = i % 5 === 0;
-        if (!expanded && i % 2 && !mid) return null;
-        const radians = ((i * 3 - 90) * Math.PI) / 180;
+        const deg = i * 3 - 90,
+          radians = (deg * Math.PI) / 180;
         return (
           <g key={i}>
             <path
-              transform={`rotate(${i * 3 - 90} 210 202)`}
-              d={`M210 45v${major ? 19 : mid ? 13 : 7}`}
-              stroke={major ? "#252221" : mid ? "#71685f" : "#b5a798"}
-              strokeWidth={major ? 3.6 : mid ? 2.4 : 1.6}
+              transform={`rotate(${deg} 210 202)`}
+              d={`M210 43v${major ? 21 : mid ? 15 : 8}`}
+              stroke={major || mid ? "#282e34" : "#8c8e90"}
+              strokeWidth={major ? 5 : mid ? 3.5 : 2}
             />
             {expanded && major && (
               <text
                 x={210 + Math.sin(radians) * 115}
                 y={207 - Math.cos(radians) * 115}
-                fill="#554e47"
+                fill="#434952"
                 textAnchor="middle"
                 fontSize="14"
                 fontWeight="550"
@@ -91,33 +115,48 @@ export function Gauge({
           </g>
         );
       })}
+      <ellipse cx="211" cy="208" rx="49" ry="29" fill={paint("shade")} />
       <g transform={`rotate(${angle} 210 202)`}>
         <path
-          d="M201 203L209 51Q210 44 212 51L220 203Z"
-          fill="#793b10"
-          opacity=".1"
-          transform="translate(3 3)"
+          d="M201 205L210 58L220 205Z"
+          fill="#683e22"
+          opacity=".14"
+          transform="translate(4 4)"
         />
-        <path
-          d="M201 202L208 51Q210 43 212 51L219 202Z"
-          fill={`url(#${id}hand)`}
-        />
-        <g data-handle="">
-          <circle
-            cx="210"
-            cy="24"
-            r="14"
-            fill="#fc630d"
-            stroke="#fffdf9"
-            strokeWidth="3"
-          />
-          <circle cx="210" cy="24" r="5.5" fill="#fff" />
-        </g>
+        <path d="M200 204L209 57Q210 53 211 57L220 204Z" fill="#ff7620" />
+        <path d="M210 56L220 204H210Z" fill="#dc4205" />
+        {expanded && (
+          <g data-handle="">
+            <circle
+              cx="210"
+              cy="24"
+              r="15"
+              fill="#ff630c"
+              stroke="#fff"
+              strokeWidth="4"
+            />
+            <circle cx="210" cy="24" r="5" fill="#fff" />
+          </g>
+        )}
       </g>
-      <circle cx="210" cy="202" r="21" fill="#fff8ee" />
-      <circle cx="210" cy="202" r="18" fill={`url(#${id}hub)`} />
-      <circle cx="210" cy="202" r="10" fill="#141311" stroke="#726a62" />
-      <circle cx="210" cy="202" r="6" fill="#ff7318" />
+      <circle
+        cx="210"
+        cy="202"
+        r="24"
+        fill={paint("steel")}
+        stroke="#8f9396"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="210"
+        cy="202"
+        r="18.5"
+        fill={paint("cap")}
+        stroke="#13171c"
+        strokeWidth="2"
+      />
+      <circle cx="210" cy="202" r="12" stroke="#70757b" strokeWidth="1.3" />
+      <circle cx="210" cy="202" r="6" fill="#ff7217" />
     </svg>
   );
 }

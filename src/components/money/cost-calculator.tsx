@@ -217,7 +217,7 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
   return (
     <div className="mt-6 space-y-8">
       {/* The answer, in words, with the budget beside it */}
-      <section aria-label="Summary" className="grid items-center gap-6 rounded-[20px] border border-line bg-[#fdf1e8] p-6 max-sm:p-4 md:grid-cols-[minmax(0,1fr)_300px] md:gap-10 md:p-8">
+      <section aria-label="Summary" className="grid overflow-hidden items-center gap-6 rounded-[20px] border border-line bg-[#fdf1e8] p-6 max-sm:p-4 md:grid-cols-[minmax(0,1fr)_300px] md:gap-10 md:p-8">
         <div className="min-w-0 space-y-6" data-testid="money-answer">
         <div>
           {cheapest && cheapestPay != null ? (
