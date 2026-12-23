@@ -4,11 +4,11 @@ export function Gauge({
   value,
   expanded = false,
 }: {
-  value: number;
+  value: number | null;
   expanded?: boolean;
 }) {
   const id = useId();
-  const angle = (value - 1000) * 0.15;
+  const angle = ((value ?? 1000) - 1000) * 0.15;
   const paint = (name: string) => `url(#${id}-${name})`;
   return (
     <svg viewBox="0 0 420 244" aria-hidden="true" fill="none">
@@ -76,7 +76,7 @@ export function Gauge({
           d="M32 202A178 178 0 0 1 388 202"
           pathLength="1200"
           strokeDasharray="1200 1200"
-          strokeDashoffset={1600 - value}
+          strokeDashoffset={1600 - (value ?? 400)}
           stroke={paint("hot")}
           strokeWidth="22"
         />
@@ -116,29 +116,31 @@ export function Gauge({
         );
       })}
       <ellipse cx="211" cy="208" rx="49" ry="29" fill={paint("shade")} />
-      <g transform={`rotate(${angle} 210 202)`}>
-        <path
-          d="M201 205L210 58L220 205Z"
-          fill="#683e22"
-          opacity=".14"
-          transform="translate(4 4)"
-        />
-        <path d="M200 204L209 57Q210 53 211 57L220 204Z" fill="#ff7620" />
-        <path d="M210 56L220 204H210Z" fill="#dc4205" />
-        {expanded && (
-          <g data-handle="">
-            <circle
-              cx="210"
-              cy="24"
-              r="15"
-              fill="#ff630c"
-              stroke="#fff"
-              strokeWidth="4"
-            />
-            <circle cx="210" cy="24" r="5" fill="#fff" />
-          </g>
-        )}
-      </g>
+      {value !== null && (
+        <g transform={`rotate(${angle} 210 202)`}>
+          <path
+            d="M201 205L210 58L220 205Z"
+            fill="#683e22"
+            opacity=".14"
+            transform="translate(4 4)"
+          />
+          <path d="M200 204L209 57Q210 53 211 57L220 204Z" fill="#ff7620" />
+          <path d="M210 56L220 204H210Z" fill="#dc4205" />
+          {expanded && (
+            <g data-handle="">
+              <circle
+                cx="210"
+                cy="24"
+                r="15"
+                fill="#ff630c"
+                stroke="#fff"
+                strokeWidth="4"
+              />
+              <circle cx="210" cy="24" r="5" fill="#fff" />
+            </g>
+          )}
+        </g>
+      )}
       <circle
         cx="210"
         cy="202"

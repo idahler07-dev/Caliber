@@ -17,7 +17,7 @@ test("Home keeps one SAT dial and edits only the goal", async ({ page }) => {
   await page.route("**/api/profile", (route) =>
     route.fulfill({ status: 503, json: { ok: false } }),
   );
-  const goal = tools.getByRole("button");
+  const goal = tools.locator("#sat-goal");
   const before = await goal.innerText();
   await goal.click();
   const dialog = page.getByRole("dialog", { name: "SAT score goal" });
@@ -37,4 +37,32 @@ test("Home keeps one SAT dial and edits only the goal", async ({ page }) => {
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
   expect(await goal.innerText()).toBe(before);
+});
+
+test("Home saves a test date without changing the student's SAT scores", async ({
+  page,
+}) => {
+  await page.route("**/api/profile", (route) =>
+    route.fulfill({ json: { ok: true } }),
+  );
+  await page.goto("/home");
+  const sat = page.getByRole("region", { name: "SAT", exact: true });
+  await sat.getByRole("button", { name: /SAT date/i }).click();
+  const dialog = page.getByRole("dialog");
+  const date = dialog.locator('input[type="date"]');
+  const year = new Date().getFullYear() + 1;
+  const next =
+    (await date.inputValue()) === year + "-08-14"
+      ? year + "-09-11"
+      : year + "-08-14";
+  await date.fill(next);
+  const patch = page.waitForRequest(
+    (r) => r.url().endsWith("/api/profile") && r.method() === "PATCH",
+  );
+  await dialog.getByRole("button", { name: /save/i }).click();
+  expect((await patch).postDataJSON()).toEqual({
+    section: "academics",
+    satTestDate: next,
+  });
+  await expect(dialog).toBeHidden();
 });

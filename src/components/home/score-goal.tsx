@@ -45,13 +45,109 @@ function RollingScore({ value }: { value: number }) {
   );
 }
 
-export function ScoreGoal({
-  target,
+async function saveSat(
+  change: { satTargetScore: number } | { satTestDate: string | null },
+) {
+  const response = await fetch("/api/profile", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ section: "academics", ...change }),
+  });
+  return response.ok && (await response.json()).ok;
+}
+
+export function SatDate({
   testDate,
+  today,
+  label,
 }: {
-  target: number | null;
   testDate: string;
+  today: string;
+  label: string;
 }) {
+  const router = useRouter();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [date, setDate] = useState(testDate);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError(false);
+    try {
+      if (await saveSat({ satTestDate: date || null })) {
+        dialog.current?.close();
+        router.refresh();
+      } else setError(true);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={testDate ? "Edit SAT date, " + label : label}
+        className="min-h-11 text-sm font-medium text-ink-2 underline decoration-line underline-offset-4 hover:decoration-current"
+        onClick={() => {
+          setDate(testDate);
+          setError(false);
+          dialog.current?.showModal();
+        }}
+      >
+        {label}
+      </button>
+      <dialog
+        ref={dialog}
+        className={styles.dialog}
+        aria-labelledby="sat-date-title"
+        onCancel={(e) => {
+          if (busy) e.preventDefault();
+        }}
+      >
+        <form onSubmit={submit}>
+          <header>
+            <h2 id="sat-date-title">SAT date</h2>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => dialog.current?.close()}
+            >
+              Cancel
+            </button>
+          </header>
+          <label>
+            Test date
+            <input
+              type="date"
+              required={!testDate}
+              min={today}
+              value={date}
+              disabled={busy}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </label>
+          {error && (
+            <p role="alert">Could not save your date. Please try again.</p>
+          )}
+          <button
+            type="submit"
+            className={styles.pill}
+            disabled={busy || date === testDate}
+          >
+            {busy ? "Saving…" : !date && testDate ? "Remove date" : "Save date"}
+          </button>
+        </form>
+      </dialog>
+    </>
+  );
+}
+
+export function ScoreGoal({ target }: { target: number | null }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const small = useRef<HTMLSpanElement>(null);
@@ -64,8 +160,6 @@ export function ScoreGoal({
     score: number;
   } | null>(null);
   const [saved, setSaved] = useState(target);
-  const [savedDate, setSavedDate] = useState(testDate);
-  const [date, setDate] = useState(testDate);
   const [score, setScore] = useState(target ?? 1300);
   const [display, setDisplay] = useState(score);
   const spring = useSpring(score, { stiffness: 850, damping: 45, mass: 0.65 });
@@ -152,7 +246,6 @@ export function ScoreGoal({
   function open() {
     setError("");
     pick(saved ?? 1300, true);
-    setDate(savedDate);
     setOpened(true);
     dialog.current!.showModal();
     dialog.current!.scrollTop = 0;
@@ -174,25 +267,11 @@ export function ScoreGoal({
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          section: "academics",
-          satTargetScore: score,
-          ...(date !== savedDate && { satTestDate: date || null }),
-        }),
-      });
-      if (!response.ok || !(await response.json()).ok) {
-        setError(
-          response.status === 401
-            ? "Sign in again to save your goal."
-            : "Could not save your goal. Check your date and try again.",
-        );
+      if (!(await saveSat({ satTargetScore: score }))) {
+        setError("Could not save your goal. Please try again.");
         return;
       }
       setSaved(score);
-      setSavedDate(date);
       await close();
       router.refresh();
     } catch {
@@ -213,18 +292,16 @@ export function ScoreGoal({
         onClick={open}
       >
         <span className={styles.title}>Score goal</span>
-        {saved != null && (
-          <span className={styles.score}>{saved}</span>
-        )}
+        {saved != null && <span className={styles.score}>{saved}</span>}
         <span className={styles.pill}>
-          {!savedDate ? "Set SAT date" : saved == null ? "Set goal" : "Edit goal"}
+          {saved == null ? "Set goal" : "Edit goal"}
         </span>
         <span
           ref={small}
           className={styles.small}
           style={{ visibility: opened ? "hidden" : "visible" }}
         >
-          <Gauge value={saved ?? 400} />
+          <Gauge value={saved} />
         </span>
       </button>
       <dialog
@@ -271,15 +348,6 @@ export function ScoreGoal({
             />
           </div>
           <p>Drag the dial or use the arrow keys.</p>
-          <label>
-            Test date (optional)
-            <input
-              type="date"
-              value={date}
-              disabled={busy}
-              onChange={(e) => setDate(e.target.value)}
-            />
-          </label>
           {error && <p role="alert">{error}</p>}
           <button className={styles.pill} type="submit" disabled={busy}>
             {busy ? "Saving…" : "Save goal"}

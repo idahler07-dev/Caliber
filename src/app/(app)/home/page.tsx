@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { ChevronDown, ChevronRight } from "@/components/ui/icons";
 import { formatInTimeZone } from "date-fns-tz";
 import { CollegeLogo } from "@/components/ui/data";
-import { ScoreGoal } from "@/components/home/score-goal";
+import { ScoreGoal, SatDate } from "@/components/home/score-goal";
 import { TaskArt } from "@/components/ui/task-art";
 import { HomeHero, GreetingCal } from "@/components/home/hero";
 import { buildAdmissionsRoadmap } from "@/lib/admissions/evaluation";
@@ -54,7 +55,31 @@ function daysUntilUtcDate(
   );
 }
 
-const CARD = "overflow-hidden rounded-[16px] border border-line bg-surface";
+const CARD =
+  "min-w-0 overflow-hidden rounded-[20px] border border-line-subtle bg-surface";
+const quiet =
+  "inline-flex min-h-11 items-center text-sm font-medium text-ink-2 no-underline hover:underline";
+
+function PanelHeading({
+  title,
+  href,
+  action,
+}: {
+  title: string;
+  href?: string;
+  action?: string;
+}) {
+  return (
+    <div className="flex min-h-[52px] items-center justify-between gap-2 px-4 @min-[580px]:px-5">
+      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+      {href && action && (
+        <Link href={href} className={quiet}>
+          {action}
+        </Link>
+      )}
+    </div>
+  );
+}
 const when = (d: number) =>
   d < 0 ? "Overdue" : d === 0 ? "Today" : d === 1 ? "Tomorrow" : `In ${d} days`;
 
@@ -205,156 +230,172 @@ export default async function HomePage() {
     <Link
       key={s.key}
       href={s.href}
-      className="flex min-h-[72px] items-center justify-between gap-3 px-4 py-3 no-underline hover:bg-surface-2"
+      className="group flex min-h-[72px] items-center justify-between gap-3 px-4 py-3 no-underline hover:bg-surface-2/50 @min-[580px]:px-5"
     >
       <div>
-        <p className="font-medium">
+        <p className={cn("font-medium", s.done && "text-ink-muted")}>
           {s.done && "✓ "}
           {s.title}
         </p>
         <p className="text-sm text-ink-muted">{s.detail}</p>
       </div>
-      <span className="rounded-full bg-surface-2 px-4 py-2 text-sm font-medium">
+      <span className="rounded-full bg-surface-2 px-4 py-2 text-sm font-medium group-hover:bg-surface-3">
         {s.done ? "Again" : "Start"}
       </span>
     </Link>
   ));
-  const quiet =
-    "inline-flex min-h-11 items-center text-sm font-medium text-ink-2 no-underline hover:underline";
-  const heading = "text-[19px] font-semibold tracking-tight";
   return (
     <div className="@container mx-auto max-w-[1024px] pb-2 text-ink">
-      <header className="mb-4 flex items-center justify-between gap-3">
+      <header className="mb-4 flex items-center justify-between gap-3 px-4 @min-[580px]:px-0">
         <div className="min-w-0">
-          <h1 className="text-[clamp(24px,5cqw,34px)] font-semibold leading-tight tracking-tight break-words">
+          <h1 className="text-[clamp(23px,5cqw,34px)] font-semibold leading-tight tracking-tight break-words">
             {greeting}, <span className="text-ink-muted">{firstName}</span>
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">{dateLabel}</p>
+          <p className="mt-1 text-sm text-ink-muted @min-[580px]:hidden">
+            {dateLabel}
+          </p>
         </div>
         <GreetingCal day={dateLabel} />
+        <p className="ml-auto hidden shrink-0 text-sm text-ink-muted @min-[580px]:block">
+          {dateLabel}
+        </p>
       </header>
-      <div className="grid gap-4 @min-[780px]:grid-cols-[minmax(0,1fr)_300px] @min-[780px]:gap-7">
-        <div className="contents @min-[780px]:flex @min-[780px]:flex-col @min-[780px]:gap-5">
-          <HomeHero
-            roadmap={roadmap}
-            needsGpa={student.gpaNormalized4 == null}
+      <div className="grid grid-cols-1 gap-4 @min-[780px]:grid-cols-[minmax(0,1fr)_310px] @min-[780px]:gap-5">
+        <HomeHero roadmap={roadmap} needsGpa={student.gpaNormalized4 == null} />
+        <section
+          aria-label="Upcoming deadlines"
+          className={cn(
+            CARD,
+            "self-start @min-[780px]:col-start-2 @min-[780px]:row-start-2 @min-[780px]:row-span-2",
+          )}
+        >
+          <PanelHeading
+            title="Deadlines"
+            href="/deadlines"
+            action="All deadlines"
           />
-          <section aria-label="This week" className="order-3">
-            <div className="flex items-center justify-between">
-              <h2 className={heading}>This week</h2>
-              <Link className={quiet} href="/sat">
-                SAT
+          {upcoming.length ? (
+            <ul>
+              {upcoming.map((d) => {
+                const [school, round] =
+                  d.category === "Application"
+                    ? d.title.split(/ — (?!.* — )/)
+                    : [d.title];
+                return (
+                  <li
+                    key={d.id}
+                    className="border-t border-line-subtle @max-[780px]:not-first:hidden"
+                  >
+                    <Link
+                      href="/deadlines"
+                      className="flex items-center gap-3 px-4 py-3 no-underline hover:bg-surface-2/50 @min-[580px]:px-5"
+                    >
+                      <span className="grid size-11 shrink-0 place-content-center rounded-xl bg-surface-2 text-center leading-tight">
+                        <span className="text-xs uppercase">
+                          {formatInTimeZone(d.date, tz, "MMM")}
+                        </span>
+                        <strong className="text-lg leading-5">
+                          {formatInTimeZone(d.date, tz, "d")}
+                        </strong>
+                      </span>
+                      <span className="min-w-0">
+                        <span className="line-clamp-2 text-[15px] font-medium">
+                          {school}
+                        </span>
+                        <span className="block text-[13px] text-ink-muted">
+                          {round && <>{round} · </>}
+                          <span
+                            className={cn(
+                              "whitespace-nowrap",
+                              d.days < 7 && "font-medium text-bad-ink",
+                            )}
+                          >
+                            {when(d.days)}
+                          </span>
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="px-4 pb-3 @min-[580px]:px-5">
+              <p>No deadlines yet</p>
+              <Link href="/deadlines" className={quiet}>
+                Add a deadline
               </Link>
             </div>
-            <div className={CARD}>
-              {sessionRows[0] ?? (
-                <Link href="/sat/practice" className="block p-4">
-                  Set up practice
-                </Link>
-              )}
-              {sessions.length > 1 && (
-                <details className="divide-y divide-line-subtle border-t border-line-subtle">
-                  <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-ink-2">
-                    {sessions.length - 1} more this week
-                  </summary>
-                  {sessionRows.slice(1)}
-                </details>
-              )}
-            </div>
-          </section>
-          <section aria-label="My colleges" className="order-5">
-            <div className="flex items-center justify-between">
-              <h2 className={heading}>My colleges</h2>
-              {mine.length > 0 && (
-                <Link className={quiet} href="/colleges/list">
-                  My list
-                </Link>
-              )}
-            </div>
-            {mine.length ? (
-              <div className={CARD}>
-                <p className="border-b border-line-subtle px-4 py-3 text-sm text-ink-muted">
-                  {mine.length} {mine.length === 1 ? "college" : "colleges"} ·{" "}
-                  {tally
-                    .map((t) => t.n + " " + t.label.toLowerCase())
-                    .join(" · ")}
-                </p>
-                <ul className="divide-y divide-line-subtle">
-                  {shown.map(({ college: c, fit }) => {
-                    const f = FIT[fit.category as keyof typeof FIT];
-                    return (
-                      <li key={c.id}>
-                        <Link
-                          href={`/colleges/${c.slug}`}
-                          className="flex items-center gap-3 px-5 py-2.5 no-underline hover:bg-surface-2/60 max-sm:px-4"
-                        >
-                          <CollegeLogo name={c.name} slug={c.slug} size={40} />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[15px] font-medium text-ink">
-                              {c.name}
-                            </span>
-                            <span className="block text-[13px] text-ink-muted">
-                              {c.city}, {c.state}
-                            </span>
-                          </span>
-                          {f ? (
-                            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 py-0.5 text-[13px] text-ink-2">
-                              <span
-                                className={cn("size-2 rounded-full", f.dot)}
-                              />
-                              {f.label}
-                            </span>
-                          ) : null}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ) : (
-              <Link
-                className={cn(
-                  CARD,
-                  "flex items-end justify-between no-underline",
-                )}
-                href="/colleges/explore"
-              >
-                <div className="p-4">
-                  <p className="font-semibold">Start your college list</p>
-                  <p className="mt-2 text-sm">Explore colleges</p>
-                </div>
-                <TaskArt name="campus" className="w-1/2 max-w-[240px]" />
+          )}
+        </section>
+        <section
+          aria-label="This week"
+          className={cn(
+            CARD,
+            "@min-[780px]:col-start-1 @min-[780px]:row-start-2",
+          )}
+        >
+          <PanelHeading title="This week" href="/sat" action="SAT overview" />
+          <div className="border-t border-line-subtle">
+            {sessionRows[0] ?? (
+              <Link href="/sat/practice" className="block p-4">
+                Set up practice
               </Link>
             )}
-          </section>
-        </div>
-        <aside className="contents @min-[780px]:flex @min-[780px]:flex-col @min-[780px]:gap-6">
-          <section
-            aria-label="SAT"
-            className={cn(CARD, "order-4 px-5 py-4 @min-[780px]:order-first")}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className={heading}>SAT</h2>
-              <Link className={quiet} href="/sat/progress">
-                See progress
-              </Link>
-            </div>
-            {satDate ? (
-              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-1">
-                <p className="text-[30px] font-semibold tracking-tight">
+            {sessions.length > 1 && (
+              <details className="group/week divide-y divide-line-subtle border-t border-line-subtle">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 text-sm font-medium text-ink-2 hover:bg-surface-2/50 @min-[580px]:px-5 [&::-webkit-details-marker]:hidden">
+                  <span className="group-open/week:hidden">
+                    {sessions.length - 1} more this week
+                  </span>
+                  <span className="hidden group-open/week:inline">
+                    Show less
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="size-4 motion-safe:transition-transform group-open/week:rotate-180"
+                  />
+                </summary>
+                {sessionRows.slice(1)}
+              </details>
+            )}
+          </div>
+        </section>
+        <section
+          aria-label="SAT"
+          className={cn(
+            CARD,
+            "flex flex-col @min-[780px]:col-start-2 @min-[780px]:row-start-1",
+          )}
+        >
+          <PanelHeading
+            title="SAT"
+            href="/sat/progress"
+            action="See progress"
+          />
+          <div className="mt-auto px-4 pb-4 @min-[580px]:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-x-2">
+              {satDate ? (
+                <p className="text-[26px] font-semibold tracking-tight">
                   {satDays === 0
                     ? "Today"
                     : satDays === 1
                       ? "1 day"
                       : satDays + " days"}
                 </p>
-                <p className="text-sm text-ink-muted">
-                  {formatInTimeZone(satDate, "UTC", "EEE, MMM d")}
-                </p>
-              </div>
-            ) : (
-              <p className="mt-2 font-medium">When’s your SAT?</p>
-            )}
+              ) : (
+                <p className="font-medium">When’s your SAT?</p>
+              )}
+              <SatDate
+                testDate={testDate}
+                today={formatInTimeZone(now, tz, "yyyy-MM-dd")}
+                label={
+                  satDate
+                    ? formatInTimeZone(satDate, "UTC", "EEE, MMM d")
+                    : "Set SAT date"
+                }
+              />
+            </div>
             {current ? (
               <p>
                 Current score <strong>{current}</strong>
@@ -366,68 +407,81 @@ export default async function HomePage() {
                 </p>
               )
             )}
-            <ScoreGoal
-              key={target + "-" + testDate}
-              target={target}
-              testDate={testDate}
-            />
-          </section>
-          <section
-            aria-label="Upcoming deadlines"
-            className={cn(CARD, "order-2 px-4")}
-          >
-            <div className="flex items-center justify-between gap-2 py-2">
-              <h2 className={heading}>Deadlines</h2>
-              <Link href="/deadlines" className={quiet}>
-                All deadlines
-              </Link>
-            </div>
-            {upcoming.length ? (
-              <ul>
-                {upcoming.map((d) => (
-                  <li
-                    key={d.id}
-                    className="border-t border-line-subtle @max-[780px]:not-first:hidden"
-                  >
-                    <Link
-                      href="/deadlines"
-                      className="flex items-center gap-3 py-3 no-underline"
-                    >
-                      <span className="grid size-12 shrink-0 place-content-center rounded-xl bg-surface-2 text-center leading-tight">
-                        <span className="text-xs uppercase">
-                          {formatInTimeZone(d.date, tz, "MMM")}
+            <ScoreGoal key={target} target={target} />
+          </div>
+        </section>
+        <section
+          aria-label="My colleges"
+          className={cn(
+            CARD,
+            "@min-[780px]:col-start-1 @min-[780px]:row-start-3",
+          )}
+        >
+          <PanelHeading
+            title="My colleges"
+            href={mine.length ? "/colleges/list" : undefined}
+            action="View list"
+          />
+          {mine.length ? (
+            <div>
+              <p className="border-b border-line-subtle px-4 pb-3 text-sm text-ink-muted @min-[580px]:px-5">
+                {mine.length} {mine.length === 1 ? "college" : "colleges"} ·{" "}
+                {tally
+                  .filter((t) => t.n > 0)
+                  .map((t) => t.n + " " + t.label.toLowerCase())
+                  .join(" · ")}
+              </p>
+              <ul className="divide-y divide-line-subtle">
+                {shown.map(({ college: c, fit }) => {
+                  const f = FIT[fit.category as keyof typeof FIT];
+                  return (
+                    <li key={c.id}>
+                      <Link
+                        href={`/colleges/${c.slug}`}
+                        className="flex min-h-16 items-center gap-2 px-4 py-2 no-underline hover:bg-surface-2/60 @min-[580px]:gap-3 @min-[580px]:px-5"
+                      >
+                        <CollegeLogo name={c.name} slug={c.slug} size={40} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[15px] font-medium text-ink">
+                            {c.name}
+                          </span>
+                          <span className="block truncate text-[13px] text-ink-muted">
+                            {c.city}, {c.state}
+                          </span>
                         </span>
-                        <strong className="text-lg">
-                          {formatInTimeZone(d.date, tz, "d")}
-                        </strong>
-                      </span>
-                      <span className="min-w-0">
-                        <span className="line-clamp-2 text-sm font-medium">
-                          {d.title}
-                        </span>
-                        <span
-                          className={cn(
-                            "text-sm",
-                            d.days < 7 ? "text-bad-ink" : "text-ink-muted",
-                          )}
-                        >
-                          {when(d.days)}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
+                        {f ? (
+                          <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-ink-2">
+                            <span
+                              className={cn("size-2 rounded-full", f.dot)}
+                            />
+                            {f.label}
+                          </span>
+                        ) : null}
+                        <ChevronRight
+                          className="size-4 shrink-0 text-ink-muted"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
-            ) : (
-              <div className="pb-3">
-                <p>No deadlines yet</p>
-                <Link href="/deadlines" className={quiet}>
-                  Add a deadline
-                </Link>
+            </div>
+          ) : (
+            <Link
+              className="flex items-end justify-between border-t border-line-subtle no-underline"
+              href="/colleges/explore"
+            >
+              <div className="p-4">
+                <p className="font-semibold">Start your college list</p>
+                <p className="mt-2 text-sm">Explore colleges</p>
               </div>
-            )}
-          </section>
-        </aside>
+              {roadmap.next?.id !== "list" && (
+                <TaskArt name="campus" className="w-1/2 max-w-[240px]" />
+              )}
+            </Link>
+          )}
+        </section>
       </div>
     </div>
   );

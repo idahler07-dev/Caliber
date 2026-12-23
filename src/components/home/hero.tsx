@@ -109,7 +109,7 @@ export function HomeHero({
   const gpa = next?.id === "profile" && needsGpa;
   const title = gpa ? "Add your GPA" : (next?.title ?? "You’re set for today");
   const info = gpa
-    ? "Your grades help sort colleges into reach, match and safety."
+    ? "Your GPA helps estimate your college fit."
     : (next?.line ?? "Keep your SAT practice going with a short session.");
   const action = gpa
     ? "Add GPA"
@@ -128,7 +128,7 @@ export function HomeHero({
   return (
     <section
       aria-label="Today"
-      className="relative isolate overflow-hidden rounded-[20px] bg-surface-2 p-5 @min-[580px]:p-7"
+      className="relative isolate overflow-hidden rounded-[20px] flex flex-col justify-center bg-surface-2 p-4 @min-[580px]:p-6"
     >
       <div className="absolute top-3 right-4 -z-10 hidden w-[22%] max-w-[95px] @min-[320px]:block @min-[580px]:top-1/2 @min-[580px]:right-5 @min-[580px]:w-[30%] @min-[580px]:max-w-[220px] @min-[580px]:-translate-y-1/2">
         {next?.id === "list" ? (
@@ -138,15 +138,17 @@ export function HomeHero({
         ) : next?.id === "rounds" || next?.id === "testing" ? (
           <TaskArt name="dates" />
         ) : (
-          <span className={cn(art.art,art.profile)}><ProfileBadge /></span>
+          <span className={cn(art.art, art.profile)}>
+            <ProfileBadge />
+          </span>
         )}
       </div>
       <div className="@min-[580px]:w-[64%]">
         <p className="text-sm font-medium text-ink-muted">Next step</p>
-        <h2 className="mt-1 @min-[320px]:pr-[25%] @min-[580px]:pr-0 text-[25px] leading-tight font-semibold tracking-tight">
+        <h2 className="mt-1 @min-[320px]:pr-[25%] @min-[580px]:pr-0 text-[27px] @min-[580px]:text-[30px] leading-tight font-semibold tracking-tight">
           {title}
         </h2>
-        <p className="mt-2 max-w-[40ch] text-[15px] @min-[320px]:@max-[580px]:pt-2 leading-5 text-ink-2">
+        <p className="mt-2 max-w-[40ch] text-[15px] @min-[320px]:@max-[580px]:pt-1 leading-5 text-ink-2">
           {info}
         </p>
         <div className="my-3 flex flex-wrap items-center gap-x-5">
@@ -179,9 +181,9 @@ export function HomeHero({
       <dialog
         ref={sheet}
         aria-label="Admissions roadmap"
-        className="fixed m-auto max-h-[90dvh] w-[min(94vw,460px)] overflow-auto rounded-[24px] bg-surface p-5 text-ink backdrop:bg-black/30 backdrop:backdrop-blur-sm"
+        className="fixed m-auto max-h-[90dvh] overscroll-contain w-[min(94vw,460px)] overflow-auto rounded-[24px] bg-surface p-5 text-ink backdrop:bg-black/30 backdrop:backdrop-blur-sm"
       >
-        <div className="flex items-center justify-between">
+        <div className="sticky -top-5 z-10 -mt-5 flex items-center justify-between bg-surface pt-3 pb-1">
           <h2 className="text-xl font-semibold">All steps</h2>
           <button
             className="min-h-11 px-2"
@@ -196,10 +198,24 @@ export function HomeHero({
         <ol className="mt-3 divide-y divide-line-subtle">
           {roadmap.stages.map((s) => (
             <li key={s.id} className="py-3">
-              <p className="font-medium">{s.title}</p>
-              <p className="text-sm text-ink-muted">
-                {s.done ? "Done" : s.line}
-              </p>
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="font-medium">{s.title}</p>
+                <span
+                  className={cn(
+                    "shrink-0 text-[13px] font-medium",
+                    s.done
+                      ? "text-ok-ink"
+                      : next?.id === s.id
+                        ? "text-brand-deep"
+                        : "text-ink-muted",
+                  )}
+                >
+                  {s.done ? "Done" : next?.id === s.id ? "Current" : "Later"}
+                </span>
+              </div>
+              {!s.done && (
+                <p className="mt-1 text-sm text-ink-muted">{s.line}</p>
+              )}
               {next?.id === s.id && (
                 <Link href={s.href} className={cn(primary, "mt-2")}>
                   {action}

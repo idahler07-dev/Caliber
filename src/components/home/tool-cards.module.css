@@ -3,9 +3,10 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0 8px;
   align-items: center;
-  width: calc(100% + 2.5rem);
-  margin: 14px -1.25rem -1rem;
-  padding: 16px 1.25rem 1rem;
+  --inset: 1rem;
+  width: calc(100% + 2 * var(--inset));
+  margin: 14px calc(-1 * var(--inset)) -1rem;
+  padding: 16px var(--inset) 1rem;
   position: relative;
   isolation: isolate;
   background: radial-gradient(
@@ -17,10 +18,23 @@
   cursor: pointer;
   text-align: left;
 }
+@container (width >= 580px) {
+  .card {
+    --inset: 1.25rem;
+  }
+}
+.card .pill {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.card:hover .pill {
+  background: var(--surface-2);
+}
 .card::before {
   content: "";
   position: absolute;
-  inset: 0 1.25rem auto;
+  inset: 0 var(--inset) auto;
   height: 1px;
   background: linear-gradient(90deg, var(--line-subtle), transparent 92%);
 }
