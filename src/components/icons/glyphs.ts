@@ -56,7 +56,7 @@ export const GLYPHS = {
   Info: { s: RING + "M12 11v5.25", fc: [[12, 7.9, 1.05]] },
   Clock: { s: RING + "M12 7.5V12", as: "M12 12l3.25 2" },
   Timer: master("timer"),
-  GraduationCap: master("gpa"),
+  GraduationCap: master("campus"),
   Bank: master("campus"),
   ListPlus: { s: "M4 6.5h11M4 11.5h11M4 16.5h6", as: "M17.5 13.5v6M14.5 16.5h6" },
   Minus: { s: "M5.5 12h13" },

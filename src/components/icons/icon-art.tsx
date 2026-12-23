@@ -8,7 +8,7 @@ export function Glyph({ name, active = true }: { name: IconArtName; active?: boo
   return (
     <g stroke="none" fillRule="evenodd">
       <path d={body} fill="currentColor" />
-      {(active || !inset) && (
+      {accent && (active || !inset) && (
         <path d={accent} fill={active ? "var(--brand, #ea580c)" : "currentColor"} />
       )}
     </g>
