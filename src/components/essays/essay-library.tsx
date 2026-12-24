@@ -37,6 +37,9 @@ const STATUS_LABEL = {
 } as const;
 const STATUS_VARIANT = { NOT_STARTED: "muted", DRAFTING: "warn", REVIEWING: "cal", FINAL: "ok" } as const;
 
+// Prompt actions and the controlled form need their handlers before first input.
+const subscribeHydration = () => () => {};
+
 export function EssayLibrary({
   essays,
   listColleges,
@@ -45,6 +48,7 @@ export function EssayLibrary({
   listColleges: { id: string; name: string }[];
 }) {
   const router = useRouter();
+  const hydrated = React.useSyncExternalStore(subscribeHydration, () => true, () => false);
   const [busy, setBusy] = React.useState<string | null>(null);
   const inFlightRef = React.useRef(false);
 
@@ -64,7 +68,6 @@ export function EssayLibrary({
         return;
       }
       router.push(`/essays/${data.id}`);
-      router.refresh();
     } catch {
       toast.error("Could not start that essay.");
     } finally {
@@ -134,7 +137,7 @@ export function EssayLibrary({
         )}
       </section>
 
-      <section aria-labelledby="start">
+      <section aria-labelledby="start" inert={!hydrated}>
         <SectionHead id="start" icon="prompts" title="Start from a prompt" />
         <PromptPicker
           listCollegeNames={listColleges.map((c) => c.name)}
@@ -143,7 +146,7 @@ export function EssayLibrary({
         />
       </section>
 
-      <section aria-labelledby="custom">
+      <section aria-labelledby="custom" inert={!hydrated}>
         <SectionHead id="custom" icon="recommendations" title="Add another prompt" />
         <Card>
           <form
