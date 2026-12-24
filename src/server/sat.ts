@@ -223,7 +223,7 @@ async function practiceCandidates(userId: string, skill: string | string[] | nul
     ...(skills.length ? { skill: { in: skills } } : {}),
     ...(difficulties.length ? { difficulty: { in: difficulties } } : {}),
   };
-  const raw = await prisma.satQuestion.findMany({ where, select: { id: true, ref: true } });
+  const raw = await prisma.satQuestion.findMany({ where, select: { id: true, ref: true, skill: true } });
   const all = excludeBluebook ? raw.filter((q) => !isActiveBluebookRef(q.ref)) : raw;
   if (countOnly && status === "all") return all;
   const seen = await prisma.satAttempt.findMany({
@@ -242,7 +242,10 @@ async function practiceCandidates(userId: string, skill: string | string[] | nul
 }
 
 export async function countPracticeMatches(userId: string, skills: string[], opts: PracticeFilters) {
-  return (await practiceCandidates(userId, skills, opts, true)).length;
+  const candidates = await practiceCandidates(userId, skills, opts, true);
+  const bySkill: Record<string, number> = {};
+  for (const { skill } of candidates) bySkill[skill] = (bySkill[skill] ?? 0) + 1;
+  return { matches: candidates.length, bySkill };
 }
 
 /** Next practice questions: unseen first, then those missed most recently, never test-only ones. */

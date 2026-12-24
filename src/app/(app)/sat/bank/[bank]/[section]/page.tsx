@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ bank: str
 
 export default async function BankSectionPage({ params }: { params: Promise<{ bank: string; section: string }> }) {
   const { bank, section } = await params;
+  if (!Object.hasOwn(BANKS, bank) || !Object.hasOwn(SECTION_SLUGS, section)) notFound();
   const b = BANKS[bank as BankSlug];
   const sec = SECTION_SLUGS[section];
   if (!b || !sec) notFound();
