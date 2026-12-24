@@ -41,7 +41,7 @@ const label = (row: Row) => {
     Reason: reasons[row.cause ?? ""] ?? "Missed",
   };
 };
-const criteria = ["Section", "Skill", "Reason"] as const;
+const criteria = ["Section", "Reason", "Skill"] as const;
 const all = { Section: "", Skill: "", Reason: "" };
 
 function QuestionRow({
@@ -193,7 +193,9 @@ export function ReviewClient({ userId }: { userId: string }) {
               ? `${upcoming} ${upcoming === 1 ? "question" : "questions"} scheduled for later.`
               : rows.length
                 ? "Try again before checking the explanation."
-                : "Missed and marked questions appear here."}
+                : marked.length
+                  ? "Your marked questions are below."
+                  : "Missed and marked questions appear here."}
           </p>
         </div>
         {rows.length ? (
@@ -224,8 +226,8 @@ export function ReviewClient({ userId }: { userId: string }) {
                 <NativeSelect
                   key={key}
                   wrapperClassName={
-                    key === "Skill"
-                      ? "max-sm:col-span-2 max-sm:row-start-2"
+                    key === "Skill" || filters.Section || filters.Reason
+                      ? "max-sm:col-span-2"
                       : ""
                   }
                   aria-label={key}
