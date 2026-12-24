@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 
 /** The dark card used across the question bank: title, solved count and progress, Open, and drawn art on the right. */
 export function BankCard({ href, title, line, solved, total, art }: { href: string; title: string; line?: string; solved: number; total: number; art: ReactNode }) {
@@ -25,9 +24,8 @@ export function BankCard({ href, title, line, solved, total, art }: { href: stri
         <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/15">
           <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.max(pct, solved ? 2 : 0)}%` }} />
         </span>
-        <span className="mt-auto inline-flex h-9 w-fit items-center gap-1 rounded-full bg-white pr-3 pl-4 text-[14px] font-medium text-ink shadow-[0_1px_2px_rgba(0,0,0,.2)] max-md:mt-5">
+        <span className="mt-auto inline-flex h-9 w-fit items-center gap-1 rounded-full bg-white px-4 text-[14px] font-medium text-ink shadow-[0_1px_2px_rgba(0,0,0,.2)] max-md:mt-5">
           Open
-          <ChevronRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
         </span>
       </span>
     </Link>

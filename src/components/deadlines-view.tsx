@@ -1,5 +1,6 @@
 "use client";
 
+import { TaskArt } from "@/components/ui/task-art";
 import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -39,7 +40,10 @@ async function call(method: string, body: unknown) {
   return res.ok;
 }
 
-export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
+export function DeadlinesView({ items, suggested }: {
+  items: DeadlineItemProp[];
+  suggested: { id: string; title: string; slug: string; date: string }[];
+}) {
   const router = useRouter();
   const [title, setTitle] = React.useState("");
   const [date, setDate] = React.useState("");
@@ -76,8 +80,34 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
     router.refresh();
   }
 
+  const next = items.find(item => !item.completed && item.days >= 0);
   return (
     <div className="space-y-6">
+      {suggested.length > 0 ? (
+        <section className="overflow-hidden rounded-[20px] border border-line">
+          <div className="flex items-end justify-between bg-[#fff7ef]">
+            <h2 className="p-5 text-lg font-semibold">Upcoming rounds from your list</h2>
+            <TaskArt name="dates" className="w-[42%] max-w-[215px] shrink-0" />
+          </div>
+          <ul className="divide-y divide-line-subtle">
+            {suggested.map(d => <li key={d.id}>
+              <Link href={`/colleges/${d.slug}`} className="block p-4 no-underline hover:bg-surface-2">
+                <p className="font-medium">{d.title}</p>
+                <p className="text-sm text-ink-2">{d.date}</p>
+              </Link>
+            </li>)}
+          </ul>
+        </section>
+      ) : next && (
+        <section className="flex items-end justify-between overflow-hidden rounded-[20px] bg-[#fff7ef]">
+          <div className="min-w-0 p-5">
+            <p className="text-sm text-ink-2">Next deadline</p>
+            <h2 className="my-1 text-lg font-semibold break-words">{next.title}</h2>
+            <p className="text-sm">{daysText(next.days, false)}</p>
+          </div>
+          <TaskArt name="dates" className="w-[42%] max-w-[240px] shrink-0" />
+        </section>
+      )}
       <Card className="p-5">
         <form onSubmit={add} className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
           <div className="space-y-1">
@@ -118,9 +148,9 @@ export function DeadlinesView({ items }: { items: DeadlineItemProp[] }) {
         </form>
       </Card>
 
-      {items.length === 0 ? (
+      {items.length === 0 && suggested.length === 0 ? (
         <EmptyState
-          art="schedule"
+          art={<TaskArt name="dates" className="w-full max-w-[260px]" />}
           title="Nothing tracked yet"
           description="Pick an application round for a college on My list, or add your own deadline above."
           action={

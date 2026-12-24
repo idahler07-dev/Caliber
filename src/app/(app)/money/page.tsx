@@ -1,3 +1,4 @@
+import { TaskArt } from "@/components/ui/task-art";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -86,7 +87,7 @@ export default async function MoneyPage() {
       <PageHeader title="Money & aid" lede="What each college on your list may cost, and the aid forms it needs." />
       {rows.length === 0 ? (
         <EmptyState
-          art="costs"
+          art={<TaskArt name="aid" className="w-full max-w-[260px]" />}
           className="mt-6"
           title="Add colleges to see costs"
           description="Add colleges from Explore to compare costs and the aid forms each one needs."

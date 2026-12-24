@@ -1,5 +1,5 @@
+import { TaskArt } from "@/components/ui/task-art";
 import Link from "next/link";
-import { Compass } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
 import { EmptyState } from "@/components/ui/states";
@@ -51,13 +51,12 @@ export default async function MyCollegeListPage() {
       />
       {items.length === 0 ? (
         <EmptyState
-          art="saved"
+          art={<TaskArt name="campus" className="w-full max-w-[260px]" />}
           title="Your college list is empty"
           description="Add two to four Reach, Match and Safety colleges from Explore. The free plan holds up to 8."
           action={
             <Button asChild variant="secondary">
               <Link href="/colleges/explore">
-                <Compass className="size-4" aria-hidden="true" />
                 Browse colleges
               </Link>
             </Button>
