@@ -13,10 +13,7 @@ import { useRouter } from "next/navigation";
 import { Big, Grow, Tile } from "@/components/ui/bento";
 import { Button } from "@/components/ui/button";
 import { ResultMark } from "@/components/ui/controls";
-import {
-  ArrowRight,
-  ChevronDown,
-} from "@/components/ui/icons";
+import { ChevronDown } from "@/components/ui/icons";
 import { DesmosWindow } from "./desmos-window";
 import { formatClock } from "./parts";
 import { BluebookExamShell } from "@/components/bluebook/BluebookExamShell";
@@ -98,20 +95,7 @@ function ExamFrame({ children, label }: { children: React.ReactNode; label: stri
   );
 }
 
-/* Full-window screen between parts: directions, a finished module, the break. */
-function ExamCard({ kicker, title, children }: { kicker: string; title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-1 items-center justify-center overflow-auto bg-subtle p-4 sm:p-8">
-      <div className="w-full max-w-xl rounded-[16px] bg-white p-6 shadow-[0_0_0_1px_var(--border),var(--sh-md)] sm:p-10">
-        <div className="text-label font-semibold text-sky-text">{kicker}</div>
-        <h2 className="mt-2 text-[28px] leading-9 font-semibold tracking-[-0.025em] text-ink">{title}</h2>
-        <div className="mt-4 space-y-5">{children}</div>
-      </div>
-    </div>
-  );
-}
-
-export function TestRunner({ initial, exam = false }: { initial: T; exam?: boolean }) {
+export function TestRunner({ initial, studentName, exam = false }: { initial: T; studentName: string; exam?: boolean }) {
   const router = useRouter();
   const [t, setT] = React.useState(initial);
   const [busy, setBusy] = React.useState(false);
@@ -120,6 +104,7 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
   const [exitOpen, setExitOpen] = React.useState(false);
   const [untimed, setUntimed] = React.useState(false);
   /* Answers wait a moment before saving, so typing a response doesn't send every key. */
+  const [saveFailed, setSaveFailed] = React.useState(false);
   const pending = React.useRef(new Map<string, string | null>());
   const timers = React.useRef(new Map<string, number>());
   const inFlight = React.useRef(new Map<string, Promise<boolean>>());
@@ -157,27 +142,31 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
     }
   }
 
-  function save(qid: string, value: string | null): Promise<boolean> {
+  const save = React.useCallback(function save(qid: string, value: string | null): Promise<boolean> {
     const prev = inFlight.current.get(qid) ?? Promise.resolve(true);
-    const next = prev.catch(() => true).then(async () => {
+    const next: Promise<boolean> = prev.catch(() => true).then(async () => {
       const r = await fetch(`/api/sat/tests/${t.id}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "answer", questionId: qid, chosen: value ?? "" }),
       }).catch(() => null);
       if (!r?.ok) {
-        setError("Your answer didn't save. Pick it again to retry.");
+        // Never replace a newer edit with an older failed request.
+        if (inFlight.current.get(qid) === next && !pending.current.has(qid)) {
+          pending.current.set(qid, value);
+          setSaveFailed(true);
+        }
         return false;
       }
-      setError(null);
       return true;
     });
     inFlight.current.set(qid, next);
     void next.finally(() => {
       if (inFlight.current.get(qid) === next) inFlight.current.delete(qid);
+      if (!inFlight.current.size && !pending.current.size) setSaveFailed(false);
     });
     return next;
-  }
+  }, [t.id]);
   function choose(qid: string, value: string | null) {
     setT((p) => ({ ...p, questions: p.questions.map((q) => (q.id === qid ? { ...q, chosen: value } : q)) }));
     pending.current.set(qid, value);
@@ -192,22 +181,43 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
       }, 350),
     );
   }
-  /* Before a module is submitted, send whatever is still waiting and wait for in-flight saves. */
-  async function flush(): Promise<boolean> {
+  // A failed write stays queued in this tab until it is acknowledged.
+  const flush = React.useCallback(async () => {
     for (const id of timers.current.values()) window.clearTimeout(id);
     timers.current.clear();
     const todo = [...pending.current.entries()];
     pending.current.clear();
-    let allOk = true;
-    for (const [qid, v] of todo) {
-      if (!(await save(qid, v))) allOk = false;
+    for (const [qid, value] of todo) void save(qid, value);
+    await Promise.all(inFlight.current.values());
+    return !pending.current.size && !inFlight.current.size;
+  }, [save]);
+
+  React.useEffect(() => {
+    const retry = () => { if (pending.current.size) void flush(); };
+    const warn = (event: BeforeUnloadEvent) => {
+      if (pending.current.size || inFlight.current.size) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    };
+    window.addEventListener("online", retry);
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("online", retry);
+      window.removeEventListener("beforeunload", warn);
+    };
+  }, [flush]);
+
+  async function leave() {
+    setBusy(true);
+    if (await flush()) {
+      router.push("/sat/tests");
+    } else {
+      setBusy(false);
+      setSaveFailed(true);
     }
-    const ongoing = [...inFlight.current.values()];
-    for (const p of ongoing) {
-      if (!(await p)) allOk = false;
-    }
-    return allOk;
   }
+
   async function submit() {
     setBusy(true);
     setError(null);
@@ -285,17 +295,15 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
   const exitDialog = (
     <Dialog
       open={exitOpen}
-      onOpenChange={setExitOpen}
+      onOpenChange={(open) => { if (!busy) setExitOpen(open); }}
       title="Leave the test?"
-      description="Your answers are saved. The timer keeps running, so come back soon to finish this module."
+      description={saveFailed
+        ? "Some answers are still in this tab. Reconnect and try leaving again to save them."
+        : clock.started && !untimed ? "Your answers will be saved. The timer keeps running while you’re away." : "You can resume this test from Practice tests."}
       footer={
         <>
-          <Button variant="secondary" onClick={() => setExitOpen(false)}>
-            Keep testing
-          </Button>
-          <Button asChild>
-            <Link href="/sat/tests">Leave the test</Link>
-          </Button>
+          <Button disabled={busy} onClick={() => setExitOpen(false)}>Stay</Button>
+          <Button variant="secondary" disabled={busy} onClick={() => void leave()}>{busy ? "Saving…" : "Leave"}</Button>
         </>
       }
     />
@@ -330,7 +338,7 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
       <BluebookExamShell
         key={`${t.id}:${t.module}`}
         module={bbModule}
-        studentName="Caliber practice test"
+        studentName={studentName}
         initialAnswers={firstAnswers}
         onAnswer={(qid, v) => choose(qid, v)}
         secondsLeft={clock.remaining}
@@ -340,7 +348,7 @@ export function TestRunner({ initial, exam = false }: { initial: T; exam?: boole
         onSubmit={() => void submit()}
         submitting={busy}
         submitLabel={submitLabel}
-        error={error}
+        error={saveFailed ? "Answers are waiting in this tab. Keep it open. We’ll retry when you reconnect." : error}
         onLeave={() => setExitOpen(true)}
       />
       {exitDialog}
@@ -385,36 +393,34 @@ function ExamBreak({ testId, result }: { testId: string; result: React.ReactNode
   if (showResult) return <>{result}</>;
   return (
     <ExamFrame label="Break">
-      <div className="flex h-14 items-center justify-between gap-3 border-b px-4 sm:px-6">
-        <span className="text-sm font-semibold text-ink">Break</span>
-        <Button variant="ghost" size="sm" onClick={() => setShowResult(true)}>
-          See Reading and Writing result
-        </Button>
+      <div className="bb-root bb-break-root">
+        <main className="bb-break-layout">
+          <section className="bb-break-left">
+            <div className="bb-break-box" role="timer" aria-label="Break time left">
+              <div className="bb-break-box-label">Remaining Break Time</div>
+              <div className="bb-break-box-clock">{formatClock(clock.remaining)}</div>
+            </div>
+            <button type="button" className="bb-yellow-btn" onClick={() => void resume()} disabled={busy || error === "plan"} aria-busy={busy}>
+              {busy ? "Starting…" : clock.remaining === 0 ? "Start Math" : "Resume Testing"}
+            </button>
+            {error === "plan" ? (
+              <p role="alert">Math isn’t available on your plan. <Link className="underline" href="/settings/plan">See plans</Link></p>
+            ) : error ? <p role="alert">{error}</p> : null}
+          </section>
+          <section className="bb-break-right">
+            <h1>Practice Test Break</h1>
+            <hr />
+            <h2>Take a 10-minute break</h2>
+            <p>You finished Reading and Writing. Math comes next, with two 35-minute modules.</p>
+            <ol>
+              <li>Keep this page open during your break.</li>
+              <li>Put away your notes and clear your desk.</li>
+              <li>Resume when you’re ready to begin Math.</li>
+            </ol>
+            <button type="button" className="mt-6 min-h-11 underline" onClick={() => setShowResult(true)}>See Reading and Writing result</button>
+          </section>
+        </main>
       </div>
-      <ExamCard kicker="Reading and Writing is done" title="Take a 10-minute break">
-        <div className="text-center">
-          <div className="text-[56px] leading-[60px] font-semibold tracking-[-0.03em] text-ink tabular-nums" role="timer" aria-label="Break time left">
-            {formatClock(clock.remaining)}
-          </div>
-          <p className="mt-2 text-body text-ink-2">Stand up, drink some water, rest your eyes. Math comes next: 2 modules, 35 minutes each.</p>
-        </div>
-        {error === "plan" ? (
-          <div className="space-y-3 rounded-[16px] bg-warn-bg p-4">
-            <p className="text-sm text-warn">Your plan includes one practice test, so the Math section isn&apos;t part of it.</p>
-            <Button asChild variant="secondary" size="sm">
-              <Link href="/settings/plan">See plans</Link>
-            </Button>
-          </div>
-        ) : error ? (
-          <p role="alert" className="text-sm text-bad-dark">
-            {error}
-          </p>
-        ) : null}
-        <Button size="lg" className="w-full" onClick={() => void resume()} disabled={busy || error === "plan"} aria-busy={busy}>
-          {clock.remaining === 0 ? "Start Math" : "Resume testing now"}
-          <ArrowRight aria-hidden="true" />
-        </Button>
-      </ExamCard>
     </ExamFrame>
   );
 }

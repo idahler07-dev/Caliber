@@ -180,13 +180,27 @@ test("practice test: Bluebook screens, timer hide, check page, then results", as
   await expect(page.getByTestId("bb-intro")).toContainText("Section 1, Module 1: Reading and Writing");
   await shoot(page, "test-directions");
   await run.getByRole("button", { name: "Start module" }).click();
+  await expect(run.getByText("THIS IS A PRACTICE TEST")).toBeVisible();
+  await run.getByRole("button", { name: "More", exact: true }).click();
+  await run.getByRole("menuitem", { name: "Save and Exit" }).click();
+  const stay = page.getByRole("button", { name: "Stay", exact: true });
+  await expect(stay).toBeFocused();
+  await stay.click();
   // the timer can be hidden and shown again
   await expect(run.locator("time.bb-timer-readout")).toBeVisible();
   await run.getByRole("button", { name: "Hide", exact: true }).click();
   await expect(run.locator("time.bb-timer-readout")).toHaveCount(0);
   await run.getByRole("button", { name: "Show", exact: true }).click();
   await expect(run.locator("time.bb-timer-readout")).toBeVisible();
+  // A dropped answer must be retried when connectivity returns.
+  const testPath = new URL(page.url()).pathname;
+  await page.route("/api" + testPath, (route) => route.abort(), { times: 1 });
   await run.getByRole("radio").first().click();
+  await expect(run.getByRole("alert")).toContainText("Answers are waiting");
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api" + testPath) && r.request().method() === "POST" && r.ok());
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await saved;
+  await expect(run.getByRole("alert")).toHaveCount(0);
   await shoot(page, "test-question");
   // as in Bluebook, Next on the last question opens the review page
   for (let k = 0; k < 4; k++) await page.getByRole("button", { name: "Next", exact: true }).click();

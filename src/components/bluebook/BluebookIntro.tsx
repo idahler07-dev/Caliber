@@ -5,6 +5,8 @@ import "./bluebook.css";
 
 /* The screen before a module, as in Bluebook: section, directions, what to expect.
    The practice-only toggle lets a student run the module without a countdown. */
+const subscribe = () => () => {};
+
 export function BluebookIntro({
   kicker,
   title,
@@ -24,8 +26,9 @@ export function BluebookIntro({
   onStart: () => void;
   onLeave: () => void;
 }) {
+  const ready = React.useSyncExternalStore(subscribe, () => true, () => false);
   return (
-    <div className="bb-root" data-testid="bb-intro">
+    <div className="bb-root" inert={!ready} data-testid="bb-intro">
       <header className="bb-topbar">
         <div className="bb-topbar-left">
           <div className="bb-section-title">{title}</div>
