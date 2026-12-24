@@ -1,12 +1,15 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/controls";
 import { Sheet } from "@/components/ui/overlays";
 
+const subscribeHydration = () => () => {};
+
 export function GoalSheet({ date, today, target }: { date: string; today: string; target: number | null }) {
   const router = useRouter();
+  const hydrated = useSyncExternalStore(subscribeHydration, () => true, () => false);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -41,6 +44,7 @@ export function GoalSheet({ date, today, target }: { date: string; today: string
         className="mt-1 -ml-3 px-3"
         variant="ghost"
         aria-haspopup="dialog"
+        disabled={!hydrated}
         onClick={() => {
           setFailed(false);
           setOpen(true);
