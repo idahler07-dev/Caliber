@@ -6,16 +6,16 @@
  * right out of total as a bar, then each question as a row with its explanation under a disclosure.
  */
 import * as React from "react";
+import { rememberFullTest } from "./test-mode";
 import { MathText } from "./math-text";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Big, Grow, Tile } from "@/components/ui/bento";
 import { Button } from "@/components/ui/button";
-import { ResultMark, Segmented } from "@/components/ui/controls";
+import { ResultMark } from "@/components/ui/controls";
 import {
   ArrowRight,
   ChevronDown,
-  Play,
 } from "@/components/ui/icons";
 import { DesmosWindow } from "./desmos-window";
 import { formatClock } from "./parts";
@@ -373,6 +373,7 @@ function ExamBreak({ testId, result }: { testId: string; result: React.ReactNode
       const d = await r.json().catch(() => ({}));
       if (r.status === 402) return setError("plan");
       if (!r.ok) return setError("Math didn't start. Try again.");
+      rememberFullTest(d.id);
       router.push(`/sat/tests/${d.id}?exam=1`);
     } catch {
       setError("Math didn't start. Check your connection and try again.");
@@ -492,109 +493,5 @@ function TestResult({ t }: { t: T }) {
         </ol>
       </Tile>
     </div>
-  );
-}
-
-export function StartTest({ disabledReason }: { disabledReason: string | null }) {
-  const router = useRouter();
-  const [error, setError] = React.useState<string | null>(null);
-  const [busy, setBusy] = React.useState(false);
-  const [length, setLength] = React.useState<"short" | "full" | "exam">("short");
-  const [section, setSection] = React.useState<"RW" | "MATH">("RW");
-  async function start() {
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await fetch("/api/sat/tests", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(length === "exam" ? { section: "RW", length: "full" } : { section, length }),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (r.status === 402) return setError("plan");
-      if (!r.ok) return setError("The test didn't start. Try again.");
-      router.push(`/sat/tests/${d.id}${length === "exam" ? "?exam=1" : ""}`);
-    } catch {
-      setError("The test didn't start. Check your connection and try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  const lengthLine =
-    length === "exam"
-      ? "Reading and Writing, a 10-minute break, then Math: 4 timed modules, about 2 hours 14 minutes, as on test day."
-      : length === "short"
-      ? "2 short modules of 4 questions, 10 minutes each."
-      : section === "RW"
-        ? "2 timed modules of up to 27 questions, 32 minutes each, as on test day."
-        : "2 timed modules of up to 22 questions, 35 minutes each, as on test day.";
-
-  if (disabledReason || error === "plan") {
-    return (
-      <Tile title="Start a practice test" art="lock">
-        <p className="text-sm text-ink-2" data-testid="test-locked">
-          {disabledReason ?? "The free plan includes one practice test, and you have used it."}
-        </p>
-        <div>
-          <Button asChild variant="secondary" size="sm">
-            <Link href="/settings/plan">See plans</Link>
-          </Button>
-        </div>
-      </Tile>
-    );
-  }
-  return (
-    <Tile title="Start a practice test" art="timer">
-      <div className="grid gap-4 sm:grid-cols-2">
-        {length !== "exam" ? (
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-label font-medium text-muted-foreground">Section</span>
-          <Segmented
-            label="Section"
-            value={section}
-            onChange={setSection}
-            className="w-full [&>*]:flex-1 [&>*]:justify-center"
-            options={[
-              { value: "RW", label: "Reading and Writing" },
-              { value: "MATH", label: "Math" },
-            ]}
-          />
-        </div>
-        ) : (
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <span className="text-label font-medium text-muted-foreground">Sections</span>
-            <p className="flex min-h-10 items-center text-sm font-medium text-ink">Reading and Writing, then Math</p>
-          </div>
-        )}
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-label font-medium text-muted-foreground">Length</span>
-          <Segmented
-            label="Test length"
-            value={length}
-            onChange={setLength}
-            className="w-full [&>*]:flex-1 [&>*]:justify-center"
-            options={[
-              { value: "short", label: "Quick" },
-              { value: "full", label: "One section" },
-              { value: "exam", label: "Full test" },
-            ]}
-          />
-        </div>
-      </div>
-      <p className="text-sm text-ink-2" aria-live="polite">
-        {lengthLine} The first module decides how hard the second one is.
-      </p>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={() => void start()} disabled={busy} aria-busy={busy} className="max-sm:w-full">
-          <Play aria-hidden="true" />
-          Start test
-        </Button>
-        {error ? (
-          <p role="alert" className="text-sm text-bad-dark">
-            {error}
-          </p>
-        ) : null}
-      </div>
-    </Tile>
   );
 }

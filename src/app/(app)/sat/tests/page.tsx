@@ -1,90 +1,88 @@
 import Link from "next/link";
-import { Tile } from "@/components/ui/bento";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/controls";
-import { EmptyState } from "@/components/ui/feedback";
-import { ArrowRight } from "@/components/ui/icons";
-import { PageHeader } from "@/components/ui/layout";
-import { StartTest } from "@/components/sat/test-runner";
-import { limitsFor } from "@/server/plans";
-import { getTier } from "@/server/plans";
-import { listTests } from "@/server/sat";
-import { requireCurrentUser } from "@/server/session";
+import { ChevronRight } from "lucide-react";
 import { formatInTimeZone } from "date-fns-tz";
+import { PageHeader } from "@/components/ui/layout";
+import { TestStart } from "@/components/sat/test-start";
+import { safeTimeZone } from "@/lib/deadlines";
+import { SECTION_LABEL, type Section } from "@/lib/sat/skills";
+import { getTier, limitsFor } from "@/server/plans";
+import { getTest, listTests } from "@/server/sat";
+import { requireCurrentUser } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "SAT practice tests" };
 
-const SECTION = { RW: "Reading and Writing", MATH: "Math" } as const;
-
 export default async function TestsPage() {
   const user = await requireCurrentUser("/sat/tests");
   const [tests, tier] = await Promise.all([listTests(user.id), getTier(user.id)]);
-  const limit = limitsFor(tier).practiceTests;
-  const open = tests.find((t) => t.status === "IN_PROGRESS");
-  const reason = !open && tests.filter((t) => t.status !== "DIAGNOSTIC").length >= limit ? "The free plan includes one practice test, and you have used it." : null;
-  const tz = user.timeZone || "UTC";
+  const practice = tests.filter((t) => t.status !== "DIAGNOSTIC");
+  const current = practice.find((t) => t.status === "IN_PROGRESS");
+  const open = current ? await getTest(user.id, current.id) : null;
+  const history = tests.filter((t) => t.status === "DONE" || t.status === "DIAGNOSTIC");
+  const tz = safeTimeZone(user.timeZone, "UTC");
+  const latest = practice[0];
+  // Free accounts can start the paired Math section within a day of finishing Reading and Writing.
+  const breakId =
+    latest?.status === "DONE" &&
+    latest.section === "RW" &&
+    latest.finishedAt &&
+    (tier !== "FREE" || Date.now() - latest.finishedAt.getTime() <= 86_400_000)
+      ? latest.id
+      : null;
   return (
-    <div className="space-y-6 pb-14">
-      <PageHeader kicker="Prepare · SAT" title="Practice tests" lede="Adaptive, like test day." />
-
-      {open ? (
-        /* The one dark tile: a test you started, with the one main action */
-        <section aria-label="Test in progress" className="flex min-w-0 flex-col gap-5 rounded-[12px] bg-ink p-6 text-white max-sm:p-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-sm font-medium text-white/70">Test in progress</h2>
-            <span className="text-[13px] text-white/60 tabular-nums">Started {formatInTimeZone(open.startedAt, tz, "MMM d")}</span>
-          </div>
-          <div className="text-[26px] leading-8 font-medium tracking-[-.025em] max-sm:text-[22px] max-sm:leading-7">
-            {SECTION[open.section as keyof typeof SECTION] ?? "SAT"} practice test
-          </div>
-          <div>
-            <Button asChild size="lg" className="bg-white text-ink shadow-none hover:bg-white/90 max-sm:w-full">
-              <Link href={`/sat/tests/${open.id}`}>
-                Continue the test
-                <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-        </section>
-      ) : (
-        <StartTest disabledReason={reason} />
-      )}
-
-      <Tile title="Your tests" art="chart">
-        {tests.length === 0 ? (
-          <EmptyState art="tests" title="No tests yet" line="Your scores land here after each test, with every question to look back on." className="py-6" />
-        ) : (
-          <ul className="-mt-1 flex flex-col divide-y" data-testid="test-list">
-            {tests.map((t) => {
-              const done = t.status === "DONE" || t.status === "DIAGNOSTIC";
-              return (
+    <div className="space-y-4 pb-6">
+      <PageHeader title="Practice tests" />
+      <div className="max-w-[712px] space-y-6">
+        <TestStart
+          locked={practice.length >= limitsFor(tier).practiceTests}
+          breakId={breakId}
+          open={
+            open && open.status === "IN_PROGRESS"
+              ? {
+                  id: open.id,
+                  section: open.section,
+                  module: open.module,
+                  total: open.questions.length,
+                  answered: open.questions.filter((q) => q.chosen != null && q.chosen !== "").length,
+                }
+              : null
+          }
+        />
+        {history.length > 0 && (
+          <section aria-labelledby="past-tests">
+            <h2 id="past-tests" className="mb-3 text-xl font-semibold tracking-tight">
+              Past tests
+            </h2>
+            <ul className="divide-y divide-line rounded-[16px] border border-line bg-surface" data-testid="test-list">
+              {history.map((t) => (
                 <li key={t.id}>
                   <Link
                     href={`/sat/tests/${t.id}`}
-                    className="group -mx-2 flex items-center gap-4 rounded-xl px-2 py-3 no-underline outline-2 outline-offset-2 outline-transparent transition-colors duration-100 hover:bg-subtle focus-visible:outline-ring"
+                    className="flex min-h-16 items-center gap-2 rounded-[16px] px-4 py-2 text-sm text-ink no-underline hover:bg-surface-2 sm:gap-4"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-ink">{SECTION[t.section as keyof typeof SECTION] ?? t.section}{t.status === "DIAGNOSTIC" ? " · free check" : ""}</span>
-                      <span className="block text-[13px] text-muted-foreground tabular-nums">{formatInTimeZone(t.startedAt, tz, "MMM d, yyyy")}</span>
-                    </span>
-                    {done ? (
-                      <span className="flex items-baseline gap-1 tabular-nums">
-                        <span className="text-[17px] font-medium tracking-[-.01em] text-ink">{t.range ? `${t.range.low}\u2013${t.range.high}` : t.scoreEstimate}</span>
-                        <span className="text-[13px] text-muted-foreground">of 800</span>
+                      <span className="block font-medium">
+                        {SECTION_LABEL[t.section as Section] ?? t.section}
+                        {t.status === "DIAGNOSTIC" ? " · free check" : ""}
                       </span>
-                    ) : (
-                      <Badge variant="warn">In progress</Badge>
-                    )}
-                    <span className="sr-only">{done ? "Open results" : "Continue"}</span>
-                    <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5" />
+                      <span className="block text-[13px] text-ink-2 tabular-nums">
+                        {formatInTimeZone(t.finishedAt ?? t.startedAt, tz, "MMM d, yyyy")}
+                      </span>
+                    </span>
+                    <span className="text-right tabular-nums">
+                      <span className="block font-semibold">
+                        {t.range ? `${t.range.low}–${t.range.high}` : (t.scoreEstimate ?? "Results")}
+                      </span>
+                      {t.scoreEstimate != null && <span className="block text-[13px] text-ink-2">of 800</span>}
+                    </span>
+                    <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />
                   </Link>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          </section>
         )}
-      </Tile>
+      </div>
     </div>
   );
 }
