@@ -1,3 +1,4 @@
+import { requireCurrentUser } from "@/server/session";
 import { PageHeader } from "@/components/ui/layout";
 import { PracticeClient } from "@/components/sat/practice-client";
 import { parsePracticeOptions } from "@/lib/sat/practice-options";
@@ -9,11 +10,12 @@ export default async function PracticePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const params = await searchParams;
+  const [params, user] = await Promise.all([searchParams, requireCurrentUser("/sat/practice")]);
   return (
     <div className="space-y-4">
       <PageHeader title="Practice" />
       <PracticeClient
+        userId={user.id}
         initial={parsePracticeOptions(params)}
         restore={!Object.keys(params).length}
         setup={params.setup === "1"}

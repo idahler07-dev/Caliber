@@ -57,7 +57,7 @@ const CAUSES: { id: string; label: string }[] = [
   { id: "guess", label: "I guessed" },
 ];
 
-const FLAGS_KEY = "caliber:sat:flags";
+export const flagKey = (userId: string) => "caliber:sat:flags:" + userId;
 const NOTES_KEY = "caliber:sat:notes";
 
 function readStorageMap<T>(key: string): Record<string, T> {
@@ -92,13 +92,21 @@ function LevelBars({ level }: { level: number }) {
   );
 }
 
+export function readFlags(userId: string) {
+  return readStorageMap<boolean>(flagKey(userId));
+}
+
 export function QuestionPlayer({
+  userId,
+  onReturnToReview,
   source,
   mode,
   onEmpty,
   layout = "inline",
   onExit,
 }: {
+  userId: string;
+  onReturnToReview?: () => void;
   /** Fetches the next batch. Returns questions, or a 402 flag when the plan limit is hit. */
   source: () => Promise<{ questions: PlayerQuestion[]; limited?: boolean; left?: number }>;
   mode: "PRACTICE" | "REVIEW";
@@ -144,9 +152,9 @@ export function QuestionPlayer({
   const resultRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    setFlaggedIds(readStorageMap<boolean>(FLAGS_KEY));
+    setFlaggedIds(readFlags(userId));
     setNotesById(readStorageMap<string>(NOTES_KEY));
-  }, []);
+  }, [userId]);
 
   const load = React.useCallback(async () => {
     setFinished(false);
@@ -288,7 +296,7 @@ export function QuestionPlayer({
     const next = { ...flaggedIds, [q.id]: !isFlagged };
     if (!next[q.id]) delete next[q.id];
     setFlaggedIds(next);
-    writeStorageMap(FLAGS_KEY, next);
+    writeStorageMap(flagKey(userId), next);
   }
 
   function updateNote(text: string) {
@@ -597,7 +605,7 @@ export function QuestionPlayer({
     if (finished) {
       return (
         <FocusShell onExit={onExit}>
-          <PracticeResults questions={queue} results={resultsById} onRestart={load}
+          <PracticeResults questions={queue} results={resultsById} onRestart={load} onReturnToReview={onReturnToReview}
             onReview={(index) => { setFinished(false); jumpTo(index); }} />
         </FocusShell>
       );
@@ -839,7 +847,7 @@ export function QuestionPlayer({
             </button>
             <Button onClick={result ? advance : check} disabled={!chosen || checking || timerPaused} aria-busy={checking}
               className="h-12 rounded-xl px-5 max-sm:flex-1">
-              {!result ? "Check" : last ? "See results" : "Next question"}
+              {!result ? (onReturnToReview ? "Try again" : "Check") : last ? "See results" : "Next question"}
             </Button>
           </div>
         }
@@ -1013,7 +1021,9 @@ function PracticeResults({
   results,
   onReview,
   onRestart,
+  onReturnToReview,
 }: {
+  onReturnToReview?: () => void;
   questions: PlayerQuestion[];
   results: Record<string, Result>;
   onReview: (index: number) => void;
@@ -1079,7 +1089,7 @@ function PracticeResults({
         ))}
       </dl>
       <div className="flex gap-3 max-sm:flex-col">
-        <Button onClick={onRestart} className="h-12">Practice another set</Button>
+        <Button onClick={onReturnToReview ?? onRestart} className="h-12">{onReturnToReview ? "Back to review" : "Practice another set"}</Button>
         <Button asChild variant="ghost" className="h-12"><Link href="/sat">Back to SAT</Link></Button>
       </div>
     </section>

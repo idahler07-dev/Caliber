@@ -27,7 +27,7 @@ test.describe("SAT", () => {
     const ctx = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
     for (const [m, u] of [
       ["get", "/api/sat/questions"], ["post", "/api/sat/answer"], ["get", "/api/sat/hint?questionId=x"],
-      ["get", "/api/sat/review"], ["post", "/api/sat/error-cause"], ["post", "/api/sat/report"],
+      ["get", "/api/sat/review"], ["post", "/api/sat/review"], ["post", "/api/sat/error-cause"], ["post", "/api/sat/report"],
       ["get", "/api/sat/tests"], ["post", "/api/sat/tests"], ["get", "/api/sat/tests/x"], ["post", "/api/sat/tests/x"],
     ] as const) {
       const r = await ctx[m](u, { data: m === "get" ? undefined : {} });
@@ -74,6 +74,39 @@ test.describe("SAT", () => {
     expect(rev.counts.due).toBe(0);
     const hint = await (await request.get(`/api/sat/hint?questionId=${q.id}`)).json();
     expect(hint.hint.length).toBeGreaterThan(3);
+  });
+
+  test("due reviews hide old answers, show the reason and allow a fresh retry", async ({ request, page }) => {
+    const { questions } = await (await request.get("/api/sat/questions?count=1&skill=algebra")).json();
+    const id = questions[0].id;
+    for (const chosen of ["A", "B"]) {
+      const result = await (await request.post("/api/sat/answer", { data: { questionId: id, chosen } })).json();
+      if (result.correct) continue;
+      await request.post("/api/sat/error-cause", { data: { attemptId: result.attemptId, cause: "careless" } });
+      break;
+    }
+    const c = new Client({ connectionString: process.env.DATABASE_URL });
+    await c.connect();
+    try {
+      await c.query(`update "SatReviewItem" set "dueAt" = now() - interval '1 day'
+        where "questionId" = $1 and "userId" in (select id from "User" where email = 'e2e-student@caliber.example')`, [id]);
+    } finally {
+      await c.end();
+    }
+    const inbox = await (await request.post("/api/sat/review", { data: { marks: [id] } })).json();
+    expect(inbox.rows).toHaveLength(1);
+    expect(inbox.rows[0]).toMatchObject({ cause: "careless", marked: true });
+    expect(inbox.marked).toHaveLength(0);
+    expect(inbox.rows[0].question).not.toHaveProperty("answer");
+    expect(inbox.rows[0].question).not.toHaveProperty("explanation");
+    await page.goto("/sat/review");
+    await page.getByRole("combobox", { name: "Reason" }).selectOption("Careless mistake");
+    await page.getByRole("button", { name: /^Algebra/ }).click();
+    await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeDisabled();
+    await expect(page.getByTestId("result")).toHaveCount(0);
+    await page.getByRole("radio").first().click();
+    await page.getByRole("button", { name: "Try again", exact: true }).click();
+    await expect(page.getByTestId("result")).toBeVisible();
   });
 
   test("Free plan: 20 practice answers a day, then 402", async ({ request, page }) => {
@@ -294,6 +327,7 @@ test.describe("SAT pages", () => {
   test("review is empty for a new student and overview shows skills", async ({ page }) => {
     await page.goto("/sat/review");
     await expect(page.getByTestId("review-empty")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Start 5 questions" })).toHaveAttribute("href", "/sat/practice?start=1&count=5");
     await page.goto("/sat");
     await expect(page.getByTestId("skills").locator("li")).toHaveCount(8);
     await expect(page.getByTestId("skills").getByRole("link")).toHaveCount(8);
