@@ -5,7 +5,7 @@ export function Stopwatch() {
       aria-hidden="true"
       viewBox="0 0 240 228"
       fill="none"
-      className="pointer-events-none absolute top-0 -right-4 -z-10 w-[42%] max-w-[208px] sm:right-2 sm:top-2"
+      className="pointer-events-none absolute top-0 -right-4 -z-10 w-[42%] max-w-[116px] sm:right-5 sm:top-0 sm:max-w-[144px]"
     >
       <defs>
         <linearGradient id="watch-metal" x2=".85" y2="1">
