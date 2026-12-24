@@ -233,14 +233,42 @@ test.describe("SAT pages", () => {
     await page.getByRole("button", { name: "Start practice" }).click();
     await expect(page.getByTestId("player")).toBeVisible();
     await expect(page.getByRole("timer")).toBeVisible();
+    const check = page.getByRole("button", { name: "Check", exact: true });
+    await expect(check).toBeDisabled();
+    await page.getByRole("button", { name: "Pause timer" }).click();
+    await expect(page.getByTestId("stem")).toBeHidden();
+    await page.getByRole("button", { name: "Resume", exact: true }).click();
     await page.getByRole("button", { name: "Hint" }).click();
     await expect(page.getByTestId("hint")).toBeVisible();
     await page.getByRole("radio").first().click();
-    await page.getByRole("button", { name: "Check answer" }).click();
+    await check.click();
     await expect(page.getByTestId("result")).toBeVisible();
     await expect(page.getByTestId("result")).toContainText(/Correct|Not quite/);
-    await page.getByRole("button", { name: "Explanation", exact: true }).click();
+    await page.getByRole("button", { name: "See why", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Explanation" })).toContainText("Correct answer");
+  });
+
+  test("focus results distinguish skipped questions and reopen them", async ({ page }) => {
+    await page.route("**/api/sat/questions?**", (route) => {
+      const questions = [1, 2].map((n) => ({
+        id: `practice-${n}`, skill: "algebra", difficulty: 1, passage: null,
+        stem: `What is ${n} plus one?`, choices: ["2", "3", "4", "5"],
+      }));
+      return route.fulfill({ json: { questions } });
+    });
+    await page.route("**/api/sat/answer", (route) =>
+      route.fulfill({ json: { correct: true, answer: "B", explanation: "Two plus one is three.", attemptId: "example" } }),
+    );
+    await page.goto("/sat/practice?skill=algebra");
+    await page.getByTestId("question-nav-trigger").click();
+    await page.getByRole("button", { name: "Question 2", exact: true }).click();
+    await page.getByRole("radio").nth(1).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    await page.getByRole("button", { name: "See results" }).click();
+    const summary = page.getByRole("region", { name: "Practice results", exact: true });
+    await expect(summary).toContainText("1 correct · 0 incorrect · 1 skipped");
+    await summary.getByRole("button", { name: "Question 1, Skipped" }).click();
+    await expect(page.getByTestId("stem")).toContainText("What is 1 plus one?");
   });
 
   test("math skill opens the calculator window with a working placeholder", async ({ page }) => {
