@@ -63,7 +63,7 @@ export default async function SatOverviewPage() {
           aria-labelledby="daily-set"
           className="relative isolate flex min-h-[240px] flex-col justify-center overflow-hidden rounded-[22px] bg-surface-2 p-5 sm:p-7"
         >
-          <AnswerArt className="pointer-events-none absolute -right-4 bottom-[82px] -z-10 w-[43%] sm:-right-7 sm:bottom-0 sm:w-[45%]" />
+          <AnswerArt className="pointer-events-none absolute -right-5 bottom-0 -z-10 w-[48%] sm:-right-7 sm:w-[45%]" />
           <h2 id="daily-set" className="text-sm font-medium text-ink-2">
             Today
           </h2>
@@ -100,7 +100,7 @@ export default async function SatOverviewPage() {
                 <Link href="/sat/review">Review questions</Link>
               </Button>
             )}
-            <Button asChild variant="ghost" className="px-3">
+            <Button asChild variant="ghost" className="px-3 max-sm:absolute max-sm:top-3 max-sm:right-2">
               <Link href="/sat/practice">Customize</Link>
             </Button>
           </div>
