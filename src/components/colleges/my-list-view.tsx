@@ -53,6 +53,11 @@ async function api(method: string, body: unknown) {
 
 export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
   const [items, setItems] = React.useState(initialItems);
+  const [picked, setPicked] = React.useState<string[]>([]);
+
+  /* Compare opens the ticked colleges, or the first ones on the list when none are ticked. */
+  const ticked = items.filter((i) => picked.includes(i.slug)).map((i) => i.slug);
+  const compareHref = ticked.length > 1 ? `/colleges/compare?c=${ticked.join(",")}` : "/colleges/compare";
 
   const counts = { REACH: 0, MATCH: 0, SAFETY: 0 };
   for (const i of items) counts[i.category] += 1;
@@ -152,12 +157,33 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
         </ul>
       ) : null}
 
+      {items.length > 1 ? (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[14px] leading-5 text-ink-2">{ticked.length === 1 ? "Pick one more to compare" : "Pick up to 4 to compare"}</p>
+          <Button asChild variant="secondary">
+            <Link href={compareHref}>{ticked.length > 1 ? `Compare ${ticked.length}` : "Compare"}</Link>
+          </Button>
+        </div>
+      ) : null}
+
       {/* the colleges as rows: name, fit, round, order */}
       <section aria-label="Colleges on your list" className="overflow-hidden rounded-[16px] border border-line bg-white">
         <ul className="divide-y">
           {items.map((item, index) => (
             <li key={item.collegeId} className="grid items-center gap-x-5 gap-y-3 px-5 py-4 max-sm:px-4 xl:grid-cols-[minmax(0,1fr)_260px_auto]">
               <div className="flex min-w-0 items-start gap-3.5">
+                {items.length > 1 ? (
+                  <label className="-mx-3 grid size-11 shrink-0 cursor-pointer place-items-center">
+                    <input
+                      type="checkbox"
+                      aria-label={`Compare ${item.name}`}
+                      checked={picked.includes(item.slug)}
+                      disabled={ticked.length >= 4 && !picked.includes(item.slug)}
+                      onChange={(e) => setPicked(e.target.checked ? [...picked, item.slug] : picked.filter((s) => s !== item.slug))}
+                      className="size-5 cursor-pointer accent-[var(--brand-deep)] disabled:cursor-not-allowed"
+                    />
+                  </label>
+                ) : null}
                 <CollegeLogo name={item.name} size={44} />
                 <div className="min-w-0 flex-1">
                   <Link href={`/colleges/${item.slug}`} className="text-[15px] leading-5 font-semibold text-ink no-underline underline-offset-4 hover:underline">

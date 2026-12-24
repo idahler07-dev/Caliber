@@ -178,11 +178,14 @@ export default async function SatOverviewPage() {
             <h2 id="skills" className="text-xl font-semibold tracking-tight">
               Skills
             </h2>
-            {review.due > 0 && (
+            <div className="flex gap-5">
               <Link href="/sat/review" className={quiet}>
-                Review {review.due} due
+                {review.due > 0 ? `Review ${review.due} due` : "Review"}
               </Link>
-            )}
+              <Link href="/sat/vocab" className={quiet}>
+                Vocab
+              </Link>
+            </div>
           </div>
           <div data-testid="skills" className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {(["RW", "MATH"] as const).map((section) => (
