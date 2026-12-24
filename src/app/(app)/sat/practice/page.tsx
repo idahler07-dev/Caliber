@@ -13,7 +13,12 @@ export default async function PracticePage({
   return (
     <div className="space-y-4">
       <PageHeader title="Practice" />
-      <PracticeClient initial={parsePracticeOptions(params)} restore={!Object.keys(params).length} setup={params.setup === "1"} />
+      <PracticeClient
+        initial={parsePracticeOptions(params)}
+        restore={!Object.keys(params).length}
+        setup={params.setup === "1"}
+        start={params.start === "1"}
+      />
     </div>
   );
 }
