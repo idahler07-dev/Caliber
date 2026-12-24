@@ -1,4 +1,4 @@
-/* Cool neutral surfaces, graphite actions and tangerine accents.
+/* Warm neutral surfaces, graphite actions and tangerine accents.
  * Use the deeper accent for text and for buttons with white labels.
  * Cal's own materials are defined separately in ui/cal.tsx.
  */
@@ -30,7 +30,7 @@
   --color-brand-deep: var(--brand-deep);
   --color-win: var(--win);
   --color-win-tint: var(--win-tint);
-  --color-brand-tint: #ffeadd;
+  --color-brand-tint: #fff1e5;
   --color-brand-tint-line: #f8b58e;
   --color-win-ink: var(--win-ink);
   --color-ok: var(--ok);
@@ -173,7 +173,7 @@
   --shadow-sm: 0 1px 2px rgba(20, 20, 20, 0.04), 0 2px 8px rgba(20, 20, 20, 0.05);
   --shadow-md: 0 0 0 1px rgba(20, 20, 20, 0.05), 0 4px 12px rgba(20, 20, 20, 0.08), 0 1px 3px rgba(20, 20, 20, 0.06);
   --shadow-lg: 0 0 0 1px rgba(20, 20, 20, 0.06), 0 24px 48px -12px rgba(20, 20, 20, 0.18), 0 8px 16px -8px rgba(20, 20, 20, 0.1);
-  --shadow-frame: 0 0 0 1px rgba(18, 31, 55, 0.08), 0 40px 80px -24px rgba(18, 31, 55, 0.28), 0 12px 24px -12px rgba(18, 31, 55, 0.12);
+  --shadow-frame: 0 0 0 1px rgba(27, 26, 24, 0.08), 0 40px 80px -24px rgba(27, 26, 24, 0.28), 0 12px 24px -12px rgba(27, 26, 24, 0.12);
   --shadow-button: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(20, 20, 20, 0.16);
 
   /* Motion (spec 5) */
@@ -284,25 +284,25 @@
 
 :root {
   /* Shared interface palette */
-  --paper: #f6f8fb;
+  --paper: #faf9f6;
   --surface: #ffffff;
-  --surface-2: #eef2f7;
-  --surface-3: #dce3ed;
-  --line-subtle: #dce2eb;
-  --line: #cbd4e0;
-  --line-strong: #788597;
-  --ink: #15181d;
-  --ink-2: #394454;
-  --ink-muted: #525f73;
-  --ink-faint: #58667a;
-  --action: #202630;
-  --action-hover: #334258;
-  --action-press: #101722;
-  --action-tint: #e8eef6;
-  --action-line: #788597;
+  --surface-2: #f4f2ed;
+  --surface-3: #e8e5dc;
+  --line-subtle: #ebe9e3;
+  --line: #dedbd4;
+  --line-strong: #827c73;
+  --ink: #191816;
+  --ink-2: #44413c;
+  --ink-muted: #625e58;
+  --ink-faint: #726b63;
+  --action: #1b1a18;
+  --action-hover: #353330;
+  --action-press: #100f0f;
+  --action-tint: #f3f1eb;
+  --action-line: #817a72;
   --on-action: #ffffff;
-  --brand: #ff641a;
-  --brand-deep: #c93700;
+  --brand: #ea580c;
+  --brand-deep: #bd400a;
   --win: #ff641a;
   --win-tint: #ffe9dc;
   --win-ink: #b83200;
@@ -320,20 +320,20 @@
   --bad-line: #f59daa;
   --tint-sage: #ddf5ef;
   --tint-sand: #ffebd9;
-  --tint-mist: #ddeaff;
+  --tint-mist: #f3f1eb;
   --tint-blush: #ffe5ed;
-  --tint-stone: #e7edf6;
-  --night: #131c2b;
-  --night-2: #1e2b40;
+  --tint-stone: #eeebe4;
+  --night: #1b1a18;
+  --night-2: #2b2926;
   --on-night: #ffffff;
-  --on-night-muted: #c5d1e4;
-  --night-line: rgba(227, 237, 255, 0.1);
-  --viz-1: #1b2c3b;
+  --on-night-muted: #d3cfc7;
+  --night-line: rgba(255, 246, 232, 0.1);
+  --viz-1: #22201e;
   --viz-2: #ff641a;
   --viz-3: #4975bc;
   --viz-4: #ffad64;
   --viz-5: #85baff;
-  --scrim: rgba(18, 31, 55, 0.32);
+  --scrim: rgba(27, 26, 24, 0.36);
 
   /* Type sizes that step down on phone (spec 2) */
   --fs-display-xl: 72px;
@@ -406,11 +406,11 @@
   --bad-dot: var(--bad);
   --bad-lip: var(--bad-ink);
   --warn-dot: var(--warn);
-  --art-ink: #1b2c3b;
-  --art-blue: #85baff;
+  --art-ink: #22201e;
+  --art-peach: #ffd0a0;
   --art-apricot: #ffb675;
   --ci-ink: var(--art-ink);
-  --ci-stone: #5175a6;
+  --ci-stone: #695f56;
   --ci-accent: var(--brand);
   --sh-xs: 0 1px 2px rgba(20, 20, 20, 0.05);
   --sh-sm: 0 1px 2px rgba(20, 20, 20, 0.04), 0 2px 8px rgba(20, 20, 20, 0.05);
@@ -448,7 +448,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 24px;
-    scrollbar-gutter: stable;
+    @media (min-width: 768px) { scrollbar-gutter: stable; }
   }
   body {
     background: var(--paper);

@@ -1,8 +1,8 @@
 import { TaskArt } from "@/components/ui/task-art";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/ui/layout";
 import { EmptyState } from "@/components/ui/states";
+import { PageHeader } from "@/components/ui/layout";
 import { MyListView, type ListItemProp } from "@/components/colleges/my-list-view";
 import { resolveRoundDeadline } from "@/lib/deadlines";
 import { getListForUser, getRoundOptions } from "@/server/college-list";
@@ -42,12 +42,12 @@ export default async function MyCollegeListPage() {
       <PageHeader
         kicker="Colleges"
         title="My college list"
-        lede="Reach, match and safety, with aid."
-        aside={
+        lede="Check your mix of schools and choose application rounds."
+        aside={items.length > 0 && (
           <Button asChild>
             <Link href="/colleges/explore">Explore colleges</Link>
           </Button>
-        }
+        )}
       />
       {items.length === 0 ? (
         <EmptyState

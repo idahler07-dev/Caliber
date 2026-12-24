@@ -52,7 +52,7 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterAll(reset);
 
-for (const path of ["/sat/practice", "/sat/review", "/sat/tests", "/sat/vocab", "/sat/bank", "/sat"]) {
+for (const path of ["/sat/practice", "/sat/review", "/sat/tests", "/sat/vocab", "/sat/bank", "/sat/bank/caliber", "/sat"]) {
   test(`${path} fits the screen and has no serious accessibility problems`, async ({ page }) => {
     const res = await page.goto(path);
     expect(res?.status(), "HTTP status").toBeLessThan(400);

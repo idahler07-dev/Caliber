@@ -179,8 +179,8 @@ export function CalcShowcase({ className }: { className?: string }) {
           open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
         )}
       >
-        <div className="flex h-7 shrink-0 items-center justify-between bg-[#1F242D] px-2">
-          <span className="rounded-[4px] bg-white px-1.5 text-[12px] leading-5 font-medium text-[#1F242D]">Graphing</span>
+        <div className="flex h-7 shrink-0 items-center justify-between bg-[#252421] px-2">
+          <span className="rounded-[4px] bg-white px-1.5 text-[12px] leading-5 font-medium text-[#252421]">Graphing</span>
           <span className="grid grid-cols-3 gap-[2px]">
             {Array.from({ length: 6 }, (_, i) => (
               <span key={i} className="size-[2px] rounded-full bg-white/60" />
@@ -191,8 +191,8 @@ export function CalcShowcase({ className }: { className?: string }) {
         <div className="flex min-h-0 flex-1">
           <div className="w-[40%] shrink-0 border-r text-[12px] tabular-nums">
             {[
-              [EQ1, f.n1, "#c93700"],
-              [EQ2, f.n2, "#1F242D"],
+              [EQ1, f.n1, "#bd400a"],
+              [EQ2, f.n2, "#252421"],
             ].map(([eq, n, c], i) => (
               <div key={i} className="flex h-8 items-center gap-1.5 border-b px-2">
                 <span className="size-2 shrink-0 rounded-full" style={{ background: c as string }} />
@@ -206,15 +206,15 @@ export function CalcShowcase({ className }: { className?: string }) {
           <svg viewBox="0 0 160 140" className="min-w-0 flex-1" preserveAspectRatio="xMidYMid meet">
             <defs>
               <pattern id="cs-grid" width="14" height="14" patternUnits="userSpaceOnUse" x="0" y="0">
-                <path d="M14 0H0V14" fill="none" stroke="#dce2eb" strokeWidth="0.75" />
+                <path d="M14 0H0V14" fill="none" stroke="#ebe9e3" strokeWidth="0.75" />
               </pattern>
             </defs>
             <rect width="160" height="140" fill="url(#cs-grid)" />
-            <line x1="28" y1="0" x2="28" y2="140" stroke="#65758c" strokeWidth="0.9" />
-            <line x1="0" y1="126" x2="160" y2="126" stroke="#65758c" strokeWidth="0.9" />
+            <line x1="28" y1="0" x2="28" y2="140" stroke="#78736c" strokeWidth="0.9" />
+            <line x1="0" y1="126" x2="160" y2="126" stroke="#78736c" strokeWidth="0.9" />
             {[
-              [L1, f.d1, "#c93700"],
-              [L2, f.d2, "#1F242D"],
+              [L1, f.d1, "#bd400a"],
+              [L2, f.d2, "#252421"],
             ].map(([l, on, c], i) => {
               const [[x1, y1], [x2, y2]] = l as typeof L1;
               return (
@@ -234,10 +234,10 @@ export function CalcShowcase({ className }: { className?: string }) {
                 />
               );
             })}
-            <circle data-demo-id="pt" cx={HIT[0]} cy={HIT[1]} r={f.pill ? 3.6 : 3} fill={f.d2 ? "#1F242D" : "transparent"} stroke="#fff" strokeWidth="1.2" />
+            <circle data-demo-id="pt" cx={HIT[0]} cy={HIT[1]} r={f.pill ? 3.6 : 3} fill={f.d2 ? "#252421" : "transparent"} stroke="#fff" strokeWidth="1.2" />
             <g style={{ opacity: f.pill ? 1 : 0, transition: "opacity 150ms" }}>
               <rect x={HIT[0] + 6} y={HIT[1] - 19} width="34" height="14" rx="7" fill="#fff" stroke="#D9D5CC" strokeWidth="0.75" />
-              <text x={HIT[0] + 23} y={HIT[1] - 9} textAnchor="middle" fontSize="8.5" fontWeight="600" fill="#15181d">(2, 5)</text>
+              <text x={HIT[0] + 23} y={HIT[1] - 9} textAnchor="middle" fontSize="8.5" fontWeight="600" fill="#191816">(2, 5)</text>
             </g>
           </svg>
         </div>
@@ -265,7 +265,7 @@ export function CalcShowcase({ className }: { className?: string }) {
             className="block size-5 drop-shadow-[0_1px_1px_rgba(0,0,0,.3)]"
             style={{ transform: `scale(${f.press ? 0.88 : 1})`, transformOrigin: "3px 2px", transition: "transform 120ms cubic-bezier(0.22,1,0.36,1)" }}
           >
-            <path d="M3 2l12 7.5-5.2 1.2 3 5.6-2.2 1.2-3-5.7L3.6 15.5z" fill="#15181d" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" />
+            <path d="M3 2l12 7.5-5.2 1.2 3 5.6-2.2 1.2-3-5.7L3.6 15.5z" fill="#191816" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" />
           </svg>
         </span>
       ) : null}

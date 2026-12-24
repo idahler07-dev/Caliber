@@ -1,0 +1,9 @@
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+<defs><linearGradient id="nib" x2=".65" y2="1"><stop stop-color="#ffbc4f"/><stop offset="1" stop-color="#ef4a03"/></linearGradient></defs>
+<path fill="#e7520b" d="M150 151C112 237 32 203 76 178C129 147 199 224 262 200Q283 188 244 187C293 174 295 217 230 211C173 206 131 161 88 180C42 201 111 221 145 154Z"/>
+<g transform="translate(147 156) rotate(43)">
+<path fill="url(#nib)" d="M-22-73H22Q19-47 31-29Q12-22 0 0Q-11-21-31-29Q-20-48-22-73Z"/>
+<path d="M0 0V-35M-22-34Q-17-45-17-56" stroke="#fff9e8" stroke-width="3.5" stroke-linecap="round"/><circle cy="-35" r="7" fill="#fffaed"/>
+<rect x="-29" y="-186" width="58" height="120" rx="12" fill="#242321"/>
+<path fill="#494745" d="M-24-168Q-24-181-14-181H-9V-90H-24Z"/><path stroke="#fff" stroke-width="3.5" stroke-linecap="round" d="M-18-165V-110"/>
+<path fill="#ff9027" d="M-29-84H29V-75H-29Z"/></g></svg>

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { AddRemoveButton } from "@/components/ui/add-remove-button";
-import { Check, Plus } from "@/components/ui/icons";
+import { BookmarkCheck, Bookmark } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 /*
@@ -130,7 +130,7 @@ export function QuickListToggle({
           className,
         )}
       >
-        {added ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+        {added ? <BookmarkCheck className="size-5" aria-hidden="true" /> : <Bookmark className="size-5" aria-hidden="true" />}
       </button>
     );
   }

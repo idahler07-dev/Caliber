@@ -1,0 +1,7 @@
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+<path fill="#26221e" d="M60 201h280v4q0 6-8 6H68q-8 0-8-6Z"/>
+<path fill="#ffeed4" stroke="#272522" stroke-width="9" d="M48 196V194A152 152 0 0 1 352 194V196Q352 204 344 204H56Q48 204 48 196Z"/>
+<path fill="none" stroke="#fff" stroke-width="9" d="M56 194A144 144 0 0 1 344 194"/><path stroke="#c8b699" fill="none" stroke-width="3" d="M89 194A111 111 0 0 1 311 194"/><path fill="none" stroke="#fc690c" stroke-width="25" d="M298 96A139 139 0 0 1 339 193"/>
+<g stroke="#201e1c" stroke-width="5"><path transform="rotate(-90.0 200 195)" d="M200 59v21" /><path transform="rotate(-67.5 200 195)" d="M200 59v12" /><path transform="rotate(-45.0 200 195)" d="M200 59v21" /><path transform="rotate(-22.5 200 195)" d="M200 59v12" /><path transform="rotate(0.0 200 195)" d="M200 59v21" /><path transform="rotate(22.5 200 195)" d="M200 59v12" /><path transform="rotate(45.0 200 195)" d="M200 59v21" /><path transform="rotate(67.5 200 195)" d="M200 59v12" /><path transform="rotate(90.0 200 195)" d="M200 59v21" /></g>
+<g transform="rotate(52.5 200 195)"><path fill="#242220" d="M186 195L200 62L214 195Z"/></g>
+<circle fill="#ff660a" cx="200" cy="195" r="20"/><circle fill="#fff4dd" cx="200" cy="195" r="7"/></svg>

@@ -35,8 +35,8 @@ function ProfileBadge() {
           <stop offset="1" stopColor="#fa5504" />
         </linearGradient>
         <linearGradient id="pass" x2=".4" y2="1">
-          <stop stopColor="#394350" />
-          <stop offset="1" stopColor="#13171e" />
+          <stop stopColor="#45413d" />
+          <stop offset="1" stopColor="#181715" />
         </linearGradient>
       </defs>
       <g transform="rotate(11 120 95)">
@@ -46,7 +46,7 @@ function ProfileBadge() {
           width="198"
           height="127"
           rx="20"
-          fill="#101721"
+          fill="#171614"
           opacity=".09"
         />
         <rect
@@ -64,9 +64,9 @@ function ProfileBadge() {
           height="122"
           rx="20"
           fill="url(#pass)"
-          stroke="#545c67"
+          stroke="#605b54"
         />
-        <rect x="94" y="51" width="52" height="10" rx="5" fill="#080b10" />
+        <rect x="94" y="51" width="52" height="10" rx="5" fill="#0b0b0a" />
         <rect
           x="105"
           y="-15"

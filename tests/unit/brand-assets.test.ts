@@ -9,7 +9,7 @@ const pub = (p: string) => path.join(root, "public", p);
 
 // The colours the illustrations may use (design/illustrations/build.mjs): the brand palette and the fit dots.
 const themeCss = fs.readFileSync(path.join(root, "src/app/tokens.css"), "utf8");
-const PALETTE = new Set(["none", ...["art-ink", "brand", "tint-mist", "surface", "art-blue", "line-strong", "bad", "warn", "ok"].map(name => themeCss.match(new RegExp("--" + name + ": (#[a-f0-9]{6});"))?.[1])]);
+const PALETTE = new Set(["none", ...["art-ink", "brand", "tint-mist", "surface", "art-peach", "line-strong", "bad", "warn", "ok"].map(name => themeCss.match(new RegExp("--" + name + ": (#[a-f0-9]{6});"))?.[1])]);
 
 describe("illustrations", () => {
   it.each(ILLUSTRATIONS)("%s is built, decorative and only uses Caliber's palette", (name) => {

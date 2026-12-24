@@ -31,7 +31,6 @@ import {
 import type { Icon as IconType } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/controls";
 import { Home, Campus, Checklist, Pen, Coin, Book, Chat as CalGlyph, Search } from "@/components/icons/navigation";
-import { Cal } from "@/components/ui/cal";
 import { useCalArrival } from "@/components/ui/use-cal-arrival";
 import { CaliberLogo, CaliberMark } from "@/components/ui/logo";
 import { ToolTile } from "@/components/landing/tool-tile";
@@ -227,7 +226,6 @@ function useScrollTop(panel: React.RefObject<HTMLDivElement | null>, pathname: s
 export function AppShell({ user, children }: { user: AppShellUser; children: React.ReactNode }) {
   const pathname = usePathname();
   useCalArrival(pathname);
-  const showDock = pathname !== "/home" && pathname !== "/cal";
   const [userCollapsed, toggleWide] = useCollapsed();
   const wide = useWide();
   /* 768 to 1279: the rail by default, and it opens to the full sidebar on request (not kept). */
@@ -283,13 +281,15 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
             {title[2]}
           </Link>
         ) : (
-          <span
-            className="truncate text-[17px] leading-6 font-semibold text-ink transition-opacity duration-150"
-            style={{ opacity: scrollTop > 40 ? 1 : 0 }}
-            aria-hidden={scrollTop <= 40}
-          >
-            {title?.[1] ?? "Caliber"}
-          </span>
+          scrollTop > 40 ? (
+            <span className="truncate text-[17px] leading-6 font-semibold text-ink">
+              {title?.[1] ?? "Caliber"}
+            </span>
+          ) : (
+            <Link href="/home" aria-label="Caliber home" className="inline-flex min-h-11 items-center">
+              <CaliberLogo size={22} />
+            </Link>
+          )
         )}
         <div className="flex shrink-0 items-center">
           <button
@@ -313,7 +313,9 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
       </header>
 
       <div className="flex md:h-dvh">
+        {/* Snap at the responsive breakpoint. Animate only intentional toggles. */}
         <Sidebar
+          key={wide ? "desktop" : "tablet"}
           user={user}
           initials={initials}
           pathname={pathname}
@@ -349,15 +351,11 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
             {isMatch(pathname, ["/cal", "/home", "/settings", "/sat/tests"]) ? null : (
             <Link
               href="/cal"
-              className="press ml-auto inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-medium text-ink no-underline hover:bg-surface-2"
+              className="press ml-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white no-underline motion-safe:transition-colors hover:bg-action-hover"
             >
-              {showDock ? (
-                <span data-cal-place="dock" className="pointer-events-none grid">
-                  <Cal size={24} shadow={false} />
-                </span>
-              ) : (
+              <span data-cal-place="dock" className="grid">
                 <CalGlyph className="size-5" aria-hidden="true" />
-              )}
+              </span>
               Ask Cal
             </Link>
             )}
@@ -384,17 +382,13 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group/tab flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] leading-4 font-medium no-underline transition-colors duration-150",
-                    active ? "font-semibold text-ink" : "text-ink-muted",
+                    "group/tab relative flex h-14 flex-col items-center justify-center gap-0.5 text-[12px] leading-4 max-[360px]:text-[11px] no-underline transition-colors duration-150",
+                    active ? "font-semibold text-ink" : "font-medium text-ink-muted",
                   )}
                 >
-                  {tab.href === "/cal" && showDock ? (
-                    <span data-cal-place="dock" className="pointer-events-none grid size-6 place-items-center">
-                      <Cal size={24} shadow={false} />
-                    </span>
-                  ) : (
-                    <Icon filled={active} className="size-6 motion-safe:transition-transform duration-[140ms] motion-safe:group-active/tab:scale-95" aria-hidden="true" />
-                  )}
+                  <span data-cal-place={tab.href === "/cal" && !isMatch(pathname, ["/cal", "/home"]) ? "dock" : undefined} className="grid">
+                    <Icon filled={active} className="size-6 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-active/tab:scale-95" aria-hidden="true" />
+                  </span>
                   <span>{tab.label}</span>
                 </Link>
               </li>
@@ -413,7 +407,7 @@ function AvatarDot({ initials, size }: { initials: string; size: 28 | 32 }) {
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-tint-sage font-semibold text-ink shadow-[inset_0_0_0_1px_var(--line)]",
+        "grid shrink-0 place-items-center rounded-full bg-surface-2 font-semibold text-ink shadow-[inset_0_0_0_1px_var(--line)]",
         size === 28 ? "size-7 text-[11px]" : "size-8 text-xs",
       )}
       aria-hidden="true"
@@ -502,7 +496,7 @@ function Sidebar({
         )}
       </div>
 
-      <nav aria-label="Main" className={cn("no-scrollbar mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3", rail && "[@media(min-height:560px)]:overflow-visible")}>
+      <nav aria-label="Main" className={cn("no-scrollbar mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto pb-3", rail ? "px-2.5 [@media(min-height:610px)]:overflow-visible" : "px-3")}>
         <NavList items={GROUP_ONE} pathname={pathname} rail={rail} />
         <div className={cn("my-3 h-px bg-line-subtle", rail && "mx-auto w-6")} aria-hidden="true" />
         <NavList items={GROUP_TWO} pathname={pathname} rail={rail} />
@@ -609,19 +603,19 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
           <li key={item.href} className={cn("group/link relative", rail && "flex justify-center")}>
             <Link
               href={item.href}
-              aria-current={active ? "page" : undefined}
+              aria-current={active ? "page" : rail && inside ? "location" : undefined}
               aria-label={rail ? item.label : undefined}
               className={cn(
                 "relative flex items-center rounded-xl text-[14px] leading-5 font-medium no-underline transition-[background-color,color,box-shadow] duration-150",
-                rail ? "size-10 justify-center" : "h-10 gap-3 px-2.5",
+                rail ? "size-11 justify-center" : "min-h-11 gap-3 px-2.5",
                 inside
-                  ? "bg-surface text-ink ring-1 ring-line ring-inset"
+                  ? "bg-surface font-semibold text-ink shadow-[0_1px_3px_#211b1210,0_3px_10px_#211b1206] ring-1 ring-line-subtle ring-inset"
                   : "text-ink-2 hover:bg-surface-2",
               )}
             >
               <Icon
-                filled={active || inside}
-                className={cn("size-5 shrink-0", inside ? "text-ink" : "text-ink-muted")}
+                filled={inside}
+                className={cn("size-[21px] shrink-0", inside ? "text-ink" : "text-ink-muted")}
                 aria-hidden="true"
               />
               {rail ? null : <span className="truncate">{item.label}</span>}
@@ -631,7 +625,7 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                 <div
                   className={cn(
                     "invisible absolute left-full z-50 w-[200px] rounded-xl border border-line bg-surface p-1 opacity-0 shadow-[var(--shadow-md)]",
-                    "transition-[opacity,visibility] duration-100 group-focus-within/link:visible group-focus-within/link:opacity-100 group-hover/link:visible group-hover/link:opacity-100 group-hover/link:delay-[120ms]",
+                    "transition-[opacity,visibility] duration-100 delay-100 group-focus-within/link:visible group-focus-within/link:opacity-100 group-focus-within/link:delay-0 group-hover/link:visible group-hover/link:opacity-100 group-hover/link:delay-0",
                     item.href === "/sat" ? "bottom-0" : "top-0",
                   )}
                 >
@@ -642,7 +636,7 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                       href={c.href}
                       aria-current={child === c.href ? "page" : undefined}
                       className={cn(
-                        "flex h-8 items-center rounded-[8px] px-2.5 text-[13px] leading-[18px] font-medium no-underline hover:bg-surface-2",
+                        "flex min-h-9 items-center rounded-[8px] px-2.5 text-[13px] leading-[18px] font-medium no-underline hover:bg-surface-2",
                         child === c.href ? "text-ink" : "text-ink-2",
                       )}
                     >
@@ -654,8 +648,8 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                 <Tip>{item.label}</Tip>
               )
             ) : null}
-            <AnimatePresence initial={false}>
-              {!rail && inside && item.children ? (
+            {!rail && <AnimatePresence initial={false}>
+              {inside && item.children ? (
                 <motion.ul
                   initial={still ? false : { height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
@@ -671,7 +665,7 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                           <motion.span
                             layoutId={`nav-bar-${item.href}`}
                             transition={GENTLE}
-                            className="absolute top-1/2 left-[23px] size-1.5 -translate-y-1/2 rounded-full bg-brand"
+                            className="absolute top-1/2 left-[19px] h-4 w-[3px] -translate-y-1/2 rounded-full bg-brand"
                             aria-hidden="true"
                           />
                         ) : null}
@@ -690,7 +684,7 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                   })}
                 </motion.ul>
               ) : null}
-            </AnimatePresence>
+            </AnimatePresence>}
           </li>
         );
       })}
@@ -940,7 +934,7 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
                 Cancel
               </button>
             </div>
-            <div id="qs-list" role="listbox" className="max-h-[min(60dvh,380px)] overflow-y-auto p-1">
+            <div id="qs-list" role="listbox" className="max-h-[min(60dvh,420px)] overflow-y-auto overscroll-contain p-1.5">
               {hits.length === 0 ? (
                 <p className="px-3 py-8 text-center text-sm text-muted-foreground">No matches. Try a page, college name or city.</p>
               ) : (
@@ -958,13 +952,13 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
                       onClick={() => go(h)}
                       className={cn(
                         "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[8px] px-3 text-left text-sm font-medium text-ink",
-                        i === active && "bg-subtle",
+                        i === active && "bg-surface-2 shadow-[inset_3px_0_var(--brand)]",
                       )}
                     >
                       {h.tool ? <ToolTile id={h.tool} size="sm" className="size-7 rounded-[7px]" /> : null}
                       <span className="min-w-0 flex-1">{h.line ? h.label : h.label.split(": ").at(-1)}</span>
                       {!h.line && h.label.includes(": ") && <span className="text-xs text-ink-muted">{h.label.split(": ")[0]}</span>}
-                      {h.line ? <span className="shrink-0 text-xs text-muted-foreground">{h.line}</span> : null}
+                      {h.line ? <span className="max-w-[36%] text-right text-xs leading-4 text-muted-foreground">{h.line}</span> : null}
                     </button>
                   </React.Fragment>
                 ))

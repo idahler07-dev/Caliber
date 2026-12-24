@@ -10,17 +10,17 @@ export type ArtId = "list" | "essay" | "sat" | "compare" | "cost" | "gpa" | "eng
 
 const TINT: Record<ArtId, string> = {
   list: "#ffebd9",
-  essay: "#ddeaff",
-  sat: "#e7edf6",
+  essay: "#f1ede4",
+  sat: "#f1ede4",
   compare: "#ffebd9",
-  cost: "#eef5ef",
+  cost: "#f1ede4",
   gpa: "#ffebd9",
-  english: "#e7edf6",
-  rounds: "#ddeaff",
-  grader: "#ddeaff",
+  english: "#f1ede4",
+  rounds: "#f1ede4",
+  grader: "#f1ede4",
 };
-const INK = "#1b2c3b";
-const ORANGE = "#ff641a";
+const INK = "#22201e";
+const ORANGE = "#ea580c";
 const SW = 2.2;
 
 export function ChapterArt({ id, on, className }: { id: ArtId | string; on: boolean; className?: string }) {

@@ -20,7 +20,7 @@ import type { CalActionResult } from "@/lib/cal-actions";
 import { cn } from "@/lib/utils";
 
 type Msg = { role: "user" | "assistant"; content: string; actions?: CalActionResult[] };
-const TOPICS = ["week", "college", "practice", "deadlines"] as const;
+const TOPICS = ["daily", "campus", "layers", "deadlines"] as const;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** The Caliber C on a charcoal tile. Kept for places that need a flat mark. */
@@ -126,6 +126,7 @@ export function CalChat({
   const [fresh, setFresh] = React.useState<number | null>(null); // the answer that is writing itself in
 
   const jump = React.useRef(false); // an old chat just loaded: start at its end, no smooth scroll
+  const frameRef = React.useRef<HTMLDivElement>(null);
   const logRef = React.useRef<HTMLDivElement>(null);
   const boxRef = React.useRef<HTMLTextAreaElement>(null);
   const reduced = useReducedMotion();
@@ -137,7 +138,7 @@ export function CalChat({
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  const big = useCalStage(compact ? 88 : 112);
+  const big = useCalStage(compact ? 80 : 112);
   const small = useCalStage(36);
 
   // Like 1609: /cal opens on a fresh start screen; a chat keeps its own address (?c=) so a reload brings it back.
@@ -160,6 +161,29 @@ export function CalChat({
       .catch(() => setError("Could not load Cal."))
       .finally(() => setLoaded(true));
   }, [path]);
+
+  // iOS and Android may pan or resize only the visual viewport when typing.
+  // Constrain the chat itself, leaving the page frame and tab safe area intact.
+  React.useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const frame = frameRef.current;
+    if (!viewport || !frame) return;
+    const fit = () => {
+      if (viewport.scale !== 1 || window.innerHeight - viewport.height < 100) {
+        frame.style.maxHeight = "";
+        return;
+      }
+      const room = viewport.offsetTop + viewport.height - frame.getBoundingClientRect().top;
+      frame.style.maxHeight = Math.max(0, room) + "px";
+    };
+    fit();
+    viewport.addEventListener("resize", fit);
+    viewport.addEventListener("scroll", fit);
+    return () => {
+      viewport.removeEventListener("resize", fit);
+      viewport.removeEventListener("scroll", fit);
+    };
+  }, []);
 
   // the box grows with what you type, up to about six lines
   React.useLayoutEffect(() => {
@@ -209,6 +233,20 @@ export function CalChat({
     jump.current = false;
   }, [messages.length, busy, typing.shown.length, fresh, reduced]);
 
+  // Keep the latest answer visible while the composer grows, but never
+  // pull a reader away from an earlier answer.
+  React.useLayoutEffect(() => {
+    const log = logRef.current;
+    if (!log) return;
+    const observer = new ResizeObserver(() => {
+      if (!followReply.current || scrollFrame.current || !log.querySelector("ol")) return;
+      log.scrollTop = log.scrollHeight;
+      lastScroll.current = log.scrollTop;
+    });
+    observer.observe(log);
+    return () => observer.disconnect();
+  }, []);
+
   const origin = React.useRef<DOMRect | null>(null);
   const avatar = small.root;
   const travel = React.useRef<Promise<unknown> | null>(null);
@@ -221,25 +259,26 @@ export function CalChat({
     const from = origin.current;
     origin.current = null;
     if (!node || !log || reduced) return;
-    const to = node.getBoundingClientRect();
+    const to = (node.querySelector("svg") ?? node).getBoundingClientRect();
     const bounds = log.getBoundingClientRect();
     if (to.top < bounds.top || to.bottom > bounds.bottom) return;
     let animation: Animation;
     const reveals: Animation[] = [];
     if (busy) {
       const visible = from && from.top >= bounds.top && from.bottom <= bounds.bottom;
-      const first = !!from && from.width > to.width + 2;
-      // Use viewport coordinates from before the transcript scrolled. On
-      // follow-ups Cal travels straight down the reserved avatar column.
-      const dx = visible && first ? from.left - to.left + (from.width - to.width) / 2 : 0;
-      const dy = visible ? from.top - to.top + (from.height - to.width) / 2 : -12;
-      const scale = visible ? from.width / to.width : 0.92;
-      const duration = visible ? (first ? 720 : Math.min(760, 460 + Math.abs(dy) * 0.6)) : 320;
+      const first = !!from && from.width > to.width * 1.5;
+      // Match the previous visible face, even mid-nod. Scaling about the
+      // face avoids the extra height reserved for the contact shadow.
+      const dx = visible ? from.left - to.left + (from.width - to.width) / 2 : 0;
+      const dy = visible ? from.top - to.top + (from.height - to.height) / 2 : -10;
+      const scale = visible ? from.width / to.width : 0.94;
+      const duration = visible ? (first ? 720 : Math.min(730, 430 + Math.abs(dy) * 0.6)) : 280;
+      const arc = first && visible ? Math.min(24, (from.top + to.top) / 2 - bounds.top) : 0;
       animation = node.animate([
         { transform: `translate(${dx}px,${dy}px) scale(${scale})`, opacity: visible ? 1 : 0 },
-        { transform: "translateY(2px) scale(1.02,.98)", opacity: 1, offset: 0.88 },
-        { transform: "none", opacity: 1 },
-      ], { duration, easing: "cubic-bezier(.37,0,.3,1)", fill: "backwards" });
+        { transform: `translate(${dx * 0.5}px,${dy * 0.5 - arc}px) scale(${(scale + 1) / 2})`, opacity: 1, offset: 0.5 },
+        { transform: "translate(0px,0px) scale(1)", opacity: 1 },
+      ], { duration, easing: "cubic-bezier(.35,0,.25,1)", fill: "backwards" });
       // Capture this run's promise now. After cancellation, reading
       // animation.finished again would wait for a future playback.
       travel.current = animation.finished.catch(() => undefined);
@@ -348,7 +387,7 @@ export function CalChat({
   const hi = firstName ? `Hi ${firstName},` : "Hi,";
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div ref={frameRef} className="flex min-h-0 flex-1 flex-col pb-3 md:pb-0">
       <div className="sr-only" role="status">{busy ? "Cal is thinking" : fresh === null ? "" : messages[fresh]?.content}</div>
       <div
         ref={logRef}
@@ -363,38 +402,42 @@ export function CalChat({
           {!loaded ? null : !started ? (
             <div
               key="start"
-              className="m-auto flex w-full max-w-[640px] shrink-0 flex-col items-center py-5 text-center [@media(max-height:700px)]:py-2"
+              className="@container m-auto flex w-full max-w-[720px] shrink-0 flex-col items-center py-5 text-center [@media(max-height:700px)]:py-2"
             >
               <button type="button" aria-label="Say hi to Cal" className="grid shrink-0 cursor-pointer rounded-full" onClick={() => void big.play("greet")}>
                 <CalStage stage={big} title="Cal" place="greeting" />
               </button>
-              <h2 data-cal-intro="" className="mt-4 max-w-full [@media(max-height:700px)]:mt-2 text-[30px] leading-[1.12] font-semibold tracking-[-0.045em] text-balance text-ink sm:text-[40px]">
-                {hi} I’m <span className="text-brand-deep">Cal.</span>
+              <h2 data-cal-intro="" className="mt-4 max-w-full [@media(max-height:700px)]:mt-2 text-[30px] leading-[1.12] font-semibold tracking-[-0.045em] text-balance text-ink sm:text-[38px]">
+                {hi} I’m <span className="text-ink">Cal.</span>
               </h2>
-              <p data-cal-intro="" className="mt-2 text-[15px] leading-6 text-ink-muted sm:text-base">What would you like to work on?</p>
+              <p data-cal-intro="" className="mt-2 text-[15px] leading-6 text-ink-muted sm:text-[17px]">What would you like to work on?</p>
               {suggestions.length > 0 ? (
-                <ul data-cal-intro="" className="mt-6 [@media(max-height:700px)]:mt-3 grid w-full grid-cols-2 gap-2.5 text-left sm:mt-8 sm:gap-3">
+                <ul data-cal-intro="" className="mt-6 [@media(max-height:700px)]:mt-3 grid w-full grid-cols-2 gap-2.5 text-left @min-[600px]:mt-8 @min-[600px]:gap-3.5">
                   {suggestions.slice(0, 4).map((s, i) => {
                     return (
                       <li key={s}>
                         <button
                           type="button"
+                          onPointerEnter={(e) => { if (e.pointerType === "mouse") big.lookAt(e.currentTarget); }}
+                          onPointerLeave={() => big.lookAt(null)}
                           onFocus={(e) => e.currentTarget.matches(":focus-visible") && big.lookAt(e.currentTarget)}
                           onBlur={() => big.lookAt(null)}
                           onClick={() => void send(s)}
                           disabled={busy || capped}
-                          className="group relative flex h-full w-full cursor-pointer flex-col items-start overflow-hidden rounded-[18px] border border-line bg-surface p-3.5 pb-0 text-left text-[14px] leading-5 font-medium tracking-[-0.012em] text-ink shadow-xs transition-colors hover:border-line-strong hover:bg-surface-2/50 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[132px] sm:p-5 sm:pr-[100px] sm:text-[17px] sm:leading-[23px] [@media(max-height:700px)]:pt-2.5"
+                          className="group relative flex h-full min-h-28 w-full cursor-pointer flex-col items-start rounded-2xl bg-[#f6f7f9] hover:bg-white p-3.5 pb-2 text-left text-[14px] leading-5 font-medium tracking-[-0.015em] text-ink ring-1 ring-line-subtle ring-inset motion-safe:transition-shadow hover:ring-line-strong disabled:cursor-not-allowed disabled:opacity-60 @min-[600px]:min-h-[136px] @min-[600px]:rounded-[20px] @min-[600px]:p-5 @min-[600px]:pr-[42%] @min-[600px]:text-[17px] @min-[600px]:leading-[23px] [@media(max-height:700px)_and_(max-width:639px)]:min-h-24 [@media(max-height:700px)_and_(max-width:639px)]:p-2.5"
                         >
-                          <span className="text-balance">{s}</span>
-                          <ArrowRight aria-hidden="true" className="absolute bottom-4 left-3.5 size-[18px] -rotate-45 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none sm:bottom-5 sm:left-5" />
-                          <Image
-                            src={`/cal/${TOPICS[i]}.svg`}
-                            alt=""
-                            width={80}
-                            height={60}
-                            unoptimized
-                            className="mt-auto mb-2.5 w-[68px] self-end pt-2 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-1 sm:absolute sm:right-2 sm:bottom-4 sm:m-0 sm:w-[88px] sm:pt-0 [@media(max-height:700px)_and_(max-width:639px)]:mb-1.5 [@media(max-height:700px)_and_(max-width:639px)]:w-[56px] [@media(max-height:700px)_and_(max-width:639px)]:pt-1"
-                          />
+                          <span className="text-pretty">{s}</span>
+                          <span className="mt-auto flex w-full items-end justify-between gap-1 pt-1 @min-[600px]:pt-3">
+                            <ArrowRight aria-hidden="true" className="mb-1.5 size-4 shrink-0 -rotate-45 text-ink-muted motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 @min-[600px]:mb-0 @min-[600px]:size-[18px]" />
+                            <Image
+                              src={`/review-art/${TOPICS[i]}.svg`}
+                              alt=""
+                              width={160}
+                              height={96}
+                              unoptimized
+                              className="motion-safe:transition-transform motion-safe:group-hover:scale-105 w-[64%] max-w-[94px] @min-[600px]:absolute @min-[600px]:top-1/2 @min-[600px]:right-2 @min-[600px]:w-[40%] @min-[600px]:max-w-none @min-[600px]:-translate-y-1/2 [@media(max-height:700px)_and_(max-width:639px)]:max-w-[68px]"
+                            />
+                          </span>
                         </button>
                       </li>
                     );
@@ -403,18 +446,18 @@ export function CalChat({
               ) : null}
             </div>
           ) : (
-            <ol key="chat" className="mx-auto flex w-full max-w-[720px] flex-col gap-6 pt-6 pb-4 sm:gap-8">
+            <ol key="chat" className="mx-auto flex w-full max-w-[720px] shrink-0 flex-col gap-5 pt-5 pb-5 sm:gap-7 sm:pt-8">
               {rows.map((m, i) => {
                 if (m.role === "user") return (
                   <li key={i} data-role="user"
-                    className="max-w-[80%] self-end rounded-[20px] rounded-br-md bg-ink px-4 py-3 text-[15px] leading-6 whitespace-pre-line text-white sm:px-5 sm:text-base">
+                    className="max-w-[85%] self-end rounded-[20px] rounded-br-lg bg-ink px-4 py-2.5 text-[15px] leading-6 whitespace-pre-wrap text-white sm:max-w-[78%] sm:px-5 sm:py-3 sm:text-base">
                     {m.content}
                   </li>
                 );
                 const pending = busy && i === lastAnswer;
                 return (
-                  <li key={i} data-role={pending ? "thinking" : "assistant"} className="flex gap-3 sm:gap-4">
-                    <div className="w-9 shrink-0">
+                  <li key={i} data-role={pending ? "thinking" : "assistant"} className="flex gap-2.5 sm:gap-3.5">
+                    <div className="w-9 shrink-0 [&>div]:origin-[50%_18px]">
                       {i === lastAnswer ? <CalStage stage={small} follow={false} title={pending ? "Cal is thinking" : "Cal"} /> : null}
                     </div>
                     <div data-cal-thinking={pending ? "" : undefined} className="min-w-0 flex-1 pt-1">
@@ -424,7 +467,7 @@ export function CalChat({
                       ) : (
                         <motion.div initial={reduced || i !== fresh ? false : { opacity: 0, y: 3 }}
                           animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }}
-                          className="mt-1.5 min-h-6 text-[15px] leading-6 text-ink sm:text-base sm:leading-7">
+                          className="mt-1.5 min-h-6 text-[15px] leading-6 text-ink sm:text-base sm:leading-[1.7]">
                           <Rich text={i === fresh ? typing.shown : m.content} />
                           {m.actions?.length && (i !== fresh || typing.done) ? <ActionLinks actions={m.actions} /> : null}
                         </motion.div>
@@ -437,7 +480,7 @@ export function CalChat({
           )}
       </div>
 
-      <div className="mx-auto w-full max-w-[720px] shrink-0 pt-3">
+      <div className="mx-auto w-full max-w-[720px] shrink-0 pt-2">
         {error ? (
           <p role="alert" className="mb-2 text-[14px] text-bad-ink">
             {error}
@@ -459,7 +502,7 @@ export function CalChat({
               void send(text);
             }}
           >
-            <div className="flex min-h-14 min-w-0 flex-1 items-end gap-2 rounded-[24px] border border-line-strong bg-surface p-2 shadow-[0_4px_18px_rgba(32,24,12,0.07)] transition-[border-color,box-shadow] duration-200 focus-within:border-ink-muted focus-within:shadow-[0_4px_22px_rgba(32,24,12,0.11)]">
+            <div className="flex min-h-14 min-w-0 flex-1 items-end gap-2 rounded-[24px] border border-line bg-surface p-2 shadow-[0_3px_15px_rgba(32,24,12,0.065)] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-200 focus-within:border-ink-muted focus-within:shadow-[0_4px_22px_rgba(32,24,12,0.09)]">
               {started && (
                 <button
                   type="button"
@@ -488,23 +531,29 @@ export function CalChat({
                     void send(text);
                   }
                 }}
-                placeholder="Ask Cal anything"
-                className={cn(!started && "pl-3", "min-h-9 min-w-0 flex-1 resize-none self-center bg-transparent py-1.5 text-[16px] leading-6 text-ink outline-none placeholder:text-ink-muted sm:text-[15px]")}
+                placeholder={started ? "Ask Cal" : "Ask Cal anything"}
+                className={cn(!started && "pl-3", "min-h-9 max-h-[25dvh] min-w-0 flex-1 resize-none self-center bg-transparent py-1.5 text-[16px] leading-6 text-ink outline-none placeholder:text-ink-muted")}
               />
               <button
                 type="submit"
                 aria-label="Send"
+                onMouseDown={(e) => {
+                  // Preserve text focus and the keyboard during Cal's move.
+                  if (document.activeElement === boxRef.current) e.preventDefault();
+                }}
                 disabled={busy || !text.trim()}
-                className="press grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-brand-deep text-white transition-colors duration-150 hover:bg-ink disabled:cursor-not-allowed disabled:bg-ink disabled:text-white"
+                className="press grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-brand-deep text-white transition-colors duration-150 hover:bg-ink disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-muted"
               >
                 <ArrowUp className="size-[18px]" aria-hidden="true" />
               </button>
             </div>
           </form>
         )}
-        <p className={cn("mt-2 h-4 text-[12px] leading-4 text-ink-muted", started && !capped && "sm:pl-14")}>
-          {ai && left !== null && !capped ? `${left} ${left === 1 ? "message" : "messages"} left today` : ""}
-        </p>
+        {ai && left !== null && !capped ? (
+          <p className="mt-2 text-center text-[12px] leading-4 text-ink-muted">
+            {left} {left === 1 ? "message" : "messages"} left today
+          </p>
+        ) : null}
       </div>
     </div>
   );

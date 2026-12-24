@@ -24,7 +24,7 @@ export default async function SignInPage({
   }
 
   return (
-    <main className="dots grid min-h-dvh place-items-center px-4 py-10">
+    <main className="grid min-h-dvh grid-cols-1 place-items-center bg-paper px-4 py-10">
       <SignInCard
         nextPath={nextPath}
         googleEnabled={isGoogleAuthEnabled}

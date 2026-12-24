@@ -7,6 +7,7 @@ import { ArrowRight } from "@/components/ui/icons";
 import type { GradeScale } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
+import { ToolPanel } from "@/components/tools/tool-panel";
 import { ToolHero } from "@/components/tools/tool-hero";
 import { PickMenu } from "@/components/tools/pick-menu";
 import { useUrlState } from "@/lib/use-url-state";
@@ -78,7 +79,7 @@ export function GpaConverterTool({
   }, [colleges, converted]);
 
   return (
-    <div className="mx-auto max-w-[880px] space-y-8 pb-6">
+    <div className="mx-auto max-w-[960px] space-y-6 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="GPA converter"
@@ -86,9 +87,10 @@ export function GpaConverterTool({
         facts={["IB, A-level, 100%, 4.0, 5.0", "Colleges near your GPA"]}
       />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] md:items-start">
-        <Card className="gap-6 p-6">
-          <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3">
+      <ToolPanel>
+        <Card className="@container gap-4 p-5">
+          <h2 className="text-title font-semibold tracking-tight">Your grades</h2>
+          <div className="grid gap-3 @min-[265px]:grid-cols-[minmax(110px,1fr)_minmax(140px,1.2fr)]">
             <div className="space-y-2">
               <Label id="gpa-scale-label">Scale</Label>
               <PickMenu
@@ -109,7 +111,8 @@ export function GpaConverterTool({
                   onChange={(e) => setRawValue(e.target.value)}
                   placeholder={activeScale.placeholder}
                   aria-invalid={invalidInput || undefined}
-                  className="h-12 pr-16 text-body font-semibold tabular-nums md:h-12"
+                  inputMode={scale === "A_LEVELS" ? "text" : "decimal"}
+                  className={`h-12 text-body font-semibold tabular-nums md:h-12 ${activeScale.suffix ? "pr-16" : ""}`}
                 />
                 {activeScale.suffix ? (
                   <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-body text-muted-foreground">
@@ -119,16 +122,28 @@ export function GpaConverterTool({
               </div>
             </div>
           </div>
+          {!invalidInput && <p className="text-sm text-ink-muted">{activeScale.helper}</p>}
           {invalidInput && <FieldError msg={`That isn't a grade on this scale. ${activeScale.helper}`} />}
         </Card>
 
-        <div className="lg:sticky lg:top-28">
         <Card className="gap-4 p-6" data-testid="gpa-result">
           <div className="text-label font-medium text-muted-foreground">Your US GPA</div>
-          <div className="tabular-nums">
-            <span className="num text-[48px] leading-[52px] font-semibold tracking-[-0.03em] text-ink">{converted !== null ? converted.toFixed(2) : "—"}</span>
+          <div className="tabular-nums" aria-live="polite">
+            <span className="num text-[clamp(48px,7vw,64px)] leading-none font-semibold tracking-[-0.03em] text-ink">{converted !== null ? converted.toFixed(2) : "—"}</span>
             {converted !== null ? <span className="text-lead text-muted-foreground"> / 4.0</span> : null}
           </div>
+          {converted !== null && (
+            <div aria-hidden="true" className="mx-1 mt-1">
+              <div className="relative h-1 rounded-full bg-ink/15">
+                <div className="absolute inset-y-0 left-0 rounded-full bg-ink motion-safe:transition-[width]" style={{ width: `${Math.min(100, converted * 25)}%` }}>
+                  <span className="absolute top-1/2 right-0 size-3.5 translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-brand bg-surface" />
+                </div>
+              </div>
+              <div className="mt-2 flex justify-between text-xs text-ink-muted tabular-nums">
+                {[0, 1, 2, 3, 4].map(n => <span key={n}>{n}</span>)}
+              </div>
+            </div>
+          )}
           <p className="text-sm text-ink-2">
             {converted !== null
               ? converted >= 3.85
@@ -148,8 +163,7 @@ export function GpaConverterTool({
           </Button>
           <p className="border-t pt-3 text-caption text-muted-foreground">An estimate. Colleges read your own scale.</p>
         </Card>
-        </div>
-      </div>
+      </ToolPanel>
 
       {/* Three colleges near this GPA (hidden when there are none to show, never an empty card) */}
       {comparedColleges.length > 0 ? (

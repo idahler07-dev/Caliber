@@ -455,10 +455,10 @@ function SatScene({ s, set }: SceneProps) {
             className="absolute inset-x-4 bottom-4 flex h-[190px] overflow-hidden rounded-[8px] border border-line bg-surface sm:static sm:h-auto"
           >
             <div className="flex w-[42%] flex-col border-r border-line">
-              <div className="flex h-6 items-center bg-[#1F242D] px-2 text-[11px] font-medium text-white">Graphing</div>
+              <div className="flex h-6 items-center bg-[#252421] px-2 text-[11px] font-medium text-white">Graphing</div>
               {[
-                [EQ1, s.n1, "#c93700"],
-                [EQ2, s.n2, "#1F242D"],
+                [EQ1, s.n1, "#bd400a"],
+                [EQ2, s.n2, "#252421"],
               ].map(([eq, n, c], i) => (
                 <div key={i} className="flex items-center gap-1.5 border-b border-line px-2 py-1.5">
                   <span className="size-2 shrink-0 rounded-full" style={{ background: c as string }} />
@@ -468,17 +468,17 @@ function SatScene({ s, set }: SceneProps) {
             </div>
             <svg viewBox="0 0 160 140" className="h-full flex-1" role="img" aria-label="Both lines cross at (2, 5)">
               {Array.from({ length: 11 }, (_, i) => (
-                <g key={i} stroke="#dce2eb" strokeWidth="0.6">
+                <g key={i} stroke="#ebe9e3" strokeWidth="0.6">
                   <line x1={28 + 14 * (i - 2)} y1="0" x2={28 + 14 * (i - 2)} y2="140" />
                   <line x1="0" y1={126 - 14 * (i - 1)} x2="160" y2={126 - 14 * (i - 1)} />
                 </g>
               ))}
-              <line x1="28" y1="0" x2="28" y2="140" stroke="#788597" strokeWidth="0.8" />
-              <line x1="0" y1="126" x2="160" y2="126" stroke="#788597" strokeWidth="0.8" />
+              <line x1="28" y1="0" x2="28" y2="140" stroke="#827c73" strokeWidth="0.8" />
+              <line x1="0" y1="126" x2="160" y2="126" stroke="#827c73" strokeWidth="0.8" />
               {(
                 [
-                  [L1, d1, "#c93700"],
-                  [L2, d2, "#1F242D"],
+                  [L1, d1, "#bd400a"],
+                  [L2, d2, "#252421"],
                 ] as const
               ).map(([[a, b], on, c], i) => (
                 <line

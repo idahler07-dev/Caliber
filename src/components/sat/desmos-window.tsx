@@ -89,12 +89,12 @@ export function DesmosPlaceholder({ mode, reason = "missing" }: { mode: CalcMode
       <svg aria-hidden="true" className="absolute inset-0 size-full opacity-35">
         <defs>
           <pattern id="calc-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-            <path d="M24 0H0V24" fill="none" stroke="#cbd4e0" strokeWidth="1" />
+            <path d="M24 0H0V24" fill="none" stroke="#dedbd4" strokeWidth="1" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#calc-grid)" />
-        <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#788597" strokeWidth="1.25" />
-        <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#788597" strokeWidth="1.25" />
+        <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#827c73" strokeWidth="1.25" />
+        <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#827c73" strokeWidth="1.25" />
       </svg>
       <div className="relative flex max-w-[320px] flex-col items-center gap-3 rounded-[16px] bg-white/90 p-5 text-center shadow-[0_0_0_1px_var(--border)]">
         <GraphIcon />
@@ -246,7 +246,7 @@ export function DesmosWindow({ onClose, exam = false }: { onClose: () => void; /
       data-testid="calculator-window"
     >
       <header
-        className={cn("relative flex h-10 shrink-0 items-center justify-between bg-[#1F242D] pr-1 pl-2 text-white select-none", !phone && !docked && (dragging ? "cursor-grabbing" : "cursor-grab"))}
+        className={cn("relative flex h-10 shrink-0 items-center justify-between bg-[#252421] pr-1 pl-2 text-white select-none", !phone && !docked && (dragging ? "cursor-grabbing" : "cursor-grab"))}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -260,7 +260,7 @@ export function DesmosWindow({ onClose, exam = false }: { onClose: () => void; /
               role="radio"
               aria-checked={mode === m}
               onClick={() => setMode(m)}
-              className={cn("rounded-[5px] px-2.5 text-[13px] font-medium capitalize transition-colors duration-150", mode === m ? "bg-white text-[#1F242D]" : "text-white/80 hover:text-white")}
+              className={cn("rounded-[5px] px-2.5 text-[13px] font-medium capitalize transition-colors duration-150", mode === m ? "bg-white text-[#252421]" : "text-white/80 hover:text-white")}
             >
               {m}
             </button>

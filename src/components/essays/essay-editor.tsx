@@ -198,7 +198,7 @@ export function EssayEditor({
           }}
           maxLength={20000}
           spellCheck
-          className="min-h-[420px] resize-y text-base leading-relaxed"
+          className="min-h-[min(46svh,420px)] max-h-[75svh] resize-y p-4 text-base leading-7 sm:min-h-[420px] sm:p-6"
           placeholder="Start writing in your own words."
         />
         {essay.wordLimit && essay.wordLimit > 0 ? (

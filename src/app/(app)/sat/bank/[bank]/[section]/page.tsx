@@ -26,5 +26,5 @@ export default async function BankSectionPage({ params }: { params: Promise<{ ba
   const topics = summary.skills
     .filter((s) => s.section === sec)
     .map((s) => ({ slug: s.slug, name: s.name, blurb: s.blurb, total: s[b.source], levels: s.levels[b.source], done: done[b.source][s.slug]?.done ?? 0 }));
-  return <BankTopics title={SECTION_LABEL[sec]} bankLabel={b.title} backHref={`/sat/bank/${bank}`} source={b.source} topics={topics} />;
+  return <BankTopics title={SECTION_LABEL[sec]} bankLabel={bank === "caliber" ? "Question bank" : b.title} backHref={bank === "caliber" ? "/sat/bank" : `/sat/bank/${bank}`} source={b.source} topics={topics} />;
 }

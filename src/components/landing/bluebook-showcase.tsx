@@ -298,7 +298,7 @@ export function BluebookShowcase({ className }: { className?: string }) {
             className="block size-5 drop-shadow-[0_1px_1px_rgba(0,0,0,.3)]"
             style={{ transform: `scale(${f.press ? 0.88 : 1})`, transformOrigin: "3px 2px", transition: "transform 120ms cubic-bezier(0.22,1,0.36,1)" }}
           >
-            <path d="M3 2l12 7.5-5.2 1.2 3 5.6-2.2 1.2-3-5.7L3.6 15.5z" fill="#15181d" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" />
+            <path d="M3 2l12 7.5-5.2 1.2 3 5.6-2.2 1.2-3-5.7L3.6 15.5z" fill="#191816" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" />
           </svg>
         </span>
       ) : null}

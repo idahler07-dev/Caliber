@@ -135,13 +135,24 @@ export default async function ManagePage() {
       />
       <Card className="gap-1" data-testid="admin-overview">
         <h2 className="font-semibold">Overview</h2>
-        <p className="text-sm">
-          {ov.users} users · {ov.plus} Plus · {ov.season} Season Pass · {ov.essays} essays · {ov.pendingDeletion} pending deletion
-        </p>
-        <p className="text-sm">
-          Cal this month: {ov.cal.requests} requests, ${ov.cal.spendUsd.toFixed(2)} of ${ov.cal.budgetUsd.toFixed(0)} budget
-          {ov.cal.overBudget ? " (over budget: Cal is in basic mode)" : ""} · {ov.reportedQuestions} SAT questions reported
-        </p>
+        <dl className="my-3 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+          {[
+            ["Users", ov.users], ["Plus", ov.plus], ["Season Pass", ov.season],
+            ["Essays", ov.essays], ["Pending deletion", ov.pendingDeletion],
+            ["SAT questions reported", ov.reportedQuestions],
+          ].map(([label, count]) => (
+            <div key={label} className="flex flex-col-reverse justify-end">
+              <dt className="text-sm text-ink-2">{label}</dt>
+              <dd className="text-2xl font-semibold tabular-nums">{count}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t pt-3 text-sm">
+          <span className="font-semibold">Cal this month</span>
+          <span>{ov.cal.requests} requests</span>
+          <span className="tabular-nums">${ov.cal.spendUsd.toFixed(2)} of ${ov.cal.budgetUsd.toFixed(0)} budget</span>
+          {ov.cal.overBudget && <strong className="text-bad-dark">Over budget. Cal is in basic mode.</strong>}
+        </div>
       </Card>
       <ManageConsole initialColleges={colleges} />
     </div>

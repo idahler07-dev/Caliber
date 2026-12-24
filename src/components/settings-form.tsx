@@ -79,13 +79,13 @@ export function SettingsForm({
   }
 
   return (
-    <form onSubmit={save} className="overflow-hidden rounded-[12px] border border-line bg-surface">
+    <form onSubmit={save} className="overflow-hidden rounded-2xl border border-line bg-surface">
       <dl className="divide-y divide-line">
-        <div className="grid gap-1.5 px-5 py-4 sm:grid-cols-[200px_1fr] sm:items-center">
+        <div className="grid gap-2 px-4 py-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:px-6 sm:py-5 sm:items-center">
           <dt className="text-sm font-medium text-ink">Email</dt>
           <dd className="min-w-0 text-sm break-all text-ink-2">{email}</dd>
         </div>
-        <div className="grid gap-1.5 px-5 py-4 sm:grid-cols-[200px_1fr] sm:items-center">
+        <div className="grid gap-2 px-4 py-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:px-6 sm:py-5 sm:items-center">
           <dt>
             <Label htmlFor="settings-name">Display name</Label>
           </dt>
@@ -100,12 +100,12 @@ export function SettingsForm({
             />
           </dd>
         </div>
-        <div className="grid gap-1.5 px-5 py-4 sm:grid-cols-[200px_1fr] sm:items-start">
-          <dt className="pt-2.5">
+        <div className="grid gap-2 px-4 py-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:px-6 sm:py-5 sm:items-start">
+          <dt className="sm:pt-2.5">
             <span className="text-sm font-medium text-ink">Time zone</span>
             <span className="block text-[13px] text-muted-foreground">Deadlines and reminders</span>
           </dt>
-          <dd className="flex max-w-md flex-col gap-2">
+          <dd className="flex max-w-md min-w-0 flex-col gap-2">
             <SelectSheet
               label="Time zone"
               value={timeZone}
@@ -128,15 +128,16 @@ export function SettingsForm({
             <button
               type="button"
               onClick={detect}
-              className="hitbox-44 self-start text-[13px] text-ink-2 underline underline-offset-4 hover:text-ink"
+              className="inline-flex min-h-11 items-center gap-2 self-start text-[13px] text-ink-2 underline underline-offset-4 hover:text-ink"
             >
+              <Compass className="size-4" aria-hidden="true" />
               Detect automatically
             </button>
           </dd>
         </div>
       </dl>
       <div className="flex justify-end border-t border-line bg-subtle px-5 py-3">
-        <Button type="submit" disabled={saving || !dirty} aria-busy={saving}>
+        <Button type="submit" className="min-h-11 max-sm:w-full" disabled={saving || !dirty} aria-busy={saving}>
           {saving ? "Saving…" : "Save"}
         </Button>
       </div>

@@ -14,9 +14,9 @@ export function Gauge({
     <svg viewBox="0 0 420 244" aria-hidden="true" fill="none">
       <defs>
         <linearGradient id={id + "-rim"} x2="0" y2="1">
-          <stop stopColor="#a6adb4" />
+          <stop stopColor="#b1aca5" />
           <stop offset=".48" stopColor="#eff0ef" />
-          <stop offset="1" stopColor="#b3b6b9" />
+          <stop offset="1" stopColor="#bab5af" />
         </linearGradient>
         <linearGradient id={id + "-hot"}>
           <stop stopColor="#ffa347" />
@@ -25,13 +25,13 @@ export function Gauge({
         </linearGradient>
         <linearGradient id={id + "-steel"} x1="0" y1="0" x2=".8" y2="1">
           <stop stopColor="#fff" />
-          <stop offset=".3" stopColor="#b9bdc2" />
+          <stop offset=".3" stopColor="#c1bcb6" />
           <stop offset=".54" stopColor="#f4f4f1" />
-          <stop offset="1" stopColor="#888e96" />
+          <stop offset="1" stopColor="#928d87" />
         </linearGradient>
         <linearGradient id={id + "-cap"} x2=".4" y2="1">
-          <stop stopColor="#535a61" />
-          <stop offset="1" stopColor="#15191e" />
+          <stop stopColor="#5d5952" />
+          <stop offset="1" stopColor="#1a1817" />
         </linearGradient>
         <radialGradient id={id + "-shade"}>
           <stop stopColor="#593513" stopOpacity=".24" />
@@ -69,7 +69,7 @@ export function Gauge({
       <g mask={paint("slots")}>
         <path
           d="M32 202A178 178 0 0 1 388 202"
-          stroke="#30363d"
+          stroke="#383531"
           strokeWidth="22"
         />
         <path
@@ -97,14 +97,14 @@ export function Gauge({
             <path
               transform={`rotate(${deg} 210 202)`}
               d={`M210 43v${major ? 21 : mid ? 15 : 8}`}
-              stroke={major || mid ? "#282e34" : "#8c8e90"}
+              stroke={major || mid ? "#2f2d2a" : "#8c8e90"}
               strokeWidth={major ? 5 : mid ? 3.5 : 2}
             />
             {expanded && major && (
               <text
                 x={210 + Math.sin(radians) * 115}
                 y={207 - Math.cos(radians) * 115}
-                fill="#434952"
+                fill="#4c4843"
                 textAnchor="middle"
                 fontSize="14"
                 fontWeight="550"
@@ -146,7 +146,7 @@ export function Gauge({
         cy="202"
         r="24"
         fill={paint("steel")}
-        stroke="#8f9396"
+        stroke="#97928c"
         strokeWidth="1.5"
       />
       <circle
@@ -154,10 +154,10 @@ export function Gauge({
         cy="202"
         r="18.5"
         fill={paint("cap")}
-        stroke="#13171c"
+        stroke="#181615"
         strokeWidth="2"
       />
-      <circle cx="210" cy="202" r="12" stroke="#70757b" strokeWidth="1.3" />
+      <circle cx="210" cy="202" r="12" stroke="#79746e" strokeWidth="1.3" />
       <circle cx="210" cy="202" r="6" fill="#ff7217" />
     </svg>
   );

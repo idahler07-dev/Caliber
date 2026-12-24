@@ -524,7 +524,7 @@ function Steps({ at, total }: { at: number; total: number }) {
       {Array.from({ length: total }, (_, n) => (
         <span key={n} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-track">
           <motion.span
-            className="absolute inset-0 origin-left rounded-full bg-cal-strong"
+            className={cn("absolute inset-0 origin-left rounded-full", n === at ? "bg-brand" : "bg-ink")}
             initial={false}
             animate={{ scaleX: n <= at ? 1 : 0 }}
             transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1], delay: n === at ? 0.08 : 0 }}
@@ -539,7 +539,7 @@ function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode;
   return (
     <div className="flex flex-col items-center gap-2.5 text-center lg:items-start lg:text-left">
       {step && (
-        <motion.div variants={RISE} className="sr-only">
+        <motion.div variants={RISE} className="text-[13px] font-medium text-ink-2 tabular-nums">
           {step}
         </motion.div>
       )}
@@ -768,8 +768,8 @@ export function OnboardingChat({
   const skipped = Object.keys(SKIP_NAMES).filter((k) => answers[k] === SKIP || !answers[k]);
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-white">
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-paper">
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-md">
         <div className="mx-auto grid h-16 max-w-[1040px] grid-cols-[auto_1fr_auto] items-center gap-4 px-4">
           <div className="flex items-center gap-1">
             <Link href="/" aria-label="Caliber home" className="grid size-9 place-items-center rounded-[10px] max-sm:hidden">
@@ -789,13 +789,13 @@ export function OnboardingChat({
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-[1040px] flex-1 grid-cols-1 content-start gap-x-20 px-5 pt-8 pb-14 sm:pt-12 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:content-center lg:pt-6">
+      <main className="mx-auto grid w-full max-w-[1040px] flex-1 grid-cols-1 content-start gap-x-20 px-5 pt-4 pb-14 sm:pt-12 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:content-center lg:pt-6">
         {/* left: Cal and the question */}
         <div className="flex flex-col items-center lg:items-start">
           <div data-cal-lane className="isolate flex w-full justify-center lg:justify-start">
             <CalStage stage={cal} follow={false} title={step === "finding" ? "Cal is finding colleges" : "Cal"} />
           </div>
-          <div className="mt-6 w-full sm:mt-8" aria-live="polite">
+          <div className="mt-3 w-full sm:mt-8" aria-live="polite">
             <AnimatePresence mode="wait" custom={dir} initial={false}>
               <motion.section
                 key={"t" + String(step)}
@@ -916,7 +916,7 @@ export function OnboardingChat({
                           type="button"
                           onClick={() => void change(k)}
                           aria-label={`Change ${SKIP_NAMES[k] ?? k}: ${text}`}
-                          className="inline-flex min-h-8 items-center gap-2 rounded-md text-label text-ink-2 underline decoration-transparent underline-offset-4 outline-none transition-colors hover:text-ink hover:decoration-ink/25 focus-visible:ring-2 focus-visible:ring-ink [&_svg]:h-3 [&_svg]:w-[18px]"
+                          className="inline-flex min-h-11 items-center gap-2 rounded-md text-label text-ink-2 underline decoration-transparent underline-offset-4 outline-none transition-colors hover:text-ink hover:decoration-ink/25 focus-visible:ring-2 focus-visible:ring-ink [&_svg]:h-3 [&_svg]:w-[18px]"
                         >
                           {icon}
                           {text}

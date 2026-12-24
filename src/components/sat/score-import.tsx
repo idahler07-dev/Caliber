@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, FieldError, Input, Label } from "@/components/ui/controls";
-import { StudyImage } from "@/components/icons/study-image";
+import { ChevronDown, Plus, SquarePen } from "lucide-react";
 
 type Row = { id: string; score: number; ebrw: number | null; math: number | null; takenAt: string | null };
 
@@ -80,28 +80,33 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
   }
   return (
     <details id="scores" ref={panel} className="group scroll-mt-20 rounded-2xl border bg-surface">
-      <summary className="cursor-pointer p-5 font-semibold">
-        Official SAT® scores
-        <span className="mt-1 block text-sm font-normal text-ink-2 group-open:hidden">
-          {rows.length ? `Best total · ${Math.max(...rows.map((r) => r.score))} / 1600` : "Add a test result"}
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 rounded-2xl p-4 hover:bg-surface-2 md:p-5 [&::-webkit-details-marker]:hidden">
+        <SquarePen aria-hidden="true" className="size-5 text-ink-2" />
+        <span className="min-w-0 flex-1 font-semibold tracking-tight">
+          Official SAT® scores
+          <span className="mt-0.5 block text-sm font-normal tracking-normal text-ink-2 group-open:hidden">
+            {rows.length ? `Best total · ${Math.max(...rows.map((r) => r.score))} / 1600` : "Add a test result"}
+          </span>
         </span>
+        <Plus aria-hidden="true" className="size-5 group-open:hidden" />
+        <ChevronDown aria-hidden="true" className="hidden size-4 rotate-180 group-open:block" />
       </summary>
       <Card className="mx-auto max-w-2xl gap-4 border-0 pt-0 md:pt-0" data-testid="score-import">
-        <div className="flex items-center justify-between rounded-2xl bg-[#fdf1e8] px-5 py-3">
+        <div className="flex items-center justify-between rounded-2xl bg-surface-2 px-5 py-4">
           <div>
             <h2 className="text-sm font-semibold">Combined score</h2>
             <output className="text-3xl font-semibold tabular-nums">{ready ? Number(ebrw) + Number(math) : "—"}</output>
             <span className="text-sm text-ink-2"> / 1600</span>
           </div>
-          <StudyImage name="scores" className="w-[30%] max-w-24" />
+
         </div>
-        <form className="grid grid-cols-2 gap-3" onSubmit={(e) => { e.preventDefault(); void submit(add); }}>
+        <form className="grid grid-cols-2 gap-4" onSubmit={(e) => { e.preventDefault(); void submit(add); }}>
           <div className="col-span-2 grid min-w-0 gap-2">
             <Label htmlFor="s-date">Test date</Label>
             <Input required id="s-date" type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
           {(["Reading and Writing", "Math"] as const).map((name, i) => (
-            <div key={name} className="flex min-w-0 flex-col justify-end gap-2">
+            <div key={name} className="flex min-w-0 flex-col justify-end gap-2 max-[380px]:col-span-2">
               <Label htmlFor={i ? "s-math" : "s-ebrw"}>{name}</Label>
               <Input required id={i ? "s-math" : "s-ebrw"} inputMode="numeric" maxLength={3} placeholder="—"
                 aria-describedby="score-guide" className="h-14 text-center text-xl font-semibold tabular-nums md:text-xl"
@@ -109,18 +114,18 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
             </div>
           ))}
           <p id="score-guide" className="col-span-2 text-sm text-ink-2">Enter 200–800 per section in steps of 10. Your highest total updates your profile.</p>
-          <Button className="col-span-2 disabled:bg-ink-2 disabled:text-white" type="submit" disabled={busy || !ready || !date}>Add score</Button>
+          <Button className="col-span-2 min-h-11 disabled:bg-ink-2 disabled:text-white" type="submit" disabled={busy || !ready || !date}>Add score</Button>
         </form>
         <FieldError msg={error ?? undefined} />
       <ul className="flex flex-col divide-y border-t empty:hidden" data-testid="score-list">
         {rows.map((s) => (
-          <li key={s.id} className="flex items-center gap-4 py-3 last:pb-0">
+          <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 last:pb-0">
             <span className="w-14 shrink-0 text-[17px] font-medium tracking-[-.01em] text-ink tabular-nums">{s.score}</span>
-            <span className="min-w-0 flex-1 text-[13px] text-muted-foreground tabular-nums">
+            <span className="min-w-0 flex-1 text-[13px] text-muted-foreground tabular-nums max-sm:order-last max-sm:basis-full">
               Reading and Writing {s.ebrw} · Math {s.math}
               {s.takenAt ? ` · ${new Date(s.takenAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}` : ""}
             </span>
-            <Button variant="ghost" size="sm" disabled={busy} onClick={() => void submit(() => remove(s.id))}>Remove</Button>
+            <Button variant="ghost" size="sm" className="ml-auto min-h-11" disabled={busy} onClick={() => void submit(() => remove(s.id))}>Remove</Button>
           </li>
         ))}
       </ul>

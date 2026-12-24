@@ -6,18 +6,18 @@ export function ReadingArt({ className }: { className?: string }) {
     <svg viewBox="0 0 260 180" className={className} aria-hidden="true" fill="none">
       <defs>
         <linearGradient id="rw-page" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#304462" />
-          <stop offset="1" stopColor="#1b2c3b" />
+          <stop offset="0" stopColor="#45413d" />
+          <stop offset="1" stopColor="#22201e" />
         </linearGradient>
       </defs>
       <g transform="rotate(-8 150 100)">
-        <rect x="86" y="30" width="150" height="176" rx="14" fill="#15181d" opacity=".6" transform="translate(10 10)" />
+        <rect x="86" y="30" width="150" height="176" rx="14" fill="#191816" opacity=".6" transform="translate(10 10)" />
         <rect x="86" y="30" width="150" height="176" rx="14" fill="url(#rw-page)" stroke="rgba(255,255,255,.14)" />
         <rect x="106" y="54" width="78" height="7" rx="3.5" fill="rgba(255,255,255,.55)" />
         {[78, 94, 110, 142, 158].map((y, i) => (
           <rect key={y} x="106" y={y} width={[110, 96, 104, 108, 70][i]} height="5" rx="2.5" fill="rgba(255,255,255,.2)" />
         ))}
-        <rect x="104" y="122" width="54" height="11" rx="3" fill="#ff641a" opacity=".9" />
+        <rect x="104" y="122" width="54" height="11" rx="3" fill="#ea580c" opacity=".9" />
         <rect x="162" y="125" width="52" height="5" rx="2.5" fill="rgba(255,255,255,.2)" />
         <rect x="216" y="119" width="2" height="17" rx="1" fill="#fff" />
       </g>
@@ -40,9 +40,9 @@ export function MathArt({ className }: { className?: string }) {
       <line x1="60" y1="130" x2="260" y2="130" stroke="rgba(255,255,255,.35)" strokeWidth="1.5" />
       <line x1="130" y1="0" x2="130" y2="190" stroke="rgba(255,255,255,.35)" strokeWidth="1.5" />
       <path d="M78 190 L250 48" stroke="rgba(255,255,255,.7)" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M86 20 Q160 250 238 20" stroke="#ff641a" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx="216" cy="75.6" r="7" fill="#ff641a" stroke="#15181d" strokeWidth="3" />
-      <circle cx="148.5" cy="131.8" r="6" fill="#fff" stroke="#15181d" strokeWidth="3" />
+      <path d="M86 20 Q160 250 238 20" stroke="#ea580c" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="216" cy="75.6" r="7" fill="#ea580c" stroke="#191816" strokeWidth="3" />
+      <circle cx="148.5" cy="131.8" r="6" fill="#fff" stroke="#191816" strokeWidth="3" />
     </svg>
   );
 }

@@ -10,7 +10,7 @@ function token(name) {
   if (!color) throw new Error("Missing illustration color " + name);
   return color;
 }
-const INK = token("art-ink"), ORANGE = token("brand"), GROUND = token("tint-mist"), PAPER = token("surface"), BACK = token("art-blue"), RULE = token("line-strong"), RED = token("bad"), AMBER = token("warn"), GREEN = token("ok");
+const INK = token("art-ink"), ORANGE = token("brand"), GROUND = token("tint-mist"), PAPER = token("surface"), BACK = token("art-peach"), RULE = token("line-strong"), RED = token("bad"), AMBER = token("warn"), GREEN = token("ok");
 
 const p = (d, stroke = INK, w = 3, extra = "") => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
 const f = (d, fill) => `<path d="${d}" fill="${fill}"/>`;

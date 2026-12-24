@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, CheckCircle, Plus, Trash } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Checkbox, Input, Label, NativeSelect } from "@/components/ui/controls";
+import { ToolPanel } from "@/components/tools/tool-panel";
 import { ToolHero } from "@/components/tools/tool-hero";
 import { checkRoundConflicts, type RoundType } from "@/lib/admissions/round-conflicts";
 import { listRowMotion } from "@/lib/motion";
@@ -87,15 +88,21 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
   }
 
   return (
-    <div className="mx-auto max-w-[880px] space-y-8 pb-6">
+    <div className="mx-auto max-w-[960px] space-y-6 pb-6">
       <ToolHero
         signedIn={isSignedIn}
         title="Round checker"
-        lede="Which early plans can go together."
+        lede="Check which early application rounds work together."
       />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_320px] md:items-start">
-        <Card className="gap-4 p-6">
+      <ToolPanel wide>
+        <Card className="gap-4 p-4 sm:p-6">
+          {named > 0 && (
+            <a className="flex min-h-11 items-center justify-between gap-2 border-b pb-3 text-sm text-ink no-underline md:hidden" href="#round-result">
+              <strong>{errors === 0 ? "No conflicts" : `${errors} conflict${errors === 1 ? "" : "s"}`}</strong>
+              <span className="underline underline-offset-4">See details</span>
+            </a>
+          )}
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Your plan</h2>
             <span className="flex items-center gap-3">
@@ -185,7 +192,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
           </Button>
         </Card>
 
-        <Card id="round-result" className="scroll-mt-24 gap-4 p-6 md:sticky md:top-28" aria-live="polite" data-testid="round-result">
+        <Card id="round-result" className="scroll-mt-24 gap-4 p-6" aria-live="polite" data-testid="round-result">
           {named === 0 ? (
             <p className="text-sm text-muted-foreground">Add a college to check your plan.</p>
           ) : (
@@ -222,7 +229,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
           </Button>
           <p className="text-caption text-muted-foreground">Each college&apos;s own rules come first.</p>
         </Card>
-      </div>
+      </ToolPanel>
 
     </div>
   );

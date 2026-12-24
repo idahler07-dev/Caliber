@@ -3,6 +3,7 @@
 import Link from "next/link";
 import * as React from "react";
 import { AlertTriangle, ArrowDown, ArrowUp, Info, Trash } from "@/components/ui/icons";
+import { FeaturePrompt } from "@/components/ui/feature-prompt";
 import { Tile } from "@/components/ui/bento";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -103,6 +104,10 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
     }
   }
 
+  if (!items.length) {
+    return <FeaturePrompt art="saved" title="Build your college list" body="Bookmark a college to compare costs, financial aid and deadlines here." href="/colleges/explore" label="Browse colleges" />;
+  }
+
   const share = (n: number) => (items.length ? (n / items.length) * 100 : 0);
   const KINDS = [
     /* The same red, yellow and green dots as the Reach, Match and Safety tags on each row. */
@@ -118,7 +123,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
         <div role="img" aria-label={`Reach ${counts.REACH}, match ${counts.MATCH}, safety ${counts.SAFETY}`} className="flex h-3 gap-[2px] overflow-hidden rounded-full bg-track">
           {KINDS.map(([k, , c]) => (counts[k] > 0 ? <span key={k} className={cn("h-full", c)} style={{ width: `${share(counts[k])}%` }} /> : null))}
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 divide-x divide-line [&>*+*]:pl-4">
           {KINDS.map(([k, label, c]) => (
             <div key={k} className="flex flex-col gap-0.5">
               <span className="flex items-center gap-2 text-sm text-ink-2">
