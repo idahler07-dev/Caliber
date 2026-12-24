@@ -1,0 +1,207 @@
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 8px;
+  align-items: center;
+  --inset: 1rem;
+  width: calc(100% + 2 * var(--inset));
+  margin: 14px calc(-1 * var(--inset)) -1rem;
+  padding: 16px var(--inset) 1rem;
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(
+    ellipse 85% 105% at 80% 100%,
+    #ffead5 0%,
+    #fff6eb 48%,
+    transparent 98%
+  );
+  cursor: pointer;
+  text-align: left;
+}
+@container (width >= 580px) {
+  .card {
+    --inset: 1.25rem;
+  }
+}
+.card .pill {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.card:hover .pill {
+  background: var(--surface-2);
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--inset) auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-subtle), transparent 92%);
+}
+.title {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.score {
+  font-size: 34px;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+  font-weight: 600;
+}
+.small {
+  grid-area: 1 / 2 / 4 / 3;
+  align-self: end;
+  justify-self: end;
+  position: relative;
+  width: min(calc(100% + 18px), 205px);
+  margin-right: -16px;
+  margin-bottom: -13px;
+  z-index: -1;
+}
+.small svg {
+  overflow: visible;
+}
+.small svg,
+.large svg {
+  width: 100%;
+  display: block;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  width: fit-content;
+  background: var(--ink);
+  color: white;
+  border-radius: 100px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  margin-top: 10px;
+}
+.dialog h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.dialog {
+  margin: auto;
+  border: none;
+  border-radius: 26px;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  width: min(94vw, 490px);
+  max-height: 94dvh;
+  background: #fffdfa;
+  color: var(--ink);
+  transform-origin: 0 0;
+  box-shadow: 0 30px 95px #21170035;
+}
+.dialog::backdrop {
+  background: #19141065;
+  backdrop-filter: blur(5px);
+}
+.dialog form {
+  padding: 16px 22px 22px;
+}
+.dialog header,
+.dialog label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dialog header button,
+.dialog label input {
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.dialog label {
+  font-size: 14px;
+  margin: 12px 0;
+}
+.dialog label input {
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  border-radius: 12px;
+  max-width: 100%;
+  background: var(--surface);
+}
+.dialog .pill {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+}
+.dialog p {
+  font-size: 14px;
+  color: var(--ink-2);
+  text-align: center;
+}
+.dialog p[role="alert"] {
+  color: #a4300a;
+  margin-bottom: 12px;
+}
+.dialog button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.large {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  max-width: 60dvh;
+  margin: auto;
+}
+.range {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.large:has(:focus-visible) [data-handle] circle:first-child {
+  stroke: var(--ink);
+}
+.large:active {
+  cursor: grabbing;
+}
+.large [data-handle] {
+  transform-origin: 210px 24px;
+  transition: transform 0.18s;
+}
+.large:active [data-handle] {
+  transform: scale(1.25);
+}
+.number {
+  display: flex;
+  justify-content: center;
+  font-size: clamp(54px, min(18vw, 10dvh), 84px);
+  line-height: 1;
+  font-weight: 610;
+  font-variant-numeric: tabular-nums;
+  mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
+  margin: 8px 0 14px;
+}
+.number > span {
+  overflow: hidden;
+  height: 1em;
+}
+.number span span {
+  display: block;
+  height: 2em;
+  text-align: center;
+  white-space: pre;
+}
+@media (prefers-reduced-motion: reduce) {
+  .large [data-handle] {
+    transition: none;
+  }
+}

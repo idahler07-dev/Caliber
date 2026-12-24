@@ -1,0 +1,70 @@
+/* The pattern extends past the SVG, fading before it reaches the copy. */
+.art {
+  isolation: isolate;
+  display: block;
+  position: relative;
+  pointer-events: none;
+}
+.art img {
+  width: 100%;
+  height: auto;
+}
+.art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -48% -38% -18%;
+  mask-image: radial-gradient(ellipse closest-side, black 30%, transparent);
+}
+.reading::before {
+  inset: -125% -30% -32% -25%;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 33%,
+      #ff995960 33% calc(33% + 1px),
+      transparent 0
+    ),
+    repeating-linear-gradient(#ffffff26 0 1px, transparent 1px 19px);
+  transform: rotate(-9deg);
+}
+.essay::before {
+  background:
+    repeating-linear-gradient(-6deg, #be80552b 0 1px, transparent 1px 18px),
+    radial-gradient(ellipse, #fff0db, transparent 68%);
+}
+.dates::before {
+  background:
+    linear-gradient(#c88c5836 1px, transparent 1px) 0 0 / 28px 24px,
+    linear-gradient(90deg, #c88c5836 1px, transparent 1px) 0 0 / 28px 24px,
+    #fff1db;
+}
+.dates img,
+.campus img,
+.essay img {
+  mask-image: linear-gradient(90deg, transparent, black 13% 93%, transparent);
+}
+.campus::before {
+  background:
+    repeating-radial-gradient(
+      circle at 64% 56%,
+      #e7873738 0 1px,
+      transparent 1px 16px
+    ),
+    #fff6e9;
+}
+.aid::before {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 70%,
+      #c9733133 70% calc(70% + 1px),
+      transparent 0
+    ),
+    repeating-linear-gradient(0deg, #ba693c30 0 1px, transparent 1px 18px),
+    #ffebd4;
+}
+.profile::before {
+  background: radial-gradient(circle, #5d74804d 1px, transparent 1.3px) 0 0 /
+    14px 14px;
+}
