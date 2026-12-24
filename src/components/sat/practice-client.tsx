@@ -270,7 +270,7 @@ export function PracticeClient({ initial, restore, setup, start }: { initial: Pr
             disabled={!ready}
             aria-label="Start practice"
             onClick={() => setPlaying(true)}
-            className="w-full sm:w-auto sm:min-w-36"
+            className="w-full transition-transform disabled:text-ink-2 sm:w-auto sm:min-w-36"
           >
             Start
           </Button>
