@@ -1,20 +1,29 @@
 .bb-root {
   --bb-bg: #ffffff;
-  --bb-chrome: var(--paper);
-  --bb-header-strip: var(--surface-2);
-  --bb-banner: var(--action);
+  --exam-chrome: #e9edf9;
+  --exam-banner: #1a1d60;
+  --exam-rule: #35363a;
+  --exam-question: #f2f0f3;
+  --exam-choice: #8c8c8c;
+  --exam-action: #2f5bea;
+  --exam-action-hover: #2448bd;
+  --exam-action-soft: #eef2ff;
+  --exam-resume: #fedb00;
+  --bb-chrome: var(--exam-chrome);
+  --bb-header-strip: var(--exam-question);
+  --bb-banner: var(--exam-banner);
   --bb-ink: var(--ink);
   --bb-text: var(--ink-2);
   --bb-muted: var(--ink-muted);
   --bb-border: var(--line);
-  --bb-choice-border: var(--line-strong);
+  --bb-choice-border: var(--exam-choice);
   --bb-border-strong: #4b5563;
   --bb-divider: #8a8a8a;
   --bb-grip: #4d4d4d;
-  --bb-rule: #35363a;
-  --bb-blue: var(--brand-deep);
-  --bb-blue-hover: var(--action);
-  --bb-blue-tint: var(--win-tint);
+  --bb-rule: var(--exam-rule);
+  --bb-blue: var(--exam-action);
+  --bb-blue-hover: var(--exam-action-hover);
+  --bb-blue-tint: var(--exam-action-soft);
   --bb-red: #c41e3a;
   --bb-red-tint: #fef2f2;
   --bb-font-ui: var(--font-geist), system-ui, sans-serif;
@@ -419,8 +428,8 @@
 }
 
 .bb-q-badge {
-  width: 25px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   background: #000000;
   color: #ffffff;
   font-size: 17px;
@@ -535,7 +544,7 @@
 
 .bb-option-card.is-selected {
   border-color: var(--bb-blue);
-  box-shadow: inset 0 0 0 2px var(--bb-blue);
+  box-shadow: inset 0 0 0 1px var(--bb-blue);
 }
 
 .bb-option-card.is-eliminated {
@@ -1364,7 +1373,7 @@ html:has(.bb-root) {
   padding: 0 26px;
   border-radius: 999px;
   border: 1px solid var(--ink);
-  background: var(--art-apricot);
+  background: var(--exam-resume);
   color: var(--ink);
   font: 600 14px/1 var(--bb-font-ui);
   text-decoration: none;
@@ -1373,7 +1382,7 @@ html:has(.bb-root) {
 }
 
 .bb-yellow-btn:hover {
-  background: var(--art-blue);
+  background: #ffe664;
 }
 
 .bb-root.bb-break-root {
@@ -1399,7 +1408,7 @@ html:has(.bb-root) {
 }
 
 .bb-break-box {
-  width: 300px;
+  width: min(300px, 100%);
   padding: 22px 16px 20px;
   border: 1px solid #d9d9d9;
   border-radius: 2px;
@@ -1532,14 +1541,15 @@ html:has(.bb-root) {
   white-space: pre;
 }
 
-/* Question boxes: 36 in the navigator, 44 on the review page (Bluebook sizes) */
+/* Question boxes: 32 in the navigator, 44 on the review page (Bluebook sizes) */
 .bb-popover .bb-nav-grid {
-  grid-template-columns: repeat(auto-fill, 36px);
-  justify-content: start;
-  gap: 14px 12px;
+  grid-template-columns: repeat(10, 32px);
+  justify-content: center;
+  gap: 20px 12px;
 }
-.bb-popover .bb-nav-cell {
-  height: 36px;
+@media (max-width: 540px) {
+  .bb-popover .bb-nav-grid { grid-template-columns: repeat(5, 36px); }
+  .bb-popover .bb-nav-cell { height: 36px; }
 }
 .bb-review-card .bb-nav-grid {
   grid-template-columns: repeat(auto-fill, 44px);
@@ -1578,129 +1588,30 @@ html:has(.bb-root) {
 }
 
 
-/* Timed practice uses the Caliber palette and adapts to the available width. */
-.caliber-exam .bb-topbar {
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 24px;
-  padding-inline: clamp(16px, 4vw, 56px);
-  background: #fff;
+/* Keep the clock and navigator centred independently of their neighbours. */
+.caliber-exam .bb-topbar, .caliber-exam .bb-bottombar {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding-inline: clamp(16px, 3vw, 38px);
 }
 
-.caliber-exam .bb-practice-banner {
-  justify-content: flex-start;
-  height: auto;
-  min-height: 34px;
-  margin: 0;
-  padding: 7px clamp(16px, 4vw, 56px);
-  border: solid var(--line);
-  border-width: 1px 0;
-  border-radius: 0;
-  background: var(--win-tint);
-  color: var(--ink);
-  font-size: 13px;
-  letter-spacing: 0;
+.caliber-exam .bb-nav-actions { grid-column: 3; }
+.caliber-exam .bb-nav-trigger {
+  background: #111;
+  border-radius: 999px;
 }
-
-.caliber-exam .bb-workspace {
-  background: var(--paper);
-}
-
-.caliber-exam .bb-pane {
-  padding: clamp(20px, 3vw, 44px);
-}
-
-.caliber-exam .bb-pane-left {
-  background: var(--paper);
-}
-
-.caliber-exam .bb-divider {
-  justify-content: center;
-  align-items: center;
-  padding: 0;
-}
-
-.caliber-exam .bb-divider::before {
-  width: 1px;
-}
-
-.caliber-exam .bb-passage {
-  font-size: 18px;
-  line-height: 1.6;
-}
-
-.caliber-exam .bb-stem, .caliber-exam .bb-option-card {
-  font-family: var(--bb-font-ui);
-}
-
-.caliber-exam .bb-stem {
-  font-size: 18px;
-  font-weight: 550;
-  margin-bottom: 20px;
-}
-
-.caliber-exam .bb-option-card {
-  min-height: 52px;
-  border-radius: 12px;
-  padding: 12px 14px;
-}
-
-.caliber-exam .bb-q-header {
-  background: transparent;
-  gap: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-}
-
-.caliber-exam .bb-q-header::after {
-  display: none;
-}
-
-.caliber-exam .bb-q-badge {
-  border-radius: 8px;
-}
-
-.caliber-exam .bb-abc-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  width: auto;
-  height: auto;
-  min-height: 44px;
-  padding: 0 9px;
-  font: 600 13px/1 var(--bb-font-ui);
-  border: 1px solid var(--bb-choice-border);
-  border-radius: 8px;
-  background: #fff;
-}
-
-.caliber-exam .bb-abc-btn.is-active {
-  background: var(--bb-blue-tint);
-  color: var(--bb-blue);
-  border-color: var(--bb-blue);
-}
-
-.caliber-exam .bb-abc-btn::after {
-  display: none;
-}
-
-.caliber-exam .bb-bottombar {
-  border-top: 1px solid var(--line);
-}
-
 .caliber-exam .bb-btn-primary,
 .caliber-exam .bb-btn-secondary,
-.caliber-exam .bb-nav-trigger {
-  min-height: 44px;
-}
+.caliber-exam .bb-nav-trigger { min-height: 44px; }
+.caliber-exam .bb-timer-toggle { min-height: 24px; }
+.caliber-exam .bb-pane { padding: clamp(20px, 3vw, 44px); }
+.caliber-exam .bb-divider { align-items: center; padding: 0; }
+.caliber-exam .bb-option-card { min-height: 48px; }
+.caliber-exam .bb-abc-btn { width: 30px; height: 26px; }
+.caliber-exam .bb-compact-title { display: none; }
 
-.caliber-exam .bb-btn-secondary {
-  background: #fff;
-  color: var(--ink);
-  border: 1px solid var(--bb-choice-border);
-}
-
-.caliber-exam .bb-btn-secondary:hover:not(:disabled) {
-  background: var(--surface-2);
+@media (max-width: 960px) {
+  .caliber-exam .bb-full-title { display: none; }
+  .caliber-exam .bb-compact-title { display: block; }
 }
 
 @media (max-width: 767px) {
@@ -1711,6 +1622,10 @@ html:has(.bb-root) {
     padding-block: 8px;
   }
 
+  .caliber-exam .bb-practice-banner { margin-inline: 16px; height: 24px; }
+  .caliber-exam .bb-section-title { white-space: normal; line-height: 1.25; font-size: 16px; }
+  .caliber-exam .bb-timer-toggle { min-height: 30px; }
+  .caliber-exam .bb-abc-btn { width: 38px; height: 36px; }
   .caliber-exam .bb-topbar-right {
     grid-column: 1 / -1;
     justify-content: flex-start;
@@ -1765,7 +1680,7 @@ html:has(.bb-root) {
   }
 
   .caliber-exam .bb-nav-actions button {
-    padding-inline: 14px;
+    padding-inline: clamp(9px, 3vw, 14px);
   }
 
   .caliber-exam .bb-popover {
