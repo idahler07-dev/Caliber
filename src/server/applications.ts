@@ -31,9 +31,9 @@ export async function startApplication(userId: string, collegeId: string) {
   const req = entry.college.requirements;
   const aid = entry.college.aid;
   const items = buildChecklist({
-    platform: req?.platform ?? "COMMON_APP",
+    platform: req?.platform ?? "OTHER",
     supplementCount: req?.supplementCount ?? 0,
-    recCount: req?.recCount ?? 2,
+    recCount: req?.recCount ?? 0,
     interviewPolicy: req?.interviewPolicy ?? null,
     englishMinIelts: req?.englishMinIelts ?? null,
     englishMinToefl: req?.englishMinToefl ?? null,
@@ -67,7 +67,8 @@ export async function startApplication(userId: string, collegeId: string) {
     data: {
       userId,
       collegeId,
-      roundType: entry.round?.roundType ?? "RD",
+      // The column can't be empty, so it is never read: the round is the one on the list entry.
+      ...(entry.round && { roundType: entry.round.roundType }),
       deadlineAt: resolvedDeadlineAt,
       platform: req?.platform ?? "COMMON_APP",
       status: "PLANNING",
@@ -95,6 +96,7 @@ export async function listApplications(userId: string) {
             slug: true,
             name: true,
             aid: { select: { isfaaAccepted: true, cssProfileRequired: true } },
+            rounds: { select: { deadlineAt: true, timeRule: true, collegeTimeZone: true } },
           },
         },
         items: { orderBy: { position: "asc" } },
@@ -115,9 +117,13 @@ export async function listApplications(userId: string) {
   );
   return apps.map((app) => {
     const mine = essays.filter((e) => e.collegeId === app.collegeId);
+    const round = roundByCollege.get(app.collegeId) ?? null;
     return {
       ...app,
-      round: roundByCollege.get(app.collegeId) ?? null,
+      round,
+      roundType: round?.roundType ?? null,
+      deadlineAt: round ? app.deadlineAt : null,
+      onList: roundByCollege.has(app.collegeId),
       essays: { total: mine.length, started: mine.filter((e) => e.wordCount > 0).length },
     };
   });

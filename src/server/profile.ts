@@ -9,7 +9,6 @@ import {
   StudyWindow,
 } from "@/generated/prisma/client";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
-import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { bandForUsd } from "@/lib/budget";
 import { prisma } from "@/lib/db";
 
@@ -61,14 +60,13 @@ export const budgetSchema = z.object({
   budgetUsd: z.number().int().min(0).max(1_000_000).nullable(),
 });
 
-/** Save the family budget (Money & Aid and Profile share it) and refresh college fit. */
+/** Save the family budget (Money & Aid and Profile share it). */
 export async function updateBudget(userId: string, budgetUsd: number | null) {
   await prisma.studentProfile.upsert({
     where: { userId },
     update: { budgetUsd, budgetBand: bandForUsd(budgetUsd) },
     create: { userId, budgetUsd, budgetBand: bandForUsd(budgetUsd) },
   });
-  await refreshUserListFit(userId);
 }
 
 export const preferencesSchema = z.object({
@@ -109,86 +107,6 @@ function toUtcDate(ymd: string | null | undefined): Date | null | undefined {
   if (ymd === undefined) return undefined;
   if (ymd === null || ymd === "") return null;
   return new Date(`${ymd}T00:00:00.000Z`);
-}
-
-/**
- * Recomputes cached fit scores/categories/reasons for every college on the
- * student's list whenever Stage 2 academics, scores, budget, or preferences change.
- */
-export async function refreshUserListFit(userId: string) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    include: {
-      profile: true,
-      preference: true,
-      listEntries: {
-        include: { college: { include: { aid: true } } },
-      },
-    },
-  });
-  if (!user || user.listEntries.length === 0) return;
-
-  const studentFit = {
-    satScore: user.profile?.satTakenScore ?? null,
-    gpaNormalized4: user.profile?.gpaNormalized4 ?? null,
-    intendedMajor: user.profile?.intendedMajor ?? null,
-    budgetBand: user.profile?.budgetBand ?? null,
-    budgetUsd: user.profile?.budgetUsd ?? null,
-    country: user.profile?.country ?? null,
-    preferredSize: user.preference?.preferredSize ?? null,
-    preferredSetting: user.preference?.preferredSetting ?? null,
-    preferredRegions: user.preference?.preferredRegions ?? [],
-  };
-
-  await prisma.$transaction(
-    user.listEntries.map((entry) => {
-      const c = entry.college;
-      const fit = evaluateCollegeFit(studentFit, {
-        id: c.id,
-        slug: c.slug,
-        name: c.name,
-        shortName: c.shortName,
-        city: c.city,
-        state: c.state,
-        region: c.region,
-        control: c.control,
-        setting: c.setting,
-        size: c.size,
-        admitRate: c.admitRate,
-        openAdmission: c.openAdmission,
-        sat25: c.sat25,
-        sat75: c.sat75,
-        gpaAvg: c.gpaAvg,
-        costOfAttendance: c.costOfAttendance,
-        tuitionInState: c.tuitionInState,
-        tuitionOutOfState: c.tuition,
-        roomBoardOnCampus: c.roomBoardOnCampus,
-        booksSupplies: c.booksSupplies,
-        testPolicy: c.testPolicy,
-        popularMajors: c.popularMajors,
-        aid: c.aid
-          ? {
-              intlAidPolicy: c.aid.intlAidPolicy,
-              meetsFullNeedIntl: c.aid.meetsFullNeedIntl,
-              meritAidIntl: c.aid.meritAidIntl,
-              isfaaAccepted: c.aid.isfaaAccepted,
-              avgIntlAwardUsd: c.aid.avgIntlAwardUsd,
-            }
-          : null,
-      });
-
-      return prisma.listEntry.update({
-        where: { id: entry.id },
-        data: {
-          category: fit.category,
-          fitScore: fit.fitScore,
-          affordabilityRisk: fit.affordabilityRisk,
-          signalsCompared: fit.signalsCompared,
-          reason: fit.reason,
-        },
-      });
-    }),
-  );
 }
 
 export async function updateAcademicsAndTests(
@@ -283,7 +201,6 @@ export async function updateAcademicsAndTests(
     return profile;
   });
 
-  await refreshUserListFit(userId);
   return saved;
 }
 
@@ -321,7 +238,6 @@ export async function updatePreferences(
     },
   });
 
-  await refreshUserListFit(userId);
   return pref;
 }
 

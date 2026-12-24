@@ -59,7 +59,7 @@ export function buildChecklist(input: ChecklistInput): ChecklistItem[] {
         ? `Pay the $${input.appFeeUsd} application fee or request a fee waiver`
         : `Pay the $${input.appFeeUsd} application fee`,
       notes: input.feeWaiverAvailable
-        ? "Common App fee waivers can be requested if you qualify; confirm on the college's site."
+        ? `${input.platform === "COMMON_APP" ? "Common App fee waivers" : "Fee waivers"} can be requested if you qualify; confirm on the college's site.`
         : undefined,
     });
   }

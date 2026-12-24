@@ -358,6 +358,8 @@ export function evaluateCollegeFitDetailed(
     parts.push("SAT exceeds the middle 50% with accessible admission");
   } else if (college.testPolicy === "TEST_BLIND") {
     parts.push("Test-blind admissions evaluated on GPA and coursework");
+  } else if (gpaNormalized4 !== null && gpaAvg !== null) {
+    parts.push("Based on your GPA against the college's average");
   } else {
     parts.push("Tentative fit — add your SAT or GPA to refine");
   }
@@ -380,7 +382,7 @@ export function evaluateCollegeFitDetailed(
   ) {
     if (satScore === null) {
       whatWouldChange.push(
-        `Adding an SAT score around ${sat25}–${sat75} replaces the admit-rate fallback.`,
+        `Add your SAT score to compare it with the middle 50%, ${sat25}–${sat75}.`,
       );
     } else if (admitRate !== null && admitRate < 0.15) {
       whatWouldChange.push(

@@ -1,7 +1,8 @@
 import { normalizeListOrder } from "@/lib/admissions/list-order";
-import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { prisma } from "@/lib/db";
+import { isPassed } from "@/lib/deadlines";
 import { resolveActiveTier } from "@/lib/tier";
+import { collegeFit, listFits } from "@/server/college-fit";
 import { syncApplicationDeadlinesForUser } from "@/server/deadlines";
 import { LIMITS } from "@/server/plans";
 
@@ -47,62 +48,23 @@ export async function addCollegeToList(userId: string, collegeId: string) {
       };
     }
 
-    const fit = evaluateCollegeFit(
-      {
-        satScore: user.profile?.satTakenScore ?? null,
-        gpaNormalized4: user.profile?.gpaNormalized4 ?? null,
-        intendedMajor: user.profile?.intendedMajor ?? null,
-        budgetBand: user.profile?.budgetBand ?? null,
-        budgetUsd: user.profile?.budgetUsd ?? null,
-        country: user.profile?.country ?? null,
-        preferredSize: user.preference?.preferredSize ?? null,
-        preferredSetting: user.preference?.preferredSetting ?? null,
-        preferredRegions: user.preference?.preferredRegions ?? [],
-      },
-      {
-        id: college.id,
-        slug: college.slug,
-        name: college.name,
-        shortName: college.shortName,
-        city: college.city,
-        state: college.state,
-        region: college.region,
-        control: college.control,
-        setting: college.setting,
-        size: college.size,
-        admitRate: college.admitRate,
-        sat25: college.sat25,
-        sat75: college.sat75,
-        gpaAvg: college.gpaAvg,
-        costOfAttendance: college.costOfAttendance,
-        testPolicy: college.testPolicy,
-        popularMajors: college.popularMajors,
-        aid: college.aid
-          ? {
-              intlAidPolicy: college.aid.intlAidPolicy,
-              meetsFullNeedIntl: college.aid.meetsFullNeedIntl,
-              meritAidIntl: college.aid.meritAidIntl,
-              isfaaAccepted: college.aid.isfaaAccepted,
-              avgIntlAwardUsd: college.aid.avgIntlAwardUsd,
-            }
-          : null,
-      },
-    );
+    const fit = collegeFit(user, college);
 
     const entry = await tx.listEntry.create({
       data: {
         userId,
         collegeId,
-        category: fit.category,
+        // the column can't be empty; it is never read
+        category: fit.category ?? "MATCH",
         fitScore: fit.fitScore,
-        affordabilityRisk: fit.affordabilityRisk,
+        affordabilityRisk: fit.affordabilityRisk ?? undefined,
         signalsCompared: fit.signalsCompared,
         reason: fit.reason,
         position: user._count.listEntries,
       },
     });
 
-    return { ok: true as const, alreadyOnList: false, entry };
+    return { ok: true as const, alreadyOnList: false, entry: { ...entry, category: fit.category } };
   });
 
   if (result.ok && !result.alreadyOnList) {
@@ -121,14 +83,30 @@ export async function removeCollegeFromList(userId: string, collegeId: string) {
   return { ok: true as const, removedCount: deleted.count };
 }
 
+/** The list with each college's fit worked out now, not the copy saved when it was added. */
 export async function getListForUser(userId: string) {
-  return prisma.listEntry.findMany({
-    where: { userId },
-    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
-    include: {
-      college: { select: { id: true, slug: true, name: true, shortName: true, city: true, state: true, admitRate: true } },
-      round: true,
-    },
+  const [entries, fits] = await Promise.all([
+    prisma.listEntry.findMany({
+      where: { userId },
+      orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+      include: {
+        college: { select: { id: true, slug: true, name: true, shortName: true, city: true, state: true, admitRate: true } },
+        round: true,
+      },
+    }),
+    listFits(userId),
+  ]);
+  return entries.map((e) => {
+    const fit = fits.get(e.collegeId)!;
+    return {
+      ...e,
+      category: fit.category,
+      fitScore: fit.fitScore,
+      affordabilityRisk: fit.affordabilityRisk,
+      signalsCompared: fit.signalsCompared,
+      reason: fit.reason,
+      prompt: fit.prompt,
+    };
   });
 }
 
@@ -173,10 +151,17 @@ export async function setEntryRound(
   if (roundId) {
     const round = await prisma.collegeRound.findFirst({
       where: { id: roundId, collegeId },
-      select: { id: true },
     });
     if (!round) {
       return { ok: false as const, error: "round_not_found" as const };
+    }
+    const [user, entry] = await Promise.all([
+      prisma.user.findUnique({ where: { id: userId }, select: { timeZone: true } }),
+      prisma.listEntry.findUnique({ where: { userId_collegeId: { userId, collegeId } }, select: { roundId: true } }),
+    ]);
+    // A passed round can't be newly picked; one already saved stays.
+    if (entry?.roundId !== roundId && isPassed(round.deadlineAt, round.timeRule, round.collegeTimeZone, user?.timeZone || "UTC")) {
+      return { ok: false as const, error: "round_passed" as const };
     }
   }
   const res = await prisma.listEntry.updateMany({

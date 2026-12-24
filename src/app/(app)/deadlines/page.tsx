@@ -16,7 +16,7 @@ export default async function DeadlinesPage() {
   const suggested = deadlines.some(d => !d.completed && d.dueAt >= now)
     ? []
     : (await upcomingListRoundDeadlines(user.id, now, 3)).rows.map(d => ({
-        id: d.id, title: d.title, slug: d.slug, date: formatDeadline(d.dueAt, tz, tz),
+        id: d.id, title: d.title, slug: d.slug, date: formatDeadline(d.dueAt, d.sourceTimeZone, tz),
       }));
 
   const items: DeadlineItemProp[] = deadlines.map((d) => {

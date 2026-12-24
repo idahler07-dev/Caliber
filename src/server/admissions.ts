@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { isPassed } from "@/lib/deadlines";
 import type { EvaluationInput } from "@/lib/admissions/evaluation";
 
 /*
@@ -7,7 +8,7 @@ import type { EvaluationInput } from "@/lib/admissions/evaluation";
  */
 export async function loadAdmissionsSignals(userId: string) {
   const [entries, apps, essays] = await Promise.all([
-    prisma.listEntry.findMany({ where: { userId }, select: { collegeId: true, roundId: true } }),
+    prisma.listEntry.findMany({ where: { userId }, select: { collegeId: true, roundId: true, college: { select: { rounds: true } } } }),
     prisma.application.findMany({
       where: { userId },
       select: { items: { select: { done: true } } },
@@ -18,7 +19,13 @@ export async function loadAdmissionsSignals(userId: string) {
   return {
     listIds: entries.map((e) => e.collegeId),
     listCount: entries.length,
-    roundsPicked: entries.filter((e) => e.roundId).length,
+    // a college whose rounds have all passed has nothing left to pick
+    roundsPicked: entries.filter(
+      (e) =>
+        e.roundId ||
+        (e.college.rounds.length > 0 &&
+          e.college.rounds.every((r) => isPassed(r.deadlineAt, r.timeRule, r.collegeTimeZone, "UTC"))),
+    ).length,
     applicationsStarted: apps.length,
     checklistDone: items.filter((i) => i.done).length,
     checklistTotal: items.length,

@@ -3,7 +3,7 @@ import { formatInTimeZone } from "date-fns-tz";
 export type DigestSummary = {
   studentName: string;
   timeZone: string;
-  colleges: { name: string; category: string }[];
+  colleges: { name: string; category: string | null }[];
   applications: { college: string; status: string; done: number; total: number }[];
   deadlines: { title: string; dueAt: Date; college: string | null }[];
 };

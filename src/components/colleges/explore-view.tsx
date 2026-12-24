@@ -13,6 +13,7 @@ import { Check, ChevronDown, Close, RotateCcw, SearchLine as Search, Sliders } f
 import { Sheet } from "@/components/ui/overlays";
 import { SelectSheet, SELECT_TRIGGER, usePhone } from "@/components/ui/SelectSheet";
 import { CategoryTag, EmptyState } from "@/components/ui/states";
+import { FitPrompt } from "@/components/colleges/fit-prompt";
 import { formatAdmitRate } from "@/lib/college-format";
 import { eligibleIntlAward, intlCostOfAttendance } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -49,6 +50,7 @@ export type ExploreCollegeRow = {
   isfaaAccepted: boolean;
   cssFeeWaiverAvailable: boolean;
   fitCategory: FitCategory | null;
+  fitPrompt: string | null;
   affordabilityRisk: AffordabilityRisk | null;
 };
 
@@ -390,7 +392,7 @@ export function ExploreView({
                         </div>
                       </div>
                     </div>
-                    {isSignedIn ? <div role="cell">{c.fitCategory ? <CategoryTag category={c.fitCategory} /> : <span className="text-dis">—</span>}</div> : null}
+                    {isSignedIn ? <div role="cell">{c.fitCategory ? <CategoryTag category={c.fitCategory} /> : c.fitPrompt ? <FitPrompt prompt={c.fitPrompt} /> : <span className="text-dis">—</span>}</div> : null}
                     <div role="cell" className="num text-right text-sm font-medium text-ink">{formatAdmitRate(c.admitRate, c.openAdmission) ?? <span className="text-dis">—</span>}</div>
                     <div role="cell" className="text-[13px] leading-tight">
                       <span className={c.meetsFullNeedIntl ? "font-medium text-ink" : "text-ink-2"}>{aidPolicyShort(c.aidPolicy) ?? <span className="text-muted-foreground">{en.brand.notVerified}</span>}</span>
@@ -426,6 +428,7 @@ export function ExploreView({
                       <div><dt className="text-[13px] text-ink-2">Admit rate</dt><dd className="font-semibold">{formatAdmitRate(c.admitRate, c.openAdmission) ?? "—"}</dd></div>
                       <div className="pl-4"><dt className="text-[13px] text-ink-2">Est. net / yr</dt><dd className="font-semibold">{net == null ? "—" : usd(net)}</dd></div>
                     </dl>
+                    {c.fitPrompt ? <FitPrompt prompt={c.fitPrompt} className="mt-2 inline-flex min-h-11 items-center" /> : null}
                     {badges.length ? (
                       <div className="mt-3 flex flex-wrap gap-1">
                         {badges.map((b) => (

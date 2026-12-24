@@ -10,7 +10,7 @@ import {
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { profileStrength } from "@/server/profile-strength";
-import { evaluateCollegeFitDetailed } from "@/lib/admissions/suggestions";
+import { collegeFit } from "@/server/college-fit";
 import { daysLeft, resolveRoundDeadline, urgency } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
 import { resolveActiveTier } from "@/lib/tier";
@@ -95,52 +95,7 @@ export default async function CollegeDetailPage({
     hasApplication = Boolean(application);
 
     if (isSignedInOnboarded) {
-      const detailed = evaluateCollegeFitDetailed(
-        {
-          satScore: user.profile?.satTakenScore ?? null,
-          gpaNormalized4: user.profile?.gpaNormalized4 ?? null,
-          intendedMajor: user.profile?.intendedMajor ?? null,
-          budgetBand: user.profile?.budgetBand ?? null,
-          budgetUsd: user.profile?.budgetUsd ?? null,
-          country: user.profile?.country ?? null,
-          preferredSize: user.preference?.preferredSize ?? null,
-          preferredSetting: user.preference?.preferredSetting ?? null,
-          preferredRegions: user.preference?.preferredRegions ?? [],
-        },
-        {
-          id: college.id,
-          slug: college.slug,
-          name: college.name,
-          shortName: college.shortName,
-          city: college.city,
-          state: college.state,
-          region: college.region,
-          control: college.control,
-          setting: college.setting,
-          size: college.size,
-          admitRate: college.admitRate,
-          openAdmission: college.openAdmission,
-          sat25: college.sat25,
-          sat75: college.sat75,
-          gpaAvg: college.gpaAvg,
-          costOfAttendance: college.costOfAttendance,
-          tuitionInState: college.tuitionInState,
-          tuitionOutOfState: college.tuition,
-          roomBoardOnCampus: college.roomBoardOnCampus,
-          booksSupplies: college.booksSupplies,
-          testPolicy: college.testPolicy,
-          popularMajors: college.popularMajors,
-          aid: college.aid
-            ? {
-                intlAidPolicy: college.aid.intlAidPolicy,
-                meetsFullNeedIntl: college.aid.meetsFullNeedIntl,
-                meritAidIntl: college.aid.meritAidIntl,
-                isfaaAccepted: college.aid.isfaaAccepted,
-                avgIntlAwardUsd: college.aid.avgIntlAwardUsd,
-              }
-            : null,
-        },
-      );
+      const detailed = collegeFit(user, college);
 
       fitProp = {
         category: detailed.category,
@@ -148,6 +103,8 @@ export default async function CollegeDetailPage({
         affordabilityRisk: detailed.affordabilityRisk,
         signalsCompared: detailed.signalsCompared,
         reason: detailed.reason,
+        basis: detailed.basis,
+        prompt: detailed.prompt,
         parts: detailed.parts,
         whatWouldChange: detailed.whatWouldChange,
       };
@@ -224,6 +181,7 @@ export default async function CollegeDetailPage({
         isBinding: r.isBinding,
         isRestrictive: r.isRestrictive,
         deadlineDisplay: resolved.display,
+        dateLabel: formatInTimeZone(resolved.at, user ? studentTimeZone : resolved.effectiveTimeZone, "MMM d"),
         daysLeft: dLeft,
         urgency: urgency(dLeft),
       };

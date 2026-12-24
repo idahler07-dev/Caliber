@@ -15,6 +15,7 @@ import {
   type AffordabilityRiskKind,
   type FitCategoryKind,
 } from "@/components/ui/states";
+import { FitPrompt } from "@/components/colleges/fit-prompt";
 import {
   checkRoundConflicts,
   type RoundType,
@@ -27,6 +28,7 @@ export type ListRoundProp = {
   isBinding: boolean;
   isRestrictive: boolean;
   display: string;
+  passed: boolean;
 };
 
 export type ListItemProp = {
@@ -34,8 +36,9 @@ export type ListItemProp = {
   slug: string;
   name: string;
   location: string;
-  category: FitCategoryKind;
-  affordabilityRisk: AffordabilityRiskKind;
+  category: FitCategoryKind | null;
+  prompt: string | null;
+  affordabilityRisk: AffordabilityRiskKind | null;
   reason: string | null;
   roundId: string | null;
   rounds: ListRoundProp[];
@@ -54,7 +57,8 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
   const [items, setItems] = React.useState(initialItems);
 
   const counts = { REACH: 0, MATCH: 0, SAFETY: 0 };
-  for (const i of items) counts[i.category] += 1;
+  for (const i of items) if (i.category) counts[i.category] += 1;
+  const judged = counts.REACH + counts.MATCH + counts.SAFETY;
 
   const chosen = items.flatMap((i) => {
     const round = i.rounds.find((r) => r.id === i.roundId);
@@ -103,7 +107,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
     }
   }
 
-  const share = (n: number) => (items.length ? (n / items.length) * 100 : 0);
+  const share = (n: number) => (judged ? (n / judged) * 100 : 0);
   const KINDS = [
     /* The same red, yellow and green dots as the Reach, Match and Safety tags on each row. */
     ["REACH", "Reach", "bg-bad-dot"],
@@ -129,7 +133,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
             </div>
           ))}
         </div>
-        {items.length > 0 && (counts.SAFETY === 0 || counts.MATCH === 0) ? (
+        {judged > 0 && judged === items.length && (counts.SAFETY === 0 || counts.MATCH === 0) ? (
           <p className="flex items-center gap-2 border-t pt-3 text-[13px] text-ink-2">
             <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-warn-dot" />A balanced list has at least one Match and one Safety.
           </p>
@@ -151,7 +155,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
       <section aria-label="Colleges on your list" className="overflow-hidden rounded-[16px] border border-line bg-white">
         <ul className="divide-y">
           {items.map((item, index) => (
-            <li key={item.collegeId} className="grid items-center gap-x-5 gap-y-3 px-5 py-4 max-sm:px-4 xl:grid-cols-[minmax(0,1fr)_260px_auto]">
+            <li key={item.collegeId} id={`college-${item.slug}`} className="scroll-mt-24 grid items-center gap-x-5 gap-y-3 px-5 py-4 max-sm:px-4 xl:grid-cols-[minmax(0,1fr)_260px_auto]">
               <div className="flex min-w-0 items-start gap-3.5">
                 <CollegeLogo name={item.name} size={44} />
                 <div className="min-w-0 flex-1">
@@ -160,8 +164,8 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
                   </Link>
                   <p className="truncate text-[13px] leading-5 text-muted-foreground">{item.location}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <CategoryTag category={item.category} />
-                    <AffordabilityBadge risk={item.affordabilityRisk} />
+                    {item.category ? <CategoryTag category={item.category} /> : <FitPrompt prompt={item.prompt!} />}
+                    {item.affordabilityRisk ? <AffordabilityBadge risk={item.affordabilityRisk} /> : null}
                   </div>
                   {item.reason ? <p className="mt-2 text-[13px] leading-5 text-ink-2">{item.reason}</p> : null}
                 </div>
@@ -172,9 +176,10 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
                   <NativeSelect value={item.roundId ?? ""} onChange={(e) => chooseRound(item.collegeId, e.target.value)}>
                     <option value="">Choose a round</option>
                     {item.rounds.map((r) => (
-                      <option key={r.id} value={r.id}>
+                      <option key={r.id} value={r.id} disabled={r.passed && r.id !== item.roundId}>
                         {r.name}
-                        {r.isBinding ? " (binding)" : ""} · {r.display}
+                        {r.isBinding ? " (binding)" : ""}
+                        {r.passed ? " (passed)" : ""} · {r.display}
                       </option>
                     ))}
                   </NativeSelect>

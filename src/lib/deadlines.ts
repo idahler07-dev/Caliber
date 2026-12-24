@@ -122,6 +122,17 @@ export function resolveRoundDeadline(
   };
 }
 
+/** A round whose deadline has gone by can't be picked any more. */
+export function isPassed(
+  roundDate: Date,
+  timeRule: DeadlineTimeRuleKind,
+  collegeTimeZone: string,
+  studentTimeZone: string,
+  now = new Date(),
+): boolean {
+  return resolveRoundDeadline(roundDate, timeRule, collegeTimeZone, studentTimeZone).at.getTime() < now.getTime();
+}
+
 function calendarDayUtcMs(date: Date, timeZone: string): number {
   const ymd = formatInTimeZone(date, safeTimeZone(timeZone, "UTC"), "yyyy-MM-dd", {
     locale: enUS,

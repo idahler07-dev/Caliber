@@ -1,5 +1,6 @@
 "use client";
 
+import { FitPrompt } from "@/components/colleges/fit-prompt";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -56,10 +57,11 @@ export type CompareCollegeProp = {
   englishSummary: string;
   earliestDeadline: string;
   fit: {
-    category: FitCategory;
+    category: FitCategory | null;
+    prompt: string | null;
     fitScore: number | null;
     signalsCompared: number;
-    affordabilityRisk: AffordabilityRisk;
+    affordabilityRisk: AffordabilityRisk | null;
   };
 };
 
@@ -144,7 +146,7 @@ const DETAIL_ROWS: DetailRow[] = [
     render: (c) => (c.supplementCount !== null ? `${c.supplementCount} essay${c.supplementCount === 1 ? "" : "s"}` : en.brand.notVerified),
   },
   { id: "english", label: "English test", render: (c) => c.englishSummary },
-  { id: "deadline", label: "First deadline", render: (c) => c.earliestDeadline },
+  { id: "deadline", label: "Deadline", render: (c) => c.earliestDeadline },
 ];
 
 const frac = (rate: number | null) => {
@@ -192,7 +194,7 @@ function selectivity(p: number): string {
   return "Most get in";
 }
 
-const AID_VERDICT: Record<CompareCollegeProp["fit"]["affordabilityRisk"], { text: string; tone: Tone }> = {
+const AID_VERDICT: Record<NonNullable<CompareCollegeProp["fit"]["affordabilityRisk"]>, { text: string; tone: Tone }> = {
   LIKELY_AFFORDABLE: { text: "Aid likely covers it", tone: "ok" },
   DEPENDS_ON_FULL_AID: { text: "Only with full aid", tone: "warn" },
   BUDGET_STRETCH: { text: "Over budget", tone: "bad" },
@@ -279,10 +281,10 @@ function keyFact(row: KeyRow, c: CompareCollegeProp, you: number | null, best: B
     return { value: `${lo}–${hi}`, range: { lo, hi }, verdict: satVerdict(lo, hi, you) };
   }
   /* Aid: the verdict is the answer, the college's policy the note under it. */
-  const verdict = AID_VERDICT[c.fit.affordabilityRisk];
+  const verdict = c.fit.affordabilityRisk ? AID_VERDICT[c.fit.affordabilityRisk] : null;
   return {
-    value: verdict.text,
-    tone: verdict.tone,
+    value: verdict?.text ?? "Set your budget",
+    tone: verdict?.tone,
     note: c.intlAidPolicy === "UNKNOWN" ? `Aid policy ${en.brand.notVerified.toLowerCase()}` : formatAidPolicy(c.intlAidPolicy),
   };
 }
@@ -506,7 +508,7 @@ function CompareColumns({ colleges, onRemove, you, best, min }: LayoutProps) {
                 </Link>
                 <div className="mt-0.5 truncate text-[13px] font-normal text-muted-foreground">{c.location}</div>
               </div>
-              <CategoryTag category={c.fit.category} className="mt-auto" />
+              {c.fit.category ? <CategoryTag category={c.fit.category} className="mt-auto" /> : <FitPrompt prompt={c.fit.prompt!} className="mt-auto" />}
               <RemoveButton c={c} onRemove={onRemove} className="absolute -top-1 -right-1" />
             </div>
           ))}
@@ -683,7 +685,7 @@ function CompareStack({ colleges, onRemove, you, best, min }: LayoutProps) {
               </Link>
               <div className="truncate text-[13px] text-muted-foreground">{c.location}</div>
             </div>
-            <CategoryTag category={c.fit.category} className="h-5 px-1.5 text-[12px]" />
+            {c.fit.category ? <CategoryTag category={c.fit.category} className="h-5 px-1.5 text-[12px]" /> : <FitPrompt prompt={c.fit.prompt!} className="shrink-0 text-[12px]" />}
             <RemoveButton c={c} onRemove={onRemove} className="-mr-1.5" />
           </li>
         ))}
