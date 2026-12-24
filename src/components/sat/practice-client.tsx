@@ -45,15 +45,18 @@ function MatchCount({ query }: { query: string }) {
   return matches === 1 ? "1 question matches" : `${matches.toLocaleString("en-US")} questions match`;
 }
 
-export function PracticeClient({ initial, restore }: { initial: PracticeOptions; restore: boolean }) {
+export function PracticeClient({ initial, restore, setup }: { initial: PracticeOptions; restore: boolean; setup: boolean }) {
   const [options, setOptions] = React.useState(initial);
   const [ready, setReady] = React.useState(false);
-  const [playing, setPlaying] = React.useState(initial.skills.length > 0);
+  const [playing, setPlaying] = React.useState(!setup && initial.skills.length > 0);
   const { skills, section, difficulty, status, source: bankSource, count: setSize, excludeBluebook } = options;
   const available = SKILLS.filter((s) => section === "mixed" || section === s.section);
   const selected = available.filter((s) => skills.includes(s.slug));
   const query = practiceQuery(options);
+  // Existing skill links launch directly. A refresh while choosing topics must keep the form open.
+  if (skills.length && !playing) query.set("setup", "1");
   const url = query.toString();
+  query.delete("setup");
   if (section !== "mixed") query.set("skills", (selected.length ? selected : available).map((s) => s.slug).join(","));
   query.delete("section");
   query.delete("count");

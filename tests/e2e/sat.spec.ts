@@ -208,6 +208,26 @@ test.describe("SAT pages", () => {
   test.beforeEach(reset);
   test.afterAll(reset);
 
+  test("mixed practice topics and match count survive a setup reload", async ({ page }) => {
+    await page.goto("/sat/practice");
+    await expect(page.getByRole("button", { name: "Start practice" })).toBeEnabled();
+    const topics = page.locator("summary").filter({ hasText: "Topics" });
+    await topics.click();
+    for (const name of ["Craft and Structure", "Algebra"]) {
+      await page.getByRole("checkbox", { name, exact: true }).check();
+    }
+    await expect(page).toHaveURL(/skills=craft-structure%2Calgebra.*setup=1/);
+    await page.reload();
+    await expect(page.getByTestId("player")).toHaveCount(0);
+    await expect(topics).toContainText("2 selected");
+    const count = async (skill: string) => {
+      const response = await page.request.get("/api/sat/questions?matches=1&skill=" + skill);
+      return (await response.json()).matches as number;
+    };
+    const total = await count("craft-structure") + await count("algebra");
+    await expect(page.getByText(total.toLocaleString("en-US") + " questions match", { exact: true })).toBeVisible();
+  });
+
   test("practice flow: start, hint, check, explanation", async ({ page }) => {
     await page.goto("/sat/practice");
     await page.getByRole("button", { name: "Start practice" }).click();
