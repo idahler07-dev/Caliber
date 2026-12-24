@@ -6,7 +6,7 @@ import { BluebookSprDirections, BluebookSprInput } from "./BluebookSprInput";
 import { BluebookPassage, type Annotation } from "./BluebookPassage";
 import { BluebookReferenceModal } from "./BluebookReferenceModal";
 import "./bluebook.css";
-import { Flag, Pencil, Strikethrough } from "@/components/ui/icons";
+import { Bookmark, Pencil } from "@/components/ui/icons";
 import { MathText } from "@/components/sat/math-text";
 import { isRichSatHtml } from "@/lib/sat/rich-html";
 
@@ -151,9 +151,14 @@ export function BluebookExamShell({
     if (untimed || fiveMinShownRef.current || secondsLeft > 300 || secondsLeft <= 0) return;
     fiveMinShownRef.current = true;
     setFiveMinNotice(true);
+  }, [secondsLeft, untimed]);
+
+  // Subsequent one-second clock ticks must not cancel the dismissal timer.
+  useEffect(() => {
+    if (!fiveMinNotice) return;
     const id = window.setTimeout(() => setFiveMinNotice(false), 6000);
     return () => window.clearTimeout(id);
-  }, [secondsLeft, untimed]);
+  }, [fiveMinNotice]);
 
   // Close only the topmost overlay on Escape
   useEffect(() => {
@@ -336,7 +341,10 @@ export function BluebookExamShell({
       {/* ================= TOP BAR ================= */}
       <header className="bb-topbar">
         <div className="bb-topbar-left">
-          <div className="bb-section-title">{module.sectionTitle}</div>
+          <div className="bb-section-title">
+            <span className="bb-full-title">{module.sectionTitle}</span>
+            <span className="bb-compact-title">{module.sectionTitle.replace(/^Section [12], /, "").replace("Reading and Writing", "Reading")}</span>
+          </div>
           <button
             type="button"
             className="bb-directions-btn"
@@ -486,7 +494,9 @@ export function BluebookExamShell({
       </header>
 
 
-      <div className="bb-practice-banner">Caliber timed practice</div>
+      <div className="bb-dashed-strip" aria-hidden="true" />
+      <div className="bb-practice-banner">THIS IS A PRACTICE TEST</div>
+      {error && stage !== "review" && <div className="px-4 py-2 text-center text-sm" role="alert">{error}</div>}
 
       {fiveMinNotice && (
         <div className="bb-time-notice" role="status">
@@ -706,7 +716,7 @@ export function BluebookExamShell({
                   aria-pressed={isFlagged}
                   onClick={handleToggleFlag}
                 >
-                  <Flag className="size-4" filled={isFlagged} aria-hidden="true" />
+                  <Bookmark className="size-4" filled={isFlagged} aria-hidden="true" />
                   <span>Mark for Review</span>
                 </button>
               </div>
@@ -719,8 +729,7 @@ export function BluebookExamShell({
                   aria-label="Toggle Option Eliminator"
                   onClick={() => setElimMode((m) => !m)}
                 >
-                  <Strikethrough className="size-4" aria-hidden="true" />
-                  <span>Eliminate</span>
+                  ABC
                 </button>
               )}
             </div>
@@ -779,6 +788,7 @@ export function BluebookExamShell({
 
 
       {/* ================= BOTTOM BAR & NAVIGATOR ================= */}
+      <div className="bb-dashed-strip" aria-hidden="true" />
       <footer className="bb-bottombar">
         <div className="bb-student-name">{studentName}</div>
 

@@ -271,7 +271,7 @@ export function PracticeClient({ userId, initial, restore, setup, start }: { use
             disabled={!ready}
             aria-label="Start practice"
             onClick={() => setPlaying(true)}
-            className="w-full transition-transform disabled:text-ink-2 sm:w-auto sm:min-w-36"
+            className="w-full transition-transform! disabled:bg-ink-2 disabled:text-on-action sm:w-auto sm:min-w-36"
           >
             Start
           </Button>
