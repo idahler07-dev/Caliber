@@ -46,7 +46,7 @@ function MatchCount({ query }: { query: string }) {
   return matches === 1 ? "1 question matches" : `${matches.toLocaleString("en-US")} questions match`;
 }
 
-export function PracticeClient({ initial, restore, setup, start }: { initial: PracticeOptions; restore: boolean; setup: boolean; start: boolean }) {
+export function PracticeClient({ userId, initial, restore, setup, start }: { userId: string; initial: PracticeOptions; restore: boolean; setup: boolean; start: boolean }) {
   const [options, setOptions] = React.useState(initial);
   const [ready, setReady] = React.useState(false);
   const [playing, setPlaying] = React.useState(!setup && (start || initial.skills.length > 0));
@@ -110,6 +110,7 @@ export function PracticeClient({ initial, restore, setup, start }: { initial: Pr
     return (
       <QuestionPlayer
         key={`${skills.join(",") || "all"}-${bankSource}-${difficulty.join(",") || "any"}-${status}-${excludeBluebook ? "nobb" : "allbb"}-${setSize}`}
+        userId={userId}
         mode="PRACTICE"
         layout="focus"
         onExit={() => setPlaying(false)}
@@ -277,34 +278,5 @@ export function PracticeClient({ initial, restore, setup, start }: { initial: Pr
         </div>
       </section>
     </MotionConfig>
-  );
-}
-
-export function ReviewClient() {
-  const source = React.useCallback(async () => {
-    const r = await fetch("/api/sat/review");
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error("load");
-    return { questions: (d.queue as { question: PlayerQuestion }[]).map((x) => x.question) };
-  }, []);
-  return (
-    <QuestionPlayer
-      mode="REVIEW"
-      source={source}
-      onEmpty={
-        <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]" data-testid="review-empty">
-          <EmptyState
-            art="done"
-            title="Nothing to review right now"
-            line="Missed questions come back after 1, 3, 7 and 21 days, so they stick."
-            action={
-              <Button asChild variant="secondary">
-                <Link href="/sat/practice">Practice a few</Link>
-              </Button>
-            }
-          />
-        </div>
-      }
-    />
   );
 }
