@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Kbd, NativeSelect } from "@/components/ui/controls";
 import { EmptyState } from "@/components/ui/feedback";
@@ -56,6 +56,58 @@ function Context({ card }: { card: VocabCard }) {
     </>
   );
 }
+
+const DeckCard = React.forwardRef<HTMLButtonElement, {
+  card: VocabCard;
+  idx: number;
+  count: number;
+  flipped: boolean;
+  onFlip: () => void;
+}>(function DeckCard({ card, idx, count, flipped, onFlip }, ref) {
+  // Only the incoming card is interactive during the outgoing slide.
+  const present = useIsPresent();
+  return (
+    <motion.button
+      ref={ref}
+      inert={!present}
+      type="button"
+      data-testid={present ? "vocab-card" : undefined}
+      data-vocab-card
+      onClick={onFlip}
+      variants={{ leave: (slide: number) => ({
+        x: slide * 48, rotate: slide * 4, opacity: 0, zIndex: 1, pointerEvents: "none",
+        transition: { duration: slide ? 0.2 : 0, ease: EASE },
+      }) }}
+      exit="leave"
+      aria-label={flipped ? [card.word, card.definition, card.contextSentence, card.synonyms.join(", "), "Show word"].join(". ") : [card.word, card.partOfSpeech, "Show meaning"].join(". ")}
+      className="relative block w-full cursor-pointer text-left [perspective:1200px]"
+    >
+      {count > 1 && <span className="absolute inset-x-2 top-4 -bottom-2 rounded-[20px] border border-line bg-white shadow-sm" />}
+      <span
+        className="relative grid min-h-[300px] [transform-style:preserve-3d] motion-safe:transition-transform motion-safe:duration-[240ms] sm:min-h-[340px]"
+        style={{ transform: flipped ? "rotateY(180deg)" : "none" }}
+      >
+        <span aria-hidden={flipped} className="col-start-1 row-start-1 flex flex-col items-center justify-between rounded-[20px] border border-line bg-white p-5 text-center backface-hidden sm:p-7">
+          <span className="flex w-full justify-between gap-2 text-label text-ink-muted">
+            <span>{card.category}</span>
+            <span className="shrink-0 tabular-nums">{idx + 1} of {count}</span>
+          </span>
+          <span>
+            <span className="block text-[32px] leading-10 font-medium tracking-tight text-ink [overflow-wrap:anywhere]">{card.word}</span>
+            <span className="mt-1 block text-sm text-ink-muted">{card.partOfSpeech}</span>
+          </span>
+          <span className="text-label text-ink-muted">Show meaning</span>
+        </span>
+        <span aria-hidden={!flipped} className="col-start-1 row-start-1 flex flex-col justify-center gap-3 rounded-[20px] border border-line bg-white p-5 text-ink-muted backface-hidden [transform:rotateY(180deg)] sm:gap-4 sm:p-7">
+          <span className="text-sm"><span className="font-medium text-ink">{card.word}</span> · {card.partOfSpeech}</span>
+          <span className="text-lead font-semibold tracking-tight text-ink">{card.definition}</span>
+          <span className="text-body"><Context card={card} /></span>
+          <span className="text-label">Also: {card.synonyms.join(", ")}</span>
+        </span>
+      </span>
+    </motion.button>
+  );
+});
 
 export function VocabDeck() {
   const [mastery, setMastery] = React.useState<MasteryMap>({});
@@ -167,44 +219,7 @@ export function VocabDeck() {
       <div className="relative">
         <AnimatePresence initial={false} mode="popLayout" custom={reduced ? 0 : direction}>
           {card && (
-            <motion.button
-              key={card.id}
-              type="button"
-              data-testid="vocab-card"
-              data-vocab-card
-              onClick={() => setFlipped(f => !f)}
-              variants={{ leave: (slide: number) => ({
-                x: slide * 48, rotate: slide * 4, opacity: 0, zIndex: 1, pointerEvents: "none",
-                transition: { duration: slide ? 0.2 : 0, ease: EASE },
-              }) }}
-              exit="leave"
-              aria-label={flipped ? [card.word, card.definition, card.contextSentence, card.synonyms.join(", "), "Show word"].join(". ") : [card.word, card.partOfSpeech, "Show meaning"].join(". ")}
-              className="relative block w-full cursor-pointer text-left [perspective:1200px]"
-            >
-              {cards.length > 1 && <span className="absolute inset-x-2 top-4 -bottom-2 rounded-[20px] border border-line bg-white shadow-sm" />}
-              <span
-                className="relative grid min-h-[300px] [transform-style:preserve-3d] motion-safe:transition-transform motion-safe:duration-[240ms] sm:min-h-[340px]"
-                style={{ transform: flipped ? "rotateY(180deg)" : "none" }}
-              >
-                <span aria-hidden={flipped} className="col-start-1 row-start-1 flex flex-col items-center justify-between rounded-[20px] border border-line bg-white p-5 text-center backface-hidden sm:p-7">
-                  <span className="flex w-full justify-between gap-2 text-label text-ink-muted">
-                    <span>{card.category}</span>
-                    <span className="shrink-0 tabular-nums">{idx + 1} of {cards.length}</span>
-                  </span>
-                  <span>
-                    <span className="block text-[32px] leading-10 font-medium tracking-tight text-ink [overflow-wrap:anywhere]">{card.word}</span>
-                    <span className="mt-1 block text-sm text-ink-muted">{card.partOfSpeech}</span>
-                  </span>
-                  <span className="text-label text-ink-muted">Show meaning</span>
-                </span>
-                <span aria-hidden={!flipped} className="col-start-1 row-start-1 flex flex-col justify-center gap-3 rounded-[20px] border border-line bg-white p-5 text-ink-muted backface-hidden [transform:rotateY(180deg)] sm:gap-4 sm:p-7">
-                  <span className="text-sm"><span className="font-medium text-ink">{card.word}</span> · {card.partOfSpeech}</span>
-                  <span className="text-lead font-semibold tracking-tight text-ink">{card.definition}</span>
-                  <span className="text-body"><Context card={card} /></span>
-                  <span className="text-label">Also: {card.synonyms.join(", ")}</span>
-                </span>
-              </span>
-            </motion.button>
+            <DeckCard key={card.id} card={card} count={cards.length} idx={idx} flipped={flipped} onFlip={() => setFlipped(f => !f)} />
           )}
         </AnimatePresence>
         {done ? (
