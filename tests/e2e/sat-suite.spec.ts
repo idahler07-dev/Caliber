@@ -91,7 +91,8 @@ test("practice: filters, mark for review and cross out", async ({ page }) => {
   // Exit goes back to the setup; a new level starts a fresh full-screen set
   await page.getByRole("button", { name: "Exit" }).click();
   await expect(page.getByTestId("player")).toBeHidden();
-  await page.getByLabel("Level").selectOption("3");
+  await page.getByRole("button", { name: "Hard", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Hard", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Start practice" }).click();
   await expect(page.getByTestId("player")).toBeVisible();
 });

@@ -64,6 +64,8 @@ test.describe("SAT", () => {
       if (!d.correct) { wrong = d; break; }
     }
     expect(wrong).not.toBeNull();
+    const missed = await request.get("/api/sat/questions?matches=1&skill=algebra&status=missed");
+    expect(await missed.json()).toEqual({ matches: 1 });
     expect((await request.post("/api/sat/error-cause", { data: { attemptId: wrong!.attemptId, cause: "careless" } })).status()).toBe(200);
     expect((await request.post("/api/sat/error-cause", { data: { attemptId: wrong!.attemptId, cause: "nonsense" } })).status()).toBe(400);
     // a missed question is queued for review in 1 day, so not due yet

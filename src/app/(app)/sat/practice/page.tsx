@@ -1,31 +1,19 @@
 import { PageHeader } from "@/components/ui/layout";
 import { PracticeClient } from "@/components/sat/practice-client";
-import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
-import { SKILL_SLUGS } from "@/lib/sat/skills";
+import { parsePracticeOptions } from "@/lib/sat/practice-options";
 
 export const metadata = { title: "SAT practice" };
 
 export default async function PracticePage({
   searchParams,
 }: {
-  searchParams: Promise<{ skill?: string; skills?: string; source?: string; difficulty?: string; status?: string; excludeBluebook?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { skill, skills, source, difficulty, status, excludeBluebook } = await searchParams;
-  const parsedSource: BankSource = source === "cb" || source === "caliber" ? source : "all";
-  const parsedSkills = (skills ?? skill ?? "").split(",").filter((s) => SKILL_SLUGS.includes(s));
-  const parsedDiff = [...new Set((difficulty ?? "").split(",").map(Number).filter((d) => d === 1 || d === 2 || d === 3))];
-  const parsedStatus: BankStatus = status === "unseen" || status === "missed" ? status : "all";
-  const parsedExcludeBluebook = excludeBluebook === "1" || excludeBluebook === "true";
+  const params = await searchParams;
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Prepare · SAT" title="Practice" />
-      <PracticeClient
-        initialSkills={parsedSkills}
-        initialSource={parsedSource}
-        initialDifficulty={parsedDiff}
-        initialStatus={parsedStatus}
-        initialExcludeBluebook={parsedExcludeBluebook}
-      />
+      <PageHeader title="Practice" />
+      <PracticeClient initial={parsePracticeOptions(params)} restore={!Object.keys(params).length} />
     </div>
   );
 }

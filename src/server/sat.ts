@@ -206,13 +206,9 @@ export async function bankProgress(userId: string) {
   return out;
 }
 
-/** Next practice questions: unseen first, then those missed most recently, never test-only ones. */
-export async function nextQuestions(
-  userId: string,
-  skill: string | string[] | null,
-  count: number,
-  opts: { source?: BankSource; difficulty?: number | number[] | null; status?: BankStatus; excludeBluebook?: boolean } = {},
-) {
+type PracticeFilters = { source?: BankSource; difficulty?: number | number[] | null; status?: BankStatus; excludeBluebook?: boolean };
+
+async function practiceCandidates(userId: string, skill: string | string[] | null, opts: PracticeFilters, countOnly: boolean) {
   await ensureBank();
   const source = opts.source ?? "all";
   const status = opts.status ?? "all";
@@ -228,6 +224,7 @@ export async function nextQuestions(
   };
   const raw = await prisma.satQuestion.findMany({ where, select: { id: true, ref: true } });
   const all = excludeBluebook ? raw.filter((q) => !isActiveBluebookRef(q.ref)) : raw;
+  if (countOnly && status === "all") return all;
   const seen = await prisma.satAttempt.findMany({
     where: { userId, questionId: { in: all.map((q) => q.id) } },
     orderBy: { createdAt: "desc" },
@@ -240,6 +237,21 @@ export async function nextQuestions(
   const right = shuffle(all.filter((q) => lastResult.get(q.id) === true));
   const ordered = status === "unseen" ? unseen : status === "missed" ? missed : [...unseen, ...missed, ...right];
 
+  return ordered;
+}
+
+export async function countPracticeMatches(userId: string, skills: string[], opts: PracticeFilters) {
+  return (await practiceCandidates(userId, skills, opts, true)).length;
+}
+
+/** Next practice questions: unseen first, then those missed most recently, never test-only ones. */
+export async function nextQuestions(
+  userId: string,
+  skill: string | string[] | null,
+  count: number,
+  opts: PracticeFilters = {},
+) {
+  const ordered = await practiceCandidates(userId, skill, opts, false);
   const picked: PublicQuestion[] = [];
   const batchSize = Math.max(count + 20, 40);
   for (let offset = 0; offset < ordered.length && picked.length < count; offset += batchSize) {

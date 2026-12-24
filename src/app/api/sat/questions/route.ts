@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
 import { SKILL_SLUGS } from "@/lib/sat/skills";
-import { nextQuestions, practiceQuota } from "@/server/sat";
+import { countPracticeMatches, nextQuestions, practiceQuota } from "@/server/sat";
 
 export async function GET(request: Request) {
   const session = await auth();
@@ -17,6 +17,10 @@ export async function GET(request: Request) {
   const status: BankStatus = stRaw === "unseen" || stRaw === "missed" ? stRaw : "all";
   const bbRaw = url.searchParams.get("excludeBluebook");
   const excludeBluebook = bbRaw === "1" || bbRaw === "true";
+  if (url.searchParams.get("matches") === "1") {
+    const matches = await countPracticeMatches(session.user.id, skills, { source, difficulty, status, excludeBluebook });
+    return NextResponse.json({ matches });
+  }
   const n = Math.min(100, Math.max(1, Number(url.searchParams.get("count") ?? 20) || 20));
   const quota = await practiceQuota(session.user.id);
   if (quota.left <= 0) return NextResponse.json({ error: "daily_limit", quota }, { status: 402 });
