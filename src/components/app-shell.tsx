@@ -5,7 +5,7 @@
  *
  * 1280+: a 248px sidebar on the paper and the page in an inset panel
  *   (margin 8 8 8 0, radius 20, surface, hairline), which scrolls on its own.
- *   The sidebar can collapse to a 64px rail (kept in localStorage, Cmd/Ctrl+\).
+ *   The sidebar can collapse to a 72px rail (kept in localStorage, Cmd/Ctrl+\).
  * 768 to 1279: the rail and the inset panel; the rail opens to the full sidebar on request.
  * Under 768: no panel. A 56px top bar (title or back link, search, avatar),
  *   the content on the surface, and a five-tab bottom bar.
@@ -19,7 +19,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
   CreditCard,
-  Flag,
   Database,
   LogOut,
   Settings,
@@ -30,7 +29,10 @@ import {
 } from "@/components/ui/icons";
 import type { Icon as IconType } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/controls";
-import { Home, Campus, Checklist, Pen, Coin, Book, Chat as CalGlyph, Search } from "@/components/icons/navigation";
+import { Plus, Search } from "@/components/icons/navigation";
+import { PLACES, PhoneTabs, PlacePages, SideNav, Tip, isMatch, useNavPath } from "@/components/app-nav";
+import { Cal } from "@/components/ui/cal";
+import { APP_MOTION, EASE_APP } from "@/lib/motion";
 import { useCalArrival } from "@/components/ui/use-cal-arrival";
 import { CaliberLogo, CaliberMark } from "@/components/ui/logo";
 import { ToolTile } from "@/components/landing/tool-tile";
@@ -47,83 +49,21 @@ export type AppShellUser = {
   classOf?: number | null;
 };
 
-type NavSubItem = { href: string; label: string };
-type NavItem = {
-  href: string;
-  label: string;
-  icon: IconType;
-  matchPrefix: string[];
-  children?: NavSubItem[];
-};
-
-const GROUP_ONE: NavItem[] = [
-  { href: "/home", label: "Home", icon: Home, matchPrefix: ["/home"] },
-  {
-    href: "/colleges/explore",
-    label: "Colleges",
-    icon: Campus,
-    matchPrefix: ["/colleges"],
-    children: [
-      { href: "/colleges/explore", label: "Explore" },
-      { href: "/colleges/list", label: "My list" },
-      { href: "/colleges/compare", label: "Compare" },
-    ],
-  },
-  {
-    href: "/applications",
-    label: "Applications",
-    icon: Checklist,
-    matchPrefix: ["/applications", "/deadlines"],
-    children: [
-      { href: "/applications", label: "Tracker" },
-      { href: "/deadlines", label: "Deadlines" },
-    ],
-  },
-  { href: "/essays", label: "Essays", icon: Pen, matchPrefix: ["/essays"] },
-  { href: "/money", label: "Money & aid", icon: Coin, matchPrefix: ["/money"] },
-];
-
-const GROUP_TWO: NavItem[] = [
-  {
-    href: "/sat",
-    label: "SAT",
-    icon: Book,
-    matchPrefix: ["/sat"],
-    children: [
-      { href: "/sat", label: "Overview" },
-      { href: "/sat/bank", label: "Question bank" },
-      { href: "/sat/tests", label: "Practice tests" },
-      { href: "/sat/review", label: "Review" },
-      { href: "/sat/vocab", label: "Vocab" },
-      { href: "/sat/progress", label: "Progress" },
-    ],
-  },
-  { href: "/cal", label: "Cal", icon: CalGlyph, matchPrefix: ["/cal"] },
-];
-
-const PHONE_TABS: NavItem[] = [
-  { href: "/home", label: "Home", icon: Home, matchPrefix: ["/home"] },
-  { href: "/colleges/explore", label: "Colleges", icon: Campus, matchPrefix: ["/colleges"] },
-  { href: "/applications", label: "Apply", icon: Checklist, matchPrefix: ["/applications", "/deadlines", "/essays", "/money"] },
-  { href: "/sat", label: "SAT", icon: Book, matchPrefix: ["/sat"] },
-  { href: "/cal", label: "Cal", icon: CalGlyph, matchPrefix: ["/cal"] },
-];
-
 /* [prefix, page title, parent label, parent href]. A parent makes the page depth 2. */
 const TITLES: [string, string, string?, string?][] = [
   ["/colleges/explore", "Explore"],
   ["/colleges/list", "My list"],
-  ["/colleges/compare", "Compare"],
+  ["/colleges/compare", "Compare", "My list", "/colleges/list"],
   ["/colleges/", "College", "Explore", "/colleges/explore"],
   ["/colleges", "Colleges"],
-  ["/applications", "Applications"],
+  ["/applications", "Tracker"],
   ["/deadlines", "Deadlines"],
-  ["/money", "Money & aid"],
-  ["/sat/bank", "Question bank"],
-  ["/sat/practice", "Focus practice"],
-  ["/sat/tests/", "Practice test", "Practice tests", "/sat/tests"],
-  ["/sat/tests", "Practice tests"],
-  ["/sat/review", "Review"],
+  ["/money", "Money"],
+  ["/sat/bank", "Bank"],
+  ["/sat/practice", "Focus practice", "SAT", "/sat"],
+  ["/sat/tests/", "Practice test", "Tests", "/sat/tests"],
+  ["/sat/tests", "Tests"],
+  ["/sat/review", "Review", "SAT", "/sat"],
   ["/sat/progress", "Progress"],
   ["/sat/official", "Official questions", "SAT", "/sat"],
   ["/sat/vocab", "Vocab", "SAT", "/sat"],
@@ -146,11 +86,14 @@ function titleFor(pathname: string) {
 }
 
 const QUICK_LINKS: Hit[] = [
-  ...[...GROUP_ONE, ...GROUP_TWO].flatMap((i) =>
+  ...PLACES.flatMap((i) =>
     i.children
       ? i.children.map((c) => ({ href: c.href, label: `${i.label}: ${c.label}`, group: "Pages" as const }))
       : [{ href: i.href, label: i.label, group: "Pages" as const }],
   ),
+  { href: "/colleges/compare", label: "Colleges: Compare", group: "Pages" },
+  { href: "/sat/review", label: "SAT: Review", group: "Pages" },
+  { href: "/sat/vocab", label: "SAT: Vocab", group: "Pages" },
   { href: "/sat/practice", label: "SAT: Focus practice", group: "Pages" },
   { href: "/settings", label: "Settings", group: "Pages" },
   { href: "/settings/plan", label: "Plan & billing", group: "Pages" },
@@ -162,11 +105,9 @@ const QUICK_LINKS: Hit[] = [
 type Hit = { href: string; label: string; group: "Pages" | "Tools" | "Colleges" | "Recent"; tool?: ToolId; line?: string };
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
-const GENTLE = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
+const OPEN = { duration: APP_MOTION.open, ease: EASE_APP };
 
-function isMatch(pathname: string, prefixes: string[]): boolean {
-  return prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-}
+const inAccount = (pathname: string) => isMatch(pathname, ["/profile", "/settings"]);
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -225,6 +166,7 @@ function useScrollTop(panel: React.RefObject<HTMLDivElement | null>, pathname: s
 
 export function AppShell({ user, children }: { user: AppShellUser; children: React.ReactNode }) {
   const pathname = usePathname();
+  const { path, onGo } = useNavPath(pathname);
   useCalArrival(pathname);
   const [userCollapsed, toggleWide] = useCollapsed();
   const wide = useWide();
@@ -307,7 +249,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
             onClick={() => setSheetOpen(true)}
             className="press grid size-11 cursor-pointer place-items-center rounded-full"
           >
-            <AvatarDot initials={initials} size={32} />
+            <AvatarDot initials={initials} size={32} on={inAccount(pathname)} />
           </button>
         </div>
       </header>
@@ -319,8 +261,9 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
           user={user}
           initials={initials}
           pathname={pathname}
+          path={path}
+          onGo={onGo}
           rail={rail}
-          canExpand
           onToggle={toggleCollapsed}
           onSearch={() => setPaletteOpen(true)}
         />
@@ -351,10 +294,10 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
             {isMatch(pathname, ["/cal", "/home", "/settings", "/sat/tests"]) ? null : (
             <Link
               href="/cal"
-              className="press ml-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white no-underline motion-safe:transition-colors hover:bg-action-hover"
+              className="nav-press ml-auto inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface pr-3.5 pl-2 text-[14px] leading-5 font-semibold text-ink no-underline hover:bg-surface-2"
             >
               <span data-cal-place="dock" className="grid">
-                <CalGlyph className="size-5" aria-hidden="true" />
+                <Cal size={22} shadow={false} />
               </span>
               Ask Cal
             </Link>
@@ -362,40 +305,13 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
           </div>
 
           <main id="main" className="mx-auto w-full max-w-[1200px] min-w-0 px-5 pb-[calc(80px+env(safe-area-inset-bottom))] md:px-6 md:pb-16 xl:px-10">
+            <PlacePages pathname={pathname} path={path} onGo={onGo} />
             {children}
           </main>
         </div>
       </div>
 
-      {/* Phone bottom tabs (<768) */}
-      <nav
-        aria-label="Tabs"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line-subtle bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur-[16px] md:hidden"
-      >
-        <ul className="grid grid-cols-5">
-          {PHONE_TABS.map((tab) => {
-            const active = isMatch(pathname, tab.matchPrefix);
-            const Icon = tab.icon;
-            return (
-              <li key={tab.href}>
-                <Link
-                  href={tab.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "group/tab relative flex h-14 flex-col items-center justify-center gap-0.5 text-[12px] leading-4 max-[360px]:text-[11px] no-underline transition-colors duration-150",
-                    active ? "font-semibold text-ink" : "font-medium text-ink-muted",
-                  )}
-                >
-                  <span data-cal-place={tab.href === "/cal" && !isMatch(pathname, ["/cal", "/home"]) ? "dock" : undefined} className="grid">
-                    <Icon filled={active} className="size-6 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-active/tab:scale-95" aria-hidden="true" />
-                  </span>
-                  <span>{tab.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <PhoneTabs pathname={pathname} path={path} onGo={onGo} />
 
       <AccountSheet open={sheetOpen} onClose={() => setSheetOpen(false)} user={user} />
       <QuickSwitcher open={paletteOpen} setOpen={setPaletteOpen} isAdmin={user.role === "ADMIN"} />
@@ -403,11 +319,12 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
   );
 }
 
-function AvatarDot({ initials, size }: { initials: string; size: 28 | 32 }) {
+function AvatarDot({ initials, size, on = false }: { initials: string; size: 28 | 32; on?: boolean }) {
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-surface-2 font-semibold text-ink shadow-[inset_0_0_0_1px_var(--line)]",
+        "grid shrink-0 place-items-center rounded-full font-semibold text-ink",
+        on ? "bg-[var(--nav-here)] shadow-[inset_0_0_0_2px_var(--brand)]" : "bg-surface-3",
         size === 28 ? "size-7 text-[11px]" : "size-8 text-xs",
       )}
       aria-hidden="true"
@@ -417,22 +334,33 @@ function AvatarDot({ initials, size }: { initials: string; size: 28 | 32 }) {
   );
 }
 
-/* ---------- Sidebar (248) and rail (64) ---------- */
+/*
+ * ---------- Sidebar (248) and rail (72) ----------
+ * One grid: 12px of margin, 12px inside each row, a 24px icon, 12px, then the
+ * label. Icons sit on one line at 36 and every label starts at 60. The rail is
+ * the same grid without the labels, so no icon moves when it closes.
+ */
+
+const SIDE_ROW =
+  "nav-press flex w-full origin-[24px_50%] cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-[14px] leading-5 no-underline";
+const SIDE_HOVER = "hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)] hover:text-ink";
 
 function Sidebar({
   user,
   initials,
   pathname,
+  path,
+  onGo,
   rail,
-  canExpand,
   onToggle,
   onSearch,
 }: {
   user: AppShellUser;
   initials: string;
   pathname: string;
+  path: string;
+  onGo: (e: React.MouseEvent, href: string) => void;
   rail: boolean;
-  canExpand: boolean;
   onToggle: () => void;
   onSearch: () => void;
 }) {
@@ -442,17 +370,18 @@ function Sidebar({
   /* Shortcut keys follow the platform: the Mac key on Apple devices, Ctrl everywhere else. */
   const [mac, setMac] = React.useState(true);
   React.useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)), []);
+  const mine = inAccount(pathname);
 
   return (
     <motion.aside
       aria-label="Sidebar"
       initial={false}
-      animate={{ width: rail ? 64 : 248 }}
-      transition={still ? { duration: 0 } : GENTLE}
-      className="relative z-40 hidden h-dvh shrink-0 flex-col md:flex"
+      animate={{ width: rail ? 72 : 248 }}
+      transition={still ? { duration: 0 } : OPEN}
+      className="relative z-40 hidden h-dvh shrink-0 flex-col px-3 pt-4 pb-3 md:flex"
     >
-      <div className={cn("flex h-[52px] shrink-0 items-center", rail ? "justify-center px-3 pt-3" : "justify-between pt-3 pr-3 pl-5")}>
-        <Link href="/home" aria-label="Caliber home" className="inline-flex items-center rounded-[8px] no-underline">
+      <div className="flex h-10 shrink-0 items-center justify-between">
+        <Link href="/home" aria-label="Caliber home" className={cn("inline-flex h-10 items-center rounded-xl no-underline", rail ? "px-3" : "pr-2 pl-[10px]")}>
           {rail ? <CaliberMark size={24} /> : <CaliberLogo size={24} />}
         </Link>
         {!rail ? (
@@ -461,54 +390,69 @@ function Sidebar({
             onClick={onToggle}
             aria-label="Collapse sidebar"
             title={mac ? "Collapse sidebar ⌘\\" : "Collapse sidebar Ctrl+\\"}
-            className="press grid size-8 cursor-pointer place-items-center rounded-[8px] text-ink-muted hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)] hover:text-ink"
+            className={cn("nav-press grid size-9 cursor-pointer place-items-center rounded-xl text-ink-muted", SIDE_HOVER)}
           >
-            <SidebarToggle className="size-4" aria-hidden="true" />
+            <SidebarToggle className="size-[18px]" aria-hidden="true" />
           </button>
         ) : null}
       </div>
 
-      <div className={cn("mt-2 shrink-0", rail ? "px-3" : "px-3")}>
-        {rail ? (
-          <div className="flex flex-col items-center gap-1">
-            {canExpand ? (
-              <RailButton label="Expand sidebar" onClick={onToggle}>
-                <SidebarToggle className="size-5 -scale-x-100" aria-hidden="true" />
-              </RailButton>
-            ) : null}
-            <RailButton label="Search" onClick={onSearch}>
-              <Search className="size-5" aria-hidden="true" />
-            </RailButton>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={onSearch}
-            className="press flex h-10 w-full cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface pr-2 pl-2.5 text-left text-[14px] leading-5 text-ink-muted hover:border-line-strong"
-          >
-            <Search className="size-4 text-ink-muted" aria-hidden="true" />
-            Search
-            <span className="ml-auto flex gap-1" aria-hidden="true">
-              <Kbd>{mac ? "⌘" : "Ctrl"}</Kbd>
-              <Kbd>K</Kbd>
-            </span>
-          </button>
-        )}
+      <div className="mt-4 shrink-0">
+        <button
+          type="button"
+          onClick={onSearch}
+          aria-label="Search"
+          className={cn(
+            SIDE_ROW,
+            "group/link relative h-10 font-medium text-ink-muted",
+            rail ? SIDE_HOVER : "bg-surface shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink",
+          )}
+        >
+          <span className="grid size-6 shrink-0 place-items-center">
+            <Search className="size-5 text-ink-2" />
+          </span>
+          {rail ? (
+            <Tip>Search</Tip>
+          ) : (
+            <>
+              <span className="nav-label">Search</span>
+              <span className="-mr-1 ml-auto flex gap-1" aria-hidden="true">
+                <Kbd>{mac ? "⌘" : "Ctrl"}</Kbd>
+                <Kbd>K</Kbd>
+              </span>
+            </>
+          )}
+        </button>
       </div>
 
-      <nav aria-label="Main" className={cn("no-scrollbar mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto pb-3", rail ? "px-2.5 [@media(min-height:610px)]:overflow-visible" : "px-3")}>
-        <NavList items={GROUP_ONE} pathname={pathname} rail={rail} />
-        <div className={cn("my-3 h-px bg-line-subtle", rail && "mx-auto w-6")} aria-hidden="true" />
-        <NavList items={GROUP_TWO} pathname={pathname} rail={rail} />
+      <nav
+        aria-label="Main"
+        className={cn(
+          "no-scrollbar -mx-3 mt-4 min-h-0 flex-1 overflow-y-auto px-3 pb-3",
+          rail && "[@media(min-height:560px)]:overflow-visible",
+        )}
+      >
+        <SideNav pathname={pathname} path={path} onGo={onGo} rail={rail} />
       </nav>
 
-      <div className={cn("shrink-0 p-3", rail && "flex justify-center")}>
-        {user.tier === "FREE" && !rail ? (
-          <Link
-            href="/settings/plan"
-            className="mb-1 flex h-10 items-center gap-3 rounded-xl px-2.5 text-sm font-medium text-ink-2 no-underline hover:bg-surface-2"
+      <div className="flex shrink-0 flex-col gap-1">
+        {rail ? (
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label="Expand sidebar"
+            className={cn(SIDE_ROW, SIDE_HOVER, "group/link relative h-10 text-ink-muted")}
           >
-            <Flag className="size-5" aria-hidden="true" />
+            <span className="grid size-6 shrink-0 place-items-center">
+              <SidebarToggle className="size-[18px] -scale-x-100" aria-hidden="true" />
+            </span>
+            <Tip>Expand sidebar</Tip>
+          </button>
+        ) : user.tier === "FREE" ? (
+          <Link href="/settings/plan" className={cn(SIDE_ROW, SIDE_HOVER, "h-10 font-medium text-ink-2")}>
+            <span className="grid size-6 shrink-0 place-items-center">
+              <Plus className="size-5" />
+            </span>
             Get Plus
           </Link>
         ) : null}
@@ -519,19 +463,16 @@ function Sidebar({
             aria-expanded={menuOpen}
             aria-label="Account menu"
             onClick={() => setMenuOpen((o) => !o)}
-            className={cn(
-              "press flex cursor-pointer items-center rounded-[10px] text-left hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)]",
-              rail ? "size-10 justify-center" : "h-12 w-full gap-2.5 px-2",
-            )}
+            className={cn(SIDE_ROW, "h-12", mine && !rail ? "bg-[var(--nav-here)]" : SIDE_HOVER)}
           >
-            {rail ? (
-              <AvatarDot initials={initials} size={32} />
-            ) : (
+            <span className="-mx-0.5 grid shrink-0">
+              <AvatarDot initials={initials} size={28} on={mine} />
+            </span>
+            {rail ? null : (
               <>
-                <AvatarDot initials={initials} size={28} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] leading-5 font-medium text-ink">{user.name}</span>
-                  <span className="block truncate text-[12px] leading-4 text-ink-muted">
+                <span className="nav-label min-w-0 flex-1">
+                  <span className="block truncate font-medium text-ink">{user.name}</span>
+                  <span className="block truncate text-[13px] leading-[18px] text-ink-muted">
                     {user.classOf ? `Class of ${user.classOf}` : user.tier === "FREE" ? "Free plan" : "Plus"}
                   </span>
                 </span>
@@ -539,7 +480,7 @@ function Sidebar({
               </>
             )}
           </button>
-          <AccountMenu user={user} open={menuOpen} onClose={() => setMenuOpen(false)} rail={rail} />
+          <AccountMenu user={user} open={menuOpen} onClose={() => setMenuOpen(false)} />
         </div>
       </div>
     </motion.aside>
@@ -554,144 +495,6 @@ function UpDown() {
   );
 }
 
-function RailButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className="group/link press relative grid size-10 cursor-pointer place-items-center rounded-[10px] text-ink-muted hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)] hover:text-ink"
-    >
-      {children}
-      <Tip>{label}</Tip>
-    </button>
-  );
-}
-
-/* Right-side tooltip for the rail, after 120ms. */
-function Tip({ children }: { children: React.ReactNode }) {
-  return (
-    <span
-      role="tooltip"
-      className="pointer-events-none absolute top-1/2 left-[calc(100%+10px)] z-50 -translate-y-1/2 rounded-[6px] bg-ink px-2 py-1 text-xs font-medium whitespace-nowrap text-surface opacity-0 transition-opacity duration-100 group-hover/link:opacity-100 group-hover/link:delay-[120ms] group-focus-visible/link:opacity-100"
-    >
-      {children}
-    </span>
-  );
-}
-
-/* The deepest match wins: a child route marks the child, never the parent as well. */
-function activeChild(item: NavItem, pathname: string): string | null {
-  if (!item.children) return null;
-  const hits = item.children.filter((c) =>
-    pathname === c.href || (c.href !== "/sat" && pathname.startsWith(`${c.href}/`)),
-  );
-  hits.sort((a, b) => b.href.length - a.href.length);
-  return hits[0]?.href ?? null;
-}
-
-function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string; rail: boolean }) {
-  const still = useReducedMotion();
-  return (
-    <ul className="flex flex-col gap-0.5">
-      {items.map((item) => {
-        const inside = isMatch(pathname, item.matchPrefix);
-        const child = inside ? activeChild(item, pathname) : null;
-        const active = inside && !child;
-        const Icon = item.icon;
-        return (
-          <li key={item.href} className={cn("group/link relative", rail && "flex justify-center")}>
-            <Link
-              href={item.href}
-              aria-current={active ? "page" : rail && inside ? "location" : undefined}
-              aria-label={rail ? item.label : undefined}
-              className={cn(
-                "relative flex items-center rounded-xl text-[14px] leading-5 font-medium no-underline transition-[background-color,color,box-shadow] duration-150",
-                rail ? "size-11 justify-center" : "min-h-11 gap-3 px-2.5",
-                inside
-                  ? "bg-surface font-semibold text-ink shadow-[0_1px_3px_#211b1210,0_3px_10px_#211b1206] ring-1 ring-line-subtle ring-inset"
-                  : "text-ink-2 hover:bg-surface-2",
-              )}
-            >
-              <Icon
-                filled={inside}
-                className={cn("size-[21px] shrink-0", inside ? "text-ink" : "text-ink-muted")}
-                aria-hidden="true"
-              />
-              {rail ? null : <span className="truncate">{item.label}</span>}
-            </Link>
-            {rail ? (
-              item.children ? (
-                <div
-                  className={cn(
-                    "invisible absolute left-full z-50 w-[200px] rounded-xl border border-line bg-surface p-1 opacity-0 shadow-[var(--shadow-md)]",
-                    "transition-[opacity,visibility] duration-100 delay-100 group-focus-within/link:visible group-focus-within/link:opacity-100 group-focus-within/link:delay-0 group-hover/link:visible group-hover/link:opacity-100 group-hover/link:delay-0",
-                    item.href === "/sat" ? "bottom-0" : "top-0",
-                  )}
-                >
-                  <p className="px-2.5 pt-1.5 pb-1 text-[12px] leading-4 font-medium text-ink-muted">{item.label}</p>
-                  {item.children.map((c) => (
-                    <Link
-                      key={c.href}
-                      href={c.href}
-                      aria-current={child === c.href ? "page" : undefined}
-                      className={cn(
-                        "flex min-h-9 items-center rounded-[8px] px-2.5 text-[13px] leading-[18px] font-medium no-underline hover:bg-surface-2",
-                        child === c.href ? "text-ink" : "text-ink-2",
-                      )}
-                    >
-                      {c.label}
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <Tip>{item.label}</Tip>
-              )
-            ) : null}
-            {!rail && <AnimatePresence initial={false}>
-              {inside && item.children ? (
-                <motion.ul
-                  initial={still ? false : { height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={still ? { duration: 0 } : GENTLE}
-                  className="overflow-hidden"
-                >
-                  {item.children.map((c) => {
-                    const on = child === c.href;
-                    return (
-                      <li key={c.href} className="relative">
-                        {on ? (
-                          <motion.span
-                            layoutId={`nav-bar-${item.href}`}
-                            transition={GENTLE}
-                            className="absolute top-1/2 left-[19px] h-4 w-[3px] -translate-y-1/2 rounded-full bg-brand"
-                            aria-hidden="true"
-                          />
-                        ) : null}
-                        <Link
-                          href={c.href}
-                          aria-current={on ? "page" : undefined}
-                          className={cn(
-                            "flex h-9 items-center rounded-lg pl-11 text-[13px] leading-[18px] font-medium no-underline transition-colors duration-150 hover:text-ink",
-                            on ? "text-ink" : "text-ink-muted",
-                          )}
-                        >
-                          {c.label}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </motion.ul>
-              ) : null}
-            </AnimatePresence>}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 /* ---------- Account menu (sidebar) and account sheet (phone) ---------- */
 
 const ACCOUNT_LINKS: { href: string; label: string; icon: IconType }[] = [
@@ -702,7 +505,8 @@ const ACCOUNT_LINKS: { href: string; label: string; icon: IconType }[] = [
   { href: "/settings/parent", label: "Parent access", icon: Users },
 ];
 
-function AccountMenu({ user, open, onClose, rail }: { user: AppShellUser; open: boolean; onClose: () => void; rail: boolean }) {
+function AccountMenu({ user, open, onClose }: { user: AppShellUser; open: boolean; onClose: () => void }) {
+  const still = useReducedMotion();
   const ref = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     if (!open) return;
@@ -717,7 +521,7 @@ function AccountMenu({ user, open, onClose, rail }: { user: AppShellUser; open: 
       window.removeEventListener("keydown", esc);
     };
   }, [open, onClose]);
-  const row = "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 text-[14px] leading-5 font-medium text-ink-2 no-underline hover:bg-surface-2 hover:text-ink";
+  const row = "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-[14px] leading-5 font-medium text-ink-2 no-underline hover:bg-surface-2 hover:text-ink";
   return (
     <AnimatePresence>
       {open ? (
@@ -727,11 +531,8 @@ function AccountMenu({ user, open, onClose, rail }: { user: AppShellUser; open: 
           initial={{ opacity: 0, y: 4, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 4 }}
-          transition={{ duration: 0.14, ease: EXPO }}
-          className={cn(
-            "absolute bottom-[calc(100%+6px)] z-50 w-[208px] origin-bottom-left rounded-[12px] border border-line bg-surface p-1 shadow-[var(--shadow-lg)]",
-            rail ? "left-0" : "left-0",
-          )}
+          transition={still ? { duration: 0 } : { duration: APP_MOTION.move, ease: EASE_APP }}
+          className="absolute bottom-[calc(100%+6px)] left-0 z-50 w-[224px] origin-bottom-left rounded-[20px] border border-line bg-surface p-2 shadow-[var(--shadow-lg)]"
         >
           {ACCOUNT_LINKS.map((l) => (
             <Link key={l.href} href={l.href} role="menuitem" className={row}>
@@ -764,7 +565,7 @@ function AccountSheet({ open, onClose, user }: { open: boolean; onClose: () => v
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [open, onClose]);
-  const row = "flex h-[52px] w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 text-[15px] leading-[22px] font-medium text-ink no-underline active:bg-surface-2";
+  const row = "flex h-[52px] w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-[16px] leading-6 font-medium text-ink no-underline active:bg-surface-2";
   return (
     <AnimatePresence>
       {open ? (
@@ -775,7 +576,7 @@ function AccountSheet({ open, onClose, user }: { open: boolean; onClose: () => v
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
         >
-          <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-[rgba(14,26,20,0.32)]" />
+          <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-[var(--scrim)]" />
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -783,7 +584,7 @@ function AccountSheet({ open, onClose, user }: { open: boolean; onClose: () => v
             initial={still ? { opacity: 0 } : { y: "100%" }}
             animate={{ y: 0, opacity: 1 }}
             exit={still ? { opacity: 0 } : { y: "100%" }}
-            transition={still ? { duration: 0 } : GENTLE}
+            transition={still ? { duration: 0 } : OPEN}
             className="absolute inset-x-0 bottom-0 rounded-t-[20px] bg-surface px-3 pt-2 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-[var(--shadow-lg)]"
           >
             <span className="mx-auto mb-3 block h-1 w-9 rounded-full bg-line-strong" aria-hidden="true" />
@@ -887,7 +688,7 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-[80] flex items-start justify-center bg-[rgba(17,17,17,0.32)] px-3 pt-3 md:pt-[12vh]"
+          className="fixed inset-0 z-[80] flex items-start justify-center bg-[var(--scrim)] px-3 pt-3 md:pt-[12vh]"
           onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}
         >
           <motion.div

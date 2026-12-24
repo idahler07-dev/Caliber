@@ -52,3 +52,7 @@ export const listRowMotion: Variants = {
 };
 
 export const tapMicro = { scale: 0.985 };
+
+/* The app's own timings, in seconds. src/app/motion.css holds the same numbers. */
+export const APP_MOTION = { press: 0.12, move: 0.18, open: 0.24, slide: 0.28 } as const;
+export const EASE_APP: [number, number, number, number] = [0.2, 0.8, 0.2, 1];

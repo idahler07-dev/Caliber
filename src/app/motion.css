@@ -1,0 +1,70 @@
+/*
+ * App motion. One place for the timings; src/lib/motion.ts holds the same
+ * numbers for JavaScript. Motion only confirms a touch: nothing loops.
+ */
+:root {
+  --t-press: 120ms;
+  --t-move: 180ms;
+  --t-open: 240ms;
+  --t-slide: 280ms;
+  --ease-app: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-release: cubic-bezier(0.34, 1.7, 0.64, 1);
+  --nav-here: color-mix(in srgb, var(--brand) 10%, var(--paper));
+}
+
+/* A place in the navigation: it sinks under the finger, then springs back. */
+.nav-press {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform var(--t-open) var(--ease-release), color var(--t-move) var(--ease-app),
+    background-color var(--t-move) var(--ease-app);
+}
+.nav-press:active {
+  transform: scale(0.94);
+  transition-duration: var(--t-press), var(--t-move), var(--t-move);
+  transition-timing-function: var(--ease-app);
+}
+
+/* The one highlight of a bar. use-slide.ts moves it; before that script runs the
+   current place paints the same colour itself, so the first paint is right. */
+.nav-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-slide-ready] > .nav-slide { opacity: 1; }
+[data-slide-track]:not([data-slide-ready]) [data-here] { background: var(--nav-here); }
+
+/* Groups open to their own height, with no measured jump. */
+.nav-group {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows var(--t-open) var(--ease-app), opacity var(--t-move) var(--ease-app),
+    visibility 0s var(--t-open);
+}
+.nav-group[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.nav-group > * { min-height: 0; overflow: hidden; }
+
+/* Labels come back as the rail widens. */
+.nav-label { animation: nav-label var(--t-open) var(--ease-app); }
+@keyframes nav-label { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-press,
+  .nav-press:active,
+  .nav-group,
+  .nav-label {
+    transform: none;
+    animation: none;
+    transition: none !important;
+  }
+}

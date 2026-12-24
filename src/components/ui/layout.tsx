@@ -10,7 +10,6 @@
  * Content column up to 1080px with 56px side padding (18px on phone).
  */
 import * as React from "react";
-import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowLeft, type Icon } from "./icons";
 import { Tooltip } from "./overlays";
@@ -194,54 +193,8 @@ export function AppFrame({
  * Page title block (spec 04, 1.3): h1 36/44 (28/34 on phones), an optional one-line
  * description in muted ink, and up to one primary plus one secondary action on the
  * title's baseline. 32px below. No kicker, ever: the old prop is accepted and ignored.
- * On phones the Apply and SAT pages get their section tabs under the title (spec 04, 3).
+ * On phones the pages of a place are switched above the title, in the app shell (app-nav.tsx).
  */
-const APPLY_TABS = [
-  { href: "/applications", label: "Tracker" },
-  { href: "/deadlines", label: "Deadlines" },
-  { href: "/essays", label: "Essays" },
-  { href: "/money", label: "Money" },
-];
-const SAT_TABS = [
-  { href: "/sat", label: "Overview" },
-  { href: "/sat/bank", label: "Bank" },
-  { href: "/sat/practice", label: "Practice" },
-  { href: "/sat/tests", label: "Tests" },
-  { href: "/sat/review", label: "Review" },
-  { href: "/sat/vocab", label: "Vocab" },
-  { href: "/sat/progress", label: "Progress" },
-];
-
-function SatSections({ current }: { current?: string }) {
-  const strip = React.useRef<HTMLElement>(null);
-  React.useLayoutEffect(() => {
-    const nav = strip.current;
-    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!nav || !active) return;
-    // Only scroll the tab strip. Leave the document and any score anchor untouched.
-    const center = () => {
-      if (nav.clientWidth) nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
-    };
-    center();
-    const observer = new ResizeObserver(center);
-    observer.observe(nav);
-    observer.observe(active);
-    return () => observer.disconnect();
-  }, [current]);
-  return (
-    <nav ref={strip} aria-label="Section" className="no-scrollbar relative -mx-5 mt-3 flex scroll-px-5 gap-6 overflow-x-auto border-b border-line px-5 [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-16px),transparent)] md:hidden">
-      {SAT_TABS.map((t) => (
-        <a key={t.href} href={t.href} aria-current={current === t.href ? "page" : undefined}
-          className={cn("flex min-h-11 shrink-0 items-center border-b-2 text-sm font-medium no-underline focus-visible:outline-offset-[-3px]",
-            current === t.href ? "border-ink font-semibold text-ink" : "border-transparent text-ink-2")}>
-          {t.label}
-        </a>
-      ))}
-      <a href="/sat#scores" className="flex min-h-11 shrink-0 items-center text-sm font-medium text-ink-2 no-underline">Scores</a>
-    </nav>
-  );
-}
-
 export function PageHeader({
   title,
   lede,
@@ -253,15 +206,6 @@ export function PageHeader({
   lede?: string;
   aside?: React.ReactNode;
 }) {
-  const path = usePathname() ?? "";
-  const tabs = APPLY_TABS.some((t) => path === t.href || path.startsWith(`${t.href}/`))
-    ? APPLY_TABS
-    : path === "/sat" || path.startsWith("/sat/")
-      ? SAT_TABS
-      : null;
-  const current = tabs
-    ?.filter((t) => path === t.href || path.startsWith(`${t.href}/`))
-    .sort((x, y) => y.href.length - x.href.length)[0]?.href;
   return (
     <div className="pt-2 pb-2">
       <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-stretch max-md:gap-4">
@@ -271,31 +215,6 @@ export function PageHeader({
         </div>
         {aside && <div className="flex shrink-0 items-center gap-2 max-md:[&>*]:flex-1">{aside}</div>}
       </div>
-      {tabs === SAT_TABS ? (
-        <SatSections current={current} />
-      ) : tabs ? (
-
-        <nav
-          aria-label="Section"
-          className="no-scrollbar -mx-5 mt-4 flex h-11 gap-6 overflow-x-auto border-b border-line px-5 [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] md:hidden"
-        >
-          {tabs.map((t) => (
-            <a
-              key={t.href}
-              href={t.href}
-              aria-current={current === t.href ? "page" : undefined}
-              ref={current === t.href ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined}
-              className={cn(
-                "relative flex shrink-0 items-center text-[14px] leading-5 font-medium whitespace-nowrap no-underline",
-                current === t.href ? "text-ink" : "text-ink-muted",
-              )}
-            >
-              {t.label}
-              {current === t.href ? <span className="absolute inset-x-0 bottom-0 h-0.5 bg-ink" aria-hidden="true" /> : null}
-            </a>
-          ))}
-        </nav>
-      ) : null}
     </div>
   );
 }

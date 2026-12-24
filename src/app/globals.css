@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./motion.css";
 
 /* College ribbon on the landing page: one still row of marks that swipes sideways, edges fading out (no infinite drift, Dec 18). */
 .ribbon-mask { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); scrollbar-width: none; }
