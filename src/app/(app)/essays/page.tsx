@@ -38,11 +38,11 @@ export default async function EssaysPage() {
         kicker="Apply"
         title="Essays"
         lede="Your words, with clear feedback."
-        aside={
+        aside={essays.length > 0 && (
           <Button asChild variant="secondary">
             <Link href="/essays/build">Build my essay</Link>
           </Button>
-        }
+        )}
       />
       <EssayLibrary essays={essays} listColleges={entries.map((e) => e.college)} />
     </div>

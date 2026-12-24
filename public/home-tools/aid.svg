@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 210" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="ink" x2="0.45" y2="1">
+<stop offset="0.0" stop-color="#545358"/>
+<stop offset="0.5" stop-color="#222123"/>
+<stop offset="1.0" stop-color="#100f11"/>
+</linearGradient>
+<linearGradient id="fade" x2="0" y2="1">
+<stop offset="0.0" stop-color="#fff"/>
+<stop offset="1.0" stop-color="#000"/>
+</linearGradient>
+  <linearGradient id="paperLight" x1=".18" y1="0" x2=".85" y2="1">
+    <stop stop-color="#fffbf1"/>
+<stop offset=".38" stop-color="#fff"/>
+    <stop offset=".85" stop-color="#fff9ed"/>
+<stop offset="1" stop-color="#f6ddbd"/>
+  </linearGradient>
+  <linearGradient id="pocket" x2=".36" y2="1">
+    <stop stop-color="#ffb357"/>
+<stop offset=".52" stop-color="#ff8025"/>
+    <stop offset="1" stop-color="#ed5309"/>
+  </linearGradient>
+  <filter id="contact" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="6"/>
+  </filter>
+  <filter id="pin" x="-60%" y="-50%" width="240%" height="200%" color-interpolation-filters="sRGB">
+    <feDropShadow dx="1" dy="2" stdDeviation="1.6" flood-color="#9d410d" flood-opacity=".24"/>
+  </filter>
+</defs>
+<path d="M32 214V93Q32 79 46 79H94L113 97H363V214Z" fill="url(#ink)" stroke="none" stroke-width="1"/>
+<path d="M35 212L12 139Q10 129 22 128L366 106L409 212Z" fill="url(#pocket)" stroke="none" stroke-width="1"/>
+<path d="M98 123L355 108L370 190L117 217Z" fill="#75250b" opacity=".36" filter="url(#contact)"/>
+<g transform="translate(100 35) rotate(-6)" opacity="1">
+<rect x="-9" y="7" width="245" height="170" fill="#c89663" rx="8"/>
+<rect x="-6" y="4" width="244" height="170" fill="#ffead1" rx="8"/>
+<rect x="0" y="0" width="245" height="170" fill="url(#paperLight)" stroke="#fce7cd" stroke-width="1" rx="8"/>
+<path d="M15 26L37 13L59 26Z" fill="#211f21" stroke="none" stroke-width="1"/>
+<rect x="21" y="29" width="7" height="13" fill="#211f21" rx="0"/>
+<rect x="34" y="29" width="7" height="13" fill="#211f21" rx="0"/>
+<rect x="47" y="29" width="7" height="13" fill="#211f21" rx="0"/>
+<rect x="16" y="45" width="42" height="5" fill="#ff610d" rx="2"/>
+<rect x="73" y="23" width="95" height="9" fill="#211f21" rx="4"/>
+<rect x="73" y="39" width="60" height="6" fill="#d3baa2" rx="3"/>
+<path d="M20 61H225" fill="none" stroke="#dcc9b6" stroke-width="2"/>
+<rect x="20" y="78" width="92" height="7" fill="#766a60" rx="3.5"/>
+<rect x="173" y="78" width="52" height="7" fill="#211f21" rx="3.5"/>
+<rect x="20" y="102" width="80" height="7" fill="#ff610d" rx="3.5"/>
+<rect x="165" y="102" width="60" height="7" fill="#ff610d" rx="3.5"/>
+<rect x="14" y="131" width="217" height="28" fill="#ffdfb7" rx="5"/>
+<rect x="25" y="141" width="56" height="8" fill="#211f21" rx="4"/>
+<rect x="148" y="141" width="72" height="8" fill="#211f21" rx="4"/>
+<path filter="url(#pin)" d="M198 30V9C198 -11 225 -11 225 9V39C225 51 208 51 208 39V11" fill="none" stroke="#ff610d" stroke-width="6"/>
+</g>
+</svg>

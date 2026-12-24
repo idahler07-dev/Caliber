@@ -54,16 +54,15 @@ test("signed-out Explore shows no Add buttons and makes no list calls", async ({
   await ctx.close();
 });
 
-test("Home shows the admissions roadmap and Add on matched colleges", async ({ page }) => {
+test("Home opens the six admissions steps", async ({ page }) => {
   await page.goto("/home");
-  const roadmap = page.getByRole("region", { name: "Admissions roadmap" });
-  await expect(roadmap).toBeVisible();
-  await expect(roadmap.getByText("of 6 stages")).toBeVisible();
+  await page.getByRole("button", { name: "All steps" }).click();
+  const roadmap = page.getByRole("dialog", { name: "Admissions roadmap" });
+  await expect(roadmap.getByText(/of 6 stages/)).toBeVisible();
   await expect(roadmap.getByRole("listitem")).toHaveCount(6);
-  const colleges = page.getByRole("region", { name: "Colleges for you" });
-  if (await colleges.getByRole("list").count()) {
-    await expect(colleges.getByRole("button", { name: /to your list/ }).first()).toBeVisible();
-  }
+  await roadmap.getByRole("button", { name: "Close" }).click();
+  await expect(roadmap).toBeHidden();
+  await expect(page.getByRole("region", { name: "My colleges" })).toBeVisible();
 });
 
 test("Profile shows the four-part evaluation, the story check and Common App counters", async ({ page }) => {
