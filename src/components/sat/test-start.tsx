@@ -143,7 +143,7 @@ export function TestStart({ open, breakId, locked }: { open: OpenSection | null;
                 ]}
               />
             )}
-            <Button onClick={start} disabled={!ready || busy} aria-busy={busy} size="lg" className="mt-2 transition-transform disabled:text-ink-2 max-sm:w-full">
+            <Button onClick={start} disabled={!ready || busy} aria-busy={busy} size="lg" className="mt-2 transition-transform! disabled:bg-ink-2 disabled:text-on-action max-sm:w-full">
               Start test
             </Button>
             {error && (
