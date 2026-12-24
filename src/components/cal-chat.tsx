@@ -424,7 +424,7 @@ export function CalChat({
                           onBlur={() => big.lookAt(null)}
                           onClick={() => void send(s)}
                           disabled={busy || capped}
-                          className="group relative flex h-full min-h-28 w-full cursor-pointer flex-col items-start rounded-2xl bg-[#f6f7f9] hover:bg-white p-3.5 pb-2 text-left text-[14px] leading-5 font-medium tracking-[-0.015em] text-ink ring-1 ring-line-subtle ring-inset motion-safe:transition-shadow hover:ring-line-strong disabled:cursor-not-allowed disabled:opacity-60 @min-[600px]:min-h-[136px] @min-[600px]:rounded-[20px] @min-[600px]:p-5 @min-[600px]:pr-[42%] @min-[600px]:text-[17px] @min-[600px]:leading-[23px] [@media(max-height:700px)_and_(max-width:639px)]:min-h-24 [@media(max-height:700px)_and_(max-width:639px)]:p-2.5"
+                          className="group relative flex h-full min-h-28 w-full cursor-pointer flex-col items-start rounded-2xl bg-surface-2 hover:bg-surface p-3.5 pb-2 text-left text-[14px] leading-5 font-medium tracking-[-0.015em] text-ink ring-1 ring-line-subtle ring-inset motion-safe:transition-shadow hover:ring-line-strong disabled:cursor-not-allowed disabled:opacity-60 @min-[600px]:min-h-[136px] @min-[600px]:rounded-[20px] @min-[600px]:p-5 @min-[600px]:pr-[42%] @min-[600px]:text-[17px] @min-[600px]:leading-[23px] [@media(max-height:700px)_and_(max-width:639px)]:min-h-24 [@media(max-height:700px)_and_(max-width:639px)]:p-2.5"
                         >
                           <span className="text-pretty">{s}</span>
                           <span className="mt-auto flex w-full items-end justify-between gap-1 pt-1 @min-[600px]:pt-3">
