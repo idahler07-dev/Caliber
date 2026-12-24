@@ -81,6 +81,19 @@ test("question bank offers counted banks and full-row skill links", async ({ pag
   await expect(page.getByRole("link", { name: /Prefer a full test/ })).toHaveAttribute("href", "/sat/tests");
 });
 
+test("Caliber Bank offers both sections and keeps skill practice in this bank", async ({ page }) => {
+  await page.goto("/sat/bank/caliber");
+  for (const section of ["reading-writing", "math"]) {
+    await expect(page.locator(`a[href="/sat/bank/caliber/${section}"]`)).toContainText(/Browse [\d,]+ questions?/);
+  }
+  const skills = page.getByRole("region", { name: "Practice by skill" }).getByRole("link");
+  await expect(skills).toHaveCount(8);
+  for (const link of await skills.all()) {
+    await expect(link).toHaveAttribute("href", /^\/sat\/practice\?skill=[a-z-]+&count=5&source=caliber$/);
+    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(56);
+  }
+});
+
 test("vocab: flip a card and mark it", async ({ page }) => {
   await page.goto("/sat/vocab");
   const card = page.getByTestId("vocab-card");
