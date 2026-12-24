@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/ui/layout";
 import { DeadlinesView, type DeadlineItemProp } from "@/components/deadlines-view";
 import { daysLeft, formatDeadline, urgency } from "@/lib/deadlines";
-import { listDeadlines, syncApplicationDeadlines } from "@/server/deadlines";
+import { listDeadlines, syncApplicationDeadlines, upcomingListRoundDeadlines } from "@/server/deadlines";
 import { requireCurrentUser } from "@/server/session";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +13,11 @@ export default async function DeadlinesPage() {
   await syncApplicationDeadlines(user.id, tz);
   const deadlines = await listDeadlines(user.id);
   const now = new Date();
+  const suggested = deadlines.some(d => !d.completed && d.dueAt >= now)
+    ? []
+    : (await upcomingListRoundDeadlines(user.id, now, 3)).rows.map(d => ({
+        id: d.id, title: d.title, slug: d.slug, date: formatDeadline(d.dueAt, tz, tz),
+      }));
 
   const items: DeadlineItemProp[] = deadlines.map((d) => {
     const days = daysLeft(d.dueAt, now, tz);
@@ -35,7 +40,7 @@ export default async function DeadlinesPage() {
         title="Deadlines"
         lede={`Application rounds from your list plus your own tasks, shown in your time zone (${tz}).`}
       />
-      <DeadlinesView items={items} />
+      <DeadlinesView items={items} suggested={suggested} />
     </div>
   );
 }
