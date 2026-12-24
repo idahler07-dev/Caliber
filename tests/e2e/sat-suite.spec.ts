@@ -67,6 +67,20 @@ for (const path of ["/sat/practice", "/sat/review", "/sat/tests", "/sat/vocab", 
   });
 }
 
+test("question bank offers counted banks and full-row skill links", async ({ page }) => {
+  await page.goto("/sat/bank");
+  await expect(page.locator('a[href="/sat/bank/caliber"]')).toContainText(/Browse [\d,]+ questions?/);
+  const practice = page.getByRole("region", { name: "Your practice" });
+  const skills = practice.locator('a[href^="/sat/practice?skill="]');
+  await expect(skills).toHaveCount(8);
+  for (const link of await skills.all()) {
+    await expect(link).toContainText(/[\d,]+ questions?/);
+    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(56);
+  }
+  await expect(practice.getByRole("link", { name: /^Algebra/ })).toHaveAttribute("href", "/sat/practice?skill=algebra&count=5");
+  await expect(page.getByRole("link", { name: /Prefer a full test/ })).toHaveAttribute("href", "/sat/tests");
+});
+
 test("vocab: flip a card and mark it", async ({ page }) => {
   await page.goto("/sat/vocab");
   const card = page.getByTestId("vocab-card");
