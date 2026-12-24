@@ -187,17 +187,18 @@ export async function bankSummary() {
 /** Per bank (official or Caliber) and skill: questions this student last got right (solved). */
 export async function bankProgress(userId: string) {
   const rows = await prisma.satAttempt.findMany({
-    where: { userId, question: { active: true, ...cbFilter() } },
+    where: { userId, question: { active: true, ...PLAYABLE_WHERE, ...cbFilter() } },
     orderBy: { createdAt: "desc" },
     select: { questionId: true, correct: true, question: { select: { skill: true, ref: true } } },
   });
   const seen = new Set<string>();
-  const out: Record<"cb" | "caliber", Record<string, { done: number; right: number }>> = { cb: {}, caliber: {} };
+  const out: Record<"cb" | "caliber", Record<string, { done: number; right: number; attempted: number }>> = { cb: {}, caliber: {} };
   for (const r of rows) {
     if (seen.has(r.questionId)) continue;
     seen.add(r.questionId);
     const bank = r.question.ref.startsWith("cb-") ? out.cb : out.caliber;
-    const b = (bank[r.question.skill] ??= { done: 0, right: 0 });
+    const b = (bank[r.question.skill] ??= { done: 0, right: 0, attempted: 0 });
+    b.attempted++;
     if (r.correct === true) {
       b.done++;
       b.right++;
@@ -222,7 +223,7 @@ async function practiceCandidates(userId: string, skill: string | string[] | nul
     ...(skills.length ? { skill: { in: skills } } : {}),
     ...(difficulties.length ? { difficulty: { in: difficulties } } : {}),
   };
-  const raw = await prisma.satQuestion.findMany({ where, select: { id: true, ref: true } });
+  const raw = await prisma.satQuestion.findMany({ where, select: { id: true, ref: true, skill: true } });
   const all = excludeBluebook ? raw.filter((q) => !isActiveBluebookRef(q.ref)) : raw;
   if (countOnly && status === "all") return all;
   const seen = await prisma.satAttempt.findMany({
@@ -241,7 +242,10 @@ async function practiceCandidates(userId: string, skill: string | string[] | nul
 }
 
 export async function countPracticeMatches(userId: string, skills: string[], opts: PracticeFilters) {
-  return (await practiceCandidates(userId, skills, opts, true)).length;
+  const candidates = await practiceCandidates(userId, skills, opts, true);
+  const bySkill: Record<string, number> = {};
+  for (const { skill } of candidates) bySkill[skill] = (bySkill[skill] ?? 0) + 1;
+  return { matches: candidates.length, bySkill };
 }
 
 /** Next practice questions: unseen first, then those missed most recently, never test-only ones. */
@@ -417,7 +421,10 @@ export async function progress(userId: string) {
   const bySkill = SKILLS.map((s) => {
     const rows = recentAttempts.filter((a) => a.question.skill === s.slug);
     const m = mastery(rows.map((r) => r.correct));
-    return { ...s, attempts: rows.length, ...m };
+    // Mastery weights the latest responses. The bank displays a plain percentage instead.
+    const recent = rows.slice(0, 10);
+    const recentAccuracy = recent.length ? Math.round(100 * recent.filter((r) => r.correct).length / recent.length) : null;
+    return { ...s, attempts: rows.length, recentAccuracy, ...m };
   });
   const tz = safeTimeZone(user?.timeZone);
   const todayKey = dayKeyInTz(new Date(), tz);

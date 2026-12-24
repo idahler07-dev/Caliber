@@ -67,6 +67,55 @@ for (const path of ["/sat/practice", "/sat/review", "/sat/tests", "/sat/vocab", 
   });
 }
 
+test("question bank offers counted banks and full-row skill links", async ({ page }) => {
+  await page.goto("/sat/bank");
+  await expect(page.locator('a[href="/sat/bank/caliber"]')).toContainText(/Browse [\d,]+ questions?/);
+  const practice = page.getByRole("region", { name: "Your practice" });
+  const skills = practice.locator('a[href^="/sat/practice?skill="]');
+  await expect(skills).toHaveCount(8);
+  for (const link of await skills.all()) {
+    await expect(link).toContainText(/[\d,]+ questions?/);
+    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(56);
+  }
+  await expect(practice.getByRole("link", { name: /^Algebra/ })).toHaveAttribute("href", "/sat/practice?skill=algebra&count=5");
+  await expect(page.getByRole("link", { name: /Prefer a full test/ })).toHaveAttribute("href", "/sat/tests");
+});
+
+test("Caliber Bank offers both sections and keeps skill practice in this bank", async ({ page }) => {
+  await page.goto("/sat/bank/caliber");
+  for (const section of ["reading-writing", "math"]) {
+    await expect(page.locator(`a[href="/sat/bank/caliber/${section}"]`)).toContainText(/Browse [\d,]+ questions?/);
+  }
+  const skills = page.getByRole("region", { name: "Practice by skill" }).getByRole("link");
+  await expect(skills).toHaveCount(8);
+  for (const link of await skills.all()) {
+    await expect(link).toHaveAttribute("href", /^\/sat\/practice\?skill=[a-z-]+&count=5&source=caliber$/);
+    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(56);
+  }
+});
+
+test("bank topics use the same filters for counts and practice", async ({ page }) => {
+  await page.goto("/sat/bank/caliber/math");
+  await page.getByRole("button", { name: "About Algebra", exact: true }).click();
+  await expect(page.getByText("Linear equations, systems, and inequalities.")).toBeVisible();
+  await page.getByText("Algebra", { exact: true }).click();
+  const start = page.getByRole("link", { name: "Start", exact: true });
+  await expect(start).toHaveCount(1);
+  await page.getByRole("button", { name: "Easy", exact: true }).click();
+  await page.getByRole("button", { name: "Medium", exact: true }).click();
+  await page.getByRole("switch", { name: "Skip Bluebook questions" }).click();
+  await expect(start).toHaveAttribute("href", "/sat/practice?skills=algebra&source=caliber&difficulty=1%2C2&excludeBluebook=1");
+  const response = page.waitForResponse(r => r.url().includes("/api/sat/questions?matches=1") && r.url().includes("status=missed"));
+  await page.getByRole("button", { name: "Missed", exact: true }).click();
+  expect(await (await response).json()).toEqual({ matches: 0, bySkill: {} });
+  await expect(page.getByRole("heading", { name: "No questions match" })).toBeVisible();
+  await expect(start).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(start).toHaveAttribute("href", "/sat/practice?skills=algebra&source=caliber");
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Practice all topics" })).toBeVisible();
+});
+
 test("vocab: flip a card and mark it", async ({ page }) => {
   await page.goto("/sat/vocab");
   const card = page.getByTestId("vocab-card");

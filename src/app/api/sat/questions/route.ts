@@ -18,8 +18,8 @@ export async function GET(request: Request) {
   const bbRaw = url.searchParams.get("excludeBluebook");
   const excludeBluebook = bbRaw === "1" || bbRaw === "true";
   if (url.searchParams.get("matches") === "1") {
-    const matches = await countPracticeMatches(session.user.id, skills, { source, difficulty, status, excludeBluebook });
-    return NextResponse.json({ matches });
+    const { matches, bySkill } = await countPracticeMatches(session.user.id, skills, { source, difficulty, status, excludeBluebook });
+    return NextResponse.json(url.searchParams.get("bySkill") === "1" ? { matches, bySkill } : { matches });
   }
   const n = Math.min(100, Math.max(1, Number(url.searchParams.get("count") ?? 20) || 20));
   const quota = await practiceQuota(session.user.id);
