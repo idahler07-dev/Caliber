@@ -97,9 +97,32 @@ test("practice: filters, mark for review and cross out", async ({ page }) => {
   await expect(page.getByTestId("player")).toBeVisible();
 });
 
+test("practice test: a full test resumes on this device without duplicating its history", async ({ page }) => {
+  await page.goto("/sat/tests");
+  const start = page.getByRole("button", { name: "Start test", exact: true });
+  await expect(start).toBeEnabled();
+  await expect(page.getByText("2 hours 14 minutes, plus a 10-minute break")).toBeVisible();
+  await page.getByText("One section", { exact: true }).click();
+  await expect(page.getByText("2 modules, 64 minutes")).toBeVisible();
+  await page.getByText("Math", { exact: true }).click();
+  await expect(page.getByText("2 modules, 70 minutes")).toBeVisible();
+  await page.getByText("Full test", { exact: true }).click();
+  await start.click();
+  await expect(page).toHaveURL(/\/sat\/tests\/[^/?]+\?exam=1$/);
+  const url = page.url();
+  await expect(page.getByTestId("bb-intro")).toContainText("Reading and Writing");
+  await page.goto("/sat/tests");
+  await expect(page.getByTestId("test-list")).toHaveCount(0);
+  await expect(page.getByText(/0 of \d+ answered/)).toBeVisible();
+  await page.getByRole("link", { name: "Resume", exact: true }).click();
+  await expect(page).toHaveURL(url);
+});
+
 test("practice test: Bluebook screens, timer hide, check page, then results", async ({ page }) => {
   await page.goto("/sat/tests");
   await page.waitForLoadState("networkidle");
+  await page.getByText("Quick", { exact: true }).click();
+  await expect(page.getByText("8 questions, 20 minutes")).toBeVisible();
   await page.getByRole("button", { name: "Start test", exact: true }).click();
   await expect(page).toHaveURL(/\/sat\/tests\/[^/]+$/);
   const run = page.getByTestId("test-run");
@@ -134,4 +157,8 @@ test("practice test: Bluebook screens, timer hide, check page, then results", as
   await expect(page.getByTestId("test-done")).toBeVisible();
   await expect(page.getByTestId("test-done")).toContainText("of 800");
   await shoot(page, "test-done");
+  await page.goto("/sat/tests");
+  await expect(page.getByTestId("test-locked")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Practice questions instead" })).toHaveAttribute("href", "/sat/practice");
+  await expect(page.getByTestId("test-list").getByRole("link")).toHaveCount(1);
 });
