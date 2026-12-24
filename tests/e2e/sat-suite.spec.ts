@@ -225,3 +225,29 @@ test("practice test: Bluebook screens, timer hide, check page, then results", as
   await expect(page.getByRole("link", { name: "Practice questions instead" })).toHaveAttribute("href", "/sat/practice");
   await expect(page.getByTestId("test-list").getByRole("link")).toHaveCount(1);
 });
+
+test("vocab: finish a filtered round, return to skipped words and retry only misses", async ({ page }) => {
+  await page.goto("/sat/vocab");
+  await page.evaluate(() => localStorage.setItem("caliber:sat:vocab", JSON.stringify({ v01: "learning", v02: "learning" })));
+  await page.reload();
+  const card = page.getByTestId("vocab-card");
+  await page.getByRole("button", { name: /Learning\s*2/ }).click();
+  await page.getByRole("button", { name: "Next card" }).click();
+  await expect(card).toHaveAccessibleName(/^refute/);
+  await card.focus();
+  await page.keyboard.press("Space");
+  await expect(card).toHaveAccessibleName(/prove a statement/);
+  await page.keyboard.press("ArrowRight");
+  await expect(card).toHaveAccessibleName(/^corroborate/);
+  await expect(page.getByText("1 of 2 reviewed")).toBeVisible();
+  await card.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByText("1 known, 1 to learn")).toBeVisible();
+  await page.getByRole("button", { name: "Practice this word" }).click();
+  await expect(card).toHaveAccessibleName(/^corroborate/);
+  await page.getByRole("button", { name: "Got it" }).click();
+  await expect(page.getByText("1 known, 0 to learn")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Practice Craft and Structure" })).toHaveAttribute("href", "/sat/practice?skill=craft-structure");
+  await page.reload();
+  await expect(page.getByTestId("vocab-mastered")).toHaveText("2");
+});

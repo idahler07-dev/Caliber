@@ -1,12 +1,13 @@
 "use client";
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Kbd, NativeSelect } from "@/components/ui/controls";
 import { EmptyState } from "@/components/ui/feedback";
-import { ArrowLeft, ArrowRight, Check, Shuffle } from "@/components/ui/icons";
+import { ArrowLeft, ArrowRight } from "@/components/ui/icons";
 import { SAT_VOCAB_DECK, type VocabCategory, type VocabCard } from "@/lib/sat/vocab";
-import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { StudyArt } from "@/components/icons/study-art";
 
 const VOCAB_KEY = "caliber:sat:vocab";
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -45,7 +46,7 @@ function Context({ card }: { card: VocabCard }) {
     <>
       {parts.map((p, k) =>
         p.toLowerCase().replace(/^[^a-z]+/, "").startsWith(stem) ? (
-          <span key={k} className="font-medium text-ink underline decoration-ink/25 decoration-[1.5px] underline-offset-4">
+          <span key={k} className="font-semibold text-ink">
             {p}
           </span>
         ) : (
@@ -56,233 +57,210 @@ function Context({ card }: { card: VocabCard }) {
   );
 }
 
+const DeckCard = React.forwardRef<HTMLButtonElement, {
+  card: VocabCard;
+  idx: number;
+  count: number;
+  flipped: boolean;
+  onFlip: () => void;
+}>(function DeckCard({ card, idx, count, flipped, onFlip }, ref) {
+  // Only the incoming card is interactive during the outgoing slide.
+  const present = useIsPresent();
+  return (
+    <motion.button
+      ref={ref}
+      inert={!present}
+      type="button"
+      data-testid={present ? "vocab-card" : undefined}
+      data-vocab-card
+      onClick={onFlip}
+      variants={{ leave: (slide: number) => ({
+        x: slide * 48, rotate: slide * 4, opacity: 0, zIndex: 1, pointerEvents: "none",
+        transition: { duration: slide ? 0.2 : 0, ease: EASE },
+      }) }}
+      exit="leave"
+      aria-label={flipped ? [card.word, card.definition, card.contextSentence, card.synonyms.join(", "), "Show word"].join(". ") : [card.word, card.partOfSpeech, "Show meaning"].join(". ")}
+      className="relative block w-full cursor-pointer text-left [perspective:1200px]"
+    >
+      {count > 1 && <span className="absolute inset-x-2 top-4 -bottom-2 rounded-[20px] border border-line bg-white shadow-sm" />}
+      <span
+        className="relative grid min-h-[300px] [transform-style:preserve-3d] motion-safe:transition-transform motion-safe:duration-[240ms] sm:min-h-[340px]"
+        style={{ transform: flipped ? "rotateY(180deg)" : "none" }}
+      >
+        <span aria-hidden={flipped} className="col-start-1 row-start-1 flex flex-col items-center justify-between rounded-[20px] border border-line bg-white p-5 text-center backface-hidden sm:p-7">
+          <span className="flex w-full justify-between gap-2 text-label text-ink-muted">
+            <span>{card.category}</span>
+            <span className="shrink-0 tabular-nums">{idx + 1} of {count}</span>
+          </span>
+          <span>
+            <span className="block text-[32px] leading-10 font-medium tracking-tight text-ink [overflow-wrap:anywhere]">{card.word}</span>
+            <span className="mt-1 block text-sm text-ink-muted">{card.partOfSpeech}</span>
+          </span>
+          <span className="text-label text-ink-muted">Show meaning</span>
+        </span>
+        <span aria-hidden={!flipped} className="col-start-1 row-start-1 flex flex-col justify-center gap-3 rounded-[20px] border border-line bg-white p-5 text-ink-muted backface-hidden [transform:rotateY(180deg)] sm:gap-4 sm:p-7">
+          <span className="text-sm"><span className="font-medium text-ink">{card.word}</span> · {card.partOfSpeech}</span>
+          <span className="text-lead font-semibold tracking-tight text-ink">{card.definition}</span>
+          <span className="text-body"><Context card={card} /></span>
+          <span className="text-label">Also: {card.synonyms.join(", ")}</span>
+        </span>
+      </span>
+    </motion.button>
+  );
+});
+
 export function VocabDeck() {
   const [mastery, setMastery] = React.useState<MasteryMap>({});
   const [category, setCategory] = React.useState<"" | VocabCategory>("");
-  const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("all");
-  const [order, setOrder] = React.useState(() => SAT_VOCAB_DECK.map((c) => c.id));
+  const [filter, setFilter] = React.useState<StatusFilter>("all");
+  // Freeze membership for each round. Updating a grade must never shift the next word.
+  const [cards, setCards] = React.useState(SAT_VOCAB_DECK);
+  const [grades, setGrades] = React.useState<MasteryMap>({});
   const [idx, setIdx] = React.useState(0);
   const [flipped, setFlipped] = React.useState(false);
+  const [direction, setDirection] = React.useState(0);
+  const [hint, setHint] = React.useState(true);
+  const reduced = useReducedMotion();
 
   React.useEffect(() => {
     setMastery(loadMastery());
   }, []);
 
-  const cards = React.useMemo(() => {
-    const byId = new Map(SAT_VOCAB_DECK.map((c) => [c.id, c]));
-    return order
-      .map((id) => byId.get(id)!)
-      .filter((c) => {
-        if (category && c.category !== category) return false;
-        if (statusFilter === "learning" && mastery[c.id] !== "learning") return false;
-        if (statusFilter === "mastered" && mastery[c.id] !== "mastered") return false;
-        return true;
-      });
-  }, [order, category, statusFilter, mastery]);
+  const topic = SAT_VOCAB_DECK.filter(c => !category || c.category === category);
+  const known = topic.filter(c => mastery[c.id] === "mastered").length;
+  const learning = topic.filter(c => mastery[c.id] === "learning").length;
+  const answered = Object.keys(grades).length;
+  const done = cards.length > 0 && answered === cards.length;
+  const misses = cards.filter(c => grades[c.id] === "learning");
+  const card = done ? undefined : cards[idx];
 
-  React.useEffect(() => {
-    setIdx(0);
+  function move(index: number, slide = 0) {
+    setDirection(slide);
+    setIdx(index);
     setFlipped(false);
-  }, [category, statusFilter]);
-
-  const safeIdx = cards.length ? Math.min(idx, cards.length - 1) : 0;
-  const card = cards[safeIdx] ?? null;
-  const topicCards = category ? SAT_VOCAB_DECK.filter(c => c.category === category) : SAT_VOCAB_DECK;
-  const total = topicCards.length;
-  const masteredCount = topicCards.filter((c) => mastery[c.id] === "mastered").length;
-  const learningCount = topicCards.filter((c) => mastery[c.id] === "learning").length;
-  const newCount = total - masteredCount - learningCount;
-
-  const prev = React.useCallback(() => {
-    if (cards.length === 0) return;
-    setIdx((i) => (i - 1 + cards.length) % cards.length);
-    setFlipped(false);
-  }, [cards.length]);
-
-  const next = React.useCallback(() => {
-    if (cards.length === 0) return;
-    setIdx((i) => (i + 1) % cards.length);
-    setFlipped(false);
-  }, [cards.length]);
-
-  React.useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      const el = e.target instanceof HTMLElement ? e.target : null;
-      // Leave keys alone on fields and on other buttons; the card itself takes Space.
-      if (el?.closest("input, textarea, select, [contenteditable=true]")) return;
-      if (e.altKey || e.ctrlKey || e.metaKey || el?.closest("[role=dialog]")) return;
-      if (e.code === "Space" && el?.closest("button, a, [role=radio]") && !el.closest("[data-vocab-card]")) return;
-      // On the card, Space and Enter are the button's own click; flip only once.
-      if (e.code === "Space" && el?.closest("[data-vocab-card]")) return;
-      if (e.code === "Space") {
-        e.preventDefault();
-        setFlipped((f) => !f);
-      } else if (e.key === "ArrowRight") {
-        e.preventDefault();
-        next();
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        prev();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [next, prev]);
-
-  function mark(state: "mastered" | "learning") {
-    if (!card) return;
-    const nextMap = { ...mastery, [card.id]: state };
-    setMastery(nextMap);
-    saveMastery(nextMap);
-    // When a filter would hide this card now, the list shifts on its own; otherwise move on.
-    const leaves = (statusFilter === "learning" && state === "mastered") || (statusFilter === "mastered" && state === "learning");
-    if (!leaves && cards.length > 1) next();
-    else {
-      if (leaves) setIdx(Math.min(safeIdx, Math.max(cards.length - 2, 0)));
-      setFlipped(false);
-    }
+    setHint(false);
   }
 
-  function shuffleDeck() {
-    const copy = [...order];
+  function start(deck: VocabCard[], status: StatusFilter) {
+    setCards(deck);
+    setFilter(status);
+    setGrades({});
+    move(0);
+  }
+
+  function select(nextTopic: typeof category, status: StatusFilter) {
+    setCategory(nextTopic);
+    start(SAT_VOCAB_DECK.filter(c =>
+      (!nextTopic || c.category === nextTopic) && (status === "all" || mastery[c.id] === status)
+    ), status);
+  }
+
+  function shuffle() {
+    const copy = [...cards];
     for (let i = copy.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
-    setOrder(copy);
-    setIdx(0);
-    setFlipped(false);
+    setCards(copy);
+    move(copy.findIndex(c => !grades[c.id]));
   }
 
-  const share = (v: number) => `${(v / total) * 100}%`;
+  const mark = React.useCallback((state: MasteryMap[string]) => {
+    if (!card) return;
+    const next = { ...mastery, [card.id]: state };
+    setMastery(next);
+    saveMastery(next);
+    const round = { ...grades, [card.id]: state };
+    setGrades(round);
+    // Return to skipped words before finishing, even if the last card was graded first.
+    const unseen = (c: VocabCard) => !round[c.id];
+    const ahead = cards.findIndex((c, i) => i > idx && unseen(c));
+    move(ahead >= 0 ? ahead : cards.findIndex(unseen), state === "mastered" ? 1 : -1);
+  }, [card, cards, grades, idx, mastery]);
+
+  React.useEffect(() => {
+    if (!card) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const el = e.target instanceof HTMLElement ? e.target : null;
+      if (el?.closest('input, textarea, select, [contenteditable=true], [role=dialog], [role=radio], a, button:not([data-vocab-card])')) return;
+      if (e.code === "Space" && el?.closest("[data-vocab-card]")) return;
+      if (e.code !== "Space" && e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (e.code === "Space") setFlipped(f => !f);
+      else mark(e.key === "ArrowRight" ? "mastered" : "learning");
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [card, mark]);
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1 sm:max-w-60">
-          <NativeSelect aria-label="Topic" id="v-topic" value={category} onChange={(e) => setCategory(e.target.value as "" | VocabCategory)}>
+          <NativeSelect aria-label="Topic" id="v-topic" value={category} onChange={e => select(e.target.value as typeof category, filter)}>
             <option value="">All topics</option>
             {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
           </NativeSelect>
         </div>
-        <button className="ml-auto inline-flex min-h-11 items-center gap-2 text-sm font-medium" aria-label="Shuffle the deck" onClick={shuffleDeck}><Shuffle size={16}/> Shuffle</button>
+        <Button variant="ghost" className="ml-auto min-h-11 px-3" disabled={!card || cards.length < 2} onClick={shuffle}>Shuffle</Button>
       </div>
       <div className="grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1" role="group" aria-label="Show cards">
-        {(["all", "learning", "mastered"] as const).map((key,i) => (
-          <button key={key} aria-pressed={statusFilter === key} onClick={() => setStatusFilter(key)}
-            className="flex min-h-11 flex-wrap items-center justify-center gap-x-2 rounded-lg py-1 text-sm font-medium text-ink-2 transition-colors aria-pressed:bg-white aria-pressed:text-ink aria-pressed:shadow-xs max-sm:flex-col">
-            {["All", "Learning", "Mastered"][i]}
-            <span className="num text-xs text-ink-muted" data-testid={i === 2 ? "vocab-mastered" : undefined}>{[total,learningCount,masteredCount][i]}</span>
+        {(["all", "learning", "mastered"] as const).map((key, i) => (
+          <button key={key} aria-pressed={filter === key} onClick={() => select(category, key)}
+            className="flex min-h-11 flex-wrap items-center justify-center gap-x-1 rounded-lg py-1 text-sm font-medium text-ink-2 aria-pressed:bg-white aria-pressed:text-ink aria-pressed:shadow-xs sm:gap-x-2">
+            {["All", "Learning", "Known"][i]}
+            <span className="num text-xs text-ink-muted" data-testid={i === 2 ? "vocab-mastered" : undefined}>{[topic.length, learning, known][i]}</span>
           </button>
         ))}
       </div>
-      {!card ? (
-        <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
-          <EmptyState
-            art="book"
-            title={statusFilter === "mastered" ? "No mastered words yet" : statusFilter === "learning" ? "Nothing marked to practice" : "No cards here"}
-            line={statusFilter === "mastered" ? "Mark a word Got it and it moves here." : "Words you mark Still learning gather here for another look."}
-            action={
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setStatusFilter("all");
-                  setCategory("");
-                }}
-              >
-                Show all cards
-              </Button>
-            }
-          />
-        </div>
-      ) : (
-        <div className="space-y-4">
-          <button
-            type="button"
-            data-testid="vocab-card"
-            data-vocab-card
-            onClick={() => setFlipped((f) => !f)}
-            aria-label={flipped ? `${card.word}: ${card.definition}. Press to see the word only` : `${card.word}. Press to see the meaning`}
-            className="relative isolate flex min-h-[clamp(230px,36svh,380px)] w-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-line bg-[#ffffff] p-5 text-left shadow-[0_5px_0_-2px_white,0_6px_0_-2px_#d6d4ce,0_12px_24px_-18px_#231a1240] transition-colors hover:border-line-strong sm:p-7"
-          >
-            <span className="flex w-full items-center justify-between gap-3 text-label text-muted-foreground tabular-nums">
-              <span>{card.category.replace("&", "and")}</span>
-              <span className="shrink-0">
-                {safeIdx + 1} of {cards.length}
-              </span>
-            </span>
 
-            <AnimatePresence mode="wait" initial={false}>
-              {!flipped ? (
-                <motion.span
-                  key={card.id + "-front"}
-                  initial={{ opacity: 0, rotateX: -22, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.21, ease: EASE }}
-                  className="flex flex-1 flex-col items-center justify-center py-8 text-center"
-                >
-                  <span className="text-[40px] leading-[44px] font-medium tracking-[-.035em] text-ink [overflow-wrap:anywhere] max-sm:text-[clamp(24px,7.8vw,34px)] max-sm:leading-10">{card.word}</span>
-                  <span className="mt-2 text-sm text-muted-foreground">{card.partOfSpeech}</span>
-                </motion.span>
-              ) : (
-                <motion.span
-                  key={card.id + "-back"}
-                  initial={{ opacity: 0, rotateX: -22, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.21, ease: EASE }}
-                  className="flex flex-1 flex-col justify-center gap-4 py-6"
-                >
-                  <span className="block">
-                    <span className="text-title font-semibold tracking-[-.015em] text-ink">{card.word}</span>
-                    <span className="ml-2 text-sm text-muted-foreground">{card.partOfSpeech}</span>
-                  </span>
-                  <span className="block text-lead text-ink">{card.definition}</span>
-                  <span className="block border-l-2 border-input pl-4 text-body leading-[26px] text-ink-2">
-                    <Context card={card} />
-                  </span>
-                  <span className="block text-label text-muted-foreground">Also: {card.synonyms.join(", ")}</span>
-                </motion.span>
-              )}
-            </AnimatePresence>
-
-            <span className="flex w-full items-center justify-center gap-1.5 text-label text-muted-foreground">
-              <span className="max-sm:hidden">
-                Press <Kbd>Space</Kbd> to {flipped ? "see the word" : "see the meaning"}
-              </span>
-              <span className="sm:hidden">{flipped ? "Tap to see the word" : "Tap to see the meaning"}</span>
-            </span>
-          </button>
-
-          <div className="flex items-center justify-between gap-1 pt-2">
-            <button className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface-2" aria-label="Previous card" onClick={prev}><ArrowLeft /></button>
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => mark("learning")}
-                aria-pressed={mastery[card.id] === "learning"}
-                className={cn("min-h-11 max-sm:px-3 max-sm:text-[13px]", mastery[card.id] === "learning" && "bg-soft")}
-              >
-                Still learning
-              </Button>
-              <Button type="button" onClick={() => mark("mastered")} aria-pressed={mastery[card.id] === "mastered"} className="min-h-11 max-sm:px-3 max-sm:text-[13px]">
-                <Check aria-hidden="true" />
-                Got it
-              </Button>
+      <div className="relative">
+        <AnimatePresence initial={false} mode="popLayout" custom={reduced ? 0 : direction}>
+          {card && (
+            <DeckCard key={card.id} card={card} count={cards.length} idx={idx} flipped={flipped} onFlip={() => setFlipped(f => !f)} />
+          )}
+        </AnimatePresence>
+        {done ? (
+          <section className="relative overflow-hidden rounded-[20px] bg-surface-2 p-5 sm:p-7">
+            <StudyArt name="cards" className="absolute top-4 right-3 w-16 sm:top-6 sm:right-6 sm:w-24" />
+            <div className="pr-16 sm:pr-28" role="status">
+              <h2 className="text-title font-semibold tracking-tight">Deck done</h2>
+              <p className="mt-1 text-sm text-ink-2">{cards.length - misses.length} known, {misses.length} to learn</p>
             </div>
-            <button className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface-2" aria-label="Next card" onClick={next}><ArrowRight /></button>
+            <Button size="lg" className="mt-6" onClick={() => misses.length ? start(misses, "learning") : start(cards, filter)}>
+              {misses.length ? (misses.length === 1 ? "Practice this word" : "Practice these " + misses.length) : "Restart deck"}
+            </Button>
+            <Link className="mt-3 flex min-h-11 items-center text-sm text-ink-2 underline underline-offset-4" href="/sat/practice?skill=craft-structure">Practice Craft and Structure</Link>
+          </section>
+        ) : !card && (
+          <EmptyState art="book"
+            title={filter === "mastered" ? "No known words yet" : "No words to practice yet"}
+            line={filter === "mastered" ? "Choose Got it to add a word here." : "Choose Still learning to practice a word again."}
+            action={<Button variant="secondary" onClick={() => select(category, "all")}>Show all cards</Button>}
+          />
+        )}
+      </div>
+      {card && (
+        <>
+          <div className="flex items-center justify-between gap-1 pt-2">
+            <button className="grid size-11 shrink-0 place-items-center rounded-full border border-line hover:bg-surface-2 disabled:opacity-50" aria-label="Previous card" disabled={cards.length < 2} onClick={() => move((idx + cards.length - 1) % cards.length)}><ArrowLeft /></button>
+            <Button size="lg" variant="secondary" className="flex-1 px-2 max-sm:text-[13px] sm:ml-4" onClick={() => mark("learning")}>Still learning</Button>
+            <Button size="lg" className="flex-1 px-2 max-sm:text-[13px] sm:mr-4" onClick={() => mark("mastered")}>Got it</Button>
+            <button className="grid size-11 shrink-0 place-items-center rounded-full border border-line hover:bg-surface-2 disabled:opacity-50" aria-label="Next card" disabled={cards.length < 2} onClick={() => move((idx + 1) % cards.length)}><ArrowRight /></button>
           </div>
-        </div>
+          <section aria-label="Your progress">
+            <p className="mb-2 flex justify-between text-sm text-ink-muted" aria-live="polite">
+              <span>{answered} of {cards.length} reviewed</span><span>{known} known</span>
+            </p>
+            <div className="h-1.5 overflow-hidden rounded-full bg-track">
+              <div className="h-full bg-ink motion-safe:transition-[width]" style={{ width: (answered / cards.length) * 100 + "%" }} />
+            </div>
+          </section>
+          {hint && <p className="hidden justify-center gap-2 text-label text-ink-muted md:flex"><Kbd>Space</Kbd> Flip <Kbd>←</Kbd> Still learning <Kbd>→</Kbd> Got it</p>}
+        </>
       )}
-      <section aria-label="Your progress" className="pt-2">
-        <p className="mb-2 flex justify-between text-sm text-ink-muted"><span>{masteredCount} of {total} mastered</span><span>{newCount} new</span></p>
-        <div className="flex h-1.5 overflow-hidden rounded-full bg-track">
-          <span className="bg-ink transition-[width]" style={{width: share(masteredCount)}}/>
-          <span className="bg-brand transition-[width]" style={{width: share(learningCount)}}/>
-        </div>
-      </section>
     </div>
   );
 }

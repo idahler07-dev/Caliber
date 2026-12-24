@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { VocabDeck } from "@/components/sat/vocab-deck";
 import { requireCurrentUser } from "@/server/session";
 
@@ -9,10 +8,9 @@ export default async function SatVocabPage() {
   await requireCurrentUser("/sat/vocab");
 
   return (
-    <div className="mx-auto max-w-[740px] space-y-5 pt-3 pb-14">
-      <h1 className="text-[26px] font-semibold tracking-tight md:text-[32px]">Vocab flashcards</h1>
+    <div className="mx-auto max-w-[560px] space-y-4 pt-3 pb-6">
+      <h1 className="text-[26px] font-semibold tracking-tight md:text-[32px]">Vocabulary</h1>
       <VocabDeck />
-      <Link className="block text-center text-sm text-ink-muted underline underline-offset-4" href="/sat/practice?skill=craft-structure">Practice Craft and Structure</Link>
     </div>
   );
 }
