@@ -8,6 +8,7 @@ import { Chip, NativeSelect, Segmented, Switch } from "@/components/ui/controls"
 import { EmptyState } from "@/components/ui/feedback";
 import { SKILLS } from "@/lib/sat/skills";
 import { parsePracticeOptions, practiceQuery, type PracticeOptions } from "@/lib/sat/practice-options";
+import { AnswerArt } from "./answer-art";
 import { FilterField } from "./parts";
 import { QuestionPlayer, type PlayerQuestion } from "./question-player";
 
@@ -45,17 +46,19 @@ function MatchCount({ query }: { query: string }) {
   return matches === 1 ? "1 question matches" : `${matches.toLocaleString("en-US")} questions match`;
 }
 
-export function PracticeClient({ initial, restore, setup }: { initial: PracticeOptions; restore: boolean; setup: boolean }) {
+export function PracticeClient({ initial, restore, setup, start }: { initial: PracticeOptions; restore: boolean; setup: boolean; start: boolean }) {
   const [options, setOptions] = React.useState(initial);
   const [ready, setReady] = React.useState(false);
-  const [playing, setPlaying] = React.useState(!setup && initial.skills.length > 0);
+  const [playing, setPlaying] = React.useState(!setup && (start || initial.skills.length > 0));
   const { skills, section, difficulty, status, source: bankSource, count: setSize, excludeBluebook } = options;
   const available = SKILLS.filter((s) => section === "mixed" || section === s.section);
   const selected = available.filter((s) => skills.includes(s.slug));
   const query = practiceQuery(options);
   // Existing skill links launch directly. A refresh while choosing topics must keep the form open.
   if (skills.length && !playing) query.set("setup", "1");
+  if (playing && start) query.set("start", "1");
   const url = query.toString();
+  query.delete("start");
   query.delete("setup");
   if (section !== "mixed") query.set("skills", (selected.length ? selected : available).map((s) => s.slug).join(","));
   query.delete("section");
@@ -152,39 +155,7 @@ export function PracticeClient({ initial, restore, setup }: { initial: PracticeO
           <h2 id="setup-title" className="text-xl font-semibold tracking-tight">
             Customize
           </h2>
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-3 -bottom-2 -z-10 w-32 sm:w-44"
-            viewBox="0 0 172 100"
-            fill="none"
-          >
-            <defs>
-              <linearGradient id="paper-fold" x2=".8" y2="1">
-                <stop stopColor="var(--surface)" />
-                <stop offset="1" stopColor="var(--line)" />
-              </linearGradient>
-            </defs>
-            <g transform="rotate(-9 88 60)">
-              <rect x="28" y="19" width="92" height="100" rx="8" fill="var(--ink)" opacity=".1" />
-              <rect x="30" y="15" width="92" height="100" rx="8" fill="url(#paper-fold)" stroke="var(--line)" />
-              {[0, 1, 2].map((i) => (
-                <g key={i} transform={`translate(48 ${36 + i * 22})`}>
-                  <path d="M-6 0h5" stroke="var(--ink-muted)" strokeWidth="2" />
-                  {[0, 1, 2, 3].map((j) => (
-                    <circle key={j} cx={10 + 14 * j} r="4" stroke="var(--ink-2)" fill={j === 2 - i ? "var(--ink)" : "none"} />
-                  ))}
-                </g>
-              ))}
-            </g>
-            <g transform="translate(139 22) rotate(34)">
-              <path d="M-7 12h14v61L0 89l-7-16Z" fill="var(--ink)" opacity=".1" transform="translate(3 3)" />
-              <rect x="-7" width="14" height="75" rx="4" fill="var(--brand)" />
-              <path d="M-7 73h14L0 89Z" fill="var(--brand-tint)" />
-              <path d="M-3 82h6L0 89ZM-7 9H7v6H-7Z" fill="var(--ink)" />
-              <path d="M-4 16v56" stroke="var(--surface)" strokeWidth="3" opacity=".4" />
-              <path d="M5 16v56" stroke="var(--brand-deep)" strokeWidth="3" />
-            </g>
-          </svg>
+          <AnswerArt className="pointer-events-none absolute -right-3 -bottom-2 -z-10 w-32 sm:w-44" />
         </div>
         <div className="space-y-4 p-4 sm:p-6">
           <div className={row}>

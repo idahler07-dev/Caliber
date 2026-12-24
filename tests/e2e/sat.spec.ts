@@ -76,7 +76,7 @@ test.describe("SAT", () => {
     expect(hint.hint.length).toBeGreaterThan(3);
   });
 
-  test("Free plan: 20 practice answers a day, then 402", async ({ request }) => {
+  test("Free plan: 20 practice answers a day, then 402", async ({ request, page }) => {
     const { questions } = await (await request.get("/api/sat/questions?count=10")).json();
     const q = questions[0];
     for (let i = 0; i < 20; i++) {
@@ -85,6 +85,9 @@ test.describe("SAT", () => {
     }
     expect((await request.post("/api/sat/answer", { data: { questionId: q.id, chosen: "A" } })).status()).toBe(402);
     expect((await request.get("/api/sat/questions")).status()).toBe(402);
+    await page.goto("/sat");
+    await expect(page.getByTestId("today-left")).toHaveText("0 left today");
+    await expect(page.getByRole("link", { name: "Review questions", exact: true })).toBeVisible();
   });
 
   test("adaptive test: routes, scores, hides answers until done, limits Free to one", async ({ request }) => {
@@ -293,6 +296,10 @@ test.describe("SAT pages", () => {
     await expect(page.getByTestId("review-empty")).toBeVisible();
     await page.goto("/sat");
     await expect(page.getByTestId("skills").locator("li")).toHaveCount(8);
-    await expect(page.getByTestId("today-left")).toContainText("20 of 20");
+    await expect(page.getByTestId("skills").getByRole("link")).toHaveCount(8);
+    await expect(page.getByTestId("today-left")).toHaveCount(0);
+    await page.getByRole("link", { name: "Start 5 questions" }).click();
+    await expect(page.getByTestId("player")).toBeVisible();
+    await expect(page.getByRole("timer")).toBeVisible();
   });
 });
