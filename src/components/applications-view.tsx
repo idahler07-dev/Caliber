@@ -29,7 +29,10 @@ export type ApplicationProp = {
   name: string;
   status: string;
   deadlineDisplay: string | null;
-  round: string;
+  /** Null until the student picks one. */
+  round: string | null;
+  pickHref: string | null;
+  roundsClosed: boolean;
   deadlineShort: string | null;
   daysLeft: number | null;
   deadlineState: DeadlineState;
@@ -49,7 +52,16 @@ function StatusPill({ status }: { status: string }) {
   return <span className={cn("inline-flex rounded-md px-2 py-1 text-xs font-medium",tone)}>{label(status)}</span>;
 }
 
+function PickRound({ href, className }: { href: string; className?: string }) {
+  return (
+    <Link href={href} className={cn("font-medium whitespace-nowrap text-ink underline underline-offset-4", className)}>
+      Pick a round
+    </Link>
+  );
+}
+
 function DueText({ app }: { app: ApplicationProp }) {
+  if (app.roundsClosed) return <span className="text-ink-2">Deadline passed</span>;
   if (app.deadlineState === "none" || app.daysLeft == null) return <span className="text-muted-foreground">No deadline yet</span>;
   if (app.deadlineState === "passed") return <span className="text-ink-2 line-through">{app.deadlineShort}</span>;
   const soon = app.deadlineState === "soon";
@@ -150,8 +162,8 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
                     <span className="min-w-0">{app.name}</span>
                   </a>
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap text-ink-2">{app.round}</td>
-                <td className="px-4 py-3 whitespace-nowrap tabular-nums"><DueText app={app} /></td>
+                <td className="px-4 py-3 whitespace-nowrap text-ink-2">{app.round ?? (app.pickHref ? <PickRound href={app.pickHref} /> : "—")}</td>
+                <td className="px-4 py-3 whitespace-nowrap tabular-nums">{app.pickHref ? <span className="text-ink-muted">—</span> : <DueText app={app} />}</td>
                 <td className="px-4 py-3 whitespace-nowrap"><StatusPill status={app.status} /></td>
                 <td className="px-4 py-3 whitespace-nowrap"><Progress app={app} /></td>
                 <td className="px-5 py-3 whitespace-nowrap"><AidForms forms={app.aidForms} /></td>
@@ -169,13 +181,14 @@ function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
                   <span className="font-medium text-ink">{app.name}</span>
                   <span className="flex flex-wrap items-center gap-2">
                     <StatusPill status={app.status} />
-                    <span className="text-[13px] text-muted-foreground">{app.round}</span>
+                    {app.round ? <span className="text-[13px] text-muted-foreground">{app.round}</span> : null}
                   </span>
-                  <span className="text-[13px] tabular-nums"><DueText app={app} /></span>
+                  {app.pickHref ? null : <span className="text-[13px] tabular-nums"><DueText app={app} /></span>}
                   <Progress app={app} />
                   <span className="text-[13px]"><AidForms forms={app.aidForms} /></span>
                 </span>
               </a>
+              {app.pickHref ? <PickRound href={app.pickHref} className="mb-1.5 ml-[64px] inline-flex min-h-11 items-center text-[13px]" /> : null}
             </li>
           ))}
         </ul>
@@ -262,6 +275,8 @@ export function ApplicationsView({
                   <p className="text-sm text-ink-2 tabular-nums">
                     {done} of {app.items.length} done
                     {app.deadlineDisplay ? ` · ${app.deadlineDisplay}` : ""}
+                    {app.pickHref ? <> · <PickRound href={app.pickHref} /></> : null}
+                    {app.roundsClosed ? " · Deadline passed" : ""}
                   </p>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { hashToken, looksLikeToken, newToken } from "@/lib/tokens";
+import { listFits } from "@/server/college-fit";
 
 export const MAX_ACTIVE_PARENT_LINKS = 3;
 export const PARENT_LINK_DAYS = 90;
@@ -41,8 +42,9 @@ export async function revokeParentLink(studentId: string, id: string) {
 }
 
 /**
- * Read-only progress for a parent. The selects below are the privacy boundary:
- * essays, budget, test scores, and anything free-text are never queried.
+ * Read-only progress for a parent. What is returned is the privacy boundary: essays,
+ * budget, test scores, and anything free-text never leave the server. Scores and budget
+ * are read only to work out each college's Reach / Match / Safety, as the student sees it.
  */
 export async function getParentView(token: string) {
   if (!looksLikeToken(token)) return null;
@@ -55,11 +57,11 @@ export async function getParentView(token: string) {
 }
 
 export async function parentSummary(studentId: string) {
-  const [student, list, apps, deadlines] = await Promise.all([
+  const [student, list, apps, deadlines, fits] = await Promise.all([
     prisma.user.findFirst({ where: { id: studentId, deletedAt: null, deletionRequestedAt: null }, select: { name: true, timeZone: true } }),
     prisma.listEntry.findMany({
       where: { userId: studentId }, orderBy: { position: "asc" },
-      select: { category: true, college: { select: { name: true } } },
+      select: { collegeId: true, college: { select: { name: true } } },
     }),
     prisma.application.findMany({
       where: { userId: studentId },
@@ -70,12 +72,13 @@ export async function parentSummary(studentId: string) {
       orderBy: { dueAt: "asc" }, take: 8,
       select: { title: true, dueAt: true, college: { select: { name: true } } },
     }),
+    listFits(studentId),
   ]);
   if (!student) return null;
   return {
     studentName: student.name?.split(" ")[0] ?? "Your student",
     timeZone: student.timeZone,
-    colleges: list.map((l) => ({ name: l.college.name, category: l.category })),
+    colleges: list.map((l) => ({ name: l.college.name, category: fits.get(l.collegeId)!.category })),
     applications: apps.map((a) => ({
       college: a.college.name, status: a.status,
       done: a.items.filter((i) => i.done).length, total: a.items.length,

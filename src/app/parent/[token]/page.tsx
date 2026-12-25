@@ -45,7 +45,7 @@ export default async function ParentPage({ params }: { params: Promise<{ token: 
               <li key={c.name} className="flex items-center gap-3 py-3 last:pb-0">
                 <CollegeLogo name={c.name} size={32} />
                 <span className="flex-1 font-medium">{c.name}</span>
-                <span className="rounded-md bg-surface-2 px-2 py-1 text-xs text-ink-2 capitalize">{c.category.toLowerCase()}</span>
+                {c.category ? <span className="rounded-md bg-surface-2 px-2 py-1 text-xs text-ink-2 capitalize">{c.category.toLowerCase()}</span> : null}
               </li>
             ))}
           </ul>

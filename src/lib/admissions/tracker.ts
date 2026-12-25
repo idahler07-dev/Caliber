@@ -3,6 +3,8 @@
  * deadline, status, checklist and essay progress, and the aid forms it needs. Pure, so the page only
  * lays it out and tests/unit/evaluation.test.ts can check it.
  */
+import { formatInTimeZone } from "date-fns-tz";
+import { daysLeft, isPassed, resolveRoundDeadline, safeTimeZone, type DeadlineTimeRuleKind } from "@/lib/deadlines";
 
 export type AidFormStatus = { form: "ISFAA" | "CSS Profile"; done: boolean };
 
@@ -47,6 +49,39 @@ export function roundLabel(roundType: string | null | undefined, roundName?: str
   if (roundName) return roundName;
   if (!roundType) return "No round picked";
   return ROUND_LABEL[roundType] ?? roundType;
+}
+
+type RoundFactsInput = {
+  round: { name: string; roundType: string; deadlineAt: Date; timeRule: DeadlineTimeRuleKind; collegeTimeZone: string } | null;
+  onList: boolean;
+  college: { slug: string; rounds: { deadlineAt: Date; timeRule: DeadlineTimeRuleKind; collegeTimeZone: string }[] };
+};
+
+/*
+ * An application's round and deadline, from the round picked on My list and nowhere else.
+ * Without one both are unknown, and pickHref says where to choose (null when nothing is open).
+ * roundsClosed: none was picked and every round we hold has passed.
+ */
+export function roundFacts(app: RoundFactsInput, tz: string, now: Date) {
+  const resolved = app.round
+    ? resolveRoundDeadline(app.round.deadlineAt, app.round.timeRule, app.round.collegeTimeZone, tz)
+    : null;
+  const days = resolved ? daysLeft(resolved.at, now, tz) : null;
+  const open = app.college.rounds.some((r) => !isPassed(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz, now));
+  return {
+    roundsClosed: !app.round && !open && app.college.rounds.length > 0,
+    round: app.round ? roundLabel(app.round.roundType, app.round.name) : null,
+    pickHref:
+      !app.round && open
+        ? app.onList
+          ? `/colleges/list#college-${app.college.slug}`
+          : `/colleges/${app.college.slug}`
+        : null,
+    deadlineDisplay: resolved?.display ?? null,
+    deadlineShort: resolved ? formatInTimeZone(resolved.at, safeTimeZone(tz, "UTC"), "MMM d") : null,
+    daysLeft: days,
+    deadlineState: deadlineState(days),
+  };
 }
 
 export function statusLabel(status: string): string {

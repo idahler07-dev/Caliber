@@ -254,24 +254,32 @@ export async function sendDueReminders(
  * one, else every upcoming round of that college.
  */
 export async function upcomingListRoundDeadlines(userId: string, now = new Date(), take = 4) {
-  const entries = await prisma.listEntry.findMany({
-    where: { userId },
-    select: {
-      roundId: true,
-      college: {
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          rounds: { where: { deadlineAt: { gte: now } }, orderBy: { deadlineAt: "asc" }, select: { id: true, name: true, deadlineAt: true } },
-        },
+  const [user, entries] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId }, select: { timeZone: true } }),
+    prisma.listEntry.findMany({
+      where: { userId },
+      select: {
+        roundId: true,
+        college: { select: { id: true, slug: true, name: true, rounds: true } },
       },
-    },
-  });
+    }),
+  ]);
+  const tz = user?.timeZone || "UTC";
   const rows = entries.flatMap((e) =>
     e.college.rounds
       .filter((r) => !e.roundId || r.id === e.roundId)
-      .map((r) => ({ id: `${e.college.id}-${r.id}`, title: `${e.college.name} — ${r.name}`, category: "Application", dueAt: r.deadlineAt, slug: e.college.slug })),
+      .map((r) => {
+        const resolved = resolveRoundDeadline(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz);
+        return {
+          id: `${e.college.id}-${r.id}`,
+          title: `${e.college.name} — ${r.name}`,
+          category: "Application",
+          dueAt: resolved.at,
+          sourceTimeZone: resolved.effectiveTimeZone,
+          slug: e.college.slug,
+        };
+      })
+      .filter((r) => r.dueAt >= now),
   );
   return { listCount: entries.length, rows: rows.sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime()).slice(0, take) };
 }

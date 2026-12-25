@@ -42,6 +42,8 @@ export type CollegeDetailRound = {
   isBinding: boolean;
   isRestrictive: boolean;
   deadlineDisplay: string;
+  /** The deadline's day, the same one Home and Applications show. */
+  dateLabel: string;
   daysLeft: number;
   urgency: "normal" | "amber" | "red";
 };
@@ -117,11 +119,13 @@ export type CollegeDetailProp = {
 };
 
 export type CollegeDetailFitProp = {
-  category: FitCategory;
+  category: FitCategory | null;
   fitScore: number | null;
-  affordabilityRisk: AffordabilityRisk;
+  affordabilityRisk: AffordabilityRisk | null;
   signalsCompared: number;
-  reason: string;
+  reason: string | null;
+  basis: string | null;
+  prompt: string | null;
   parts: {
     academic: number | "n/a";
     affordability: number | "n/a";
@@ -381,10 +385,10 @@ export function CollegeDetailView({
 
       <CollegeBento college={college} fit={fit} studentSat={studentSat ?? null} studentMajor={studentMajor} signInUrl={signInReturnUrl} />
 
-      {fit && fit.affordabilityRisk ? (
+      {fit && (fit.reason || fit.affordabilityRisk) ? (
         <div className="-mt-4 flex items-center gap-2 text-[13px] text-muted-foreground">
-          <AffordabilityBadge risk={fit.affordabilityRisk} />
-          <span>{fit.reason}</span>
+          {fit.affordabilityRisk ? <AffordabilityBadge risk={fit.affordabilityRisk} /> : null}
+          {fit.reason ? <span>{fit.reason}</span> : null}
         </div>
       ) : null}
 
@@ -444,13 +448,13 @@ export function CollegeDetailView({
                       <div>
                         <Overline className="mb-1">How your fit is built</Overline>
                         <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
-                          {fit.reason}
+                          {fit.reason ?? fit.prompt}
                         </h2>
                       </div>
                       <span className="text-xs font-semibold text-muted-foreground">
                         {fit.fitScore !== null
                           ? `Based on ${fit.signalsCompared} of 4 parts`
-                          : `Add your scores to see your fit. (${fit.signalsCompared} of 4 parts)`}
+                          : `Add more to your profile to score it (${fit.signalsCompared} of 4 parts)`}
                       </span>
                     </div>
 
