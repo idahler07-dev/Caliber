@@ -63,12 +63,16 @@ export function contrast(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** Tiles are lit in one corner and shaded in the other, so the flat colour needs room to spare to keep 4.5 there. */
+const LIT = 6;
+const SHADED = 5.3;
+
 /** White where it reads, else near-black; a shade too middling for either is darkened until white reads. */
 function pair(hex: string): { bg: string; fg: string } {
-  if (contrast(hex, WHITE) >= 4.5) return { bg: hex, fg: WHITE };
-  if (contrast(hex, INK) >= 4.8) return { bg: hex, fg: INK };
+  if (contrast(hex, WHITE) >= LIT) return { bg: hex, fg: WHITE };
+  if (contrast(hex, INK) >= SHADED) return { bg: hex, fg: INK };
   let bg = hex;
-  while (contrast(bg, WHITE) < 4.5) {
+  while (contrast(bg, WHITE) < LIT) {
     bg = `#${channels(bg).map((v) => Math.floor(v * 0.96).toString(16).padStart(2, "0")).join("")}`;
   }
   return { bg, fg: WHITE };

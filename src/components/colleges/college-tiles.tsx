@@ -179,6 +179,41 @@ export function CollegeTiles({
   );
 }
 
+/** Glass always moves away from the text colour, so words on it get easier to read, never harder. */
+const isDark = (fg: string) => fg.toLowerCase().startsWith("#fff");
+const RIM = "inset 0 1px 0 rgb(255 255 255 / .38), inset 0 0 0 1px rgb(255 255 255 / .12)";
+const glass = (fg: string): React.CSSProperties => ({
+  background: isDark(fg)
+    ? "linear-gradient(135deg, rgb(0 0 0 / .14), rgb(0 0 0 / .26))"
+    : "linear-gradient(135deg, rgb(255 255 255 / .42), rgb(255 255 255 / .2))",
+  boxShadow: isDark(fg)
+    ? "inset 0 1px 0 rgb(255 255 255 / .3), inset 0 0 0 1px rgb(255 255 255 / .14)"
+    : "inset 0 1px 0 rgb(255 255 255 / .75), inset 0 0 0 1px rgb(255 255 255 / .28)",
+});
+/** Light from the top right, shade at the bottom left: the tile's own colour, with depth. */
+const surface = (bg: string, fg: string): React.CSSProperties => ({
+  color: fg,
+  backgroundColor: bg,
+  backgroundImage: isDark(fg)
+    ? "radial-gradient(120% 110% at 100% 0%, rgb(255 255 255 / .1), transparent 55%), linear-gradient(200deg, transparent 35%, rgb(0 0 0 / .26))"
+    : "radial-gradient(120% 110% at 100% 0%, rgb(255 255 255 / .34), transparent 60%), linear-gradient(200deg, transparent 60%, rgb(0 0 0 / .05))",
+});
+
+/** Clear glass that leans a little toward the pointer. The low pane sits in the space beside the number, clear of the dots. */
+function Panes({ fg, low = false }: { fg: string; low?: boolean }) {
+  const a = isDark(fg) ? 0.13 : 0.3;
+  const pane = (from: number): React.CSSProperties => ({
+    background: `linear-gradient(215deg, rgb(255 255 255 / ${from}), rgb(255 255 255 / 0) 62%)`,
+    boxShadow: `inset -1px 1px 0 rgb(255 255 255 / ${from * 1.3})`,
+  });
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+      <span className="absolute -top-[34%] -right-[22%] aspect-square w-[92%] rounded-full transition-transform duration-700 ease-(--ease-app)" style={{ ...pane(a), transform: "translate(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 14px))" }} />
+      {low ? <span className="absolute top-[55%] -right-[12%] aspect-square w-[54%] rounded-full transition-transform duration-700 ease-(--ease-app)" style={{ ...pane(a * 0.8), transform: "translate(calc(var(--px, 0) * -20px), calc(var(--py, 0) * -8px))" }} /> : null}
+    </span>
+  );
+}
+
 function BigTile({
   college: c,
   narrow,
@@ -205,33 +240,44 @@ function BigTile({
       onFocus={() => onActive?.(c.slug)}
       onBlur={() => onActive?.(null)}
       aria-label={[c.name, c.category ? FIT[c.category] : null, c.admitRate == null ? null : `${percent(c.admitRate)} get in`, "open"].filter(Boolean).join(", ")}
-      className="group block size-full overflow-hidden rounded-[24px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink"
-      style={{ background: c.tile.bg, color: c.tile.fg }}
+      onPointerMove={(e) => {
+        if (reduced || e.pointerType !== "mouse") return;
+        const box = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--px", String(((e.clientX - box.left) / box.width - 0.5) * 2));
+        e.currentTarget.style.setProperty("--py", String(((e.clientY - box.top) / box.height - 0.5) * 2));
+      }}
+      onPointerLeave={(e) => {
+        e.currentTarget.style.removeProperty("--px");
+        e.currentTarget.style.removeProperty("--py");
+      }}
+      className="group relative isolate block size-full overflow-hidden rounded-[24px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink"
+      style={{ ...surface(c.tile.bg, c.tile.fg), boxShadow: RIM }}
     >
+      <Panes fg={c.tile.fg} low />
       <motion.span
-        className="flex size-full flex-col p-5 @min-[680px]:p-6"
+        className="relative flex size-full flex-col p-2.5 @min-[680px]:p-3"
         initial={reduced ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3, delay: 0.08 }}
       >
-        <span className="flex items-start justify-between gap-3">
+        <span className="flex items-start justify-between gap-3 p-2.5 pb-0 @min-[680px]:p-3 @min-[680px]:pb-0">
           <Mark college={c} size={narrow ? 52 : 60} />
-          <Fit category={c.category} />
+          <Fit category={c.category} fg={c.tile.fg} />
         </span>
-        {c.admitRate == null ? null : <Dots rate={c.admitRate} total={100} rows={narrow ? 4 : 5} size={narrow ? 9 : 11} reduced={reduced} className="mt-5 @min-[680px]:mt-7" />}
-        <span className="mt-auto flex items-end justify-between gap-4">
+        {c.admitRate == null ? null : <Dots rate={c.admitRate} total={100} rows={narrow ? 4 : 5} size={narrow ? 9 : 11} reduced={reduced} className="mx-2.5 mt-5 @min-[680px]:mx-3 @min-[680px]:mt-7" />}
+        {c.admitRate == null ? null : (
+          <span className="mt-auto flex items-baseline gap-2 px-2.5 @min-[680px]:px-3">
+            <span className="text-[52px] leading-none font-semibold tracking-[-0.045em] tabular-nums @min-[680px]:text-[68px]">{percent(c.admitRate)}</span>
+            <span className="text-[16px] font-medium">get in</span>
+          </span>
+        )}
+        <span className={cn("flex items-center justify-between gap-3 rounded-[16px] py-2.5 pr-2.5 pl-3.5 backdrop-blur-[10px] backdrop-saturate-150", c.admitRate == null ? "mt-auto" : "mt-3")} style={glass(c.tile.fg)}>
           <span className="min-w-0">
-            {c.admitRate == null ? null : (
-              <span className="flex items-baseline gap-2">
-                <span className="text-[52px] leading-none font-semibold tracking-[-0.045em] tabular-nums @min-[680px]:text-[68px]">{percent(c.admitRate)}</span>
-                <span className="text-[16px] font-medium">get in</span>
-              </span>
-            )}
-            <span className="mt-3 line-clamp-2 block text-[18px] leading-6 font-semibold tracking-[-0.01em] text-balance @min-[680px]:text-[20px]">{c.name}</span>
+            <span className="line-clamp-2 block text-[16px] leading-5 font-semibold tracking-[-0.01em] text-balance">{c.name}</span>
             <span className="mt-0.5 block truncate text-[14px] leading-5">{c.location}</span>
           </span>
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-[#191816] transition-transform duration-300 ease-(--ease-app) group-hover:translate-x-1">
-            <ArrowRight size={20} />
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-[#191816] shadow-[0_6px_14px_-6px_rgb(25_24_22/.45)] transition-transform duration-300 ease-(--ease-app) group-hover:scale-105">
+            <ArrowRight size={20} className="transition-transform duration-300 ease-(--ease-app) group-hover:translate-x-0.5" />
           </span>
         </span>
       </motion.span>
@@ -264,14 +310,14 @@ function SmallTile({
       aria-label={["Show " + c.name, c.category ? FIT[c.category] : null, c.admitRate == null ? null : `${percent(c.admitRate)} get in`].filter(Boolean).join(", ")}
       className={cn(
         "flex size-full cursor-pointer flex-col overflow-hidden rounded-[20px] text-left transition-[translate,scale,box-shadow] duration-300 ease-(--ease-app) hover:-translate-y-1 active:scale-[.97] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink",
-        low ? "px-2 py-3" : "p-[18px]",
-        lit && "-translate-y-1 shadow-[0_14px_24px_-14px_rgb(25_24_22/.55)]",
+        low ? "px-2 py-3" : "p-4",
+        lit && "-translate-y-1",
       )}
-      style={{ background: c.tile.bg, color: c.tile.fg }}
+      style={{ ...surface(c.tile.bg, c.tile.fg), boxShadow: lit ? `${RIM}, 0 14px 24px -14px rgb(25 24 22 / .55)` : RIM }}
     >
       <span className="flex w-full items-start justify-between gap-2">
         <Mark college={c} size={low ? 36 : 44} />
-        {tiny ? null : <Fit category={c.category} small />}
+        {tiny ? null : <Fit category={c.category} fg={c.tile.fg} small bare={low} />}
       </span>
       <span className="mt-auto block w-full min-w-0">
         <span className={cn("block font-medium", low ? "mb-1 truncate text-[13px] leading-4 tracking-[-0.02em]" : "mb-1.5 line-clamp-2 text-[14px] leading-[18px] text-balance")}>{c.shortName ?? c.name}</span>
@@ -298,8 +344,16 @@ function Mark({ college: c, size }: { college: TileCollege; size: number }) {
   );
 }
 
-function Fit({ category, small }: { category: FitCategoryKind | null; small?: boolean }) {
-  return category ? <span className={cn("font-semibold", small ? "text-[13px] leading-5" : "rounded-full border-[1.5px] border-current px-3 py-1 text-[14px] leading-5")}>{FIT[category]}</span> : null;
+function Fit({ category, fg, small, bare }: { category: FitCategoryKind | null; fg: string; small?: boolean; bare?: boolean }) {
+  if (!category) return null;
+  return (
+    <span
+      className={cn("shrink-0 font-semibold", small ? "text-[13px] leading-5" : "px-3 py-1 text-[14px] leading-5", !bare && "rounded-full backdrop-blur-[10px]", small && !bare && "px-2 py-0.5")}
+      style={bare ? undefined : glass(fg)}
+    >
+      {FIT[category]}
+    </span>
+  );
 }
 
 /** Applicants as dots; the solid ones get in. Fills column by column, so it reads as a share of the width. */
@@ -344,19 +398,20 @@ export function EmptyTiles({ children }: { children: React.ReactNode }) {
   return (
     <section aria-label="Start your list" className="@container">
       <div className="grid gap-[10px] @min-[680px]:h-[392px] @min-[680px]:grid-cols-[1.25fr_1fr]">
-        <div className="flex min-h-[316px] flex-col items-start justify-between gap-8 rounded-[24px] bg-(--night) p-6 text-white @min-[680px]:p-8">
-          <div aria-hidden="true" className="flex gap-2 @min-[680px]:gap-2.5">
+        <div className="flex min-h-[316px] flex-col items-start justify-between gap-8 overflow-hidden rounded-[24px] p-6 @min-[680px]:p-8 relative isolate" style={{ ...surface("#1b1a18", "#ffffff"), boxShadow: RIM }}>
+          <Panes fg="#ffffff" />
+          <div aria-hidden="true" className="relative flex gap-2 @min-[680px]:gap-2.5">
             {KNOWN.map((name) => (
               <span key={name} className="grid size-[52px] place-items-center overflow-hidden rounded-[14px] bg-white @min-[680px]:size-[60px]">
                 <CollegeLogo name={name} size={48} className="!bg-white" />
               </span>
             ))}
           </div>
-          <div>{children}</div>
+          <div className="relative">{children}</div>
         </div>
         <ul className="grid grid-cols-3 gap-[10px] @min-[680px]:grid-cols-1">
           {KINDS.map((k) => (
-            <li key={k.fit} className="flex min-h-[132px] flex-col justify-between gap-3 rounded-[20px] p-3.5 @min-[680px]:min-h-0 @min-[680px]:p-5" style={{ background: k.bg, color: k.fg }}>
+            <li key={k.fit} className="flex min-h-[132px] flex-col justify-between gap-3 rounded-[20px] p-3.5 @min-[680px]:min-h-0 @min-[680px]:p-5" style={{ ...surface(k.bg, k.fg), boxShadow: RIM }}>
               <span className="text-[20px] leading-none font-semibold tracking-[-0.02em] @min-[680px]:text-[28px]">{k.fit}</span>
               <span className="text-[14px] leading-5">{k.line}</span>
             </li>
