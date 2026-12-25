@@ -5,7 +5,6 @@ import { Tile } from "@/components/ui/bento";
 import { ExternalLink } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/layout";
-import { OrgLogo } from "@/components/ui/org-logo";
 import { DIFFICULTIES, OFFICIAL_BANK_URL, officialBankEnabled, officialCodes, officialCounts, type Difficulty } from "@/lib/sat/official";
 import { requireCurrentUser } from "@/server/session";
 
@@ -41,8 +40,7 @@ export default async function OfficialPage({ searchParams }: { searchParams: Pro
         }
       />
       <div className="grid grid-cols-1 gap-4 pt-6 lg:grid-cols-3">
-        <div className="flex items-center gap-4 rounded-2xl border border-line bg-paper p-4 lg:col-span-3">
-          <OrgLogo id="college-board" size="sm" className="mb-1" />
+        <div className="rounded-2xl border border-line bg-paper p-4 lg:col-span-3">
           <p className="text-sm text-ink-2" data-testid="official-note">
             This list contains codes only. Choose a topic and difficulty, then use the same filters in the question bank to find the code.
           </p>
