@@ -135,7 +135,7 @@ export function More({ icon, title, hint, children }: { icon: IconName; title: s
         <AppIcon name={icon} size="sm" />
         <span className="min-w-0 flex-1 @3xl:flex @3xl:items-baseline @3xl:justify-between @3xl:gap-6">
           <span className="block text-[16px] leading-6 font-semibold text-ink">{title}</span>
-          {hint ? <span className="block truncate text-[14px] leading-5 text-ink-muted group-open:invisible">{hint}</span> : null}
+          {hint ? <span className="block truncate text-[14px] leading-5 text-ink-muted group-open:hidden">{hint}</span> : null}
         </span>
         <ChevronDown aria-hidden className="size-5 shrink-0 text-ink-2 transition-transform duration-[var(--t-move)] group-open:rotate-180" />
       </summary>
@@ -161,9 +161,9 @@ export function Facts({ rows }: { rows: (Row | null)[] }) {
   const kept = rows.filter((r): r is Row => r != null && r[1] != null);
   if (!kept.length) return null;
   return (
-    <dl className="grid gap-x-10 gap-y-5 @lg:grid-cols-2 @3xl:grid-cols-3">
+    <dl className="grid grid-cols-2 gap-x-5 gap-y-5 @lg:gap-x-10 @3xl:grid-cols-3">
       {kept.map(([label, value], i) => (
-        <div key={i} className="min-w-0">
+        <div key={i} className={cn("min-w-0", typeof value === "string" && value.length > 24 && "col-span-2 @lg:col-span-1")}>
           <dt className="text-[14px] leading-5 text-ink-muted">{label}</dt>
           <dd className="mt-0.5 text-[16px] leading-6 font-semibold break-words text-ink tabular-nums">{value}</dd>
         </div>
