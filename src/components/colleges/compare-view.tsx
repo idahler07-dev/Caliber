@@ -331,6 +331,8 @@ function SatBar({ lo, hi, you, min }: { lo: number; hi: number; you: number | nu
   );
 }
 
+const compareHref = (slugs: string) => `/colleges/compare?c=${slugs ? encodeURIComponent(slugs) : "none"}`;
+
 export function CompareView({
   colleges,
   allOptions,
@@ -349,12 +351,28 @@ export function CompareView({
     (o) => !selectedSlugs.includes(o.slug),
   );
 
-  function navigateSlugs(nextSlugs: string[]) {
-    if (nextSlugs.length === 0) {
-      router.push("/colleges/compare?c=none");
+  /* Now and then the new page data arrives but the screen keeps the old one (about 1 click in 13),
+     so remember what was asked for and ask again if it hasn't shown up. */
+  const [wanted, setWanted] = React.useState<string | null>(null);
+  const shown = selectedSlugs.join(",");
+  React.useEffect(() => {
+    if (wanted === null) return;
+    if (wanted === shown) {
+      setWanted(null);
       return;
     }
-    router.push(`/colleges/compare?c=${encodeURIComponent(nextSlugs.join(","))}`);
+    const again = setInterval(() => router.replace(compareHref(wanted)), 1500);
+    const stop = setTimeout(() => setWanted(null), 5000);
+    return () => {
+      clearInterval(again);
+      clearTimeout(stop);
+    };
+  }, [wanted, shown, router]);
+
+  function navigateSlugs(nextSlugs: string[]) {
+    const next = nextSlugs.join(",");
+    setWanted(next);
+    router.push(compareHref(next));
   }
 
   function handleAdd() {

@@ -97,7 +97,7 @@ export function CollegeTrail({
       }}
       onPointerLeave={() => pointer.set(0)}
       onClick={(e) => (e.target as Element).closest("button, a") || onActive?.(null)}
-      className={cn("relative isolate overflow-hidden rounded-[20px] bg-[#e9ece2]", children ? "h-[400px] max-[648px]:h-[470px]" : "h-[348px] max-[648px]:h-[330px]")}
+      className={cn("trail relative isolate overflow-hidden bg-[#e9ece2]", children ? "h-[400px] max-[648px]:h-[470px]" : "h-[348px] max-[648px]:h-[330px]")}
       style={width ? { height } : undefined}
     >
       {width ? (
