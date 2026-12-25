@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ApplicationChecklist, callApplications } from "@/components/applications/application-checklist";
 import { Letter, Stamp, StepBar } from "@/components/applications/mail";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/overlays";
 import { isSubmitted, type NextAction, type RowStatus } from "@/lib/admissions/tracker";
+import { useRefresh } from "@/lib/use-refresh";
 import { cn } from "@/lib/utils";
 import type { ApplicationProp } from "@/server/application-view";
 
@@ -96,9 +96,11 @@ export function ApplicationsView({
   next: NextAction | null;
   startable: StartableProp[];
 }) {
-  const router = useRouter();
   const [panel, setPanel] = React.useState<{ id: string; focusId: string | null } | null>(null);
-  const [starting, setStarting] = React.useState<string | null>(null);
+  // busy until the new letter is on the page, not only until it is saved
+  const [refresh, busy] = useRefresh();
+  const [asked, setAsked] = React.useState<string | null>(null);
+  const starting = busy ? asked : null;
   const opener = React.useRef<HTMLElement | null>(null);
   const heading = React.useRef<HTMLHeadingElement>(null);
   const shown = applications.find((a) => a.id === panel?.id);
@@ -121,11 +123,13 @@ export function ApplicationsView({
     requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : heading.current)?.focus());
   }
 
-  async function start(collegeId: string) {
-    setStarting(collegeId);
-    if (await callApplications("POST", { collegeId })) router.refresh();
-    else toast.error("Could not start that application.");
-    setStarting(null);
+  function start(collegeId: string) {
+    setAsked(collegeId);
+    refresh(async () => {
+      const ok = await callApplications("POST", { collegeId });
+      if (!ok) toast.error("Could not start that application.");
+      return ok;
+    });
   }
 
   const nextCollege = next
@@ -215,7 +219,7 @@ export function ApplicationsView({
             focusId={panel?.focusId}
             onDeleted={() => {
               close();
-              router.refresh();
+              refresh();
             }}
           />
         </Sheet>
