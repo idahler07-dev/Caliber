@@ -278,7 +278,7 @@ export function CollegeDetailView({
         />
 
         <section>
-          <div role="tablist" aria-label="College sections" className="mt-3 mb-3 grid grid-cols-3 gap-1 rounded-full border border-white/80 bg-[#e4e1d9]/70 p-1 shadow-[inset_0_1px_0_#fff,0_8px_20px_-16px_rgb(25_24_22/.5)] backdrop-blur-md @3xl:mt-5 @3xl:mb-4 @3xl:w-[440px]">
+          <div role="tablist" aria-label="College sections" className="mt-6 mb-4 flex justify-between border-b border-[#dcd8ce] @3xl:mt-8 @3xl:mb-5 @3xl:justify-start @3xl:gap-10">
             {TABS.map((tab, index) => {
               const on = tab.id === activeTab;
               return (
@@ -293,7 +293,7 @@ export function CollegeDetailView({
                   onClick={() => setActiveTab(tab.id)}
                   onKeyDown={(e) => onTabKey(e, index)}
                   className={cn(
-                    "relative isolate min-h-11 rounded-full px-3 text-base font-medium whitespace-nowrap transition-colors duration-[var(--t-press)]",
+                    "relative min-h-12 px-1 font-heading text-[16px] font-[650] whitespace-nowrap @3xl:text-[20px] transition-colors duration-[var(--t-press)]",
                     on ? "text-ink" : "text-ink-muted hover:text-ink",
                   )}
                 >
@@ -301,7 +301,7 @@ export function CollegeDetailView({
                     <motion.span
                       layoutId="college-tab"
                       transition={SPRING_TACTILE}
-                      className="absolute inset-0 -z-10 rounded-full bg-white shadow-[0_1px_2px_rgb(25_24_22/.08),0_4px_10px_-4px_rgb(25_24_22/.18)]"
+                      className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-brand"
                       aria-hidden="true"
                     />
                   ) : null}

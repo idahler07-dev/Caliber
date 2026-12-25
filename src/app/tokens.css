@@ -5,6 +5,7 @@
 
 @theme inline {
   --font-sans: var(--font-geist), "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-instrument), var(--font-geist), "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-passage: var(--font-serif-passage), "Source Serif 4", Georgia, serif;
 

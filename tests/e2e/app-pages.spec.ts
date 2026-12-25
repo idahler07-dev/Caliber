@@ -33,6 +33,10 @@ for (const page of pages) {
 
     test("has no serious accessibility problems", async ({ page: p }) => {
       await p.goto(page.path);
+      // A label still fading in measures paler than its real colour, so let entrances finish first.
+      await p.waitForFunction(() =>
+        document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity),
+      );
       const results = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
       expect(seriousViolations(results)).toEqual([]);
     });

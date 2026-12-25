@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Sans, Source_Serif_4 } from "next/font/google";
 import { Toaster } from "sonner";
 import { MotionProvider } from "@/components/motion-provider";
 import { en } from "@/messages/en";
@@ -7,6 +7,7 @@ import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 /* Serif only inside SAT reading passages (Bluebook parity, spec 01 section 2). */
+const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
 const serif = Source_Serif_4({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-serif-passage", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
@@ -41,7 +42,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${serif.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${serif.variable} ${instrument.variable}`}>
       <body className="min-h-screen bg-paper font-sans text-ink antialiased">
         <MotionProvider>
           {children}

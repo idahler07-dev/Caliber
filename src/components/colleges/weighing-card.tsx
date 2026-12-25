@@ -1,43 +1,27 @@
-import {
-  Bank,
-  Book,
-  BookOpenText,
-  Chat,
-  Flag,
-  GraduationCap,
-  Home,
-  Lightbulb,
-  Lightning,
-  Mail,
-  Target,
-  TrendUp,
-  Users,
-} from "@/components/ui/icons";
-import { EssaySymbol, PersonSymbol, TestSymbol, WorkSymbol, WorldSymbol } from "./college-icons";
 import { CARD } from "./college-visuals";
 import { getC7Weighting } from "@/lib/admissions/cds-c7";
 import { cn } from "@/lib/utils";
 
 /** The form's long names, in a student's words. */
-const PLAIN: Record<string, [string, typeof Book]> = {
-  rigor: ["Hard classes", Book],
-  classRank: ["Class rank", TrendUp],
-  gpa: ["Grades", GraduationCap],
-  testScores: ["Test scores", TestSymbol],
-  essay: ["Essay", EssaySymbol],
-  recommendations: ["Letters", Mail],
-  interview: ["Interview", Chat],
-  extracurriculars: ["Activities", Target],
-  talent: ["Talent", Lightning],
-  character: ["Character", PersonSymbol],
-  firstGeneration: ["First in family", Flag],
-  alumniRelation: ["Family went here", Bank],
-  geography: ["Where you live", WorldSymbol],
-  stateResidency: ["Living in the state", Home],
-  religion: ["Religion", BookOpenText],
-  volunteer: ["Volunteering", Users],
-  work: ["Work", WorkSymbol],
-  interest: ["Showing interest", Lightbulb],
+const PLAIN: Record<string, string> = {
+  rigor: "Hard classes",
+  classRank: "Class rank",
+  gpa: "Grades",
+  testScores: "Test scores",
+  essay: "Essay",
+  recommendations: "Letters",
+  interview: "Interview",
+  extracurriculars: "Activities",
+  talent: "Talent",
+  character: "Character",
+  firstGeneration: "First in family",
+  alumniRelation: "Family went here",
+  geography: "Where you live",
+  stateResidency: "Living in the state",
+  religion: "Religion",
+  volunteer: "Volunteering",
+  work: "Work",
+  interest: "Showing interest",
 };
 
 const LEVEL: Record<string, number> = { VERY_IMPORTANT: 3, IMPORTANT: 2, CONSIDERED: 1, NOT_CONSIDERED: 0 };
@@ -61,8 +45,8 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
   const c7 = getC7Weighting(slug, undefined, name);
   if (!c7) return null;
   return (
-    <section className={cn(CARD, "p-5 @3xl:p-7")}>
-      <h2 className="text-[20px] leading-7 font-semibold tracking-[-0.015em] text-ink">How applications are weighed</h2>
+    <section className={cn(CARD, "p-4 @3xl:p-7")}>
+      <h2 className="font-heading text-[20px] leading-7 font-[650] tracking-[-0.02em] text-ink">How applications are weighed</h2>
       <table role="table" className="mt-5 block w-full text-left">
         <thead className="sr-only">
           <tr>
@@ -86,12 +70,11 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
                 <td role="cell" className="block min-w-0 flex-1">
                   <ul className={cn(level >= 2 ? "grid grid-cols-2 gap-2 @3xl:grid-cols-[repeat(auto-fill,minmax(168px,1fr))]" : "flex flex-wrap gap-2", level === 0 && "gap-x-4 gap-y-1")}>
                     {group.factors.map((f) => {
-                      const [label, Icon] = PLAIN[f.id] ?? [f.label, Lightbulb];
+                      const label = PLAIN[f.id] ?? f.label;
                       if (level === 0) return <li key={f.id} className="text-[14px] leading-6 text-ink-muted">{label}</li>;
                       if (level === 1)
                         return (
-                          <li key={f.id} className="inline-flex items-center gap-2 rounded-full bg-white py-2 pr-4 pl-3 shadow-[inset_0_0_0_1px_var(--line)] text-[14px] leading-5 text-ink">
-                            <Icon className="size-[18px] text-(--c-text)" aria-hidden="true" />
+                          <li key={f.id} className="inline-flex items-center rounded-full bg-white px-4 py-2 shadow-[inset_0_0_0_1px_var(--line)] text-[14px] leading-5 text-ink">
                             {label}
                           </li>
                         );
@@ -103,7 +86,6 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
                             level === 3 ? "bg-(--c-text) text-white [--on:#191816]" : "bg-(--c-tint) text-ink [--on:var(--c-tint)]",
                           )}
                         >
-                          <Icon className={cn("size-6 shrink-0", level === 2 && "text-(--c-text)")} aria-hidden="true" />
                           {label}
                         </li>
                       );

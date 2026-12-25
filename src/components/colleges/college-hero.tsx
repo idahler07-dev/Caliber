@@ -2,16 +2,28 @@
 
 import Link from "next/link";
 import * as React from "react";
+
 import { AddRemoveButton } from "@/components/ui/add-remove-button";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Plus } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
+
 import type { CollegeDetailFitProp, CollegeDetailProp } from "./college-detail-view";
-import { Fit, isDark, Mark, percent, RIM, type TileCollege } from "./college-tiles";
+import { Mark, type TileCollege } from "./college-tiles";
 
-const share = (v: number | null) => (v == null ? null : v > 1 ? v / 100 : v);
+/** Red, amber and green only ever mean Reach, Match and Safety. */
+const PILL: Record<string, { label: string; tone: string }> = {
+  REACH: { label: "Reach", tone: "bg-[#d63a30] text-white" },
+  MATCH: { label: "Match", tone: "bg-[#ffc233] text-[#191816]" },
+  SAFETY: { label: "Safety", tone: "bg-[#2fb866] text-[#10130f]" },
+};
 
-/** Who the college is, how hard it is to get in, and the next step, in the college's own colour. */
+/** The logo on its own thick white tile. It is the only picture on the page. */
+function LogoTile({ children, className }: { children: React.ReactNode; className: string }) {
+  return <div className={cn("shrink-0 overflow-hidden bg-white", className)}>{children}</div>;
+}
+
+/** The college at a glance: its name, its logo and the three facts that describe the place. */
 export function CollegeHero({
   college,
   tile,
@@ -33,87 +45,96 @@ export function CollegeHero({
   signInUrl: string;
   onToggle: () => void;
 }) {
-  const { bg, fg } = tile;
-  const open = college.facts?.openAdmission === true;
-  const rate = open ? null : share(college.admitRate ?? college.facts?.admitRate ?? null);
   const undergrads = college.undergradCount ?? college.facts?.undergradCount ?? null;
-  const mark = { slug: college.slug, name: college.name, shortName: college.shortName, location: "", category: null, admitRate: null, tile };
-
-  // One filled button: add it first, then work on the application.
-  const filled = "!border-0 !bg-white !text-[#191816] !shadow-none hover:!bg-white/90";
-  const clear = isDark(fg)
-    ? "!border-0 !bg-black/20 !text-white !shadow-[inset_0_0_0_1px_rgb(255_255_255/.32)] hover:!bg-black/30 [&_svg]:!text-current"
-    : "!border-0 !bg-white/30 !text-[#191816] !shadow-[inset_0_0_0_1px_rgb(25_24_22/.22)] hover:!bg-white/50 [&_svg]:!text-current";
+  const mark = {
+    slug: college.slug,
+    name: college.name,
+    shortName: college.shortName,
+    location: "",
+    category: null,
+    admitRate: null,
+    tile,
+  };
+  const pill = fit?.category ? PILL[fit.category] : null;
+  // Once the college is on the list or started, the application becomes the filled button.
   const started = hasApplication || onList;
+  const filled = "!border-0 !bg-white !text-[#191816] !shadow-none hover:!bg-white/90";
+  const clear =
+    "!border-0 !bg-transparent !text-white !shadow-[inset_0_0_0_1.5px_#6b6459] hover:!bg-white/10 [&_svg]:!text-current";
+  const facts: [string, string][] = [];
+  if (college.city) facts.push([college.city, college.state ?? "City"]);
+  if (college.control) facts.push([college.control === "PUBLIC" ? "Public" : "Private", "University"]);
+  if (undergrads != null) facts.push([undergrads.toLocaleString("en-US"), "Undergrads"]);
 
   return (
-    <header
-      className="relative isolate overflow-hidden rounded-[24px] p-5 @3xl:p-8"
-      style={{ backgroundColor: bg, color: fg, boxShadow: RIM }}
+    <section
+      aria-label="At a glance"
+      className="relative rounded-[24px] bg-[#1b1916] px-5 py-6 text-white @3xl:grid @3xl:grid-cols-[minmax(0,1fr)_auto_minmax(200px,250px)] @3xl:items-center @3xl:gap-10 @3xl:px-10 @3xl:py-10"
     >
-      {rate != null || open ? <Disc rate={rate} dark={!isDark(fg)} /> : null}
-      <div className="relative @3xl:min-h-[264px] @3xl:pr-[360px]">
-        <div className="flex flex-col items-start gap-5 @3xl:min-h-[264px] @3xl:gap-6">
-          <div className="flex min-h-[112px] w-full flex-col items-start gap-4 @3xl:min-h-0 @3xl:flex-row @3xl:items-center">
-            <Mark college={mark} size={64} />
-            <Fit category={fit?.category ?? null} fg={fg} />
+      <div className="min-w-0">
+        <div className="flex items-start justify-between gap-4 @3xl:block">
+          <div className="min-w-0">
+            {pill ? (
+              <span
+                className={cn(
+                  "mb-4 inline-flex h-[34px] items-center rounded-full px-4 font-heading text-[16px] font-[650]",
+                  pill.tone,
+                )}
+              >
+                {pill.label}
+              </span>
+            ) : null}
+            <h1 className="text-balance break-words font-heading text-[28px] font-[650] leading-[1.1] tracking-[-0.025em] @3xl:text-[40px] @3xl:leading-[1.06]">
+              {college.name}
+            </h1>
           </div>
-          <div className="@3xl:mt-auto">
-            <h1 className="text-[28px] leading-[1.1] font-semibold tracking-[-0.03em] text-balance @3xl:text-[40px]">{college.name}</h1>
-            <p className="mt-2 text-[14px] leading-5 @3xl:text-[16px] @3xl:leading-6">
-              {[
-                `${college.city}, ${college.state}`,
-                college.control === "PUBLIC" ? "Public" : "Private",
-                undergrads ? `${undergrads.toLocaleString("en-US")} undergraduates` : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          </div>
-          <div className="flex w-full flex-wrap gap-2 @max-3xl:order-last @max-3xl:[&>*]:flex-1">
-            {isSignedIn ? (
+          <LogoTile className="rounded-[24px] shadow-[0_5px_0_#b3aa9b] @3xl:hidden">
+            <Mark college={mark} size={88} />
+          </LogoTile>
+        </div>
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          {isSignedIn ? (
+            <>
               <AddRemoveButton
                 added={onList}
                 pending={listBusy}
                 addLabel="Add to list"
                 onAdd={onToggle}
                 onRemove={onToggle}
-                className={cn("!h-11 px-5", started ? clear : filled)}
+                className={cn("!h-11 px-4 @3xl:px-5", started ? clear : filled)}
               />
-            ) : (
-              <Button asChild className={cn("!h-11 px-5", filled)}>
-                <Link href={signInUrl}>
-                  <Plus className="size-4" aria-hidden="true" />
-                  Add to list
-                </Link>
-              </Button>
-            )}
-            {isSignedIn ? (
-              <Button asChild className={cn("!h-11 px-5", started ? filled : clear)}>
+              <Button asChild className={cn("!h-11 px-4 @3xl:px-5", started ? filled : clear)}>
                 <Link href="/applications">
                   {hasApplication ? "Open application" : "Start application"}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </Button>
-            ) : null}
-          </div>
+            </>
+          ) : (
+            <Button asChild className={cn("!h-11 px-4 @3xl:px-5", filled)}>
+              <Link href={signInUrl}>
+                <Plus className="size-4" aria-hidden="true" />
+                Add to list
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
-    </header>
-  );
-}
 
-/** One flat circle, cropped by the corner, with the share of applicants admitted inside it. */
-function Disc({ rate, dark }: { rate: number | null; dark: boolean }) {
-  return (
-    <div
-      className={cn(
-        "absolute -top-12 -right-12 -z-10 flex size-[204px] flex-col items-start justify-center rounded-full pt-8 pl-9 @3xl:-top-6 @3xl:-right-16 @3xl:size-[380px] @3xl:pt-0 @3xl:pl-[72px]",
-        dark ? "bg-[#191816] text-white" : "bg-white text-[#191816]",
-      )}
-    >
-      <span className="text-[44px] leading-none font-semibold tracking-[-0.05em] tabular-nums @3xl:text-[96px]">{rate == null ? "Open" : percent(rate)}</span>
-      <span className="mt-1 text-[14px] leading-5 font-medium @3xl:mt-3 @3xl:text-[16px]">{rate == null ? "admission" : "get in"}</span>
-    </div>
+      <LogoTile className="rounded-[46px] shadow-[0_8px_0_#b3aa9b] @max-3xl:hidden">
+        <Mark college={mark} size={172} />
+      </LogoTile>
+
+      <dl className="mt-6 flex justify-between gap-4 border-t border-[#45403a] pt-5 @3xl:mt-0 @3xl:flex-col @3xl:justify-start @3xl:gap-5 @3xl:border-l @3xl:border-t-0 @3xl:py-1 @3xl:pl-10">
+        {facts.map(([value, label]) => (
+          <div key={label} className="flex flex-col-reverse justify-end">
+            <dt className="text-[14px] font-medium text-[#d8d1c6] @3xl:text-[16px]">{label}</dt>
+            <dd className="font-heading text-[20px] font-[650] leading-[1.2] tracking-[-0.02em] @3xl:text-[28px]">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
