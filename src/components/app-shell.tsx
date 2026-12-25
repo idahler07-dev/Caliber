@@ -56,6 +56,7 @@ const TITLES: [string, string, string?, string?][] = [
   ["/colleges/compare", "Compare", "My list", "/colleges/list"],
   ["/colleges/", "College", "Explore", "/colleges/explore"],
   ["/colleges", "Colleges"],
+  ["/applications/", "Application", "Applications", "/applications"],
   ["/applications", "Tracker"],
   ["/deadlines", "Deadlines"],
   ["/money", "Money"],
