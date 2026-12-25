@@ -84,29 +84,3 @@
   .mail-sent,
   .mail-postmark { animation: none; }
 }
-
-/* My list: the trail. Clouds cross slowly and the flags lean in the wind. */
-/* Round corners painted on top: a second rounded clip inside the app panel leaves black specks in Chrome while the scene moves. */
-.trail::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 100% 100%, transparent 19.5px, var(--surface) 20px) 0 0,
-    radial-gradient(circle at 0 100%, transparent 19.5px, var(--surface) 20px) 100% 0,
-    radial-gradient(circle at 100% 0, transparent 19.5px, var(--surface) 20px) 0 100%,
-    radial-gradient(circle at 0 0, transparent 19.5px, var(--surface) 20px) 100% 100%;
-  background-size: 20px 20px;
-  background-repeat: no-repeat;
-}
-.trail-cloud { animation: trail-cloud 38s ease-in-out infinite alternate; }
-.trail-cloud-slow { animation-duration: 56s; animation-direction: alternate-reverse; }
-.trail-flag { transform-origin: left center; animation: trail-flag 4.6s ease-in-out infinite; }
-.trail-flag-on { animation-duration: 1.5s; }
-@keyframes trail-cloud { from { transform: translateX(-18px); } to { transform: translateX(34px); } }
-@keyframes trail-flag { 0%, 100% { transform: skewY(-1.6deg); } 50% { transform: skewY(2.2deg) scaleX(.975); } }
-@media (prefers-reduced-motion: reduce) {
-  .trail-cloud, .trail-flag { animation: none; }
-}

@@ -2,6 +2,7 @@ import { formatInTimeZone } from "date-fns-tz";
 import { MyListView, type ListItemProp } from "@/components/colleges/my-list-view";
 import { isPassed, resolveRoundDeadline } from "@/lib/deadlines";
 import { normalizeAdmitRate } from "@/lib/fit";
+import { collegeTile } from "@/server/college-colors";
 import { getListForUser, getRoundOptions } from "@/server/college-list";
 import { requireCurrentUser } from "@/server/session";
 
@@ -18,6 +19,8 @@ export default async function MyCollegeListPage() {
     collegeId: e.collegeId,
     slug: e.college.slug,
     name: e.college.name,
+    shortName: e.college.shortName,
+    tile: collegeTile(e.college.slug, e.college.name),
     location: `${e.college.city}, ${e.college.state}`,
     category: e.category,
     affordabilityRisk: e.affordabilityRisk,

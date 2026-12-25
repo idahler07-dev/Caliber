@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { CollegeLogo } from "@/components/ui/data";
 import { PageHeader } from "@/components/ui/layout";
 import { affordabilityLabel, type AffordabilityRiskKind, type FitCategoryKind } from "@/components/ui/states";
-import { CollegeTrail } from "@/components/colleges/college-trail";
+import { CollegeTiles, EmptyTiles, type TileCollege } from "@/components/colleges/college-tiles";
 import { FitPrompt } from "@/components/colleges/fit-prompt";
 import { SatRange, satScale, ScoreChip, ScoreLine } from "@/components/colleges/sat-range";
 import { checkRoundConflicts, type RoundType } from "@/lib/admissions/round-conflicts";
@@ -31,6 +31,8 @@ export type ListItemProp = {
   collegeId: string;
   slug: string;
   name: string;
+  shortName: string | null;
+  tile: TileCollege["tile"];
   location: string;
   category: FitCategoryKind | null;
   prompt: string | null;
@@ -77,8 +79,6 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
   /* The college under the pointer, shared by its row and its flag on the trail. */
   const [active, setActive] = React.useState<string | null>(null);
   const ticked = items.filter((i) => picked.includes(i.slug)).map((i) => i.slug);
-
-  const judged = items.filter((i) => i.category).length;
 
   const chosen = items.flatMap((i) => {
     const round = i.rounds.find((r) => r.id === i.roundId);
@@ -162,7 +162,7 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
           }
         />
 
-        {judged > 0 ? <CollegeTrail stops={items} active={active} onActive={setActive} /> : null}
+        <CollegeTiles colleges={items} active={active} onActive={setActive} />
 
         {conflicts.length > 0 ? (
           <ul className="flex flex-col gap-2" role="status">
@@ -351,19 +351,19 @@ function RoundPicker({ item, onChoose }: { item: ListItemProp; onChoose: (value:
   );
 }
 
-/** Nothing saved yet: the same trail, with three empty flags to fill. */
+/** Nothing saved yet: one tile to start, and the three kinds a list needs. */
 function EmptyList() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex flex-col gap-6">
         <PageHeader title="My college list" />
-        <CollegeTrail stops={[]}>
-          <h2 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-balance text-ink">Plan your climb</h2>
-          <p className="mt-2 text-[16px] leading-6 text-ink-2">Add colleges you can count on, a few that fit, and a few to aim for.</p>
-          <Button asChild size="lg" className="mt-5">
+        <EmptyTiles>
+          <h2 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-balance">Build your list</h2>
+          <p className="mt-2 text-[16px] leading-6 text-(--on-night-muted)">Add colleges you can count on, a few that fit, and a few to aim for.</p>
+          <Button asChild size="lg" className="mt-5 bg-white text-ink hover:bg-surface-3">
             <Link href="/colleges/explore">Explore colleges</Link>
           </Button>
-        </CollegeTrail>
+        </EmptyTiles>
       </div>
     </MotionConfig>
   );
