@@ -76,7 +76,8 @@ test.describe("an administrator", () => {
 
   test.afterAll(async () => {
     await withDb(async (db) => {
-      await db.query(`delete from "College" where name like 'E2E %'`);
+      // Only this run's colleges: the laptop and phone copies of this file can run side by side.
+      await db.query(`delete from "College" where name like $1`, [`E2E %${RUN}`]);
     });
   });
 
@@ -96,7 +97,7 @@ test.describe("an administrator", () => {
   });
 
   test("creates a college, which starts as missing its sources", async ({ page }, info) => {
-    test.skip(info.project.name !== "laptop", "writes data: runs once");
+    test.skip(info.project.name !== "admin laptop", "writes data: runs once");
     await page.goto("/manage");
     await page.getByRole("button", { name: "New" }).click();
     await expect(page.getByRole("heading", { name: "Create college" })).toBeVisible();
@@ -115,7 +116,7 @@ test.describe("an administrator", () => {
   });
 
   test("rejects a college with a bad slug instead of saving it", async ({ request }, info) => {
-    test.skip(info.project.name !== "laptop", "writes data: runs once");
+    test.skip(info.project.name !== "admin laptop", "writes data: runs once");
     const res = await request.post("/api/manage/colleges", {
       data: { name: `E2E Bad Slug ${RUN}`, slug: "Not A Slug!", city: "X", state: "MA" },
     });
@@ -125,7 +126,7 @@ test.describe("an administrator", () => {
   });
 
   test("lists the missing college in the stale queue and clears it with 'Mark verified today'", async ({ page }, info) => {
-    test.skip(info.project.name !== "laptop", "writes data: runs once");
+    test.skip(info.project.name !== "admin laptop", "writes data: runs once");
     await page.goto("/manage");
     await tab(page, /Stale & missing/).click();
     const item = page.getByRole("listitem").filter({ hasText: NAME });
@@ -142,7 +143,7 @@ test.describe("an administrator", () => {
   });
 
   test("flags facts older than a year as stale, and verifying them again clears the flag", async ({ page }, info) => {
-    test.skip(info.project.name !== "laptop", "writes data: runs once");
+    test.skip(info.project.name !== "admin laptop", "writes data: runs once");
     await withDb((db) =>
       db.query(`update "DataSource" set "checkedAt" = now() - interval '400 days' where "collegeId" = (select id from "College" where name = $1)`, [NAME]));
 
@@ -158,7 +159,7 @@ test.describe("an administrator", () => {
   });
 
   test("CDS H6: extracts the numbers, warns on junk, and saves aid with a dated source", async ({ page }, info) => {
-    test.skip(info.project.name !== "laptop", "writes data: runs once");
+    test.skip(info.project.name !== "admin laptop", "writes data: runs once");
     await page.goto("/manage");
     await tab(page, /CDS Section H6 extractor/).click();
     const value = await page.locator("#h6-col option", { hasText: NAME }).getAttribute("value");
@@ -193,7 +194,7 @@ test.describe("an administrator", () => {
   });
 
   test("Scorecard: imports a pasted record, refuses broken ones, and keeps verified aid on re-import", async ({ page }, info) => {
-    test.skip(info.project.name !== "laptop", "writes data: runs once");
+    test.skip(info.project.name !== "admin laptop", "writes data: runs once");
     const record = (rate: number) => JSON.stringify({
       "school.name": SC_NAME, "school.city": "Testville", "school.state": "MA", "school.ownership": 2,
       "latest.student.size": 4100, "latest.admissions.admission_rate.overall": rate,
@@ -246,7 +247,7 @@ test.describe("an administrator", () => {
   });
 
   test("refuses a round with an invalid time zone", async ({ request }, info) => {
-    test.skip(info.project.name !== "laptop", "writes data: runs once");
+    test.skip(info.project.name !== "admin laptop", "writes data: runs once");
     const collegeId = await withDb(async (db) => (await db.query(`select id from "College" where name = $1`, [NAME])).rows[0]?.id);
     expect(collegeId).toBeTruthy();
     const res = await request.post("/api/manage/rounds", {
