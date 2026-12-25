@@ -126,7 +126,7 @@ export function ApplicationChecklist({
     <div ref={root} className={cn("flex flex-col", !panel && "gap-6")}>
       <header className={cn("flex flex-col gap-5", panel && "sticky top-0 z-10 border-b border-line-subtle bg-surface px-6 pt-6 pb-5")}>
         <div className={cn("flex gap-3 md:gap-4", panel && "pr-10")}>
-          <Stamp college={shown} sent={isSubmitted(shown.status)} className={cn("order-2", isSubmitted(shown.status) && "ml-7")} />
+          <Stamp college={shown} width={88} sent={isSubmitted(shown.status)} className="order-2" />
           <div className="min-w-0 flex-1">
             <Name
               aria-hidden={panel || undefined}

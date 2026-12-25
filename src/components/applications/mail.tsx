@@ -1,7 +1,7 @@
 "use client";
 /*
  * Each application is a letter: the college's logo is on its stamp, its steps are the bar along
- * the bottom, and sending it postmarks the stamp. The drawings are in public/applications.
+ * the bottom, and sending it prints SENT along the foot of the stamp. The drawings are in public/applications.
  */
 import type * as React from "react";
 import Image from "next/image";
@@ -27,16 +27,22 @@ function Logo({ college, size }: { college: { name: string; slug?: string }; siz
   );
 }
 
-/* An engraved stamp, 84 by 100 as drawn: the logo hangs in its window above the campus. */
+/* A stamp, 84 by 100 as drawn: logo above, campus below. Once sent, a printed band takes the
+   campus's place, so nothing is ever laid over the drawing. */
 export function Stamp({ college, width = 76, sent = false, className }: { college: { name: string; slug?: string }; width?: number; sent?: boolean; className?: string }) {
   const k = width / 84;
   return (
     <span className={cn("relative block shrink-0", className)} style={{ width, height: Math.round(100 * k) }}>
       <Art name={`stamp-${inkOf(college.name)}`} w={84} h={102} width={width} className="absolute top-0 left-0" />
-      <span className="absolute grid place-items-center overflow-hidden rounded-[6px]" style={{ left: 22 * k, top: 18 * k, width: 40 * k, height: 40 * k }}>
+      <span className="absolute grid place-items-center overflow-hidden rounded-[6px]" style={{ left: 22 * k, top: 15 * k, width: 40 * k, height: 40 * k }}>
         <Logo college={college} size={Math.round(35 * k)} />
       </span>
-      {sent ? <Art name="postmark" w={130} h={74} width={Math.round(100 * k)} className="mail-postmark absolute" style={{ right: 20 * k, top: 54 * k }} /> : null}
+      {sent ? (
+        <svg aria-hidden="true" viewBox="0 0 84 102" width={width} height={Math.round((width * 102) / 84)} className="mail-sent absolute top-0 left-0">
+          <path d="M6.7 61.5h70.6V89a4.3 4.3 0 0 1-4.3 4.3H11A4.3 4.3 0 0 1 6.7 89z" fill="var(--ink)" />
+          <text x="42.7" y="82.4" textAnchor="middle" fontSize="14" fontWeight="700" letterSpacing="1.4" fill="#fff">SENT</text>
+        </svg>
+      ) : null}
     </span>
   );
 }
@@ -72,7 +78,7 @@ export function Letter({ college, line, sent, className }: { college?: { name: s
             ) : null}
           </div>
           <Art name="writing" w={290} h={66} width={286} className="absolute left-[38px]" style={{ top: college ? 106 : 44 }} />
-          {sent ? <Art name="postmark" w={130} h={74} width={128} className="mail-postmark absolute top-[96px] right-4" /> : null}
+          {sent ? <Art name="postmark" w={74} h={74} width={78} className="mail-postmark absolute top-[92px] right-7" /> : null}
         </div>
         <Art name="envelope-front" w={520} h={380} className="absolute inset-0" />
         {sent ? null : <Art name="pen" w={256} h={48} width={230} className="mail-pen absolute" style={college ? { left: 270, top: 160 } : { left: 262, top: 122 }} />}
