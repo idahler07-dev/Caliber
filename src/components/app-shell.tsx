@@ -291,11 +291,13 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                 <span className="truncate font-medium text-ink" aria-current="page">{title[1]}</span>
               </nav>
             ) : null}
-            {/* On the Cal page itself Cal is already here: no second Cal in the bar */}
+            {/* A page's own buttons, sent here by PageActions */}
+          <div id="page-actions" className="ml-auto flex items-center gap-2" />
+          {/* On the Cal page itself Cal is already here: no second Cal in the bar */}
             {isMatch(pathname, ["/cal", "/home", "/settings", "/sat/tests"]) ? null : (
             <Link
               href="/cal"
-              className="nav-press ml-auto inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface pr-3.5 pl-2 text-[14px] leading-5 font-semibold text-ink no-underline hover:bg-surface-2"
+              className="nav-press inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface pr-3.5 pl-2 text-[14px] leading-5 font-semibold text-ink no-underline shadow-[0_1px_2px_rgb(25_24_22/.06)] hover:bg-surface-2"
             >
               <span data-cal-place="dock" className="grid">
                 <Cal size={22} shadow={false} />
@@ -406,7 +408,7 @@ function Sidebar({
           className={cn(
             SIDE_ROW,
             "group/link relative h-10 font-medium text-ink-muted",
-            rail ? SIDE_HOVER : "bg-surface shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink",
+            rail ? SIDE_HOVER : "bg-surface shadow-[inset_0_0_0_1px_var(--line),0_1px_2px_rgb(25_24_22/.05)] hover:text-ink",
           )}
         >
           <span className="grid size-6 shrink-0 place-items-center">
@@ -450,9 +452,9 @@ function Sidebar({
             <Tip>Expand sidebar</Tip>
           </button>
         ) : user.tier === "FREE" ? (
-          <Link href="/settings/plan" className={cn(SIDE_ROW, SIDE_HOVER, "h-10 font-medium text-ink-2")}>
-            <span className="grid size-6 shrink-0 place-items-center">
-              <Plus className="size-5" />
+          <Link href="/settings/plan" className={cn(SIDE_ROW, SIDE_HOVER, "group/link h-10 font-medium text-ink-2")}>
+            <span className="-mx-0.5 grid size-7 shrink-0 place-items-center">
+              <span className="nav-chip text-brand-deep"><Plus className="size-4" /></span>
             </span>
             Get Plus
           </Link>
@@ -464,7 +466,7 @@ function Sidebar({
             aria-expanded={menuOpen}
             aria-label="Account menu"
             onClick={() => setMenuOpen((o) => !o)}
-            className={cn(SIDE_ROW, "h-12", mine && !rail ? "bg-[var(--nav-here)]" : SIDE_HOVER)}
+            className={cn(SIDE_ROW, "h-12", mine && !rail ? "nav-raised" : SIDE_HOVER)}
           >
             <span className="-mx-0.5 grid shrink-0">
               <AvatarDot initials={initials} size={28} on={mine} />

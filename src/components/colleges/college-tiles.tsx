@@ -344,6 +344,18 @@ function Mark({ college: c, size }: { college: TileCollege; size: number }) {
   );
 }
 
+/** The logo on its college's colour, for the rows under the tiles. */
+export function LogoTile({ college, lit }: { college: TileCollege; lit: boolean }) {
+  return (
+    <span
+      className={cn("grid size-14 shrink-0 place-items-center rounded-[16px] transition-[scale] duration-200 ease-[var(--ease-app)]", lit && "scale-[1.07]")}
+      style={{ ...surface(college.tile.bg, college.tile.fg), boxShadow: `${RIM}, 0 4px 10px -5px rgb(25 24 22 / .4)` }}
+    >
+      <Mark college={college} size={40} />
+    </span>
+  );
+}
+
 function Fit({ category, fg, small, bare }: { category: FitCategoryKind | null; fg: string; small?: boolean; bare?: boolean }) {
   if (!category) return null;
   return (

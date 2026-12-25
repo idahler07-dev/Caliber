@@ -37,6 +37,35 @@
 [data-slide-ready] > .nav-slide { opacity: 1; }
 [data-slide-track]:not([data-slide-ready]) [data-here] { background: var(--nav-here); }
 
+/* The sidebar's place: a white tile lifted off the paper. */
+.nav-raised,
+[data-slide-track="raised"]:not([data-slide-ready]) [data-here] {
+  background: linear-gradient(#fff, #fffdfb);
+  box-shadow:
+    0 0 0 1px rgb(25 24 22 / .07),
+    0 1px 2px rgb(25 24 22 / .06),
+    0 6px 14px -6px rgb(25 24 22 / .16);
+}
+
+/* Sidebar icons sit in small tiles. The open place's tile is lit. */
+.nav-chip {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  color: var(--ink-2);
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(25 24 22 / .08), 0 1px 2px rgb(25 24 22 / .05);
+  transition: color var(--t-move) var(--ease-app), box-shadow var(--t-move) var(--ease-app);
+}
+.group\/link:hover > * .nav-chip:not([data-on]) { color: var(--ink); box-shadow: 0 0 0 1px rgb(25 24 22 / .16), 0 2px 5px rgb(25 24 22 / .09); }
+.nav-chip[data-on] {
+  color: #fff;
+  background: linear-gradient(160deg, #f97a2b, var(--brand) 55%, #d94c06);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .38), 0 0 0 1px rgb(189 64 10 / .5), 0 3px 7px -2px rgb(189 64 10 / .45);
+}
+
 /* Groups open to their own height, with no measured jump. */
 .nav-group {
   display: grid;

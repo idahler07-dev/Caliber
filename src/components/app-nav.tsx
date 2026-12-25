@@ -95,12 +95,24 @@ type NavProps = { pathname: string; path: string; onGo: (e: React.MouseEvent, hr
 function PlaceIcon({ item, on }: { item: NavItem; on: boolean }) {
   const Icon = item.icon;
   return (
-    <span className="grid size-6 shrink-0 place-items-center">
+    <span className="-mx-0.5 grid size-7 shrink-0 place-items-center">
       {Icon ? (
-        <Icon className={cn("size-[22px] transition-colors duration-[180ms]", on ? "text-brand" : "text-ink-2")} />
+        <span className="nav-chip" data-on={on ? "" : undefined}>
+          <Icon className="size-[18px]" />
+        </span>
       ) : (
-        <Cal size={23} shadow={false} />
+        <Cal size={27} shadow={false} />
       )}
+    </span>
+  );
+}
+
+/** The phone's tab bar already marks the place with its own pill, so its icons stay plain. */
+function TabIcon({ item, on }: { item: NavItem; on: boolean }) {
+  const Icon = item.icon;
+  return (
+    <span className="grid size-6 shrink-0 place-items-center">
+      {Icon ? <Icon className={cn("size-[22px] transition-colors duration-[180ms]", on ? "text-brand" : "text-ink-2")} /> : <Cal size={23} shadow={false} />}
     </span>
   );
 }
@@ -110,8 +122,8 @@ function PlaceIcon({ item, on }: { item: NavItem; on: boolean }) {
 export function SideNav({ pathname, path, onGo, rail }: NavProps & { rail: boolean }) {
   const { track, pill } = useSlide(`${path} ${rail}`);
   return (
-    <div ref={track} data-slide-track="" className="relative">
-      <span ref={pill} className="nav-slide rounded-xl bg-[var(--nav-here)]" aria-hidden="true" />
+    <div ref={track} data-slide-track="raised" className="relative">
+      <span ref={pill} className="nav-slide nav-raised rounded-xl" aria-hidden="true" />
       <ul className="flex flex-col gap-1">
         {PLACES.map((item) => {
           const inside = isMatch(path, item.matchPrefix);
@@ -134,7 +146,7 @@ export function SideNav({ pathname, path, onGo, rail }: NavProps & { rail: boole
                   aria-current={current}
                   aria-label={rail ? item.label : undefined}
                   className={cn(
-                    "nav-press flex h-11 origin-[24px_50%] items-center gap-3 rounded-full px-3 text-[14px] leading-5 no-underline",
+                    "nav-press flex h-11 origin-[24px_50%] items-center gap-3 rounded-xl px-3 text-[14px] leading-5 no-underline",
                     inside ? "font-semibold text-ink" : "font-medium text-ink-2 hover:text-ink",
                     !here && "hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)]",
                   )}
@@ -151,15 +163,23 @@ export function SideNav({ pathname, path, onGo, rail }: NavProps & { rail: boole
                 )
               ) : item.children ? (
                 <div className="nav-group" data-open={inside ? "" : undefined} inert={!inside}>
-                  <ul className="pb-1 pl-9">
+                  {/* The pages hang off a line under the place's icon; the marker sits at the open one. */}
+                  <ul className="relative pt-0.5 pb-2 pl-9 before:absolute before:top-1 before:bottom-3 before:left-[23px] before:w-0.5 before:rounded-full before:bg-line">
                     {item.children.map((c) => (
-                      <li key={c.href} data-here={child === c.href ? "" : undefined} className="relative mt-0.5 rounded-[10px]">
+                      <li key={c.href} data-here={child === c.href ? "" : undefined} className="relative mt-0.5 rounded-xl">
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "absolute top-1/2 -left-[14px] h-5 w-1 -translate-y-1/2 rounded-full bg-brand transition-[scale,opacity] duration-[180ms] ease-[var(--ease-app)]",
+                            child === c.href ? "" : "scale-y-0 opacity-0",
+                          )}
+                        />
                         <Link
                           href={c.href}
                           onClick={(e) => onGo(e, c.href)}
                           aria-current={pathname === c.href ? "page" : realChild === c.href ? "location" : undefined}
                           className={cn(
-                            "nav-press flex h-9 origin-left items-center rounded-full focus-visible:outline-offset-[-2px] px-3 text-[14px] leading-5 no-underline",
+                            "nav-press flex h-9 origin-left items-center rounded-xl focus-visible:outline-offset-[-2px] px-3 text-[14px] leading-5 no-underline",
                             child === c.href
                               ? "font-semibold text-ink"
                               : "font-medium text-ink-muted hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)] hover:text-ink",
@@ -185,7 +205,7 @@ function Flyout({ item, pathname, onGo }: { item: NavItem } & Pick<NavProps, "pa
   const child = activeChild(item, pathname);
   return (
     <div className="invisible absolute top-0 left-full z-50 -translate-x-1 pl-2 opacity-0 transition-[opacity,transform,visibility] delay-100 duration-[180ms] ease-[var(--ease-app)] group-focus-within/link:visible group-focus-within/link:translate-x-0 group-focus-within/link:opacity-100 group-focus-within/link:delay-0 group-hover/link:visible group-hover/link:translate-x-0 group-hover/link:opacity-100 group-hover/link:delay-0">
-      <div className="w-[184px] rounded-[20px] border border-line bg-surface p-2 shadow-[var(--shadow-md)]">
+      <div className="w-[184px] rounded-[18px] border border-line bg-surface p-2 shadow-[var(--shadow-md)]">
         <p className="px-3 pt-1.5 pb-1 text-[13px] leading-[18px] font-medium text-ink-muted">{item.label}</p>
         {item.children?.map((c) => (
           <Link
@@ -194,7 +214,7 @@ function Flyout({ item, pathname, onGo }: { item: NavItem } & Pick<NavProps, "pa
             onClick={(e) => onGo(e, c.href)}
             aria-current={child === c.href ? "page" : undefined}
             className={cn(
-              "nav-press flex h-9 origin-left items-center rounded-full px-3 text-[14px] leading-5 no-underline",
+              "nav-press flex h-9 origin-left items-center rounded-xl px-3 text-[14px] leading-5 no-underline",
               child === c.href ? "bg-[var(--nav-here)] font-semibold text-ink" : "font-medium text-ink-2 hover:bg-surface-2 hover:text-ink",
             )}
           >
@@ -245,7 +265,7 @@ export function PhoneTabs({ pathname, path, onGo }: NavProps) {
                   )}
                 >
                   <span data-cal-place={!tab.icon && !isMatch(pathname, ["/cal", "/home"]) ? "dock" : undefined} className="grid">
-                    <PlaceIcon item={tab} on={on} />
+                    <TabIcon item={tab} on={on} />
                   </span>
                   {tab.label}
                 </Link>
