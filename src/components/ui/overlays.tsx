@@ -84,8 +84,12 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
   );
 }
 
-/* Side sheet on desktop (420px from the right), bottom sheet on phone. */
-export function Sheet({ open, onOpenChange, title, description, children, footer }: OverlayProps) {
+/*
+ * Side sheet on desktop (420px from the right), bottom sheet on phone.
+ * `bare`: the content brings its own header and padding; the title is then only for
+ * screen readers, and a 44px close button floats at the top right.
+ */
+export function Sheet({ open, onOpenChange, title, description, children, footer, bare = false }: OverlayProps & { bare?: boolean }) {
   const still = useReducedMotion();
   const phone = useIsPhone();
   const from = phone ? { y: "100%" } : { x: "100%" };
@@ -106,16 +110,31 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
                 exit={still ? { opacity: 0 } : { ...from, transition: { duration: 0.2, ease: EI } }}
               >
                 {phone && <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-soft-press" aria-hidden="true" />}
-                <div className="relative border-b px-6 pt-5 pb-4">
-                  <D.Title className="pr-8 text-lg font-semibold leading-[26px] tracking-[-.01em] text-ink">{title}</D.Title>
-                  {description ? (
-                    <D.Description className="mt-1 text-sm leading-[22px] text-muted-foreground">{description}</D.Description>
-                  ) : (
-                    <D.Description className="sr-only">{title}</D.Description>
-                  )}
-                  <CloseX />
-                </div>
-                <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+                {bare ? (
+                  <>
+                    <D.Title className="sr-only">{title}</D.Title>
+                    <D.Description className="sr-only">{description ?? title}</D.Description>
+                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+                    <D.Close asChild>
+                      <Button variant="ghost" size="icon" shape="round" aria-label="Close" className="absolute top-3 right-3 z-20 md:size-11">
+                        <Close />
+                      </Button>
+                    </D.Close>
+                  </>
+                ) : (
+                  <>
+                    <div className="relative border-b px-6 pt-5 pb-4">
+                      <D.Title className="pr-8 text-lg font-semibold leading-[26px] tracking-[-.01em] text-ink">{title}</D.Title>
+                      {description ? (
+                        <D.Description className="mt-1 text-sm leading-[22px] text-muted-foreground">{description}</D.Description>
+                      ) : (
+                        <D.Description className="sr-only">{title}</D.Description>
+                      )}
+                      <CloseX />
+                    </div>
+                    <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+                  </>
+                )}
                 {footer && <div className="flex justify-end gap-2 border-t px-6 py-4 max-sm:[&>*]:flex-1">{footer}</div>}
               </motion.div>
             </D.Content>
