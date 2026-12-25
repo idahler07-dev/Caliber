@@ -21,6 +21,7 @@ import { SPRING_TACTILE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { CollegeAnswers } from "./college-answers";
 import type { CollegeFactsProp } from "./college-facts";
+import { collegeInk } from "./college-visuals";
 import { CollegeHero } from "./college-hero";
 import { ApplyingSection, CampusSection, MoneySection } from "./college-sections";
 import type { TileCollege } from "./college-tiles";
@@ -145,7 +146,6 @@ export function CollegeDetailView({
   initiallyOnList,
   hasApplication,
   studentMajor,
-  studentTimeZone,
   studentSat,
 }: {
   college: CollegeDetailProp;
@@ -155,7 +155,6 @@ export function CollegeDetailView({
   initiallyOnList: boolean;
   hasApplication: boolean;
   studentMajor: string | null;
-  studentTimeZone: string;
   studentSat?: number | null;
 }) {
   const [activeTab, setActiveTab] = React.useState<TabId>("applying");
@@ -269,6 +268,7 @@ export function CollegeDetailView({
           onToggle={() => void handleToggleList()}
         />
 
+        <div style={collegeInk(tile.bg)} className="flex flex-col gap-3 @3xl:gap-4">
         <CollegeAnswers
           college={college}
           fit={fit}
@@ -277,8 +277,8 @@ export function CollegeDetailView({
           studentSat={studentSat ?? null}
         />
 
-        <section className="rounded-[20px] border border-line bg-white">
-          <div role="tablist" aria-label="College sections" className="flex gap-5 overflow-x-auto border-b border-line px-5 [scrollbar-width:none] @3xl:gap-7 @3xl:px-7">
+        <section>
+          <div role="tablist" aria-label="College sections" className="mt-3 mb-3 grid grid-cols-3 gap-1 rounded-full bg-surface-3/70 p-1 @3xl:mt-5 @3xl:mb-4 @3xl:w-[440px]">
             {TABS.map((tab, index) => {
               const on = tab.id === activeTab;
               return (
@@ -293,12 +293,19 @@ export function CollegeDetailView({
                   onClick={() => setActiveTab(tab.id)}
                   onKeyDown={(e) => onTabKey(e, index)}
                   className={cn(
-                    "relative min-h-14 shrink-0 text-base font-medium whitespace-nowrap transition-colors duration-[var(--t-press)] focus-visible:outline-offset-[-3px]",
+                    "relative isolate min-h-11 rounded-full px-3 text-base font-medium whitespace-nowrap transition-colors duration-[var(--t-press)]",
                     on ? "text-ink" : "text-ink-muted hover:text-ink",
                   )}
                 >
+                  {on ? (
+                    <motion.span
+                      layoutId="college-tab"
+                      transition={SPRING_TACTILE}
+                      className="absolute inset-0 -z-10 rounded-full bg-white shadow-[0_1px_2px_rgb(25_24_22/.08),0_4px_10px_-4px_rgb(25_24_22/.18)]"
+                      aria-hidden="true"
+                    />
+                  ) : null}
                   {tab.label}
-                  {on ? <motion.span layoutId="college-tab" transition={SPRING_TACTILE} className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-brand" aria-hidden="true" /> : null}
                 </button>
               );
             })}
@@ -311,14 +318,15 @@ export function CollegeDetailView({
               aria-labelledby={`tab-${tab.id}`}
               tabIndex={0}
               hidden={tab.id !== activeTab}
-              className="p-5 @3xl:p-7"
+              className="rounded-[20px]"
             >
-              {tab.id === "applying" ? <ApplyingSection college={college} fit={fit} timeZone={studentTimeZone} /> : null}
+              {tab.id === "applying" ? <ApplyingSection college={college} fit={fit} /> : null}
               {tab.id === "aid" ? <MoneySection college={college} /> : null}
               {tab.id === "campus" ? <CampusSection college={college} major={studentMajor} /> : null}
             </div>
           ))}
         </section>
+        </div>
 
         <Sources college={college} />
       </div>

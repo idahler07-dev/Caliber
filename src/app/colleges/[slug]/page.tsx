@@ -226,7 +226,6 @@ export default async function CollegeDetailPage({
         hasApplication={hasApplication}
         studentMajor={user?.profile?.intendedMajor ?? null}
         studentSat={user?.profile?.satTakenScore ?? null}
-        studentTimeZone={studentTimeZone}
       />
     </>
   );

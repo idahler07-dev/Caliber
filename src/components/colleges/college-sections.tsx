@@ -1,105 +1,131 @@
-"use client";
-
 import * as React from "react";
-import { ExternalLink } from "@/components/ui/icons";
-import { FeeSolid, LetterSolid, PenSolid, TestSolid } from "./ask-icons";
+
+import { Button } from "@/components/ui/button";
+import { Calculator, Check, TrendUp } from "@/components/ui/icons";
 import { formatUsd } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { collegeCost } from "./college-answers";
+
+import { classesCost, collegeCost } from "./college-answers";
 import type { CollegeDetailFitProp, CollegeDetailProp } from "./college-detail-view";
+import {
+  ClassDots,
+  CoinArt,
+  EssayArt,
+  FactTile,
+  FeeArt,
+  FormArt,
+  HomeArt,
+  LetterArt,
+  MedalArt,
+  PeopleDots,
+  PlaceArt,
+  Ring,
+  TestArt,
+  Tile,
+  WindowArt,
+} from "./college-visuals";
 import { WeighingCard } from "./weighing-card";
 
 const PLATFORM = { COMMON_APP: "Common App", UC: "UC Application", COALITION: "Coalition App", DIRECT: "The college’s own site" } as const;
 const SETTING = { URBAN: "In a city", SUBURBAN: "In the suburbs", RURAL: "In the countryside" } as const;
 
-const pct = (v: number | null | undefined) => (v == null ? null : `${Math.round(v <= 1 ? v * 100 : v)}%`);
-const usd = (v: number | null | undefined) => (v == null ? null : formatUsd(v));
+/** Rates arrive as 0.84 or 84. */
+const part = (v: number | null | undefined) => (v == null ? null : v <= 1 ? v : v / 100);
+const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-type Row = [label: string, value: React.ReactNode | null | undefined | false];
+const stack = "flex flex-col gap-3 @3xl:gap-4";
+const facts = "flex flex-wrap gap-3 @3xl:gap-4";
+const four = "@3xl:min-w-[180px]";
 
-/** Label and value on hairlines. A fact we don't have is left out, never "Not reported". */
-function Rows({ title, rows }: { title: string; rows: Row[] }) {
-  const known = rows.filter(([, v]) => v != null && v !== false && v !== "");
-  if (!known.length) return null;
+function Panel({ title, note, className, children }: { title: string; note?: string | null; className?: string; children: React.ReactNode }) {
   return (
-    <section>
-      <h3 className="text-[16px] leading-6 font-semibold text-ink">{title}</h3>
-      <dl className="mt-2 divide-y divide-line">
-        {known.map(([label, value]) => (
-          <div key={label} className="flex items-baseline justify-between gap-6 py-3 text-[14px] leading-5">
-            <dt className="shrink-0 text-ink-muted">{label}</dt>
-            <dd className="text-right font-medium text-ink tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
+    <section className={cn("min-w-0 rounded-[20px] bg-white p-5 shadow-[inset_0_0_0_1px_var(--line)] @3xl:p-7", className)}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 className="text-[20px] leading-7 font-semibold tracking-[-0.015em] text-ink">{title}</h2>
+        {note ? <p className="text-[14px] leading-5 text-ink-muted">{note}</p> : null}
+      </div>
+      {children}
     </section>
   );
 }
 
-const Pair = ({ children }: { children: React.ReactNode }) => (
-  <div className="grid gap-x-14 gap-y-8 @3xl:grid-cols-2">{children}</div>
-);
-
-export function ApplyingSection({ college, fit, timeZone }: { college: CollegeDetailProp; fit: CollegeDetailFitProp; timeZone: string | null }) {
+export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; fit: CollegeDetailFitProp | null }) {
   const r = college.requirements;
   const policy = college.testPolicy !== "UNKNOWN" ? college.testPolicy : (college.facts?.testPolicy2027 ?? null);
   const essays = r ? (r.commonAppRequired ? 1 : 0) + r.supplementCount : 0;
-  const asks = [
-    policy ? { icon: TestSolid, value: policy === "REQUIRED" ? "Needed" : policy === "TEST_BLIND" ? "Not used" : "Optional", label: "SAT" } : null,
-    r ? { icon: PenSolid, value: String(essays), label: essays === 1 ? "Essay" : "Essays" } : null,
-    r ? { icon: LetterSolid, value: String(r.recCount), label: r.recCount === 1 ? "Letter" : "Letters" } : null,
-    r?.appFeeUsd != null ? { icon: FeeSolid, value: r.appFeeUsd === 0 ? "Free" : formatUsd(r.appFeeUsd), label: r.appFeeUsd > 0 && r.feeWaiverAvailable ? "Fee, can be waived" : "Fee" } : null,
-  ].filter((a) => a != null);
+  const english = [
+    { name: "IELTS", min: r?.englishMinIelts, top: 9 },
+    { name: "TOEFL", min: r?.englishMinToefl, top: 120 },
+    { name: "Duolingo", min: r?.englishMinDet, top: 160 },
+  ].filter((t): t is { name: string; min: number; top: number } => t.min != null);
+  const platform = r && r.platform !== "OTHER" ? PLATFORM[r.platform] : null;
+  const tips = fit?.whatWouldChange.slice(0, 3) ?? [];
 
   return (
-    <div className="flex flex-col gap-10">
-      {asks.length ? (
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-6 @3xl:grid-cols-4" aria-label="What they ask for">
-          {asks.map(({ icon: Icon, value, label }) => (
-            <li key={label} className="flex items-center gap-3">
-              <Icon className="size-7 shrink-0 text-ink" aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block text-[20px] leading-6 font-semibold tracking-[-0.015em] text-ink tabular-nums">{value}</span>
-                <span className="block text-[13px] leading-5 text-ink-muted">{label}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+    <div className={stack}>
+      <ul aria-label="What they ask for" className={facts}>
+        {policy ? (
+          <FactTile
+            className={four}
+            art={<TestArt used={policy !== "TEST_BLIND"} />}
+            value={policy === "REQUIRED" ? "Needed" : policy === "TEST_BLIND" ? "Not used" : "Optional"}
+            label="SAT"
+          />
+        ) : null}
+        {essays > 0 ? <FactTile className={four} art={<EssayArt count={essays} />} value={essays} label={essays === 1 ? "Essay" : "Essays"} /> : null}
+        {r?.recCount ? <FactTile className={four} art={<LetterArt count={r.recCount} />} value={r.recCount} label={r.recCount === 1 ? "Teacher letter" : "Teacher letters"} /> : null}
+        {r?.appFeeUsd != null ? (
+          <FactTile className={four} art={<FeeArt />} value={r.appFeeUsd === 0 ? "Free" : formatUsd(r.appFeeUsd)} label={r.appFeeUsd > 0 && r.feeWaiverAvailable ? "Fee, can be waived" : "Fee"} />
+        ) : null}
+      </ul>
+
+      {platform || english.length ? (
+        <div className={cn("grid gap-3 @3xl:gap-4", platform && english.length && "@3xl:grid-cols-2")}>
+          {platform ? (
+            <Tile stage={<WindowArt />} stageClass="h-[148px] @3xl:h-auto @3xl:min-h-[168px] @3xl:flex-1">
+              <p className="text-[14px] leading-5 text-ink-muted">Apply on</p>
+              <h2 className="text-[20px] leading-7 font-semibold tracking-[-0.015em] text-ink">{platform}</h2>
+              {r?.interviewPolicy ? <p className="mt-1 text-[14px] leading-5 text-ink-2">Interview: {r.interviewPolicy.toLowerCase()}</p> : null}
+            </Tile>
+          ) : null}
+          {english.length ? (
+            <Panel title="English test" note="Any one of these">
+              <ul className="mt-5 flex justify-around gap-3">
+                {english.map((t) => (
+                  <li key={t.name} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+                    <Ring share={t.min / t.top} size="size-24 @3xl:size-28" width={14}>
+                      <span className="block text-[20px] leading-6 font-semibold tracking-[-0.02em] text-ink tabular-nums @3xl:text-[24px] @3xl:leading-7">{t.min}</span>
+                    </Ring>
+                    <span className="text-[14px] leading-5 font-medium text-ink">{t.name}</span>
+                  </li>
+                ))}
+              </ul>
+              {r?.englishWaiverAvailable ? (
+                <p className="mt-5 flex items-center justify-center gap-2 text-[14px] leading-5 text-ink-2">
+                  <Check className="size-[18px] text-(--c-text)" aria-hidden="true" />
+                  Can be waived
+                </p>
+              ) : null}
+            </Panel>
+          ) : null}
+        </div>
       ) : null}
-      <Pair>
-        <Rows
-          title="The application"
-          rows={[
-            ["Apply on", r && r.platform !== "OTHER" ? PLATFORM[r.platform] : null],
-            ["Interview", r?.interviewPolicy],
-            ["Deadline times", timeZone && college.rounds.length ? timeZone.replace(/_/g, " ").split("/").pop() + " time" : null],
-          ]}
-        />
-        <Rows
-          title="English test"
-          rows={[
-            ["IELTS", r?.englishMinIelts != null ? `${r.englishMinIelts} or higher` : null],
-            ["TOEFL", r?.englishMinToefl != null ? `${r.englishMinToefl} or higher` : null],
-            ["Duolingo", r?.englishMinDet != null ? `${r.englishMinDet} or higher` : null],
-            ["Can be waived", r?.englishWaiverAvailable ? "Yes" : null],
-          ]}
-        />
-      </Pair>
-      {r?.notes ? <p className="max-w-[640px] text-[14px] leading-6 text-ink-2">{r.notes}</p> : null}
-      {fit?.whatWouldChange.length ? (
-        <section>
-          <h3 className="text-[16px] leading-6 font-semibold text-ink">What would help you</h3>
-          <ul className="mt-2 flex max-w-[640px] flex-col gap-2 text-[14px] leading-6 text-ink-2">
-            {fit.whatWouldChange.slice(0, 3).map((w) => (
-              <li key={w} className="flex gap-3">
-                <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-brand" />
+
+      <WeighingCard slug={college.slug} name={college.name} />
+
+      {tips.length ? (
+        <Panel title="What would help you">
+          <ul className="mt-4 grid gap-2 @3xl:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] @3xl:gap-3">
+            {tips.map((w) => (
+              <li key={w} className="flex gap-3 rounded-[14px] bg-brand-tint p-4 text-[14px] leading-5 text-ink">
+                <TrendUp className="size-5 shrink-0 text-brand-deep" aria-hidden="true" />
                 {w}
               </li>
             ))}
           </ul>
-        </section>
+        </Panel>
       ) : null}
-      <WeighingCard slug={college.slug} name={college.name} />
+      {r?.notes ? <p className="max-w-[640px] px-1 text-[14px] leading-6 text-ink-2">{r.notes}</p> : null}
     </div>
   );
 }
@@ -107,39 +133,66 @@ export function ApplyingSection({ college, fit, timeZone }: { college: CollegeDe
 export function MoneySection({ college }: { college: CollegeDetailProp }) {
   const { aid: a, facts: f } = college;
   const { cost, aid } = collegeCost(college);
-  const tuition = college.control === "PUBLIC" ? (f?.tuitionOutOfState ?? college.tuition) : (college.tuition ?? f?.tuitionOutOfState ?? null);
+  const tuition = classesCost(college);
   const calc = a?.netPriceCalcUrl ?? f?.netPriceCalcUrl ?? null;
   const gives = a != null && (a.intlAidPolicy !== "NONE" || a.meritAidIntl);
   const recipients = gives ? (a?.intlRecipientsCount ?? f?.intlAid?.recipients ?? null) : null;
   const out = college.anonymizedOutcomes;
+  const living = cost != null && tuition != null && cost > tuition ? cost - tuition : null;
+  const rent = f?.rent?.oneBed ?? null;
+  const parts = [
+    { label: "Classes", amount: tuition, fill: "bg-(--c-text) text-white" },
+    { label: "Living", amount: living, fill: "bg-(--c-soft) text-ink" },
+  ].filter((x): x is { label: string; amount: number; fill: string } => x.amount != null);
+  const total = parts.reduce((n, x) => n + x.amount, 0);
+  const forms = a ? [a.cssProfileRequired ? "CSS Profile" : null, a.isfaaAccepted ? "ISFAA" : null].filter(Boolean) : [];
+
   return (
-    <div className="flex flex-col gap-10">
-      <Pair>
-        <Rows
-          title="The price"
-          rows={[
-            ["Tuition", usd(tuition)],
-            ["Living and other costs", cost != null && tuition != null && cost > tuition ? usd(cost - tuition) : null],
-            ["Everything, for one year", aid ? usd(cost) : null],
-            ["One-bedroom rent nearby", f?.rent.oneBed != null ? `${formatUsd(f.rent.oneBed)} a month` : null],
-          ]}
-        />
-        <Rows
-          title="Aid for international students"
-          rows={[
-            ["Merit scholarships", a?.meritAidIntl ? "Yes" : null],
-            ["Students who got aid", recipients ? recipients.toLocaleString("en-US") : null],
-            ["Forms", a ? [a.cssProfileRequired ? `CSS Profile${a.cssFeeWaiverAvailable ? " (fee can be waived)" : ""}` : null, a.isfaaAccepted ? "ISFAA" : null].filter(Boolean).join(", ") : null],
-            ["Aid deadline", a?.aidDeadlineNote],
-            ["Caliber students paid", out.count >= 5 && out.avgNetCostUsd != null ? `${formatUsd(out.avgNetCostUsd)} on average` : null],
-          ]}
-        />
-      </Pair>
-      {calc ? (
-        <a href={calc} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 self-start text-[14px] font-medium text-brand-deep underline-offset-4 hover:underline">
-          Work out your own price
-          <ExternalLink className="size-4" aria-hidden="true" />
-        </a>
+    <div className={stack}>
+      {parts.length ? (
+        <Panel title="One year" note={cost != null ? undefined : "Living costs not listed"}>
+          <p className="mt-1 text-[32px] leading-10 font-semibold tracking-[-0.03em] text-ink tabular-nums">{formatUsd(cost ?? total)}</p>
+          <div className="mt-4 flex gap-1.5">
+            {parts.map((x) => (
+              <div
+                key={x.label}
+                style={{ flexGrow: x.amount / total }}
+                className={cn("flex min-h-[104px] min-w-[112px] basis-0 flex-col justify-between rounded-[14px] p-4 @max-3xl:px-3.5 @3xl:min-h-[120px]", x.fill)}
+              >
+                <span className="text-[14px] leading-5 font-medium">{x.label}</span>
+                <span className="text-[20px] leading-6 font-semibold tracking-[-0.015em] tabular-nums @3xl:text-[24px] @3xl:leading-7">{formatUsd(x.amount)}</span>
+              </div>
+            ))}
+          </div>
+          {aid && cost ? (
+            <div className="mt-1.5 flex">
+              <div style={{ width: `${Math.max(34, Math.min(100, (aid / cost) * 100))}%` }} className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-[14px] bg-ok-bg px-4 py-3 text-ok-ink">
+                <span className="text-[14px] leading-5 font-medium">Usual aid</span>
+                <span className="text-[20px] leading-6 font-semibold tracking-[-0.015em] tabular-nums">−{formatUsd(aid)}</span>
+              </div>
+            </div>
+          ) : null}
+          {calc ? (
+            <Button asChild variant="secondary" className="mt-5 @max-3xl:w-full">
+              <a href={calc} target="_blank" rel="noopener noreferrer">
+                <Calculator className="size-5" aria-hidden="true" />
+                Work out your own price
+              </a>
+            </Button>
+          ) : null}
+        </Panel>
+      ) : null}
+      <ul aria-label="Money facts" className={cn(facts, "empty:hidden")}>
+        {rent != null ? <FactTile className={four} art={<HomeArt />} value={formatUsd(rent)} label="Monthly rent, one bedroom" /> : null}
+        {a?.meritAidIntl ? <FactTile className={four} art={<MedalArt />} value="Yes" label="Scholarships for good grades" /> : null}
+        {recipients ? <FactTile className={four} art={<CoinArt />} value={recipients.toLocaleString("en-US")} label="International students got aid" /> : null}
+        {forms.length ? <FactTile className={four} art={<FormArt />} value={forms.join(" + ")} label={a?.cssProfileRequired && a.cssFeeWaiverAvailable ? "Aid form, fee can be waived" : "Aid form"} /> : null}
+      </ul>
+      {a?.aidDeadlineNote || (out.count >= 5 && out.avgNetCostUsd != null) ? (
+        <p className="px-1 text-[14px] leading-6 text-ink-2">
+          {a?.aidDeadlineNote}
+          {out.count >= 5 && out.avgNetCostUsd != null ? ` Caliber students paid ${formatUsd(out.avgNetCostUsd)} on average.` : null}
+        </p>
       ) : null}
     </div>
   );
@@ -147,46 +200,53 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
 
 export function CampusSection({ college, major }: { college: CollegeDetailProp; major: string | null }) {
   const f = college.facts;
-  const majors = college.popularMajors.length ? college.popularMajors : (f?.topMajors.map((m) => m.name) ?? []);
+  const majors = (college.popularMajors.length ? college.popularMajors : (f?.topMajors.map((m) => m.name) ?? [])).slice(0, 8);
   const mine = (m: string) => major != null && m.toLowerCase() === major.toLowerCase();
-  const graduate = college.graduationRate ?? f?.graduationRate ?? null;
-  const act = f?.act25 != null && f.act75 != null ? `${f.act25}–${f.act75}` : null;
+  const stay = part(college.retentionRate ?? f?.retentionRate);
+  const finish = part(college.graduationRate ?? f?.graduationRate);
+  const intl = part(college.intlPercent ?? f?.intlPercent);
+  const perTeacher = f?.studentFacultyRatio ? Math.round(f.studentFacultyRatio) : null;
+  const stage = "h-[136px] @3xl:h-[152px]";
+  const ring = (v: number) => (
+    <Ring share={v} size="size-[104px] @3xl:size-[120px]" width={16}>
+      <span className="text-[20px] leading-6 font-semibold tracking-[-0.02em] text-ink tabular-nums @3xl:text-[24px]">{pct(v)}</span>
+    </Ring>
+  );
+  const cards: [string, React.ReactNode, React.ReactNode, string][] = [];
+  if (finish != null) cards.push(["finish", ring(finish), "Graduate", "within six years"]);
+  if (stay != null) cards.push(["stay", ring(stay), "Come back", "for a second year"]);
+  if (intl != null) cards.push(["intl", <PeopleDots key="p" rate={intl} />, intl < 0.01 ? "Under 1%" : pct(intl), "from other countries"]);
+  if (perTeacher) cards.push(["class", <ClassDots key="c" students={perTeacher} />, perTeacher, "students per teacher"]);
+  if (college.setting) cards.push(["place", <PlaceArt key="s" setting={college.setting} />, SETTING[college.setting], [college.city, college.state].filter(Boolean).join(", ")]);
+  if (f?.medianEarnings10yr) cards.push(["pay", <CoinArt key="e" />, formatUsd(f.medianEarnings10yr), "yearly pay, ten years after starting"]);
+
+  // Every row full: four across, or threes, with a last pair sharing the row.
+  const n = cards.length;
+  const span = (i: number) => (n === 4 ? "@3xl:col-span-3" : n === 1 ? "@3xl:col-span-12" : n === 2 || (n === 5 && i > 2) ? "@3xl:col-span-6" : "@3xl:col-span-4");
+
   return (
-    <div className="flex flex-col gap-10">
+    <div className={stack}>
+      <ul aria-label="Life there" className="grid grid-cols-2 gap-3 empty:hidden @3xl:grid-cols-12 @3xl:gap-4">
+        {cards.map(([id, art, value, label], i) => (
+          <Tile key={id} as="li" stage={art} stageClass={stage} className={cn(span(i), n % 2 && i === n - 1 && "@max-3xl:col-span-2")}>
+            <span className="text-[20px] leading-6 font-semibold tracking-[-0.015em] text-ink tabular-nums">{value}</span>
+            <span className="mt-0.5 text-[14px] leading-5 text-ink-muted">{label}</span>
+          </Tile>
+        ))}
+      </ul>
       {majors.length ? (
-        <section>
-          <h3 className="text-[16px] leading-6 font-semibold text-ink">Popular majors</h3>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {majors.slice(0, 8).map((m) => (
-              <li key={m} className={cn("rounded-full px-3.5 py-1.5 text-[14px] leading-5", mine(m) ? "bg-brand-tint font-medium text-brand-deep" : "bg-surface-2 text-ink")}>
+        <Panel title="Popular majors">
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {majors.map((m) => (
+              <li key={m} className={cn("inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] leading-5 font-medium", mine(m) ? "bg-ink pl-3 text-white" : "bg-(--c-tint) text-ink")}>
+                {mine(m) ? <Check className="size-[18px]" aria-hidden="true" /> : null}
                 {m}
-                {mine(m) ? " · yours" : null}
+                {mine(m) ? <span className="sr-only">, your major</span> : null}
               </li>
             ))}
           </ul>
-        </section>
+        </Panel>
       ) : null}
-      <Pair>
-        <Rows
-          title="After you start"
-          rows={[
-            ["Come back for year two", pct(college.retentionRate ?? f?.retentionRate)],
-            ["Graduate", pct(graduate)],
-            ["Pay, ten years after starting", f?.medianEarnings10yr != null ? `${formatUsd(f.medianEarnings10yr)} a year` : null],
-          ]}
-        />
-        <Rows
-          title="Who and where"
-          rows={[
-            ["International students", pct(college.intlPercent ?? f?.intlPercent)],
-            ["Students per teacher", f?.studentFacultyRatio != null ? String(Math.round(f.studentFacultyRatio)) : null],
-            ["Campus", SETTING[college.setting]],
-            ["Average GPA", college.gpaAvg != null ? college.gpaAvg.toFixed(2) : null],
-            ["ACT, middle half", act],
-          ]}
-        />
-      </Pair>
     </div>
   );
 }
-
