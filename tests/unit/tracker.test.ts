@@ -92,6 +92,12 @@ describe("nextAction", () => {
     expect(next(unpicked, app("Yale"))?.kind).toBe("step");
   });
 
+  it("asks for the round of the application closest to finished first", () => {
+    const pickHref = "/colleges/list";
+    const done = app("Yale", { ...noRound, pickHref, items: [step("a", true)] });
+    expect(next(app("Duke", { ...noRound, pickHref }), done)?.title).toBe("Pick a round for Yale");
+  });
+
   it("asks for nothing when no round is left to pick", () => {
     expect(next(app("Duke", { ...noRound, roundsClosed: true }))).toBeNull();
   });

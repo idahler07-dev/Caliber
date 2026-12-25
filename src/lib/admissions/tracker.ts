@@ -211,10 +211,12 @@ export function sortApplications<T extends Tracked>(apps: T[], today: Date, time
     if (!due) return [app.roundsClosed ? 2 : 1, 0];
     return [due.passed ? 2 : 0, due.at.getTime()];
   };
+  // On a tie, the one closest to finished comes first.
+  const share = (app: T) => (app.items.length ? app.items.filter((i) => i.done).length / app.items.length : 0);
   return [...apps].sort((a, b) => {
     const [ga, ta] = key(a);
     const [gb, tb] = key(b);
-    return ga - gb || ta - tb || a.name.localeCompare(b.name);
+    return ga - gb || ta - tb || share(b) - share(a) || a.name.localeCompare(b.name);
   });
 }
 
