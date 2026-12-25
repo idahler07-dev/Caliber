@@ -21,6 +21,11 @@ test.describe("signed out", () => {
     const res = await request.post(API, { data: { collegeId: "x" } });
     expect(res.status()).toBe(401);
   });
+  test("the back link on a college page leads to Explore", async ({ page }) => {
+    await openFirstCollege(page);
+    await page.locator("#main, main").first().getByRole("link", { name: "Colleges", exact: true }).click();
+    await expect(page).toHaveURL(/\/colleges\/explore/);
+  });
 });
 
 test("an unknown college shows not found with a 404", async ({ page }) => {

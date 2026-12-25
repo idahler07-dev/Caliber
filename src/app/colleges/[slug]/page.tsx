@@ -16,6 +16,7 @@ import { prisma } from "@/lib/db";
 import { resolveActiveTier } from "@/lib/tier";
 import { getCollegeDetailBySlug } from "@/server/colleges";
 import { getCurrentUser } from "@/server/session";
+import { collegeTile } from "@/server/college-colors";
 import { collegeFactsFromRow } from "@/server/college-facts";
 
 export const dynamic = "force-dynamic";
@@ -218,6 +219,7 @@ export default async function CollegeDetailPage({
       />
       <CollegeDetailView
         college={serialized}
+        tile={collegeTile(college.slug, college.name)}
         fit={fitProp}
         isSignedIn={Boolean(user)}
         initiallyOnList={initiallyOnList}

@@ -343,33 +343,29 @@ export function evaluateCollegeFitDetailed(
   // Build concise, honest 1-line reason.
   const parts: string[] = [];
   if (openAdmission === true) {
-    parts.push("Open admission college — admits most applicants who meet basic requirements");
+    parts.push("Open admission: almost everyone who meets the basic requirements gets in");
   } else if (admitRate !== null && admitRate < 0.15) {
-    parts.push(`${Math.round(admitRate * 100)}% admit rate makes this a Reach for all applicants`);
+    parts.push(`Only ${admitRate < 0.1 ? Number((admitRate * 100).toFixed(1)) : Math.round(admitRate * 100)}% get in, so it's a reach for everyone`);
   } else if (academic.satPosition === "above" && admitRate !== null && admitRate <= 0.5) {
     parts.push(
-      `Your SAT tops the mid-50%, held at ${category === "REACH" ? "Reach" : "Match"} by its ${Math.round(admitRate * 100)}% admit rate`,
+      `Your SAT is above the usual range, but only ${Math.round(admitRate * 100)}% get in`,
     );
   } else if (academic.satPosition === "inside") {
-    parts.push("Your SAT sits inside the college's middle 50%");
+    parts.push("Your SAT is in the usual range");
   } else if (academic.satPosition === "below") {
-    parts.push("SAT sits below the middle 50% range");
+    parts.push("Your SAT is below the usual range");
   } else if (academic.satPosition === "above") {
-    parts.push("SAT exceeds the middle 50% with accessible admission");
+    parts.push("Your SAT is above the usual range");
   } else if (college.testPolicy === "TEST_BLIND") {
-    parts.push("Test-blind admissions evaluated on GPA and coursework");
+    parts.push("This college looks at grades and courses, not the SAT");
   } else if (gpaNormalized4 !== null && gpaAvg !== null) {
-    parts.push("Based on your GPA against the college's average");
+    parts.push("Based on your GPA next to the college's average");
   } else {
-    parts.push("Tentative fit — add your SAT or GPA to refine");
+    parts.push("Add your SAT or GPA for a better estimate");
   }
 
   if (needAwareBumped) {
-    parts.push("adjusted one tier harder for need-aware/limited international aid");
-  } else if (college.aid?.meetsFullNeedIntl && aidPolicy === "NEED_BLIND") {
-    parts.push("need-blind and meets full international need");
-  } else if (major.matched && student.intendedMajor) {
-    parts.push(`offers ${student.intendedMajor}`);
+    parts.push("harder for you because you need aid");
   }
 
   // Build "What would change it" hints for the College Detail Fit tab.
@@ -382,7 +378,7 @@ export function evaluateCollegeFitDetailed(
   ) {
     if (satScore === null) {
       whatWouldChange.push(
-        `Add your SAT score to compare it with the middle 50%, ${sat25}–${sat75}.`,
+        `Add your SAT score to see it next to ${sat25}–${sat75}.`,
       );
     } else if (admitRate !== null && admitRate < 0.15) {
       whatWouldChange.push(
@@ -420,7 +416,7 @@ export function evaluateCollegeFitDetailed(
 
   if (gpaNormalized4 === null) {
     whatWouldChange.push(
-      "Adding your GPA and grading scale in Profile sharpens the academic readiness score.",
+      "Add your GPA in Profile for a better read on your chances.",
     );
   }
   const hasBudgetUsd =
@@ -429,7 +425,7 @@ export function evaluateCollegeFitDetailed(
     student.budgetUsd >= 0;
   if (!hasBudgetUsd && (!student.budgetBand || student.budgetBand === "PREFER_NOT_TO_SAY")) {
     whatWouldChange.push(
-      "Setting your private family budget band unlocks the 25% affordability weight.",
+      "Add your family budget to see if you can afford it. Only you see it.",
     );
   }
   if (!student.intendedMajor || student.intendedMajor === "Not sure yet") {

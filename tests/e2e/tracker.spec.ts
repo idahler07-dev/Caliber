@@ -94,11 +94,11 @@ test("a college page says how applications are weighed, from its own Common Data
   await expect(page.getByRole("link", { name: "Common Data Set 2024-2025" })).toHaveAttribute("href", /grinnell\.edu/);
 });
 
-test("a college without a verified Common Data Set says Not verified", async ({ page }) => {
+test("a college without a verified Common Data Set shows no weighing table", async ({ page }) => {
   await page.goto("/colleges/sample-berea");
   await page.getByRole("tab", { name: "Applying" }).click();
-  await expect(page.getByRole("heading", { name: "How applications are weighed" })).toBeVisible();
-  await expect(page.getByText(/Not verified\. We show this only when/)).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "Applying" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How applications are weighed" })).toHaveCount(0);
 });
 
 /* ---------- Applications: one list, one checklist (side panel on laptop, page on phone) ---------- */

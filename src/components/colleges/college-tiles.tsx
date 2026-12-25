@@ -56,7 +56,7 @@ function slots(count: number, width: number): Rect[] {
   return out;
 }
 
-const percent = (rate: number) => `${rate < 0.1 ? Number((rate * 100).toFixed(1)) : Math.round(rate * 100)}%`;
+export const percent = (rate: number) => `${rate < 0.1 ? Number((rate * 100).toFixed(1)) : Math.round(rate * 100)}%`;
 
 /** The student's colleges in their own colours. Tap one and it opens into the big tile. */
 export function CollegeTiles({
@@ -180,9 +180,9 @@ export function CollegeTiles({
 }
 
 /** Glass always moves away from the text colour, so words on it get easier to read, never harder. */
-const isDark = (fg: string) => fg.toLowerCase().startsWith("#fff");
-const RIM = "inset 0 1px 0 rgb(255 255 255 / .38), inset 0 0 0 1px rgb(255 255 255 / .12)";
-const glass = (fg: string): React.CSSProperties => ({
+export const isDark = (fg: string) => fg.toLowerCase().startsWith("#fff");
+export const RIM = "inset 0 1px 0 rgb(255 255 255 / .38), inset 0 0 0 1px rgb(255 255 255 / .12)";
+export const glass = (fg: string): React.CSSProperties => ({
   background: isDark(fg)
     ? "linear-gradient(135deg, rgb(0 0 0 / .14), rgb(0 0 0 / .26))"
     : "linear-gradient(135deg, rgb(255 255 255 / .42), rgb(255 255 255 / .2))",
@@ -191,7 +191,7 @@ const glass = (fg: string): React.CSSProperties => ({
     : "inset 0 1px 0 rgb(255 255 255 / .75), inset 0 0 0 1px rgb(255 255 255 / .28)",
 });
 /** Light from the top right, shade at the bottom left: the tile's own colour, with depth. */
-const surface = (bg: string, fg: string): React.CSSProperties => ({
+export const surface = (bg: string, fg: string): React.CSSProperties => ({
   color: fg,
   backgroundColor: bg,
   backgroundImage: isDark(fg)
@@ -200,7 +200,7 @@ const surface = (bg: string, fg: string): React.CSSProperties => ({
 });
 
 /** Clear glass that leans a little toward the pointer. The low pane sits in the space beside the number, clear of the dots. */
-function Panes({ fg, low = false }: { fg: string; low?: boolean }) {
+export function Panes({ fg, low = false }: { fg: string; low?: boolean }) {
   const a = isDark(fg) ? 0.13 : 0.3;
   const pane = (from: number): React.CSSProperties => ({
     background: `linear-gradient(215deg, rgb(255 255 255 / ${from}), rgb(255 255 255 / 0) 62%)`,
@@ -340,7 +340,7 @@ export function Mark({ college: c, size, line }: { college: TileCollege; size: n
   );
 }
 
-function Fit({ category, fg }: { category: FitCategoryKind | null; fg: string }) {
+export function Fit({ category, fg }: { category: FitCategoryKind | null; fg: string }) {
   if (!category) return null;
   return (
     <span
@@ -353,7 +353,7 @@ function Fit({ category, fg }: { category: FitCategoryKind | null; fg: string })
 }
 
 /** Applicants as dots; the solid ones get in. Fills column by column, so it reads as a share of the width. */
-function Dots({ rate, total, rows, size, reduced, className }: { rate: number; total: 10 | 50 | 100; rows: number; size: number; reduced: boolean; className?: string }) {
+export function Dots({ rate, total, rows, size, reduced, className }: { rate: number; total: 10 | 50 | 100; rows: number; size: number; reduced: boolean; className?: string }) {
   return (
     <span
       aria-hidden="true"
