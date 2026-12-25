@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/ui/layout";
 import { AnswerArt } from "@/components/sat/answer-art";
 import { GoalSheet } from "@/components/sat/goal-sheet";
 import { progress, latestRanges, practiceQuota, reviewCounts } from "@/server/sat";
-import { ScoreImport } from "@/components/sat/score-import";
+import { ScoreLink } from "@/components/sat/score-import";
 import { requireCurrentUser } from "@/server/session";
 
 export const dynamic = "force-dynamic";
@@ -157,15 +157,7 @@ export default async function SatOverviewPage() {
             </Link>
           )}
           <div className="min-w-0 space-y-2">
-            <ScoreImport
-              scores={official.map((t) => ({
-                id: t.id,
-                score: t.score,
-                ebrw: t.ebrw,
-                math: t.math,
-                takenAt: t.takenAt?.toISOString() ?? null,
-              }))}
-            />
+            <ScoreLink />
             {officialBankEnabled() && (
               <Link className={quiet} href="/sat/official">
                 Official question codes
