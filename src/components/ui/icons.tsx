@@ -193,6 +193,18 @@ export const Trash2 = Trash;
 export const ArrowDown = solar("ArrowDown", "ArrowDown");
 export const Bank = solar("Bank", "Bank");
 export const Scales = solar("Scales", "Scales");
+/** Solid scales, to sit beside the other solid icons. */
+export const ScalesFill = (() => {
+  const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, ...p }, ref) => (
+    <svg ref={ref} width={size} height={size} viewBox="0 0 24 24" className={className} style={style} aria-hidden={p["aria-hidden"] ?? true} aria-label={p["aria-label"]}>
+      <path d="M12 4v15.5M5.5 7.2h13M8 20h8M5.5 7.2L2.8 13M5.5 7.2L8.2 13M18.5 7.2L15.8 13M18.5 7.2L21.2 13" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M1.5 12.6h8a4 4 0 0 1-8 0zM14.5 12.6h8a4 4 0 0 1-8 0z" fill="currentColor" />
+      <circle cx="12" cy="4.4" r="2" fill="currentColor" />
+    </svg>
+  ));
+  I.displayName = "ScalesFill";
+  return I as unknown as Icon;
+})();
 export const ListChecks = solar("ListChecks", "ListChecks");
 export const MessageCircle = solar("MessageCircle", "MessageCircle");
 // SAT suite (Dec 15): timer, review marks, cross-out mode, flashcards

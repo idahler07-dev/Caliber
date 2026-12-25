@@ -28,7 +28,7 @@ const WANTED = ["SAFETY", "MATCH", "REACH"] as const;
 const MOST = 8;
 const GAP = 10;
 const WIDE = { height: 392, rows: { 1: [1], 2: [1, 1], 3: [1, 2], 4: [2, 2], 5: [2, 3], 6: [2, 4], 7: [3, 4] } } as const;
-const SLIM = { big: 316, small: 124, rows: { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [2, 3], 6: [3, 3], 7: [3, 4] } } as const;
+const SLIM = { big: 264, small: 100, rows: { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [2, 3], 6: [3, 3], 7: [3, 4] } } as const;
 
 type Rect = { x: number; y: number; width: number; height: number };
 
@@ -261,13 +261,13 @@ function BigTile({
         transition={{ duration: 0.3, delay: 0.08 }}
       >
         <span className="flex items-start justify-between gap-3 p-2.5 pb-0 @min-[680px]:p-3 @min-[680px]:pb-0">
-          <Mark college={c} size={narrow ? 52 : 60} />
+          <Mark college={c} size={narrow ? 44 : 60} />
           <Fit category={c.category} fg={c.tile.fg} />
         </span>
-        {c.admitRate == null ? null : <Dots rate={c.admitRate} total={100} rows={narrow ? 4 : 5} size={narrow ? 9 : 11} reduced={reduced} className="mx-2.5 mt-5 @min-[680px]:mx-3 @min-[680px]:mt-7" />}
+        {c.admitRate == null ? null : <Dots rate={c.admitRate} total={narrow ? 50 : 100} rows={narrow ? 2 : 5} size={narrow ? 9 : 11} reduced={reduced} className="mx-2.5 mt-3.5 @min-[680px]:mx-3 @min-[680px]:mt-7" />}
         {c.admitRate == null ? null : (
           <span className="mt-auto flex items-baseline gap-2 px-2.5 @min-[680px]:px-3">
-            <span className="text-[52px] leading-none font-semibold tracking-[-0.045em] tabular-nums @min-[680px]:text-[68px]">{percent(c.admitRate)}</span>
+            <span className="text-[44px] leading-none font-semibold tracking-[-0.045em] tabular-nums @min-[680px]:text-[68px]">{percent(c.admitRate)}</span>
             <span className="text-[16px] font-medium">get in</span>
           </span>
         )}
@@ -298,7 +298,6 @@ function SmallTile({
   onOpen: () => void;
   onActive?: (slug: string | null) => void;
 }) {
-  const tiny = rect.width < 104;
   const low = rect.height < 140;
   return (
     <button
@@ -310,20 +309,17 @@ function SmallTile({
       aria-label={["Show " + c.name, c.category ? FIT[c.category] : null, c.admitRate == null ? null : `${percent(c.admitRate)} get in`].filter(Boolean).join(", ")}
       className={cn(
         "flex size-full cursor-pointer flex-col overflow-hidden rounded-[20px] text-left transition-[translate,scale,box-shadow] duration-300 ease-(--ease-app) hover:-translate-y-1 active:scale-[.97] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink",
-        low ? "px-2 py-3" : "p-4",
+        low ? "px-2 py-2.5" : "p-4",
         lit && "-translate-y-1",
       )}
       style={{ ...surface(c.tile.bg, c.tile.fg), boxShadow: lit ? `${RIM}, 0 14px 24px -14px rgb(25 24 22 / .55)` : RIM }}
     >
-      <span className="flex w-full items-start justify-between gap-2">
-        <Mark college={c} size={low ? 36 : 44} />
-        {tiny ? null : <Fit category={c.category} fg={c.tile.fg} small bare={low} />}
-      </span>
+      <Mark college={c} size={low ? 32 : 44} />
       <span className="mt-auto block w-full min-w-0">
-        <span className={cn("block font-medium", low ? "mb-1 truncate text-[13px] leading-4 tracking-[-0.02em]" : "mb-1.5 line-clamp-2 text-[14px] leading-[18px] text-balance")}>{c.shortName ?? c.name}</span>
+        <span className={cn("block font-medium", low ? "mb-0.5 truncate text-[13px] leading-4 tracking-[-0.03em]" : "mb-1.5 line-clamp-2 text-[14px] leading-[18px] text-balance")}>{c.shortName ?? c.name}</span>
         {c.admitRate == null ? null : (
           <>
-            <span className={cn("block leading-none font-semibold tracking-[-0.035em] tabular-nums", low ? "text-[26px]" : "text-[36px]")}>{percent(c.admitRate)}</span>
+            <span className={cn("block leading-none font-semibold tracking-[-0.035em] tabular-nums", low ? "text-[22px]" : "text-[36px]")}>{percent(c.admitRate)}</span>
             {low ? null : <Dots rate={c.admitRate} total={10} rows={1} size={7} reduced className="mt-3 w-[106px]" />}
           </>
         )}
@@ -333,10 +329,10 @@ function SmallTile({
 }
 
 /** Logo on white, cropped to the drawing where the file has a wide empty margin. */
-function Mark({ college: c, size }: { college: TileCollege; size: number }) {
+export function Mark({ college: c, size, line }: { college: TileCollege; size: number; line?: boolean }) {
   const [zoom, x, y] = c.tile.logo;
   return (
-    <span className="grid shrink-0 place-items-center overflow-hidden bg-white" style={{ width: size, height: size, borderRadius: Math.round(size * 0.27) }}>
+    <span className={cn("relative grid shrink-0 place-items-center overflow-hidden bg-white", line && "after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_var(--line)]")} style={{ width: size, height: size, borderRadius: Math.round(size * 0.27) }}>
       <span style={{ scale: zoom * 0.94, translate: `${x * zoom}% ${y * zoom}%` }}>
         <CollegeLogo name={c.name} slug={c.slug} size={size} className="!bg-white" />
       </span>
@@ -344,24 +340,12 @@ function Mark({ college: c, size }: { college: TileCollege; size: number }) {
   );
 }
 
-/** The logo on its college's colour, for the rows under the tiles. */
-export function LogoTile({ college, lit }: { college: TileCollege; lit: boolean }) {
-  return (
-    <span
-      className={cn("grid size-14 shrink-0 place-items-center rounded-[16px] transition-[scale] duration-200 ease-[var(--ease-app)]", lit && "scale-[1.07]")}
-      style={{ ...surface(college.tile.bg, college.tile.fg), boxShadow: `${RIM}, 0 4px 10px -5px rgb(25 24 22 / .4)` }}
-    >
-      <Mark college={college} size={40} />
-    </span>
-  );
-}
-
-function Fit({ category, fg, small, bare }: { category: FitCategoryKind | null; fg: string; small?: boolean; bare?: boolean }) {
+function Fit({ category, fg }: { category: FitCategoryKind | null; fg: string }) {
   if (!category) return null;
   return (
     <span
-      className={cn("shrink-0 font-semibold", small ? "text-[13px] leading-5" : "px-3 py-1 text-[14px] leading-5", !bare && "rounded-full backdrop-blur-[10px]", small && !bare && "px-2 py-0.5")}
-      style={bare ? undefined : glass(fg)}
+      className="shrink-0 rounded-full px-3 py-1 text-[14px] leading-5 font-semibold backdrop-blur-[10px]"
+      style={glass(fg)}
     >
       {FIT[category]}
     </span>
@@ -369,7 +353,7 @@ function Fit({ category, fg, small, bare }: { category: FitCategoryKind | null; 
 }
 
 /** Applicants as dots; the solid ones get in. Fills column by column, so it reads as a share of the width. */
-function Dots({ rate, total, rows, size, reduced, className }: { rate: number; total: 10 | 100; rows: number; size: number; reduced: boolean; className?: string }) {
+function Dots({ rate, total, rows, size, reduced, className }: { rate: number; total: 10 | 50 | 100; rows: number; size: number; reduced: boolean; className?: string }) {
   return (
     <span
       aria-hidden="true"

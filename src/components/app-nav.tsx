@@ -97,9 +97,7 @@ function PlaceIcon({ item, on }: { item: NavItem; on: boolean }) {
   return (
     <span className="-mx-0.5 grid size-7 shrink-0 place-items-center">
       {Icon ? (
-        <span className="nav-chip" data-on={on ? "" : undefined}>
-          <Icon className="size-[18px]" />
-        </span>
+        <Icon className={cn("size-[22px] transition-colors duration-[180ms]", on ? "text-brand" : "text-ink-2 group-hover/link:text-ink")} />
       ) : (
         <Cal size={27} shadow={false} />
       )}
@@ -163,17 +161,9 @@ export function SideNav({ pathname, path, onGo, rail }: NavProps & { rail: boole
                 )
               ) : item.children ? (
                 <div className="nav-group" data-open={inside ? "" : undefined} inert={!inside}>
-                  {/* The pages hang off a line under the place's icon; the marker sits at the open one. */}
-                  <ul className="relative pt-0.5 pb-2 pl-9 before:absolute before:top-1 before:bottom-3 before:left-[23px] before:w-0.5 before:rounded-full before:bg-line">
+                  <ul className="relative pt-0.5 pb-2 pl-9">
                     {item.children.map((c) => (
                       <li key={c.href} data-here={child === c.href ? "" : undefined} className="relative mt-0.5 rounded-xl">
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "absolute top-1/2 -left-[14px] h-5 w-1 -translate-y-1/2 rounded-full bg-brand transition-[scale,opacity] duration-[180ms] ease-[var(--ease-app)]",
-                            child === c.href ? "" : "scale-y-0 opacity-0",
-                          )}
-                        />
                         <Link
                           href={c.href}
                           onClick={(e) => onGo(e, c.href)}

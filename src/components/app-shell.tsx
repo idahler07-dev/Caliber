@@ -454,7 +454,7 @@ function Sidebar({
         ) : user.tier === "FREE" ? (
           <Link href="/settings/plan" className={cn(SIDE_ROW, SIDE_HOVER, "group/link h-10 font-medium text-ink-2")}>
             <span className="-mx-0.5 grid size-7 shrink-0 place-items-center">
-              <span className="nav-chip text-brand-deep"><Plus className="size-4" /></span>
+              <Plus className="size-[22px] text-brand-deep" />
             </span>
             Get Plus
           </Link>
