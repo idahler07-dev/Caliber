@@ -90,7 +90,7 @@ export async function getListForUser(userId: string) {
       where: { userId },
       orderBy: [{ position: "asc" }, { createdAt: "asc" }],
       include: {
-        college: { select: { id: true, slug: true, name: true, shortName: true, city: true, state: true, admitRate: true } },
+        college: { select: { id: true, slug: true, name: true, shortName: true, city: true, state: true, admitRate: true, sat25: true, sat75: true, costOfAttendance: true, testPolicy: true } },
         round: true,
       },
     }),

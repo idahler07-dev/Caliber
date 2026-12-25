@@ -180,6 +180,9 @@ const AFFORDABILITY_STYLE: Record<
   },
 };
 
+/** The words alone, for rows where a coloured dot would compete with the fit colours. */
+export const affordabilityLabel = (risk: AffordabilityRiskKind) => AFFORDABILITY_STYLE[risk].label;
+
 export function AffordabilityBadge({
   risk,
   className,

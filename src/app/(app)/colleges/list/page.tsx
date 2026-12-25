@@ -1,10 +1,7 @@
-import { TaskArt } from "@/components/ui/task-art";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/states";
-import { PageHeader } from "@/components/ui/layout";
+import { formatInTimeZone } from "date-fns-tz";
 import { MyListView, type ListItemProp } from "@/components/colleges/my-list-view";
 import { isPassed, resolveRoundDeadline } from "@/lib/deadlines";
+import { normalizeAdmitRate } from "@/lib/fit";
 import { getListForUser, getRoundOptions } from "@/server/college-list";
 import { requireCurrentUser } from "@/server/session";
 
@@ -24,49 +21,28 @@ export default async function MyCollegeListPage() {
     location: `${e.college.city}, ${e.college.state}`,
     category: e.category,
     affordabilityRisk: e.affordabilityRisk,
-    reason: e.reason,
     prompt: e.prompt,
+    admitRate: normalizeAdmitRate(e.college.admitRate),
+    cost: e.college.costOfAttendance,
+    sat25: e.college.sat25,
+    sat75: e.college.sat75,
+    testBlind: e.college.testPolicy === "TEST_BLIND",
     roundId: e.roundId,
-    rounds: (roundsByCollege[e.collegeId] ?? []).map((r) => ({
-      id: r.id,
-      name: r.name,
-      roundType: r.roundType,
-      isBinding: r.isBinding,
-      isRestrictive: r.isRestrictive,
-      display: resolveRoundDeadline(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz)
-        .display,
-      passed: isPassed(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz),
-    })),
+    rounds: (roundsByCollege[e.collegeId] ?? []).map((r) => {
+      const due = resolveRoundDeadline(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz);
+      return {
+        id: r.id,
+        name: r.name,
+        roundType: r.roundType,
+        isBinding: r.isBinding,
+        isRestrictive: r.isRestrictive,
+        display: due.display,
+        /* The college's own calendar day, the one its website shows. */
+        day: formatInTimeZone(due.at, due.effectiveTimeZone, "MMM d"),
+        passed: isPassed(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz),
+      };
+    }),
   }));
 
-  return (
-    <div className="space-y-8">
-      <PageHeader
-        kicker="Colleges"
-        title="My college list"
-        lede="Check your mix of schools and choose application rounds."
-        aside={items.length > 0 && (
-          <Button asChild>
-            <Link href="/colleges/explore">Explore colleges</Link>
-          </Button>
-        )}
-      />
-      {items.length === 0 ? (
-        <EmptyState
-          art={<TaskArt name="campus" className="w-full max-w-[260px]" />}
-          title="Your college list is empty"
-          description="Add two to four Reach, Match and Safety colleges from Explore. The free plan holds up to 8."
-          action={
-            <Button asChild variant="secondary">
-              <Link href="/colleges/explore">
-                Browse colleges
-              </Link>
-            </Button>
-          }
-        />
-      ) : (
-        <MyListView initialItems={items} />
-      )}
-    </div>
-  );
+  return <MyListView initialItems={items} satScore={user.profile?.satTakenScore ?? null} />;
 }
