@@ -3,11 +3,11 @@ import { ExploreView, type ExploreCollegeRow } from "@/components/colleges/explo
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { profileStrength } from "@/server/profile-strength";
-import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { prisma } from "@/lib/db";
 import { resolveActiveTier } from "@/lib/tier";
 import { getCurrentUser } from "@/server/session";
 import { collegeWhere, dedupeColleges } from "@/server/college-scope";
+import { collegeFit } from "@/server/college-fit";
 
 export const dynamic = "force-dynamic";
 
@@ -33,56 +33,8 @@ export default async function ExploreCollegesPage() {
     user && user.ageConfirmedAt && user.onboardedAt,
   );
 
-  const studentInput = user
-    ? {
-        satScore: user.profile?.satTakenScore ?? null,
-        gpaNormalized4: user.profile?.gpaNormalized4 ?? null,
-        intendedMajor: user.profile?.intendedMajor ?? null,
-        budgetBand: user.profile?.budgetBand ?? null,
-        budgetUsd: user.profile?.budgetUsd ?? null,
-        country: user.profile?.country ?? null,
-        preferredSize: user.preference?.preferredSize ?? null,
-        preferredSetting: user.preference?.preferredSetting ?? null,
-        preferredRegions: user.preference?.preferredRegions ?? [],
-      }
-    : null;
-
   const rows: ExploreCollegeRow[] = colleges.map((c) => {
-    const fit = studentInput
-      ? evaluateCollegeFit(studentInput, {
-          id: c.id,
-          slug: c.slug,
-          name: c.name,
-          shortName: c.shortName,
-          city: c.city,
-          state: c.state,
-          region: c.region,
-          control: c.control,
-          setting: c.setting,
-          size: c.size,
-          admitRate: c.admitRate,
-          openAdmission: c.openAdmission,
-          sat25: c.sat25,
-          sat75: c.sat75,
-          gpaAvg: c.gpaAvg,
-          costOfAttendance: c.costOfAttendance,
-          tuitionInState: c.tuitionInState,
-          tuitionOutOfState: c.tuition,
-          roomBoardOnCampus: c.roomBoardOnCampus,
-          booksSupplies: c.booksSupplies,
-          testPolicy: c.testPolicy,
-          popularMajors: c.popularMajors,
-          aid: c.aid
-            ? {
-                intlAidPolicy: c.aid.intlAidPolicy,
-                meetsFullNeedIntl: c.aid.meetsFullNeedIntl,
-                meritAidIntl: c.aid.meritAidIntl,
-                isfaaAccepted: c.aid.isfaaAccepted,
-                avgIntlAwardUsd: c.aid.avgIntlAwardUsd,
-              }
-            : null,
-        })
-      : null;
+    const fit = user ? collegeFit(user, c) : null;
 
     return {
       id: c.id,
@@ -113,6 +65,7 @@ export default async function ExploreCollegesPage() {
       isfaaAccepted: c.aid?.isfaaAccepted ?? false,
       cssFeeWaiverAvailable: c.aid?.cssFeeWaiverAvailable ?? false,
       fitCategory: fit?.category ?? null,
+      fitPrompt: fit?.prompt ?? null,
       affordabilityRisk: fit?.affordabilityRisk ?? null,
     };
   });

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
 import { EmptyState } from "@/components/ui/states";
 import { MyListView, type ListItemProp } from "@/components/colleges/my-list-view";
-import { resolveRoundDeadline } from "@/lib/deadlines";
+import { isPassed, resolveRoundDeadline } from "@/lib/deadlines";
 import { getListForUser, getRoundOptions } from "@/server/college-list";
 import { requireCurrentUser } from "@/server/session";
 
@@ -25,6 +25,7 @@ export default async function MyCollegeListPage() {
     category: e.category,
     affordabilityRisk: e.affordabilityRisk,
     reason: e.reason,
+    prompt: e.prompt,
     roundId: e.roundId,
     rounds: (roundsByCollege[e.collegeId] ?? []).map((r) => ({
       id: r.id,
@@ -34,6 +35,7 @@ export default async function MyCollegeListPage() {
       isRestrictive: r.isRestrictive,
       display: resolveRoundDeadline(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz)
         .display,
+      passed: isPassed(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz),
     })),
   }));
 

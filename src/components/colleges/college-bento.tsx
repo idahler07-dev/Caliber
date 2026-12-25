@@ -17,6 +17,7 @@ import { CRing } from "@/components/ui/c-ring";
 import { Big, EASE, Grow, Tile } from "@/components/ui/bento";
 import { CategoryTag } from "@/components/ui/states";
 import { cn } from "@/lib/utils";
+import { FitPrompt } from "@/components/colleges/fit-prompt";
 import type { CollegeDetailFitProp, CollegeDetailProp } from "./college-detail-view";
 
 const pct = (v: number | null) => (v == null ? null : v <= 1 ? v * 100 : v);
@@ -42,10 +43,16 @@ function FitTile({ college, fit, studentSat, signInUrl }: { college: CollegeDeta
     <Tile title="Your fit" icon={Target}>
       {fit ? (
         <div className="flex items-center gap-4">
-          <CRing value={(fit.fitScore ?? 0) / 100} size={56} label={fit.fitScore != null} title={fit.fitScore != null ? `Fit ${fit.fitScore}%` : "Fit not scored yet"} />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <CategoryTag category={fit.category} className="text-ink" />
-            <span className="text-[13px] text-muted-foreground">{fit.fitScore != null ? `From ${fit.signalsCompared} of 4 parts of your profile` : "Add your scores to see your fit"}</span>
+          {fit.fitScore != null && <CRing value={fit.fitScore / 100} size={56} label title={`Fit ${fit.fitScore}%`} />}
+          <div className="flex min-w-0 flex-col items-start gap-0.5">
+            {fit.category ? (
+              <>
+                <CategoryTag category={fit.category} className="text-ink" />
+                <span className="text-[13px] text-muted-foreground">{fit.fitScore != null ? `From ${fit.signalsCompared} of 4 parts of your profile` : fit.basis}</span>
+              </>
+            ) : (
+              <FitPrompt prompt={fit.prompt!} />
+            )}
           </div>
         </div>
       ) : (
@@ -173,7 +180,7 @@ function DeadlineTile({ college }: { college: CollegeDetailProp }) {
     const past = r.daysLeft < 0;
     return {
       id: r.id,
-      date: at.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      date: r.dateLabel,
       at: pos(at.getTime()),
       what: r.name,
       past,
@@ -237,7 +244,9 @@ function ApplyTile({ college }: { college: CollegeDetailProp }) {
       ? { value: "Required", sub: college.sat25 != null ? `Middle 50% ${college.sat25}–${college.sat75}` : "SAT or ACT", required: true }
       : college.testPolicy === "TEST_BLIND"
         ? { value: "Not read", sub: "Test-blind", required: false }
-        : { value: "Optional", sub: "Send if it helps", required: false };
+        : college.testPolicy === "UNKNOWN"
+          ? { value: "—", sub: NONE, required: false }
+          : { value: "Optional", sub: "Send if it helps", required: false };
   const needs: { label: string; value: string; sub: string; required: boolean }[] = [
     { label: "SAT or ACT", ...test },
     {
@@ -246,7 +255,7 @@ function ApplyTile({ college }: { college: CollegeDetailProp }) {
       sub: r ? (r.supplementCount ? `Personal essay + ${r.supplementCount} supplement${r.supplementCount === 1 ? "" : "s"}` : "Personal essay") : NONE,
       required: true,
     },
-    { label: "Letters", value: r ? String(r.recCount) : "—", sub: r ? "Teacher and counselor" : NONE, required: Boolean(r && r.recCount > 0) },
+    { label: "Letters", value: r ? String(r.recCount) : "—", sub: r ? "From teachers" : NONE, required: Boolean(r && r.recCount > 0) },
     {
       label: "Fee",
       value: r?.appFeeUsd != null ? (r.appFeeUsd === 0 ? "Free" : `$${r.appFeeUsd}`) : "—",

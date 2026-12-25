@@ -96,7 +96,9 @@ async function addCollege(userId: string, query: string): Promise<CalActionResul
     href: `/colleges/${hit.slug}`,
     summary: res.alreadyOnList
       ? `${hit.name} is already on your list.`
-      : `Added ${hit.name} to your list as a ${res.entry.category.toLowerCase()}. Fit is how well it matches you, not your chance of getting in.`,
+      : res.entry.category
+        ? `Added ${hit.name} to your list as a ${res.entry.category.toLowerCase()}. Fit is how well it matches you, not your chance of getting in.`
+        : `Added ${hit.name} to your list.`,
   };
 }
 

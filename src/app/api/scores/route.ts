@@ -3,7 +3,6 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { bestTotal, scoreSchema, totalScore } from "@/lib/scores";
-import { refreshUserListFit } from "@/server/profile";
 
 async function syncProfile(userId: string) {
   const official = await prisma.testScore.findMany({ where: { userId, testType: "SAT", isOfficial: true }, select: { score: true } });
@@ -26,7 +25,6 @@ async function syncProfile(userId: string) {
       }),
     ]);
   }
-  await refreshUserListFit(userId);
 }
 
 export async function GET() {

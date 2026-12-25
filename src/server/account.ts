@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { listFits } from "@/server/college-fit";
 
 export const DELETE_GRACE_DAYS = 7;
 
@@ -21,7 +22,22 @@ export async function exportUserData(userId: string) {
       planWaitlist: { select: { tier: true, createdAt: true } },
     },
   });
-  return { exportedAt: new Date().toISOString(), data: user };
+  if (!user) return { exportedAt: new Date().toISOString(), data: user };
+
+  // Say what the pages say: live fit, and no round where the student never picked one.
+  const fits = await listFits(userId);
+  const rounds = new Map(
+    (await prisma.listEntry.findMany({ where: { userId }, select: { collegeId: true, round: true } })).map((e) => [e.collegeId, e.round]),
+  );
+  const data = {
+    ...user,
+    listEntries: user.listEntries.map((e) => {
+      const { category, fitScore, affordabilityRisk, signalsCompared, reason } = fits.get(e.collegeId)!;
+      return { ...e, category, fitScore, affordabilityRisk, signalsCompared, reason };
+    }),
+    applications: user.applications.map((a) => ({ ...a, roundType: rounds.get(a.collegeId)?.roundType ?? null })),
+  };
+  return { exportedAt: new Date().toISOString(), data };
 }
 
 export async function requestDeletion(userId: string) {

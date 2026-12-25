@@ -35,7 +35,7 @@ export default async function ParentPage({ params }: { params: Promise<{ token: 
       <Card>
         <h2 className="font-semibold">College list</h2>
         {v.colleges.length === 0 ? <p className="text-sm text-muted-foreground">No colleges yet.</p> : (
-          <ul className="space-y-1 text-sm">{v.colleges.map((c) => <li key={c.name}>{c.name} · {c.category.toLowerCase()}</li>)}</ul>
+          <ul className="space-y-1 text-sm">{v.colleges.map((c) => <li key={c.name}>{c.name}{c.category ? ` · ${c.category.toLowerCase()}` : ""}</li>)}</ul>
         )}
       </Card>
       <Card>

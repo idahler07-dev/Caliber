@@ -6,15 +6,11 @@ import { ScoreGoal, SatDate } from "@/components/home/score-goal";
 import { TaskArt } from "@/components/ui/task-art";
 import { HomeHero, GreetingCal } from "@/components/home/hero";
 import { buildAdmissionsRoadmap } from "@/lib/admissions/evaluation";
-import {
-  evaluateCollegeFit,
-  type CollegeFitInput,
-  type StudentFitInput,
-} from "@/lib/admissions/suggestions";
 import { daysLeft, safeTimeZone } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
 import { cn } from "@/lib/utils";
 import { loadAdmissionsSignals, toEvaluationInput } from "@/server/admissions";
+import { collegeFit } from "@/server/college-fit";
 import { listDeadlines, upcomingListRoundDeadlines } from "@/server/deadlines";
 import { latestRanges, reviewCounts, weekPlan } from "@/server/sat";
 import { requireCurrentUser } from "@/server/session";
@@ -153,54 +149,8 @@ export default async function HomePage() {
     satStatus: satDate ? "BOOKED" : admissions.satStatus,
   });
 
-  // My colleges: sorted into Reach / Match / Safety with the same fit rules as Explore
-  const student: StudentFitInput = {
-    satScore: user.profile?.satTakenScore ?? null,
-    gpaNormalized4: user.profile?.gpaNormalized4 ?? null,
-    intendedMajor: user.profile?.intendedMajor ?? null,
-    budgetBand: user.profile?.budgetBand ?? null,
-    budgetUsd: user.profile?.budgetUsd ?? null,
-    country: user.profile?.country ?? null,
-    preferredSize: user.preference?.preferredSize ?? null,
-    preferredSetting: user.preference?.preferredSetting ?? null,
-    preferredRegions: user.preference?.preferredRegions ?? [],
-  };
-  const mine = listColleges.map((c) => ({
-    college: c,
-    fit: evaluateCollegeFit(student, {
-      id: c.id,
-      slug: c.slug,
-      name: c.name,
-      shortName: c.shortName,
-      city: c.city,
-      state: c.state,
-      region: c.region,
-      control: c.control,
-      setting: c.setting,
-      size: c.size,
-      admitRate: c.admitRate,
-      openAdmission: c.openAdmission,
-      sat25: c.sat25,
-      sat75: c.sat75,
-      gpaAvg: c.gpaAvg,
-      costOfAttendance: c.costOfAttendance,
-      tuitionInState: c.tuitionInState,
-      tuitionOutOfState: c.tuition,
-      roomBoardOnCampus: c.roomBoardOnCampus,
-      booksSupplies: c.booksSupplies,
-      testPolicy: c.testPolicy,
-      popularMajors: c.popularMajors,
-      aid: c.aid
-        ? {
-            intlAidPolicy: c.aid.intlAidPolicy,
-            meetsFullNeedIntl: c.aid.meetsFullNeedIntl,
-            meritAidIntl: c.aid.meritAidIntl,
-            isfaaAccepted: c.aid.isfaaAccepted,
-            avgIntlAwardUsd: c.aid.avgIntlAwardUsd,
-          }
-        : null,
-    } satisfies CollegeFitInput),
-  }));
+  // My colleges: the same live Reach / Match / Safety as every other page
+  const mine = listColleges.map((c) => ({ college: c, fit: collegeFit(user, c) }));
   const FIT = {
     REACH: { label: "Reach", dot: "bg-bad-dot" },
     MATCH: { label: "Match", dot: "bg-warn-dot" },
@@ -212,12 +162,9 @@ export default async function HomePage() {
     n: mine.filter((m) => m.fit.category === k).length,
   }));
   const order = { REACH: 0, MATCH: 1, SAFETY: 2 } as const;
+  const rank = (m: (typeof mine)[number]) => (m.fit.category ? order[m.fit.category] : 3);
   const shown = [...mine]
-    .sort(
-      (a, b) =>
-        order[a.fit.category as keyof typeof order] -
-        order[b.fit.category as keyof typeof order],
-    )
+    .sort((a, b) => rank(a) - rank(b))
     .slice(0, 4);
 
   const current = user.profile?.satTakenScore;
@@ -261,7 +208,7 @@ export default async function HomePage() {
         </p>
       </header>
       <div className="grid grid-cols-1 gap-4 @min-[780px]:grid-cols-[minmax(0,1fr)_310px] @min-[780px]:gap-5">
-        <HomeHero roadmap={roadmap} needsGpa={student.gpaNormalized4 == null} />
+        <HomeHero roadmap={roadmap} needsGpa={user.profile?.gpaNormalized4 == null} />
         <section
           aria-label="Upcoming deadlines"
           className={cn(
@@ -425,15 +372,16 @@ export default async function HomePage() {
           {mine.length ? (
             <div>
               <p className="border-b border-line-subtle px-4 pb-3 text-sm text-ink-muted @min-[580px]:px-5">
-                {mine.length} {mine.length === 1 ? "college" : "colleges"} ·{" "}
-                {tally
-                  .filter((t) => t.n > 0)
-                  .map((t) => t.n + " " + t.label.toLowerCase())
-                  .join(" · ")}
+                {[
+                  `${mine.length} ${mine.length === 1 ? "college" : "colleges"}`,
+                  ...tally
+                    .filter((t) => t.n > 0)
+                    .map((t) => t.n + " " + t.label.toLowerCase()),
+                ].join(" · ")}
               </p>
               <ul className="divide-y divide-line-subtle">
                 {shown.map(({ college: c, fit }) => {
-                  const f = FIT[fit.category as keyof typeof FIT];
+                  const f = fit.category ? FIT[fit.category] : null;
                   return (
                     <li key={c.id}>
                       <Link
@@ -446,7 +394,7 @@ export default async function HomePage() {
                             {c.name}
                           </span>
                           <span className="block truncate text-[13px] text-ink-muted">
-                            {c.city}, {c.state}
+                            {f ? `${c.city}, ${c.state}` : fit.prompt}
                           </span>
                         </span>
                         {f ? (

@@ -3,13 +3,13 @@ import {
   CompareView,
   type CompareCollegeProp,
 } from "@/components/colleges/compare-view";
-import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { resolveRoundDeadline } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
 import {
   getCollegesForCompare,
   listAllCollegeOptions,
 } from "@/server/colleges";
+import { collegeFit } from "@/server/college-fit";
 import { requireCurrentUser } from "@/server/session";
 
 export const dynamic = "force-dynamic";
@@ -52,52 +52,13 @@ export default async function CompareCollegesPage({
   const rows = await getCollegesForCompare(targetSlugs);
 
   const now = new Date();
-  const studentFit = {
-    satScore: user.profile?.satTakenScore ?? null,
-    gpaNormalized4: user.profile?.gpaNormalized4 ?? null,
-    intendedMajor: user.profile?.intendedMajor ?? null,
-    budgetBand: user.profile?.budgetBand ?? null,
-    budgetUsd: user.profile?.budgetUsd ?? null,
-    country: user.profile?.country ?? null,
-    preferredSize: user.preference?.preferredSize ?? null,
-    preferredSetting: user.preference?.preferredSetting ?? null,
-    preferredRegions: user.preference?.preferredRegions ?? [],
-  };
-
+  const picked = await prisma.listEntry.findMany({
+    where: { userId: user.id, roundId: { not: null } },
+    select: { collegeId: true, roundId: true },
+  });
+  const pickedRound = new Map(picked.map((e) => [e.collegeId, e.roundId]));
   const colleges: CompareCollegeProp[] = rows.map((c) => {
-    const fit = evaluateCollegeFit(studentFit, {
-      id: c.id,
-      slug: c.slug,
-      name: c.name,
-      shortName: c.shortName,
-      city: c.city,
-      state: c.state,
-      region: c.region,
-      control: c.control,
-      setting: c.setting,
-      size: c.size,
-      admitRate: c.admitRate,
-      openAdmission: c.openAdmission,
-      sat25: c.sat25,
-      sat75: c.sat75,
-      gpaAvg: c.gpaAvg,
-      costOfAttendance: c.costOfAttendance,
-      tuitionInState: c.tuitionInState,
-      tuitionOutOfState: c.tuition,
-      roomBoardOnCampus: c.roomBoardOnCampus,
-      booksSupplies: c.booksSupplies,
-      testPolicy: c.testPolicy,
-      popularMajors: c.popularMajors,
-      aid: c.aid
-        ? {
-            intlAidPolicy: c.aid.intlAidPolicy,
-            meetsFullNeedIntl: c.aid.meetsFullNeedIntl,
-            meritAidIntl: c.aid.meritAidIntl,
-            isfaaAccepted: c.aid.isfaaAccepted,
-            avgIntlAwardUsd: c.aid.avgIntlAwardUsd,
-          }
-        : null,
-    });
+    const fit = collegeFit(user, c);
 
     const englishParts: string[] = [];
     if (c.requirements?.englishMinIelts != null) {
@@ -122,10 +83,14 @@ export default async function CompareCollegesPage({
         tz,
       ),
     }));
-    const upcomingRound = resolvedRounds.find((x) => x.resolved.at.getTime() >= now.getTime());
-    const chosenRound = upcomingRound ?? resolvedRounds[0];
-    const earliestDeadline = chosenRound
-      ? `${chosenRound.round.name}: ${chosenRound.resolved.display}`
+    // the picked round; else the next one still open; else the last one that closed
+    const passed = (x: (typeof resolvedRounds)[number]) => x.resolved.at.getTime() < now.getTime();
+    const shown =
+      resolvedRounds.find((x) => x.round.id === pickedRound.get(c.id)) ??
+      resolvedRounds.find((x) => !passed(x)) ??
+      resolvedRounds.at(-1);
+    const earliestDeadline = shown
+      ? `${shown.round.name}: ${shown.resolved.display}${passed(shown) ? " (passed)" : ""}`
       : "Not verified";
 
     return {
@@ -157,6 +122,7 @@ export default async function CompareCollegesPage({
       earliestDeadline,
       fit: {
         category: fit.category,
+        prompt: fit.prompt,
         fitScore: fit.fitScore,
         signalsCompared: fit.signalsCompared,
         affordabilityRisk: fit.affordabilityRisk,

@@ -27,13 +27,14 @@ test("shows the colleges asked for, side by side, with the rows a student needs"
   // Aid is one plain verdict; the old affordability notes under cost are gone.
   await expect(page.getByText(/^(Likely affordable|Depends on full aid|Budget stretch)$/)).toHaveCount(0);
   await expect(page.getByText(/^(Aid likely covers it|Only with full aid|Over budget)$/).locator("visible=true").first()).toBeVisible();
-  await expect(page.locator('[data-slot="category-tag"]').locator("visible=true")).toHaveCount(2);
+  // Each college says where it stands, or what is missing to judge it.
+  await expect(page.locator('[data-slot="category-tag"], [data-slot="fit-prompt"]').locator("visible=true")).toHaveCount(2);
   // Admit rate is one whole percent, never "1 in N".
   await expect(page.getByText(/^1 in \d+$/)).toHaveCount(0);
   // The rest waits behind "More details".
   await expect(page.getByText("ISFAA accepted", { exact: true }).locator("visible=true")).toHaveCount(0);
   await page.getByText("More details").locator("visible=true").click();
-  for (const row of ["ISFAA accepted", "CSS Profile", "English test", "First deadline"]) {
+  for (const row of ["ISFAA accepted", "CSS Profile", "English test", "Deadline"]) {
     await expect(page.getByText(row, { exact: true }).locator("visible=true").first(), row).toBeVisible();
   }
   await expect(page.getByRole("button", { name: /Remove .* from comparison/ })).toHaveCount(2);
