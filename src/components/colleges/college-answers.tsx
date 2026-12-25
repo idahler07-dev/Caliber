@@ -96,7 +96,7 @@ function Chances({ college, fit, isSignedIn, signInUrl, studentSat }: { college:
             </Link>
           )
         ) : scale && studentSat ? (
-          <>Most admitted students: {sat25}–{sat75}</>
+          <>Middle half got {sat25}–{sat75}</>
         ) : null
       }
     >
@@ -131,7 +131,7 @@ export function classesCost({ control, tuition, facts: f }: CollegeDetailProp) {
 
 /** The aid answer: a few words, and one line only when it changes what a student does. */
 function aidAnswer(aid: CollegeDetailProp["aid"]): [string, string | null] {
-  if (!aid) return ["Full price", null];
+  if (!aid) return ["Aid not listed", null];
   switch (aid.intlAidPolicy) {
     case "NEED_BLIND":
       return [aid.meetsFullNeedIntl ? "Covers all your need" : "Gives aid", "Asking won’t hurt your chances."];
@@ -140,9 +140,9 @@ function aidAnswer(aid: CollegeDetailProp["aid"]): [string, string | null] {
     case "LIMITED":
       return ["Little aid", "Few international students get any."];
     case "NONE":
-      return aid.meritAidIntl ? ["Scholarships only", "No aid based on need."] : ["No aid", "International students pay full price."];
+      return aid.meritAidIntl ? ["Scholarships only", "No aid based on need."] : ["No need-based aid", "For international students."];
     default:
-      return aid.meritAidIntl ? ["Scholarships only", null] : ["Full price", null];
+      return aid.meritAidIntl ? ["Gives scholarships", null] : ["Aid not listed", null];
   }
 }
 
