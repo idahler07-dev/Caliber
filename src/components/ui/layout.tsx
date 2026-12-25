@@ -230,7 +230,7 @@ export function PageHeader({
     : path === "/sat" || path.startsWith("/sat/")
       ? SAT_TABS
       : null;
-  const current = tabs
+  const current = path === "/sat/official" ? "/sat/bank" : tabs
     ?.filter((t) => path === t.href || path.startsWith(`${t.href}/`))
     .sort((x, y) => y.href.length - x.href.length)[0]?.href;
   return (

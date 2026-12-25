@@ -126,7 +126,7 @@ const TITLES: [string, string, string?, string?][] = [
   ["/sat/tests", "Practice tests"],
   ["/sat/review", "Review"],
   ["/sat/progress", "Progress"],
-  ["/sat/official", "Official questions", "SAT", "/sat"],
+  ["/sat/official", "Official questions", "Question bank", "/sat/bank"],
   ["/sat/vocab", "Vocab", "SAT", "/sat"],
   ["/sat", "SAT"],
   ["/essays/build", "Build my essay", "Essays", "/essays"],
@@ -589,6 +589,7 @@ function Tip({ children }: { children: React.ReactNode }) {
 /* The deepest match wins: a child route marks the child, never the parent as well. */
 function activeChild(item: NavItem, pathname: string): string | null {
   if (!item.children) return null;
+  if (pathname === "/sat/official" && item.href === "/sat") return "/sat/bank";
   const hits = item.children.filter((c) =>
     pathname === c.href || (c.href !== "/sat" && pathname.startsWith(`${c.href}/`)),
   );
