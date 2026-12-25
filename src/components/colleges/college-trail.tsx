@@ -72,15 +72,25 @@ export function CollegeTrail({
     return { ...z, start, size: span * share[i] };
   });
 
-  const gap = Math.min(...placed.map((z) => (z.size * width) / Math.max(1, z.stops.length)));
+  /* A long list never crowds the trail: a zone plants the flags it has room for, first in the student's order, and one "+5" flag stands for the rest. */
+  const room = narrow ? 23 : 42;
+  const planted = placed.map((z) => {
+    const fits = Math.max(2, Math.floor((z.size * width) / room));
+    const first = new Set(stops.filter((s) => s.category === z.key).slice(0, z.stops.length > fits ? fits - 1 : fits).map((s) => s.slug));
+    const kept = z.stops.filter((s) => first.has(s.slug));
+    return { ...z, kept, rest: z.stops.length - kept.length, slots: kept.length + (kept.length < z.stops.length ? 1 : 0) };
+  });
+
+  const gap = Math.min(...planted.map((z) => (z.size * width) / Math.max(1, z.slots)));
   const tile = Math.round(Math.min(narrow ? 38 : 48, Math.max(narrow ? 28 : 34, gap - 8)));
-  const levels = Math.min(3, Math.max(1, Math.ceil((tile + 5) / Math.max(1, gap))));
-  const flags = placed.flatMap((z) =>
-    z.stops.map((stop, i) => {
-      const x = (z.start + (z.size * (i + 0.5)) / z.stops.length) * width - tile / 2;
-      return { stop, zone: z, x, y: ridge.y(x) + 4, pole: tile + (narrow ? 18 : 24) + (i % levels) * (tile + 6) };
-    }),
-  );
+  const levels = gap < tile + 3 ? 2 : 1;
+  const plant = (z: (typeof planted)[number], slot: number) => {
+    const x = (z.start + (z.size * (slot + 0.5)) / z.slots) * width - tile / 2;
+    return { x, y: ridge.y(x) + 4, pole: tile + (narrow ? 18 : 24) + (slot % levels) * (tile + 6) };
+  };
+  /* the "+5" flag stands first, so the summit always belongs to a college */
+  const flags = planted.flatMap((z) => z.kept.map((stop, i) => ({ stop, zone: z, ...plant(z, i + (z.rest ? 1 : 0)) })));
+  const extras = planted.filter((z) => z.rest).map((z) => ({ zone: z, ...plant(z, 0) }));
   const shown = flags.find((f) => f.stop.slug === active);
   const missing = zones.filter((z) => !z.stops.length);
 
@@ -155,6 +165,29 @@ export function CollegeTrail({
               </Link>
             );
           })
+        : null}
+
+      {width
+        ? extras.map(({ zone: z, x, y, pole }) => (
+            <button
+              key={z.key}
+              type="button"
+              aria-label={`${z.rest} more in ${z.label}, see them in the list`}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setZone(z.key)}
+              onPointerLeave={() => setZone(null)}
+              onClick={() => goTo(`college-${stops.find((s) => s.category === z.key)?.slug}`)}
+              className="group absolute top-0 left-0 cursor-pointer rounded-[10px] transition-opacity duration-200"
+              style={{ width: tile + 4, height: pole, transform: `translate(${x}px, ${y - pole}px)`, opacity: (zone && zone !== z.key) || active ? 0.55 : 1 }}
+            >
+              <Pole />
+              <span
+                className={cn("absolute top-0 left-[3px] grid origin-left place-items-center rounded-r-[10px] rounded-l-[3px] font-semibold text-white tabular-nums shadow-[0_6px_14px_-4px_rgb(15_51_47/.45)] transition-transform duration-200 group-hover:scale-110", narrow ? "text-[13px]" : "text-[16px]", z.tone)}
+                style={{ width: tile, height: tile }}
+              >
+                +{z.rest}
+              </span>
+            </button>
+          ))
         : null}
 
       <AnimatePresence>
