@@ -1,21 +1,22 @@
-import { expect, test } from "@playwright/test";
-import { STORAGE } from "./routes";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { ADMIN_STORAGE, STORAGE } from "./routes";
 
-// Issue #56: one-click Add on Explore and Home, the College Tracker on /applications,
+// Issue #56: one-click Add on Explore and Home, the applications list and checklist,
 // the profile evaluation with Common App counters, the roadmap and the C7 weighting card.
 test.use({ storageState: STORAGE });
 test.describe.configure({ mode: "serial" });
 
 const LIST = "/api/colleges/list";
 const SLUG = "sample-grinnell";
+const NOT_FOUND = "Page not found";
 
-async function collegeId(): Promise<string> {
+async function collegeId(slug = SLUG): Promise<string> {
   const { Client } = await import("pg");
   const db = new Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();
   try {
-    const { rows } = await db.query(`select id from "College" where slug = $1`, [SLUG]);
-    expect(rows.length, `${SLUG} is seeded`).toBe(1);
+    const { rows } = await db.query(`select id from "College" where slug = $1`, [slug]);
+    expect(rows.length, `${slug} is seeded`).toBe(1);
     return rows[0].id as string;
   } finally {
     await db.end();
@@ -85,30 +86,6 @@ test("Profile shows the four-part evaluation, the story check and Common App cou
   }
 });
 
-test("Applications shows the College Tracker above the checklists", async ({ page }) => {
-  test.skip(test.info().project.name !== "laptop", "runs once, on laptop");
-  const id = await collegeId();
-  await page.request.post(LIST, { data: { collegeId: id } });
-  const started = await page.request.post("/api/applications", { data: { collegeId: id } });
-  expect(started.ok()).toBe(true);
-  const { id: appId, created } = (await started.json()) as { id: string; created: boolean };
-
-  try {
-    await page.goto("/applications");
-    await expect(page.getByRole("heading", { name: "College tracker" })).toBeVisible();
-    const table = page.getByRole("table");
-    for (const col of ["College", "Round", "Deadline", "Status", "Checklist and essays", "Aid forms"]) {
-      await expect(table.getByRole("columnheader", { name: col, exact: true })).toBeVisible();
-    }
-    await expect(table.getByRole("link", { name: /Grinnell/ })).toBeVisible();
-    // the per-college checklist and its status control are still there
-    await expect(page.getByLabel(/Status for .*Grinnell/)).toBeVisible();
-  } finally {
-    if (created) await page.request.delete("/api/applications", { data: { applicationId: appId } });
-    await page.request.delete(`${LIST}?collegeId=${encodeURIComponent(id)}`);
-  }
-});
-
 test("a college page says how applications are weighed, from its own Common Data Set", async ({ page }) => {
   await page.goto(`/colleges/${SLUG}`);
   await page.getByRole("tab", { name: "Applying" }).click();
@@ -122,4 +99,165 @@ test("a college without a verified Common Data Set says Not verified", async ({ 
   await page.getByRole("tab", { name: "Applying" }).click();
   await expect(page.getByRole("heading", { name: "How applications are weighed" })).toBeVisible();
   await expect(page.getByText(/Not verified\. We show this only when/)).toBeVisible();
+});
+
+/* ---------- Applications: one list, one checklist (side panel on laptop, page on phone) ---------- */
+
+const APPS = "/api/applications";
+
+/** A fresh application for one college: nothing ticked, status Planning. */
+async function freshApplication(request: APIRequestContext, college: string) {
+  const start = async () => {
+    const res = await request.post(APPS, { data: { collegeId: college } });
+    expect(res.ok()).toBe(true);
+    return (await res.json()) as { id: string; created: boolean };
+  };
+  expect((await request.post(LIST, { data: { collegeId: college } })).ok()).toBe(true);
+  let app = await start();
+  if (!app.created) {
+    await request.delete(APPS, { data: { applicationId: app.id } });
+    app = await start();
+  }
+  return app.id;
+}
+
+async function removeApplication(request: APIRequestContext, id: string, college: string) {
+  await request.delete(APPS, { data: { applicationId: id } });
+  await request.delete(`${LIST}?collegeId=${encodeURIComponent(college)}`);
+}
+
+const saved = (page: Page) => page.waitForResponse((r) => r.url().includes(APPS) && r.request().method() === "PATCH" && r.ok());
+
+async function chooseStatus(page: Page, name: string) {
+  await page.getByRole("button", { name: /^Status for .*Grinnell|^Status for .*Colby/ }).click();
+  await page.getByRole("option", { name, exact: true }).click();
+}
+
+test("Applications lists each college once, and the laptop panel changes it", async ({ page, context }) => {
+  test.skip(test.info().project.name !== "laptop", "the side panel is for laptops");
+  const college = await collegeId();
+  const appId = await freshApplication(page.request, college);
+
+  try {
+    await page.goto("/applications");
+    await expect(page.getByRole("heading", { level: 1, name: "Applications" })).toBeVisible();
+    await expect(page.getByRole("table")).toHaveCount(0);
+    await expect(page.locator("section[aria-labelledby=next-title]")).toHaveCount(1);
+    const list = page.getByRole("list", { name: "Your applications" });
+    const row = list.getByRole("link", { name: /Grinnell/ });
+    await expect(row).toHaveCount(1);
+    await expect(row).toHaveAttribute("href", `/applications/${appId}`);
+    await expect(row.getByRole("img", { name: /^0 of \d+ steps done$/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Start application for .*Grinnell/ })).toHaveCount(0);
+
+    // a modified click follows the link into a new tab
+    const [tab] = await Promise.all([context.waitForEvent("page"), row.click({ modifiers: ["ControlOrMeta"] })]);
+    await tab.waitForURL(`**/applications/${appId}`);
+    await tab.close();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await row.click();
+    const panel = page.getByRole("dialog", { name: /Grinnell/ });
+    await expect(panel).toBeVisible();
+    await expect(page).toHaveURL(/\/applications$/);
+
+    const status = panel.getByRole("button", { name: /^Status for .*Grinnell/ });
+    await expect(status).toHaveAccessibleName(/: Planning$/);
+    await status.click();
+    // a decision only exists after submitting
+    await expect(page.getByRole("option")).toHaveText(["Planning", "In progress", "Submitted"]);
+    await Promise.all([saved(page), page.getByRole("option", { name: "In progress", exact: true }).click()]);
+    await expect(status).toHaveAccessibleName(/: In progress$/);
+
+    // submitting with open steps asks first, and ticks nothing
+    await chooseStatus(page, "Submitted");
+    await expect(panel.getByText(/still open\. Mark as submitted\?/)).toBeVisible();
+    await panel.getByRole("button", { name: "Cancel" }).click();
+    await expect(status).toHaveAccessibleName(/: In progress$/);
+    await chooseStatus(page, "Submitted");
+    await Promise.all([saved(page), panel.getByRole("button", { name: "Mark submitted" }).click()]);
+    await expect(status).toHaveAccessibleName(/: Submitted$/);
+    await expect(panel.getByRole("checkbox", { checked: true })).toHaveCount(0);
+
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(row).toBeFocused();
+    await expect(row).toContainText("Submitted");
+    await expect(row.getByRole("img", { name: "Submitted" })).toBeVisible();
+
+    await row.click();
+    await Promise.all([saved(page), chooseStatus(page, "In progress")]);
+    // the panel shows the saved tick
+    await Promise.all([saved(page), panel.getByRole("checkbox").first().check()]);
+    await expect(panel.getByText(/^1 of \d+ steps done$/)).toBeVisible();
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(row.getByRole("img", { name: /^1 of \d+ steps done$/ })).toBeVisible();
+
+    await row.click();
+    await expect(panel.getByRole("checkbox").first()).toBeChecked();
+    await panel.getByRole("button", { name: /^Delete application for/ }).click();
+    const ask = page.getByRole("dialog", { name: /^Delete .*Grinnell/ });
+    await ask.getByRole("button", { name: "Cancel" }).click();
+    await expect(ask).toBeHidden();
+    await panel.getByRole("button", { name: /^Delete application for/ }).click();
+    await ask.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(row).toHaveCount(0);
+
+    // back on the list, ready to start again
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes(APPS) && r.request().method() === "POST" && r.ok()),
+      page.getByRole("button", { name: /^Start application( for .*Grinnell.*)?$/ }).first().click(),
+    ]);
+    await expect(row).toHaveCount(1);
+  } finally {
+    const res = await page.request.post(APPS, { data: { collegeId: college } });
+    if (res.ok()) await removeApplication(page.request, (await res.json()).id, college);
+  }
+});
+
+test("on a phone a row opens the application's own page", async ({ page }) => {
+  test.skip(test.info().project.name !== "phone", "laptops open the side panel");
+  // a different college from the laptop test: the two projects share one student
+  const college = await collegeId("sample-colby");
+  const appId = await freshApplication(page.request, college);
+
+  try {
+    await page.goto("/applications");
+    const row = page.getByRole("list", { name: "Your applications" }).getByRole("link", { name: /Colby/ });
+    await row.click();
+    await expect(page).toHaveURL(new RegExp(`/applications/${appId}$`));
+    await expect(page.getByRole("heading", { level: 1, name: /Colby/ })).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await chooseStatus(page, "Submitted");
+    await Promise.all([saved(page), page.getByRole("button", { name: "Mark submitted" }).click()]);
+    await page.reload();
+    await expect(page.getByRole("button", { name: /^Status for .*Colby.*: Submitted$/ })).toBeVisible();
+
+    const box = page.getByRole("checkbox").first();
+    await Promise.all([saved(page), box.check()]);
+    await page.reload();
+    await expect(box).toBeChecked();
+
+    await page.getByRole("link", { name: "Applications", exact: true }).filter({ visible: true }).first().click();
+    await expect(page).toHaveURL(/\/applications$/);
+  } finally {
+    await removeApplication(page.request, appId, college);
+  }
+});
+
+test("another student's application is not found", async ({ page, browser }) => {
+  test.skip(test.info().project.name !== "laptop", "runs once, on laptop");
+  const college = await collegeId();
+  const other = await browser.newContext({ storageState: ADMIN_STORAGE });
+  const appId = await freshApplication(other.request, college);
+  try {
+    await page.goto(`/applications/${appId}`);
+    await expect(page.getByRole("heading", { name: NOT_FOUND })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Status for/ })).toHaveCount(0);
+  } finally {
+    await removeApplication(other.request, appId, college);
+    await other.close();
+  }
 });
