@@ -10,7 +10,7 @@ import { formatUsd, policyGivesAid, yearlyCost } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 import type { CollegeDetailFitProp, CollegeDetailProp, CollegeDetailRound } from "./college-detail-view";
-import { EmptyMonth, Gauge, MonthPage, Ring, Tile } from "./college-visuals";
+import { CARD, Gauge, MonthPage } from "./college-visuals";
 import { satScale } from "./sat-range";
 
 const VERDICT = { SAFETY: "Safe pick", MATCH: "About right", REACH: "Hard, worth a try" } as const;
@@ -29,19 +29,48 @@ export function CollegeAnswers({ college, fit, isSignedIn, signInUrl, studentSat
 
 function Answer({ question, stage, value, line, dot, children }: { question: string; stage: React.ReactNode; value: React.ReactNode; line?: React.ReactNode; dot?: string; children?: React.ReactNode }) {
   return (
-    <Tile stage={stage} stageClass="h-[208px] @3xl:h-[224px]">
-      <h2 className="text-[14px] leading-5 font-medium text-ink-muted">{question}</h2>
-      <p className="mt-1 flex items-center gap-2.5 text-[24px] leading-8 font-semibold tracking-[-0.02em] text-balance text-ink">
+    <div className={cn(CARD, "flex min-w-0 flex-col p-5 @3xl:p-6")}>
+      <h2 className="text-[16px] leading-6 font-semibold text-ink">{question}</h2>
+      <div className="flex min-h-[196px] items-center justify-center py-5 @3xl:min-h-[212px]">{stage}</div>
+      <p className="flex items-center gap-2.5 text-[20px] leading-7 font-semibold tracking-[-0.015em] text-balance text-ink">
         {dot ? <span className={cn("size-3 shrink-0 rounded-full", dot)} aria-hidden="true" /> : null}
         {value}
       </p>
-      {line ? <p className="mt-1 text-[14px] leading-5 text-pretty text-ink-2">{line}</p> : null}
+      {line ? <p className="mt-0.5 text-[14px] leading-5 text-pretty text-ink-2">{line}</p> : null}
       {children}
-    </Tile>
+    </div>
   );
 }
 
-const big = "text-[32px] leading-9 font-semibold tracking-[-0.03em] text-ink tabular-nums";
+const big = "text-[40px] leading-[44px] font-bold tracking-[-0.045em] text-ink tabular-nums";
+const huge = "text-[56px] leading-[56px] font-bold tracking-[-0.05em] text-ink tabular-nums";
+
+type Slice = { label: string; amount: string; share: number; className: string };
+
+/** A bill: the total, one bar, and what the bar is made of. */
+function Slip({ total, unit, label, slices }: { total: string; unit: string; label: string; slices: Slice[] }) {
+  return (
+    <div role="img" aria-label={label} className="w-full">
+      <p className={huge}>{total}</p>
+      <p className="mt-1.5 text-[14px] leading-5 text-ink-muted">{unit}</p>
+      <div className="mt-5 flex gap-1">
+        {slices.map((s) => (
+          <span key={s.label} className={cn("h-6 min-w-3 rounded-[7px]", s.className)} style={{ flexGrow: s.share, flexBasis: 0 }} />
+        ))}
+      </div>
+      {slices.length > 1 ? (
+        <div className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1">
+          {slices.map((s) => (
+            <span key={s.label} className="flex items-center gap-2 text-[14px] leading-5 text-ink-2">
+              <span className={cn("size-3 rounded-[4px]", s.className)} />
+              {s.label} <span className="font-semibold text-ink tabular-nums">{s.amount}</span>
+            </span>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 function Chances({ college, fit, isSignedIn, signInUrl, studentSat }: { college: CollegeDetailProp; fit: CollegeDetailFitProp | null; isSignedIn: boolean; signInUrl: string; studentSat: number | null }) {
   const sat25 = college.sat25 ?? college.facts?.sat25 ?? null;
@@ -61,20 +90,20 @@ function Chances({ college, fit, isSignedIn, signInUrl, studentSat }: { college:
         score={studentSat}
         label={`Half of admitted students scored ${sat25} to ${sat75} on the SAT.${studentSat ? ` You have ${studentSat}.` : ""}`}
       >
-        <span className={studentSat ? big : "block text-[20px] leading-7 font-semibold tracking-[-0.01em] text-ink tabular-nums"}>{studentSat ?? `${sat25}–${sat75}`}</span>
-        <span className="mt-0.5 block text-[14px] leading-5 text-ink-muted">{studentSat ? "your SAT" : "usual SAT"}</span>
+        <span className={studentSat ? big : "block text-[24px] leading-8 font-bold tracking-[-0.03em] text-ink tabular-nums"}>{studentSat ?? `${sat25}–${sat75}`}</span>
+        <span className="block text-[14px] leading-5 text-ink-muted">{studentSat ? "your SAT" : "usual SAT"}</span>
       </Gauge>
     ) : (
-      <Ring share={open ? 1 : (share ?? 0)} size="size-40">
-        {open || share == null ? (
-          <span className="text-[20px] leading-6 font-semibold text-ink">{open ? "Open" : "—"}</span>
-        ) : (
-          <>
-            <span className={big}>{Math.max(1, Math.round(share * 100))}%</span>
-            <span className="block text-[14px] leading-5 text-ink-muted">get in</span>
-          </>
-        )}
-      </Ring>
+      <div className="w-full">
+        <p className={huge}>{open ? "Open" : share == null ? "?" : `${Math.max(1, Math.round(share * 100))}%`}</p>
+        <p className="mt-1.5 text-[14px] leading-5 text-ink-muted">{open ? "to everyone who applies" : share == null ? "how many get in" : "of students get in"}</p>
+        {share != null && !open ? (
+          <div className="mt-5 flex gap-1">
+            <span className="h-6 min-w-3 rounded-[7px] bg-(--c)" style={{ flexGrow: share, flexBasis: 0 }} />
+            <span className="h-6 rounded-[7px] bg-(--c-line)" style={{ flexGrow: 1 - share, flexBasis: 0 }} />
+          </div>
+        ) : null}
+      </div>
     );
 
   const value = fit?.category ? VERDICT[fit.category] : open ? "Open to everyone" : isSignedIn ? "Tell us more" : "See your chances";
@@ -150,34 +179,42 @@ function Afford({ college, fit }: { college: CollegeDetailProp; fit: CollegeDeta
   const { cost, aid, pay } = collegeCost(college);
   const yours = pay ?? cost;
   const classes = classesCost(college);
-  // With no aid to show, the ring splits the bill instead of just being full.
-  const split = !aid && cost != null && classes != null && classes < cost ? classes / cost : null;
-  const share = split ?? (cost && yours != null ? yours / cost : 1);
+  const slices: Slice[] =
+    cost == null || yours == null
+      ? []
+      : aid
+        ? [
+            { label: "You pay", amount: formatUsd(yours), share: yours, className: "bg-ink" },
+            { label: "Usual aid", amount: formatUsd(aid), share: aid, className: "bg-[#23995f]" },
+          ]
+        : classes != null && classes < cost
+          ? [
+              { label: "Classes", amount: formatUsd(classes), share: classes, className: "bg-ink" },
+              { label: "Living", amount: formatUsd(cost - classes), share: cost - classes, className: "bg-(--c)" },
+            ]
+          : [{ label: "Total", amount: formatUsd(cost), share: 1, className: "bg-ink" }];
   const [headline, line] = aidAnswer(college.aid);
   return (
     <Answer
       question="Can I afford it?"
       stage={
         cost != null && yours != null ? (
-          <Ring share={share} size="size-[176px]" width={16} soft={split != null ? "var(--c-soft)" : undefined} label={aid ? `You pay about ${formatUsd(yours)} of ${formatUsd(cost)} after usual aid.` : `About ${formatUsd(cost)} a year.`}>
-            <span className="text-[28px] leading-8 font-semibold tracking-[-0.03em] text-ink tabular-nums">{formatUsd(yours)}</span>
-            <span className="block text-[14px] leading-5 text-ink-muted">{aid ? `of ${formatUsd(cost)}` : "a year"}</span>
-          </Ring>
+          <Slip
+            total={formatUsd(yours)}
+            unit={aid ? `a year, of ${formatUsd(cost)}` : "a year"}
+            label={aid ? `You pay about ${formatUsd(yours)} of ${formatUsd(cost)} after usual aid.` : `About ${formatUsd(cost)} a year.`}
+            slices={slices}
+          />
         ) : (
-          <Ring share={0} size="size-[176px]" width={16}>
-            <span className="text-[20px] leading-6 font-semibold text-ink-muted">Ask them</span>
-          </Ring>
+          <div className="w-full">
+            <p className={huge}>?</p>
+            <p className="mt-1.5 text-[14px] leading-5 text-ink-muted">Yearly price not listed</p>
+          </div>
         )
       }
       value={headline}
-      line={aid ? `Usual aid: ${formatUsd(aid)} a year. ${line ?? ""}` : line}
+      line={line}
     >
-      {split != null ? (
-        <p className="mt-2 flex gap-4 text-[14px] leading-5 text-ink-2">
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-(--c)" aria-hidden="true" />Classes</span>
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-(--c-soft)" aria-hidden="true" />Living</span>
-        </p>
-      ) : null}
       {fit?.affordabilityRisk ? <AffordabilityBadge risk={fit.affordabilityRisk} className="mt-3 self-start" /> : null}
     </Answer>
   );
@@ -193,14 +230,11 @@ function Due({ college }: { college: CollegeDetailProp }) {
   return (
     <Answer
       question="When is it due?"
-      stage={next ? <MonthPage dateLabel={next.dateLabel} daysLeft={next.daysLeft} /> : <EmptyMonth />}
-      value={next ? <span className={cn(next.daysLeft <= 3 && "text-bad-dark")}>{inDays(next.daysLeft)}</span> : rounds.length ? "Closed this year" : "Not listed yet"}
+      stage={next ? <MonthPage dateLabel={next.dateLabel} note={inDays(next.daysLeft)} /> : <MonthPage dateLabel={null} note={rounds.length ? "Closed" : "Not listed"} />}
+      value={next ? next.name : rounds.length ? "Closed this year" : "Not listed yet"}
       line={
         next ? (
-          <>
-            <span className="font-semibold text-ink">{next.dateLabel}</span> · {next.name}
-            {next.isBinding ? ", you must go if admitted" : ""}
-          </>
+          next.isBinding ? "You must go if admitted." : next.isRestrictive ? "It limits where else you can apply early." : null
         ) : null
       }
     >

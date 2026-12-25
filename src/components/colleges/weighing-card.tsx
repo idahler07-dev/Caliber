@@ -3,21 +3,18 @@ import {
   Book,
   BookOpenText,
   Chat,
-  Exam,
   Flag,
-  Globe,
   GraduationCap,
   Home,
   Lightbulb,
   Lightning,
   Mail,
-  PenNib,
   Target,
   TrendUp,
-  User,
   Users,
-  Wallet,
 } from "@/components/ui/icons";
+import { EssaySymbol, PersonSymbol, TestSymbol, WorkSymbol, WorldSymbol } from "./college-icons";
+import { CARD } from "./college-visuals";
 import { getC7Weighting } from "@/lib/admissions/cds-c7";
 import { cn } from "@/lib/utils";
 
@@ -26,20 +23,20 @@ const PLAIN: Record<string, [string, typeof Book]> = {
   rigor: ["Hard classes", Book],
   classRank: ["Class rank", TrendUp],
   gpa: ["Grades", GraduationCap],
-  testScores: ["Test scores", Exam],
-  essay: ["Essay", PenNib],
+  testScores: ["Test scores", TestSymbol],
+  essay: ["Essay", EssaySymbol],
   recommendations: ["Letters", Mail],
   interview: ["Interview", Chat],
   extracurriculars: ["Activities", Target],
   talent: ["Talent", Lightning],
-  character: ["Character", User],
+  character: ["Character", PersonSymbol],
   firstGeneration: ["First in family", Flag],
   alumniRelation: ["Family went here", Bank],
-  geography: ["Where you live", Globe],
+  geography: ["Where you live", WorldSymbol],
   stateResidency: ["Living in the state", Home],
   religion: ["Religion", BookOpenText],
   volunteer: ["Volunteering", Users],
-  work: ["Work", Wallet],
+  work: ["Work", WorkSymbol],
   interest: ["Showing interest", Lightbulb],
 };
 
@@ -64,7 +61,7 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
   const c7 = getC7Weighting(slug, undefined, name);
   if (!c7) return null;
   return (
-    <section className="rounded-[20px] bg-white p-5 shadow-[inset_0_0_0_1px_var(--line)] @3xl:p-7">
+    <section className={cn(CARD, "p-5 @3xl:p-7")}>
       <h2 className="text-[20px] leading-7 font-semibold tracking-[-0.015em] text-ink">How applications are weighed</h2>
       <table role="table" className="mt-5 block w-full text-left">
         <thead className="sr-only">
@@ -103,7 +100,7 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
                           key={f.id}
                           className={cn(
                             "flex min-h-14 items-center gap-2.5 rounded-[14px] px-3 py-3 text-[14px] @3xl:gap-3 @3xl:px-4 @3xl:text-[16px] leading-5 font-medium",
-                            level === 3 ? "bg-(--c-text) text-white" : "bg-(--c-tint) text-ink",
+                            level === 3 ? "bg-(--c-text) text-white [--on:#191816]" : "bg-(--c-tint) text-ink [--on:var(--c-tint)]",
                           )}
                         >
                           <Icon className={cn("size-6 shrink-0", level === 2 && "text-(--c-text)")} aria-hidden="true" />

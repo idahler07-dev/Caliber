@@ -21,7 +21,7 @@ import { SPRING_TACTILE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { CollegeAnswers } from "./college-answers";
 import type { CollegeFactsProp } from "./college-facts";
-import { collegeInk } from "./college-visuals";
+import { PAGE_INK } from "./college-visuals";
 import { CollegeHero } from "./college-hero";
 import { ApplyingSection, CampusSection, MoneySection } from "./college-sections";
 import type { TileCollege } from "./college-tiles";
@@ -268,7 +268,7 @@ export function CollegeDetailView({
           onToggle={() => void handleToggleList()}
         />
 
-        <div style={collegeInk(tile.bg)} className="flex flex-col gap-3 @3xl:gap-4">
+        <div style={PAGE_INK} className="flex flex-col gap-3 @3xl:gap-4">
         <CollegeAnswers
           college={college}
           fit={fit}
@@ -278,7 +278,7 @@ export function CollegeDetailView({
         />
 
         <section>
-          <div role="tablist" aria-label="College sections" className="mt-3 mb-3 grid grid-cols-3 gap-1 rounded-full bg-surface-3/70 p-1 @3xl:mt-5 @3xl:mb-4 @3xl:w-[440px]">
+          <div role="tablist" aria-label="College sections" className="mt-3 mb-3 grid grid-cols-3 gap-1 rounded-full border border-white/80 bg-[#e4e1d9]/70 p-1 shadow-[inset_0_1px_0_#fff,0_8px_20px_-16px_rgb(25_24_22/.5)] backdrop-blur-md @3xl:mt-5 @3xl:mb-4 @3xl:w-[440px]">
             {TABS.map((tab, index) => {
               const on = tab.id === activeTab;
               return (
