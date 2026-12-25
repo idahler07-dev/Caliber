@@ -68,3 +68,16 @@
     transition: none !important;
   }
 }
+
+/* Applications: the letter slides out of its envelope, then the pen comes down to sign it. */
+.mail-letter { animation: mail-letter var(--t-slide) var(--ease-app); }
+@keyframes mail-letter { from { transform: translateY(56px) rotate(2deg); } }
+.mail-pen { transform: rotate(-28deg); transform-origin: 2% 42%; animation: mail-pen calc(var(--t-slide) * 1.6) var(--ease-app); }
+@keyframes mail-pen { 0%, 35% { opacity: 0; transform: translate(34px, -26px) rotate(-36deg); } }
+.mail-postmark { transform: rotate(-12deg); animation: mail-postmark var(--t-open) var(--ease-app); }
+@keyframes mail-postmark { from { opacity: 0; transform: rotate(-20deg) scale(1.5); } }
+@media (prefers-reduced-motion: reduce) {
+  .mail-letter,
+  .mail-pen,
+  .mail-postmark { animation: none; }
+}

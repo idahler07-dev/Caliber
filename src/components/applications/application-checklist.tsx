@@ -7,7 +7,7 @@ import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { LogoTile, StepRing } from "@/components/applications/parts";
+import { Stamp, StepBar } from "@/components/applications/mail";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlays";
 import { SelectSheet } from "@/components/ui/SelectSheet";
@@ -126,7 +126,7 @@ export function ApplicationChecklist({
     <div ref={root} className={cn("flex flex-col", !panel && "gap-6")}>
       <header className={cn("flex flex-col gap-5", panel && "sticky top-0 z-10 border-b border-line-subtle bg-surface px-6 pt-6 pb-5")}>
         <div className={cn("flex gap-3 md:gap-4", panel && "pr-10")}>
-          <LogoTile name={shown.name} slug={shown.slug} size={48} className={panel ? undefined : "mt-0.5"} />
+          <Stamp college={shown} sent={isSubmitted(shown.status)} className={cn("order-2", isSubmitted(shown.status) && "ml-7")} />
           <div className="min-w-0 flex-1">
             <Name
               aria-hidden={panel || undefined}
@@ -160,9 +160,9 @@ export function ApplicationChecklist({
 
         <div className="flex items-center justify-between gap-3 rounded-[16px] bg-surface-2 p-3 pl-4">
           {shown.items.length > 0 ? (
-            <div className="flex min-w-0 items-center gap-3">
-              <StepRing value={done / shown.items.length} done={isSubmitted(shown.status)} size={32} title={isSubmitted(shown.status) ? "Submitted" : "Progress"} />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
               <p className="text-[14px] leading-5 font-medium text-ink tabular-nums">{done} of {shown.items.length} steps done</p>
+              <StepBar done={done} total={shown.items.length} title={isSubmitted(shown.status) ? "Submitted" : "Progress"} className="max-w-[200px]" />
             </div>
           ) : null}
           <div id="status" className="ml-auto shrink-0 scroll-mt-24">
