@@ -6,13 +6,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
-import { MeterBar } from "@/components/ui/data";
-import { EmptyState } from "@/components/ui/states";
-import { SectionHead } from "@/components/ui/section-head";
+import { Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
+import { Sheet } from "@/components/ui/overlays";
+import { cn } from "@/lib/utils";
 import { PromptPicker } from "./prompt-picker";
-import { PlatformLogo, PlatformLogoChoice, platformIdForStored } from "./platform-logo";
-import { findLibraryPromptByText, platformLabel } from "@/lib/essays/library";
+import { PlatformLogoChoice } from "./platform-logo";
+import { platformLabel } from "@/lib/essays/library";
 
 type CustomPlatform = "COMMON_APP" | "COALITION" | "UC";
 import { limitState } from "@/lib/essays/text";
@@ -21,6 +20,7 @@ export type EssayRow = {
   id: string;
   title: string;
   prompt: string;
+  excerpt: string;
   platform: string;
   wordLimit: number | null;
   status: "NOT_STARTED" | "DRAFTING" | "REVIEWING" | "FINAL";
@@ -35,7 +35,7 @@ const STATUS_LABEL = {
   REVIEWING: "Reviewing",
   FINAL: "Final",
 } as const;
-const STATUS_VARIANT = { NOT_STARTED: "muted", DRAFTING: "warn", REVIEWING: "cal", FINAL: "ok" } as const;
+type Step = "new" | "main" | "college" | "custom";
 
 // Prompt actions and the controlled form need their handlers before first input.
 const subscribeHydration = () => () => {};
@@ -45,7 +45,7 @@ export function EssayLibrary({
   listColleges,
 }: {
   essays: EssayRow[];
-  listColleges: { id: string; name: string }[];
+  listColleges: { id: string; name: string; slug: string }[];
 }) {
   const router = useRouter();
   const hydrated = React.useSyncExternalStore(subscribeHydration, () => true, () => false);
@@ -82,73 +82,69 @@ export function EssayLibrary({
   const [collegeId, setCollegeId] = React.useState("");
   const [customPlatform, setCustomPlatform] = React.useState<CustomPlatform | null>(null);
 
+  const [step, setStep] = React.useState<Step | null>(null);
+  const picker = {
+    listColleges,
+    busyKey: busy,
+    onStart: (key: string) => void post({ catalogKey: key }, key),
+    onCustom: () => setStep("custom"),
+  };
+  const tile = "flex w-full min-w-0 flex-col rounded-xl border border-line bg-surface px-4 py-3 text-left motion-safe:transition hover:border-line-strong hover:shadow-sm motion-safe:hover:-translate-y-0.5 sm:h-[280px] sm:py-4";
   return (
-    <div className="space-y-10">
-      <section aria-labelledby="my-essays">
-        <SectionHead id="my-essays" icon="essay" title="My essays" />
-        {essays.length === 0 ? (
-          <EmptyState
-            art={<TaskArt name="essay" className="w-full max-w-[260px]" />}
-            title="No essays yet"
-            description="Pick a prompt below, or start from your memories."
-            action={
-              <Button asChild variant="secondary">
-                <Link href="/essays/build">Build my essay</Link>
-              </Button>
-            }
-          />
-        ) : (
-          <ul className="grid gap-3 md:grid-cols-2" data-testid="essay-list">
-            {essays.map((e) => {
-              const st = limitState(e.wordCount, e.wordLimit);
-              return (
-                <li key={e.id}>
-                  <Card className="gap-3 p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="flex min-w-0 items-center gap-2 text-label font-medium text-muted-foreground">
-                        {(() => {
-                          if (e.college) return null;
-                          const hit = findLibraryPromptByText(e.prompt);
-                          const id = hit?.group.kind === "platform" ? hit.group.id : platformIdForStored(e.platform);
-                          return id ? <PlatformLogo id={id} size="xs" decorative /> : null;
-                        })()}
-                        {platformLabel(e.platform, e.prompt, e.college?.name)}
-                      </span>
-                      <Badge variant={STATUS_VARIANT[e.status]}>{STATUS_LABEL[e.status]}</Badge>
-                    </div>
-                    <Link href={`/essays/${e.id}`} className="text-base font-semibold text-ink hover:underline">
-                      {e.title}
-                    </Link>
-                    <p className="line-clamp-2 text-sm text-muted-foreground">{e.prompt}</p>
-                    {e.wordLimit && e.wordLimit > 0 ? (
-                      <MeterBar value={(e.wordCount / e.wordLimit) * 100} label={`${e.title} word count`} />
-                    ) : null}
-                    <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
-                      {e.wordCount}
-                      {e.wordLimit ? ` / ${e.wordLimit}` : ""} words
-                      {st === "over" ? " (over the limit)" : ""}
-                      {e.dueLabel ? ` · due ${e.dueLabel}` : ""}
-                    </p>
-                  </Card>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="start" inert={!hydrated}>
-        <SectionHead id="start" icon="prompts" title="Start from a prompt" />
-        <PromptPicker
-          listCollegeNames={listColleges.map((c) => c.name)}
-          busyKey={busy}
-          onStart={(key) => void post({ catalogKey: key }, key)}
-        />
-      </section>
-
-      <section aria-labelledby="custom" inert={!hydrated}>
-        <SectionHead id="custom" icon="recommendations" title="Add another prompt" />
-        <Card>
+    <div className="mx-auto grid max-w-[1060px] min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
+      {essays.length ? <>
+        <ul className="grid min-w-0 content-start gap-3 sm:grid-cols-3" data-testid="essay-list">
+          <li className="min-w-0">
+            <button type="button" disabled={!hydrated} onClick={() => setStep("new")}
+              className={cn(tile, "min-h-14 cursor-pointer items-center justify-center border-dashed border-line-strong bg-surface-2 text-sm font-semibold hover:bg-surface")}>
+              New essay
+            </button>
+          </li>
+          {essays.map(e => (
+            <li key={e.id} className="min-w-0">
+              <Link href={`/essays/${e.id}`} className={cn(tile, "min-h-[88px] justify-center gap-1 no-underline sm:gap-3")}>
+                <span className="truncate text-xs text-ink-2">{platformLabel(e.platform, e.prompt, e.college?.name)}</span>
+                <span className="line-clamp-2 text-base leading-5 font-semibold tracking-tight [overflow-wrap:anywhere]">{e.title}</span>
+                <span className="hidden flex-1 overflow-hidden font-passage text-[13px] leading-5 whitespace-pre-line text-ink-2 [overflow-wrap:anywhere] sm:block">{e.excerpt}</span>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-2 sm:border-t sm:border-line-subtle sm:pt-3">
+                  <span className="tabular-nums">
+                    {e.wordCount}{e.wordLimit ? ` of ${e.wordLimit}` : ""} words
+                    {limitState(e.wordCount, e.wordLimit) === "over" && <strong className="text-bad-ink"> (over limit)</strong>}
+                  </span>
+                  <span className="ml-auto">{STATUS_LABEL[e.status]}</span>
+                  {e.dueLabel && <span className="w-full">Due {e.dueLabel}</span>}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <aside className="relative isolate self-start overflow-hidden rounded-2xl border border-line bg-linear-to-br from-surface via-surface to-brand-tint p-4 xl:pb-28">
+          <TaskArt name="essay" className="pointer-events-none absolute right-0 bottom-0 -z-10 w-[42%] max-w-[210px] xl:w-4/5" />
+          <h2 className="max-w-[62%] text-lg leading-6 font-semibold tracking-tight xl:max-w-none">Not sure what to write?</h2>
+          <Button asChild variant="secondary" className="mt-4"><Link href="/essays/build">Find my topic</Link></Button>
+        </aside>
+      </> : (
+        <section className="relative isolate overflow-hidden rounded-[20px] border border-line bg-linear-to-br from-surface via-surface to-brand-tint p-4 sm:p-6 xl:col-span-2">
+          <TaskArt name="essay" className="pointer-events-none absolute right-0 bottom-0 -z-10 w-[46%] max-w-[310px]" />
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Write your first essay</h2>
+          <div className="mt-5 flex flex-col items-start gap-2 sm:flex-row">
+            <Button disabled={!hydrated} className="max-sm:px-3" onClick={() => setStep("new")}>Start with a prompt</Button>
+            <Button asChild variant="secondary" className="max-sm:px-3"><Link href="/essays/build">Find my topic</Link></Button>
+          </div>
+        </section>
+      )}
+      <div inert={!hydrated} className="min-w-0 xl:col-start-1">
+        <PromptPicker {...picker} />
+      </div>
+      <Sheet open={!!step} onOpenChange={open => { if (!open) setStep(null); }} title="New essay">
+        {step === "new" ? <div className="grid gap-3">
+          <Button variant="secondary" onClick={() => setStep("main")}>Main essay</Button>
+          <Button variant="secondary" onClick={() => setStep("college")}>College essay</Button>
+          <Button variant="secondary" onClick={() => setStep("custom")}>Own prompt</Button>
+        </div> : <div className="min-w-0 space-y-3">
+          <Button variant="ghost" size="sm" onClick={() => setStep("new")}>Back</Button>
+          {(step === "main" || step === "college") && <PromptPicker {...picker} mode={step} />}
+          {step === "custom" && (
           <form
             className="space-y-4"
             onSubmit={(ev) => {
@@ -181,9 +177,9 @@ export function EssayLibrary({
                 value={customPlatform}
                 onChange={setCustomPlatform}
                 options={[
-                  { value: "COMMON_APP", platform: "COMMON_APP", text: "Common App" },
-                  { value: "COALITION", platform: "COALITION", text: "Coalition on Scoir" },
-                  { value: "UC", platform: "UC", text: "University of California" },
+                  { value: "COMMON_APP", text: "Common App" },
+                  { value: "COALITION", text: "Coalition on Scoir" },
+                  { value: "UC", text: "University of California" },
                 ]}
               />
             </div>
@@ -218,11 +214,12 @@ export function EssayLibrary({
               </div>
             </div>
             <Button type="submit" disabled={busy === "custom" || !title.trim() || !prompt.trim()}>
-              Add essay
+              Start writing
             </Button>
           </form>
-        </Card>
-      </section>
+          )}
+        </div>}
+      </Sheet>
     </div>
   );
 }
