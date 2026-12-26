@@ -1,9 +1,6 @@
-import { User } from "@/components/ui/icons";
+import { StudentCard } from "@/components/profile/student-card";
 import { PageHeader } from "@/components/ui/layout";
-import {
-  ProfileEditor,
-  type ProfileEditorInitialProps,
-} from "@/components/profile/profile-editor";
+import { ProfileEditor, type ProfileEditorInitialProps } from "@/components/profile/profile-editor";
 import { budgetUsdOf } from "@/lib/budget";
 import { requireCurrentUser } from "@/server/session";
 import { loadAdmissionsSignals, toEvaluationInput } from "@/server/admissions";
@@ -32,7 +29,6 @@ export default async function ProfilePage() {
     essayTitles: signals.essayTitles,
   });
 
-
   const initial: ProfileEditorInitialProps = {
     academics: {
       schoolName: profile?.schoolName ?? "",
@@ -44,10 +40,8 @@ export default async function ProfilePage() {
       budgetBand: profile?.budgetBand ?? "",
       budgetUsd: budgetUsdOf(profile),
       satStatus: profile?.satStatus ?? "",
-      satTakenScore:
-        profile?.satTakenScore != null ? String(profile.satTakenScore) : "",
-      satTargetScore:
-        profile?.satTargetScore != null ? String(profile.satTargetScore) : "",
+      satTakenScore: profile?.satTakenScore != null ? String(profile.satTakenScore) : "",
+      satTargetScore: profile?.satTargetScore != null ? String(profile.satTargetScore) : "",
       satTestDate: toDateInput(profile?.satTestDate),
       studyWindow: profile?.studyWindow ?? "",
       englishTestType: profile?.englishTestType ?? "NONE",
@@ -81,24 +75,31 @@ export default async function ProfilePage() {
     },
   };
 
+  const strength = evaluation.dimensions.filter((d) => d.hasData).length >= 2;
+  const story = initial.activities.length >= 3;
   return (
-    <div className="space-y-8">
-      <PageHeader
-        kicker="Prepare"
-        title="Profile"
-      />
-
-      <ProfileEditor initial={initial} />
-
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
-        <ProfileEvaluationCard evaluation={evaluation} />
-        <NarrativeCheckCard check={narrative} />
+    <ProfileEditor initial={initial}>
+      <PageHeader title="Profile" />
+      <div
+        className={
+          strength || story
+            ? "grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]"
+            : "mx-auto max-w-[712px]"
+        }
+      >
+        <StudentCard
+          initial={initial}
+          name={profile?.preferredName?.trim() || user.name?.trim() || "Student"}
+          country={profile?.country}
+          year={profile?.graduationYear}
+        />
+        {(strength || story) && (
+          <aside className="min-w-0 space-y-5">
+            {strength && <ProfileEvaluationCard evaluation={evaluation} />}
+            {story && <NarrativeCheckCard check={narrative} />}
+          </aside>
+        )}
       </div>
-
-      <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
-        <User className="size-4 shrink-0" aria-hidden="true" />
-        Your budget is never shown on parent links.
-      </p>
-    </div>
+    </ProfileEditor>
   );
 }
