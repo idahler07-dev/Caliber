@@ -26,13 +26,14 @@ export default async function OnboardingPage({
     <OnboardingChat
       nextPath={nextPath}
       initial={{
-        preferredName: user.profile?.preferredName ?? user.name ?? "",
+        preferredName: user.profile?.preferredName ?? "",
         ageConfirmed: Boolean(user.ageConfirmedAt),
         gradeLevel: user.profile?.gradeLevel ?? "",
         graduationYear: user.profile?.graduationYear ?? null,
         country: user.profile?.country ?? "",
         budgetBand: user.profile?.budgetBand ?? "",
         intendedMajor: user.profile?.intendedMajor ?? "",
+        satTestDate: user.profile?.satTestDate?.toISOString().slice(0,10) ?? "",
         satStatus: user.profile?.satStatus ?? "",
         satTakenScore: user.profile?.satTakenScore
           ? String(user.profile.satTakenScore)
