@@ -37,12 +37,16 @@ async function firstStep(page: Page) {
 }
 
 // each Skip moves to the next question once the page has changed
-async function skipAll(page: Page) {
-  for (let i = 0; i < 6; i++) {
+async function skipQuestions(page: Page, count: number) {
+  for (let i = 0; i < count; i++) {
     const h = await page.getByRole("heading", { level: 1 }).innerText();
     await page.getByRole("button", { name: "Skip", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(h);
   }
+}
+
+async function skipAll(page: Page) {
+  await skipQuestions(page, 6);
   await expect(page.getByRole("heading", { name: /You're all set/ })).toBeVisible({ timeout: 10_000 });
 }
 
@@ -54,11 +58,11 @@ test.describe("Cal's onboarding", () => {
     await expect(page.getByText("Tell Cal what to call you.")).toBeVisible();
     await page.getByLabel("Your first name").fill("Dana");
     await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.getByText("You must be 13 or older").first()).toBeVisible();
+    await expect(page.getByText("Tick the box to continue").first()).toBeVisible();
     await expect(page.getByLabel("Your first name")).toBeVisible(); // still on step one
     // Skip and Back are off on the first step
-    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeDisabled();
-    await expect(page.getByRole("button", { name: /Back/ })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeHidden();
+    await expect(page.getByRole("button", { name: /Back/ })).toBeHidden();
   });
 
   test("Back and Skip work after step one, and never offer Plus", async ({ page }) => {
@@ -82,7 +86,7 @@ test.describe("Cal's onboarding", () => {
     await firstStep(page);
     await skipAll(page);
     await expect(page.getByText(/^Skipped: grade, start year, country, budget, subject, SAT/)).toBeVisible();
-    await page.getByRole("button", { name: /Show my colleges/ }).click();
+    await page.getByRole("button", { name: /Go to my plan/ }).click();
     await page.waitForURL(/\/home/);
   });
 
@@ -97,6 +101,32 @@ test.describe("Cal's onboarding", () => {
     await expect(page.getByRole("heading", { name: /What grade are you in/ })).toBeVisible();
     await skipAll(page);
     await expect(page.getByRole("heading", { name: "You're all set, Dana K" })).toBeVisible();
+  });
+
+  test("a booked SAT date survives resume and completion", async ({ page }) => {
+    const email = await freshStudent(page);
+    await firstStep(page);
+    await skipQuestions(page, 5);
+    await page.getByRole("radio", { name: /It's booked/ }).click();
+    const date = "2028-03-04";
+    await page.getByLabel("Test date").fill(date);
+    const saved = page.waitForResponse((res) => res.url().endsWith("/api/onboarding") &&
+      res.request().method() === "PATCH" && res.request().postDataJSON().satTestDate === date);
+    await page.getByRole("button", { name: "Continue" }).click();
+    expect((await saved).ok()).toBeTruthy();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: /You're all set/ })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByLabel("Your student card")).toContainText(date);
+    await page.getByRole("button", { name: "Go to my plan" }).click();
+    await page.waitForURL(/\/home/);
+    const c = new Client({ connectionString: process.env.DATABASE_URL });
+    await c.connect();
+    try {
+      const r = await c.query(`select p."satTestDate" from "StudentProfile" p join "User" u on u.id=p."userId" where u.email=$1`, [email]);
+      expect(r.rows[0].satTestDate.toISOString().slice(0, 10)).toBe(date);
+    } finally {
+      await c.end();
+    }
   });
 
   test("answers are saved in the background: reload mid-way and carry on", async ({ page }) => {

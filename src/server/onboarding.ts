@@ -24,6 +24,7 @@ export const onboardingPatchSchema = z.object({
   budgetBand: z.nativeEnum(BudgetBand).optional(),
   intendedMajor: z.string().trim().min(1).max(80).optional(),
   satStatus: z.nativeEnum(SatStatus).optional(),
+  satTestDate: z.iso.date().nullable().optional(),
   satTakenScore: z.number().int().min(400).max(1600).nullable().optional(),
   timeZone: z
     .string()
@@ -75,6 +76,7 @@ export async function saveOnboardingProgress(
         ...(input.intendedMajor !== undefined && {
           intendedMajor: input.intendedMajor,
         }),
+        satTestDate: input.satTestDate ? new Date(input.satTestDate) : input.satTestDate,
         ...(input.satStatus !== undefined && { satStatus: input.satStatus }),
         ...(input.satTakenScore !== undefined && {
           satTakenScore: input.satTakenScore,
@@ -92,6 +94,7 @@ export async function saveOnboardingProgress(
         budgetBand: input.budgetBand,
         intendedMajor: input.intendedMajor,
         satStatus: input.satStatus,
+        satTestDate: input.satTestDate ? new Date(input.satTestDate) : input.satTestDate,
         satTakenScore: input.satTakenScore,
         onboardingStep: input.onboardingStep ?? 0,
       },
@@ -151,6 +154,7 @@ export async function completeOnboarding(
         budgetBand: input.budgetBand,
         intendedMajor: input.intendedMajor,
         satStatus: input.satStatus,
+        satTestDate: input.satTestDate ? new Date(input.satTestDate) : input.satTestDate,
         satTakenScore: input.satTakenScore ?? null,
         onboardingStep: 7,
       },
@@ -163,6 +167,7 @@ export async function completeOnboarding(
         budgetBand: input.budgetBand,
         intendedMajor: input.intendedMajor,
         satStatus: input.satStatus,
+        satTestDate: input.satTestDate ? new Date(input.satTestDate) : input.satTestDate,
         satTakenScore: input.satTakenScore ?? null,
         onboardingStep: 7,
       },
