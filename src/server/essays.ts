@@ -21,16 +21,30 @@ function nextMonthStartUtc(d = new Date()): Date {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1, 0, 0, 0, 0));
 }
 
-export async function listEssays(userId: string) {
+async function essayRows(userId: string, includeContent: boolean) {
   return prisma.essay.findMany({
     where: { userId },
     orderBy: [{ updatedAt: "desc" }],
     select: {
       id: true, title: true, prompt: true, platform: true, wordLimit: true,
+      content: includeContent,
       status: true, wordCount: true, dueAt: true, updatedAt: true,
       college: { select: { id: true, name: true, slug: true } },
     },
   });
+}
+
+// Keep draft text out of the list API. Only the signed-in page needs a preview.
+export async function listEssays(userId: string) {
+  return essayRows(userId, false);
+}
+
+export async function libraryEssays(userId: string) {
+  const rows = await essayRows(userId, true);
+  return rows.map(({ content, ...row }) => ({
+    ...row,
+    excerpt: Array.from(content.trim().replace(/\s+/g, " ")).slice(0, 240).join(""),
+  }));
 }
 
 export type CreateEssayInput =
