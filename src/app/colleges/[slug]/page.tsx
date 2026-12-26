@@ -72,7 +72,8 @@ export default async function CollegeDetailPage({
   );
 
   let initiallyOnList = false;
-  let hasApplication = false;
+  let applicationId: string | null = null;
+  let roundId: string | null = null;
   let fitProp: CollegeDetailFitProp = null;
 
   if (user) {
@@ -81,7 +82,7 @@ export default async function CollegeDetailPage({
         where: {
           userId_collegeId: { userId: user.id, collegeId: college.id },
         },
-        select: { id: true },
+        select: { id: true, roundId: true },
       }),
       prisma.application.findUnique({
         where: {
@@ -92,7 +93,8 @@ export default async function CollegeDetailPage({
     ]);
 
     initiallyOnList = Boolean(listEntry);
-    hasApplication = Boolean(application);
+    applicationId = application?.id ?? null;
+    roundId = listEntry?.roundId ?? null;
 
     if (isSignedInOnboarded) {
       const detailed = collegeFit(user, college);
@@ -129,6 +131,8 @@ export default async function CollegeDetailPage({
     gpaAvg: college.gpaAvg,
     costOfAttendance: college.costOfAttendance,
     tuition: college.tuition,
+    roomBoardOnCampus: college.roomBoardOnCampus,
+    booksSupplies: college.booksSupplies,
     intlPercent: college.intlPercent,
     retentionRate: college.retentionRate,
     graduationRate: college.graduationRate,
@@ -182,6 +186,7 @@ export default async function CollegeDetailPage({
         isRestrictive: r.isRestrictive,
         deadlineDisplay: resolved.display,
         dateLabel: formatInTimeZone(resolved.at, user ? studentTimeZone : resolved.effectiveTimeZone, "MMM d"),
+        passed: resolved.at <= now,
         daysLeft: dLeft,
         urgency: urgency(dLeft),
       };
@@ -221,10 +226,12 @@ export default async function CollegeDetailPage({
         fit={fitProp}
         isSignedIn={Boolean(user)}
         initiallyOnList={initiallyOnList}
-        hasApplication={hasApplication}
+        applicationId={applicationId}
+        initialRound={roundId}
+        inShell={isSignedInOnboarded}
         studentMajor={user?.profile?.intendedMajor ?? null}
         studentSat={user?.profile?.satTakenScore ?? null}
-        studentTimeZone={studentTimeZone}
+
       />
     </>
   );
