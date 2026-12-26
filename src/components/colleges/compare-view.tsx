@@ -4,7 +4,7 @@ import { FitPrompt } from "@/components/colleges/fit-prompt";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Compass, Plus, X } from "@/components/ui/icons";
+import { X } from "@/components/ui/icons";
 import type {
   AffordabilityRisk,
   ApplicationPlatform,
@@ -13,12 +13,11 @@ import type {
   TestPolicy,
 } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/controls";
+import { Input, Switch } from "@/components/ui/controls";
+import { Sheet } from "@/components/ui/overlays";
+import { toast } from "sonner";
 import { CollegeLogo } from "@/components/ui/data";
-import {
-  CategoryTag,
-  EmptyState,
-} from "@/components/ui/states";
+import { CategoryTag, EmptyState } from "@/components/ui/states";
 import { intlCostOfAttendance } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
@@ -26,6 +25,7 @@ import { en } from "@/messages/en";
 export type CompareOptionProp = {
   slug: string;
   name: string;
+  shortName: string | null;
   city: string;
   state: string;
 };
@@ -35,6 +35,13 @@ export type CompareCollegeProp = {
   slug: string;
   name: string;
   shortName: string | null;
+  saved: boolean;
+  award: number | null;
+  graduationRate: number | null;
+  medianEarnings10yr: number | null;
+  studentFacultyRatio: number | null;
+  popularMajors: string[];
+  undergradCount: number | null;
   location: string;
   control?: string | null;
   admitRate: number | null;
@@ -109,52 +116,13 @@ function formatBool(v: boolean | null): string {
   return v ? "Yes" : "No";
 }
 
-type DetailRow = {
-  id: string;
-  label: string;
-  render: (c: CompareCollegeProp) => React.ReactNode;
-};
-
-/* The facts most students decide on. Each gets room and a small picture. */
-const KEY_ROWS = ["cost", "admit", "sat", "aid"] as const;
-type KeyRow = (typeof KEY_ROWS)[number];
-const KEY_LABEL: Record<KeyRow, { label: string; hint?: string }> = {
-  cost: { label: "Cost per year", hint: "Before aid" },
-  admit: { label: "Admit rate" },
-  sat: { label: "SAT middle 50%" },
-  aid: { label: "Aid for you", hint: "International students" },
-};
-
-/* Everything else waits behind "More details" so the page stays calm. */
-const DETAIL_ROWS: DetailRow[] = [
-  { id: "fullNeed", label: "Meets full need", render: (c) => formatBool(c.meetsFullNeedIntl) },
-  { id: "testPolicy", label: "SAT policy", render: (c) => formatTestPolicy(c.testPolicy) },
-  { id: "isfaa", label: "ISFAA accepted", render: (c) => formatBool(c.isfaaAccepted) },
-  {
-    id: "css",
-    label: "CSS Profile",
-    render: (c) => {
-      if (c.cssProfileRequired === null) return en.brand.notVerified;
-      if (!c.cssProfileRequired) return "Not required";
-      return c.cssFeeWaiverAvailable ? "Required, fee waiver available" : "Required";
-    },
-  },
-  { id: "platform", label: "Applies through", render: (c) => formatPlatform(c.platform) },
-  {
-    id: "supplements",
-    label: "Extra essays",
-    render: (c) => (c.supplementCount !== null ? `${c.supplementCount} essay${c.supplementCount === 1 ? "" : "s"}` : en.brand.notVerified),
-  },
-  { id: "english", label: "English test", render: (c) => c.englishSummary },
-  { id: "deadline", label: "Deadline", render: (c) => c.earliestDeadline },
-];
-
 const frac = (rate: number | null) => {
   if (rate == null || !Number.isFinite(rate) || rate < 0) return null;
   const f = rate > 1 ? rate / 100 : rate;
   return f > 1 ? 1 : f;
 };
-const money = (n: number) => (Number.isFinite(n) ? `$${Math.round(n).toLocaleString("en-US")}` : en.brand.notVerified);
+const money = (n: number) =>
+  Number.isFinite(n) ? `$${Math.round(n).toLocaleString("en-US")}` : en.brand.notVerified;
 const costOf = (c: CompareCollegeProp) =>
   intlCostOfAttendance({
     control: c.control,
@@ -165,9 +133,6 @@ const costOf = (c: CompareCollegeProp) =>
     booksSupplies: c.booksSupplies,
   });
 
-type Tone = "ok" | "warn" | "bad";
-const TONE_TEXT: Record<Tone, string> = { ok: "text-ok-ink", warn: "text-warn-ink", bad: "text-bad-ink" };
-
 /* One SAT scale for the whole page, so every bar can be read against the same ruler. */
 function axisMin(colleges: CompareCollegeProp[], you: number | null): 800 | 1000 {
   const lows = colleges.flatMap((c) => (c.sat25 != null && Number.isFinite(c.sat25) ? [c.sat25] : []));
@@ -177,30 +142,9 @@ function axisMin(colleges: CompareCollegeProp[], you: number | null): 800 | 1000
 const pct = (v: number, min: number) => ((Math.min(1600, Math.max(min, v)) - min) / (1600 - min)) * 100;
 const ticksFor = (min: number) => (min === 800 ? [800, 1200, 1600] : [1000, 1200, 1400, 1600]);
 
-function satVerdict(lo: number, hi: number, you: number | null): { text: string; tone: Tone } | null {
-  if (you == null || !Number.isFinite(you)) return null;
-  if (you > hi) return { text: `${you - hi} above range`, tone: "ok" };
-  if (you >= lo) return { text: "In range", tone: "ok" };
-  return { text: `${lo - you} below range`, tone: lo - you <= 100 ? "warn" : "bad" };
-}
-
 const satLabel = (lo: number, hi: number, you: number | null) =>
   `Middle 50% scored ${lo} to ${hi}` + (you != null ? `; your score ${you}` : "");
 
-function selectivity(p: number): string {
-  if (p < 15) return "Very selective";
-  if (p < 40) return "Selective";
-  if (p < 70) return "Less selective";
-  return "Most get in";
-}
-
-const AID_VERDICT: Record<NonNullable<CompareCollegeProp["fit"]["affordabilityRisk"]>, { text: string; tone: Tone }> = {
-  LIKELY_AFFORDABLE: { text: "Aid likely covers it", tone: "ok" },
-  DEPENDS_ON_FULL_AID: { text: "Only with full aid", tone: "warn" },
-  BUDGET_STRETCH: { text: "Over budget", tone: "bad" },
-};
-
-/** Admit rate is always one whole percent, the same on every page ("8%", "<1%"). */
 function admitText(rate: number | null, openAdmission?: boolean | null): string | null {
   if (openAdmission === true) return "Open admission";
   const f = frac(rate);
@@ -209,97 +153,22 @@ function admitText(rate: number | null, openAdmission?: boolean | null): string 
   return p < 1 ? "<1%" : `${Math.round(p)}%`;
 }
 
-/* The best value in a row gets a small tag: lowest cost, highest admit rate.
-   Only when at least two colleges have the fact and they don't all tie. */
-type Best = { cost: Set<string>; admit: Set<string> };
-function winners(vals: { id: string; v: number }[], pick: "min" | "max"): Set<string> {
-  if (vals.length < 2) return new Set();
-  const nums = vals.map((x) => x.v);
-  const target = pick === "min" ? Math.min(...nums) : Math.max(...nums);
-  if (nums.every((n) => n === target)) return new Set();
-  return new Set(vals.filter((x) => x.v === target).map((x) => x.id));
-}
-function bestOf(colleges: CompareCollegeProp[]): Best {
-  const cost = colleges.flatMap((c) => {
-    const v = costOf(c);
-    return v != null ? [{ id: c.id, v }] : [];
-  });
-  const admit = colleges.flatMap((c) => {
-    if (c.openAdmission === true) return [{ id: c.id, v: 100 }];
-    const f = frac(c.admitRate);
-    if (f == null || f <= 0) return [];
-    const p = f * 100;
-    return [{ id: c.id, v: p < 1 ? 0.5 : Math.round(p) }];
-  });
-  return { cost: winners(cost, "min"), admit: winners(admit, "max") };
-}
-
-function BestTag({ children }: { children: React.ReactNode }) {
-  return (
-    <span data-slot="best-tag" className="inline-flex h-5 shrink-0 items-center rounded-full bg-ink/[0.06] px-2 text-[12px] leading-4 font-semibold text-ink">
-      {children}
-    </span>
-  );
-}
-
-type Fact = {
-  /** null means the fact isn't verified for this college. */
-  value: string | null;
-  /** Colours the main value (the aid verdict). */
-  tone?: Tone;
-  /** "Lowest" / "Highest", shown inline right after the value. */
-  tag?: string;
-  note?: string;
-  verdict?: { text: string; tone: Tone } | null;
-  range?: { lo: number; hi: number };
-};
-
-/* One fact for one college, so the laptop columns and the phone rows show exactly the same thing. */
-function keyFact(row: KeyRow, c: CompareCollegeProp, you: number | null, best: Best): Fact {
-  if (row === "cost") {
-    const v = costOf(c);
-    return {
-      value: v != null ? money(v) : null,
-      tag: best.cost.has(c.id) ? "Lowest" : undefined,
-    };
-  }
-  if (row === "admit") {
-    if (c.openAdmission === true) {
-      return { value: "Open admission", note: "Most get in", tag: best.admit.has(c.id) ? "Highest" : undefined };
-    }
-    const text = admitText(c.admitRate, c.openAdmission);
-    const f = frac(c.admitRate);
-    if (!text || f == null) return { value: null };
-    return { value: text, note: selectivity(f * 100), tag: best.admit.has(c.id) ? "Highest" : undefined };
-  }
-  if (row === "sat") {
-    if (c.sat25 == null || c.sat75 == null || !Number.isFinite(c.sat25) || !Number.isFinite(c.sat75)) {
-      return { value: c.testPolicy === "TEST_BLIND" ? "Test-blind" : null };
-    }
-    const lo = Math.min(c.sat25, c.sat75);
-    const hi = Math.max(c.sat25, c.sat75);
-    return { value: `${lo}–${hi}`, range: { lo, hi }, verdict: satVerdict(lo, hi, you) };
-  }
-  /* Aid: the verdict is the answer, the college's policy the note under it. */
-  const verdict = c.fit.affordabilityRisk ? AID_VERDICT[c.fit.affordabilityRisk] : null;
-  return {
-    value: verdict?.text ?? "Set your budget",
-    tone: verdict?.tone,
-    note: c.intlAidPolicy === "UNKNOWN" ? `Aid policy ${en.brand.notVerified.toLowerCase()}` : formatAidPolicy(c.intlAidPolicy),
-  };
-}
-
-const NOT_VERIFIED = <span className="text-[13px] text-muted-foreground">{en.brand.notVerified}</span>;
-
 /* Ruler labels under a bar: first and last sit inside the track's ends, the rest centre on their mark. */
 function SatTicks({ min }: { min: number }) {
   const ticks = ticksFor(min);
   return (
-    <div data-slot="sat-ticks" aria-hidden="true" className="relative h-4 text-[11px] whitespace-nowrap text-muted-foreground">
+    <div
+      data-slot="sat-ticks"
+      aria-hidden="true"
+      className="relative h-4 text-[11px] whitespace-nowrap text-muted-foreground"
+    >
       {ticks.map((t, i) => (
         <span
           key={t}
-          className={cn("absolute top-0", i === 0 ? "translate-x-0" : i === ticks.length - 1 ? "-translate-x-full" : "-translate-x-1/2")}
+          className={cn(
+            "absolute top-0",
+            i === 0 ? "translate-x-0" : i === ticks.length - 1 ? "-translate-x-full" : "-translate-x-1/2",
+          )}
           style={{ left: `${pct(t, min)}%` }}
         >
           {t}
@@ -321,7 +190,7 @@ function SatBar({ lo, hi, you, min }: { lo: number; hi: number; you: number | nu
         />
         {you != null ? (
           <div
-            className="absolute top-1/2 h-5 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink shadow-[0_0_0_2px_#fff]"
+            className="absolute top-1/2 h-5 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink shadow-[0_0_0_2px_var(--surface)]"
             style={{ left: `${pct(you, min)}%` }}
           />
         ) : null}
@@ -331,249 +200,18 @@ function SatBar({ lo, hi, you, min }: { lo: number; hi: number; you: number | nu
   );
 }
 
-export function CompareView({
-  colleges,
-  allOptions,
-  yourSat = null,
-}: {
-  colleges: CompareCollegeProp[];
-  allOptions: CompareOptionProp[];
-  /** The student's own SAT, pinned on each college's range. */
-  yourSat?: number | null;
-}) {
-  const router = useRouter();
-  const [pickSlug, setPickSlug] = React.useState("");
-
-  const selectedSlugs = colleges.map((c) => c.slug);
-  const availableOptions = allOptions.filter(
-    (o) => !selectedSlugs.includes(o.slug),
-  );
-
-  function navigateSlugs(nextSlugs: string[]) {
-    if (nextSlugs.length === 0) {
-      router.push("/colleges/compare?c=none");
-      return;
-    }
-    router.push(`/colleges/compare?c=${encodeURIComponent(nextSlugs.join(","))}`);
-  }
-
-  function handleAdd() {
-    if (!pickSlug || selectedSlugs.length >= 4) return;
-    navigateSlugs([...selectedSlugs, pickSlug]);
-    setPickSlug("");
-  }
-
-  function handleRemove(slug: string) {
-    navigateSlugs(selectedSlugs.filter((s) => s !== slug));
-  }
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <p className="text-[13px] font-medium text-ink-2 tabular-nums">
-          Comparing {colleges.length} of 4 colleges
-        </p>
-        <div className="flex items-center gap-2">
-          <NativeSelect
-            wrapperClassName="flex-1 md:w-[320px] md:flex-none"
-            aria-label="Add college to compare"
-            value={pickSlug}
-            onChange={(e) => setPickSlug(e.target.value)}
-            disabled={colleges.length >= 4 || availableOptions.length === 0}
-          >
-            <option value="">
-              {colleges.length >= 4
-                ? "Max 4 colleges selected"
-                : "Select a college to add..."}
-            </option>
-            {availableOptions.map((o) => (
-              <option key={o.slug} value={o.slug}>
-                {o.name} ({o.state})
-              </option>
-            ))}
-          </NativeSelect>
-          <Button
-            type="button"
-            variant="secondary"
-            className="shrink-0"
-            disabled={!pickSlug || colleges.length >= 4}
-            onClick={handleAdd}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            Add
-          </Button>
-        </div>
-      </div>
-
-      {colleges.length === 0 ? (
-        <EmptyState
-          art="compare"
-          title="Pick colleges to compare"
-          description="Select up to 4 colleges above or explore US schools to add them side by side."
-          action={
-            <Button asChild variant="secondary">
-              <Link href="/colleges/explore">
-                <Compass className="size-4" aria-hidden="true" />
-                Explore colleges
-              </Link>
-            </Button>
-          }
-        />
-      ) : (
-        <CompareGrid colleges={colleges} onRemove={handleRemove} you={yourSat} />
-      )}
-
-      <p className="text-[13px] text-muted-foreground">
-        Reach, Match and Safety show fit, not your chance of getting in. Confirm details on each college&apos;s own site.
-      </p>
-    </div>
-  );
-}
-
-type LayoutProps = {
-  colleges: CompareCollegeProp[];
-  onRemove: (slug: string) => void;
-  you: number | null;
-  best: Best;
-  min: number;
-};
-
-function CompareGrid({ colleges, onRemove, you }: { colleges: CompareCollegeProp[]; onRemove: (slug: string) => void; you: number | null }) {
-  const best = bestOf(colleges);
-  const min = axisMin(colleges, you);
-  return (
-    <div className="overflow-hidden rounded-[16px] bg-white shadow-[0_0_0_1px_var(--border)]">
-      <CompareColumns colleges={colleges} onRemove={onRemove} you={you} best={best} min={min} />
-      <CompareStack colleges={colleges} onRemove={onRemove} you={you} best={best} min={min} />
-    </div>
-  );
-}
-
-function RemoveButton({ c, onRemove, className }: { c: CompareCollegeProp; onRemove: (slug: string) => void; className?: string }) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      className={cn("size-9 min-h-9 min-w-9 shrink-0 text-muted-foreground", className)}
-      aria-label={`Remove ${c.name} from comparison`}
-      onClick={() => onRemove(c.slug)}
-    >
-      <X className="size-4" aria-hidden="true" />
-    </Button>
-  );
-}
-
-const NUM_LG = "text-[26px] leading-8 font-semibold tracking-[-0.02em] tabular-nums";
-const AID_LG = "text-[20px] leading-7 font-semibold tracking-[-0.01em]";
-const NUM_SM = "text-[20px] leading-7 font-semibold tabular-nums";
-const AID_SM = "text-[17px] leading-6 font-semibold";
-const valueColor = (f: Fact) => (f.tone ? TONE_TEXT[f.tone] : "text-ink");
-
-function ColumnCell({ row, f, you, min }: { row: KeyRow; f: Fact; you: number | null; min: number }) {
-  return (
-    <div role="cell" className="flex min-w-0 flex-col items-start gap-2">
-      {f.value == null ? (
-        NOT_VERIFIED
-      ) : (
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className={cn(row === "aid" ? AID_LG : NUM_LG, valueColor(f))}>{f.value}</span>
-          {f.tag ? <BestTag>{f.tag}</BestTag> : null}
-        </div>
-      )}
-      {f.range ? <SatBar lo={f.range.lo} hi={f.range.hi} you={you} min={min} /> : null}
-      {f.note ? <span className="text-[13px] leading-5 text-muted-foreground">{f.note}</span> : null}
-      {f.verdict ? <span className={cn("text-[13px] leading-5 font-medium", TONE_TEXT[f.verdict.tone])}>{f.verdict.text}</span> : null}
-    </div>
-  );
-}
-
-/* Laptop and tablet: one column per college, the facts down the left. */
-function CompareColumns({ colleges, onRemove, you, best, min }: LayoutProps) {
-  const cols = { "--n": colleges.length } as React.CSSProperties;
-  const grid = "grid gap-x-8 md:grid-cols-[150px_repeat(var(--n),minmax(0,1fr))] lg:grid-cols-[180px_repeat(var(--n),minmax(0,1fr))]";
-  return (
-    <div className="max-md:hidden">
-      <div role="table" aria-label="College comparison" style={cols} className="px-8">
-        <div role="row" className={cn(grid, "items-stretch border-b py-6")}>
-          <span role="columnheader">
-            <span className="sr-only">Fact</span>
-          </span>
-          {colleges.map((c) => (
-            <div role="columnheader" key={c.id} className="relative flex h-full min-w-0 flex-col items-start gap-3 pr-10">
-              <CollegeLogo name={c.name} size={44} />
-              <div className="w-full min-w-0">
-                <Link href={`/colleges/${c.slug}`} className="line-clamp-2 text-[15px] leading-5 font-semibold text-ink no-underline underline-offset-4 hover:underline">
-                  {c.name}
-                </Link>
-                <div className="mt-0.5 truncate text-[13px] font-normal text-muted-foreground">{c.location}</div>
-              </div>
-              {c.fit.category ? <CategoryTag category={c.fit.category} className="mt-auto" /> : <FitPrompt prompt={c.fit.prompt!} className="mt-auto" />}
-              <RemoveButton c={c} onRemove={onRemove} className="absolute -top-1 -right-1" />
-            </div>
-          ))}
-        </div>
-        {KEY_ROWS.map((row) => (
-          <div role="row" key={row} className={cn(grid, "items-start border-b py-7 last:border-b-0")}>
-            <div role="rowheader" className="flex flex-col">
-              <span className="text-[13px] font-medium text-ink-2">{KEY_LABEL[row].label}</span>
-              {KEY_LABEL[row].hint ? <span className="text-[12px] text-muted-foreground">{KEY_LABEL[row].hint}</span> : null}
-              {row === "sat" ? (
-                you != null ? (
-                  <span className="mt-2 inline-flex items-center gap-1.5 text-[12px] text-muted-foreground tabular-nums">
-                    <span aria-hidden="true" className="h-3.5 w-[3px] rounded-full bg-ink" />
-                    You {you}
-                  </span>
-                ) : (
-                  <Link href="/profile" className="mt-2 text-[12px] font-medium text-ink underline underline-offset-4">
-                    Add your SAT
-                  </Link>
-                )
-              ) : null}
-            </div>
-            {colleges.map((c) => (
-              <ColumnCell key={c.id} row={row} f={keyFact(row, c, you, best)} you={you} min={min} />
-            ))}
-          </div>
-        ))}
-      </div>
-      <details className="group border-t">
-        <MoreSummary />
-        <div role="table" aria-label="More details" style={cols} className="px-8 pb-3">
-          {DETAIL_ROWS.map((row) => (
-            <div role="row" key={row.id} className={cn(grid, "items-start border-t py-3.5 text-sm")}>
-              <div role="rowheader" className="text-ink-2">
-                {row.label}
-              </div>
-              {colleges.map((c) => (
-                <div role="cell" key={c.id} className="min-w-0 text-ink">
-                  {row.render(c)}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </details>
-    </div>
-  );
-}
-
-function MoreSummary() {
-  return (
-    <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium text-ink transition-colors select-none hover:bg-surface-2 md:px-8 [&::-webkit-details-marker]:hidden">
-      <span>More details</span>
-      <span className="flex items-center gap-2">
-        <span className="text-[13px] font-normal text-muted-foreground max-sm:hidden">Aid forms, essays, English, deadlines</span>
-        <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
-      </span>
-    </summary>
-  );
-}
-
 const shortName = (c: CompareCollegeProp) => c.shortName || c.name;
 
 /* Phone: every college's SAT range on one shared axis, with your score as one dashed line. */
-function SatChart({ colleges, you, min }: { colleges: CompareCollegeProp[]; you: number | null; min: number }) {
+function SatChart({
+  colleges,
+  you,
+  min,
+}: {
+  colleges: CompareCollegeProp[];
+  you: number | null;
+  min: number;
+}) {
   const withData = colleges.filter((c) => c.sat25 != null && c.sat75 != null);
   const k = you == null ? 0 : withData.filter((c) => you >= (c.sat25 as number)).length;
   const ticks = ticksFor(min);
@@ -601,7 +239,14 @@ function SatChart({ colleges, you, min }: { colleges: CompareCollegeProp[]; you:
             {ticks.map((t, i) => (
               <span
                 key={t}
-                className={cn("absolute top-0", i === 0 ? "translate-x-0" : i === ticks.length - 1 ? "-translate-x-full" : "-translate-x-1/2")}
+                className={cn(
+                  "absolute top-0",
+                  i === 0
+                    ? "translate-x-0"
+                    : i === ticks.length - 1
+                      ? "-translate-x-full"
+                      : "-translate-x-1/2",
+                )}
                 style={{ left: `${pct(t, min)}%` }}
               >
                 {t}
@@ -617,7 +262,7 @@ function SatChart({ colleges, you, min }: { colleges: CompareCollegeProp[]; you:
                 <li key={c.id} className="grid grid-cols-[104px_1fr] items-center gap-3">
                   <div className="min-w-0">
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <CollegeLogo name={c.name} size={20} />
+                      <CollegeLogo name={c.name} slug={c.slug} size={20} />
                       <span className="truncate text-[13px] font-medium text-ink">{shortName(c)}</span>
                     </div>
                     {has ? (
@@ -627,7 +272,11 @@ function SatChart({ colleges, you, min }: { colleges: CompareCollegeProp[]; you:
                     ) : null}
                   </div>
                   {has ? (
-                    <div role="img" aria-label={satLabel(c.sat25 as number, c.sat75 as number, you)} className="relative h-2">
+                    <div
+                      role="img"
+                      aria-label={satLabel(c.sat25 as number, c.sat75 as number, you)}
+                      className="relative h-2"
+                    >
                       <div className="absolute inset-0 rounded-full bg-track" />
                       <div
                         className="absolute inset-y-0 rounded-full bg-brand"
@@ -638,7 +287,9 @@ function SatChart({ colleges, you, min }: { colleges: CompareCollegeProp[]; you:
                       />
                     </div>
                   ) : (
-                    <span className="text-[12px] text-muted-foreground">{c.testPolicy === "TEST_BLIND" ? "Test-blind" : en.brand.notVerified}</span>
+                    <span className="text-[12px] text-muted-foreground">
+                      {c.testPolicy === "TEST_BLIND" ? "Test-blind" : en.brand.notVerified}
+                    </span>
                   )}
                 </li>
               );
@@ -670,81 +321,550 @@ function SatChart({ colleges, you, min }: { colleges: CompareCollegeProp[]; you:
     </>
   );
 }
+type College = CompareCollegeProp;
+type Row = {
+  label: string;
+  value: (c: College) => string | null;
+  rank?: (c: College) => number | null;
+  best?: "Highest" | "Lowest";
+  note?: string;
+};
+const amount = (n: number | null) => (n == null ? null : money(n));
+function afterAid(c: College) {
+  const full = costOf(c);
+  return c.award == null || full == null ? null : Math.max(0, full - c.award);
+}
+function graduation(c: College) {
+  const rate = frac(c.graduationRate);
+  return rate == null ? null : Math.round(rate * 100);
+}
+const groups: { title: string; rows: Row[] }[] = [
+  {
+    title: "Your fit",
+    rows: [
+      { label: "Admission fit", value: (c) => c.fit.category ?? c.fit.prompt },
+      {
+        label: "SAT middle 50%",
+        value: (c) =>
+          c.sat25 != null && c.sat75 != null
+            ? `${c.sat25}–${c.sat75}`
+            : c.testPolicy === "TEST_BLIND"
+              ? "Test-blind"
+              : null,
+      },
+    ],
+  },
+  {
+    title: "Cost",
+    rows: [
+      {
+        label: "Cost per year",
+        note: "Before aid",
+        value: (c) => amount(costOf(c)),
+        rank: costOf,
+        best: "Lowest",
+      },
+      {
+        label: "Average aid",
+        note: "International recipients",
+        value: (c) => amount(c.award),
+        rank: (c) => c.award,
+        best: "Highest",
+      },
+      {
+        label: "Estimated after aid",
+        note: "Using average awards. Your aid may differ.",
+        value: (c) => amount(afterAid(c)),
+        rank: afterAid,
+        best: "Lowest",
+      },
+      { label: "Aid policy", note: "International students", value: (c) => formatAidPolicy(c.intlAidPolicy) },
+      { label: "Meets full need", value: (c) => formatBool(c.meetsFullNeedIntl) },
+      { label: "ISFAA accepted", value: (c) => formatBool(c.isfaaAccepted) },
+      {
+        label: "CSS Profile",
+        value: (c) =>
+          c.cssProfileRequired === null
+            ? null
+            : !c.cssProfileRequired
+              ? "Not required"
+              : c.cssFeeWaiverAvailable
+                ? "Required, waiver available"
+                : "Required",
+      },
+    ],
+  },
+  {
+    title: "Getting in",
+    rows: [
+      { label: "Admit rate", value: (c) => admitText(c.admitRate, c.openAdmission) },
+      { label: "SAT policy", value: (c) => formatTestPolicy(c.testPolicy) },
+      { label: "English test", value: (c) => c.englishSummary },
+      { label: "Applies through", value: (c) => formatPlatform(c.platform) },
+      { label: "Extra essays", value: (c) => c.supplementCount?.toString() ?? null },
+      { label: "Deadline", value: (c) => c.earliestDeadline },
+    ],
+  },
+  {
+    title: "Studying",
+    rows: [
+      { label: "Undergraduates", value: (c) => c.undergradCount?.toLocaleString("en-US") ?? null },
+      {
+        label: "Student to faculty",
+        value: (c) => (c.studentFacultyRatio ? `${c.studentFacultyRatio} to 1` : null),
+      },
+      { label: "Popular majors", value: (c) => c.popularMajors.join(", ") || null },
+    ],
+  },
+  {
+    title: "Life after",
+    rows: [
+      {
+        label: "Graduation rate",
+        note: "Within 6 years",
+        value: (c) => (graduation(c) == null ? null : graduation(c) + "%"),
+        rank: graduation,
+        best: "Highest",
+      },
+      {
+        label: "Median earnings",
+        note: "10 years after starting",
+        value: (c) => amount(c.medianEarnings10yr),
+        rank: (c) => c.medianEarnings10yr,
+        best: "Highest",
+      },
+    ],
+  },
+];
 
-/* Phone: no sideways scrolling. Each fact is a short list, one college per line. */
-function CompareStack({ colleges, onRemove, you, best, min }: LayoutProps) {
+function Scales() {
+  const id = React.useId();
   return (
-    <div className="md:hidden">
-      <ul className="flex flex-col divide-y px-4 py-1">
-        {colleges.map((c) => (
-          <li key={c.id} className="flex items-center gap-3 py-3">
-            <CollegeLogo name={c.name} size={32} />
-            <div className="min-w-0 flex-1">
-              <Link href={`/colleges/${c.slug}`} className="block truncate text-[15px] leading-5 font-semibold text-ink no-underline">
-                {shortName(c)}
-              </Link>
-              <div className="truncate text-[13px] text-muted-foreground">{c.location}</div>
+    <svg aria-hidden="true" viewBox="0 0 240 130" className="w-56 max-w-full">
+      <defs>
+        <linearGradient id={id} x1="0" x2="0.7" y1="0" y2="1">
+          <stop stopColor="var(--color-brand-tint)" />
+          <stop offset=".52" stopColor="var(--brand)" />
+          <stop offset="1" stopColor="var(--brand-deep)" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="120" cy="111" rx="88" ry="6" fill="var(--ink)" opacity=".06" />
+      <path
+        d="M24 88 Q72 -14 185 26 Q218 34 218 79 Q209 116 104 107 Q15 108 24 88"
+        className="fill-brand-tint"
+        opacity=".6"
+      />
+      <g stroke="var(--ink)" strokeLinecap="round" fill="none">
+        <path d="M120 26V98 M103 102H137 M92 110H148" strokeWidth="8" />
+        <path d="M47 46L193 30" strokeWidth="5" />
+        <path d="M28 85L57 45L86 85Z M154 71L183 31L212 71Z" strokeWidth="2" strokeLinejoin="round" />
+      </g>
+      <g fill={`url(#${id})`}>
+        <path d="M25 84H89C83 110 31 110 25 84 M151 70H215C209 96 157 96 151 70" />
+        <circle cx="120" cy="38" r="11" />
+      </g>
+      <circle cx="120" cy="38" r="4" fill="var(--ink)" />
+    </svg>
+  );
+}
+
+function ListAction({ college }: { college: College }) {
+  const [busy, setBusy] = React.useState(false);
+  const [added, setAdded] = React.useState(false);
+  const router = useRouter();
+  if (college.saved || added)
+    return (
+      <Button asChild variant="secondary">
+        <Link href={"/colleges/" + college.slug}>Open</Link>
+      </Button>
+    );
+  async function add() {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/colleges/list", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collegeId: college.id }),
+      });
+      if (!res.ok) {
+        if ((await res.json()).error === "free_limit_reached") {
+          toast.error("Your list is full", {
+            action: { label: "Edit my list", onClick: () => router.push("/colleges/list") },
+          });
+          return;
+        }
+        throw new Error();
+      }
+      setAdded(true);
+      router.refresh();
+    } catch {
+      toast.error("Couldn’t save this college. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Button variant="secondary" disabled={busy} onClick={add}>
+      Add to list
+    </Button>
+  );
+}
+
+function CompareCell({
+  row,
+  college: c,
+  all,
+  you,
+  min,
+}: {
+  row: Row;
+  college: College;
+  all: College[];
+  you: number | null;
+  min: number;
+}) {
+  const value = row.value(c);
+  if (row.label === "Admission fit") {
+    if (c.fit.category) return <CategoryTag category={c.fit.category} className="shadow-none" />;
+    if (c.fit.prompt) return <FitPrompt prompt={c.fit.prompt} />;
+  }
+  if (row.label === "SAT middle 50%" && c.sat25 != null && c.sat75 != null) {
+    return (
+      <div className="mx-auto flex max-w-[200px] flex-col items-center gap-1">
+        {value}
+        <SatBar lo={c.sat25} hi={c.sat75} you={you} min={min} />
+      </div>
+    );
+  }
+  if (value == null || value === en.brand.notVerified)
+    return <span className="font-normal text-ink-muted">{en.brand.notVerified}</span>;
+  const ranks = row.rank ? all.map(row.rank).filter((n): n is number => n != null) : [];
+  const winner =
+    row.rank &&
+    ranks.length === all.length &&
+    new Set(ranks).size > 1 &&
+    row.rank(c) === (row.best === "Highest" ? Math.max(...ranks) : Math.min(...ranks));
+  return winner ? (
+    <span className="font-semibold">
+      <span data-slot="best-tag" className="mr-1.5 inline-block size-1.5 rounded-full bg-brand align-middle">
+        <span className="sr-only">{row.best} </span>
+      </span>
+      {value}
+    </span>
+  ) : (
+    value
+  );
+}
+
+export function CompareView({
+  colleges,
+  allOptions,
+  yourSat = null,
+}: {
+  colleges: College[];
+  allOptions: CompareOptionProp[];
+  yourSat?: number | null;
+}) {
+  const router = useRouter();
+  const [busy, startTransition] = React.useTransition();
+  const [query, setQuery] = React.useState("");
+  const [open, setOpen] = React.useState(false);
+  const [diff, setDiff] = React.useState(false);
+  const [phone, setPhone] = React.useState(true);
+  const [page, setPage] = React.useState(0);
+  const root = React.useRef<HTMLDivElement>(null);
+  const touch = React.useRef<{ x: number; y: number } | null>(null);
+  const count = colleges.length;
+  const selected = colleges.map((c) => c.slug);
+  const last = Math.max(0, count - 2);
+  const start = phone ? Math.min(page, last) : 0;
+  const shown = phone ? colleges.slice(start, start + 2) : colleges;
+  const min = axisMin(colleges, yourSat);
+  React.useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setPhone(entry.contentRect.width < 760));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  function navigate(slugs: string[]) {
+    setOpen(false);
+    setPage(Math.max(0, slugs.length - 2));
+    startTransition(() =>
+      router.push("/colleges/compare?c=" + (slugs.length ? encodeURIComponent(slugs.join(",")) : "none"), {
+        scroll: false,
+      }),
+    );
+  }
+  function search() {
+    setQuery("");
+    setOpen(true);
+  }
+  const results = open
+    ? allOptions
+        .filter(
+          (c) =>
+            !selected.includes(c.slug) &&
+            [c.name, c.shortName, c.city, c.state, c.slug]
+              .join(" ")
+              .toLowerCase()
+              .includes(query.trim().toLowerCase()),
+        )
+        .slice(0, 50)
+    : [];
+  const active = groups
+    .map((group) => ({
+      ...group,
+      rows: group.rows.filter(
+        (row) =>
+          !diff || count < 2 || new Set(colleges.map((c) => row.value(c) ?? en.brand.notVerified)).size > 1,
+      ),
+    }))
+    .filter((group) => group.rows.length);
+  const grid: React.CSSProperties = {
+    gridTemplateColumns: phone
+      ? "repeat(2,minmax(0,1fr))"
+      : `160px repeat(${Math.max(3, count)},minmax(0,1fr))`,
+  };
+  const add = (
+    <Button variant="secondary" disabled={busy} onClick={search}>
+      Add college
+    </Button>
+  );
+  return (
+    <div ref={root} className="min-w-0 space-y-5 text-ink">
+      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+        <div>
+          <h1 className="text-[28px] font-semibold tracking-tight md:text-[32px]">Compare colleges</h1>
+          <p aria-live="polite" className="mt-1 text-sm text-ink-muted">
+            Comparing {count} of 4 colleges
+          </p>
+        </div>
+        {count >= 2 && (
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
+            Show differences only{" "}
+            <Switch aria-label="Show differences only" checked={diff} onCheckedChange={setDiff} />
+          </label>
+        )}
+      </header>
+      {count === 0 ? (
+        <EmptyState
+          art={<Scales />}
+          title="Put colleges side by side"
+          description="Compare costs, admissions and outcomes at up to four colleges."
+          action={<Button onClick={search}>Add a college</Button>}
+        />
+      ) : (
+        <div
+          role="table"
+          aria-label="College comparison"
+          aria-busy={busy}
+          onTouchStart={(e) => {
+            const t = e.touches[0];
+            touch.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+          }}
+          onTouchEnd={(e) => {
+            const t = e.changedTouches[0],
+              from = touch.current;
+            touch.current = null;
+            if (!from || !phone || !last) return;
+            const dx = t.clientX - from.x;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(t.clientY - from.y) * 1.4)
+              setPage(Math.max(0, Math.min(last, start + (dx < 0 ? 1 : -1))));
+          }}
+        >
+          <div role="rowgroup" className="sticky top-14 z-20 border-y border-line bg-surface">
+            <div role="row" style={grid} className="grid items-stretch">
+              {!phone && (
+                <div role="columnheader" className="flex items-center text-sm font-medium text-ink-muted">
+                  {count === 3 ? add : "College"}
+                </div>
+              )}
+              {shown.map((c) => (
+                <div
+                  role="columnheader"
+                  className="relative flex min-w-0 flex-col items-center gap-1 px-2 py-3 text-center"
+                  key={c.id}
+                >
+                  <CollegeLogo name={c.name} slug={c.slug} size={40} />
+                  <Link
+                    title={c.name}
+                    href={"/colleges/" + c.slug}
+                    className="line-clamp-2 text-sm font-semibold text-ink [overflow-wrap:anywhere] hover:underline"
+                  >
+                    {c.shortName || c.name}
+                  </Link>
+                  <span className="text-xs text-ink-muted">{c.location}</span>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => navigate(selected.filter((s) => s !== c.slug))}
+                    aria-label={`Remove ${c.name} from comparison`}
+                    className="absolute right-0 top-1 grid size-10 cursor-pointer place-items-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-ink"
+                  >
+                    <X aria-hidden className="size-4" />
+                  </button>
+                </div>
+              ))}
+              {count < (phone ? 2 : 3) && (
+                <div
+                  role="columnheader"
+                  className="my-3 grid place-items-center rounded-xl border border-dashed border-line-strong"
+                >
+                  {add}
+                </div>
+              )}
             </div>
-            {c.fit.category ? <CategoryTag category={c.fit.category} className="h-5 px-1.5 text-[12px]" /> : <FitPrompt prompt={c.fit.prompt!} className="shrink-0 text-[12px]" />}
-            <RemoveButton c={c} onRemove={onRemove} className="-mr-1.5" />
-          </li>
-        ))}
-      </ul>
-      {KEY_ROWS.map((row) => (
-        <section key={row} aria-label={KEY_LABEL[row].label} className="border-t px-4 py-6">
-          <h3 className="text-[15px] leading-6 font-semibold text-ink">
-            <span>{KEY_LABEL[row].label}</span>
-            {KEY_LABEL[row].hint ? <span className="font-normal text-muted-foreground"> · {KEY_LABEL[row].hint}</span> : null}
-          </h3>
-          {row === "sat" ? (
-            <SatChart colleges={colleges} you={you} min={min} />
-          ) : (
-            <ul className="mt-3 flex flex-col gap-3">
-              {colleges.map((c) => {
-                const f = keyFact(row, c, you, best);
-                const line2 = f.note ? <span className="truncate text-[12px] leading-4 text-muted-foreground">{f.note}</span> : null;
-                return (
-                  <li key={c.id} className="flex min-h-11 items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <CollegeLogo name={c.name} size={24} />
-                      <div className="flex min-w-0 flex-col gap-0.5">
-                        <span className="truncate text-sm font-medium text-ink">{shortName(c)}</span>
-                        {line2}
-                      </div>
-                    </div>
-                    {f.value == null ? (
-                      <span className="shrink-0 text-right">{NOT_VERIFIED}</span>
-                    ) : (
-                      <span className="flex shrink-0 items-center gap-2">
-                        {f.tag ? <BestTag>{f.tag}</BestTag> : null}
-                        <span className={cn("text-right", row === "aid" ? AID_SM : NUM_SM, valueColor(f))}>{f.value}</span>
+            {phone && count >= 2 && (
+              <div role="row">
+                <div role="cell" aria-colspan={2} className="flex min-h-11 items-center justify-between gap-1 pb-1">
+                  {last > 0 && (
+                    <div role="group" aria-label="Visible colleges" className="flex items-center">
+                      {Array.from({ length: last + 1 }, (_, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          aria-pressed={i === start}
+                          aria-label={`Show colleges ${i + 1} and ${i + 2}`}
+                          onClick={() => setPage(i)}
+                          className="grid size-10 cursor-pointer place-items-center"
+                        >
+                          <span
+                            className={cn(
+                              "h-2 rounded-full motion-safe:transition-all",
+                              i === start ? "w-5 bg-ink" : "w-2 bg-line-strong",
+                            )}
+                          />
+                        </button>
+                      ))}
+                      <span className="text-xs text-ink-muted" aria-live="polite">
+                        {start + 1}–{start + 2} of {count}
                       </span>
+                    </div>
+                  )}
+                  {count < 4 && <div className="ml-auto">{add}</div>}
+                </div>
+              </div>
+            )}
+          </div>
+          {!active.length && (
+            <div role="row">
+              <div role="cell" className="py-6 text-center text-sm text-ink-muted">No differences in the available data.</div>
+            </div>
+          )}
+          {active.map((group) => (
+            <div key={group.title} role="rowgroup" aria-label={group.title}>
+              <div role="row">
+                <h2
+                  role="rowheader"
+                  className="border-b border-line pb-2 pt-6 text-lg font-semibold tracking-tight"
+                >
+                  {group.title}
+                </h2>
+              </div>
+              {group.rows.map((row) => {
+                const sat = row.label === "SAT middle 50%";
+                return (
+                  <div
+                    key={row.label}
+                    role="row"
+                    style={grid}
+                    className="grid min-h-12 items-center gap-y-2 border-b border-line-subtle py-3"
+                  >
+                    <div
+                      role="rowheader"
+                      className={cn("text-[13px] font-medium text-ink-2", phone && "col-span-2")}
+                    >
+                      <span>{row.label}</span>
+                      {row.note && (
+                        <span
+                          className={cn(
+                            "text-xs font-normal text-ink-muted",
+                            phone ? "ml-2" : "mt-0.5 block",
+                          )}
+                        >
+                          {row.note}
+                        </span>
+                      )}
+                      {sat && !phone && (
+                        <div className="mt-1 text-sm text-ink">
+                          {yourSat != null ? (
+                            `You ${yourSat}`
+                          ) : (
+                            <Link className="underline underline-offset-4" href="/profile">
+                              Add your SAT
+                            </Link>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    {phone && sat ? (
+                      <div role="cell" className="col-span-2">
+                        <SatChart colleges={shown} you={yourSat} min={min} />
+                      </div>
+                    ) : (
+                      shown.map((c) => (
+                        <div
+                          key={c.id}
+                          role="cell"
+                          className="min-w-0 px-2 text-center text-sm font-medium tabular-nums [overflow-wrap:anywhere]"
+                        >
+                          <CompareCell college={c} all={colleges} row={row} you={yourSat} min={min} />
+                        </div>
+                      ))
                     )}
-                  </li>
+                  </div>
                 );
               })}
-            </ul>
-          )}
-        </section>
-      ))}
-      <details className="group border-t">
-        <MoreSummary />
-        <div className="flex flex-col px-4 pb-4">
-          {DETAIL_ROWS.map((row) => (
-            <div key={row.id} className="border-t py-3">
-              <div className="text-[13px] font-medium text-ink-2">{row.label}</div>
-              <ul className="mt-1.5 flex flex-col gap-1">
-                {colleges.map((c) => (
-                  <li key={c.id} className="flex justify-between gap-3 text-sm">
-                    <span className="min-w-0 truncate text-muted-foreground">{shortName(c)}</span>
-                    <span className="text-right text-ink">{row.render(c)}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
           ))}
+          <div role="row" className="grid py-5" style={grid}>
+            {!phone && (
+              <span role="rowheader" className="self-center text-sm text-ink-muted">
+                My list
+              </span>
+            )}
+            {shown.map((c) => (
+              <div key={c.id} role="cell" className="text-center">
+                <ListAction college={c} />
+              </div>
+            ))}
+          </div>
         </div>
-      </details>
+      )}
+      <Sheet open={open} onOpenChange={setOpen} title="Add a college">
+        <Input
+          aria-label="Search colleges"
+          placeholder="College, city or state"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {results.length === 0 ? (
+          <p className="py-6 text-sm text-ink-muted">No colleges match your search.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line-subtle">
+            {results.map((c) => (
+              <li key={c.slug}>
+                <button
+                  type="button"
+                  data-slug={c.slug}
+                  disabled={busy}
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-lg py-3 text-left text-sm hover:bg-surface-2"
+                  onClick={() => navigate([...selected, c.slug])}
+                >
+                  <CollegeLogo name={c.name} slug={c.slug} size={32} />
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
+                    <span className="block font-medium">{c.name}</span>
+                    <span className="text-xs text-ink-muted">
+                      {c.city}, {c.state}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Sheet>
     </div>
   );
 }

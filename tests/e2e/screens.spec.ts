@@ -132,8 +132,8 @@ async function ONBOARDING({ page }: { page: Page }) {
   await page.waitForLoadState("networkidle").catch(() => {});
   await page.goto("/colleges/compare");
   await shoot(page, "app-compare-with-sat");
-  // The lower half of the page (aid row, More details) for design review.
-  await page.getByText("More details").locator("visible=true").first().scrollIntoViewIfNeeded().catch(() => {});
+  // The lower comparison groups for design review.
+  await page.getByText("Life after").locator("visible=true").first().scrollIntoViewIfNeeded().catch(() => {});
   await page.waitForTimeout(400);
   await page.screenshot({ path: dir(page, "app-compare-with-sat-lower"), animations: "disabled" });
   const c = new Client({ connectionString: process.env.DATABASE_URL });
