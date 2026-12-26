@@ -90,7 +90,11 @@ export async function getListForUser(userId: string) {
       where: { userId },
       orderBy: [{ position: "asc" }, { createdAt: "asc" }],
       include: {
-        college: { select: { id: true, slug: true, name: true, shortName: true, city: true, state: true, admitRate: true } },
+        college: { select: { id: true, slug: true, name: true, shortName: true, city: true, state: true, admitRate: true,
+          control: true, tuition: true, tuitionInState: true, booksSupplies: true,
+          costOfAttendance: true, roomBoardOnCampus: true,
+          aid: { select: { avgIntlAwardUsd: true, intlAidPolicy: true, meritAidIntl: true } },
+          applications: { where: { userId }, select: { id: true } }, } },
         round: true,
       },
     }),
