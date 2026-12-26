@@ -7,11 +7,12 @@ async function replaceReminders(
   deadlineId: string,
   userId: string,
   dueAt: Date,
+  db: Pick<typeof prisma, "reminder"> = prisma,
 ) {
-  await prisma.reminder.deleteMany({ where: { deadlineId, sentAt: null } });
+  await db.reminder.deleteMany({ where: { deadlineId, sentAt: null } });
   const times = reminderTimes(dueAt, new Date(), REMINDER_OFFSETS);
   if (times.length === 0) return;
-  await prisma.reminder.createMany({
+  await db.reminder.createMany({
     data: times.map((scheduledFor) => ({
       deadlineId,
       userId,
@@ -133,26 +134,49 @@ export async function listDeadlines(userId: string) {
   return prisma.deadline.findMany({
     where: { userId },
     orderBy: { dueAt: "asc" },
-    include: { college: { select: { slug: true } } },
+    include: { college: { select: { id: true, name: true, slug: true } } },
   });
 }
 
+type CustomDeadline = {
+  title: string;
+  dueAt: Date;
+  sourceTimeZone: string;
+  collegeId?: string | null;
+};
+
 export async function createCustomDeadline(
   userId: string,
-  input: { title: string; dueAt: Date; sourceTimeZone: string },
+  input: CustomDeadline & { completed?: boolean },
 ) {
-  const deadline = await prisma.deadline.create({
-    data: {
-      userId,
-      title: input.title,
-      category: "custom",
-      dueAt: input.dueAt,
-      timeRule: "APPLICANT_LOCAL",
-      sourceTimeZone: input.sourceTimeZone,
-    },
+  return prisma.$transaction(async (tx) => {
+    const deadline = await tx.deadline.create({
+      data: {
+        userId,
+        title: input.title,
+        category: "custom",
+        dueAt: input.dueAt,
+        timeRule: "APPLICANT_LOCAL",
+        sourceTimeZone: input.sourceTimeZone,
+        collegeId: input.collegeId,
+        completed: input.completed,
+      },
+    });
+    await replaceReminders(deadline.id, userId, input.dueAt, tx);
+    return deadline;
   });
-  await replaceReminders(deadline.id, userId, input.dueAt);
-  return deadline;
+}
+
+export async function editCustomDeadline(userId: string, id: string, input: CustomDeadline) {
+  return prisma.$transaction(async (tx) => {
+    const result = await tx.deadline.updateMany({
+      where: { id, userId, category: "custom" },
+      data: input,
+    });
+    if (!result.count) return false;
+    await replaceReminders(id, userId, input.dueAt, tx);
+    return true;
+  });
 }
 
 export async function setDeadlineCompleted(
