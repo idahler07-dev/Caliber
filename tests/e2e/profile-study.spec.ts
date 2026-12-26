@@ -5,14 +5,15 @@ test.use({ storageState: STORAGE });
 
 test("profile sections preserve unsaved fields while moving between steps", async ({ page }) => {
   await page.goto("/profile");
-  await page.locator('a[href="#academics"]').first().click();
+  await page.getByRole("navigation", { name: "Profile sections" }).locator('a[href="#academics"]').click();
   await page.locator("#prof-school").fill("Example Academy");
-  await page.getByRole("link", { name: "Next section" }).click();
+  await page.getByRole("link", { name: "Skip", exact: true }).click();
   await expect(page.locator("#prof-sat-status")).toBeVisible();
   await page.goBack();
   await expect(page.locator("#prof-school")).toHaveValue("Example Academy");
-  await page.getByRole("link", { name: "All sections" }).click();
-  await page.locator('a[href="#honors"]').first().click();
+  await page.getByRole("link", { name: "Back to profile" }).click();
+  await page.getByRole("navigation", { name: "Profile sections" }).locator('a[href="#honors"]').click();
+  await page.getByRole("button", { name: "Add award" }).click();
   await expect(page.locator("#honor-title")).toBeVisible();
 });
 
@@ -32,7 +33,7 @@ test("official section scores preview a valid total without submitting", async (
 test("saving two consecutive profile steps keeps the new section after refresh", async ({ page }) => {
   await page.route("**/api/profile", (route) => route.fulfill({ json: { ok: true } }));
   await page.goto("/profile#academics");
-  const save = page.getByRole("button", { name: "Save & continue" });
+  const save = page.getByRole("button", { name: "Save and continue" });
   await expect(page.locator("#prof-school")).toBeVisible();
   await save.click();
   await expect(page.locator("#prof-sat-status")).toBeVisible();

@@ -15,8 +15,8 @@ export async function getCurrentUser() {
       profile: true,
       grades: true,
       testScores: true,
-      activities: true,
-      honors: true,
+      activities: { orderBy: [{position:"asc"},{createdAt:"asc"},{id:"asc"}] },
+      honors: { orderBy: [{position:"asc"},{createdAt:"asc"},{id:"asc"}] },
       preference: true,
       subscription: true,
       _count: {

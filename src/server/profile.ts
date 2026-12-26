@@ -252,6 +252,7 @@ export async function addActivity(userId: string, input: ActivityCreateInput) {
         limit: MAX_ACTIVITIES,
       };
     }
+    const last = await tx.activity.aggregate({where:{userId},_max:{position:true}});
     const activity = await tx.activity.create({
       data: {
         userId,
@@ -262,7 +263,7 @@ export async function addActivity(userId: string, input: ActivityCreateInput) {
         description: input.description || null,
         hoursPerWeek: input.hoursPerWeek ?? null,
         weeksPerYear: input.weeksPerYear ?? null,
-        position: count,
+        position: (last._max.position ?? -1)+1,
       },
     });
     return { ok: true as const, activity };
@@ -287,13 +288,14 @@ export async function addHonor(userId: string, input: HonorCreateInput) {
         limit: MAX_HONORS,
       };
     }
+    const last = await tx.honor.aggregate({where:{userId},_max:{position:true}});
     const honor = await tx.honor.create({
       data: {
         userId,
         title: input.title,
         level: input.level || null,
         gradeLevel: input.gradeLevel || null,
-        position: count,
+        position: (last._max.position ?? -1)+1,
       },
     });
     return { ok: true as const, honor };
@@ -305,4 +307,36 @@ export async function deleteHonor(userId: string, id: string) {
     where: { id, userId },
   });
   return deleted.count > 0;
+}
+
+export const entrySchema = z.discriminatedUnion("kind", [activityCreateSchema,honorCreateSchema]);
+export const editEntrySchema = z.object({section:z.literal("entry"),id:z.string().min(1).max(64),entry:entrySchema});
+export const moveEntrySchema = z.object({section:z.literal("move"),id:z.string().min(1).max(64),kind:z.enum(["activity","honor"]),direction:z.enum(["up","down"])});
+
+export async function editEntry(userId:string,{id,entry}:z.infer<typeof editEntrySchema>){
+  const where={id,userId};
+  if(entry.kind==="activity"){
+    const {title,role,organization,description,hoursPerWeek,weeksPerYear}=entry;
+    return (await prisma.activity.updateMany({where,data:{title,role,organization,description,hoursPerWeek,weeksPerYear}})).count>0;
+  }
+  const {title,level,gradeLevel}=entry;
+  return (await prisma.honor.updateMany({where,data:{title,level,gradeLevel}})).count>0;
+}
+
+export async function moveEntry(userId:string,{kind,id,direction}:z.infer<typeof moveEntrySchema>){
+  return prisma.$transaction(async tx=>{
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"profile-"+kind+":"+userId}::text))`;
+    const args={where:{userId},orderBy:[{position:"asc" as const},{createdAt:"asc" as const},{id:"asc" as const}],select:{id:true}};
+    const rows=kind==="activity"?await tx.activity.findMany(args):await tx.honor.findMany(args);
+    const from=rows.findIndex(row=>row.id===id);
+    const to=from+(direction==="up"?-1:1);
+    if(from<0||!rows[to])return false;
+    [rows[from],rows[to]]=[rows[to],rows[from]];
+    for(const [position,row] of rows.entries()){
+      const change={where:{id:row.id,userId},data:{position}};
+      if(kind==="activity")await tx.activity.update(change);
+      else await tx.honor.update(change);
+    }
+    return true;
+  });
 }

@@ -65,23 +65,57 @@ test("Home opens the six admissions steps", async ({ page }) => {
   await expect(page.getByRole("region", { name: "My colleges" })).toBeVisible();
 });
 
-test("Profile shows the four-part evaluation, the story check and Common App counters", async ({ page }) => {
-  await page.goto("/profile");
-  const evaluation = page.getByRole("region", { name: "Profile strength" });
-  await expect(evaluation.getByText("/ 100")).toBeVisible();
-  for (const part of ["Academics", "Testing", "Activities & Honors", "Application Readiness"]) {
-    await expect(evaluation.getByText(part, { exact: true })).toBeVisible();
-  }
-  await expect(page.getByRole("region", { name: "Your application's story" })).toBeVisible();
-
-  const role = page.getByLabel("Position / role", { exact: true });
-  if (await role.isVisible()) {
+test("Profile shows the four-part evaluation, the story check and Common App counters", async ({ browser, baseURL }, info) => {
+  const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+  const api = context.request;
+  const created: {kind:string; id:string}[] = [];
+  try {
+    const { csrfToken } = await (await api.get("/api/auth/csrf")).json();
+    const email = `e2e-story-${info.project.name}@caliber.example`;
+    expect((await api.post("/api/auth/callback/demo", { form: { csrfToken, email, callbackUrl: "/home" } })).ok()).toBeTruthy();
+    expect((await api.post("/api/onboarding", {
+      data: { ageConfirmed: true, preferredName: "Sam", country: "Uzbekistan", timeZone: "Asia/Tashkent", onboardingStep: 7 },
+    })).ok()).toBeTruthy();
+    expect((await api.patch("/api/profile", {
+      data:{ section:"academics", gpaScale:"GPA_4", gpaRaw:"3.8", intendedMajor:"Engineering", satStatus:"BOOKED" },
+    })).ok()).toBeTruthy();
+    const page = await context.newPage();
+    await page.goto("/profile");
+    const story = page.getByRole("region", { name: "Your application's story" });
+    await expect(story).toHaveCount(0);
+    for (const title of ["Engineering club", "Math team", "Solar car", "Regional recognition"]) {
+      const kind = created.length === 3 ? "honor" : "activity";
+      const res = await api.post("/api/profile", { data:{kind,title} });
+      expect(res.ok()).toBeTruthy();
+      created.push({kind,id:(await res.json()).id});
+    }
+    expect((await api.patch("/api/profile", { data: {section:"preferences", preferredSize:"SMALL"} })).ok()).toBeTruthy();
+    await page.reload();
+    await expect(page.getByText("Your profile is complete")).toBeVisible();
+    await expect(page.getByRole("link", {name:"See your colleges"})).toHaveAttribute("href","/colleges/list");
+    const evaluation = page.getByRole("region", { name: "Profile strength" });
+    await expect(evaluation.getByText("/ 100")).toBeVisible();
+    for (const part of ["Academics", "Testing", "Activities & Honors", "Application Readiness"]) {
+      await expect(evaluation.getByText(part, { exact: true })).toBeVisible();
+    }
+    await expect(story).toBeVisible();
+    await page.getByRole("navigation",{name:"Profile sections"}).locator('a[href="#activities"]').click();
+    await page.getByRole("button",{name:"Add activity"}).click();
+    const role = page.getByLabel("Position / role", { exact: true });
     await role.fill("Captain");
-    await expect(page.locator("#act-role-count")).toHaveText("7 / 50");
-    await page.getByLabel("Description", { exact: true }).fill("Led 12 students to build a solar car");
+    await expect(page.locator("#act-role-count")).toHaveCount(0);
+    await role.fill("A".repeat(40));
+    await expect(page.locator("#act-role-count")).toHaveText("40 / 50");
+    const description=page.getByLabel("Description", { exact: true });
+    await expect(page.getByText("Starts with what you did")).toHaveCount(0);
+    await description.fill("Led 12 students to build a solar car");
     await expect(page.getByText("Starts with what you did")).toBeVisible();
-    await expect(page.locator("#act-desc-count")).toHaveText("36 / 150");
+    await description.fill("A".repeat(120));
+    await expect(page.locator("#act-desc-count")).toHaveText("120 / 150");
     await expect(page.getByLabel("Organization", { exact: true })).toHaveAttribute("maxlength", "100");
+  } finally {
+    for(const data of created) await api.delete("/api/profile",{data});
+    await context.close();
   }
 });
 
