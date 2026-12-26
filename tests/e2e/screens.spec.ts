@@ -128,7 +128,7 @@ async function ONBOARDING({ page }: { page: Page }) {
     .catch(() => {});
   await shoot(page, "onboarding-9-recap");
   // This student has an SAT score, so Compare shows the "You" pin on each college's range.
-  await page.getByRole("button", { name: /Show my colleges/ }).click({ timeout: 5000 }).catch(() => {});
+  await page.getByRole("button", { name: /Go to my plan/ }).click({ timeout: 5000 }).catch(() => {});
   await page.waitForLoadState("networkidle").catch(() => {});
   await page.goto("/colleges/compare");
   await shoot(page, "app-compare-with-sat");

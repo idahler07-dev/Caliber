@@ -11,12 +11,13 @@
  * background after every step (reload and carry on), and finishing through POST /api/onboarding.
  */
 import * as React from "react";
+import { CollegePreview, type CollegePreviewRow } from "./college-preview";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, type Variants } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, type Variants } from "motion/react";
 import { useReducedMotion } from "@/components/ui/use-reduced-motion";
 import type { BudgetBand, SatStatus } from "@/generated/prisma/client";
-import { ArrowLeft, ArrowRight, Book, Calendar, Check, CheckCircle, Clock, File, Globe, GraduationCap, Minus, Plus, Wallet } from "@/components/ui/icons";
+import { Book, Calendar, Check, CheckCircle, Clock, File, Globe, GraduationCap, Minus, Plus, Wallet } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/c-ring";
 import { Checkbox, FieldError, Input, Kbd, Label } from "@/components/ui/controls";
@@ -39,6 +40,7 @@ export type InitialOnboardingData = {
   budgetBand: BudgetBand | "";
   intendedMajor: string;
   satStatus: SatStatus | "";
+  satTestDate: string;
   satTakenScore: string;
   onboardingStep: number;
 };
@@ -106,7 +108,7 @@ function guessCountry(): string | undefined {
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (TZ[tz]) return TZ[tz];
-    const region = navigator.languages?.map((l) => l.split("-")[1]).find((r) => r && r.length === 2 && r !== "US");
+    const region = navigator.languages?.map((l) => l.split("-").at(-1)?.toUpperCase()).find((r) => r && r.length === 2 && allCountries().some((c)=>c.code===r));
     return region && allCountries().some((c) => c.code === region) ? region : undefined;
   } catch {
     return undefined;
@@ -181,7 +183,7 @@ const QUESTIONS: Q[] = [
     options: () => startYears().map((y) => `Fall ${y}`),
     meta: (a) => {
       const fit = startFor(a.grade);
-      return Object.fromEntries(startYears().map((y) => [`Fall ${y}`, { icon: <span className={OPT_ICON}><Calendar /></span>, line: y === fit ? `Fits ${a.grade === "In college" ? "a transfer" : a.grade}` : undefined }]));
+      return Object.fromEntries(startYears().map((y) => [`Fall ${y}`, { line: y === fit ? `Fits ${a.grade === "In college" ? "a transfer" : a.grade}` : undefined }]));
     },
     beat: () => "nod",
   },
@@ -204,7 +206,7 @@ const QUESTIONS: Q[] = [
     key: "budget",
     step: 4,
     ask: () => "How much can your family pay each year?",
-    hint: () => "For everything: tuition, housing and food. This stays private and helps me find aid.",
+    hint: () => "Include tuition, housing and food. Only you can see this.",
     options: () => BUDGET.map(([, l]) => l),
     meta: (a) => Object.fromEntries(BUDGET.map(([band, l]) => [l, { line: a.country ? (formatLocalBudgetRange(band, a.country) ?? undefined) : undefined }])),
     beat: () => "nod",
@@ -213,7 +215,7 @@ const QUESTIONS: Q[] = [
     key: "major",
     step: 5,
     ask: () => "What do you want to study?",
-    hint: () => "It's fine to change your mind. Most students do.",
+    hint: () => "You can change this later. Only you can see this.",
     search: { label: "Search for a subject", placeholder: "Search subjects, or type your own", find: findMajors, free: (q) => `Use “${q}”` },
     options: () => ["Computer science", "Business", "Biology", "Economics", "Not sure yet"],
     beat: (v) => (v === "Not sure yet" ? "nod" : "greet"),
@@ -290,6 +292,7 @@ function answersFrom(i: InitialOnboardingData): A {
   if (i.budgetBand) a.budget = labelOfBand(i.budgetBand);
   if (i.intendedMajor) a.major = i.intendedMajor;
   if (i.satStatus) a.sat = i.satStatus === "TAKEN" ? "Yes" : i.satStatus === "BOOKED" ? "It's booked" : "Not yet";
+  if (i.satTestDate) a.date = i.satTestDate;
   if (i.satTakenScore) a.score = i.satTakenScore;
   return a;
 }
@@ -310,7 +313,7 @@ function payloadFrom(a: A, age: boolean, step: number) {
     ...(given(a, "country") ? { country: a.country } : {}),
     ...(band ? { budgetBand: band } : {}),
     ...(given(a, "major") ? { intendedMajor: a.major } : {}),
-    ...(sat ? { satStatus: sat } : {}),
+    ...(sat ? { satStatus: sat, satTestDate: sat === "BOOKED" && a.date ? a.date : null } : {}),
     timeZone,
     satTakenScore: sat === "TAKEN" && Number.isInteger(score) && score >= 400 && score <= 1600 ? score : null,
     onboardingStep: step,
@@ -335,7 +338,7 @@ function ChoiceList({ name, options, picked, onPick, onLook, meta, layout, lineF
   // letter keys: press A, B, C… to answer (not while typing in a field)
   React.useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest?.("input, textarea, [role=slider], [role=checkbox]")) return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest?.("input, textarea, [role=slider], [role=checkbox]")) return;
       const n = e.key.toLowerCase().charCodeAt(0) - 97;
       if (e.key.length === 1 && n >= 0 && n < options.length) onPick(options[n]!);
     };
@@ -358,22 +361,22 @@ function ChoiceList({ name, options, picked, onPick, onLook, meta, layout, lineF
     cn(
       "outline-none shadow-[0_0_0_1px_var(--border)] transition-[background-color,box-shadow,transform] duration-150",
       "hover:shadow-[0_0_0_1px_rgba(23,23,23,.28)] focus-visible:shadow-[0_0_0_2px_var(--ink),0_0_0_5px_rgba(23,23,23,.08)]",
-      on && "shadow-[0_0_0_1.5px_var(--cal-strong)] hover:shadow-[0_0_0_1.5px_var(--cal-strong)]",
+      on && "shadow-[0_0_0_1.5px_var(--ink)] hover:shadow-[0_0_0_1.5px_var(--ink)]",
     );
 
   if (layout === "tiles")
     // grade as a row of tiles, with one line under it that says what the answer means
     return (
       <div className="flex flex-col gap-3">
-        <div role="radiogroup" aria-label={name} className="grid grid-cols-6 gap-2 max-sm:grid-cols-3">
+        <div role="radiogroup" aria-label={name} className="grid grid-cols-4 gap-2.5">
           {options.map((o) => {
             const on = picked === o;
-            const [a, b] = o.startsWith("Grade ") ? ["Grade", o.slice(6)] : o === "Gap year" ? ["After school", "Gap year"] : o === "In college" ? ["Transfer", "College"] : ["", o];
-            const word = !/^\d+$/.test(b!);
+            const grade=o.startsWith("Grade ");
             return (
-              <motion.button key={o} variants={RISE} type="button" role="radio" aria-checked={on} aria-label={o} data-choice={o} whileTap={{ scale: 0.97 }} {...hand(o)} className={cn("flex h-[88px] flex-col items-center justify-center gap-1 rounded-[18px] bg-white px-1 text-center text-ink max-sm:h-20", ring(on))}>
-                <span className="text-caption font-medium text-muted-foreground">{a}</span>
-                <span className={cn("font-semibold tracking-[-.02em] tabular-nums", word ? "text-body leading-5" : "text-[26px] leading-8 max-sm:text-[22px] max-sm:leading-7")}>{b}</span>
+              <motion.button key={o} variants={RISE} type="button" role="radio" aria-checked={on} aria-label={o==="In college"?"Transfer":o} data-choice={o} whileTap={{ scale: 0.97 }} {...hand(o)} className={cn("relative flex flex-col items-center justify-center gap-1 rounded-xl bg-white py-3 text-ink",!grade && "col-span-2 min-h-[58px]", ring(on))}>
+                {grade && <span className="text-xs font-medium text-ink-2">Grade</span>}
+                <span className={cn("font-semibold tracking-tight", grade ? "text-2xl tabular-nums" : "text-base")}>{grade ? o.slice(6) : o === "In college" ? "Transfer" : o}</span>
+                {on && <Check aria-hidden className="absolute right-1 top-1 size-3" bold />}
               </motion.button>
             );
           })}
@@ -401,7 +404,7 @@ function ChoiceList({ name, options, picked, onPick, onLook, meta, layout, lineF
             data-choice={o}
             {...hand(o)}
             whileTap={{ scale: 0.985 }}
-            className={cn("group/opt flex items-center gap-3.5 rounded-[18px] bg-white pr-4 pl-3 text-left text-ink", m?.line ? "min-h-[64px] py-2.5" : "h-[58px] max-sm:h-14", ring(on))}
+            className={cn("group/opt flex min-h-[60px] items-center gap-3 rounded-xl bg-white px-3 py-2 text-left text-ink", ring(on))}
           >
             {m?.icon ? (
               <span aria-hidden className="grid w-8 shrink-0 place-items-center">
@@ -411,8 +414,8 @@ function ChoiceList({ name, options, picked, onPick, onLook, meta, layout, lineF
               <span
                 aria-hidden
                 className={cn(
-                  "grid size-8 shrink-0 place-items-center rounded-[10px] text-label font-semibold transition-colors duration-150",
-                  on ? "bg-cal-strong text-white" : "bg-muted text-ink-2 group-hover/opt:bg-ink group-hover/opt:text-white",
+                  "hidden lg:grid size-8 shrink-0 place-items-center rounded-[10px] text-label font-semibold transition-colors duration-150",
+                  on ? "bg-ink text-white" : "bg-muted text-ink-2 group-hover/opt:bg-ink group-hover/opt:text-white",
                 )}
               >
                 {String.fromCharCode(65 + n)}
@@ -427,7 +430,7 @@ function ChoiceList({ name, options, picked, onPick, onLook, meta, layout, lineF
               initial={false}
               animate={{ scale: on ? 1 : 0.4, opacity: on ? 1 : 0 }}
               transition={{ type: "spring", stiffness: 600, damping: 28 }}
-              className="grid size-6 place-items-center rounded-full bg-cal-strong text-white"
+              className="grid size-6 place-items-center rounded-full bg-ink text-white"
             >
               <Check className="size-3.5" bold />
             </motion.span>
@@ -493,7 +496,7 @@ function ScorePicker({ min, max, step, bar, start, onDone, onLook }: { min: numb
               <motion.span
                 key={n}
                 aria-hidden
-                className={cn("flex-1 rounded-[5px]", score <= v ? "bg-cal-strong" : "bg-track")}
+                className={cn("flex-1 rounded-[5px]", score <= v ? "bg-ink" : "bg-track")}
                 initial={false}
                 animate={{ height: `${28 + (n / (bars - 1)) * 72}%`, opacity: v - score < bar && score <= v ? 1 : score < v ? 0.75 : 1 }}
                 transition={{ type: "spring", stiffness: 500, damping: 32 }}
@@ -510,7 +513,7 @@ function ScorePicker({ min, max, step, bar, start, onDone, onLook }: { min: numb
       <motion.div variants={RISE}>
         <Button size="lg" className="w-full" onClick={() => onDone(v)}>
           Continue
-          <ArrowRight />
+
         </Button>
       </motion.div>
     </div>
@@ -524,7 +527,7 @@ function Steps({ at, total }: { at: number; total: number }) {
       {Array.from({ length: total }, (_, n) => (
         <span key={n} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-track">
           <motion.span
-            className="absolute inset-0 origin-left rounded-full bg-cal-strong"
+            className="absolute inset-0 origin-left rounded-full bg-ink"
             initial={false}
             animate={{ scaleX: n <= at ? 1 : 0 }}
             transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1], delay: n === at ? 0.08 : 0 }}
@@ -555,6 +558,15 @@ function PageTitle({ children, hint, refEl, step }: { children: React.ReactNode;
   );
 }
 
+function StudentCard({answers,recap}:{answers:A;recap:boolean}){
+  const fields=[["Grade", given(answers,"grade")==="In college"?"Transfer":given(answers,"grade")?.replace("Grade ","")],["Start",given(answers,"year")],["Subject",given(answers,"major")],["SAT",answers.sat==="Yes"?given(answers,"score")||"Taken":answers.sat==="It's booked"?given(answers,"date")||"Booked":given(answers,"sat")]];
+  return <motion.section variants={RISE} aria-label="Your student card" className={cn("relative mx-auto mt-2 w-full max-w-[300px] lg:ml-0 rounded-[20px] border border-line bg-surface px-4 pt-5 pb-4", !recap&&"max-lg:hidden")}>
+    <svg aria-hidden viewBox="0 0 86 17" className="absolute top-0 left-1/2 w-20 -translate-x-1/2"><path d="M1 0Q6 0 9 6T19 12H67Q74 12 77 6T85 0" fill="var(--surface-2)" stroke="var(--line)"/><rect x="29" y="3" width="28" height="3" rx="1.5" fill="var(--ink)" opacity=".22"/></svg>
+    <div className="flex gap-3 items-center"><span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-white bg-linear-to-br from-blue-50 to-blue-200 font-semibold ring-1 ring-line">{answers.name?.[0]?.toUpperCase()}</span><div className="min-w-0"><p className="truncate font-semibold">{answers.name}</p><p className="text-xs text-ink-2">{given(answers,"country")}</p></div></div>
+    <dl className="mt-3 grid grid-cols-2 gap-2">{fields.map(([label,value])=><div key={label} className="min-w-0"><dt className="text-xs text-ink-2">{label}</dt><dd className="truncate text-sm font-medium">{value||<span className="mt-2 block h-px max-w-20 bg-line"><span className="sr-only">Not added</span></span>}</dd></div>)}</dl>
+  </motion.section>
+}
+
 export function OnboardingChat({
   initial,
   nextPath = "/home",
@@ -568,8 +580,8 @@ export function OnboardingChat({
   const [age, setAge] = React.useState(initial.ageConfirmed);
   const [step, setStep] = React.useState<Step>(() => {
     const s = Math.max(0, Math.min(RECAP_STEP, initial.onboardingStep));
-    if (s >= RECAP_STEP) return "recap";
-    if (s > 0 && !initial.ageConfirmed) return 0;
+    if (!initial.ageConfirmed || !initial.preferredName.trim()) return 0;
+    if (s >= RECAP_STEP) return "finding";
     const qs = activeQuestions(answersFrom(initial));
     const n = qs.findIndex((q) => q.step === s);
     return n < 0 ? 0 : n;
@@ -581,9 +593,11 @@ export function OnboardingChat({
   const [saving, setSaving] = React.useState(false);
   const [picked, setPicked] = React.useState<string>();
   const [searching, setSearching] = React.useState(false);
-  const [small, setSmall] = React.useState(false);
+  const [colleges,setColleges] = React.useState<CollegePreviewRow[]>([]);
+  const [previewFailed,setPreviewFailed]=React.useState(false);
+  const [date,setDate]=React.useState(initial.satTestDate);
   const heading = React.useRef<HTMLHeadingElement>(null);
-  const cal = useCalStage(small ? 92 : 120);
+  const cal = useCalStage(88);
   const reduced = useReducedMotion();
   const moving = React.useRef(false);
   const ans = React.useRef(answers);
@@ -591,14 +605,6 @@ export function OnboardingChat({
   const ageRef = React.useRef(age);
   ageRef.current = age;
   const QS = activeQuestions(answers);
-
-  React.useEffect(() => {
-    const m = window.matchMedia("(max-width: 639px)");
-    const on = () => setSmall(m.matches);
-    on();
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
 
   const i = typeof step === "number" ? step : QS.length;
   const q = typeof step === "number" ? QS[step] : undefined;
@@ -608,15 +614,18 @@ export function OnboardingChat({
   const opts = base && prev && prev !== SKIP && q?.search && !base.includes(prev) ? [prev, ...base.slice(0, -1)] : base;
 
   // answers are saved in the background after every step, so a reload carries on where you were
+  const pendingSave = React.useRef(Promise.resolve());
   const save = (savedStep: number) => {
-    void fetch("/api/onboarding", {
+    const body=JSON.stringify(payloadFrom(ans.current, ageRef.current, savedStep));
+    pendingSave.current=pendingSave.current.then(async()=>{await fetch("/api/onboarding", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payloadFrom(ans.current, ageRef.current, savedStep)),
-    }).catch(() => {});
+      body,
+    });}).catch(() => {});
   };
 
   const go = (to: Step, d: number) => {
+    window.scrollTo({top:0,behavior:"instant"});
     setDir(d);
     setPicked(undefined);
     setSearching(false);
@@ -663,33 +672,56 @@ export function OnboardingChat({
 
   const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  // Keep Cal in his reserved column even when the next question is taller.
-  const toSummary = async () => {
-    cal.lookAt(null);
-    go("finding", 1);
+  // A resumed recap and a new one both read the current catalog. Preview never completes setup.
+  React.useEffect(() => {
+    if (step !== "finding") return;
+    const controller=new AbortController();
+    const timeout=window.setTimeout(()=>controller.abort(),7000);
+    let active=true;
     cal.setLoading(true);
-    await pause(reduced ? 300 : 1500);
-    cal.setLoading(false);
-    go("recap", 1);
-    moving.current = false;
-  };
+    void (async()=>{
+      try {
+        const response=await fetch("/api/onboarding/preview",{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(payloadFrom(ans.current,ageRef.current,RECAP_STEP)), signal:controller.signal,
+        });
+        if(!response.ok) throw new Error();
+        const data=await response.json();
+        if(active) {
+          setColleges(data.colleges);
+          setPreviewFailed(false);
+        }
+      }catch{
+        if(active){setColleges([]);setPreviewFailed(true);}
+      }finally{
+        if(active){
+          cal.setLoading(false);
+          setStep("recap");
+          moving.current=false;
+        }
+      }
+    })();
+    return ()=>{active=false;clearTimeout(timeout);controller.abort();};
+    // Cal is a mutable animation controller, not a dependency of the search.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[step]);
 
   const answer = async (text: string) => {
     if (!q || moving.current) return;
     moving.current = true;
     quiet.current.forEach(clearTimeout);
     setPicked(text);
-    ans.current = { ...ans.current, [q.key]: text };
+    ans.current = { ...ans.current, [q.key]: text, ...(q.key==="sat" ? {date:text==="It's booked"?date:""}:{}) };
     setAnswers(ans.current);
     const skip = text === SKIP;
     const beat = skip ? "nod" : q.beat(text);
     const last = i === activeQuestions(ans.current).length - 1;
-    if (beat === "load" || (skip && last)) return toSummary();
+    if (beat === "load" || (skip && last)) { cal.lookAt(null); go("finding",1);return; }
 
     const choice = !skip && document.querySelector(`[data-choice="${CSS.escape(text)}"]`);
     cal.lookAt(choice || null);
     void cal.play(beat);
-    await pause(reduced ? 80 : 320);
+    await pause(reduced ? 0 : 250);
     cal.lookAt(null);
     go(i + 1, 1);
     moving.current = false;
@@ -704,7 +736,7 @@ export function OnboardingChat({
       return;
     }
     if (!age) {
-      setNameError(en.onboarding.ageGateRequired);
+      setNameError("Tick the box to continue");
       void cal.play("oops");
       return;
     }
@@ -746,6 +778,7 @@ export function OnboardingChat({
     setSaving(true);
     void cal.play("greet");
     try {
+      await pendingSave.current;
       const res = await fetch("/api/onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -759,6 +792,8 @@ export function OnboardingChat({
       const data = (await res.json().catch(() => ({}))) as { redirectTo?: string };
       router.push(safeNextPath(data.redirectTo, safeNext));
       router.refresh();
+    } catch {
+      setFinishError("Couldn’t save your answers. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -766,36 +801,32 @@ export function OnboardingChat({
 
   const name = given(answers, "name");
   const skipped = Object.keys(SKIP_NAMES).filter((k) => answers[k] === SKIP || !answers[k]);
+  const booked = q?.key==="sat" && (picked??answers.sat)==="It's booked";
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-white">
+    <MotionConfig reducedMotion="user"><div className="flex min-h-dvh flex-col overflow-x-clip bg-white">
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto grid h-16 max-w-[1040px] grid-cols-[auto_1fr_auto] items-center gap-4 px-4">
+        <div className="mx-auto grid h-16 max-w-[1040px] grid-cols-[1fr_minmax(0,2fr)_1fr] items-center gap-2 px-4">
           <div className="flex items-center gap-1">
-            <Link href="/" aria-label="Caliber home" className="grid size-9 place-items-center rounded-[10px] max-sm:hidden">
+            <Link href="/" aria-label="Caliber home" className={cn("grid size-9 place-items-center rounded-[10px]",step!==0 && "max-sm:hidden")}>
               <CaliberMark />
             </Link>
-            <Button variant="ghost" size="sm" onClick={back} disabled={typeof step !== "number" || step === 0} aria-label="Back to the previous question">
-              <ArrowLeft />
-              <span className="max-sm:hidden">Back</span>
-            </Button>
+            {typeof step==="number" && step>0 && <Button variant="ghost" className="min-h-11 px-2" onClick={back}>Back</Button>}
           </div>
           <div className="mx-auto w-full max-w-[420px]">
             <Steps at={seg} total={SEGMENTS.length} />
           </div>
-          <Button variant="ghost" size="sm" onClick={() => void answer(SKIP)} disabled={typeof step !== "number" || step === 0}>
-            Skip
-          </Button>
+          {typeof step==="number" && step>0 && <Button variant="ghost" className="min-h-11 justify-self-end px-2" onClick={() => void answer(SKIP)}>Skip</Button>}
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-[1040px] flex-1 grid-cols-1 content-start gap-x-20 px-5 pt-8 pb-14 sm:pt-12 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:content-center lg:pt-6">
+      <main className="mx-auto grid w-full max-w-[900px] flex-1 grid-cols-1 content-start gap-x-20 px-5 pt-3 pb-12 sm:pt-10 lg:grid-cols-[360px_420px] lg:pt-[clamp(32px,calc(28dvh-64px),260px)]">
         {/* left: Cal and the question */}
         <div className="flex flex-col items-center lg:items-start">
           <div data-cal-lane className="isolate flex w-full justify-center lg:justify-start">
             <CalStage stage={cal} follow={false} title={step === "finding" ? "Cal is finding colleges" : "Cal"} />
           </div>
-          <div className="mt-6 w-full sm:mt-8" aria-live="polite">
+          <div className="mt-3 w-full sm:mt-6" aria-live="polite">
             <AnimatePresence mode="wait" custom={dir} initial={false}>
               <motion.section
                 key={"t" + String(step)}
@@ -813,15 +844,18 @@ export function OnboardingChat({
                 )}
                 {step === "finding" && (
                   <div role="status">
-                    <PageTitle refEl={heading} hint="Checking costs, aid and your chances. This takes a few seconds.">
-                      Finding colleges that fit you
+                    <PageTitle refEl={heading} hint="Looking through the college directory.">
+                      Finding colleges
                     </PageTitle>
                   </div>
                 )}
                 {step === "recap" && (
+                  <>
                   <PageTitle refEl={heading} hint="Here's what I have. You can change it any time in your profile.">
                     {name ? `You're all set, ${name}` : "You're all set"}
                   </PageTitle>
+                  <div className="mt-5"><StudentCard answers={answers} recap /></div>
+                  </>
                 )}
               </motion.section>
             </AnimatePresence>
@@ -829,7 +863,7 @@ export function OnboardingChat({
         </div>
 
         {/* right: the answers */}
-        <div className="mt-7 w-full sm:mt-8 lg:mt-0 lg:self-center">
+        <div className="mt-6 w-full min-w-0 lg:mt-0">
           <AnimatePresence mode="wait" custom={dir} initial={false}>
             <motion.section key={"a" + String(step)} custom={dir} variants={PAGE} initial="enter" animate="center" exit="exit" className="mx-auto flex max-w-[520px] flex-col gap-3 lg:mx-0">
               {q?.search && (
@@ -844,7 +878,14 @@ export function OnboardingChat({
               )}
               {q && opts && !searching && (
                 <>
-                  <ChoiceList name={q.ask(answers)} options={opts} meta={q.meta?.(answers)} layout={q.layout} lineFor={q.key === "grade" ? applyLine : undefined} picked={picked ?? answers[q.key]} onPick={(v) => void answer(v)} onLook={look} />
+                  <ChoiceList name={q.ask(answers)} options={opts} meta={q.meta?.(answers)} layout={q.layout} lineFor={q.key === "grade" ? applyLine : undefined} picked={picked ?? answers[q.key]} onPick={(v) => { if(q.key==="sat" && v==="It's booked") {setPicked(v);return;} void answer(v); }} onLook={look} />
+                  {booked && (
+                    <form className="grid gap-2 rounded-xl bg-surface-2 p-4" onSubmit={(event)=>{event.preventDefault();void answer("It's booked");}}>
+                      <Label htmlFor="sat-test-date">Test date (optional)</Label>
+                      <Input className="min-w-0 w-full" id="sat-test-date" type="date" value={date} onChange={e=>setDate(e.target.value)} />
+                      <Button type="submit" className="min-h-11">Continue</Button>
+                    </form>
+                  )}
                   {!q.meta && !q.layout && !q.search && (
                     <motion.p variants={RISE} className="mt-1 text-caption text-muted-foreground max-sm:hidden">
                       Tip: press <Kbd>A</Kbd> to <Kbd>{String.fromCharCode(64 + opts.length)}</Kbd> to answer.
@@ -889,10 +930,11 @@ export function OnboardingChat({
                   <FieldError id="onboarding-name-err" msg={nameError} />
                   <Button size="lg" type="submit">
                     Continue
-                    <ArrowRight />
+
                   </Button>
                 </motion.form>
               )}
+              {typeof step === "number" && step > 0 && <StudentCard answers={answers} recap={false} />}
               {step === "finding" && (
                 <div className="flex flex-col gap-2.5" aria-hidden>
                   {[0, 1, 2].map((n) => (
@@ -909,6 +951,11 @@ export function OnboardingChat({
               )}
               {step === "recap" && (
                 <>
+                  {colleges.length ? <section className="space-y-3"><h2 className="text-xl font-semibold">{colleges.length===1?"1 college":colleges.length+" colleges"} to start with</h2><CollegePreview colleges={colleges}/></section>
+                  : <p className="text-sm text-ink-2">{previewFailed?"The college directory is unavailable right now. You can explore later.":"Explore the full college directory from your plan."}</p>}
+                  {recapChips(answers).length > 0 && (
+                    <details>
+                      <summary className="cursor-pointer py-3 text-sm font-medium">Edit individual answers</summary>
                   <motion.ul variants={RISE} aria-label="Your answers" className="flex flex-wrap gap-x-5 gap-y-1 max-lg:justify-center">
                     {recapChips(answers).map(([k, icon, text]) => (
                       <li key={k}>
@@ -916,7 +963,7 @@ export function OnboardingChat({
                           type="button"
                           onClick={() => void change(k)}
                           aria-label={`Change ${SKIP_NAMES[k] ?? k}: ${text}`}
-                          className="inline-flex min-h-8 items-center gap-2 rounded-md text-label text-ink-2 underline decoration-transparent underline-offset-4 outline-none transition-colors hover:text-ink hover:decoration-ink/25 focus-visible:ring-2 focus-visible:ring-ink [&_svg]:h-3 [&_svg]:w-[18px]"
+                          className="inline-flex min-h-11 items-center gap-2 rounded-md text-label text-ink-2 underline decoration-transparent underline-offset-4 outline-none transition-colors hover:text-ink hover:decoration-ink/25 focus-visible:ring-2 focus-visible:ring-ink [&_svg]:h-3 [&_svg]:w-[18px]"
                         >
                           {icon}
                           {text}
@@ -924,16 +971,20 @@ export function OnboardingChat({
                       </li>
                     ))}
                   </motion.ul>
+                    </details>
+                  )}
                   {skipped.length > 0 && (
                     <motion.p variants={RISE} className="text-label text-muted-foreground max-lg:text-center">
                       Skipped: {skipped.map((k) => SKIP_NAMES[k]).join(", ")}. You can add {skipped.length === 1 ? "it" : "them"} in your profile.
                     </motion.p>
                   )}
+                  <details>
+                    <summary className="cursor-pointer py-3 text-sm font-medium">Your timeline</summary>
                   <motion.ol data-recap variants={RISE} aria-label="Your plan, from today to college" className="relative flex flex-col rounded-[16px] bg-white px-5 py-2 shadow-[0_0_0_1px_var(--border)]">
                     {planSteps(answers).map((st, n, all) => (
                       <li key={st.title} className="relative flex gap-4 py-3">
                         {n < all.length - 1 && <span aria-hidden className="absolute top-[30px] bottom-[-14px] left-[5px] w-[2px] rounded-full bg-track" />}
-                        <span aria-hidden className={cn("relative mt-1.5 size-3 shrink-0 rounded-full", st.done ? "bg-cal-strong" : "bg-white shadow-[inset_0_0_0_2px_var(--input)]")} />
+                        <span aria-hidden className={cn("relative mt-1.5 size-3 shrink-0 rounded-full", st.done ? "bg-ink" : "bg-white shadow-[inset_0_0_0_2px_var(--input)]")} />
                         <div className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
                           <div className="min-w-0">
                             <div className="text-body font-semibold text-ink">{st.title}</div>
@@ -944,12 +995,12 @@ export function OnboardingChat({
                       </li>
                     ))}
                   </motion.ol>
+                  </details>
                   <FieldError msg={finishError} />
                   <motion.div variants={RISE} className="mt-2 flex flex-col gap-2">
                     <Button ref={cta} size="lg" onClick={() => void finish()} disabled={saving} aria-busy={saving || undefined}>
                       {saving ? <Spinner /> : null}
-                      Show my colleges
-                      {!saving && <ArrowRight />}
+                      Go to my plan
                     </Button>
                     <Button variant="ghost" size="lg" onClick={() => void change("name")} disabled={saving}>
                       Change answers
@@ -961,6 +1012,6 @@ export function OnboardingChat({
           </AnimatePresence>
         </div>
       </main>
-    </div>
+    </div></MotionConfig>
   );
 }
