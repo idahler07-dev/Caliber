@@ -160,7 +160,7 @@ describe("too little to judge", () => {
 });
 
 describe("Compare's deadline", () => {
-  const deadline = async () => (await ComparePage({ searchParams: Promise.resolve({ c: "uiuc" }) })).props.children[1].props.colleges[0].earliestDeadline;
+  const deadline = async () => (await ComparePage({ searchParams: Promise.resolve({ c: "uiuc" }) })).props.colleges[0].earliestDeadline;
 
   it("is the picked round, even when it has passed", async () => {
     given(null);

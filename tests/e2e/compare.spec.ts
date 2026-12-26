@@ -20,20 +20,15 @@ test("shows the colleges asked for, side by side, with the rows a student needs"
   await page.goto(`/colleges/compare?c=${a},${b}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Compare colleges");
   await expect(summary(page)).toHaveText("Comparing 2 of 4 colleges");
-  // The four facts students decide on are always open. Laptop shows columns, phone a list.
-  for (const row of ["Cost per year", "Admit rate", "SAT middle 50%", "Aid for you"]) {
-    await expect(page.getByText(row, { exact: true }).locator("visible=true").first(), row).toBeVisible();
+  for (const row of ["Cost per year", "Estimated after aid", "Admit rate", "SAT middle 50%", "Aid policy"]) {
+    await expect(page.getByText(row, { exact: true }).first(), row).toBeVisible();
   }
-  // Aid is one plain verdict; the old affordability notes under cost are gone.
-  await expect(page.getByText(/^(Likely affordable|Depends on full aid|Budget stretch)$/)).toHaveCount(0);
-  await expect(page.getByText(/^(Aid likely covers it|Only with full aid|Over budget)$/).locator("visible=true").first()).toBeVisible();
+  await expect(page.getByText("Aid likely covers it", { exact: true })).toHaveCount(0);
   // Each college says where it stands, or what is missing to judge it.
   await expect(page.locator('[data-slot="category-tag"], [data-slot="fit-prompt"]').locator("visible=true")).toHaveCount(2);
   // Admit rate is one whole percent, never "1 in N".
   await expect(page.getByText(/^1 in \d+$/)).toHaveCount(0);
-  // The rest waits behind "More details".
-  await expect(page.getByText("ISFAA accepted", { exact: true }).locator("visible=true")).toHaveCount(0);
-  await page.getByText("More details").locator("visible=true").click();
+  // Details stay open within the five groups.
   for (const row of ["ISFAA accepted", "CSS Profile", "English test", "Deadline"]) {
     await expect(page.getByText(row, { exact: true }).locator("visible=true").first(), row).toBeVisible();
   }
@@ -44,9 +39,17 @@ test("never shows more than 4 colleges, even if the link asks for more", async (
   const list = await slugs(page, 6);
   await page.goto(`/colleges/compare?c=${list.join(",")}`);
   await expect(summary(page)).toHaveText("Comparing 4 of 4 colleges");
-  await expect(page.getByRole("button", { name: /Remove .* from comparison/ })).toHaveCount(4);
-  await expect(page.getByLabel("Add college to compare")).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Add", exact: true })).toBeDisabled();
+  const remove = page.getByRole("button", { name: /Remove .* from comparison/ });
+  if (page.viewportSize()!.width < 600) {
+    await expect(remove).toHaveCount(2);
+    const first = await remove.first().getAttribute("aria-label");
+    await page.getByRole("button", { name: "Show colleges 3 and 4" }).click();
+    await expect(remove.first()).not.toHaveAttribute("aria-label", first!);
+    await expect(remove).toHaveCount(2);
+  } else {
+    await expect(remove).toHaveCount(4);
+  }
+  await expect(page.getByRole("button", { name: "Add college", exact: true })).toHaveCount(0);
 });
 
 test("ignores unknown colleges and repeats in the link instead of failing", async ({ page }) => {
@@ -59,16 +62,19 @@ test("ignores unknown colleges and repeats in the link instead of failing", asyn
 test("an empty comparison shows the empty state and still lets the student add", async ({ page }) => {
   await page.goto("/colleges/compare?c=none");
   await expect(summary(page)).toHaveText("Comparing 0 of 4 colleges");
-  await expect(page.getByText("Pick colleges to compare")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add", exact: true })).toBeDisabled();
+  await expect(page.getByText("Put colleges side by side")).toBeVisible();
+  await page.getByRole("button", { name: "Add a college" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Search colleges")).toBeVisible();
 });
 
 test("adding and removing a college updates the page and the link", async ({ page }) => {
-  const [a, b] = await slugs(page, 2);
+  const [a, b] = four;
   await page.goto(`/colleges/compare?c=${a}`);
   await page.waitForLoadState("networkidle"); // let the page finish loading its scripts before clicking
-  await page.getByLabel("Add college to compare").selectOption(b);
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("button", { name: "Add college", exact: true }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Search colleges").fill("Amherst");
+  await dialog.locator(`[data-slug="${b}"]`).click();
   await expect(summary(page)).toHaveText("Comparing 2 of 4 colleges", { timeout: 15_000 });
   await expect(page).toHaveURL(new RegExp(`${a}.*${b}`));
   await page.waitForLoadState("networkidle");
@@ -92,7 +98,7 @@ test.describe("signed out", () => {
 });
 
 test("marks the cheapest college", async ({ page }) => {
-  await page.goto(`/colleges/compare?c=${four.join(",")}`);
+  await page.goto(`/colleges/compare?c=${four.slice(0,2).join(",")}`);
   await expect
     .poll(() => page.locator('[data-slot="best-tag"]', { hasText: "Lowest" }).locator("visible=true").count())
     .toBeGreaterThanOrEqual(1);
@@ -108,19 +114,19 @@ async function expectNoSidewaysScroll(page: Page) {
 }
 
 test("on a phone nothing scrolls sideways, even with four colleges", async ({ page }, info) => {
-  test.skip(info.project.name !== "phone", "phone only");
+  test.skip(info.project.name === "laptop", "phone only");
   await page.goto(`/colleges/compare?c=${four.join(",")}`);
   await expectNoSidewaysScroll(page);
 });
 
 test("on a phone the SAT row uses one shared axis", async ({ page }, info) => {
-  test.skip(info.project.name !== "phone", "phone only");
+  test.skip(info.project.name === "laptop", "phone only");
   await page.goto(`/colleges/compare?c=${four.join(",")}`);
   await expect(page.getByTestId("sat-axis")).toHaveCount(1);
   await expect(page.getByText(/^1 in \d+$/)).toHaveCount(0);
   // The dashed "You" line only shows when the student has an SAT on their profile.
   expect(await page.getByTestId("sat-you-line").count()).toBeLessThanOrEqual(1);
-  await page.getByText("More details").locator("visible=true").click();
+  await page.getByRole("button", { name: "Show colleges 3 and 4" }).click();
   await expectNoSidewaysScroll(page);
 });
 
@@ -138,4 +144,16 @@ test("on a laptop every SAT bar carries its own ruler", async ({ page }, info) =
   }
   // The row label shows the student's score key, or a link to add one.
   await expect(table.getByText(/^You \d{3,4}$/).or(table.getByRole("link", { name: "Add your SAT" }))).toBeVisible();
+});
+
+test("differences only hides shared requirements and restores them on request", async ({ page }) => {
+  await page.goto(`/colleges/compare?c=${four.slice(1, 3).join(",")}`);
+  const toggle = page.getByText("Show differences only", { exact: true });
+  const shared = page.getByText("CSS Profile", { exact: true });
+  await expect(shared.first()).toBeVisible();
+  await toggle.click();
+  await expect(shared.first()).toBeHidden();
+  await expect(page.getByText("SAT middle 50%", { exact: true }).first()).toBeVisible();
+  await toggle.click();
+  await expect(shared.first()).toBeVisible();
 });

@@ -1,14 +1,8 @@
-import { PageHeader } from "@/components/ui/layout";
-import {
-  CompareView,
-  type CompareCollegeProp,
-} from "@/components/colleges/compare-view";
+import { eligibleIntlAward } from "@/lib/money";
+import { CompareView, type CompareCollegeProp } from "@/components/colleges/compare-view";
 import { resolveRoundDeadline } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
-import {
-  getCollegesForCompare,
-  listAllCollegeOptions,
-} from "@/server/colleges";
+import { getCollegesForCompare, listAllCollegeOptions } from "@/server/colleges";
 import { collegeFit } from "@/server/college-fit";
 import { requireCurrentUser } from "@/server/session";
 
@@ -24,7 +18,14 @@ export default async function CompareCollegesPage({
   const tz = user.timeZone || "UTC";
   const params = await searchParams;
 
-  const allOptions = await listAllCollegeOptions();
+  const [allOptions, saved] = await Promise.all([
+    listAllCollegeOptions(),
+    prisma.listEntry.findMany({
+      where: { userId: user.id },
+      orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+      select: { collegeId: true, roundId: true, college: { select: { slug: true } } },
+    }),
+  ]);
 
   let targetSlugs: string[] = [];
   if (params.c === "none") {
@@ -36,27 +37,12 @@ export default async function CompareCollegesPage({
       .filter(Boolean);
     targetSlugs = Array.from(new Set(requested)).slice(0, 4);
   } else {
-    const listEntries = await prisma.listEntry.findMany({
-      where: { userId: user.id },
-      orderBy: [{ position: "asc" }, { createdAt: "asc" }],
-      take: 4,
-      include: { college: { select: { slug: true } } },
-    });
-    if (listEntries.length > 0) {
-      targetSlugs = listEntries.map((e) => e.college.slug);
-    } else {
-      targetSlugs = allOptions.slice(0, 3).map((o) => o.slug);
-    }
+    if (saved.length >= 2) targetSlugs = saved.slice(0, 2).map((e) => e.college.slug);
   }
 
   const rows = await getCollegesForCompare(targetSlugs);
-
   const now = new Date();
-  const picked = await prisma.listEntry.findMany({
-    where: { userId: user.id, roundId: { not: null } },
-    select: { collegeId: true, roundId: true },
-  });
-  const pickedRound = new Map(picked.map((e) => [e.collegeId, e.roundId]));
+  const pickedRound = new Map(saved.map((e) => [e.collegeId, e.roundId]));
   const colleges: CompareCollegeProp[] = rows.map((c) => {
     const fit = collegeFit(user, c);
 
@@ -76,12 +62,7 @@ export default async function CompareCollegesPage({
 
     const resolvedRounds = c.rounds.map((r) => ({
       round: r,
-      resolved: resolveRoundDeadline(
-        r.deadlineAt,
-        r.timeRule,
-        r.collegeTimeZone,
-        tz,
-      ),
+      resolved: resolveRoundDeadline(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz),
     }));
     // the picked round; else the next one still open; else the last one that closed
     const passed = (x: (typeof resolvedRounds)[number]) => x.resolved.at.getTime() < now.getTime();
@@ -97,6 +78,13 @@ export default async function CompareCollegesPage({
       id: c.id,
       slug: c.slug,
       name: c.name,
+      saved: pickedRound.has(c.id),
+      award: eligibleIntlAward(c.aid ?? {}),
+      graduationRate: c.graduationRate,
+      medianEarnings10yr: c.medianEarnings10yr,
+      studentFacultyRatio: c.studentFacultyRatio,
+      popularMajors: c.popularMajors.slice(0, 3),
+      undergradCount: c.undergradCount,
       shortName: c.shortName,
       location: `${c.city}, ${c.state}`,
       control: c.control,
@@ -117,8 +105,7 @@ export default async function CompareCollegesPage({
       cssFeeWaiverAvailable: c.aid?.cssFeeWaiverAvailable ?? null,
       platform: c.requirements?.platform ?? null,
       supplementCount: c.requirements?.supplementCount ?? null,
-      englishSummary:
-        englishParts.length > 0 ? englishParts.join(" · ") : "Not verified",
+      englishSummary: englishParts.length > 0 ? englishParts.join(" · ") : "Not verified",
       earliestDeadline,
       fit: {
         category: fit.category,
@@ -131,13 +118,6 @@ export default async function CompareCollegesPage({
   });
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        kicker="Colleges"
-        title="Compare colleges"
-        lede="Cost, admit rate, SAT and aid, side by side."
-      />
-      <CompareView colleges={colleges} allOptions={allOptions} yourSat={user.profile?.satTakenScore ?? null} />
-    </div>
+    <CompareView colleges={colleges} allOptions={allOptions} yourSat={user.profile?.satTakenScore ?? null} />
   );
 }
