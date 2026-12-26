@@ -3,6 +3,8 @@ import { ExploreView, type ExploreCollegeRow } from "@/components/colleges/explo
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { profileStrength } from "@/server/profile-strength";
+import { budgetUsdOf } from "@/lib/budget";
+import { eligibleIntlAward, intlCostOfAttendance } from "@/lib/money";
 import { prisma } from "@/lib/db";
 import { resolveActiveTier } from "@/lib/tier";
 import { getCurrentUser } from "@/server/session";
@@ -23,7 +25,7 @@ export default async function ExploreCollegesPage() {
     getCurrentUser(),
     prisma.college.findMany({
       where,
-      include: { aid: true, requirements: true },
+      include: { aid: true },
       orderBy: { name: "asc" },
     }),
   ]);
@@ -34,7 +36,13 @@ export default async function ExploreCollegesPage() {
   );
 
   const rows: ExploreCollegeRow[] = colleges.map((c) => {
-    const fit = user ? collegeFit(user, c) : null;
+    const fit = isSignedInOnboarded ? collegeFit(user, c) : null;
+    const cost = intlCostOfAttendance(c);
+    const award = c.aid ? eligibleIntlAward(c.aid) : null;
+    // Keep every school searchable, but only recommend four-year colleges
+    // with evidence of international enrollment.
+    const eligible = c.predominantDegree === "BACHELOR" && (c.intlPercent ?? 0) > 0
+      && !c.distanceOnly && !c.forProfit && !/^united-states-.*academy/.test(c.slug);
 
     return {
       id: c.id,
@@ -42,31 +50,20 @@ export default async function ExploreCollegesPage() {
       name: c.name,
       city: c.city,
       state: c.state,
-      control: c.control,
       undergradCount: c.undergradCount,
-      satAverage: c.satAverage,
-      tuitionInState: c.tuitionInState,
-      tuitionOutOfState: c.tuition,
-      roomBoardOnCampus: c.roomBoardOnCampus,
-      booksSupplies: c.booksSupplies,
-      medianEarnings10yr: c.medianEarnings10yr,
-      testPolicy2027: c.testPolicyVerified && c.testPolicy !== "UNKNOWN" ? c.testPolicy : null,
+      cost: cost == null ? null : Math.max(0, cost - (award ?? 0)),
+      fitScore: eligible && fit?.category ? fit.fitScore : null,
       admitRate: c.admitRate,
       openAdmission: c.openAdmission,
       sat25: c.sat25,
-      sat75: c.sat75,
-      costOfAttendance: c.costOfAttendance,
-      avgIntlAwardUsd: c.aid?.avgIntlAwardUsd ?? null,
       testPolicy: c.testPolicy,
       popularMajors: c.popularMajors,
       aidPolicy: c.aid?.intlAidPolicy ?? "UNKNOWN",
       meetsFullNeedIntl: c.aid?.meetsFullNeedIntl ?? false,
       meritAidIntl: c.aid?.meritAidIntl ?? false,
       isfaaAccepted: c.aid?.isfaaAccepted ?? false,
-      cssFeeWaiverAvailable: c.aid?.cssFeeWaiverAvailable ?? false,
       fitCategory: fit?.category ?? null,
       fitPrompt: fit?.prompt ?? null,
-      affordabilityRisk: fit?.affordabilityRisk ?? null,
     };
   });
 
@@ -84,7 +81,7 @@ export default async function ExploreCollegesPage() {
           profilePercent: await profileStrength(user),
         }}
       >
-        <ExploreView colleges={rows} isSignedIn initialListIds={initialListIds} />
+        <ExploreView colleges={rows} isSignedIn budget={budgetUsdOf(user.profile)} initialListIds={initialListIds} />
       </AppShell>
     );
   }
