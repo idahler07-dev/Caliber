@@ -122,8 +122,8 @@ test.describe("Cal's onboarding", () => {
     const c = new Client({ connectionString: process.env.DATABASE_URL });
     await c.connect();
     try {
-      const r = await c.query(`select p."satTestDate" from "StudentProfile" p join "User" u on u.id=p."userId" where u.email=$1`, [email]);
-      expect(r.rows[0].satTestDate.toISOString().slice(0, 10)).toBe(date);
+      const r = await c.query(`select to_char(p."satTestDate", 'YYYY-MM-DD') as booked_date from "StudentProfile" p join "User" u on u.id=p."userId" where u.email=$1`, [email]);
+      expect(r.rows[0].booked_date).toBe(date);
     } finally {
       await c.end();
     }
