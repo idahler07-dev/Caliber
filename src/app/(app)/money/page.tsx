@@ -14,26 +14,27 @@ import { requireCurrentUser } from "@/server/session";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Money & aid" };
 
-export default async function MoneyPage() {
+export default async function MoneyPage({ searchParams }: { searchParams: Promise<{ college?: string }> }) {
+  const { college } = await searchParams;
+  const slug = typeof college === "string" && college.trim() ? college.trim() : null;
   const user = await requireCurrentUser("/money");
-  const entries = await prisma.listEntry.findMany({
+  const select = {
+    id: true,
+    name: true,
+    control: true,
+    costOfAttendance: true,
+    tuition: true,
+    tuitionInState: true,
+    roomBoardOnCampus: true,
+    booksSupplies: true,
+    aid: true,
+  } as const;
+  // A detail link can run one calculation without changing the student's list.
+  const focus = slug ? await prisma.college.findUnique({ where: { slug }, select }) : null;
+  const entries = focus ? [{ college: focus }] : await prisma.listEntry.findMany({
     where: { userId: user.id },
     orderBy: { position: "asc" },
-    select: {
-      college: {
-        select: {
-          id: true,
-          name: true,
-          control: true,
-          costOfAttendance: true,
-          tuition: true,
-          tuitionInState: true,
-          roomBoardOnCampus: true,
-          booksSupplies: true,
-          aid: true,
-        },
-      },
-    },
+    select: { college: { select } },
   });
   const ids = entries.map((e) => e.college.id);
   const outcomes = ids.length
@@ -84,7 +85,8 @@ export default async function MoneyPage() {
 
   return (
     <div className="pb-14">
-      <PageHeader title="Money & aid" lede="What each college on your list may cost, and the aid forms it needs." />
+      <PageHeader title="Money & aid" lede={focus ? focus.name : "What each college on your list may cost, and the aid forms it needs."} />
+      {focus && <Link className="inline-flex min-h-11 items-center text-sm font-medium underline" href="/money">See my full list</Link>}
       {rows.length === 0 ? (
         <EmptyState
           art={<TaskArt name="aid" className="w-full max-w-[260px]" />}

@@ -3,15 +3,19 @@
 import * as React from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import {
-  ArrowLeft,
-  Bookmark,
-  CalendarClock,
-  CheckCircle2,
-  ChevronDown,
-  ExternalLink,
-  Flag,
-} from "@/components/ui/icons";
+import { useRouter } from "next/navigation";
+import { Popover } from "radix-ui";
+import { ExternalLink, Info } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { CollegeLogo } from "@/components/ui/data";
+import { CategoryTag } from "@/components/ui/states";
+import { COLLEGE_LOGO_SOURCE_LABEL, collegeLogoPath } from "@/lib/college-logos";
+import { formatAdmitRate } from "@/lib/college-format";
+import { eligibleIntlAward, intlCostOfAttendance } from "@/lib/money";
+import { getC7Weighting } from "@/lib/admissions/cds-c7";
+import { cn } from "@/lib/utils";
+import { en } from "@/messages/en";
+import { TEST_POLICY_LABEL, type CollegeFactsProp } from "./college-facts";
 import type {
   AffordabilityRisk,
   ApplicationPlatform,
@@ -23,18 +27,6 @@ import type {
   IntlAidPolicy,
   TestPolicy,
 } from "@/generated/prisma/client";
-import { AddRemoveButton } from "@/components/ui/add-remove-button";
-import { CollegeBento } from "./college-bento";
-import { CollegeFacts, type CollegeFactsProp } from "./college-facts";
-import { WeighingCard } from "./weighing-card";
-import { Button } from "@/components/ui/button";
-import { Badge, Card, Overline } from "@/components/ui/controls";
-import { CollegeLogo, MeterBar } from "@/components/ui/data";
-import { COLLEGE_LOGO_SOURCE_LABEL, collegeLogoPath } from "@/lib/college-logos";
-import { AffordabilityBadge } from "@/components/ui/states";
-import { cn } from "@/lib/utils";
-import { en } from "@/messages/en";
-
 export type CollegeDetailRound = {
   id: string;
   name: string;
@@ -45,6 +37,7 @@ export type CollegeDetailRound = {
   /** The deadline's day, the same one Home and Applications show. */
   dateLabel: string;
   daysLeft: number;
+  passed: boolean;
   urgency: "normal" | "amber" | "red";
 };
 
@@ -75,6 +68,8 @@ export type CollegeDetailProp = {
   gpaAvg: number | null;
   costOfAttendance: number | null;
   tuition: number | null;
+  roomBoardOnCampus: number | null;
+  booksSupplies: number | null;
   intlPercent: number | null;
   retentionRate: number | null;
   graduationRate: number | null;
@@ -135,16 +130,6 @@ export type CollegeDetailFitProp = {
   whatWouldChange: string[];
 } | null;
 
-type TabId = "fit" | "applying" | "aid" | "academics" | "students";
-
-const TABS: { id: TabId; label: string }[] = [
-  { id: "fit", label: "Fit" },
-  { id: "applying", label: "Applying" },
-  { id: "aid", label: "Costs & aid" },
-  { id: "academics", label: "Academics" },
-  { id: "students", label: "Students" },
-];
-
 function formatUsd(n: number | null | undefined): string {
   if (n === null || n === undefined) return en.brand.notVerified;
   return `$${n.toLocaleString("en-US")}`;
@@ -185,900 +170,752 @@ function formatPlatformLabel(platform?: ApplicationPlatform | null): string {
   }
 }
 
-function formatSizeLabel(size: CollegeSize): string {
-  if (size === "SMALL") return "Small (<3,000)";
-  if (size === "MEDIUM") return "Medium (3,000–12,000)";
-  return "Large (12,000+)";
-}
-
 function formatSettingLabel(setting: CampusSetting): string {
   if (setting === "URBAN") return "Urban";
   if (setting === "SUBURBAN") return "Suburban";
   return "Rural";
 }
 
-function FactRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: React.ReactNode;
-}) {
-  const isMissing = value === en.brand.notVerified;
+const tabs = ["Getting in", "Cost & aid", "Studying", "Students", "After"] as const;
+type Section = (typeof tabs)[number];
+const textLink =
+  "inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink underline underline-offset-4";
+const title = "text-lg font-semibold tracking-tight";
+const pct = (n?: number | null) =>
+  n == null
+    ? null
+    : new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 }).format(
+        n > 1 ? n / 100 : n,
+      );
+const money = (n?: number | null) => (n == null ? null : formatUsd(n));
+
+function Rows({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-      <span className="text-ink-2">{label}</span>
-      <span
-        className={cn(
-          "text-right font-semibold",
-          isMissing ? "font-medium text-muted-foreground" : "text-ink",
-        )}
+    <dl className="divide-y divide-line-subtle">
+      {rows.map(([label, value]) =>
+        value == null || value === "" || value === false || value === en.brand.notVerified ? null : (
+          <div
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-baseline gap-3 py-1.5 text-sm md:py-2.5"
+            key={label}
+          >
+            <dt className="text-ink-2">{label}</dt>
+            <dd className="text-right font-medium tabular-nums [overflow-wrap:anywhere]">{value}</dd>
+          </div>
+        ),
+      )}
+    </dl>
+  );
+}
+
+function Sources({ college: c, section }: { college: CollegeDetailProp; section: Section }) {
+  const c7 = section === "Getting in" && getC7Weighting(c.slug, undefined, c.name);
+  return (
+    <Popover.Root>
+      <Popover.Trigger
+        aria-label={`Sources for ${section}`}
+        className="grid size-11 place-items-center rounded-full text-ink-2 hover:bg-surface-2"
       >
-        {value}
-      </span>
-    </div>
+        <Info aria-hidden className="size-5" />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="end"
+          collisionPadding={16}
+          aria-label="Sources"
+          className="z-50 max-h-[min(60vh,460px)] w-96 max-w-[calc(100vw-32px)] space-y-2 overflow-y-auto rounded-2xl border border-line bg-surface p-4 text-sm text-ink shadow-lg"
+        >
+          <strong>Sources · {section}</strong>
+          {c.facts && <p>College Scorecard {c.facts.scorecardRelease}</p>}
+          {section === "Cost & aid" && c.facts?.rent.area && (
+            <p>HUD Fair Market Rent, FY2027 · {c.facts.rent.area}</p>
+          )}
+          {section === "Getting in" &&
+            (c7 ? (
+              <>
+                <a className={textLink} href={c7.sourceUrl} target="_blank" rel="noreferrer">
+                  Common Data Set {c7.year}
+                </a>
+                {c7.byLevel
+                  .filter((g) => g.level === "NOT_CONSIDERED" && g.factors.length)
+                  .map((g) => (
+                    <p key={g.level}>
+                      {g.label} · {g.factors.map((f) => f.label).join(", ")}
+                    </p>
+                  ))}
+              </>
+            ) : (
+              <p>Not verified. We show this only when the college publishes its admissions factors.</p>
+            ))}
+          {c.sources.map((s) => (
+            <div key={s.id} className="border-t border-line-subtle py-1">
+              {s.sourceUrl ? (
+                <a className={textLink} href={s.sourceUrl} target="_blank" rel="noreferrer">
+                  {s.sourceName}
+                </a>
+              ) : (
+                s.sourceName
+              )}
+              <p className="text-ink-muted">
+                {s.category} · Checked {s.checkedDateLabel}
+              </p>
+              {s.notes}
+            </div>
+          ))}
+          {collegeLogoPath(c.name) && (
+            <p className="text-ink-muted">
+              Logo from {COLLEGE_LOGO_SOURCE_LABEL}. Caliber is independent of {c.name}.
+            </p>
+          )}
+          <a
+            className={textLink}
+            href={`mailto:hello@caliberadmissions.com?subject=${encodeURIComponent(c.name + " — " + section + " correction")}`}
+          >
+            Report a mistake
+          </a>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+function FitDial({ score }: { score: number }) {
+  const id = React.useId();
+  return (
+    <svg
+      viewBox="0 0 140 85"
+      className="absolute right-0 top-0 w-28"
+      role="img"
+      aria-label={`Fit score ${score} out of 100`}
+    >
+      <defs>
+        <linearGradient id={id}>
+          <stop stopColor="#ffd09f" />
+          <stop offset="1" stopColor="#ff6419" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M14 72a56 56 0 0 1 112 0"
+        fill="none"
+        stroke="var(--line)"
+        strokeWidth={6}
+        strokeLinecap="round"
+      />
+      <path
+        d="M14 72a56 56 0 0 1 112 0"
+        fill="none"
+        stroke={`url(#${id})`}
+        strokeWidth={6}
+        strokeLinecap="round"
+        pathLength={100}
+        strokeDasharray={`${score} 100`}
+      />
+      {Array.from({ length: 21 }, (_, i) => (
+        <path
+          key={i}
+          transform={`rotate(${9 * i} 70 72)`}
+          d={i % 5 === 0 ? "M22 72h9" : "M22 72h4"}
+          stroke="currentColor"
+          opacity={i % 5 === 0 ? 0.8 : 0.3}
+        />
+      ))}
+      <path transform={`rotate(${score * 1.8} 70 72)`} d="M19 72L71 69V75Z" fill="currentColor" />
+      <circle cx={70} cy={72} r={5} fill="#ff6419" stroke="currentColor" strokeWidth={2} />
+    </svg>
+  );
+}
+
+function Admissions({ c, studentSat }: { c: CollegeDetailProp; studentSat: number | null }) {
+  const f = c.facts,
+    r = c.requirements;
+  const policy = f ? f.testPolicy2027 : c.testPolicy;
+  const c7 = getC7Weighting(c.slug, undefined, c.name);
+  const x = (score: number) => Math.min(100, Math.max(0, (score - 400) / 12));
+  return (
+    <>
+      <Rows
+        rows={[
+          ["Admit rate", formatAdmitRate(c.admitRate, f?.openAdmission)],
+          ["Testing", policy && policy !== "UNKNOWN" ? TEST_POLICY_LABEL[policy] : null],
+          ["Average GPA", c.gpaAvg],
+          ["SAT average", f?.satAverage],
+          ["ACT middle 50%", f?.act25 && f.act75 ? `${f.act25}–${f.act75}` : null],
+        ]}
+      />
+      {c.sat25 != null && c.sat75 != null && (
+        <div className="py-1.5 text-sm md:py-3">
+          <div className="flex justify-between">
+            <span>SAT middle 50%</span>
+            <strong>
+              {c.sat25}–{c.sat75}
+            </strong>
+          </div>
+          <div className="relative my-3 h-2 rounded-full bg-surface-2" aria-hidden>
+            <div
+              className="absolute inset-y-0 rounded-full bg-ink"
+              style={{ left: x(c.sat25) + "%", width: x(c.sat75) - x(c.sat25) + "%" }}
+            />
+            {studentSat != null && (
+              <div
+                className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand"
+                style={{ left: x(studentSat) + "%" }}
+              />
+            )}
+          </div>
+          <div className="flex justify-between text-[13px] text-ink-muted">
+            <span>400</span>
+            {studentSat != null && <span className="font-semibold text-ink">You · {studentSat}</span>}
+            <span>1600</span>
+          </div>
+        </div>
+      )}
+      {r && (
+        <>
+          <h3 className={title}>Requirements</h3>
+          <Rows
+            rows={[
+              ["Apply through", formatPlatformLabel(r.platform)],
+              ["Common App required", formatBool(r.commonAppRequired)],
+              ["Supplements", r.supplementCount],
+              ["Recommendations", r.recCount],
+              ["Interview", r.interviewPolicy],
+              [
+                "English minimum",
+                [
+                  r.englishMinIelts && "IELTS " + r.englishMinIelts,
+                  r.englishMinDet && "Duolingo " + r.englishMinDet,
+                  r.englishMinToefl && "TOEFL " + r.englishMinToefl,
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+              ],
+              ["English waiver", formatBool(r.englishWaiverAvailable)],
+              ["Application fee", money(r.appFeeUsd)],
+              ["Fee waiver", formatBool(r.feeWaiverAvailable)],
+            ]}
+          />
+          {r.notes && (
+            <details className="text-sm">
+              <summary className="cursor-pointer py-3">Application notes</summary>
+              {r.notes}
+            </details>
+          )}
+        </>
+      )}
+      <h3 className={title}>How applications are weighed</h3>
+      {c7 ? (
+        <table className="w-full text-left text-sm">
+          <tbody className="divide-y divide-line">
+            {c7.byLevel
+              .filter((g) => g.level !== "NOT_CONSIDERED" && g.factors.length)
+              .map((g) => (
+                <tr key={g.level}>
+                  <th scope="row" className="w-1/3 py-1.5 md:py-3 pr-3 align-top font-medium">
+                    {g.label}
+                  </th>
+                  <td className="py-1.5 md:py-3 text-ink-2">{g.factors.map((f) => f.label).join(", ")}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="text-sm text-ink-muted">No verified breakdown yet.</p>
+      )}
+    </>
+  );
+}
+
+function CollegeData({
+  section,
+  c,
+  total,
+  studentMajor,
+}: {
+  section: Section;
+  c: CollegeDetailProp;
+  total: number | null;
+  studentMajor: string | null;
+}) {
+  const a = c.aid,
+    f = c.facts,
+    outcomes = c.anonymizedOutcomes;
+  const calculator = f?.netPriceCalcUrl || a?.netPriceCalcUrl;
+  const other =
+    total != null && c.tuition != null && c.roomBoardOnCampus != null
+      ? total - c.tuition - c.roomBoardOnCampus - (c.booksSupplies ?? 0)
+      : null;
+  if (section === "Cost & aid")
+    return (
+      <>
+        <Rows
+          rows={[
+            [f?.isPublic ? "Out-of-state tuition" : "Tuition", money(c.tuition)],
+            ["Housing and food", money(c.roomBoardOnCampus)],
+            ["Books and supplies", money(c.booksSupplies)],
+            ["Other expenses", other != null && other > 0 ? money(other) : null],
+            [other != null && other < 0 ? "Estimated yearly cost" : "Full yearly cost", money(total)],
+            ["In-state tuition", f?.isPublic ? money(f.tuitionInState) : null],
+          ]}
+        />
+        {other != null && other < 0 && (
+          <p className="text-sm text-ink-muted">
+            The listed expenses exceed the yearly estimate by {money(-other)}. Check the college’s current prices before budgeting.
+          </p>
+        )}
+        {a && (
+          <>
+            <h3 className={title}>Aid for international students</h3>
+            {a.intlAidPolicy !== "UNKNOWN" && (
+              <p className="text-sm">
+                {formatAidPolicyLabel(a.intlAidPolicy)}
+                {a.meetsFullNeedIntl ? " · Meets full demonstrated need" : ""}
+              </p>
+            )}
+            <Rows
+              rows={[
+                ["Merit aid", formatBool(a.meritAidIntl)],
+                ["International recipients", a.intlRecipientsCount?.toLocaleString("en-US")],
+                ["Average award", money(a.avgIntlAwardUsd)],
+                ["ISFAA accepted", formatBool(a.isfaaAccepted)],
+                ["CSS Profile required", formatBool(a.cssProfileRequired)],
+                ["CSS fee waiver", formatBool(a.cssFeeWaiverAvailable)],
+                ["Aid deadline", a.aidDeadlineNote],
+              ]}
+            />
+          </>
+        )}
+        {calculator && (
+          <a href={calculator} target="_blank" rel="noreferrer" className={textLink}>
+            College net price calculator <ExternalLink aria-hidden className="size-4" />
+          </a>
+        )}
+        {(outcomes.avgAidUsd != null || outcomes.avgNetCostUsd != null) && (
+          <>
+            <h3 className={title}>Reported by {outcomes.count} students</h3>
+            <Rows
+              rows={[
+                ["Median award", money(outcomes.avgAidUsd)],
+                ["Median cost", money(outcomes.avgNetCostUsd)],
+              ]}
+            />
+          </>
+        )}
+        {f && (f.netPriceAvg != null || f.netPriceByIncome.some((b) => b.value != null)) && (
+          <details className="text-sm">
+            <summary className="cursor-pointer py-3 font-medium">
+              US federal aid · net price by income{f.isPublic ? " (in-state)" : ""}
+            </summary>
+            <Rows
+              rows={[
+                ["Average", money(f.netPriceAvg)],
+                ...f.netPriceByIncome.map((b) => [b.label, money(b.value)] as [string, string | null]),
+              ]}
+            />
+          </details>
+        )}
+        {f && [f.rent.studio, f.rent.oneBed, f.rent.twoBed, f.rent.threeBed].some((v) => v != null) && (
+          <details className="text-sm">
+            <summary className="cursor-pointer py-3 font-medium">Monthly rent nearby</summary>
+            <Rows
+              rows={[
+                ["Studio", money(f.rent.studio)],
+                ["1 bedroom", money(f.rent.oneBed)],
+                ["2 bedrooms", money(f.rent.twoBed)],
+                ["3 bedrooms", money(f.rent.threeBed)],
+              ]}
+            />
+          </details>
+        )}
+        {total == null && !a && !calculator && (
+          <p className="text-sm">Check the college website for current costs.</p>
+        )}
+      </>
+    );
+  if (section === "Studying")
+    return (
+      <>
+        <Rows rows={[["Students per teacher", f?.studentFacultyRatio]]} />
+        {c.popularMajors.length > 0 ? (
+          <>
+            <h3 className={title}>Popular majors</h3>
+            <ul className="divide-y divide-line-subtle">
+              {c.popularMajors.map((m, i) => (
+                <li key={m} className="flex items-baseline gap-4 py-3 text-sm">
+                  <span className="text-ink-muted tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                  {m}
+                  {studentMajor?.toLowerCase() === m.toLowerCase() && (
+                    <span className="ml-auto font-medium">Your major</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          !f?.studentFacultyRatio && <p>Check the college website for programs.</p>
+        )}
+      </>
+    );
+  if (section === "Students")
+    return (
+      <Rows
+        rows={[
+          ["Campus", formatSettingLabel(c.setting)],
+          ["Region", c.region],
+          ["International students", pct(c.intlPercent)],
+          ["Pell Grant recipients", pct(f?.pellPercent)],
+          ["Returned for year two", pct(c.retentionRate)],
+        ]}
+      />
+    );
+  return c.graduationRate == null && f?.medianEarnings10yr == null ? (
+    <p className="text-sm">No published outcomes yet.</p>
+  ) : (
+    <Rows
+      rows={[
+        ["Graduated within six years", pct(c.graduationRate)],
+        ["Median earnings ten years after starting", money(f?.medianEarnings10yr)],
+      ]}
+    />
   );
 }
 
 export function CollegeDetailView({
-  college,
+  college: c,
   fit,
   isSignedIn,
+  inShell,
   initiallyOnList,
-  hasApplication,
+  applicationId,
+  initialRound,
   studentMajor,
-  studentTimeZone,
-  studentSat,
+  studentSat = null,
 }: {
   college: CollegeDetailProp;
   fit: CollegeDetailFitProp;
   isSignedIn: boolean;
+  inShell: boolean;
   initiallyOnList: boolean;
-  hasApplication: boolean;
+  applicationId: string | null;
+  initialRound: string | null;
   studentMajor: string | null;
-  studentTimeZone: string;
   studentSat?: number | null;
 }) {
-  const [activeTab, setActiveTab] = React.useState<TabId>("fit");
+  const [active, setActive] = React.useState<Section>("Getting in");
   const [onList, setOnList] = React.useState(initiallyOnList);
-  const [listBusy, setListBusy] = React.useState(false);
-
-  const signInReturnUrl = `/sign-in?next=${encodeURIComponent(`/colleges/${college.slug}`)}`;
-
-  const handleToggleList = async () => {
-    if (!isSignedIn || listBusy) return;
-    setListBusy(true);
-    try {
-      if (onList) {
-        const res = await fetch(
-          `/api/colleges/list?collegeId=${encodeURIComponent(college.id)}`,
-          { method: "DELETE" },
-        );
-        if (!res.ok) {
-          toast.error("Could not remove college from your list.");
-          return;
-        }
-        setOnList(false);
-        toast("Removed from your list", {
-          action: {
-            label: "Undo",
-            onClick: () => void handleAddQuiet(),
-          },
-        });
-      } else {
-        const res = await fetch("/api/colleges/list", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ collegeId: college.id }),
-        });
-        const data = (await res.json().catch(() => ({}))) as {
-          error?: string;
-          limit?: number;
-        };
-        if (!res.ok) {
-          if (data.error === "free_limit_reached") {
-            toast.error(`Free plans save up to ${data.limit ?? 8} colleges.`, {
-              description: "Remove a college or preview Plus to expand your list.",
-            });
-          } else {
-            toast.error("Could not add college to your list.");
-          }
-          return;
-        }
-        setOnList(true);
-        toast.success("Added to your list", {
-          action: {
-            label: "Undo",
-            onClick: () => void handleRemoveQuiet(),
-          },
-        });
+  const [round, setRound] = React.useState(initialRound);
+  const [busy, setBusy] = React.useState(false);
+  const [floating, setFloating] = React.useState(false);
+  const header = React.useRef<HTMLDivElement>(null);
+  const tablist = React.useRef<HTMLDivElement>(null);
+  const panel = React.useRef<HTMLElement>(null);
+  function selectSection(section: Section) {
+    setActive(section);
+    // A sticky tab can be pressed far down the previous section.
+    requestAnimationFrame(() => {
+      if (panel.current && tablist.current &&
+          panel.current.getBoundingClientRect().top < tablist.current.getBoundingClientRect().bottom) {
+        panel.current.scrollIntoView({ block: "start", behavior: "instant" });
       }
-    } finally {
-      setListBusy(false);
+    });
+  }
+  const router = useRouter();
+  const signIn = "/sign-in?next=" + encodeURIComponent("/colleges/" + c.slug);
+  const total = intlCostOfAttendance({ ...c, tuitionInState: c.facts?.tuitionInState });
+  const award = eligibleIntlAward(c.aid ?? {});
+  const net = award != null && total != null ? Math.max(0, total - award) : null;
+  const dial = fit?.category && fit.fitScore != null && fit.signalsCompared >= 3 ? fit.fitScore : null;
+  React.useEffect(() => {
+    if (!header.current) return;
+    const observer = new IntersectionObserver(([entry]) => setFloating(entry.boundingClientRect.bottom <= 0));
+    observer.observe(header.current);
+    return () => observer.disconnect();
+  }, []);
+  async function run(fn: () => Promise<void>) {
+    if (!isSignedIn) {
+      router.push(signIn);
+      return;
     }
-  };
-
-  const handleAddQuiet = async () => {
-    const res = await fetch("/api/colleges/list", {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await fn();
+    } catch (error) {
+      toast.error(
+        error instanceof Error && error.name === "Error" ? error.message : "Could not save. Try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function persist(action: "add" | "remove" | "round", roundId: string | null = null) {
+    const response = await fetch("/api/colleges/list", {
+      method: action === "add" ? "POST" : action === "remove" ? "DELETE" : "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ collegeId: c.id, roundId }),
+    });
+    if (!response.ok) {
+      const problem = await response.json().catch(() => null);
+      if (problem?.error === "free_limit_reached")
+        throw new Error("Your list is full. Remove a college or see plans.");
+      throw new Error(
+        problem?.error === "round_passed"
+          ? "This deadline has passed."
+          : "Could not update your list. Try again.",
+      );
+    }
+    if (action !== "round") setOnList(action === "add");
+    if (action !== "add") setRound(roundId);
+  }
+  async function toggle() {
+    const previous = round;
+    await persist(onList ? "remove" : "add");
+    toast(onList ? "Removed from your list" : "Added to your list", {
+      action: {
+        label: "Undo",
+        onClick: () =>
+          void run(async () => {
+            await persist(onList ? "add" : "remove");
+            if (onList && previous) await persist("round", previous);
+          }),
+      },
+    });
+  }
+  async function apply() {
+    if (!onList) await persist("add");
+    const response = await fetch("/api/applications", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ collegeId: college.id }),
+      body: JSON.stringify({ collegeId: c.id }),
     });
-    if (res.ok) setOnList(true);
-  };
-
-  const handleRemoveQuiet = async () => {
-    const res = await fetch(
-      `/api/colleges/list?collegeId=${encodeURIComponent(college.id)}`,
-      { method: "DELETE" },
-    );
-    if (res.ok) setOnList(false);
-  };
-
-  const handleTabKeyDown = (
-    e: React.KeyboardEvent<HTMLButtonElement>,
-    idx: number,
-  ) => {
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      setActiveTab(TABS[(idx + 1) % TABS.length].id);
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      setActiveTab(TABS[(idx - 1 + TABS.length) % TABS.length].id);
-    }
-  };
-
-  const listButton = isSignedIn ? (
-    <AddRemoveButton
-      added={onList}
-      pending={listBusy}
-      variant="default"
-      onAdd={handleToggleList}
-      onRemove={handleToggleList}
-      className="px-4"
-    />
-  ) : (
-    <Button asChild className="min-h-11 px-4">
-      <Link href={signInReturnUrl}>
-        <Bookmark className="size-4" aria-hidden="true" />
-        Add to list
-      </Link>
-    </Button>
-  );
-
-  const applyButton = (
-    <Button asChild variant="secondary" className="min-h-11 px-4">
-      <Link href={isSignedIn ? "/applications" : signInReturnUrl}>
-        {hasApplication ? "Open application" : "Start application"}
-      </Link>
-    </Button>
-  );
-
-  return (
-    <div className={cn("space-y-8 pt-6", isSignedIn ? "pb-24 lg:pb-12" : "pb-24 md:pb-12")}>
-      {/* Back link */}
-      <div>
-        <Link
-          href="/colleges/explore"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink"
+    if (!response.ok) throw new Error("Could not start your application. Try again.");
+    router.push("/applications#app-" + (await response.json()).id);
+  }
+  const actions = (
+    <>
+      {isSignedIn ? (
+        <Button
+          variant="secondary"
+          className="min-h-11 px-2 text-sm"
+          disabled={busy}
+          onClick={() => run(toggle)}
+          aria-pressed={onList}
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          {onList ? "On your list" : "Add to list"}
+        </Button>
+      ) : (
+        <Button variant="secondary" asChild className="min-h-11 px-2 text-sm">
+          <Link href={signIn}>Add to list</Link>
+        </Button>
+      )}
+      {applicationId || !isSignedIn ? (
+        <Button asChild className="min-h-11 px-2 text-sm">
+          <Link href={applicationId ? `/applications#app-${applicationId}` : signIn}>
+            {applicationId ? "Open application" : "Start application"}
+          </Link>
+        </Button>
+      ) : (
+        <Button className="min-h-11 px-2 text-sm" disabled={busy} onClick={() => run(apply)}>
+          Start application
+        </Button>
+      )}
+    </>
+  );
+  return (
+    <div className="min-w-0 space-y-3 pb-20 pt-3 text-ink md:space-y-5 md:pb-10 md:pt-5">
+      {!inShell && (
+        <Link href="/colleges/explore" className={textLink}>
           Explore colleges
         </Link>
-      </div>
-
-      {/* Header: the college, then the kit's bento of visual tiles */}
-      <header className="flex flex-wrap items-center gap-4">
-        <CollegeLogo name={college.name} slug={college.slug} size={56} />
-        <div className="min-w-0 flex-1">
-          <h1 className="text-[32px] leading-10 font-semibold tracking-[-.025em] text-ink max-md:text-[24px] max-md:leading-8">{college.name}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {college.city}, {college.state} · {college.control === "PRIVATE" ? "Private" : "Public"}
-            {college.undergradCount !== null ? ` · ${college.undergradCount.toLocaleString("en-US")} students` : ""}
-          </p>
+      )}
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 basis-[380px] items-start gap-3">
+          <CollegeLogo name={c.name} slug={c.slug} size={56} />
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] md:text-[32px]">
+              {c.name}
+            </h1>
+            <p className="mt-1 text-sm text-ink-2">
+              {c.city}, {c.state} · {c.control === "PRIVATE" ? "Private" : "Public"}
+              {c.undergradCount != null ? " · " + c.undergradCount.toLocaleString("en-US") + " students" : ""}
+            </p>
+            {c.websiteUrl && (
+              <a href={c.websiteUrl} className={textLink} target="_blank" rel="noreferrer">
+                Website
+                <ExternalLink className="size-3.5" aria-hidden />
+              </a>
+            )}
+          </div>
         </div>
-        <div className="hidden shrink-0 items-center gap-2 md:flex">
-          {listButton}
-          {applyButton}
+        <div ref={header} className="grid w-full grid-cols-[.9fr_1.25fr] gap-2 sm:w-auto sm:min-w-[300px]">
+          {actions}
         </div>
       </header>
-
-      <CollegeBento college={college} fit={fit} studentSat={studentSat ?? null} studentMajor={studentMajor} signInUrl={signInReturnUrl} />
-
-      {fit && (fit.reason || fit.affordabilityRisk) ? (
-        <div className="-mt-4 flex items-center gap-2 text-[13px] text-muted-foreground">
-          {fit.affordabilityRisk ? <AffordabilityBadge risk={fit.affordabilityRisk} /> : null}
-          {fit.reason ? <span>{fit.reason}</span> : null}
-        </div>
-      ) : null}
-
-      {college.facts ? <CollegeFacts facts={college.facts} /> : null}
-
-      {/* Tabs */}
-      <div>
-        <div className="relative">
-          <div
-            role="tablist"
-            aria-label="College sections"
-            className="flex gap-1 overflow-x-auto border-b pr-10 md:pr-0"
-          >
-            {TABS.map((tab, idx) => {
-              const selected = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  id={`tab-${tab.id}`}
-                  role="tab"
-                  type="button"
-                  aria-selected={selected}
-                  aria-controls={`panel-${tab.id}`}
-                  onClick={() => setActiveTab(tab.id)}
-                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  className={cn(
-                    "min-h-11 shrink-0 cursor-pointer border-b-2 px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-                    selected
-                      ? "border-ink text-ink"
-                      : "border-transparent text-muted-foreground hover:text-ink",
-                  )}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-background to-transparent md:hidden"
-          />
-        </div>
-
-        <div className="pt-6">
-          {/* FIT TAB */}
-          {activeTab === "fit" ? (
-            <div
-              id="panel-fit"
-              role="tabpanel"
-              aria-labelledby="tab-fit"
-              className="space-y-6"
-            >
-              {fit ? (
-                <>
-                  <Card className="gap-4 p-6">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <Overline className="mb-1">How your fit is built</Overline>
-                        <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
-                          {fit.reason ?? fit.prompt}
-                        </h2>
-                      </div>
-                      <span className="text-xs font-semibold text-muted-foreground">
-                        {fit.fitScore !== null
-                          ? `Based on ${fit.signalsCompared} of 4 parts`
-                          : `Add more to your profile to score it (${fit.signalsCompared} of 4 parts)`}
-                      </span>
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      {(
-                        [
-                          {
-                            key: "academic",
-                            label: "Academic readiness",
-                            weight: "35%",
-                            val: fit.parts.academic,
-                          },
-                          {
-                            key: "affordability",
-                            label: "Affordability & intl aid",
-                            weight: "25%",
-                            val: fit.parts.affordability,
-                          },
-                          {
-                            key: "major",
-                            label: "Intended major match",
-                            weight: "20%",
-                            val: fit.parts.major,
-                          },
-                          {
-                            key: "preferences",
-                            label: "Campus preferences",
-                            weight: "20%",
-                            val: fit.parts.preferences,
-                          },
-                        ] as const
-                      ).map((part) => (
-                        <div
-                          key={part.key}
-                          className="space-y-2 rounded-xl bg-subtle p-3.5"
-                        >
-                          <div className="flex items-center justify-between text-xs font-medium tabular-nums">
-                            <span className="text-ink">
-                              {part.label} ({part.weight})
-                            </span>
-                            <span className="text-ink-2">
-                              {part.val === "n/a" ? "n/a" : `${part.val}%`}
-                            </span>
-                          </div>
-                          <MeterBar
-                            value={part.val === "n/a" ? 0 : part.val}
-                            label={part.label}
-                          />
-                        </div>
-                      ))}
-                    </div>
-
-                    <p className="border-t pt-3 text-xs text-muted-foreground">
-                      {en.brand.nonAdmissionDisclaimer}
-                    </p>
-                  </Card>
-
-                  <Card className="gap-3 p-6">
-                    <Overline className="mb-0">What would change it</Overline>
-                    {fit.whatWouldChange.length === 0 ? (
-                      <p className="text-sm text-ink-2">
-                        Your profile already includes SAT, GPA, budget, and major signals for this college.
-                      </p>
-                    ) : (
-                      <ul className="space-y-2 text-sm text-ink-2">
-                        {fit.whatWouldChange.map((line) => (
-                          <li key={line} className="flex items-start gap-2">
-                            <CheckCircle2
-                              className="mt-0.5 size-4 shrink-0 text-cal"
-                              aria-hidden="true"
-                            />
-                            <span>{line}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </Card>
-                </>
-              ) : (
-                <Card className="gap-4 p-6">
-                  <Overline className="mb-0">Personalized fit</Overline>
-                  <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
-                    See whether {college.shortName || college.name} is a Reach, Match, or Safety for you
-                  </h2>
-                  <p className="text-sm leading-relaxed text-ink-2">
-                    Caliber scores Academic readiness (35%), International affordability (25%), Major (20%), and Campus preferences (20%)—never labeling selective or need-aware aid-limited colleges as automatic Safeties.
+      <section className="grid divide-y divide-line overflow-hidden rounded-2xl border border-line md:grid-cols-2 md:divide-x md:divide-y-0">
+        <div className="relative space-y-2 p-3 md:p-6">
+          <h2 className="text-sm font-medium text-ink-2">Your fit</h2>
+          {fit?.category ? (
+            <>
+              <CategoryTag category={fit.category} className="text-lg" />
+              {dial != null && <FitDial score={dial} />}
+              <p className="text-sm leading-5">{fit.reason || fit.basis}</p>
+              {dial != null && (
+                <details className="text-sm">
+                  <summary className="cursor-pointer py-2 font-medium">Fit score · {dial}/100</summary>
+                  <p>
+                    Based on {fit.signalsCompared} profile signals. This score measures fit, not admission
+                    odds.
                   </p>
-                  <div className="flex flex-wrap gap-3">
-                    <Button asChild>
-                      <Link href={signInReturnUrl}>Sign in to check your fit</Link>
-                    </Button>
-                    <Button asChild variant="secondary">
-                      <Link href="/free-sat-test">Take the free SAT check</Link>
-                    </Button>
-                  </div>
-                </Card>
-              )}
-
-            </div>
-          ) : null}
-
-          {/* APPLYING TAB */}
-          {activeTab === "applying" ? (
-            <div
-              id="panel-applying"
-              role="tabpanel"
-              aria-labelledby="tab-applying"
-              className="space-y-6"
-            >
-              <Card className="gap-4 p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <Overline className="mb-1">Rounds &amp; deadlines</Overline>
-                    <h2 className="text-body font-semibold tracking-[-.01em] text-ink">
-                      Upcoming admission deadlines
-                    </h2>
-                  </div>
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Shown in {studentTimeZone}
-                  </span>
-                </div>
-
-                {college.rounds.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    Round dates are not verified yet. Check the college&apos;s admissions page below.
-                  </p>
-                ) : (
-                  <div className="divide-y">
-                    {college.rounds.map((round) => (
-                      <div
-                        key={round.id}
-                        className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="text-sm font-semibold text-ink">
-                              {round.name}
-                            </span>
-                            <span className="text-label text-muted-foreground">
-                              {round.roundType}
-                            </span>
-                            {round.isBinding ? (
-                              <Badge variant="bad">Binding</Badge>
-                            ) : null}
-                            {round.isRestrictive && !round.isBinding ? (
-                              <Badge variant="warn">Restrictive</Badge>
-                            ) : null}
-                          </div>
-                          <div className="flex items-center gap-1.5 text-xs text-ink-2 tabular-nums">
-                            <CalendarClock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                            <span>{round.deadlineDisplay}</span>
-                          </div>
-                        </div>
-
-                        <Badge
-                          variant={
-                            round.urgency === "red"
-                              ? "bad"
-                              : round.urgency === "amber"
-                                ? "warn"
-                                : "muted"
-                          }
-                          className="tabular-nums"
-                        >
-                          {round.daysLeft < 0
-                            ? "Passed"
-                            : round.daysLeft === 0
-                              ? "Due today"
-                              : `Due in ${round.daysLeft} days`}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </Card>
-
-              <Card className="gap-0 divide-y p-6">
-                <Overline className="mb-2">Application requirements</Overline>
-                <FactRow
-                  label="Application platform"
-                  value={formatPlatformLabel(college.requirements?.platform)}
-                />
-                <FactRow
-                  label="Supplemental essays"
-                  value={
-                    college.requirements
-                      ? `${college.requirements.supplementCount}`
-                      : en.brand.notVerified
-                  }
-                />
-                <FactRow
-                  label="Teacher recommendations"
-                  value={
-                    college.requirements
-                      ? `${college.requirements.recCount}`
-                      : en.brand.notVerified
-                  }
-                />
-                <FactRow
-                  label="Interview policy"
-                  value={
-                    college.requirements?.interviewPolicy ?? en.brand.notVerified
-                  }
-                />
-                <FactRow
-                  label="Application fee"
-                  value={
-                    college.requirements?.appFeeUsd !== null &&
-                    college.requirements?.appFeeUsd !== undefined
-                      ? `$${college.requirements.appFeeUsd}`
-                      : en.brand.notVerified
-                  }
-                />
-                <FactRow
-                  label="Fee waiver available"
-                  value={formatBool(college.requirements?.feeWaiverAvailable)}
-                />
-                <FactRow
-                  label="Minimum IELTS / TOEFL / Duolingo"
-                  value={
-                    college.requirements &&
-                    (college.requirements.englishMinIelts ||
-                      college.requirements.englishMinToefl ||
-                      college.requirements.englishMinDet)
-                      ? [
-                          college.requirements.englishMinIelts
-                            ? `IELTS ${college.requirements.englishMinIelts}`
-                            : null,
-                          college.requirements.englishMinToefl
-                            ? `TOEFL ${college.requirements.englishMinToefl}`
-                            : null,
-                          college.requirements.englishMinDet
-                            ? `DET ${college.requirements.englishMinDet}`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")
-                      : en.brand.notVerified
-                  }
-                />
-                <FactRow
-                  label="English test waiver possible"
-                  value={formatBool(college.requirements?.englishWaiverAvailable)}
-                />
-                {college.requirements?.notes ? (
-                  <p className="pt-3 text-xs leading-relaxed text-ink-2">
-                    {college.requirements.notes}
-                  </p>
-                ) : null}
-              </Card>
-
-              <WeighingCard slug={college.slug} name={college.name} />
-            </div>
-          ) : null}
-
-          {/* COSTS & AID TAB */}
-          {activeTab === "aid" ? (
-            <div
-              id="panel-aid"
-              role="tabpanel"
-              aria-labelledby="tab-aid"
-              className="space-y-6"
-            >
-              {college.costOfAttendance != null &&
-              college.costOfAttendance > 0 &&
-              college.aid?.avgIntlAwardUsd != null &&
-              college.aid.avgIntlAwardUsd > 0 ? (
-                <Card className="gap-4 p-6">
-                  <Overline className="mb-0">Estimated cost split (per year)</Overline>
-                  {(() => {
-                    const coa = college.costOfAttendance;
-                    const award = Math.min(coa, college.aid.avgIntlAwardUsd);
-                    const pay = Math.max(0, coa - award);
-                    const aidPct = Math.round((award / coa) * 100);
-                    return (
-                      <div className="space-y-3">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm tabular-nums">
-                          <span className="text-ink-2">
-                            Sticker price{" "}
-                            <strong className="font-semibold text-ink">
-                              ${coa.toLocaleString("en-US")}
-                            </strong>
-                          </span>
-                          <span className="font-semibold text-ink">
-                            Est. you pay: ${pay.toLocaleString("en-US")}/yr
-                          </span>
-                        </div>
-                        <div
-                          role="img"
-                          aria-label={`Average aid covers $${award.toLocaleString("en-US")} (${aidPct}%), leaving $${pay.toLocaleString("en-US")} per year.`}
-                          className="flex h-3 w-full overflow-hidden rounded-full bg-track"
-                        >
-                          <span
-                            className="bg-cal-strong"
-                            style={{ width: `${aidPct}%` }}
-                          />
-                        </div>
-                        <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground tabular-nums">
-                          <span className="inline-flex items-center gap-1.5">
-                            <span aria-hidden="true" className="size-2 rounded-full bg-cal-strong" />
-                            Avg intl aid: ${award.toLocaleString("en-US")} ({aidPct}%)
-                          </span>
-                          <span className="inline-flex items-center gap-1.5">
-                            <span aria-hidden="true" className="size-2 rounded-full bg-track shadow-[inset_0_0_0_1px_var(--border)]" />
-                            You pay: ${pay.toLocaleString("en-US")}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })()}
-                </Card>
-              ) : null}
-
-              <Card className="gap-0 divide-y p-6">
-                <Overline className="mb-2">Costs &amp; international financial aid</Overline>
-                <FactRow
-                  label="Estimated cost of attendance (COA)"
-                  value={formatUsd(college.costOfAttendance)}
-                />
-                <FactRow label="Tuition" value={formatUsd(college.tuition)} />
-                <FactRow
-                  label="International admissions &amp; aid policy"
-                  value={formatAidPolicyLabel(college.aid?.intlAidPolicy)}
-                />
-                <FactRow
-                  label="Meets 100% of demonstrated intl need"
-                  value={formatBool(college.aid?.meetsFullNeedIntl)}
-                />
-                <FactRow
-                  label="ISFAA accepted"
-                  value={formatBool(college.aid?.isfaaAccepted)}
-                />
-                <FactRow
-                  label="CSS Profile required"
-                  value={formatBool(college.aid?.cssProfileRequired)}
-                />
-                <FactRow
-                  label="CSS Profile fee waiver available"
-                  value={formatBool(college.aid?.cssFeeWaiverAvailable)}
-                />
-                <FactRow
-                  label="Merit scholarships for internationals"
-                  value={formatBool(college.aid?.meritAidIntl)}
-                />
-                <FactRow
-                  label="Internationals receiving aid"
-                  value={
-                    college.aid?.intlRecipientsCount !== null &&
-                    college.aid?.intlRecipientsCount !== undefined
-                      ? `${college.aid.intlRecipientsCount.toLocaleString("en-US")} students`
-                      : en.brand.notVerified
-                  }
-                />
-                <FactRow
-                  label="Average international aid package"
-                  value={formatUsd(college.aid?.avgIntlAwardUsd)}
-                />
-                {college.aid?.aidDeadlineNote ? (
-                  <FactRow
-                    label="Aid deadline note"
-                    value={college.aid.aidDeadlineNote}
+                  <Rows
+                    rows={Object.entries(fit.parts)
+                      .filter(([, v]) => v !== "n/a")
+                      .map(([k, v]) => [k[0].toUpperCase() + k.slice(1), v])}
                   />
-                ) : null}
-                {college.aid?.netPriceCalcUrl ? (
-                  <div className="pt-4">
-                    <a
-                      href={college.aid.netPriceCalcUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline underline-offset-4"
-                    >
-                      Open official Net Price Calculator
-                      <ExternalLink className="size-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                ) : null}
-              </Card>
-
-              <Card className="gap-2 p-6">
-                <Overline className="mb-0">Opt-in anonymized aid outcomes</Overline>
-                {college.anonymizedOutcomes.avgAidUsd != null ||
-                college.anonymizedOutcomes.avgNetCostUsd != null ? (
-                  <div className="space-y-1 text-sm text-ink-2">
-                    <p>
-                      Based on{" "}
-                      <strong className="text-ink">
-                        {college.anonymizedOutcomes.count}
-                      </strong>{" "}
-                      anonymized admitted student packages:
-                    </p>
-                    <p>
-                      Median grant:{" "}
-                      <strong className="text-ink">
-                        {formatUsd(college.anonymizedOutcomes.avgAidUsd)}
-                      </strong>{" "}
-                      · Median net cost:{" "}
-                      <strong className="text-ink">
-                        {formatUsd(college.anonymizedOutcomes.avgNetCostUsd)}
-                      </strong>
-                    </p>
-                  </div>
-                ) : (
-                  <p className="text-sm text-ink-2">
-                    Aggregates appear once at least 5 admitted students share anonymized packages, to protect privacy.
-                  </p>
-                )}
-              </Card>
-            </div>
-          ) : null}
-
-          {/* ACADEMICS TAB */}
-          {activeTab === "academics" ? (
-            <div
-              id="panel-academics"
-              role="tabpanel"
-              aria-labelledby="tab-academics"
-              className="space-y-6"
-            >
-              <Card className="gap-4 p-6">
-                <Overline className="mb-0">Popular majors</Overline>
-                {college.popularMajors.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    {en.brand.notVerified}
-                  </p>
-                ) : (
-                  <div className="flex flex-wrap gap-2">
-                    {college.popularMajors.map((major) => {
-                      const matchesStudent =
-                        Boolean(studentMajor) &&
-                        studentMajor!.toLowerCase() !== "not sure yet" &&
-                        (major.toLowerCase().includes(studentMajor!.toLowerCase()) ||
-                          studentMajor!.toLowerCase().includes(major.toLowerCase()));
-                      return (
-                        <span
-                          key={major}
-                          className={cn(
-                            "inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1 text-xs font-medium",
-                            matchesStudent
-                              ? "bg-ok-bg/60 text-ok-dark shadow-[0_0_0_1px_var(--ok-line)]"
-                              : "bg-subtle text-ink shadow-[0_0_0_1px_var(--border)]",
-                          )}
-                        >
-                          {matchesStudent ? (
-                            <span aria-hidden="true" className="size-1.5 rounded-full bg-ok-dot" />
-                          ) : null}
-                          {major}
-                          {matchesStudent ? " · matches yours" : ""}
-                        </span>
-                      );
-                    })}
-                  </div>
-                )}
-              </Card>
-
-              <Card className="gap-0 divide-y p-6">
-                <Overline className="mb-2">Academic profile</Overline>
-                <FactRow
-                  label="Institution type"
-                  value={college.control === "PRIVATE" ? "Private" : "Public"}
-                />
-                <FactRow label="Campus size" value={formatSizeLabel(college.size)} />
-                <FactRow
-                  label="Campus setting"
-                  value={formatSettingLabel(college.setting)}
-                />
-                <FactRow label="US region" value={college.region} />
-                <FactRow
-                  label="Average enrolled high school GPA"
-                  value={
-                    college.gpaAvg !== null
-                      ? college.gpaAvg.toFixed(2)
-                      : en.brand.notVerified
-                  }
-                />
-                {college.websiteUrl ? (
-                  <div className="pt-4">
-                    <a
-                      href={college.websiteUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline underline-offset-4"
-                    >
-                      Official admissions website
-                      <ExternalLink className="size-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                ) : null}
-              </Card>
-            </div>
-          ) : null}
-
-          {/* STUDENTS TAB */}
-          {activeTab === "students" ? (
-            <div
-              id="panel-students"
-              role="tabpanel"
-              aria-labelledby="tab-students"
-              className="space-y-6"
-            >
-              <Card className="gap-0 divide-y p-6">
-                <Overline className="mb-2">Student community</Overline>
-                <FactRow
-                  label="Undergraduate enrollment"
-                  value={
-                    college.undergradCount !== null
-                      ? college.undergradCount.toLocaleString("en-US")
-                      : en.brand.notVerified
-                  }
-                />
-                <FactRow
-                  label="International undergraduates"
-                  value={
-                    college.intlPercent !== null
-                      ? `${(college.intlPercent <= 1 ? college.intlPercent * 100 : college.intlPercent).toFixed(1)}%`
-                      : en.brand.notVerified
-                  }
-                />
-                <FactRow
-                  label="First-year retention rate"
-                  value={
-                    college.retentionRate !== null
-                      ? `${Math.round(college.retentionRate <= 1 ? college.retentionRate * 100 : college.retentionRate)}%`
-                      : en.brand.notVerified
-                  }
-                />
-                <FactRow
-                  label="6-year graduation rate"
-                  value={
-                    college.graduationRate !== null
-                      ? `${Math.round(college.graduationRate <= 1 ? college.graduationRate * 100 : college.graduationRate)}%`
-                      : en.brand.notVerified
-                  }
-                />
-              </Card>
-            </div>
-          ) : null}
+                  {fit.whatWouldChange.map((note) => (
+                    <p key={note}>{note}</p>
+                  ))}
+                </details>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="text-sm">{fit?.prompt || "Add your GPA and SAT to see your fit."}</p>
+              <Link className={textLink} href={isSignedIn ? "/profile#academics" : signIn}>
+                {isSignedIn ? "Add GPA" : "Sign in to check your fit"}
+              </Link>
+            </>
+          )}
         </div>
-      </div>
-
-      {/* Sources (collapsible) + Report a mistake */}
-      <Card className="gap-4 p-5">
-        <details className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-ink">
-            <span>
-              Sources ({college.sources.length})
-            </span>
-            <ChevronDown
-              className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
-              aria-hidden="true"
-            />
-          </summary>
-
-          <div className="mt-3 space-y-2 border-t pt-3">
-            {college.sources.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
-                No source citations recorded yet.
-              </p>
-            ) : (
-              college.sources.map((src) => (
-                <div
-                  key={src.id}
-                  className="flex flex-wrap items-center justify-between gap-2 text-xs"
-                >
-                  <div className="space-y-0.5">
-                    <div className="font-semibold text-ink">
-                      {src.sourceName} ({src.category})
-                    </div>
-                    {src.notes ? (
-                      <div className="text-muted-foreground">{src.notes}</div>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center gap-3 text-muted-foreground">
-                    <span>Checked {src.checkedDateLabel}</span>
-                    {src.sourceUrl ? (
-                      <a
-                        href={src.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-ink underline underline-offset-4"
-                      >
-                        Source
-                        <ExternalLink className="size-3" aria-hidden="true" />
-                      </a>
-                    ) : null}
-                  </div>
-                </div>
-              ))
-            )}
-            {collegeLogoPath(college.name) ? (
-              <p className="text-xs text-muted-foreground">
-                Logo from {COLLEGE_LOGO_SOURCE_LABEL}, shown only to identify the college. Caliber is not affiliated with {college.name}.
-              </p>
-            ) : null}
-          </div>
-        </details>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-          <p className="text-xs text-muted-foreground">
-            Spot outdated aid policy, fees, or deadlines?
+        <div className="space-y-1 p-3 md:p-6">
+          <h2 className="text-sm font-medium text-ink-2">
+            {net != null ? "Estimated yearly cost" : "Full yearly cost"}
+          </h2>
+          <p className="text-[30px] font-semibold leading-tight tracking-tight tabular-nums">
+            {money(net ?? total) ?? "Check with college"}
           </p>
-          <Button
-            type="button"
-            variant="ghost"
-            className="min-h-11 px-3 text-xs"
-            onClick={() =>
-              toast.info("Flagged for verification review. Thank you!")
-            }
+          {net != null && (
+            <p className="text-sm text-ink-2">After average international aid · Full cost {money(total)}</p>
+          )}
+          <Link
+            className={textLink}
+            href={isSignedIn ? "/money?college=" + encodeURIComponent(c.slug) : signIn}
           >
-            <Flag className="size-3.5" aria-hidden="true" />
-            Report a mistake
-          </Button>
+            Check my cost
+          </Link>
         </div>
-      </Card>
-
-      {/* Sticky mobile action bar */}
+      </section>
       <div
+        ref={tablist}
+        role="tablist"
+        aria-label="College details"
         className={cn(
-          "fixed inset-x-0 z-20 flex items-center gap-2 border-t bg-white/95 px-4 py-2.5 backdrop-blur-md md:hidden",
-          isSignedIn ? "bottom-16" : "bottom-0",
+          "sticky z-20 flex gap-5 overflow-x-auto border-b border-line bg-surface no-scrollbar",
+          inShell ? "top-14" : "top-0",
         )}
       >
-        <div className="flex-1 [&_a]:w-full [&_button]:w-full">{listButton}</div>
-        <div className="flex-1 [&_a]:w-full [&_button]:w-full">{applyButton}</div>
+        {tabs.map((t, i) => (
+          <button
+            key={t}
+            role="tab"
+            id={"college-tab-" + i}
+            aria-selected={t === active}
+            aria-controls="college-panel"
+            tabIndex={t === active ? 0 : -1}
+            className={cn(
+              "min-h-12 shrink-0 cursor-pointer border-b-2 text-sm font-medium",
+              t === active ? "border-ink" : "border-transparent text-ink-muted",
+            )}
+            onClick={() => selectSection(t)}
+            onKeyDown={(e) => {
+              const next =
+                e.key === "Home"
+                  ? 0
+                  : e.key === "End"
+                    ? tabs.length - 1
+                    : e.key === "ArrowLeft"
+                      ? (i + tabs.length - 1) % tabs.length
+                      : e.key === "ArrowRight"
+                        ? (i + 1) % tabs.length
+                        : -1;
+              if (next >= 0) {
+                e.preventDefault();
+                selectSection(tabs[next]);
+                (tablist.current?.children[next] as HTMLElement)?.focus();
+              }
+            }}
+          >
+            {t}
+          </button>
+        ))}
       </div>
+      <section
+        ref={panel}
+        role="tabpanel"
+        tabIndex={0}
+        id="college-panel"
+        aria-labelledby={"college-tab-" + tabs.indexOf(active)}
+        className={cn("space-y-2 md:space-y-3", inShell ? "scroll-mt-28" : "scroll-mt-14")}
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-semibold tracking-tight">{active}</h2>
+          <Sources college={c} section={active} />
+        </div>
+        {active === "Getting in" ? (
+          <>
+            {c.rounds.length > 0 && (
+              <ul className="divide-y divide-line-subtle">
+                {c.rounds.map((r) => (
+                  <li
+                    key={r.id}
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm"
+                  >
+                    <div>
+                      <p className="font-semibold">
+                        {r.name}
+                        {r.isBinding ? " · Binding" : r.isRestrictive ? " · Restrictive" : ""}
+                      </p>
+                      <p className="text-ink-2">
+                        {r.deadlineDisplay}
+                        {r.passed ? " · Passed" : ""}
+                      </p>
+                    </div>
+                    {(!r.passed || r.id === round) && (
+                      <Button
+                        variant="secondary"
+                        className="min-h-11 text-sm"
+                        disabled={busy}
+                        aria-pressed={r.id === round}
+                        onClick={() =>
+                          run(async () => {
+                            if (!onList) await persist("add");
+                            await persist("round", r.id === round ? null : r.id);
+                            toast.success(r.id === round ? "Round cleared" : "Round saved to My list");
+                          })
+                        }
+                      >
+                        {r.id === round ? "Clear round" : "Choose this round"}
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Admissions c={c} studentSat={studentSat} />
+          </>
+        ) : (
+          <CollegeData c={c} section={active} total={total} studentMajor={studentMajor} />
+        )}
+      </section>
+      {floating && (
+        <div
+          className={cn(
+            "fixed inset-x-0 z-20 grid h-16 grid-cols-[.9fr_1.25fr] items-center gap-2 border-t border-line bg-surface px-4 md:hidden",
+            inShell
+              ? "bottom-[calc(56px+env(safe-area-inset-bottom))]"
+              : "bottom-[env(safe-area-inset-bottom)]",
+          )}
+        >
+          {actions}
+        </div>
+      )}
     </div>
   );
 }
