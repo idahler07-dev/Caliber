@@ -1,8 +1,4 @@
-import { TaskArt } from "@/components/ui/task-art";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/ui/layout";
-import { EmptyState } from "@/components/ui/states";
+import { eligibleIntlAward, intlCostOfAttendance } from "@/lib/money";
 import { MyListView, type ListItemProp } from "@/components/colleges/my-list-view";
 import { isPassed, resolveRoundDeadline } from "@/lib/deadlines";
 import { getListForUser, getRoundOptions } from "@/server/college-list";
@@ -23,6 +19,8 @@ export default async function MyCollegeListPage() {
     name: e.college.name,
     location: `${e.college.city}, ${e.college.state}`,
     category: e.category,
+    applicationId: e.college.applications[0]?.id,
+    cost: estimate(e.college),
     affordabilityRisk: e.affordabilityRisk,
     reason: e.reason,
     prompt: e.prompt,
@@ -33,40 +31,15 @@ export default async function MyCollegeListPage() {
       roundType: r.roundType,
       isBinding: r.isBinding,
       isRestrictive: r.isRestrictive,
-      display: resolveRoundDeadline(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz)
-        .display,
+      display: resolveRoundDeadline(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz).display,
       passed: isPassed(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz),
     })),
   }));
 
-  return (
-    <div className="space-y-8">
-      <PageHeader
-        kicker="Colleges"
-        title="My college list"
-        lede="Reach, match and safety, with aid."
-        aside={
-          <Button asChild>
-            <Link href="/colleges/explore">Explore colleges</Link>
-          </Button>
-        }
-      />
-      {items.length === 0 ? (
-        <EmptyState
-          art={<TaskArt name="campus" className="w-full max-w-[260px]" />}
-          title="Your college list is empty"
-          description="Add two to four Reach, Match and Safety colleges from Explore. The free plan holds up to 8."
-          action={
-            <Button asChild variant="secondary">
-              <Link href="/colleges/explore">
-                Browse colleges
-              </Link>
-            </Button>
-          }
-        />
-      ) : (
-        <MyListView initialItems={items} />
-      )}
-    </div>
-  );
+  return <MyListView initialItems={items} />;
+}
+
+function estimate(college: Awaited<ReturnType<typeof getListForUser>>[number]["college"]) {
+  const cost = intlCostOfAttendance(college);
+  return cost === null ? null : Math.max(0, cost - (eligibleIntlAward(college.aid ?? {}) ?? 0));
 }
