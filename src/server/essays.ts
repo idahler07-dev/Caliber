@@ -164,8 +164,12 @@ export async function saveEssay(
 }
 
 export async function deleteEssay(userId: string, id: string) {
-  const res = await prisma.essay.deleteMany({ where: { id, userId } });
-  return res.count > 0;
+  // Serialize deletion with autosave and version changes for this draft.
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`essay:${id}`}::text))`;
+    const res = await tx.essay.deleteMany({ where: { id, userId } });
+    return res.count > 0;
+  });
 }
 
 export async function createVersion(userId: string, id: string, label: string) {

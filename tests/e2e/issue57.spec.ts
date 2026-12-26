@@ -192,12 +192,15 @@ test.describe("Cal actions and the essay rubric", () => {
     const { id } = await r.json();
     const page = await ctx.newPage();
     await page.goto(`/essays/${id}`);
+    await page.getByRole("button", { name: "More", exact: true }).click();
     await expect(page.getByLabel("Essay type")).toHaveValue("Why Us");
-    await expect(page.getByTestId("rubric-total")).toHaveText("—");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("rubric-empty")).toBeVisible();
+    await expect(page.getByTestId("rubric-total")).toHaveCount(0);
     await page.getByLabel("Your essay").fill(
       "I want to take the Robotics seminar with Professor Lee and join the Solar Car team on your campus. At this college the Writing Program pairs first-years with a tutor, and I would use it every week. I realized in 2024, building a water filter with my brother, that I learn best when I can test an idea with my hands.",
     );
-    await expect(page.getByTestId("rubric-total")).not.toHaveText("—");
+    await expect(page.getByTestId("rubric-total")).toHaveText(/\d+/);
     await page.getByRole("button", { name: "Show parts" }).click();
     await expect(page.getByTestId("rubric-parts")).toContainText("Prompt fit");
     await expect(page.getByTestId("word-count")).toBeVisible();
