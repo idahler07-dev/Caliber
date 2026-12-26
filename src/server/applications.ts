@@ -96,7 +96,10 @@ export async function listApplications(userId: string) {
             slug: true,
             name: true,
             aid: { select: { isfaaAccepted: true, cssProfileRequired: true } },
-            rounds: { select: { deadlineAt: true, timeRule: true, collegeTimeZone: true } },
+            rounds: {
+              orderBy: { deadlineAt: "asc" },
+              select: { id: true, name: true, isBinding: true, deadlineAt: true, timeRule: true, collegeTimeZone: true },
+            },
           },
         },
         items: { orderBy: { position: "asc" } },

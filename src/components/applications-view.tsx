@@ -3,18 +3,17 @@
 import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { DropdownMenu } from "radix-ui";
 import { toast } from "sonner";
-import { ChevronRight, Trash } from "@/components/ui/icons";
-import { Grow } from "@/components/ui/bento";
+import { ChevronDown } from "@/components/ui/icons";
 import type { AidFormStatus, DeadlineState } from "@/lib/admissions/tracker";
 import { nextStatuses, statusLabel } from "@/lib/admissions/tracker";
 import { cn } from "@/lib/utils";
-import { IconArt, type IconArtName } from "@/components/icons/icon-art";
 import { EmptyState } from "@/components/ui/states";
-import { SectionHead } from "@/components/ui/section-head";
 import { Button } from "@/components/ui/button";
-import { Card, NativeSelect } from "@/components/ui/controls";
-import { CollegeLogo, StepsBar } from "@/components/ui/data";
+import { NativeSelect } from "@/components/ui/controls";
+import { CollegeLogo } from "@/components/ui/data";
+import { Dialog, Sheet } from "@/components/ui/overlays";
 
 export type AppItemProp = {
   id: string;
@@ -26,12 +25,15 @@ export type AppItemProp = {
 
 export type ApplicationProp = {
   id: string;
+  collegeId: string;
   slug: string;
   name: string;
   status: string;
   deadlineDisplay: string | null;
-  /** Null until the student picks one. */
   round: string | null;
+  onList: boolean;
+  roundId: string | null;
+  rounds: { id: string; name: string; binding: boolean; passed: boolean; display: string }[];
   pickHref: string | null;
   roundsClosed: boolean;
   deadlineShort: string | null;
@@ -44,195 +46,388 @@ export type ApplicationProp = {
 
 export type StartableProp = { collegeId: string; name: string };
 
-const label = statusLabel;
-
-function StatusPill({ status }: { status: string }) {
-  const tone = status === "ACCEPTED" ? "bg-ok-ink/10 text-ok-ink"
-    : ["DEFERRED", "WAITLISTED"].includes(status) ? "bg-brand-tint text-brand-deep"
-    : "bg-surface-2 text-ink-2";
-  return <span className={cn("inline-flex rounded-md px-2 py-1 text-xs font-medium",tone)}>{label(status)}</span>;
-}
-
-function PickRound({ href, className }: { href: string; className?: string }) {
+function FolderArt() {
+  const id = React.useId();
   return (
-    <Link href={href} className={cn("font-medium whitespace-nowrap text-ink underline underline-offset-4", className)}>
-      Pick a round
-    </Link>
+    <svg aria-hidden="true" className="w-full max-w-[224px]" viewBox="0 0 240 142">
+      <defs>
+        <linearGradient id={id} x2="0" y2="1">
+          <stop stopColor="var(--brand)" />
+          <stop offset="1" stopColor="var(--brand-deep)" />
+        </linearGradient>
+        <radialGradient id={id + "s"}>
+          <stop stopColor="var(--ink)" stopOpacity=".18" />
+          <stop offset="1" stopColor="var(--ink)" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="121" cy="122" rx="107" ry="11" fill={"url(#" + id + "s)"} />
+      <path d="M56 121Q46 121 45 111L39 39Q38 29 48 29H87L102 43H185Q196 43 196 54V114Z" fill="var(--ink)" />
+      <g transform="rotate(-7 118 84)">
+        <rect x="65" y="18" width="103" height="83" rx="6" fill="var(--surface)" stroke="var(--line)" />
+        <path d="M79 32h25" stroke="var(--brand)" strokeWidth="4" strokeLinecap="round" />
+        <path d="M79 44h69M79 54h53" stroke="var(--line)" strokeWidth="3" strokeLinecap="round" />
+      </g>
+      <g transform="rotate(6 124 67)">
+        <rect x="83" y="28" width="98" height="73" rx="6" fill="var(--surface)" stroke="var(--line)" />
+        <path d="M96 41h34M96 51h56" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
+        <path d="M151 28h15v20l-7-5-8 5Z" fill="var(--brand)" />
+      </g>
+      <path
+        d="M46 111L58 70Q60 62 68 62H198Q208 62 205 72L193 114Q191 122 182 122H55Q43 122 46 111"
+        fill={"url(#" + id + ")"}
+      />
+      <path d="M62 66Q65 64 70 64H199" stroke="white" strokeOpacity=".5" fill="none" />
+      <path d="M56 119H182Q190 119 191 114" stroke="white" strokeOpacity=".22" fill="none" />
+    </svg>
   );
 }
 
-function DueText({ app }: { app: ApplicationProp }) {
-  if (app.roundsClosed) return <span className="text-ink-2">Deadline passed</span>;
-  if (app.deadlineState === "none" || app.daysLeft == null) return <span className="text-muted-foreground">No deadline yet</span>;
-  if (app.deadlineState === "passed") return <span className="text-ink-2 line-through">{app.deadlineShort}</span>;
-  const soon = app.deadlineState === "soon";
+function label(status: string) {
+  return status === "REJECTED" ? "Not accepted" : statusLabel(status);
+}
+function submitted(app: ApplicationProp) {
+  return !["PLANNING", "IN_PROGRESS"].includes(app.status);
+}
+function due(app: ApplicationProp) {
+  if (submitted(app)) return label(app.status);
+  if (app.roundsClosed) return "Rounds closed";
+  if (!app.rounds.length && !app.round) return "No published rounds";
+  if (app.daysLeft == null) return "No round yet";
+  if (app.daysLeft < 0) return "Deadline passed";
+  if (!app.daysLeft) return "Due today";
+  return app.daysLeft === 1 ? "1 day left" : app.daysLeft + " days left";
+}
+const groups = ["Forms", "Essays", "Letters", "Scores", "Money"] as const;
+function groupFor(item: AppItemProp) {
+  if (item.groupName === "Tests") return "Scores";
+  if (item.groupName === "Recommendations") return "Letters";
+  if (item.groupName === "Financial aid" || item.title.startsWith("Pay the $")) return "Money";
+  if (/essay/i.test(item.title)) return "Essays";
+  return "Forms";
+}
+function taskName(title: string) {
+  return title
+    .replace(/^Complete the main application on /, "Complete ")
+    .replace(" supplemental essay", " essay")
+    .replace(/^Pay the (\$[\d,.]+) application fee/, "Pay $1")
+    .replace("or request a fee waiver", "or ask for a waiver")
+    .replace(/^English proof:.*/, "Send English scores or check waiver eligibility")
+    .replace("Send an English test score", "Send English scores")
+    .replace(" for recommendations", "")
+    .replace("Submit the CSS Profile", "Submit CSS Profile")
+    .replace(/^Submit the ISFAA .*/, "Submit ISFAA")
+    .replace("Find this college's aid form for international students", "Find the international aid form");
+}
+function Task({
+  item,
+  busy,
+  onChange,
+}: {
+  item: AppItemProp;
+  busy: boolean;
+  onChange: (done: boolean) => void;
+}) {
+  const [show, setShow] = React.useState(false);
+  const name = taskName(item.title);
+  const details = item.notes || (item.title !== name ? item.title : null);
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className="text-ink">{app.deadlineShort}</span>
-      <span className={cn("inline-flex items-center gap-1.5 text-[13px]", soon ? "font-medium text-bad-dark" : "text-muted-foreground")}>
-        {soon && <span aria-hidden="true" className="size-2 rounded-full bg-bad-dot" />}
-        {app.daysLeft === 0 ? "Today" : app.daysLeft === 1 ? "Tomorrow" : `In ${app.daysLeft} days`}
-      </span>
-    </span>
+    <li>
+      <div className="flex items-center">
+        <label className="flex min-h-12 flex-1 cursor-pointer items-center gap-3 py-2 text-sm">
+          <span className="relative size-5 shrink-0">
+            <input
+              className="peer block size-5 cursor-pointer appearance-none rounded-[6px] border border-ink-muted checked:border-ink checked:bg-ink"
+              type="checkbox"
+              checked={item.done}
+              disabled={busy}
+              onChange={(e) => onChange(e.target.checked)}
+            />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              className="pointer-events-none absolute inset-0 text-white"
+            >
+              <path
+                d="m5 10 3.2 3.2L15 6.5"
+                pathLength={1}
+                strokeDasharray="1"
+                strokeDashoffset={item.done ? 0 : 1}
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                fill="none"
+                className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-200"
+              />
+            </svg>
+          </span>
+          <span className={cn(item.done ? "text-ink-muted" : "text-ink", "[overflow-wrap:anywhere]")}>
+            {name}
+          </span>
+        </label>
+        {details && (
+          <button
+            aria-label={"Details for " + name}
+            aria-expanded={show}
+            onClick={() => setShow(!show)}
+            className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface-2"
+          >
+            <ChevronDown
+              aria-hidden
+              className={cn("size-4 motion-safe:transition-transform", show && "rotate-180")}
+            />
+          </button>
+        )}
+      </div>
+      {show && <p className="pb-3 pl-8 text-sm text-ink-2">{details}</p>}
+    </li>
   );
 }
+const menuItem =
+  "flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm font-medium outline-none focus:bg-surface-2";
+type Change = (body: Record<string, unknown>, method?: "PATCH" | "POST" | "DELETE", path?: string) => void;
 
-function AidForms({ forms }: { forms: AidFormStatus[] }) {
-  if (forms.length === 0) return <span className="text-muted-foreground">None listed</span>;
-  return (
-    <span className="flex flex-wrap gap-x-3 gap-y-1">
-      {forms.map((f) => (
-        <span key={f.form} className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className={cn("size-2 rounded-full", f.done ? "bg-ink" : "shadow-[inset_0_0_0_1.5px_var(--muted-foreground)]")} />
-          <span className={f.done ? "text-ink" : "text-ink-2"}>{f.form === "CSS Profile" ? "CSS" : f.form}</span>
-          <span className="sr-only">{f.done ? "done" : "to do"}</span>
-        </span>
+function Folder({
+  app,
+  expanded,
+  toggle,
+  busy,
+  change,
+  remove,
+}: {
+  app: ApplicationProp;
+  expanded: boolean;
+  toggle: () => void;
+  busy: boolean;
+  change: Change;
+  remove: () => void;
+}) {
+  const done = app.items.filter((i) => i.done).length,
+    total = app.items.length;
+  const ready = total > 0 && done === total && !submitted(app);
+  const binding = app.rounds.find((r) => r.id === app.roundId)?.binding;
+  const status = (
+    <NativeSelect
+      aria-label={"Status for " + app.name}
+      disabled={busy}
+      value={app.status}
+      onChange={(e) => change({ applicationId: app.id, status: e.target.value })}
+      className="text-sm"
+    >
+      {nextStatuses(app.status).map((s) => (
+        <option value={s} key={s}>
+          {label(s)}
+        </option>
       ))}
-    </span>
+    </NativeSelect>
   );
-}
-
-function Progress({ app }: { app: ApplicationProp }) {
-  const done = app.items.filter((i) => i.done).length;
-  const total = app.items.length;
-  const share = total ? (done / total) * 100 : 0;
+  const urgent = !submitted(app) && app.daysLeft != null && app.daysLeft < 7;
   return (
-    <span className="flex min-w-0 flex-col gap-1.5">
-      <span className="text-ink tabular-nums">
-        {done} of {total} steps
-        <span className="text-muted-foreground"> · {app.essays.total ? `${app.essays.started} of ${app.essays.total} essays` : "no essays yet"}</span>
-      </span>
-      <span role="img" aria-label={`${Math.round(share)}% of the checklist done`} className="relative h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-track">
-        <Grow to={share} className="bg-ink" />
-      </span>
-    </span>
-  );
-}
-
-/* The College Tracker (issue #56): every application in one view, above the per-college checklists. */
-function CollegeTracker({ applications }: { applications: ApplicationProp[] }) {
-  const soon = applications.filter((a) => a.deadlineState === "soon").length;
-  const submitted = applications.filter((a) => ["SUBMITTED", "ACCEPTED", "WAITLISTED", "DEFERRED", "REJECTED"].includes(a.status)).length;
-  const formsLeft = applications.reduce((n, a) => n + a.aidForms.filter((f) => !f.done).length, 0);
-  return (
-    <section aria-labelledby="tracker-title" className="flex flex-col gap-3">
-      <dl className="grid grid-cols-2 overflow-hidden rounded-[16px] border border-line bg-surface sm:grid-cols-4">
-        {[
-          { k: "Applications", v: String(applications.length), sub: null },
-          { k: "Submitted", v: String(submitted), sub: `of ${applications.length}` },
-          { k: "Due in 3 days", v: String(soon), sub: null, urgent: soon > 0 },
-          { k: "Aid forms left", v: String(formsLeft), sub: null },
-        ].map((kpi, i) => (
+    <article id={"app-" + app.id} aria-label={app.name} className="scroll-mt-24">
+      <div
+        className={cn(
+          "relative z-[1] flex h-8 w-[180px] items-center justify-center rounded-t-xl border border-line text-[13px] font-medium tabular-nums",
+          submitted(app)
+            ? app.status === "REJECTED"
+              ? "bg-surface-2 text-ink-2"
+              : "bg-ok-bg text-ok-ink"
+            : urgent
+              ? "bg-bad-bg text-bad-ink"
+              : "border-b-surface bg-surface text-ink-2",
+        )}
+      >
+        {due(app)}
+      </div>
+      <div className="-mt-px rounded-[20px] rounded-tl-none border border-line bg-surface">
+        <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-y-2 p-3 sm:p-5 @[720px]:grid-cols-[minmax(0,1fr)_145px_156px_auto] @[720px]:gap-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <CollegeLogo name={app.name} slug={app.slug} size={40} />
+            <h2 className="text-base font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">
+              {app.name}
+            </h2>
+          </div>
+          <div className="col-span-2 row-start-3 space-y-1.5 @[720px]:col-span-1 @[720px]:col-start-2 @[720px]:row-start-1">
+            <div className="flex justify-between text-[13px] font-medium tabular-nums">
+              <span>
+                {done} of {total} done
+              </span>
+              {!expanded && !submitted(app) && (
+                <span className="text-ink-muted @[720px]:hidden">{label(app.status)}</span>
+              )}
+            </div>
+            <div
+              role="progressbar"
+              aria-label={app.name + " checklist"}
+              aria-valuemin={0}
+              aria-valuemax={total || 1}
+              aria-valuenow={done}
+              className="h-1.5 overflow-hidden rounded-full bg-track"
+            >
+              <div
+                className="h-full rounded-full bg-ink motion-safe:transition-[width] motion-safe:duration-300"
+                style={{ width: (total ? (100 * done) / total : 0) + "%" }}
+              />
+            </div>
+          </div>
           <div
-            key={kpi.k}
             className={cn(
-              "flex flex-col gap-1 px-5 py-4",
-              i % 2 === 1 && "border-l border-line",
-              i >= 2 && "border-t border-line sm:border-t-0",
-              i === 2 && "sm:border-l",
+              "relative z-[2] col-span-2 row-start-4 @[720px]:col-span-1 @[720px]:col-start-3 @[720px]:row-start-1",
+              !expanded && "hidden @[720px]:block",
             )}
           >
-            <dt className="text-[13px] text-muted-foreground">{kpi.k}</dt>
-            <dd className={cn("num text-[24px] font-semibold tracking-[-.02em]", kpi.urgent ? "text-accent-brand" : "text-ink")}>
-              {kpi.v}
-              {kpi.sub ? <span className="ml-1 text-sm font-normal text-muted-foreground">{kpi.sub}</span> : null}
-            </dd>
+            {status}
           </div>
-        ))}
-      </dl>
-      <div className="overflow-hidden rounded-[16px] border border-line bg-surface">
-        <h2 id="tracker-title" className="sr-only">College tracker</h2>
-        {/* laptop: a hairline table */}
-        <table className="hidden w-full border-collapse text-left text-sm md:table">
-          <thead>
-            <tr className="border-b border-line bg-subtle text-[12px] font-medium tracking-[.04em] text-muted-foreground uppercase">
-              <th className="px-5 py-3 font-medium">College</th>
-              <th className="px-4 py-3 font-medium">Round</th>
-              <th className="px-4 py-3 font-medium">Deadline</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Checklist and essays</th>
-              <th className="px-5 py-3 font-medium">Aid forms</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {applications.map((app) => (
-              <tr key={app.id} className="transition-colors duration-150 hover:bg-subtle">
-                <td className="px-5 py-3">
-                  <a href={`#app-${app.id}`} className="flex items-center gap-3 font-medium text-ink no-underline hover:underline hover:underline-offset-4">
-                    <CollegeLogo name={app.name} size={32} />
-                    <span className="min-w-0">{app.name}</span>
-                  </a>
-                </td>
-                <td className="px-4 py-3 text-ink-2">{app.round ?? (app.pickHref ? <PickRound href={app.pickHref} /> : "—")}</td>
-                <td className="px-4 py-3 whitespace-nowrap tabular-nums">{app.pickHref ? <span className="text-muted-foreground">—</span> : <DueText app={app} />}</td>
-                <td className="px-4 py-3"><StatusPill status={app.status} /></td>
-                <td className="px-4 py-3"><Progress app={app} /></td>
-                <td className="px-5 py-3"><AidForms forms={app.aidForms} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {/* phone: stacked rows */}
-        <ul className="divide-y border-t md:hidden">
-          {applications.map((app) => (
-            <li key={app.id}>
-              <a href={`#app-${app.id}`} className="flex items-start gap-3 px-4 py-3.5 text-ink no-underline active:bg-subtle">
-                <CollegeLogo name={app.name} size={36} className="mt-0.5" />
-                <span className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm">
-                  <span className="font-medium text-ink">{app.name}</span>
-                  <span className="flex flex-wrap items-center gap-2">
-                    <StatusPill status={app.status} />
-                    {app.round ? <span className="text-[13px] text-muted-foreground">{app.round}</span> : null}
-                  </span>
-                  {app.pickHref ? null : <span className="text-[13px] tabular-nums"><DueText app={app} /></span>}
-                  <Progress app={app} />
-                  <span className="text-[13px]"><AidForms forms={app.aidForms} /></span>
-                </span>
-              </a>
-              {app.pickHref ? <PickRound href={app.pickHref} className="mb-1.5 ml-[64px] inline-flex min-h-11 items-center text-[13px]" /> : null}
-            </li>
-          ))}
-        </ul>
+          <div className="col-start-2 row-start-1 flex items-center @[720px]:col-start-4">
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger
+                disabled={busy}
+                aria-label={"More for " + app.name}
+                className="relative z-[2] grid size-11 place-items-center rounded-full hover:bg-surface-2"
+              >
+                <svg aria-hidden width="20" height="6" fill="currentColor">
+                  {[3, 10, 17].map((x) => (
+                    <circle key={x} cx={x} cy="3" r="1.75" />
+                  ))}
+                </svg>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  align="end"
+                  className="z-50 rounded-2xl border border-line bg-surface p-1.5 shadow-lg"
+                >
+                  <DropdownMenu.Item className={menuItem} asChild>
+                    <Link href={"/colleges/" + app.slug}>College page</Link>
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item className={cn(menuItem, "text-bad-ink")} onSelect={remove}>
+                    Remove application
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+            <button
+              aria-label={"Checklist for " + app.name}
+              aria-expanded={expanded}
+              aria-controls={"tasks-" + app.id}
+              onClick={toggle}
+              className="grid size-11 place-items-center rounded-full hover:bg-surface-2 after:absolute after:inset-0 after:cursor-pointer after:rounded-[20px]"
+            >
+              <ChevronDown
+                aria-hidden
+                className={cn("size-5 motion-safe:transition-transform", expanded && "rotate-180")}
+              />
+            </button>
+          </div>
+          {((app.onList && app.rounds.length > 0 && !app.roundsClosed) ||
+            app.deadlineDisplay ||
+            app.pickHref) && (
+            <div className="col-span-2 row-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2 @[720px]:col-span-4 @[720px]:pl-[50px]">
+              {app.onList && app.rounds.length > 0 && !app.roundsClosed ? (
+                <NativeSelect
+                  wrapperClassName="z-[2] sm:max-w-[215px]"
+                  className="text-sm"
+                  aria-label={"Application round for " + app.name}
+                  value={app.roundId ?? ""}
+                  disabled={busy}
+                  onChange={(e) =>
+                    change(
+                      { collegeId: app.collegeId, roundId: e.target.value || null },
+                      "PATCH",
+                      "/api/colleges/list",
+                    )
+                  }
+                >
+                  <option value="">Choose round</option>
+                  {app.rounds.map((r) => (
+                    <option key={r.id} value={r.id} disabled={r.passed && app.roundId !== r.id}>
+                      {r.name}
+                      {r.id !== app.roundId && (
+                        <>
+                          {r.binding ? " (binding)" : ""} · {r.display}
+                          {r.passed ? " (passed)" : ""}
+                        </>
+                      )}
+                    </option>
+                  ))}
+                </NativeSelect>
+              ) : (
+                app.pickHref && (
+                  <Link className="relative z-[2] underline" href={app.pickHref}>
+                    Add to list to choose a round
+                  </Link>
+                )
+              )}
+              {app.deadlineDisplay && <span>{app.deadlineDisplay}</span>}
+              {binding && <span className="text-bad-ink">Binding: you must go if accepted.</span>}
+            </div>
+          )}
+        </div>
+        <div id={"tasks-" + app.id} hidden={!expanded} className="border-t border-line px-3 py-4 sm:px-5">
+          <div className="grid items-start gap-x-8 gap-y-4 @[660px]:grid-cols-2">
+            {groups.map((group) => {
+              const items = app.items.filter((i) => groupFor(i) === group);
+              if (
+                !items.length &&
+                !(group === "Essays" && app.essays.total) &&
+                !(group === "Money" && app.aidForms.length)
+              )
+                return null;
+              return (
+                <section key={group}>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3">
+                    <h3 className="text-sm font-semibold">{group}</h3>
+                    {group === "Essays" && (
+                      <Link
+                        href="/essays"
+                        className="inline-flex min-h-9 items-center text-[13px] font-medium underline underline-offset-4"
+                      >
+                        {app.essays.total
+                          ? app.essays.started + " of " + app.essays.total + " essays started"
+                          : "No essays yet"}
+                      </Link>
+                    )}
+                    {group === "Money" && (
+                      <Link
+                        href="/money"
+                        className="inline-flex min-h-9 items-center text-[13px] font-medium underline underline-offset-4"
+                      >
+                        Money & aid
+                      </Link>
+                    )}
+                  </div>
+                  {group === "Money" &&
+                    app.aidForms
+                      .filter((f) => !items.some((i) => i.title.includes(f.form)))
+                      .map((f) => (
+                        <p className="py-1 text-sm text-ink-2" key={f.form}>
+                          {f.form} · {f.done ? "Done" : "To do"}
+                        </p>
+                      ))}
+                  <ul className="divide-y divide-line-subtle">
+                    {items.map((item) => (
+                      <Task
+                        key={item.id}
+                        item={item}
+                        busy={busy}
+                        onChange={(done) => change({ itemId: item.id, done })}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
+          {ready && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+              <p className="font-medium">Ready to submit</p>
+              <Button disabled={busy} onClick={() => change({ applicationId: app.id, status: "SUBMITTED" })}>
+                Mark as submitted
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
-    </section>
+    </article>
   );
-}
-
-const INSIDE: { art: IconArtName; title: string; line: string; href: string }[] = [
-  { art: "calendar", title: "Deadlines", line: "Every round, in your time zone", href: "/deadlines" },
-  { art: "essay", title: "Essays", line: "Each prompt, with its word count", href: "/essays" },
-  { art: "cost", title: "Money & aid", line: "What you would pay, and the forms", href: "/money" },
-];
-
-/** What an application brings together, shown until the first one is started. */
-function Inside() {
-  return (
-    <section aria-labelledby="inside-title">
-      <h2 id="inside-title" className="mb-3 text-[17px] leading-6 font-semibold tracking-tight text-ink">Everything it brings together</h2>
-      <ul className="grid gap-3 sm:grid-cols-3">
-        {INSIDE.map((x) => (
-          <li key={x.href}>
-            <Link href={x.href} className="flex h-full items-center gap-4 rounded-[16px] border border-line bg-surface p-4 no-underline transition-colors hover:border-line-strong sm:flex-col sm:items-start sm:p-5">
-              <IconArt name={x.art} className="size-12" />
-              <span>
-                <span className="block text-[15px] leading-6 font-semibold text-ink">{x.title}</span>
-                <span className="block text-[13px] leading-5 text-ink-muted">{x.line}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-async function call(method: string, body: unknown) {
-  const res = await fetch("/api/applications", {
-    method,
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  return res.ok;
 }
 
 export function ApplicationsView({
@@ -243,157 +438,177 @@ export function ApplicationsView({
   startable: StartableProp[];
 }) {
   const router = useRouter();
-
-  async function run(method: string, body: unknown, errorText: string) {
-    if (!(await call(method, body))) {
-      toast.error(errorText);
-      return;
+  const [busy, begin] = React.useTransition();
+  const [sheet, setSheet] = React.useState(false);
+  const [removing, setRemoving] = React.useState<ApplicationProp | null>(null);
+  const [pending, optimistic] = React.useOptimistic(applications, (apps, body: Record<string, unknown>) =>
+    apps.map((app) => {
+      if (body.applicationId === app.id && typeof body.status === "string")
+        return { ...app, status: body.status };
+      if (body.itemId)
+        return {
+          ...app,
+          items: app.items.map((i) => (i.id === body.itemId ? { ...i, done: Boolean(body.done) } : i)),
+        };
+      return app;
+    }),
+  );
+  const count = pending.length;
+  const active = pending.filter((app) => !submitted(app));
+  const nearest = active
+    .filter((app) => app.daysLeft != null && app.daysLeft >= 0)
+    .sort((a, b) => a.daysLeft! - b.daysLeft!)[0];
+  const [expanded, setExpanded] = React.useState<string | null>(
+    (nearest ?? active[0] ?? pending[0])?.id ?? null,
+  );
+  const folderIds = applications.map((app) => app.id).join(",");
+  React.useEffect(() => {
+    function followHash() {
+      const id = folderIds.split(",").find((id) => "#app-" + id === window.location.hash);
+      if (id) {
+        setExpanded(id);
+        requestAnimationFrame(() => document.getElementById("app-" + id)?.scrollIntoView({ block: "start" }));
+      }
     }
-    router.refresh();
+    followHash();
+    window.addEventListener("hashchange", followHash);
+    return () => window.removeEventListener("hashchange", followHash);
+  }, [folderIds]);
+  function open(id: string | null) {
+    setExpanded(id);
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search + (id ? "#app-" + id : ""),
+    );
   }
-
+  const change: Change = (body, method = "PATCH", path = "/api/applications") => {
+    if (busy) return;
+    begin(async () => {
+      optimistic(body);
+      try {
+        const res = await fetch(path, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (method === "POST") {
+          setSheet(false);
+          open(data.id);
+        } else if (method === "DELETE") {
+          setRemoving(null);
+          if (body.applicationId === expanded)
+            open(applications.find((app) => app.id !== expanded)?.id ?? null);
+        }
+        router.refresh();
+      } catch {
+        toast.error("Couldn’t save that change. Please try again.");
+      }
+    });
+  };
+  function choices() {
+    return (
+      <ul className="divide-y divide-line">
+        {startable.map((c) => (
+          <li key={c.collegeId} className="flex min-h-16 items-center gap-2 py-2">
+            <CollegeLogo name={c.name} size={36} />
+            <span className="min-w-0 flex-1 text-sm font-medium [overflow-wrap:anywhere]">{c.name}</span>
+            <Button
+              variant="secondary"
+              aria-label={"Start " + c.name}
+              disabled={busy}
+              onClick={() => change({ collegeId: c.collegeId }, "POST")}
+            >
+              Start
+            </Button>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
-    <div className="space-y-8">
-      {applications.length > 0 ? <CollegeTracker applications={applications} /> : null}
-      {applications.map((app) => {
-        const done = app.items.filter((i) => i.done).length;
-        const groups = Array.from(new Set(app.items.map((i) => i.groupName)));
-        return (
-          <Card key={app.id} id={`app-${app.id}`} className="scroll-mt-24 gap-4 rounded-[16px] p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex min-w-0 items-start gap-3">
-                <CollegeLogo name={app.name} size={40} className="mt-0.5" />
-                <div>
-                  <Link
-                    href={`/colleges/${app.slug}`}
-                    className="text-base font-semibold text-ink hover:underline"
-                  >
-                    {app.name}
-                  </Link>
-                  <p className="text-sm text-ink-2 tabular-nums">
-                    {done} of {app.items.length} done
-                    {app.deadlineDisplay ? ` · ${app.deadlineDisplay}` : ""}
-                    {app.pickHref ? <> · <PickRound href={app.pickHref} /></> : null}
-                    {app.roundsClosed ? " · Deadline passed" : ""}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <NativeSelect wrapperClassName="w-auto"
-         aria-label={`Status for ${app.name}`}
-         
-         value={app.status}
-         onChange={(e) =>
-                    run(
-                      "PATCH",
-                      { applicationId: app.id, status: e.target.value },
-                      "Could not update status.",
-                    )
-                  }
-                >
-                  {nextStatuses(app.status).map((s) => (
-                    <option key={s} value={s}>
-                      {label(s)}
-                    </option>
-                  ))}
-                </NativeSelect>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Delete application for ${app.name}`}
-                  onClick={() =>
-                    run("DELETE", { applicationId: app.id }, "Could not delete.")
-                  }
-                >
-                  <Trash className="size-4" aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
-            {app.items.length > 0 ? (
-              <StepsBar done={done} total={app.items.length} />
-            ) : null}
-            <div className="grid gap-x-10 gap-y-5 border-t border-line pt-4 md:grid-cols-2">
-            {groups.map((g) => (
-              <div key={g} className="space-y-1.5">
-                <h3 className="text-[14px] font-semibold text-ink">
-                  {g}
-                </h3>
-                <ul className="space-y-1">
-                  {app.items
-                    .filter((i) => i.groupName === g)
-                    .map((item) => (
-                      <li key={item.id}>
-                        <label className="flex cursor-pointer items-start gap-3 py-1 text-sm leading-6">
-                          <input
-                            type="checkbox"
-                            className="mt-0.5 size-5 shrink-0 accent-ink"
-                            checked={item.done}
-                            onChange={(e) =>
-                              run(
-                                "PATCH",
-                                { itemId: item.id, done: e.target.checked },
-                                "Could not update.",
-                              )
-                            }
-                          />
-                          <span>
-                            <span className={item.done ? "text-ink-muted" : "text-ink"}>
-                              {item.title}
-                            </span>
-                            {item.notes ? (
-                              <span className="block text-xs text-ink-2">{item.notes}</span>
-                            ) : null}
-                          </span>
-                        </label>
-                      </li>
-                    ))}
-                </ul>
-              </div>
-            ))}
-            </div>
-          </Card>
-        );
-      })}
-      {startable.length > 0 ? (
-        <section aria-labelledby="start-title" className="flex flex-col">
-          <SectionHead id="start-title" icon="application" title="Start an application" />
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {startable.map((s) => (
-              <li key={s.collegeId}>
-                <button
-                  type="button"
-                  className="group flex h-full min-h-[76px] w-full items-center gap-3 rounded-[16px] border border-line bg-surface p-4 text-left outline-2 outline-offset-2 outline-transparent transition-colors hover:border-line-strong focus-visible:outline-ring"
-                  onClick={() =>
-                    run("POST", { collegeId: s.collegeId }, "Could not start that application.")
-                  }
-                >
-                  <CollegeLogo name={s.name} size={44} />
-                  <span className="min-w-0 flex-1 text-[15px] leading-5 font-semibold text-balance text-ink">{s.name}</span>
-                  <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-surface-2 pr-2 pl-3 text-[13px] font-medium text-ink transition-colors group-hover:bg-surface-3">
-                    Start
-                    <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {applications.length === 0 && startable.length === 0 ? (
-        <EmptyState
-          art="saved"
-          title="Start your first application"
-          description="Save a college to see its deadlines, essays and aid forms here."
-          action={<Button asChild><Link href="/colleges/explore">Explore colleges</Link></Button>}
+    <div className="@container mx-auto max-w-[1040px] space-y-5 text-ink">
+      <header className="space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-[28px] leading-9 font-semibold tracking-tight md:text-[32px]">Applications</h1>
+          {count > 0 && (
+            <Button variant="secondary" className="px-3 text-sm" onClick={() => setSheet(true)}>
+              Add application
+            </Button>
+          )}
+        </div>
+        {count > 0 && (
+          <p className="text-sm text-ink-2 tabular-nums">
+            {active.length} in progress · {count - active.length} submitted
+            {nearest ? " · Next due " + nearest.deadlineShort : ""}
+          </p>
+        )}
+      </header>
+      {pending.map((app) => (
+        <Folder
+          key={app.id}
+          app={app}
+          expanded={expanded === app.id}
+          toggle={() => open(expanded === app.id ? null : app.id)}
+          remove={() => setRemoving(app)}
+          change={change}
+          busy={busy}
         />
-      ) : null}
-      {applications.length === 0 ? <Inside /> : null}
-
-      <p className="text-xs text-ink-2">
-        Checklists are a starting point built from our data. Always confirm requirements on
-        the college&apos;s own site.
-      </p>
+      ))}
+      {!count ? (
+        <EmptyState
+          art={<FolderArt />}
+          title="Start your first application"
+          description="Choose a college to see its deadlines and checklist."
+          action={<Button onClick={() => setSheet(true)}>Choose a college</Button>}
+        />
+      ) : (
+        startable.length > 0 && (
+          <section>
+            <h2 className="text-lg font-semibold tracking-tight">Also on your list</h2>
+            {choices()}
+          </section>
+        )
+      )}
+      <Sheet
+        open={sheet}
+        onOpenChange={setSheet}
+        title="Add application"
+        description={
+          startable.length
+            ? "Choose a college from your list."
+            : "Save another college to start an application."
+        }
+      >
+        {choices()}
+        <Button asChild variant="secondary" className="mt-3">
+          <Link href="/colleges/explore">Explore colleges</Link>
+        </Button>
+      </Sheet>
+      <Dialog
+        open={!!removing}
+        onOpenChange={(value) => {
+          if (!value) setRemoving(null);
+        }}
+        title={"Remove " + (removing?.name ?? "application") + "?"}
+        description="This removes the checklist. Your college list stays the same."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setRemoving(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              disabled={busy}
+              onClick={() => removing && change({ applicationId: removing.id }, "DELETE")}
+            >
+              Remove
+            </Button>
+          </>
+        }
+      />
     </div>
   );
 }
