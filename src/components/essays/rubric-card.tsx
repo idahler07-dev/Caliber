@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Gauge } from "@/components/home/gauge";
 import { Card, Label, NativeSelect } from "@/components/ui/controls";
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "@/components/ui/icons";
@@ -48,6 +49,7 @@ export function RubricCard({
   defaultOpen = false,
   idPrefix = "rubric",
   hideType = false,
+  editor = false,
   cta,
   className,
 }: {
@@ -58,6 +60,7 @@ export function RubricCard({
   defaultOpen?: boolean;
   idPrefix?: string;
   hideType?: boolean;
+  editor?: boolean;
   cta?: { href: string; label: string };
   className?: string;
 }) {
@@ -71,7 +74,7 @@ export function RubricCard({
     <Card className={cn("gap-4 p-5", className)} data-testid="rubric">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1.5">
-          <h2 className="font-semibold text-ink">Score</h2>
+          {editor ? <div className="w-16"><Gauge value={400 + result.total * 12} /></div> : <h2 className="font-semibold text-ink">Score</h2>}
           {empty ? null : (
             <span data-testid="rubric-band" className="inline-flex rounded-full bg-violet-bg px-2.5 py-0.5 text-caption font-semibold text-violet-text">
               {essayBand(result.total)}
@@ -79,6 +82,7 @@ export function RubricCard({
           )}
         </div>
         <p className="shrink-0 whitespace-nowrap text-right tabular-nums">
+          {editor && <span className="sr-only">Score </span>}
           <span data-testid="rubric-total" className={cn("text-[28px] leading-8 tracking-[-.02em]", empty ? "font-normal text-ink-faint" : "font-semibold text-ink")}>
             {empty ? "—" : result.total}
           </span>
@@ -86,6 +90,10 @@ export function RubricCard({
         </p>
       </div>
 
+      {editor && result.strengths[0] && <div className="space-y-1 text-sm">
+        <p className="font-medium">What’s working</p>
+        <p className="text-ink-2">{result.strengths[0]}</p>
+      </div>}
       {hideType ? null : (
       <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-type`}>Essay type</Label>

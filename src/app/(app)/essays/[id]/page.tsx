@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/ui/layout";
 import { EssayEditor, type EditorEssay } from "@/components/essays/essay-editor";
 import { feedbackQuota, getEssay } from "@/server/essays";
 import { requireCurrentUser } from "@/server/session";
@@ -30,10 +29,5 @@ export default async function EssayPage({ params }: { params: Promise<{ id: stri
       createdAt: f.createdAt.toISOString(),
     })),
   };
-  return (
-    <div className="space-y-6">
-      <PageHeader kicker="Essays" title={e.title} />
-      <EssayEditor essay={essay} feedbackLeft={Number.isFinite(quota.left) ? quota.left : 999} />
-    </div>
-  );
+  return <EssayEditor key={essay.id} essay={essay} feedbackLeft={quota.left} />;
 }

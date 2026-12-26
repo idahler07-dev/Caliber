@@ -109,7 +109,7 @@ test.describe("essays UI", () => {
     await page.waitForURL(/\/essays\/.+/);
     const box = page.getByLabel("Your essay");
     await box.fill("one two three four five");
-    await expect(page.getByTestId("word-count")).toContainText("5 / 650 words");
+    await expect(page.getByTestId("word-count")).toContainText("5 of 650");
     await expect(page.getByTestId("save-state")).toHaveText("Saved", { timeout: 8000 });
     await page.reload();
     await expect(page.getByLabel("Your essay")).toHaveValue("one two three four five");
@@ -140,7 +140,8 @@ test.describe("essays UI", () => {
     await picker.getByRole("button", { name: "Start essay: Why Dartmouth" }).click();
     await page.waitForURL(/\/essays\/.+/);
     await expect(page.getByText(/As you seek admission to Dartmouth's Class of 2031/)).toBeVisible();
-    await expect(page.getByTestId("word-count")).toContainText("0 / 100 words");
+    await expect(page.getByTestId("word-count")).toContainText("0 of 100");
+    await page.getByRole("button", { name: "More", exact: true }).click();
     await expect(page.getByLabel("Essay type").first()).toHaveValue("Why Us");
 
     // The same prompt again opens the same essay, stored as a college supplement.
@@ -183,6 +184,47 @@ test.describe("essays UI", () => {
     await page.reload();
     await page.getByRole("tab", { name: "Drive" }).click();
     await expect(page.locator("textarea").first()).toHaveValue("I keep asking why tides exist.");
+  });
+
+  test("saving a version protects the captured text even after closing More", async ({ page }) => {
+    const created = await page.request.post("/api/essays", {
+      data: { title: "Version test", prompt: "A personal story", wordLimit: 650 },
+    });
+    expect(created.status()).toBe(201);
+    const { id } = await created.json();
+    const url = `/essays/${id}`;
+    const versions = `/api${url}/versions`;
+    let resume!: () => void;
+    const paused = new Promise<void>(resolve => { resume = resolve; });
+    try {
+      await page.route(versions, async route => {
+        if (route.request().method() === "POST") await paused;
+        await route.continue();
+      });
+      await page.goto(url);
+      const body = page.getByLabel("Your essay", { exact: true });
+      const button = (name: string) => page.getByRole("button", { name, exact: true });
+      await body.fill("First draft");
+      await button("More").click();
+      const pending = page.waitForRequest(r => r.url().endsWith(versions) && r.method() === "POST");
+      await button("Save a version").click();
+      await pending;
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(body).not.toBeEditable();
+      resume();
+      await expect(body).toBeEditable();
+      await body.fill("Later draft");
+      await button("More").click();
+      await button("Version history").click();
+      await button("Restore").click();
+      await expect(body).toHaveValue("First draft");
+      await page.reload();
+      await expect(body).toHaveValue("First draft");
+    } finally {
+      resume();
+      await page.request.delete(`/api${url}`);
+    }
   });
 
   test("unknown essay is a 404", async ({ page }) => {

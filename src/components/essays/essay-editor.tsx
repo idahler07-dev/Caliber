@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, Input, Label, Textarea, NativeSelect } from "@/components/ui/controls";
-import { MeterBar } from "@/components/ui/data";
-import { Check } from "@/components/ui/icons";
-import { inferEssayType, type EssayType } from "@/lib/essays/feedback";
-import { countWords, limitState } from "@/lib/essays/text";
+import { Input, NativeSelect } from "@/components/ui/controls";
+import { Sheet } from "@/components/ui/overlays";
+import { cn } from "@/lib/utils";
+import { ESSAY_TYPES, inferEssayType, type EssayType } from "@/lib/essays/feedback";
+import { countWords, ESSAY_MAX_CHARS } from "@/lib/essays/text";
 import { essayTypeForPrompt, findLibraryPromptByText } from "@/lib/essays/library";
 import { RubricCard } from "./rubric-card";
 import { PlatformLogo, platformIdForStored } from "./platform-logo";
@@ -32,7 +32,13 @@ export type EditorEssay = {
   feedbacks: FeedbackRow[];
 };
 
-const GROUPS: Group[] = ["Story", "Structure", "Voice", "Polish"];
+// Only link verbatim phrases. General feedback has no sentence coordinates.
+function quoteRange(note: string, text: string) {
+  const quote = note.match(/["“]([^"”]{4,})["”]/)?.[1];
+  if (!quote) return null;
+  const start = text.toLowerCase().indexOf(quote.toLowerCase());
+  return start < 0 ? null : { start, end: start + quote.length };
+}
 
 export function EssayEditor({
   essay,
@@ -46,7 +52,13 @@ export function EssayEditor({
   const [status, setStatus] = React.useState<Status>(essay.status);
   const [saved, setSaved] = React.useState<"saved" | "saving" | "error">("saved");
   const [focus, setFocus] = React.useState(false);
+  const [panel, setPanel] = React.useState<"More" | "Version history" | "Feedback" | null>(null);
+  const [expanded, setExpanded] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [title, setTitle] = React.useState(essay.title);
   const [versions, setVersions] = React.useState(essay.versions);
+  const field = React.useRef<HTMLTextAreaElement>(null);
+  const dialog = React.useRef<HTMLDialogElement>(null);
   const [label, setLabel] = React.useState("");
   const [feedback, setFeedback] = React.useState<FeedbackRow | null>(essay.feedbacks[0] ?? null);
   const [left, setLeft] = React.useState(feedbackLeft);
@@ -59,69 +71,80 @@ export function EssayEditor({
   const libraryPrompt = React.useMemo(() => findLibraryPromptByText(essay.prompt), [essay.prompt]);
   const logoId =
     libraryPrompt?.group.kind === "platform" ? libraryPrompt.group.id : platformIdForStored(essay.platform ?? "");
-  const lastSaved = React.useRef(essay.content);
-
+  const limit = essay.wordLimit;
   const words = countWords(content);
-  const state = limitState(words, essay.wordLimit);
+  const url = `/api/essays/${essay.id}`;
+  const previous = React.useRef({ content: essay.content, title: essay.title, status: essay.status });
+  const queue = React.useRef(Promise.resolve(true));
+  const latest = React.useRef(previous.current);
+  const snapshot = React.useMemo(() => ({
+    content, title: title.trim() || previous.current.title, status,
+  }), [content, title, status]);
 
-  const save = React.useCallback(
-    async (text: string) => {
-      setSaved("saving");
-      const res = await fetch(`/api/essays/${essay.id}`, {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ content: text }),
-      }).catch(() => null);
-      if (res?.ok) {
-        lastSaved.current = text;
-        setSaved("saved");
-      } else {
-        setSaved("error");
+  // Serialize edits so a slow response never overwrites newer work.
+  const save = React.useCallback(() => {
+    queue.current = queue.current.then(async () => {
+      const draft = latest.current;
+      const last = previous.current;
+      if (draft.content !== last.content || draft.title !== last.title || draft.status !== last.status) {
+        const res = await fetch(url, {
+          method: "PATCH", headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            content: draft.content !== last.content ? draft.content : undefined,
+            title: draft.title !== last.title ? draft.title : undefined,
+            status: draft.status !== last.status ? draft.status : undefined,
+          }),
+          keepalive: true,
+        }).catch(() => null);
+        if (!res?.ok) { setSaved("error"); return false; }
+        previous.current = draft;
       }
-    },
-    [essay.id],
-  );
+      if (latest.current === draft) setSaved("saved");
+      return true;
+    });
+    return queue.current;
+  }, [url]);
 
-  // Flush unsaved text if the tab is hidden or closed.
-  const latest = React.useRef(content);
-  latest.current = content;
   React.useEffect(() => {
-    function flush() {
-      if (latest.current === lastSaved.current) return;
-      void fetch(`/api/essays/${essay.id}`, {
-        method: "PATCH",
-        keepalive: true,
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ content: latest.current }),
-      });
-    }
+    latest.current = snapshot;
+    const timer = setTimeout(save, 1200);
+    return () => clearTimeout(timer);
+  }, [snapshot, save]);
+
+  React.useEffect(() => {
+    const flush = () => { void save(); };
     const onHide = () => document.visibilityState === "hidden" && flush();
     document.addEventListener("visibilitychange", onHide);
     window.addEventListener("pagehide", flush);
     return () => {
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("pagehide", flush);
+      flush();
     };
-  }, [essay.id]);
+  }, [save]);
 
-  // Autosave 1.2s after the last keystroke.
-  React.useEffect(() => {
-    if (content === lastSaved.current) return;
-    const t = setTimeout(() => void save(content), 1200);
-    return () => clearTimeout(t);
-  }, [content, save]);
-
-  async function changeStatus(next: Status) {
-    setStatus(next);
-    await fetch(`/api/essays/${essay.id}`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ status: next }),
+  React.useLayoutEffect(() => {
+    if (focus && !dialog.current?.open) {
+      dialog.current?.showModal();
+      field.current?.focus();
+    }
+    const el = field.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.height = "auto";
+      el.style.height = el.scrollHeight + "px";
+    };
+    fit();
+    const observer = new ResizeObserver(() => {
+      if (el.scrollHeight > el.clientHeight) fit();
     });
-  }
+    observer.observe(el);
+    window.addEventListener("resize", fit);
+    return () => { observer.disconnect(); window.removeEventListener("resize", fit); };
+  }, [content, focus]);
 
   async function saveVersion() {
-    if (content !== lastSaved.current) await save(content);
+    if (!(await save())) return toast.error("Save your changes before creating a version.");
     const res = await fetch(`/api/essays/${essay.id}/versions`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -138,6 +161,8 @@ export function EssayEditor({
   }
 
   async function restore(versionId: string) {
+    if (!(await save())) return toast.error("Save your changes before restoring.");
+    if (versions.length >= 30 && content.trim() && !window.confirm("At the version limit. Replace this draft without a backup?")) return;
     const res = await fetch(`/api/essays/${essay.id}/versions`, {
       method: "PUT",
       headers: { "content-type": "application/json" },
@@ -146,15 +171,18 @@ export function EssayEditor({
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return toast.error("Could not restore that version.");
     setContent(data.content);
-    lastSaved.current = data.content;
-    toast.success("Restored. Your previous text was saved as a version.");
+    previous.current = latest.current = { ...previous.current, content: data.content };
+    setPanel(null);
+    toast.success("Version restored.");
+    const refreshed = await fetch(url).then(r => r.json()).catch(() => null);
+    if (refreshed?.essay) setVersions(refreshed.essay.versions);
     router.refresh();
   }
 
   async function askFeedback() {
     setAsking(true);
     try {
-      if (content !== lastSaved.current) await save(content);
+      if (!(await save())) return toast.error("Save your changes before getting feedback.");
       const res = await fetch(`/api/essays/${essay.id}/feedback`, { method: "POST" });
       const data = await res.json().catch(() => ({}));
       if (res.status === 402) {
@@ -164,166 +192,184 @@ export function EssayEditor({
       if (!res.ok) return toast.error("Could not get feedback right now.");
       setFeedback(data.feedback);
       setLeft(data.quota.left);
+    } catch {
+      toast.error("Could not get feedback right now.");
     } finally {
       setAsking(false);
     }
   }
 
+  async function versionAction(action: () => Promise<unknown>) {
+    setBusy(true);
+    try { await action(); }
+    catch { toast.error("Could not reach your versions. Try again."); }
+    finally { setBusy(false); }
+  }
+
+  function highlight(start: number, end: number) {
+    setPanel(null);
+    window.setTimeout(() => {
+      const el = field.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(start, end);
+      const range = document.createElement("div");
+      range.style.cssText = "position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere";
+      range.style.font = getComputedStyle(el).font;
+      range.style.width = el.clientWidth + "px";
+      range.textContent = content.slice(0, end);
+      document.body.append(range);
+      const offset = range.offsetHeight;
+      range.remove();
+      const scroll = el.closest("main");
+      const top = el.getBoundingClientRect().top + offset - window.innerHeight / 2;
+      if (scroll && scroll.scrollHeight > scroll.clientHeight) scroll.scrollBy(0, top);
+      else window.scrollBy(0, top);
+    }, 320);
+  }
+
+  // A version captures the server draft. Keep it stable even when the sheet
+  // is dismissed while a slow save or restore is still in flight.
+  const saveState = busy ? <span role="status" className="text-xs text-ink-2">Updating versions…</span> : saved === "error" ?
+    <button data-testid="save-state" className="text-sm text-bad-dark underline" onClick={() => void save()}>Retry save</button> :
+    <span data-testid="save-state" role="status" className="text-xs text-ink-2">{saved === "saving" ? "Saving…" : "Saved"}</span>;
+
+  const draft = (
+    <div className={cn("mx-auto w-full min-w-0 max-w-[712px] rounded-2xl bg-surface", !focus && "border border-line")}>
+      <div className="p-5 pb-0 sm:p-12 sm:pb-0">
+        <textarea readOnly={busy} ref={field} aria-label="Your essay" id="essay-text" value={content}
+          onChange={e => {
+            setContent(e.target.value);
+            if (status === "NOT_STARTED" && e.target.value.trim()) setStatus("DRAFTING");
+            setSaved("saving");
+          }}
+          maxLength={ESSAY_MAX_CHARS} spellCheck placeholder="Start anywhere."
+          className="block min-h-[42dvh] w-full resize-none overflow-hidden border-none bg-transparent p-0 font-passage text-[18px] leading-8 text-ink outline-none placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring sm:min-h-[480px]" />
+      </div>
+      <div className={cn("sticky z-10 flex items-center justify-between gap-2 rounded-b-2xl bg-surface px-4 py-2 sm:px-8 sm:py-4",
+        focus ? "bottom-0" : "bottom-[calc(57px+env(safe-area-inset-bottom))] md:bottom-0")}>
+        {!focus && <Button variant="secondary" className="lg:hidden" onClick={() => setPanel("Feedback")}>Feedback</Button>}
+        <span data-testid="word-count" aria-live="polite"
+          className={cn("ml-auto rounded-lg px-2 py-1 text-right text-sm font-medium tabular-nums",
+            limit && words > limit ? "bg-bad-bg text-bad-dark" : limit && words >= limit * .95 ? "bg-warn-bg text-warn-ink" : "text-ink-2")}>
+          {words}{limit ? ` of ${limit}` : " words"}{limit && words > limit ? ` · ${words - limit} over` : null}
+        </span>
+      </div>
+    </div>
+  );
+
+  if (focus) return (
+    <dialog ref={dialog} aria-label="Focus mode" onClose={() => setFocus(false)}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-auto bg-surface text-ink backdrop:bg-surface">
+      <div className="sticky top-0 z-10 mx-auto flex max-w-[712px] items-center justify-end gap-4 bg-surface p-4">
+        <span className="mr-auto truncate text-sm font-semibold">{title}</span>
+        {saveState}
+        <Button onClick={() => dialog.current?.close()}>Done</Button>
+      </div>
+      {draft}
+    </dialog>
+  );
+
+  const getFeedback = left > 0 && words > 0 && (
+    <Button disabled={asking} onClick={() => void askFeedback()}>{asking ? "Checking…" : "Get feedback"}</Button>
+  );
+  const tools = (
+    <div className="space-y-4">
+      {left === 0 ? <p className="text-sm" data-testid="feedback-locked">
+        No feedback left this month. <Link href="/settings/plan" className="underline">See plans</Link>
+      </p> : <p className="text-sm leading-6 text-ink-2" data-testid="rubric-empty">
+        {words < Math.min(100, limit || 100) ? `Aim for ${Math.min(100, limit || 100)} words for more useful feedback.` :
+          Number.isFinite(left) ? `${left} feedback requests left this month.` : "Get feedback on this draft."}
+      </p>}
+      {words >= 40 && <RubricCard content={content} wordLimit={limit} essayType={essayType} onTypeChange={setEssayType} hideType editor />}
+      {feedback && <section className="space-y-3 text-sm" data-testid="feedback">
+        <h2 className="text-base font-semibold">Latest feedback</h2>
+        <p>{feedback.summary}</p>
+        {feedback.commentsJson.map((c, i) => {
+          const range = quoteRange(c.note, content);
+          return <div key={i} className="space-y-1 border-t border-line pt-3">
+            <p className="text-xs font-medium text-ink-2">{c.group}</p>
+            <p>{c.note}</p>
+            {range && <button className="min-h-10 font-semibold underline" onClick={() => highlight(range.start, range.end)}>Show in essay</button>}
+          </div>;
+        })}
+      </section>}
+    </div>
+  );
+
   return (
-    <div className={focus ? "mx-auto max-w-2xl space-y-4" : "grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]"}>
-      <div className="space-y-4">
-        <Card className="gap-2 p-5">
-          {essay.collegeName || libraryPrompt || logoId ? (
-            <span className="flex items-center gap-2 text-label font-medium text-ink" data-testid="essay-platform">
+    <div className="mx-auto max-w-[1040px] space-y-4">
+      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+        <div className="min-w-0 flex-[1_1_420px]">
+          <h1 className="sr-only">{title}</h1>
+          <input aria-label="Essay title" value={title} maxLength={120} onChange={e => { setTitle(e.target.value); setSaved("saving"); }}
+            onBlur={() => setTitle(title.trim() || previous.current.title)}
+            onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }}
+            className="h-11 w-full min-w-0 truncate rounded-md bg-transparent text-2xl font-semibold tracking-tight focus-visible:outline-ring sm:text-3xl" />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="inline-flex min-w-0 items-center gap-2 text-sm text-ink-2" data-testid="essay-platform">
               {logoId && !essay.collegeName ? <PlatformLogo id={logoId} size="sm" decorative /> : null}
               {essay.collegeName ?? libraryPrompt?.group.name ?? (logoId === "UC" ? "University of California" : logoId === "COALITION" ? "Coalition on Scoir" : "Common App")}
             </span>
-          ) : null}
-          <p className="text-sm text-muted-foreground">{essay.prompt}</p>
-          {libraryPrompt ? (
-            <p className="text-caption text-muted-foreground">
-              Official wording{libraryPrompt.limitNote ? ` · ${libraryPrompt.limitNote}` : ""}
-            </p>
-          ) : null}
-        </Card>
-        <Label htmlFor="essay-text" className="sr-only">
-          Your essay
-        </Label>
-        <Textarea
-          id="essay-text"
-          value={content}
-          onChange={(e) => {
-            setContent(e.target.value);
-            setSaved("saving");
-          }}
-          maxLength={20000}
-          spellCheck
-          className="min-h-[420px] resize-y text-base leading-relaxed"
-          placeholder="Start writing in your own words."
-        />
-        {essay.wordLimit && essay.wordLimit > 0 ? (
-          <MeterBar value={(words / essay.wordLimit) * 100} label="Essay word count" />
-        ) : null}
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <span
-            data-testid="word-count"
-            aria-live="polite"
-            className={state === "over" ? "font-semibold text-bad-dark tabular-nums" : "font-medium text-ink tabular-nums"}
-          >
-            {words}
-            {essay.wordLimit ? ` / ${essay.wordLimit}` : ""} words
-          </span>
-          <span
-            data-testid="save-state"
-            className="inline-flex items-center gap-1 text-muted-foreground"
-            role="status"
-          >
-            {saved === "saved" ? <Check className="size-3.5 text-ok-dot" aria-hidden="true" /> : null}
-            {saved === "saving" ? "Saving…" : saved === "error" ? "Not saved. Check your connection." : "Saved"}
-          </span>
-          <span className="ml-auto flex items-center gap-2">
-            <label htmlFor="status" className="sr-only">
-              Status
-            </label>
-            <NativeSelect wrapperClassName="w-auto"
-              id="status"
-              value={status}
-              onChange={(e) => void changeStatus(e.target.value as Status)}
-              className="h-9 max-sm:h-11"
-            >
-              <option value="NOT_STARTED">Not started</option>
-              <option value="DRAFTING">Drafting</option>
-              <option value="REVIEWING">Reviewing</option>
-              <option value="FINAL">Final</option>
+            <NativeSelect aria-label="Status" wrapperClassName="w-auto" value={status} className="h-10 text-sm"
+              onChange={e => { setStatus(e.target.value as Status); setSaved("saving"); }}>
+              <option value="NOT_STARTED">Not started</option><option value="DRAFTING">Drafting</option>
+              <option value="REVIEWING">Reviewing</option><option value="FINAL">Final</option>
             </NativeSelect>
-            <Button variant="secondary" onClick={() => setFocus((f) => !f)} aria-pressed={focus}>
-              {focus ? "Exit focus" : "Focus mode"}
-            </Button>
-          </span>
+            {saveState}
+          </div>
         </div>
-      </div>
-
-      {focus ? null : (
-        <aside className="space-y-4" aria-label="Essay tools">
-          <Card className="p-5">
-            <h2 className="font-semibold text-ink">Feedback</h2>
-            <p className="text-sm text-muted-foreground">
-              Points at things to think about. It never rewrites your essay.
-              {left !== Infinity ? ` ${left} left this month.` : ""}
-            </p>
-            {left > 0 ? (
-              <Button onClick={askFeedback} disabled={asking || words < 1}>
-                {asking ? "Checking…" : "Get feedback"}
-              </Button>
-            ) : (
-              <p className="rounded-xl bg-subtle p-3 text-sm" data-testid="feedback-locked">
-                You have used this month&apos;s free feedback. Plus gives you more every month.{" "}
-                <Link href="/settings/plan" className="font-medium underline">
-                  See plans
-                </Link>
-              </p>
-            )}
-            {feedback ? (
-              <div className="space-y-3" data-testid="feedback">
-                <p className="text-sm">{feedback.summary}</p>
-                {GROUPS.map((g) => {
-                  const items = feedback.commentsJson.filter((c) => c.group === g);
-                  if (!items.length) return null;
-                  return (
-                    <div key={g}>
-                      <p className="text-label font-medium text-muted-foreground">{g}</p>
-                      <ul className="list-disc space-y-1 pl-5 text-sm">
-                        {items.map((c, i) => (
-                          <li key={i}>{c.note}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : null}
-          </Card>
-
-          <RubricCard
-            content={content}
-            wordLimit={essay.wordLimit}
-            essayType={essayType}
-            onTypeChange={setEssayType}
-          />
-
-          <Card>
-            <h2 className="font-semibold">Versions</h2>
-            <div className="flex gap-2">
-              <Input
-                aria-label="Version name"
-                placeholder="Name this version"
-                value={label}
-                maxLength={60}
-                onChange={(e) => setLabel(e.target.value)}
-              />
-              <Button variant="secondary" onClick={saveVersion}>
-                Save
-              </Button>
+        <div className="flex gap-1">
+          <Button variant="ghost" onClick={() => setFocus(true)}>Focus</Button>
+          <Button variant="ghost" onClick={() => setPanel("More")}>More</Button>
+          <div className="hidden lg:block">{getFeedback}</div>
+        </div>
+      </header>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,712px)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-2">
+          <div className="flex items-start gap-3 text-sm leading-5">
+            <div id="prompt" className="min-w-0 flex-1 py-3 text-ink-2">
+              <p className={expanded ? "[overflow-wrap:anywhere]" : "truncate"}>{essay.prompt}</p>
+              {expanded && libraryPrompt && <p className="mt-2 text-xs">Official wording{libraryPrompt.limitNote ? ` · ${libraryPrompt.limitNote}` : ""}</p>}
             </div>
-            {versions.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No saved versions yet.</p>
-            ) : (
-              <ul className="space-y-2" data-testid="versions">
-                {versions.map((v) => (
-                  <li key={v.id} className="flex items-center gap-2 text-sm">
-                    <span className="min-w-0 flex-1 truncate">
-                      {v.label} <span className="text-muted-foreground">· {v.wordCount} words</span>
-                    </span>
-                    <Button variant="ghost" onClick={() => void restore(v.id)}>
-                      Restore
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
+            <button className="min-h-11 font-medium" aria-expanded={expanded} aria-controls="prompt"
+              onClick={() => setExpanded(o => !o)}>{expanded ? "Show less" : "Show all"}</button>
+          </div>
+          {draft}
+        </div>
+        <aside aria-label="Essay tools" className="hidden space-y-3 lg:block">
+          <h2 className="py-3 font-semibold">Feedback</h2>
+          {panel !== "Feedback" && tools}
         </aside>
-      )}
+      </div>
+      <Sheet open={panel !== null} title={panel ?? "More"} onOpenChange={open => { if (!open) setPanel(null); }}>
+        {panel === "Feedback" ? <div className="space-y-4">{getFeedback}{tools}</div> :
+          panel === "Version history" ? <div className="space-y-3">
+            <Button variant="ghost" disabled={busy} onClick={() => setPanel("More")}>Back</Button>
+            {!versions.length ? <p>No saved versions yet.</p> :
+              <ul data-testid="versions" className="divide-y divide-line">
+                {versions.map(v => <li key={v.id} className="flex items-center justify-between gap-2 py-3 text-sm">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{v.label}</p>
+                    <p className="text-xs text-ink-2">{new Date(v.createdAt).toLocaleDateString()} · {v.wordCount} words</p>
+                  </div>
+                  <Button variant="secondary" disabled={busy} onClick={() => void versionAction(() => restore(v.id))}>Restore</Button>
+                </li>)}
+              </ul>}
+          </div> :
+          <div className="space-y-4">
+            <label className="block space-y-2 text-sm">Essay type
+              <NativeSelect value={essayType} onChange={e => setEssayType(e.target.value as EssayType)}>
+                {ESSAY_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+              </NativeSelect>
+            </label>
+            <div className="space-y-2 border-t border-line pt-4">
+              <Input disabled={busy} aria-label="Version name" placeholder={`Version ${versions.length + 1}`} value={label} onChange={e => setLabel(e.target.value)} maxLength={60} />
+              <Button disabled={busy} onClick={() => void versionAction(saveVersion)}>{busy ? "Saving…" : "Save a version"}</Button>
+            </div>
+            <Button variant="secondary" disabled={busy} onClick={() => setPanel("Version history")}>Version history</Button>
+          </div>}
+      </Sheet>
     </div>
   );
 }
