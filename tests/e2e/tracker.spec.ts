@@ -119,7 +119,7 @@ test("Profile shows the four-part evaluation, the story check and Common App cou
   }
 });
 
-test("Applications shows the College Tracker above the checklists", async ({ page }) => {
+test("Applications keeps status, rounds, essays and aid in the linked college folder", async ({ page }) => {
   test.skip(test.info().project.name !== "laptop", "runs once, on laptop");
   const id = await collegeId();
   await page.request.post(LIST, { data: { collegeId: id } });
@@ -128,15 +128,19 @@ test("Applications shows the College Tracker above the checklists", async ({ pag
   const { id: appId, created } = (await started.json()) as { id: string; created: boolean };
 
   try {
-    await page.goto("/applications");
-    await expect(page.getByRole("heading", { name: "College tracker" })).toBeVisible();
-    const table = page.getByRole("table");
-    for (const col of ["College", "Round", "Deadline", "Status", "Checklist and essays", "Aid forms"]) {
-      await expect(table.getByRole("columnheader", { name: col, exact: true })).toBeVisible();
-    }
-    await expect(table.getByRole("link", { name: /Grinnell/ })).toBeVisible();
-    // the per-college checklist and its status control are still there
-    await expect(page.getByLabel(/Status for .*Grinnell/)).toBeVisible();
+    await page.goto(`/applications#app-${appId}`);
+    const folder = page.locator(`#app-${appId}`);
+    const toggle = folder.getByRole("button", { name: /Checklist for .*Grinnell/ });
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(folder.getByLabel(/Status for .*Grinnell/)).toBeVisible();
+    await expect(folder.getByLabel(/Application round for .*Grinnell/)).toBeVisible();
+    await expect(folder).toContainText(/No round yet|Closed|passed|Jan 15/i);
+    await expect(folder.getByRole("checkbox", { name: /CSS Profile/i }).first()).toBeVisible();
+    await expect(folder).toContainText(/essays? started|No essays yet/i);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
   } finally {
     if (created) await page.request.delete("/api/applications", { data: { applicationId: appId } });
     await page.request.delete(`${LIST}?collegeId=${encodeURIComponent(id)}`);
