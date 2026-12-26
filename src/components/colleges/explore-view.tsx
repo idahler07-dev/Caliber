@@ -1,23 +1,20 @@
 "use client";
 
-// Desktop keeps the comparison table. On phones, show the same net price
-// alongside admission rate and place the full filter set in a sheet.
-import { StudyImage } from "@/components/icons/study-image";
 import * as React from "react";
 import Link from "next/link";
-import { DropdownMenu } from "radix-ui";
-import type { AffordabilityRisk, FitCategory, IntlAidPolicy, TestPolicy } from "@/generated/prisma/client";
+import { DropdownMenu, Popover } from "radix-ui";
+import type { FitCategory, IntlAidPolicy, TestPolicy } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
 import { CollegeLogo } from "@/components/ui/data";
-import { Check, ChevronDown, Close, RotateCcw, SearchLine as Search, Sliders } from "@/components/ui/icons";
+import { Check, ChevronDown, Close, Compass, Info } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/overlays";
-import { SelectSheet, SELECT_TRIGGER, usePhone } from "@/components/ui/SelectSheet";
+import { SelectSheet, SELECT_TRIGGER } from "@/components/ui/SelectSheet";
 import { CategoryTag, EmptyState } from "@/components/ui/states";
 import { FitPrompt } from "@/components/colleges/fit-prompt";
 import { formatAdmitRate } from "@/lib/college-format";
-import { eligibleIntlAward, intlCostOfAttendance } from "@/lib/money";
+import { normalizeAdmitRate } from "@/lib/fit";
+import { parseUsd } from "@/lib/budget";
 import { cn } from "@/lib/utils";
-import { en } from "@/messages/en";
 import { QuickListToggle } from "./quick-list-toggle";
 
 export type ExploreCollegeRow = {
@@ -26,32 +23,20 @@ export type ExploreCollegeRow = {
   name: string;
   city: string;
   state: string;
-  control: string;
   undergradCount: number | null;
-  satAverage?: number | null;
-  tuitionInState?: number | null;
-  tuitionOutOfState?: number | null;
-  roomBoardOnCampus?: number | null;
-  booksSupplies?: number | null;
-  medianEarnings10yr?: number | null;
-  /** Testing policy from Caliber's checked list for 2026-27; null when unchecked. */
-  testPolicy2027?: "REQUIRED" | "TEST_OPTIONAL" | "TEST_BLIND" | null;
+  cost: number | null;
+  fitScore: number | null;
   admitRate: number | null;
   openAdmission?: boolean | null;
   sat25: number | null;
-  sat75: number | null;
-  costOfAttendance: number | null;
-  avgIntlAwardUsd?: number | null;
   testPolicy: TestPolicy;
   popularMajors: string[];
   aidPolicy: IntlAidPolicy;
   meetsFullNeedIntl: boolean;
   meritAidIntl: boolean;
   isfaaAccepted: boolean;
-  cssFeeWaiverAvailable: boolean;
   fitCategory: FitCategory | null;
   fitPrompt: string | null;
-  affordabilityRisk: AffordabilityRisk | null;
 };
 
 type AidKey = "needBlind" | "fullNeed" | "isfaa" | "merit";
@@ -61,7 +46,7 @@ type SortKey = "best" | "admit" | "net" | "name";
 const AID: Record<AidKey, string> = { needBlind: "Need-blind", fullNeed: "Meets full need", isfaa: "Accepts ISFAA", merit: "Merit aid" };
 const FIT: Record<FitCategory, string> = { REACH: "Reach", MATCH: "Match", SAFETY: "Safety" };
 const TEST: Record<TestKey, string> = { optional: "Test-optional", required: "SAT required", blind: "Test-blind" };
-const SORT: Record<SortKey, string> = { best: "Best fit", admit: "Admit rate", net: "Est. net cost", name: "Name" };
+const SORT: Record<SortKey, string> = { best: "Best fit", admit: "Admit rate", net: "Cost", name: "Name" };
 
 const AID_KEYS = new Set<AidKey>(Object.keys(AID) as AidKey[]);
 const FIT_KEYS = new Set<FitCategory>(Object.keys(FIT) as FitCategory[]);
@@ -69,34 +54,6 @@ const TEST_KEYS = new Set<TestKey>(Object.keys(TEST) as TestKey[]);
 const SORT_KEYS = new Set<SortKey>(Object.keys(SORT) as SortKey[]);
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
-
-function aidPolicyShort(policy: IntlAidPolicy): string | null {
-  if (policy === "NEED_BLIND") return "Need-blind";
-  if (policy === "NEED_AWARE") return "Need-aware";
-  if (policy === "LIMITED") return "Limited";
-  if (policy === "NONE") return "No need aid";
-  return null;
-}
-
-/* Estimated yearly net for an international student: out-of-state cost minus eligible average international award. */
-function estNet(c: ExploreCollegeRow): number | null {
-  const cost = intlCostOfAttendance({
-    control: c.control,
-    costOfAttendance: c.costOfAttendance,
-    tuitionInState: c.tuitionInState,
-    tuitionOutOfState: c.tuitionOutOfState,
-    roomBoardOnCampus: c.roomBoardOnCampus,
-    booksSupplies: c.booksSupplies,
-  });
-  if (cost == null) return null;
-  const award = eligibleIntlAward({
-    intlAidPolicy: c.aidPolicy,
-    meritAidIntl: c.meritAidIntl,
-    avgIntlAwardUsd: c.avgIntlAwardUsd,
-  });
-  const usableAward = award != null ? Math.min(cost, award) : 0;
-  return Math.max(0, cost - usableAward);
-}
 
 function testKey(p: TestPolicy): TestKey {
   if (p === "TEST_BLIND") return "blind";
@@ -118,6 +75,7 @@ function readFiltersFromUrl(isSignedIn: boolean) {
   const rawSort = (sp.get("sort") ?? "best") as SortKey;
   const rawState = sp.get("state")?.trim().toUpperCase() || "ALL";
   return {
+    cost: parseUsd(sp.get("cost") ?? ""),
     search: sp.get("q") ?? "",
     aid: parseSet(sp.get("aid"), AID_KEYS),
     fit: isSignedIn ? parseSet(sp.get("fit"), FIT_KEYS) : new Set<FitCategory>(),
@@ -131,13 +89,17 @@ export function ExploreView({
   colleges,
   isSignedIn,
   initialListIds = [],
+  budget = null,
 }: {
   colleges: ExploreCollegeRow[];
   isSignedIn: boolean;
   initialListIds?: string[];
+  budget?: number | null;
 }) {
   const onList = React.useMemo(() => new Set(initialListIds), [initialListIds]);
-  const phone = usePhone();
+  const [cost, setCost] = React.useState<number | null>(null);
+  const hasScores = React.useMemo(() => colleges.some((c) => c.fitScore != null), [colleges]);
+  const filterTrigger = React.useRef<HTMLButtonElement>(null);
   const [search, setSearch] = React.useState("");
   const [aid, setAid] = React.useState<Set<AidKey>>(new Set());
   const [fit, setFit] = React.useState<Set<FitCategory>>(new Set());
@@ -146,7 +108,7 @@ export function ExploreView({
   const [sort, setSort] = React.useState<SortKey>("best");
   const [visibleCount, setVisibleCount] = React.useState(12);
   const [sheetOpen, setSheetOpen] = React.useState(false);
-  const urlReady = React.useRef(false);
+  const [urlReady, setUrlReady] = React.useState(false);
 
   const states = React.useMemo(() => [...new Set(colleges.map((c) => c.state))].sort(), [colleges]);
 
@@ -155,6 +117,7 @@ export function ExploreView({
     const apply = () => {
       const f = readFiltersFromUrl(isSignedIn);
       setSearch(f.search);
+      setCost(f.cost);
       setAid(f.aid);
       setFit(f.fit);
       setTests(f.tests);
@@ -162,15 +125,16 @@ export function ExploreView({
       setSort(f.sort);
     };
     apply();
-    urlReady.current = true;
+    setUrlReady(true);
     window.addEventListener("popstate", apply);
     return () => window.removeEventListener("popstate", apply);
   }, [isSignedIn, states]);
 
   // Sync filter changes back to URL without triggering a server re-fetch.
   React.useEffect(() => {
-    if (!urlReady.current) return;
+    if (!urlReady) return;
     const sp = new URLSearchParams();
+    if (cost != null) sp.set("cost", String(cost));
     if (search.trim()) sp.set("q", search.trim());
     if (aid.size) sp.set("aid", [...aid].sort().join(","));
     if (isSignedIn && fit.size) sp.set("fit", [...fit].sort().join(","));
@@ -183,19 +147,19 @@ export function ExploreView({
     if (nextUrl !== currentUrl) {
       window.history.replaceState(null, "", nextUrl);
     }
-  }, [search, aid, fit, tests, state, sort, isSignedIn]);
+  }, [urlReady, search, aid, fit, tests, state, sort, isSignedIn, cost]);
 
   const ordered = React.useMemo(() => {
     const weight = (c: ExploreCollegeRow) =>
       (c.aidPolicy !== "UNKNOWN" ? 4 : 0) + (c.meetsFullNeedIntl ? 2 : 0) + (c.sat25 !== null ? 1 : 0) + (c.admitRate !== null ? 1 : 0);
-    const best = (a: ExploreCollegeRow, b: ExploreCollegeRow) => weight(b) - weight(a) || (b.undergradCount ?? 0) - (a.undergradCount ?? 0) || a.name.localeCompare(b.name);
+    const best = (a: ExploreCollegeRow, b: ExploreCollegeRow) => (b.fitScore ?? -1) - (a.fitScore ?? -1) || weight(b) - weight(a) || (b.undergradCount ?? 0) - (a.undergradCount ?? 0) || a.name.localeCompare(b.name);
     const rows = [...colleges];
     if (sort === "name") return rows.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === "admit") {
-      const sortRate = (c: ExploreCollegeRow) => (c.openAdmission === true ? 1 : c.admitRate ?? 2);
+      const sortRate = (c: ExploreCollegeRow) => (c.openAdmission === true ? 1 : c.admitRate ? normalizeAdmitRate(c.admitRate) ?? 2 : 2);
       return rows.sort((a, b) => sortRate(a) - sortRate(b) || best(a, b));
     }
-    if (sort === "net") return rows.sort((a, b) => (estNet(a) ?? Infinity) - (estNet(b) ?? Infinity) || best(a, b));
+    if (sort === "net") return rows.sort((a, b) => (a.cost ?? Infinity) - (b.cost ?? Infinity) || best(a, b));
     return rows.sort(best);
   }, [colleges, sort]);
 
@@ -208,25 +172,25 @@ export function ExploreView({
       if (aid.has("isfaa") && !c.isfaaAccepted) return false;
       if (aid.has("merit") && !c.meritAidIntl) return false;
       if (fit.size && (!c.fitCategory || !fit.has(c.fitCategory))) return false;
-      if (tests.size && !tests.has(testKey(c.testPolicy))) return false;
+      if (cost != null && (c.cost == null || c.cost > cost)) return false;
+      if (tests.size && (c.testPolicy === "UNKNOWN" || !tests.has(testKey(c.testPolicy)))) return false;
       if (state !== "ALL" && c.state !== state) return false;
       return true;
     });
-  }, [ordered, search, aid, fit, tests, state]);
+  }, [ordered, search, aid, fit, tests, state, cost]);
 
-  React.useEffect(() => setVisibleCount(12), [search, aid, fit, tests, state, sort]);
+  React.useEffect(() => setVisibleCount(12), [search, aid, fit, tests, state, sort, cost]);
   const visible = filtered.slice(0, visibleCount);
-  const fullNeed = filtered.filter((c) => c.meetsFullNeedIntl).length;
-  const isfaa = filtered.filter((c) => c.isfaaAccepted).length;
-
   const chips: { key: string; label: string; clear: () => void }[] = [
     ...[...aid].map((k) => ({ key: `aid-${k}`, label: AID[k], clear: () => setAid(toggled(aid, k)) })),
     ...[...fit].map((k) => ({ key: `fit-${k}`, label: FIT[k], clear: () => setFit(toggled(fit, k)) })),
+    ...(cost != null ? [{ key: "cost", label: "Up to " + usd(cost) + " a year", clear: () => setCost(null) }] : []),
     ...[...tests].map((k) => ({ key: `test-${k}`, label: TEST[k], clear: () => setTests(toggled(tests, k)) })),
     ...(state !== "ALL" ? [{ key: "state", label: state, clear: () => setState("ALL") }] : []),
   ];
   const resetFilters = () => {
     setSearch("");
+    setCost(null);
     setAid(new Set());
     setFit(new Set());
     setTests(new Set());
@@ -234,84 +198,81 @@ export function ExploreView({
   };
 
   const stateOptions = [{ value: "ALL", label: "All states" }, ...states.map((s) => ({ value: s, label: s }))];
+  const sortOptions = (Object.keys(SORT) as SortKey[]).map((key) => ({
+    value: key,
+    label: key === "best" && !hasScores ? "Featured" : SORT[key],
+  }));
   const counts = (
-    <span className="num text-[13px] whitespace-nowrap text-muted-foreground">
-      <span className="font-semibold text-ink">{filtered.length.toLocaleString("en-US")}</span> {filtered.length === 1 ? "college" : "colleges"}
-      <span className="max-2xl:hidden"> · {fullNeed.toLocaleString("en-US")} meet full need · {isfaa.toLocaleString("en-US")} accept ISFAA</span>
+    <span role="status" className="num text-[13px] whitespace-nowrap text-ink-muted">
+      {filtered.length.toLocaleString("en-US")} {filtered.length === 1 ? "college" : "colleges"}
     </span>
   );
+  const costField = <CostField budget={budget} cost={cost} onChange={setCost} />;
+  const closeSheet = (open: boolean) => {
+    setSheetOpen(open);
+    if (!open) requestAnimationFrame(() => filterTrigger.current?.focus());
+  };
+  const columns = isSignedIn
+    ? "@[740px]:grid-cols-[minmax(0,1fr)_152px_112px_120px_40px]"
+    : "@[740px]:grid-cols-[minmax(0,1fr)_152px_128px]";
+  const hint = search.trim() && !ordered.some((c) => [c.name, c.city, c.state, ...c.popularMajors].join(" ").toLowerCase().includes(search.trim().toLowerCase()))
+    ? "Try a shorter college name or a different city."
+    : cost != null ? "Try raising the yearly cost limit."
+    : state !== "ALL" ? "Try searching across all states."
+    : aid.size ? "Try removing the " + AID[[...aid][0]] + " filter."
+    : fit.size ? "Try including more fit categories."
+    : "Try including more testing policies.";
 
   return (
-    <div className="pb-14">
-      <header className="flex flex-wrap items-center justify-between gap-4 pt-3 pb-4 md:pt-6">
-        <div className="flex w-full items-center justify-between gap-2 md:flex-1">
-          <div><h1 className="text-[32px] leading-10 font-semibold tracking-[-0.025em] text-balance text-ink max-md:text-[28px] max-md:leading-9">Explore US colleges</h1>
-          <p className="t-body mt-1 text-ink-2">Compare admission rates and costs.</p></div>
-          <StudyImage name="college" className="size-14 md:size-20" />
-        </div>
-        {!isSignedIn ? (
-          <Button asChild>
-            <Link href="/sign-in?next=%2Fcolleges%2Fexplore">Sign in to see your fit</Link>
-          </Button>
-        ) : null}
+    <div className="@container mx-auto max-w-[1040px]">
+      <header className="flex flex-wrap items-center justify-between gap-3 pt-5 pb-5 md:pt-10 md:pb-7">
+        <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.025em] text-ink md:text-[32px] md:leading-10">Explore colleges</h1>
+        {!isSignedIn ? <Button asChild><Link href="/sign-in?next=%2Fcolleges%2Fexplore">Sign in to see your fit</Link></Button> : null}
       </header>
-
-      {/* Laptop toolbar */}
-      <div className="sticky top-[var(--toolbar-top,3.5rem)] z-20 -mx-1 hidden bg-[var(--toolbar-bg,var(--surface))] px-1 md:block">
-        <div className="flex min-h-14 flex-wrap items-center gap-2 border-b border-line py-2">
-          {!phone ? <SearchBox value={search} onChange={setSearch} className="w-[280px]" /> : <span className="w-[280px]" />}
+      <div className="flex items-center gap-5">
+        <SearchBox value={search} onChange={setSearch} />
+        <div className="hidden md:block">{counts}</div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 py-3">
+        <button ref={filterTrigger} type="button" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={() => setSheetOpen(true)}
+          className="press flex h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium md:hidden">
+          Filters{chips.length ? <span className="num">{chips.length}</span> : null}
+        </button>
+        <div className="hidden md:contents">
+          {isSignedIn && <FilterMenu label="Fit" options={FIT} value={fit} onChange={setFit} />}
           <FilterMenu label="Aid" options={AID} value={aid} onChange={setAid} />
-          {isSignedIn ? <FilterMenu label="Fit" options={FIT} value={fit} onChange={setFit} /> : null}
+          <Popover.Root>
+            <Popover.Trigger className={cn(chipClass, cost != null && "bg-surface-2")}>Cost <ChevronDown aria-hidden className="size-3.5 text-ink-muted" /></Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content aria-label="Cost" align="start" sideOffset={6} collisionPadding={12}
+                className="z-50 w-64 rounded-xl border border-line bg-surface p-4 shadow-[var(--sh-lg)]">
+                {costField}
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
           <FilterMenu label="Testing" options={TEST} value={tests} onChange={setTests} />
-          <div className="w-[132px]">
-            <SelectSheet label="State" value={state} options={stateOptions} onChange={setState} searchable searchPlaceholder="Search states" className={cn("h-10", state !== "ALL" && "shadow-[inset_0_0_0_1.5px_var(--ink)]")} triggerView={state === "ALL" ? "State" : state} />
-          </div>
-          <div className="ml-auto flex items-center gap-3">
-            {counts}
-            <div className="w-[168px]">
-              <SelectSheet label="Sort" value={sort} options={(Object.keys(SORT) as SortKey[]).map((k) => ({ value: k, label: SORT[k] }))} onChange={setSort} align="end" className="h-10" triggerView={<span><span className="text-muted-foreground">Sort: </span>{SORT[sort]}</span>} />
-            </div>
-          </div>
+          <SelectSheet label="State" value={state} options={stateOptions} onChange={setState} searchable searchPlaceholder="Search states"
+            className={cn(chipClass, state !== "ALL" && "bg-surface-2")} triggerView={state === "ALL" ? "State" : state} />
         </div>
-        {chips.length ? (
-          <div className="flex h-10 items-center gap-1.5 py-1">
-            {chips.map((c) => (
-              <ActiveChip key={c.key} label={c.label} onClear={c.clear} />
-            ))}
-            <button type="button" onClick={resetFilters} className="ml-1 cursor-pointer text-[13px] font-medium text-muted-foreground hover:text-ink">
-              Clear all
-            </button>
-          </div>
-        ) : null}
-      </div>
-
-      {/* Phone toolbar */}
-      <div className="sticky top-14 z-20 -mx-5 border-b border-line bg-[var(--toolbar-bg,var(--surface))] px-5 pt-1 pb-2 md:hidden">
-        {/* one search input on the page: the laptop toolbar owns it until the phone layout mounts */}
-        {phone ? <SearchBox value={search} onChange={setSearch} className="h-11 w-full" /> : <div className="h-11" />}
-        <div className="mt-2 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSheetOpen(true)}
-            className="press flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-ink px-3 text-[13px] font-semibold text-white"
-          >
-            <Sliders className="size-3.5" aria-hidden="true" />
-            Filters{chips.length ? <span className="num">· {chips.length}</span> : null}
-          </button>
-          <div className="min-w-0 flex-1">
-            <SelectSheet label="Sort" value={sort} options={(Object.keys(SORT) as SortKey[]).map((k) => ({ value: k, label: SORT[k] }))} onChange={setSort} />
-          </div>
+        <div className="ml-auto">
+          <SelectSheet label="Sort" value={sort} options={sortOptions} onChange={setSort} align="end"
+            className="w-auto rounded-full bg-transparent px-2 text-sm shadow-none hover:bg-surface-2 hover:shadow-none md:h-9" />
         </div>
       </div>
-
+      {chips.length ? (
+        <div className="hidden flex-wrap items-center gap-2 pb-3 md:flex">
+          {chips.map((c) => <ActiveChip key={c.key} label={c.label} onClear={c.clear} />)}
+          <button type="button" onClick={resetFilters} className="h-9 cursor-pointer px-2 text-sm font-medium text-ink-muted hover:text-ink">Clear all</button>
+        </div>
+      ) : null}
       <Sheet
         open={sheetOpen}
-        onOpenChange={setSheetOpen}
+        onOpenChange={closeSheet}
         title="Filters"
         footer={
           <>
             <Button variant="secondary" onClick={resetFilters}>Clear</Button>
-            <Button onClick={() => setSheetOpen(false)} className="num">Show {filtered.length.toLocaleString("en-US")} {filtered.length === 1 ? "college" : "colleges"}</Button>
+            <Button onClick={() => closeSheet(false)} className="num px-3">Show {filtered.length.toLocaleString("en-US")} {filtered.length === 1 ? "college" : "colleges"}</Button>
           </>
         }
       >
@@ -324,6 +285,7 @@ export function ExploreView({
               {(Object.keys(FIT) as FitCategory[]).map((k) => <RailChip key={k} on={fit.has(k)} onClick={() => setFit(toggled(fit, k))}>{FIT[k]}</RailChip>)}
             </SheetGroup>
           ) : null}
+          {costField}
           <SheetGroup title="Testing">
             {(Object.keys(TEST) as TestKey[]).map((k) => <RailChip key={k} on={tests.has(k)} onClick={() => setTests(toggled(tests, k))}>{TEST[k]}</RailChip>)}
           </SheetGroup>
@@ -331,136 +293,118 @@ export function ExploreView({
             <h3 className="mb-2 text-[13px] font-semibold text-ink-2">State</h3>
             <SelectSheet label="State" value={state} options={stateOptions} onChange={setState} searchable searchPlaceholder="Search states" />
           </div>
-          <div>
-            <h3 className="mb-2 text-[13px] font-semibold text-ink-2">Sort</h3>
-            <SelectSheet label="Sort" value={sort} options={(Object.keys(SORT) as SortKey[]).map((k) => ({ value: k, label: SORT[k] }))} onChange={setSort} />
-          </div>
         </div>
       </Sheet>
 
-      <div className="pt-3 md:pt-4">
-        <div className="mb-2 md:hidden">{counts}</div>
-        {filtered.length === 0 ? (
-          <EmptyState
-            art="search"
-            title="No colleges match those filters"
-            description="Clear a filter or search for something broader."
-            action={
-              <Button type="button" variant="secondary" onClick={resetFilters}>
-                <RotateCcw className="size-4" aria-hidden="true" />
-                Clear filters
-              </Button>
-            }
-          />
-        ) : (
-          <section aria-label="Colleges" className="@container">
-            {/* Laptop comparison table */}
-            <div role="table" aria-label="Colleges" className="hidden rounded-2xl border bg-white @[800px]:block">
-              <div
-                role="row"
-                className={cn(
-                  "grid h-9 items-center gap-4 rounded-t-[12px] border-b border-line bg-tile px-4 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase",
-                  isSignedIn ? "grid-cols-[minmax(0,1fr)_88px_64px_128px_104px_40px]" : "grid-cols-[minmax(0,1fr)_64px_128px_104px]",
-                )}
-              >
-                <span role="columnheader">College</span>
-                {isSignedIn ? <span role="columnheader">Fit</span> : null}
-                <span role="columnheader" className="text-right">Admit</span>
-                <span role="columnheader">Intl aid</span>
-                <span role="columnheader" className="text-right">Est. net</span>
-                {isSignedIn ? <span role="columnheader" className="sr-only">List</span> : null}
-              </div>
-              {visible.map((c) => {
-                const net = estNet(c);
-                return (
-                  <div
-                    key={c.id}
-                    role="row"
-                    className={cn(
-                      "grid min-h-[76px] items-center gap-4 border-b border-line-subtle px-4 py-2.5 transition-colors duration-150 last:border-b-0 hover:bg-subtle",
-                      isSignedIn ? "grid-cols-[minmax(0,1fr)_88px_64px_128px_104px_40px]" : "grid-cols-[minmax(0,1fr)_64px_128px_104px]",
-                    )}
-                  >
-                    <div role="cell" className="flex min-w-0 items-center gap-3">
-                      <CollegeLogo name={c.name} slug={c.slug} size={36} />
-                      <div className="min-w-0">
-                        <Link href={`/colleges/${c.slug}`} className="t-row block text-ink no-underline underline-offset-4 hover:underline">
-                          {c.name}
-                        </Link>
-                        <div className="text-[13px] text-muted-foreground">
-                          {c.city}, {c.state} · {c.control === "PRIVATE" ? "Private" : "Public"}
-                        </div>
-                      </div>
-                    </div>
-                    {isSignedIn ? <div role="cell">{c.fitCategory ? <CategoryTag category={c.fitCategory} /> : c.fitPrompt ? <FitPrompt prompt={c.fitPrompt} /> : <span className="text-dis">—</span>}</div> : null}
-                    <div role="cell" className="num text-right text-sm font-medium text-ink">{formatAdmitRate(c.admitRate, c.openAdmission) ?? <span className="text-dis">—</span>}</div>
-                    <div role="cell" className="text-[13px] leading-tight">
-                      <span className={c.meetsFullNeedIntl ? "font-medium text-ink" : "text-ink-2"}>{aidPolicyShort(c.aidPolicy) ?? <span className="text-muted-foreground">{en.brand.notVerified}</span>}</span>
-                      {c.meetsFullNeedIntl ? <span className="block text-muted-foreground">Full need</span> : null}
-                    </div>
-                    <div role="cell" className="num text-right text-sm font-medium text-ink">{net != null ? usd(net) : <span className="text-dis">—</span>}</div>
-                    {isSignedIn ? (
-                      <div role="cell" className="flex justify-end">
-                        <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} />
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Phone: group facts by college */}
-            <ul className="grid gap-3 @[580px]:grid-cols-2 @[800px]:hidden">
-              {visible.map((c) => {
-                const net = estNet(c);
-                const badges = [c.fitCategory ? FIT[c.fitCategory] : null, c.aidPolicy === "NEED_BLIND" ? "Need-blind" : null, c.meetsFullNeedIntl ? "Full need" : null, c.isfaaAccepted ? "ISFAA" : null].filter(Boolean) as string[];
-                return (
-                  <li key={c.id} className="rounded-2xl border bg-surface p-4">
-                    <div className="flex items-start gap-3">
-                      <CollegeLogo name={c.name} slug={c.slug} size={36} />
-                      <Link href={`/colleges/${c.slug}`} className="t-row min-w-0 flex-1 pt-0.5 text-ink no-underline active:opacity-70">
-                        <span className="block font-semibold">{c.name}</span>
-                        <span className="block text-[13px] font-normal text-ink-2">{c.city}, {c.state}</span>
+      {filtered.length === 0 ? (
+        <EmptyState
+          art="search"
+          title="No colleges match"
+          description={hint}
+          action={<Button type="button" variant="secondary" onClick={resetFilters}>Clear filters</Button>}
+        />
+      ) : (
+        <section aria-label="Colleges">
+          <div className="flex min-h-11 items-center justify-between gap-2 border-b border-line @[740px]:hidden">
+            <div className="md:hidden">{counts}</div>
+            <CostInfo />
+          </div>
+          <div className={cn("sticky top-[var(--toolbar-top,3.5rem)] z-10 hidden min-h-11 items-center gap-4 border-b border-line bg-[var(--toolbar-bg,var(--surface))] text-[13px] text-ink-muted @[740px]:grid", columns)}>
+            <span>College</span>
+            <CostInfo />
+            <span>Admit rate</span>
+            {isSignedIn && <span>Fit</span>}
+          </div>
+          <ul>
+            {visible.map((c) => {
+              const admit = formatAdmitRate(c.admitRate, c.openAdmission);
+              const fitLabel = c.fitCategory ? <CategoryTag category={c.fitCategory} className="bg-transparent px-0 text-[13px] font-medium shadow-none" />
+                : c.fitPrompt ? <FitPrompt prompt={c.fitPrompt} className={c.fitPrompt.startsWith("Add ") ? "relative z-[1] inline-flex min-h-11 items-center" : undefined} /> : null;
+              return (
+                <li key={c.id} className={cn("relative grid min-h-20 items-center gap-2 border-b border-line-subtle py-3 transition-colors hover:bg-surface-2 focus-within:bg-surface-2 motion-reduce:transition-none @[740px]:gap-4",
+                  isSignedIn ? "grid-cols-[minmax(0,1fr)_44px]" : "grid-cols-1", columns)}>
+                  <div className="flex min-w-0 items-start gap-3 @[740px]:items-center @[740px]:gap-4">
+                    <CollegeLogo name={c.name} slug={c.slug} size={48} />
+                    <div className="min-w-0">
+                      <Link href={`/colleges/${c.slug}`} className="block text-base leading-6 font-semibold tracking-[-0.01em] text-ink no-underline after:absolute after:inset-0 [overflow-wrap:anywhere]">
+                        {c.name}
                       </Link>
-                      {isSignedIn ? <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} className="size-11 rounded-xl" /> : null}
-                    </div>
-                    <dl className="num mt-4 grid grid-cols-2 divide-x text-sm">
-                      <div><dt className="text-[13px] text-ink-2">Admit rate</dt><dd className="font-semibold">{formatAdmitRate(c.admitRate, c.openAdmission) ?? "—"}</dd></div>
-                      <div className="pl-4"><dt className="text-[13px] text-ink-2">Est. net / yr</dt><dd className="font-semibold">{net == null ? "—" : usd(net)}</dd></div>
-                    </dl>
-                    {c.fitPrompt ? <FitPrompt prompt={c.fitPrompt} className="mt-2 inline-flex min-h-11 items-center" /> : null}
-                    {badges.length ? (
-                      <div className="mt-3 flex flex-wrap gap-1">
-                        {badges.map((b) => (
-                          <span key={b} className="inline-flex h-6 items-center rounded-[6px] bg-[#fdf1e8] px-2 text-xs font-medium text-ink">{b}</span>
-                        ))}
+                      <p className="text-[13px] leading-[18px] text-ink-muted">{c.city}, {c.state}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 text-[13px] @[740px]:hidden">
+                        <span className="num font-medium">{c.cost == null ? <Missing /> : usd(c.cost) + " a year"}</span>
+                        {isSignedIn ? fitLabel : admit && <span className="text-ink-muted">{c.openAdmission ? admit : admit + " admitted"}</span>}
                       </div>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 px-0 py-3 text-[13px] text-muted-foreground md:border-t md:border-line md:px-4">
-              <span className="num">
-                Showing {visible.length.toLocaleString("en-US")} of {filtered.length.toLocaleString("en-US")}
-              </span>
-              {visible.length < filtered.length ? (
-                <Button variant="secondary" size="sm" onClick={() => setVisibleCount((n) => n + 12)}>
-                  Show {Math.min(12, filtered.length - visible.length)} more
-                </Button>
-              ) : null}
+                    </div>
+                  </div>
+                  <div className="num hidden text-base font-semibold @[740px]:block">
+                    {c.cost == null ? <Missing /> : <>{usd(c.cost)}<span className="block text-[13px] leading-[18px] font-normal text-ink-muted">a year</span></>}
+                  </div>
+                  <div className="num hidden text-sm font-medium @[740px]:block">{admit ?? <Missing />}</div>
+                  {isSignedIn && (
+                    <>
+                      <div className="hidden @[740px]:block">{fitLabel}</div>
+                      <QuickListToggle collegeId={c.id} collegeName={c.name} initiallyAdded={onList.has(c.id)} className="relative z-[1] size-11 rounded-full @[740px]:size-10" />
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {visible.length < filtered.length && (
+            <div className="flex justify-center py-6">
+              <Button variant="secondary" onClick={() => setVisibleCount((n) => n + 12)}>Show {Math.min(12, filtered.length - visible.length)} more</Button>
             </div>
-          </section>
-        )}
-      </div>
-
-      <p className="pt-3 text-xs text-muted-foreground">
-        Sources: US College Scorecard, Common Data Sets and each college&apos;s own admissions and aid pages. Est. net is the cost of attendance minus the average international award, where one is offered.
-      </p>
+          )}
+        </section>
+      )}
     </div>
   );
 }
+
+function Missing() {
+  return <span className="text-[13px] font-normal text-ink-muted">Not published</span>;
+}
+
+function CostInfo() {
+  return (
+    <Popover.Root>
+      <Popover.Trigger className="flex min-h-11 w-fit cursor-pointer items-center gap-1 text-[13px] text-ink-muted hover:text-ink" aria-label="How estimated yearly cost works">
+        Est. yearly cost <Info className="size-4" aria-hidden />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content aria-label="Estimated yearly cost" collisionPadding={12} sideOffset={4}
+          className="z-50 max-w-[min(320px,calc(100vw-24px))] rounded-xl border border-line bg-surface p-4 text-sm leading-5 text-ink-2 shadow-[var(--sh-lg)]">
+          We subtract the average international award from the out-of-state cost of attendance when the college reports eligible aid. Otherwise we show the full estimated cost. Your award may differ.
+          <p className="mt-2 text-[13px] text-ink-muted">From College Scorecard, Common Data Sets and college aid pages.</p>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+function CostField({ budget, cost, onChange }: { budget: number | null; cost: number | null; onChange: (value: number | null) => void }) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-ink">
+        Maximum yearly cost
+        <span className="mt-2 flex h-11 items-center gap-2 rounded-xl border border-line px-3 focus-within:border-ink">
+          $
+          <input inputMode="numeric" aria-label="Maximum yearly cost" className="min-w-0 flex-1 text-base outline-none" placeholder="Any amount"
+            value={cost ?? ""} onChange={(e) => {
+              const value = e.currentTarget.value;
+              if (!value || parseUsd(value) != null) onChange(parseUsd(value));
+            }} />
+        </span>
+      </label>
+      <div className="flex flex-wrap justify-between gap-x-3 text-[13px] font-medium">
+        {budget != null && <button type="button" className="min-h-11 cursor-pointer hover:underline" onClick={() => onChange(budget)}>My budget · {usd(budget)}</button>}
+        {cost != null && <button type="button" className="min-h-11 cursor-pointer text-ink-muted hover:underline" onClick={() => onChange(null)}>Clear cost</button>}
+      </div>
+    </div>
+  );
+}
+
+const chipClass = cn(SELECT_TRIGGER, "h-9 w-auto gap-1.5 rounded-full px-3 text-sm");
 
 function toggled<T>(set: Set<T>, k: T): Set<T> {
   const next = new Set(set);
@@ -469,29 +413,30 @@ function toggled<T>(set: Set<T>, k: T): Set<T> {
   return next;
 }
 
-function SearchBox({ value, onChange, className }: { value: string; onChange: (v: string) => void; className?: string }) {
+function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const input = React.useRef<HTMLInputElement>(null);
   return (
-    <label className={cn("relative flex h-10 items-center", className)}>
-      <span className="sr-only">Search colleges or majors</span>
-      <Search className="pointer-events-none absolute left-2.5 size-4 text-ink-muted" aria-hidden="true" />
+    <div className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-xl border border-line bg-surface pl-3 focus-within:border-ink focus-within:ring-1 focus-within:ring-ink">
+      <Compass className="size-5 shrink-0 text-ink-muted" aria-hidden />
       <input
-        id="explore-search"
+        id="explore-search" ref={input}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Search colleges, states, majors"
+        placeholder="College, city or major"
         aria-label="Search colleges or majors, cities or states"
-        className="size-full rounded-[8px] bg-white pr-2.5 pl-8 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none placeholder:text-ink-muted focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm"
+        className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-muted"
       />
-    </label>
+      {value && <button type="button" aria-label="Clear search" onClick={() => { onChange(""); input.current?.focus(); }}
+        className="grid size-11 shrink-0 cursor-pointer place-items-center text-ink-muted hover:text-ink"><Close aria-hidden className="size-4" /></button>}
+    </div>
   );
 }
-
 function FilterMenu<K extends string>({ label, options, value, onChange }: { label: string; options: Record<K, string>; value: Set<K>; onChange: (v: Set<K>) => void }) {
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger className={cn(SELECT_TRIGGER, "h-10 w-auto gap-1.5 px-2.5 text-[13px]", value.size > 0 && "shadow-[inset_0_0_0_1.5px_var(--ink)]")}>
+      <DropdownMenu.Trigger className={cn(chipClass, value.size > 0 && "bg-surface-2")}>
         {label}
-        {value.size ? <span className="num grid size-[18px] place-items-center rounded-full bg-ink text-[11px] font-semibold text-white">{value.size}</span> : null}
+        {value.size ? <span className="num grid size-5 place-items-center rounded-full bg-ink text-xs font-semibold text-white">{value.size}</span> : null}
         <ChevronDown className="size-3.5 text-ink-muted transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
@@ -525,10 +470,10 @@ function FilterMenu<K extends string>({ label, options, value, onChange }: { lab
 
 function ActiveChip({ label, onClear }: { label: string; onClear: () => void }) {
   return (
-    <span className="inline-flex h-6 items-center gap-1 rounded-[6px] bg-tile pr-1 pl-2 text-xs font-medium text-ink">
+    <span className="inline-flex h-9 items-center gap-1 rounded-full bg-surface-2 pr-1 pl-3 text-[13px] font-medium text-ink">
       {label}
-      <button type="button" onClick={onClear} aria-label={`Remove ${label}`} className="hitbox-44 grid size-4 cursor-pointer place-items-center rounded-[4px] text-ink-muted hover:bg-soft hover:text-ink">
-        <Close className="size-3" aria-hidden="true" />
+      <button type="button" onClick={onClear} aria-label={`Remove ${label}`} className="grid size-8 cursor-pointer place-items-center rounded-[4px] text-ink-muted hover:bg-soft hover:text-ink">
+        <Close className="size-4" aria-hidden="true" />
       </button>
     </span>
   );
@@ -541,7 +486,7 @@ function RailChip({ on, onClick, children }: { on: boolean; onClick: () => void;
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "press inline-flex h-10 shrink-0 cursor-pointer items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap",
+        "press inline-flex h-11 shrink-0 cursor-pointer items-center rounded-full px-3 text-sm font-medium whitespace-nowrap",
         on ? "bg-ink text-white" : "bg-white text-ink-2 shadow-[inset_0_0_0_1px_var(--border-default)]",
       )}
     >
