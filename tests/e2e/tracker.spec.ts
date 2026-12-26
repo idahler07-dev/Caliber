@@ -48,7 +48,7 @@ test("signed-out Explore shows no Add buttons and makes no list calls", async ({
     if (r.url().includes(LIST)) calls.push(r.url());
   });
   await page.goto("/colleges/explore");
-  await expect(page.getByRole("heading", { name: "Explore US colleges" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Explore colleges" })).toBeVisible();
   await expect(page.getByRole("button", { name: /to your list$/ })).toHaveCount(0);
   expect(calls).toEqual([]);
   await ctx.close();
