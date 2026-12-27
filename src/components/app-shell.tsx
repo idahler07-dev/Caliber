@@ -29,6 +29,7 @@ import {
   Users,
 } from "@/components/ui/icons";
 import type { Icon as IconType } from "@/components/ui/icons";
+import { OfflineBanner } from "@/components/ui/feedback";
 import { Kbd } from "@/components/ui/controls";
 import { Home, Campus, Checklist, Pen, Coin, Book, Chat as CalGlyph, Search } from "@/components/icons/navigation";
 import { Cal } from "@/components/ui/cal";
@@ -363,6 +364,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
             )}
           </div>
 
+          <OfflineBanner />
           <main id="main" className="mx-auto w-full max-w-[1200px] min-w-0 px-5 pb-[calc(80px+env(safe-area-inset-bottom))] md:px-6 md:pb-16 xl:px-10">
             {children}
           </main>
