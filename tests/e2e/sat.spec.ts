@@ -208,6 +208,11 @@ test.describe("SAT", () => {
     await p.getByRole("radio").first().click();
     await p.getByRole("button", { name: "Next", exact: true }).click();
     await expect(p.getByText(/Question 2 of \d+/)).toBeVisible();
+    await p.getByRole("button", { name: "Leave the check" }).click();
+    p.once("dialog", dialog => dialog.dismiss());
+    await p.getByRole("button", { name: "Start over" }).click();
+    await p.getByRole("button", { name: "Resume" }).click();
+    await expect(p.getByText(/Question 2 of \d+/)).toBeVisible();
     await ctx.close();
   });
 
