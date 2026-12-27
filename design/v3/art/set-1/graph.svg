@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" aria-hidden="true" fill="none" stroke-linecap="round">
+  <g data-part="body" stroke="var(--icon-body,#111111)" stroke-width="28">
+    <path d="M54 300H426M240 54V426"/>
+  </g>
+  <g data-part="accent">
+    <g data-part="move">
+      <path d="M76.70068 72Q240 672 403.29932 72" stroke="var(--icon-gap,#fff)" stroke-width="62"/>
+      <path d="M76.70068 72Q240 672 403.29932 72" stroke="var(--icon-accent,#ea580c)" stroke-width="34"/>
+    </g>
+  </g>
+</svg>

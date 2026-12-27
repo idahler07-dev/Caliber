@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" aria-hidden="true">
+  <g data-part="body" fill="var(--icon-body,#111111)">
+    <rect x="72" y="40" width="32" height="400" rx="16"/>
+  </g>
+  <g data-part="accent" fill="var(--icon-accent,#ea580c)">
+    <g data-part="move">
+      <path d="M118 102Q118 93 126 89C227 36 280 154 398 105C414 98 424 116 414 129L359 200Q355 205 359 210L414 279C422 289 417 300 405 305C290 351 225 239 131 285Q118 291 118 277Z"/>
+      <path d="M208 72C239 154 190 200 213 289" fill="none" stroke="var(--icon-gap,#fff)" stroke-width="14"/>
+    </g>
+  </g>
+</svg>
