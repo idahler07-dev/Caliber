@@ -67,7 +67,6 @@ export function LandingNav({
         <div
           className={cn(
             "relative mx-auto flex h-16 items-center justify-between",
-            search && "h-14 md:h-16",
             inner,
           )}
         >
@@ -136,11 +135,9 @@ export function LandingNav({
           </nav>
 
           <div className="flex items-center gap-2">
-            {search ? (
-              <CommandSearch />
-            ) : (
-              <CommandSearch className="hidden lg:inline-flex lg:size-11 lg:p-0 [&>kbd]:hidden" />
-            )}
+            <CommandSearch
+              className={cn("lg:size-11 lg:p-0 [&>kbd]:hidden", !search && "hidden lg:inline-flex")}
+            />
             <Button asChild variant="ghost" className="hidden md:inline-flex">
               <Link href="/sign-in">Sign in</Link>
             </Button>
@@ -155,7 +152,7 @@ export function LandingNav({
               asChild
               size="sm"
               shape="round"
-              className={cn("md:hidden", !search && "h-10")}
+              className="h-10 md:hidden"
             >
               <Link href="/sign-in?start=1">Start free</Link>
             </Button>

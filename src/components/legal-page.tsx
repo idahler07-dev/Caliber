@@ -1,3 +1,4 @@
+import { en } from "@/messages/en";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 
@@ -42,7 +43,7 @@ export function LegalPage({ title, description, summary, sections }: LegalPagePr
           ))}
         </article>
       </main>
-      <PublicFooter />
+      <PublicFooter disclaimerInContent={summary.includes(en.brand.collegeBoardDisclaimer)} />
     </div>
   );
 }
