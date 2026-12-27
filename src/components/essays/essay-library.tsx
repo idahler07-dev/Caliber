@@ -128,7 +128,7 @@ export function EssayLibrary({
           <TaskArt name="essay" className="pointer-events-none absolute right-0 bottom-0 -z-10 w-[46%] max-w-[310px]" />
           <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Write your first essay</h2>
           <div className="mt-5 flex flex-col items-start gap-2 sm:flex-row">
-            <Button disabled={!hydrated} className="max-sm:px-3" onClick={() => setStep("new")}>Start with a prompt</Button>
+            <Button disabled={!hydrated} className="max-sm:px-3 transition-transform! motion-reduce:transition-none!" onClick={() => setStep("new")}>Start with a prompt</Button>
             <Button asChild variant="secondary" className="max-sm:px-3"><Link href="/essays/build">Find my topic</Link></Button>
           </div>
         </section>
