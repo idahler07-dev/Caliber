@@ -1,34 +1,35 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { PublicHeader } from "@/components/public-header";
-import { EmptyState } from "@/components/ui/states";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      {/* The same header as every public page, so a wrong link never feels like a dead end. */}
+    <div className="flex min-h-dvh flex-col bg-surface text-ink">
       <PublicHeader />
-      <main className="flex flex-1 items-center justify-center px-6 pt-10 pb-24">
-        <div className="w-full max-w-md">
-          <EmptyState
-            art="search"
-            title="Page not found"
-            description="That page may have moved or doesn't exist yet."
-            action={
-              <div className="flex flex-wrap justify-center gap-2">
-                <Button asChild>
-                  <Link href="/">
-                    <ArrowLeft className="size-4" aria-hidden="true" />
-                    Back to Caliber
-                  </Link>
-                </Button>
-                <Button asChild variant="secondary">
-                  <Link href="/colleges/explore">Explore colleges</Link>
-                </Button>
-              </div>
-            }
-          />
+      <main className="flex flex-1 flex-col items-center justify-center px-5 pt-8 pb-20 text-center">
+        <Image
+          src="/illustrations/signpost.svg"
+          data-illustration="signpost"
+          alt=""
+          width={240}
+          height={180}
+          className="mb-5 w-48 sm:w-60"
+          unoptimized
+        />
+        <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[32px]">
+          Page not found
+        </h1>
+        <p className="mt-2 text-balance text-base text-ink-2">
+          Check the address or choose where to go next.
+        </p>
+        <div className="mt-6 flex w-full max-w-72 flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row">
+          <Button asChild>
+            <Link href="/">Go home</Link>
+          </Button>
+          <Button asChild variant="secondary">
+            <Link href="/colleges/explore">Explore colleges</Link>
+          </Button>
         </div>
       </main>
     </div>
