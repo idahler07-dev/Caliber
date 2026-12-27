@@ -3,205 +3,300 @@
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "@/components/ui/icons";
-import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
-import { ToolHero } from "@/components/tools/tool-hero";
+import { Label } from "@/components/ui/controls";
+import { CollegeLogo } from "@/components/ui/data";
+import { Info } from "@/components/ui/icons";
+import { Tooltip } from "@/components/ui/overlays";
+import { ToolIcon } from "@/components/icons/CaliberIcons";
 import {
   ENGLISH_TESTS,
   checkMinimum,
   convertEnglishScore,
   type EnglishTest,
 } from "@/lib/admissions/english-converter";
-import { en } from "@/messages/en";
-import type { EnglishMinimumRow } from "@/server/tools";
 import { useUrlState } from "@/lib/use-url-state";
-import { CollegeLogo } from "@/components/ui/data";
-import { cn } from "@/lib/utils";
+import type { EnglishMinimumRow } from "@/server/tools";
 
-const STATUS = {
-  meets: { variant: "ok", text: "Meets minimum" },
-  below: { variant: "warn", text: "Below minimum" },
-  unclear: { variant: "muted", text: "Check range" },
-  none: { variant: "muted", text: "No minimum" },
-} as const;
+const FAMILIES = [
+  { id: "IELTS", label: "IELTS", minimum: "ielts" },
+  { id: "TOEFL", label: "TOEFL", minimum: "toefl" },
+  { id: "DET", label: "Duolingo", minimum: "det" },
+] as const;
 
-/*
- * Plain monochrome labels with each scale's range (overhaul pass 3.3): no maker logos or colours.
- * Three families in a segmented toggle; TOEFL has two scales, picked under it.
- */
-const SCALE_LABEL: Record<EnglishTest, string> = {
-  IELTS: "IELTS Academic (0–9)",
-  TOEFL_LEGACY: "TOEFL iBT Total (0–120)",
-  TOEFL_BAND: "TOEFL iBT Band (1–6)",
-  DET: "Duolingo (10–160)",
-};
-type Family = "IELTS" | "TOEFL" | "DET";
-const FAMILY: { id: Family; label: string }[] = [
-  { id: "IELTS", label: "IELTS" },
-  { id: "TOEFL", label: "TOEFL" },
-  { id: "DET", label: "Duolingo" },
-];
-const familyOf = (t: EnglishTest): Family => (t === "IELTS" ? "IELTS" : t === "DET" ? "DET" : "TOEFL");
+const STATUS = { meets: "Meets minimum", below: "Below minimum", unclear: "Check range", none: "No minimum" };
 
-function Segmented<T extends string>({ label, value, options, onChange, small }: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; small?: boolean }) {
+function Segmented<T extends string>({ label, value, options, onChange }: {
+  label: string;
+  value: T;
+  options: readonly { id: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("inline-flex w-full rounded-[10px] bg-subtle p-1", small && "w-auto")}>
-      {options.map((o) => {
-        const on = o.id === value;
-        return (
-          <button
-            key={o.id}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            onClick={() => onChange(o.id)}
-            className={cn(
-              "flex-1 rounded-[8px] px-3 font-medium whitespace-nowrap transition-colors",
-              small ? "h-8 text-[13px]" : "h-10 text-sm",
-              on ? "bg-surface text-ink shadow-[0_0_0_1px_var(--border-default)]" : "text-ink-2 hover:text-ink",
-            )}
-          >
+    <div role="radiogroup" aria-label={label} className="flex rounded-xl bg-surface-2 p-1">
+      {options.map((o) => (
+        <label key={o.id} className="relative min-w-0 flex-1">
+          <input
+            type="radio"
+            name={label}
+            value={o.id}
+            checked={value === o.id}
+            onChange={() => onChange(o.id)}
+            className="peer absolute inset-0 size-full cursor-pointer opacity-0"
+          />
+          <span className="flex h-11 items-center justify-center rounded-lg text-[13px] font-medium text-ink-2 transition-colors peer-checked:bg-surface peer-checked:text-ink peer-checked:ring-1 peer-checked:ring-line peer-hover:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-ink sm:text-sm">
             {o.label}
-          </button>
-        );
-      })}
+          </span>
+        </label>
+      ))}
     </div>
   );
 }
 
-const SAVE_NAME: Record<EnglishTest, string> = { TOEFL_BAND: "TOEFL", TOEFL_LEGACY: "TOEFL", IELTS: "IELTS", DET: "Duolingo" };
+function Voices({ active }: { active: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 170 118" className="pointer-events-none absolute -top-2 -right-1 w-[26%] max-w-[114px]">
+      <defs>
+        <linearGradient id="voices-back" x2=".4" y2="1">
+          <stop stopColor="var(--ink-2)" />
+          <stop offset="1" stopColor="var(--ink)" />
+        </linearGradient>
+        <linearGradient id="voices-front" x2=".25" y2="1">
+          <stop stopColor="var(--brand)" />
+          <stop offset="1" stopColor="var(--brand-deep)" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#voices-back)" d="M98 0h54q18 0 18 18v31q0 18-18 18h-2v12q0 5-5 2l-19-14H98q-18 0-18-18V18Q80 0 98 0Z" />
+      <path fill="url(#voices-front)" stroke="var(--surface-2)" strokeWidth="5" d="M24 20h71q21 0 21 21v40q0 20-21 20H50l-21 14q-6 3-6-3v-11Q3 101 3 81V41Q3 20 24 20Z" />
+      <path d="M10 46v-5q0-14 14-14h62" fill="none" stroke="var(--surface)" strokeOpacity=".23" strokeWidth="3" strokeLinecap="round" />
+      {[34, 59, 84].map((x, i) => (
+        <circle key={x} cx={x} cy="61" r="7" fill="var(--surface)" opacity={active ? 1 : 0.38}
+          className="motion-safe:transition-opacity" style={{ transitionDelay: i * 60 + "ms" }} />
+      ))}
+    </svg>
+  );
+}
 
-const fmtIelts = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+type ProfileTest = { type: string; score: string | null; date: string | null };
 
-export function EnglishConverter({ colleges, isSignedIn }: { colleges: EnglishMinimumRow[]; isSignedIn: boolean }) {
-  const [url, setUrl] = useUrlState({ test: "IELTS", score: "7" }, { test: (v) => ENGLISH_TESTS.some((t) => t.id === v) });
-  const test = url.test as EnglishTest;
-  const raw = url.score;
-  const setRaw = (score: string) => setUrl({ score });
-  const meta = ENGLISH_TESTS.find((t) => t.id === test) ?? ENGLISH_TESTS[0];
-  const score = raw.trim() === "" ? NaN : Number(raw);
-  const result = Number.isFinite(score) ? convertEnglishScore(test, score) : null;
-  const invalid = raw.trim() !== "" && !result;
-  const withMins = colleges.filter((c) => c.ielts != null || c.toefl != null || c.det != null);
+function ScoreActions({ test, score, isSignedIn, initialTest }: {
+  test: EnglishTest;
+  score: number | null;
+  isSignedIn: boolean;
+  initialTest: ProfileTest | null;
+}) {
+  const [stored, setStored] = React.useState(initialTest);
+  const [needsSignIn, setNeedsSignIn] = React.useState(!isSignedIn);
+  const [status, setStatus] = React.useState<"idle" | "pending" | "error">("idle");
+  const type = test === "DET" ? "DUOLINGO" : test === "IELTS" ? test : "TOEFL";
+  // Both scales share one free-text profile field. Keep low totals distinct from bands.
+  const value = String(score) + (test === "TOEFL_BAND" ? " (band)" : test === "TOEFL_LEGACY" ? " (total)" : "");
+  const saved = stored?.type === type && stored.score === value;
+  const next = "/tools/english-converter?" + new URLSearchParams({ test, score: String(score) });
+
+  async function save() {
+    if (score === null || needsSignIn || saved || status === "pending") return;
+    if (stored && (stored.type !== "NONE" || stored.score || stored.date)) {
+      const old = [stored.type, stored.score].filter(Boolean).join(" ");
+      const date = stored.date ? " This will clear the previous test date (" + stored.date + ")." : "";
+      if (!window.confirm("Replace " + old + " with " + type + " " + value + " in your profile?" + date)) return;
+    }
+    setStatus("pending");
+    try {
+      const response = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          section: "academics", englishTestType: type, englishTestScore: value,
+          ...(stored?.date && { englishTestDate: null }),
+        }),
+      });
+      if (response.status === 401) {
+        setNeedsSignIn(true);
+      } else {
+        if (!response.ok || !(await response.json()).ok) throw new Error();
+        setStored({ type, score: value, date: null });
+      }
+      setStatus("idle");
+    } catch {
+      setStatus("error");
+    }
+  }
 
   return (
-    <div className="mx-auto max-w-[880px] space-y-8 pb-6">
-      <ToolHero
-        signedIn={isSignedIn}
-        title="English converter"
-        lede="Convert IELTS, TOEFL iBT, and DET scores against college minimums."
-              />
+    <>
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        {needsSignIn && score !== null ? (
+          <Button asChild size="lg"><Link href={"/sign-in?next=" + encodeURIComponent(next)}>Save my score</Link></Button>
+        ) : (
+          <Button size="lg" onClick={save} disabled={score === null || status === "pending" || saved}>
+            {saved ? "Score saved" : status === "pending" ? "Saving…" : "Save my score"}
+          </Button>
+        )}
+        <Button asChild size="lg" variant="secondary"><Link href="/colleges/explore">Explore colleges</Link></Button>
+      </div>
+      <div role="status">
+        {saved && <span className="sr-only">Score saved to your profile.</span>}
+        {needsSignIn && isSignedIn && <p className="mt-2 text-body-sm">Sign in again to save your score.</p>}
+        {status === "error" && <p className="mt-2 text-body-sm text-bad-ink">Couldn’t save your score. Please try again.</p>}
+      </div>
+    </>
+  );
+}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-        <Card className="gap-5 p-6">
-          <div className="space-y-2">
-            <Segmented
-              label="Test"
-              value={familyOf(test)}
-              options={FAMILY}
-              onChange={(f) => {
-                const next: EnglishTest = f === "IELTS" ? "IELTS" : f === "DET" ? "DET" : "TOEFL_LEGACY";
-                setUrl({ test: next, score: String(ENGLISH_TESTS.find((t) => t.id === next)?.example ?? "") });
-              }}
-            />
-            {familyOf(test) === "TOEFL" ? (
-              <Segmented
-                small
-                label="TOEFL scale"
-                value={test}
-                options={[
+export function EnglishConverter({ colleges, isSignedIn, initialTest }: {
+  colleges: EnglishMinimumRow[];
+  isSignedIn: boolean;
+  initialTest: ProfileTest | null;
+}) {
+  const [url, setUrl] = useUrlState({ test: "IELTS", score: "7" }, { test: (v) => ENGLISH_TESTS.some((t) => t.id === v) });
+  const meta = ENGLISH_TESTS.find((t) => t.id === url.test) ?? ENGLISH_TESTS[0];
+  const test = meta.id;
+  const family = FAMILIES.find((f) => f.id === test) ?? FAMILIES[1];
+  const raw = url.score.trim();
+  const result = raw ? convertEnglishScore(test, Number(raw)) : null;
+  const invalid = Boolean(raw && !result);
+  const equivalent = (id: EnglishTest) => result?.equivalents.find((e) => e.test === id)?.value ?? "—";
+  const sources = Array.from(new Set(result?.equivalents.map((e) => e.source)));
+  const minimums = colleges.filter((c) => Number.isFinite(c[family.minimum])).map((c) => ({
+    ...c, status: result ? checkMinimum(test, result.score, c) : null,
+  }));
+  const meets = minimums.filter((c) => c.status === "meets").length;
+
+  function choose(next: EnglishTest) {
+    setUrl({ test: next, score: ENGLISH_TESTS.find((t) => t.id === next)?.example ?? "" });
+  }
+
+  return (
+    <div className="mx-auto max-w-[1040px] space-y-9 pt-8 pb-6 md:pt-12">
+      <section>
+        <h1 className="mb-6 text-[clamp(28px,8.6vw,40px)] leading-[1.2] font-semibold tracking-[-.035em] text-ink">
+          English converter
+        </h1>
+        <div className="grid overflow-hidden rounded-[20px] border border-line bg-surface md:grid-cols-2">
+          <div className="flex min-w-0 flex-col justify-center gap-5 p-5 lg:p-8">
+            <div className="space-y-2">
+              <div className="text-label font-medium">Test</div>
+              <Segmented label="Test" value={family.id} options={FAMILIES}
+                onChange={(id) => choose(id === "TOEFL" ? "TOEFL_LEGACY" : id)} />
+              {family.id === "TOEFL" && (
+                <Segmented<EnglishTest> label="TOEFL scale" value={test} onChange={choose} options={[
                   { id: "TOEFL_LEGACY", label: "Total (0–120)" },
                   { id: "TOEFL_BAND", label: "Band (1–6)" },
-                ]}
-                onChange={(v) => setUrl({ test: v, score: String(ENGLISH_TESTS.find((t) => t.id === v)?.example ?? "") })}
-              />
-            ) : null}
+                ]} />
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="english-score">Overall score</Label>
+              <div className="flex h-12 items-center gap-2 rounded-lg border border-line px-3.5 focus-within:ring-2 focus-within:ring-ink">
+                <input
+                  id="english-score"
+                  inputMode="decimal"
+                  value={url.score}
+                  maxLength={40}
+                  onChange={(e) => setUrl({ score: e.target.value })}
+                  placeholder={meta.example}
+                  aria-invalid={invalid || undefined}
+                  aria-describedby="english-help"
+                  className="h-full min-w-0 flex-1 text-base font-semibold tabular-nums focus:outline-none"
+                />
+                <span className="text-ink-muted">/ {meta.max}</span>
+              </div>
+              <div id="english-help" className="text-body-sm text-ink-2">
+                {invalid ? (
+                  <p role="alert" className="text-bad-ink">
+                    Enter {test === "IELTS" ? "an" : "a"} {meta.short} score from {meta.min} to {meta.max}, in steps of {meta.step}.
+                  </p>
+                ) : family.id === "TOEFL" && result ? (
+                  test === "TOEFL_BAND" ? "TOEFL iBT total · " + equivalent("TOEFL_LEGACY") : "TOEFL iBT band · " + equivalent("TOEFL_BAND")
+                ) : (
+                  <p>{meta.label} · {meta.min}–{meta.max} in steps of {meta.step}</p>
+                )}
+              </div>
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="english-score">Overall score <span className="font-normal text-muted-foreground">· {SCALE_LABEL[test]}</span></Label>
-            <Input
-              id="english-score"
-              inputMode="decimal"
-              value={raw}
-              onChange={(e) => setRaw(e.target.value)}
-              placeholder={String(meta.example)}
-              aria-invalid={invalid || undefined}
-              className="num max-w-xs text-base"
-            />
-            <FieldError msg={invalid ? `Enter a ${meta.short} score from ${meta.min} to ${meta.max}, in steps of ${meta.step}.` : undefined} />
-          </div>
-
-        </Card>
-
-        <Card className="gap-4 p-6" aria-live="polite" data-testid="english-result">
-          <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Equals</h2>
-          {result ? (
-            <dl className="divide-y">
-              {result.equivalents.filter((e) => e.test !== "CEFR").map((e) => (
-                <div key={e.test} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
-                  <dt className="min-w-0 text-sm text-ink-2" title={e.source}>
-                    {e.test in SCALE_LABEL ? SCALE_LABEL[e.test as EnglishTest] : e.label}
-                  </dt>
-                  <dd className="shrink-0 text-right text-sm font-semibold text-ink tabular-nums">{e.value}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <p className="text-sm text-muted-foreground">—</p>
-          )}
-          {result ? (
-            <Button asChild className="min-h-11 w-full mt-1">
-              <Link href={isSignedIn ? "/profile" : "/sign-in?next=%2Fprofile"}>
-                Save {SAVE_NAME[test]} {raw.trim()}
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          ) : null}
-        </Card>
-      </div>
-
-      <Card className="gap-4 p-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-title font-semibold tracking-[-.01em] text-ink">College minimums</h2>
-            <p className="text-sm text-ink-2">
-              {result ? `Your ${meta.short} ${raw.trim()} against each college's own minimum.` : "The lowest score each college accepts."}
-            </p>
-          </div>
-          <Link href="/colleges/explore" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline-offset-4 hover:underline">
-            Explore all colleges
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-        {withMins.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{en.brand.notVerified}</p>
-        ) : (
-          <ul className="divide-y">
-            {withMins.slice(0, 3).map((c) => {
-              const status = result ? STATUS[checkMinimum(test, result.score, c)] : null;
-              return (
-                <li key={c.slug} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-                  <CollegeLogo name={c.name} size={36} />
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="flex items-start justify-between gap-3">
-                      <Link href={`/colleges/${c.slug}`} className="text-sm font-semibold text-ink underline-offset-4 hover:underline">
-                        {c.name}
-                      </Link>
-                      {status ? <Badge variant={status.variant} className="shrink-0">{status.text}</Badge> : null}
-                    </div>
-                    <div className="num text-[13px] text-muted-foreground">
-                      IELTS {c.ielts != null ? fmtIelts(c.ielts) : "—"} · TOEFL {c.toefl ?? "—"} · Duolingo {c.det ?? "—"}
-                      {c.waiver ? " · Waiver possible" : ""}
-                    </div>
+          <div data-testid="english-result" className="relative min-w-0 overflow-hidden bg-surface-2 p-5 lg:p-8">
+            <Voices active={Boolean(result)} />
+            <div className="flex min-h-11 items-center gap-1 pr-[24%]">
+              <h2 className="text-lg font-semibold tracking-tight">Comparable scores</h2>
+              {result && (
+                <Tooltip content={sources.join(". ")}>
+                  <button type="button" aria-label="Comparison sources" className="grid size-9 shrink-0 place-items-center text-ink-muted hover:text-ink">
+                    <Info aria-hidden="true" className="size-4" />
+                  </button>
+                </Tooltip>
+              )}
+            </div>
+            <div role="status" aria-atomic="true">
+              <dl className="mt-3 divide-y divide-line">
+                {FAMILIES.filter((f) => f.id !== family.id).map(({ id, label }) => (
+                  <div key={id} className="flex min-h-[72px] items-center justify-between gap-3 py-2">
+                    <dt className="text-body-sm font-medium text-ink-2">
+                      {id === "TOEFL" ? "TOEFL iBT" : label}
+                      <span className="block text-caption font-normal">
+                        {id === "TOEFL" ? "Total · 0–120" : id === "IELTS" ? "Academic · 0–9" : "English Test · 10–160"}
+                      </span>
+                    </dt>
+                    <dd className="text-right tabular-nums">
+                      <span className="text-[24px] leading-7 font-semibold tracking-tight lg:text-[28px]">
+                        {equivalent(id === "TOEFL" ? "TOEFL_LEGACY" : id)}
+                      </span>
+                      {id === "TOEFL" && result && <span className="block text-caption text-ink-2">Band {equivalent("TOEFL_BAND")}</span>}
+                    </dd>
                   </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        <p className="border-t pt-3 text-caption text-muted-foreground">Confirm on each college&apos;s site.</p>
-      </Card>
+                ))}
+              </dl>
+              <p className="border-t border-line pt-3 text-body-sm text-ink-2">
+                {!result ? "Enter a valid score to compare." : minimums.length === 0 ? "No published minimums available for this test." : (
+                  <>Meets the minimum at <strong>{meets} of {minimums.length}</strong> colleges.</>
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
+        <ScoreActions test={test} score={result?.score ?? null} isSignedIn={isSignedIn} initialTest={initialTest} />
+      </section>
+
+      {minimums.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-title font-semibold tracking-tight">College minimums</h2>
+          <div className="divide-y divide-line-subtle rounded-2xl border border-line bg-surface">
+            {minimums.slice(0, 3).map((c) => (
+              <Link key={c.slug} href={"/colleges/" + c.slug}
+                className="flex min-h-14 items-center gap-2 px-3 py-2 first:rounded-t-2xl last:rounded-b-2xl hover:bg-surface-2 sm:gap-3 sm:px-5">
+                <CollegeLogo name={c.name} size={32} />
+                <div className="min-w-0 flex-1 text-body-sm font-medium">
+                  {c.name}
+                  {c.waiver && <div className="text-caption font-normal text-ink-muted">Waiver possible</div>}
+                </div>
+                <div className="shrink-0 text-right sm:flex sm:items-center sm:gap-6">
+                  <span className="text-body-sm font-medium tabular-nums">
+                    {family.label} {family.id === "TOEFL" && "total "}{family.id === "IELTS" ? c.ielts?.toFixed(1) : c[family.minimum]}
+                  </span>
+                  {c.status && <span className="block text-caption text-ink-2 sm:w-28">{STATUS[c.status]}</span>}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-3 text-title font-semibold tracking-tight">More free tools</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {([
+            { href: "/tools/gpa-converter", icon: "gpa", title: "GPA converter" },
+            { href: "/tools/round-checker", icon: "rounds", title: "Round checker" },
+            { href: "/tools/essay-grader", icon: "essay", title: "Essay grader" },
+            { href: "/free-sat-test", icon: "sat-check", title: "SAT check" },
+          ] as const).map(({ href, icon, title }) => (
+            <Link key={href} href={href} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 text-body-sm font-medium hover:bg-surface-2 lg:flex-row lg:items-center">
+              <ToolIcon name={icon} size="sm" />
+              {title}
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

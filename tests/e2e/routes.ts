@@ -7,6 +7,7 @@ export const publicPages = [
   { name: "terms", path: "/terms" },
   { name: "privacy", path: "/privacy" },
   { name: "explore", path: "/colleges/explore" },
+  { name: "GPA converter", path: "/tools/gpa-converter" },
   { name: "english converter", path: "/tools/english-converter" },
   { name: "round checker", path: "/tools/round-checker" },
   { name: "essay grader", path: "/tools/essay-grader" },
