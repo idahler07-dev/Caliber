@@ -8,7 +8,7 @@ import { CARD, Facts, FactTile, More, MoreGroup, type Row } from "./college-visu
 import { WeighingCard } from "./weighing-card";
 
 const PLATFORM = { COMMON_APP: "Common App", UC: "UC Application", COALITION: "Coalition App", DIRECT: "The college’s own site" } as const;
-const SETTING = { URBAN: "In a city", SUBURBAN: "In the suburbs", RURAL: "In the countryside" } as const;
+const SETTING = { URBAN: "Urban", SUBURBAN: "Suburban", RURAL: "Rural" } as const;
 const SIZE = { SMALL: "Small", MEDIUM: "Medium", LARGE: "Large" } as const;
 const INTERVIEW: Record<string, string> = { REQUIRED: "Required", RECOMMENDED: "Recommended", OPTIONAL: "Optional", NONE: "None" };
 
@@ -101,7 +101,7 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
       {english.length || tips.length ? (
         <div className={cn("grid gap-4", english.length && tips.length && "@3xl:grid-cols-2")}>
           {english.length ? (
-            <Panel title="English test" note={r?.englishWaiverAvailable ? "Any one of these. Can be waived." : "Any one of these."}>
+            <Panel title="English proficiency" note={r?.englishWaiverAvailable ? "Choose one test. Waivers available." : "Choose one test."}>
               <ul className="flex flex-col gap-4">
                 {english.map((t) => (
                   <li key={t.name}>
@@ -120,7 +120,7 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
             </Panel>
           ) : null}
           {tips.length ? (
-            <Panel title="What would help you">
+            <Panel title="Refine your fit estimate">
               <ol className="flex flex-col gap-4">
                 {tips.map((tip, i) => (
                   <li key={tip} className="flex gap-3 text-[16px] leading-6 text-ink">
@@ -187,8 +187,8 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
   const award = gives ? (a?.avgIntlAwardUsd ?? f?.intlAid?.avgAwardUsd ?? null) : null;
   const living = cost != null && tuition != null && cost > tuition ? cost - tuition : null;
   const parts = [
-    { label: "Classes", amount: tuition, className: "bg-ink text-white" },
-    { label: "Living", amount: living, className: "bg-(--c) text-ink" },
+    { label: "Tuition", amount: tuition, className: "bg-ink text-white" },
+    { label: "Other costs", amount: living, className: "bg-(--c) text-ink" },
   ].filter((p): p is { label: string; amount: number; className: string } => p.amount != null);
   const total = parts.reduce((sum, p) => sum + p.amount, 0);
   const forms = a ? [a.cssProfileRequired ? "CSS Profile" : null, a.isfaaAccepted ? "ISFAA" : null].filter(Boolean) : [];
@@ -200,7 +200,7 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
           "Does asking for aid affect your chances?",
           a.intlAidPolicy === "NEED_BLIND" ? "No" : a.intlAidPolicy === "NEED_AWARE" ? "Yes, it can" : null,
         ),
-        row("Covers all your need", a.intlAidPolicy === "NEED_BLIND" || a.intlAidPolicy === "NEED_AWARE" ? (a.meetsFullNeedIntl ? "Yes" : "Not promised") : null),
+        row("Meets full demonstrated need", a.intlAidPolicy === "NEED_BLIND" || a.intlAidPolicy === "NEED_AWARE" ? (a.meetsFullNeedIntl ? "Yes" : "Not promised") : null),
         row("Scholarships for good grades", a.meritAidIntl ? "Yes" : null),
         row("International students who got aid", recipients?.toLocaleString("en-US")),
         row("Usual award", award != null ? `${formatUsd(award)} a year` : null),
@@ -226,13 +226,13 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
   return (
     <div className="flex flex-col gap-4">
       {parts.length || calc ? (
-        <Panel title="One year" note={cost == null && parts.length ? "Living costs not listed" : undefined}>
+        <Panel title={cost == null && tuition != null ? "Annual tuition" : "Annual cost before aid"} note={cost == null && parts.length ? "Living costs not listed" : undefined}>
           {parts.length ? (
             <>
               <p className="font-heading text-[32px] leading-10 font-[650] tracking-[-0.03em] text-ink tabular-nums @3xl:text-[40px] @3xl:leading-[48px]">{formatUsd(cost ?? total)}</p>
               <div className="mt-6 flex gap-1.5">
                 {parts.map((p) => (
-                  <div key={p.label} className={cn("flex min-w-[104px] flex-col justify-end rounded-xl px-4 py-3.5 @3xl:min-h-24", p.className)} style={{ flexGrow: p.amount / total, flexBasis: 0 }}>
+                  <div key={p.label} className={cn("flex min-w-[108px] flex-col justify-end rounded-xl px-2.5 @sm:px-4 py-3.5 @3xl:min-h-24", p.className)} style={{ flexGrow: p.amount / total, flexBasis: 0 }}>
                     <span className="text-[14px] leading-5">{p.label}</span>
                     <span className="text-[20px] leading-7 font-bold tracking-[-0.03em] tabular-nums">{formatUsd(p.amount)}</span>
                   </div>
@@ -242,11 +242,11 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
           ) : null}
           {aid || calc ? (
             <div className={cn("flex flex-wrap items-center justify-between gap-3", parts.length && "mt-5")}>
-              {aid ? <span className="rounded-full bg-ok-bg px-4 py-2 text-[14px] leading-5 font-semibold text-ok-ink tabular-nums">Usual aid −{formatUsd(aid)}</span> : null}
+              {aid ? <span className="rounded-full bg-ok-bg px-4 py-2 text-[14px] leading-5 font-semibold text-ok-ink tabular-nums">Average aid −{formatUsd(aid)}</span> : null}
               {calc ? (
                 <Button asChild variant="secondary">
                   <a href={calc} target="_blank" rel="noopener noreferrer">
-                    Work out your own price
+                    Net price calculator <ExternalLink aria-hidden="true" className="size-4" />
                   </a>
                 </Button>
               ) : null}
@@ -279,7 +279,7 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
           </More>
         ) : null}
         {any(tuitionRows) ? (
-          <More title="Classes, by where you live">
+          <More title="Tuition by residency">
             <Facts rows={tuitionRows} />
           </More>
         ) : null}
@@ -316,8 +316,8 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
     <div className="flex flex-col gap-4">
       <ul aria-label="Life there" className={TILES}>
         {finish != null ? <FactTile value={pct(finish)} label="Graduate within six years" /> : null}
-        {stay != null ? <FactTile value={pct(stay)} label="Come back for a second year" /> : null}
-        {intl != null ? <FactTile value={pct(intl)} label="From other countries" /> : null}
+        {stay != null ? <FactTile value={pct(stay)} label="Return for year two" /> : null}
+        {intl != null ? <FactTile value={pct(intl)} label="International students" /> : null}
         {perTeacher ? <FactTile value={perTeacher} label="Students per teacher" /> : null}
         {f?.medianEarnings10yr != null ? <FactTile value={formatUsd(f.medianEarnings10yr)} label="Yearly pay, ten years after starting" /> : null}
         {college.setting ? <FactTile value={SETTING[college.setting]} label={`${college.city}, ${college.state}`} /> : null}

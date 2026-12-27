@@ -144,7 +144,7 @@ export function CollegeDetailView({
   fit,
   isSignedIn,
   initiallyOnList,
-  hasApplication,
+  applicationId,
   studentMajor,
   studentSat,
 }: {
@@ -153,7 +153,7 @@ export function CollegeDetailView({
   fit: CollegeDetailFitProp;
   isSignedIn: boolean;
   initiallyOnList: boolean;
-  hasApplication: boolean;
+  applicationId: string | null;
   studentMajor: string | null;
   studentSat?: number | null;
 }) {
@@ -211,6 +211,8 @@ export function CollegeDetailView({
           },
         });
       }
+    } catch {
+      toast.error("Couldn’t update your list. Try again.");
     } finally {
       setListBusy(false);
     }
@@ -263,9 +265,15 @@ export function CollegeDetailView({
           isSignedIn={isSignedIn}
           onList={onList}
           listBusy={listBusy}
-          hasApplication={hasApplication}
+          applicationId={applicationId}
           signInUrl={signInReturnUrl}
           onToggle={() => void handleToggleList()}
+          onRequirements={() => {
+            setActiveTab("applying");
+            const tab = document.getElementById("tab-applying");
+            tab?.focus({ preventScroll: true });
+            tab?.scrollIntoView({ block: "center" });
+          }}
         />
 
         <div style={PAGE_INK} className="flex flex-col gap-3 @3xl:gap-4">
@@ -278,7 +286,7 @@ export function CollegeDetailView({
         />
 
         <section>
-          <div role="tablist" aria-label="College sections" className="mt-6 mb-4 flex justify-between border-b border-[#dcd8ce] @3xl:mt-8 @3xl:mb-5 @3xl:justify-start @3xl:gap-10">
+          <div role="tablist" aria-label="College sections" className="mb-3 flex justify-between border-b border-[#dcd8ce] @3xl:mt-1 @3xl:mb-4 @3xl:justify-start @3xl:gap-10">
             {TABS.map((tab, index) => {
               const on = tab.id === activeTab;
               return (

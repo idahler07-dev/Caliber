@@ -25,7 +25,7 @@ export function CollegeAnswers(props: Props) {
   return (
     <section
       aria-label="The short answers"
-      className={cn(CARD, "grid grid-cols-2 overflow-hidden @3xl:grid-cols-4 @3xl:py-7")}
+      className={cn(CARD, "grid grid-cols-2 overflow-hidden @3xl:grid-cols-4 @3xl:py-5")}
     >
       <Chances {...props} />
       <Sat {...props} />
@@ -38,31 +38,31 @@ export function CollegeAnswers(props: Props) {
 /** Name, big value, one simple visual, one line. Rows line up across cells; an unknown fact drops its visual. */
 function Cell({ label, value, small, visual, children }: { label: string; value: React.ReactNode; small?: boolean; visual?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="min-w-0 border-[#e4e2dc] px-4 py-5 even:border-l nth-[n+3]:border-t @3xl:px-7 @3xl:py-0 @3xl:nth-[n+2]:border-l @3xl:nth-[n+3]:border-t-0">
-      <h2 className="text-[16px] leading-6 font-semibold text-ink-2">{label}</h2>
+    <div className="min-w-0 border-[#e4e2dc] px-3 py-3.5 @sm:px-5 even:border-l nth-[n+3]:border-t @3xl:px-5 @3xl:py-0 @3xl:nth-[n+2]:border-l @3xl:nth-[n+3]:border-t-0">
+      <h2 className="text-sm @3xl:text-[16px] leading-5 font-semibold text-[#39393e]">{label}</h2>
       <p
         className={cn(
-          "mt-1 flex h-10 items-center font-heading font-[650] tracking-[-0.03em] whitespace-nowrap text-ink tabular-nums @3xl:h-[52px]",
-          small ? "text-[22px] @3xl:text-[28px]" : "text-[32px] @3xl:text-[40px]",
+          "mt-0.5 flex min-h-9 items-end leading-[1.15] font-heading font-bold tracking-[-0.03em] break-words text-ink tabular-nums @3xl:min-h-12",
+          small ? "text-[clamp(18px,5.9cqw,24px)] @3xl:text-[26px]" : "text-[clamp(24px,8cqw,30px)] @3xl:text-[36px]",
         )}
       >
         {value}
       </p>
-      {visual ? <div className="mt-2 flex h-9 items-center">{visual}</div> : null}
-      {children ? <div className="mt-2 text-[14px] leading-5 text-ink-2">{children}</div> : null}
+      {visual ? <div className="mt-2.5 flex min-h-6 items-center">{visual}</div> : null}
+      {children ? <div className="mt-1.5 text-[13px] @3xl:text-sm leading-[18px] text-ink-2">{children}</div> : null}
     </div>
   );
 }
 
-function Pill({ tone = "bg-[#26231f] text-white", children }: { tone?: string; children: React.ReactNode }) {
+function Pill({ tone = "bg-[#f1f2f5] text-[#37383e]", children }: { tone?: string; children: React.ReactNode }) {
   return (
-    <span className={cn("inline-flex h-8 items-center rounded-full px-2.5 text-[13px] font-semibold whitespace-nowrap @3xl:h-9 @3xl:px-4 @3xl:text-[14px]", tone)}>
+    <span className={cn("inline-flex min-h-6 items-center rounded-xl px-2.5 py-1 text-xs font-semibold @3xl:text-[13px]", tone)}>
       {children}
     </span>
   );
 }
 
-const track = "relative h-3.5 w-full rounded-full bg-[#e8e4db]";
+const track = "relative h-2 w-full rounded-full bg-[#e5e5e8]";
 const action = "font-medium text-brand-deep hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center";
 
 function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
@@ -71,20 +71,23 @@ function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
   const open = college.facts?.openAdmission === true;
   const percent = rate == null ? null : rate < 0.1 ? Math.round(rate * 1000) / 10 : Math.round(rate * 100);
   const share = open ? 100 : percent;
+  const frequency = percent != null && percent > 0 && percent < 1
+    ? "Under 1 in 100"
+    : `${Math.round(percent ?? 0)} in 100`;
   return (
     <Cell
-      label="Get in"
+      label="Admit rate"
       value={open ? "Open" : percent != null ? `${percent}%` : "Not listed"}
       small={!open && percent == null}
       visual={
         share != null ? (
           <div className={track} aria-hidden="true">
-            <span className="absolute inset-y-0 left-0 rounded-full bg-[#f2620f]" style={{ width: `max(14px, ${share}%)` }} />
+            <span className="absolute inset-y-0 left-0 rounded-full bg-brand-deep" style={{ width: `${share}%` }} />
           </div>
         ) : null
       }
     >
-      <p>{open ? "Takes everyone who applies" : percent != null ? `${Number.isInteger(percent) ? percent : `About ${Math.round(percent)}`} of 100 get in` : "The college doesn’t share it."}</p>
+      <p>{open ? "Open admissions" : percent != null ? frequency : "Rate unavailable"}</p>
       {!isSignedIn ? (
         <Link href={signInUrl} className={action}>
           Sign in to see your fit
@@ -113,7 +116,7 @@ function Sat({ college, studentSat }: Props) {
   const range = lo != null && hi != null ? `${lo}–${hi}` : null;
   return (
     <Cell
-      label={studentSat != null ? "Your SAT" : "Usual SAT"}
+      label={studentSat != null ? "Your SAT" : "SAT range"}
       value={studentSat ?? range ?? "Not listed"}
       small={studentSat == null}
       visual={
@@ -126,7 +129,7 @@ function Sat({ college, studentSat }: Props) {
             <span className="absolute inset-y-0 rounded-full bg-[#26231f]" style={{ left: `${at(lo)}%`, right: `${100 - at(hi)}%` }} />
             {studentSat != null ? (
               <span
-                className="absolute top-1/2 size-[24px] -translate-1/2 rounded-full border-4 border-white bg-[#f2620f] shadow-[0_1px_3px_rgb(25_24_22/.35)]"
+                className="absolute top-1/2 size-4 -translate-1/2 rounded-full border-2 border-white bg-brand-deep shadow-[0_1px_3px_rgb(25_24_22/.35)]"
                 style={{ left: `clamp(10px, ${at(studentSat)}%, calc(100% - 10px))` }}
               />
             ) : null}
@@ -134,7 +137,7 @@ function Sat({ college, studentSat }: Props) {
         ) : null
       }
     >
-      <p>{range ? (studentSat != null ? `Middle half: ${range}` : "Middle half of students") : "The college doesn’t share its scores."}</p>
+      <p>{range ? (studentSat != null ? `Middle half: ${range}` : "Middle 50%") : "The college doesn’t share its scores."}</p>
     </Cell>
   );
 }
@@ -144,8 +147,8 @@ function Cost({ college, fit }: Props) {
   const yours = pay ?? cost;
   const [headline, line] = aidAnswer(college.aid);
   return (
-    <Cell label="Cost a year" value={yours != null ? formatUsd(yours) : "Not listed"} small={yours == null} visual={<Pill>{headline}</Pill>}>
-      {aid && cost != null ? <p>Of {formatUsd(cost)}, after usual aid</p> : null}
+    <Cell label={aid ? "Est. yearly cost" : "Yearly cost"} value={yours != null ? formatUsd(yours) : "Not listed"} small={yours == null} visual={aid ? <Pill>After average aid</Pill> : <Pill>{headline}</Pill>}>
+      {aid && cost != null ? <p>{formatUsd(cost)} before aid</p> : null}
       {line ? <p>{line}</p> : null}
       {yours != null && fit?.affordabilityRisk ? <AffordabilityBadge risk={fit.affordabilityRisk} className="mt-2" /> : null}
     </Cell>
@@ -170,7 +173,7 @@ function Due({ college }: { college: CollegeDetailProp }) {
       </Cell>
     );
   return (
-    <Cell label="Deadline" value={next.dateLabel} visual={<Pill tone="bg-[#f2620f] text-[#191816]">{daysLeft(next.daysLeft)}</Pill>}>
+    <Cell label="Deadline" value={next.dateLabel} visual={<Pill tone={next.daysLeft <= 7 ? "bg-[#ffebdc] text-[#9c3300]" : undefined}>{daysLeft(next.daysLeft)}</Pill>}>
       <p>{next.name}</p>
       {next.isBinding ? <p>You must go if admitted.</p> : next.isRestrictive ? <p>It limits where else you can apply early.</p> : null}
     </Cell>
@@ -205,9 +208,9 @@ function aidAnswer(aid: CollegeDetailProp["aid"]): [string, string | null] {
   if (!aid) return ["Aid not listed", null];
   switch (aid.intlAidPolicy) {
     case "NEED_BLIND":
-      return [aid.meetsFullNeedIntl ? "Covers all your need" : "Gives aid", null];
+      return ["Aid available", null];
     case "NEED_AWARE":
-      return [aid.meetsFullNeedIntl ? "Covers all your need" : "Gives aid", "Asking can hurt your chances."];
+      return ["Aid available", "Aid requests can affect admission."];
     case "LIMITED":
       return ["Little aid", "Few international students get any."];
     case "NONE":

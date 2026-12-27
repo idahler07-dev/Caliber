@@ -73,7 +73,7 @@ export default async function CollegeDetailPage({
   );
 
   let initiallyOnList = false;
-  let hasApplication = false;
+  let applicationId: string | null = null;
   let fitProp: CollegeDetailFitProp = null;
 
   if (user) {
@@ -93,7 +93,7 @@ export default async function CollegeDetailPage({
     ]);
 
     initiallyOnList = Boolean(listEntry);
-    hasApplication = Boolean(application);
+    applicationId = application?.id ?? null;
 
     if (isSignedInOnboarded) {
       const detailed = collegeFit(user, college);
@@ -101,7 +101,7 @@ export default async function CollegeDetailPage({
       fitProp = {
         category: detailed.category,
         fitScore: detailed.fitScore,
-        affordabilityRisk: detailed.affordabilityRisk,
+        affordabilityRisk: user.profile?.budgetUsd != null || user.profile?.budgetBand ? detailed.affordabilityRisk : null,
         signalsCompared: detailed.signalsCompared,
         reason: detailed.reason,
         basis: detailed.basis,
@@ -223,7 +223,7 @@ export default async function CollegeDetailPage({
         fit={fitProp}
         isSignedIn={Boolean(user)}
         initiallyOnList={initiallyOnList}
-        hasApplication={hasApplication}
+        applicationId={applicationId}
         studentMajor={user?.profile?.intendedMajor ?? null}
         studentSat={user?.profile?.satTakenScore ?? null}
       />

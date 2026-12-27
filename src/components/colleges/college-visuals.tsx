@@ -21,8 +21,8 @@ export const CARD = "rounded-[20px] bg-white shadow-[inset_0_0_0_1px_#e4e2dc,0_1
 /** One fact in a shared card: the value big, then what it is. */
 export function FactTile({ value, label, className }: { value: React.ReactNode; label: React.ReactNode; className?: string }) {
   return (
-    <li className={cn("min-w-0 bg-white px-4 py-5 @3xl:px-7 @3xl:py-6", className)}>
-      <p className="font-heading text-[20px] leading-[1.2] font-[650] tracking-[-0.02em] text-ink tabular-nums @3xl:text-[28px]">{value}</p>
+    <li className={cn("min-w-0 bg-white px-3 py-4 @3xl:px-5 @3xl:py-5", className)}>
+      <p className="font-heading break-words text-[18px] leading-[1.2] font-[650] tracking-[-0.02em] text-ink tabular-nums @3xl:text-[clamp(19px,2.3cqw,24px)]">{value}</p>
       <p className="mt-1.5 text-[14px] leading-5 text-ink-2 @3xl:text-[16px] @3xl:leading-6">{label}</p>
     </li>
   );
@@ -35,7 +35,7 @@ export function More({ title, hint, children }: { title: string; hint?: React.Re
       <summary className="flex min-h-[72px] cursor-pointer list-none items-center gap-4 px-4 py-3 transition-colors duration-[var(--t-press)] hover:bg-[#faf9f7] @3xl:px-7 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1 @3xl:flex @3xl:items-baseline @3xl:justify-between @3xl:gap-6">
           <span className="block text-[16px] leading-6 font-semibold text-ink">{title}</span>
-          {hint ? <span className="block truncate text-[14px] leading-5 text-ink-muted group-open:hidden">{hint}</span> : null}
+          {hint ? <span className="block text-pretty text-[14px] leading-5 text-ink-muted group-open:hidden">{hint}</span> : null}
         </span>
         <ChevronDown aria-hidden className="size-5 shrink-0 text-ink-2 transition-transform duration-[var(--t-move)] group-open:rotate-180" />
       </summary>
