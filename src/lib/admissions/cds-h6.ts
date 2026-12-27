@@ -106,7 +106,8 @@ export function extractCdsSectionH6(rawText: string): CdsH6Extract {
     }
 
     if (lower.includes("average dollar amount") || lower.includes("average award")) {
-      const afterLabel = line.replace(/^.*?(?:average[^:]*:?)/i, "");
+      const avgLabelRe = /^.*?average[^:]*:/i;
+      const afterLabel = avgLabelRe.test(line) ? line.replace(avgLabelRe, "") : line;
       let avg = parseUsdAmount(afterLabel);
       if (avg === null && /^\$?\s*[0-9][0-9,]*(?:\.\d{1,2})?$/.test(nextLine)) {
         avg = parseUsdAmount(nextLine);
@@ -119,7 +120,8 @@ export function extractCdsSectionH6(rawText: string): CdsH6Extract {
     }
 
     if (lower.includes("total dollar amount") || lower.includes("total institutional")) {
-      const afterLabel = line.replace(/^.*?(?:total[^:]*:?)/i, "");
+      const totalLabelRe = /^.*?total[^:]*:/i;
+      const afterLabel = totalLabelRe.test(line) ? line.replace(totalLabelRe, "") : line;
       let total = parseUsdAmount(afterLabel);
       if (total === null && /^\$?\s*[0-9][0-9,]*(?:\.\d{1,2})?$/.test(nextLine)) {
         total = parseUsdAmount(nextLine);
@@ -230,10 +232,10 @@ export function extractCdsSectionH6(rawText: string): CdsH6Extract {
       meritAvailable !== true)
   ) {
     suggestedPolicy = "NONE";
-  } else if (/need[-\s]blind/.test(fullLower) && !negatedNeedBlind) {
-    suggestedPolicy = "NEED_BLIND";
   } else if (/need[-\s]aware/.test(fullLower) || /need[-\s]sensitive/.test(fullLower)) {
     suggestedPolicy = "NEED_AWARE";
+  } else if (/need[-\s]blind/.test(fullLower) && !negatedNeedBlind) {
+    suggestedPolicy = "NEED_BLIND";
   } else if (needBasedAvailable === true) {
     // Default cautiously to NEED_AWARE unless college explicitly states need-blind
     suggestedPolicy =
@@ -249,6 +251,7 @@ export function extractCdsSectionH6(rawText: string): CdsH6Extract {
   } else if (
     intlRecipientsCount === null &&
     avgIntlAwardUsd === null &&
+    totalIntlAidUsd === null &&
     needBasedAvailable === null &&
     meritAvailable === null &&
     noneAvailable === null

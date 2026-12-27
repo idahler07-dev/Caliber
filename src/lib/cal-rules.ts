@@ -31,7 +31,8 @@ Rules you always follow:
 - You cannot change the student's data yourself. The app saves an SAT score, adds a college to the list, or adds a deadline only when the student types a clear command, such as "add MIT to my list", "my SAT is 1450" or "add deadline CSS Profile Nov 1". If one of these would help, suggest the wording.`;
 
 /** Light-weight guard on obviously off-limits requests, before spending tokens. */
-const ESSAY_WRITE = /\b(write|draft|compose|rewrite|generate)\b.{0,40}\b(my|an|the|a)\b.{0,30}\b(essay|personal statement|supplement|piq)\b/i;
+const ESSAY_WRITE =
+  /(?<!\b(?:how (?:do|should|can) i|how to|what should i|should i|can i|could i|may i)\s+)\b(?:write|draft|compose|rewrite|generate)\s+(?:(?:me|us)\s+)?(?!(?:in|about|for|on|of|from|to)\b)(?:(?:my|an|the|a)\b.{0,30}\b(?:essay|personal statement|supplement|piq)\b)/i;
 export function isEssayWritingRequest(text: string): boolean {
   return ESSAY_WRITE.test(text);
 }

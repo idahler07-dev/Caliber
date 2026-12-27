@@ -587,15 +587,15 @@ export function DesignBoard() {
           <Section id="dates" title="Dates">
             <Row label="Date tiles">
               <DateTile date={new Date(2027, 0, 3)} />
-              <DateTile date={new Date(Date.now() + 3 * 86400000)} state="soon" />
-              <DateTile date={new Date(Date.now() - 2 * 86400000)} state="overdue" />
+              <DateTile date={new Date(2027, 0, 6)} state="soon" />
+              <DateTile date={new Date(2026, 11, 25)} state="overdue" />
               <span className="inline-flex items-center gap-2 text-body-sm text-ink-2">
                 <Calendar className="size-4 text-ink-muted" />
                 Fri, Jan 1
               </span>
             </Row>
             <div className="mt-2 grid gap-4 md:grid-cols-2">
-              <CountdownCard label="Regular Decision at Rice" date={new Date(Date.now() + 12 * 86400000)} parts={{ done: 3, total: 5 }} />
+              <CountdownCard label="Regular Decision at Rice" date={new Date(2027, 0, 15)} parts={{ done: 3, total: 5 }} />
             </div>
           </Section>
 

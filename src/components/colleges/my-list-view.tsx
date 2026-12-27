@@ -25,6 +25,7 @@ export type ListRoundProp = {
   isBinding: boolean;
   isRestrictive: boolean;
   display: string;
+  localDate?: string;
   passed: boolean;
 };
 
@@ -141,25 +142,37 @@ function FitDetail({ item, color }: { item: ListItemProp; color: string }) {
   );
 }
 
-async function api(method: "PATCH" | "DELETE", body: unknown) {
-  return fetch("/api/colleges/list", {
-    method,
-    keepalive: true,
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  }).then(
-    (r) => r.ok,
-    () => false,
-  );
+async function api(method: "PATCH" | "DELETE", body: unknown): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const r = await fetch("/api/colleges/list", {
+      method,
+      keepalive: true,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (r.ok) return { ok: true };
+    const problem = await r.json().catch(() => null);
+    return { ok: false, error: typeof problem?.error === "string" ? problem.error : undefined };
+  } catch {
+    return { ok: false };
+  }
 }
 
 export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
   const router = useRouter();
   const [all, setAll] = React.useState(initialItems);
+  const [prevInitial, setPrevInitial] = React.useState(initialItems);
   const [hidden, setHidden] = React.useState<string[]>([]);
   const [busy, setBusy] = React.useState(false);
   const [drag, setDrag] = React.useState<ListItemProp | null>(null);
-  const pending = React.useRef(new Map<string, () => void>());
+  const pending = React.useRef(new Map<string, () => Promise<void> | void>());
+  const inFlightDeletes = React.useRef(new Set<Promise<unknown>>());
+
+  if (initialItems !== prevInitial) {
+    setPrevInitial(initialItems);
+    setAll(initialItems);
+  }
+
   const items = all.filter((i) => !hidden.includes(i.collegeId));
 
   // Hold the original entry (including any past round) during Undo.
@@ -167,7 +180,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
   React.useEffect(() => {
     const queue = pending.current;
     function flush() {
-      queue.forEach((commit) => commit());
+      queue.forEach((commit) => void commit());
     }
     window.addEventListener("pagehide", flush);
     return () => {
@@ -176,10 +189,18 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
     };
   }, []);
 
+  async function goCompare(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    if (pending.current.size === 0 && inFlightDeletes.current.size === 0) return;
+    e.preventDefault();
+    const flushes = Array.from(pending.current.values(), (commit) => Promise.resolve(commit()));
+    await Promise.allSettled([...flushes, ...inFlightDeletes.current]);
+    router.push(href);
+  }
+
   function remove({ collegeId, name }: ListItemProp) {
     setHidden((ids) => [...ids, collegeId]);
     const restore = () => setHidden((ids) => ids.filter((id) => id !== collegeId));
-    const timer = window.setTimeout(commit, 5000);
+    const timer = window.setTimeout(() => void commit(), 5000);
     const id = toast(`Removed ${name}`, {
       duration: 5000,
       action: {
@@ -191,25 +212,38 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
         },
       },
     });
-    function commit() {
+    function commit(): Promise<void> | undefined {
       if (!pending.current.delete(collegeId)) return;
       window.clearTimeout(timer);
       toast.dismiss(id);
-      void api("DELETE", { collegeId }).then((ok) => {
-        if (ok) setAll((rows) => rows.filter((i) => i.collegeId !== collegeId));
-        else toast.error("Could not remove that college.");
+      const task = api("DELETE", { collegeId }).then((res) => {
+        if (res.ok) {
+          setAll((rows) => rows.filter((i) => i.collegeId !== collegeId));
+          router.refresh();
+        } else {
+          toast.error("Could not remove that college.");
+        }
         restore();
       });
+      inFlightDeletes.current.add(task);
+      void task.finally(() => {
+        inFlightDeletes.current.delete(task);
+      });
+      return task;
     }
     pending.current.set(collegeId, commit);
   }
 
   async function save(next: ListItemProp[], body: unknown, error: string) {
+    const prev = all;
     setBusy(true);
     setAll(next);
-    if (!(await api("PATCH", body))) {
-      setAll((rows) => all.filter((i) => rows.some((row) => row.collegeId === i.collegeId)));
-      toast.error(error);
+    const res = await api("PATCH", body);
+    if (!res.ok) {
+      setAll((rows) => prev.filter((i) => rows.some((row) => row.collegeId === i.collegeId)));
+      toast.error(res.error === "round_passed" ? "This deadline has passed." : error);
+    } else {
+      router.refresh();
     }
     setBusy(false);
   }
@@ -236,6 +270,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
         body: JSON.stringify({ collegeId: item.collegeId }),
       });
       if (!result.ok) throw new Error();
+      router.refresh();
       router.push("/applications#app-" + (await result.json()).id);
     } catch {
       toast.error("Could not start that application.");
@@ -247,7 +282,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
   const conflicts = checkRoundConflicts(
     items.flatMap((i) => {
       const r = i.rounds.find((r) => r.id === i.roundId);
-      return r
+      return r && !r.passed
         ? [
             {
               collegeId: i.collegeId,
@@ -284,7 +319,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
         <div className="flex flex-wrap items-center gap-2">
           {items.length >= 2 && (
             <Button asChild variant="secondary" className="px-4">
-              <Link href={compare(items)}>Compare</Link>
+              <Link href={compare(items)} onClick={(e) => void goCompare(e, compare(items))}>Compare</Link>
             </Button>
           )}
           <Button asChild variant={items.length >= 3 ? "secondary" : "default"} className="px-4">
@@ -334,6 +369,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
                     {rows.map((item, index) => {
                       const round = item.rounds.find((r) => r.id === item.roundId);
                       const deadline = round ?? item.rounds.find((r) => !r.passed);
+                      const compareHref = compare([item, ...items.filter((i) => i !== item)]);
                       return (
                         <li
                           key={item.collegeId}
@@ -376,7 +412,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
                             <div className="ml-3 min-w-0 flex-1">
                               <Link
                                 href={`/colleges/${item.slug}`}
-                                className="text-[15px] leading-5 font-semibold hover:underline"
+                                className="text-[15px] leading-5 font-semibold [overflow-wrap:anywhere] hover:underline"
                               >
                                 {item.name}
                               </Link>
@@ -425,7 +461,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
                             {deadline && (
                               <span title={deadline.display}>
                                 {deadline.passed ? "Passed" : !round ? "Next " : "Due "}
-                                {!deadline.passed && deadline.display.split(",")[0]}
+                                {!deadline.passed && (deadline.localDate ?? deadline.display.split(",")[0])}
                               </span>
                             )}
                             <span className="font-medium tabular-nums">
@@ -478,7 +514,7 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
                                   </DropdownMenu.Item>
                                 )}
                                 <DropdownMenu.Item className={menuItem} asChild>
-                                  <Link href={compare([item, ...items.filter((i) => i !== item)])}>
+                                  <Link href={compareHref} onClick={(e) => void goCompare(e, compareHref)}>
                                     Compare
                                   </Link>
                                 </DropdownMenu.Item>

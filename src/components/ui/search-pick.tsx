@@ -22,6 +22,7 @@ export function SearchPick({
   onLook,
   onQuery,
   autoFocus,
+  maxLength,
   className,
 }: {
   label: string;
@@ -36,6 +37,7 @@ export function SearchPick({
   /** told what's typed, so the page can hide its quick picks while you search */
   onQuery?: (q: string) => void;
   autoFocus?: boolean;
+  maxLength?: number;
   className?: string;
 }) {
   const id = React.useId();
@@ -58,11 +60,19 @@ export function SearchPick({
     onPick(r);
   };
   const key = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowDown") setAt((n) => Math.min(rows.length - 1, n + 1));
-    else if (e.key === "ArrowUp") setAt((n) => Math.max(0, n - 1));
-    else if (e.key === "Enter") pick(rows[at]);
-    else if (e.key === "Escape" && q) setQ("");
-    else return;
+    if (e.key === "ArrowDown") {
+      if (!rows.length) return;
+      setAt((n) => Math.min(rows.length - 1, n + 1));
+    } else if (e.key === "ArrowUp") {
+      if (!rows.length) return;
+      setAt((n) => Math.max(0, n - 1));
+    } else if (e.key === "Enter") {
+      if (e.nativeEvent.isComposing) return;
+      pick(rows[at]);
+    } else if (e.key === "Escape" && q) {
+      e.stopPropagation();
+      setQ("");
+    } else return;
     e.preventDefault();
   };
 
@@ -81,6 +91,7 @@ export function SearchPick({
           autoFocus={autoFocus}
           autoComplete="off"
           spellCheck={false}
+          maxLength={maxLength}
           value={q}
           placeholder={placeholder}
           onChange={(e) => setQ(e.target.value)}

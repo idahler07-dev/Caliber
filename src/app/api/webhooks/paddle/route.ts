@@ -21,8 +21,8 @@ export async function POST(request: Request) {
   }
   const update = subscriptionFromEvent(ev);
   if (!update) return NextResponse.json({ ok: true, ignored: true });
-  const occurredAt = ev.occurred_at ? new Date(ev.occurred_at) : null;
-  const validOccurredAt = occurredAt && !Number.isNaN(occurredAt.getTime()) ? occurredAt : null;
+  const now = new Date();
+  const isPlusSubscriptionEvent = (ev.event_type ?? "").startsWith("subscription.") && update.tier === "PLUS";
 
   const applied = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`paddle-sub:${update.userId}`}::text))`;
@@ -30,9 +30,15 @@ export async function POST(request: Request) {
     if (!user) return false;
     const existing = await tx.subscription.findUnique({
       where: { userId: update.userId },
-      select: { updatedAt: true },
+      select: { tier: true, status: true, currentPeriodEnd: true },
     });
-    if (existing && validOccurredAt && validOccurredAt.getTime() < existing.updatedAt.getTime()) {
+    if (
+      isPlusSubscriptionEvent &&
+      existing &&
+      existing.tier === "SEASON_PASS" &&
+      existing.status === "ACTIVE" &&
+      (!existing.currentPeriodEnd || existing.currentPeriodEnd > now)
+    ) {
       return false;
     }
     const { userId, ...data } = update;

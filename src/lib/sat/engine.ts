@@ -21,7 +21,8 @@ export function nextReview(
   if (!correct) {
     return { stage: 0, dueAt: new Date(now.getTime() + REVIEW_DAYS[0] * DAY_MS), done: false };
   }
-  const next = stage + 1;
+  const cur = Number.isFinite(stage) ? Math.max(0, Math.floor(stage)) : 0;
+  const next = cur + 1;
   if (next >= REVIEW_DAYS.length) {
     return { stage: REVIEW_DAYS.length - 1, dueAt: now, done: true };
   }
@@ -49,7 +50,7 @@ export function mastery(correctNewestFirst: boolean[]): { pct: number | null; la
 
 /** Adaptive routing: do well on module 1 and you get the harder module 2. */
 export function routeModule2(correct: number, total: number): "HARD" | "EASY" {
-  if (total <= 0) return "EASY";
+  if (!Number.isFinite(correct) || !Number.isFinite(total) || total <= 0) return "EASY";
   return correct / total >= 0.7 ? "HARD" : "EASY";
 }
 
@@ -62,7 +63,7 @@ export function estimateSectionScore(
   total: number,
   route: "HARD" | "EASY",
 ): number {
-  if (total <= 0) return 200;
+  if (!Number.isFinite(correct) || !Number.isFinite(total) || total <= 0) return 200;
   const raw = Math.max(0, Math.min(1, correct / total));
   const score = route === "HARD" ? 460 + 340 * raw : 200 + 440 * raw;
   return Math.round(score / 10) * 10;
@@ -83,13 +84,13 @@ export function studyPlan(opts: {
   now?: Date;
 }): StudyPlan {
   const now = opts.now ?? new Date();
-  const weeksLeft = opts.testDate
-    ? Math.max(0, Math.ceil((opts.testDate.getTime() - now.getTime()) / (7 * DAY_MS)))
+  const validDate = opts.testDate && Number.isFinite(opts.testDate.getTime()) ? opts.testDate : null;
+  const weeksLeft = validDate
+    ? Math.max(0, Math.ceil((validDate.getTime() - now.getTime()) / (7 * DAY_MS)))
     : null;
-  const gap =
-    opts.currentScore != null && opts.targetScore != null
-      ? Math.max(0, opts.targetScore - opts.currentScore)
-      : null;
+  const cur = opts.currentScore != null && Number.isFinite(opts.currentScore) ? opts.currentScore : null;
+  const tgt = opts.targetScore != null && Number.isFinite(opts.targetScore) ? opts.targetScore : null;
+  const gap = cur != null && tgt != null ? Math.max(0, tgt - cur) : null;
   let perDay = 15;
   if (gap != null && weeksLeft != null && weeksLeft > 0) {
     // About 60 points per 4 weeks at a steady pace is a reasonable guess.
@@ -98,7 +99,7 @@ export function studyPlan(opts: {
   }
   let message: string;
   if (weeksLeft === 0) message = "Your test date has passed. Set a new date to get a plan.";
-  else if (opts.currentScore != null && opts.targetScore != null && opts.currentScore > opts.targetScore)
+  else if (cur != null && tgt != null && cur > tgt)
     message = "You are above your target. Keep practicing to stay sharp.";
   else if (gap === 0) message = "You are at your target. Keep practicing to stay there.";
   else if (gap != null && weeksLeft != null)
@@ -113,7 +114,16 @@ export function scoreVsRange(
   sat25: number | null,
   sat75: number | null,
 ): "below" | "within" | "above" | "unknown" {
-  if (sat25 == null || sat75 == null || sat25 > sat75) return "unknown";
+  if (
+    !Number.isFinite(score) ||
+    sat25 == null ||
+    sat75 == null ||
+    !Number.isFinite(sat25) ||
+    !Number.isFinite(sat75) ||
+    sat25 > sat75
+  ) {
+    return "unknown";
+  }
   if (score < sat25) return "below";
   if (score > sat75) return "above";
   return "within";
@@ -274,29 +284,57 @@ function matchesNonTerminatingApprox(given: string, expected: Rational): boolean
   const trunc = scaled / expected.den;
   const round = (scaled * 2n + expected.den) / (2n * expected.den);
   const givenScaled = BigInt((intStr || "0") + fracStr);
+  if (givenScaled === 0n) return false;
   return givenScaled === trunc || givenScaled === round;
+}
+
+function normalizeSprToken(raw: string): string | null {
+  const s = normalizeMinus(raw).trim();
+  if (!s || s.length > 40) return null;
+  // Reject internal whitespace between digits or around decimals (e.g. mixed numbers "1 1/2");
+  // allow optional whitespace around "/" and directly after a leading "-".
+  if (/\d\s+\d|\.\s+\d|\d\s+\./.test(s)) return null;
+  return s.replace(/\s*\/\s*/g, "/").replace(/^-\s+/, "-").toLowerCase();
+}
+
+function splitExpectedAnswers(expectedRaw: string): string[] {
+  const out: string[] = [];
+  const parts = normalizeMinus(expectedRaw).split(/;|\bor\b|,\s+/i);
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    if (!trimmed.includes(",")) {
+      out.push(trimmed);
+      continue;
+    }
+    // Multi-group thousands-formatted number (e.g. "1,000,000") or single group with leading zero (e.g. "1,000", "2,000").
+    if (/^-?\d{1,3}(?:,\d{3}){2,}(?:\.\d+)?$/.test(trimmed) || /^-?\d{1,3},0\d{2}(?:\.\d+)?$/.test(trimmed)) {
+      out.push(trimmed.replace(/,/g, ""));
+      continue;
+    }
+    for (const sub of trimmed.split(",")) {
+      const s = sub.trim();
+      if (s) out.push(s);
+    }
+  }
+  return out;
 }
 
 /** Validates student-produced response (grid-in) syntax strictly (no expressions, zero denominators, or trailing dots). */
 export function isValidSprAnswer(raw: string): boolean {
-  const norm = normalizeMinus(raw).trim().replace(/\s+/g, "");
-  if (!norm || norm.length > 40) return false;
+  const norm = normalizeSprToken(raw);
+  if (!norm) return false;
   return parseSprRational(norm) !== null;
 }
 
 /** Matches student-produced response (grid-in) answers against comma/or-separated accepted values and fractions. */
 export function isGridInCorrect(givenRaw: string, expectedRaw: string): boolean {
-  const norm = (v: string) => normalizeMinus(v).trim().replace(/\s+/g, "").toLowerCase();
-  const given = norm(givenRaw);
-  if (!given || given.length > 40) return false;
+  const given = normalizeSprToken(givenRaw);
+  if (!given) return false;
   const gRat = parseSprRational(given);
   if (!gRat) return false;
 
-  const cleanedExpected = normalizeMinus(expectedRaw).replace(/(?<=\d),(?=\d{3}(?:\D|$))/g, "");
-  const alts = cleanedExpected
-    .split(/[,;]|\bor\b/i)
-    .map(norm)
-    .filter(Boolean);
+  const alts = splitExpectedAnswers(expectedRaw).map(normalizeSprToken).filter((x): x is string => x !== null);
   for (const alt of alts) {
     const aRat = parseSprRational(alt);
     if (!aRat) continue;
@@ -319,9 +357,11 @@ const clampScore = (n: number) => Math.max(200, Math.min(800, n));
  * scale, and never goes below 30 points because the estimate itself is only a model.
  */
 export function scoreRange(mid: number, answered: number): ScoreRange {
-  const n = Math.max(1, answered);
+  const safeAnswered = Number.isFinite(answered) ? answered : 1;
+  const n = Math.max(1, safeAnswered);
   const half = Math.max(30, roundTo10((600 * 0.5) / Math.sqrt(n)));
-  const m = clampScore(roundTo10(mid));
+  const safeMid = Number.isFinite(mid) ? mid : 500;
+  const m = clampScore(roundTo10(safeMid));
   return { low: clampScore(m - half), high: clampScore(m + half), mid: m };
 }
 
@@ -354,15 +394,17 @@ export function domainReport(items: { skill: string; correct: boolean }[]): Doma
  * (1, 2 or 3 points by difficulty), so getting only the easy ones right lands lower.
  */
 export function diagnosticEstimate(items: { difficulty: number; correct: boolean }[]): ScoreRange | null {
-  if (items.length === 0) return null;
+  const valid = items.filter((i) => Number.isFinite(i.difficulty));
+  if (valid.length === 0) return null;
   let got = 0;
   let max = 0;
-  for (const i of items) {
+  for (const i of valid) {
     const w = Math.min(3, Math.max(1, i.difficulty));
     max += w;
     if (i.correct) got += w;
   }
-  return scoreRange(200 + 600 * (got / max), items.length);
+  if (max <= 0) return null;
+  return scoreRange(200 + 600 * (got / max), valid.length);
 }
 
 /* ---------- Weekly study plan (issue 64) ---------- */
@@ -398,15 +440,17 @@ export function weeklySessions(opts: {
   reviewDue: number;
   hasRecentTest: boolean;
 }): WeekSession[] {
-  const size = Math.max(10, Math.min(40, Math.round(opts.perDay / 5) * 5));
+  const perDay = Number.isFinite(opts.perDay) && opts.perDay > 0 ? opts.perDay : 15;
+  const reviewDue = Number.isFinite(opts.reviewDue) ? Math.max(0, Math.floor(opts.reviewDue)) : 0;
+  const size = Math.max(10, Math.min(40, Math.round(perDay / 5) * 5));
   const weakest = [...opts.skills].sort((a, b) => {
     const pa = a.pct ?? -1;
     const pb = b.pct ?? -1;
     return pa - pb || a.attempts - b.attempts || a.name.localeCompare(b.name);
   });
   const out: WeekSession[] = [];
-  if (opts.reviewDue > 0) {
-    const n = Math.min(opts.reviewDue, size);
+  if (reviewDue > 0) {
+    const n = Math.min(reviewDue, size);
     out.push({ key: "review", kind: "review", title: "Review what you missed", detail: `${n} review question${n === 1 ? "" : "s"}`, questions: n, skill: null, href: "/sat/review" });
   }
   if (!opts.hasRecentTest) {

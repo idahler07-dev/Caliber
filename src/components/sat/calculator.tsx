@@ -4,7 +4,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/controls";
 import { calc } from "@/lib/sat/engine";
-import { calculatorKind, desmosKey, desmosScriptUrl } from "@/lib/sat/desmos";
+import { calculatorKind, desmosKey, loadDesmos, type DesmosInstance } from "@/lib/sat/desmos";
 import { SatReferenceArtwork } from "./reference-sheet";
 
 /** Built-in fallback calculator (safe parser, no eval). Desmos can replace it when a key exists. */
@@ -32,8 +32,6 @@ export function ReferenceSheet() {
   return <SatReferenceArtwork compact />;
 }
 
-type DesmosGlobal = { GraphingCalculator: (el: HTMLElement, opts?: object) => { destroy: () => void } };
-
 /** Desmos when a key is set and the script loads; otherwise the built-in calculator. */
 export function CalculatorPanel() {
   const key = desmosKey();
@@ -43,25 +41,19 @@ export function CalculatorPanel() {
 
   React.useEffect(() => {
     if (kind !== "desmos" || !key) return;
-    let calc: { destroy: () => void } | null = null;
+    let instance: DesmosInstance | null = null;
     let cancelled = false;
-    const mount = () => {
-      const D = (window as unknown as { Desmos?: DesmosGlobal }).Desmos;
-      if (cancelled || !D || !host.current) return setFailed(!D);
-      calc = D.GraphingCalculator(host.current, { keypad: true, expressions: true });
-    };
-    if ((window as unknown as { Desmos?: unknown }).Desmos) mount();
-    else {
-      const s = document.createElement("script");
-      s.src = desmosScriptUrl(key);
-      s.async = true;
-      s.onload = mount;
-      s.onerror = () => setFailed(true);
-      document.head.appendChild(s);
-    }
+    loadDesmos(key)
+      .then((D) => {
+        if (cancelled || !host.current) return;
+        instance = D.GraphingCalculator(host.current, { keypad: true, expressions: true });
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
     return () => {
       cancelled = true;
-      calc?.destroy();
+      instance?.destroy();
     };
   }, [kind, key]);
 

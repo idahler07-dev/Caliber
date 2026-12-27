@@ -101,15 +101,15 @@ export async function getListForUser(userId: string) {
     listFits(userId),
   ]);
   return entries.map((e) => {
-    const fit = fits.get(e.collegeId)!;
+    const fit = fits.get(e.collegeId);
     return {
       ...e,
-      category: fit.category,
-      fitScore: fit.fitScore,
-      affordabilityRisk: fit.affordabilityRisk,
-      signalsCompared: fit.signalsCompared,
-      reason: fit.reason,
-      prompt: fit.prompt,
+      category: fit?.category ?? null,
+      fitScore: fit?.fitScore ?? null,
+      affordabilityRisk: fit?.affordabilityRisk ?? null,
+      signalsCompared: fit?.signalsCompared ?? 0,
+      reason: fit?.reason ?? null,
+      prompt: fit?.prompt ?? null,
     };
   });
 }
@@ -136,14 +136,14 @@ export async function reorderList(userId: string, orderedCollegeIds: string[]) {
     owned.map((o) => o.collegeId),
     orderedCollegeIds,
   );
-  await prisma.$transaction(
-    finalOrder.map((collegeId, position) =>
-      prisma.listEntry.update({
+  await prisma.$transaction(async (tx) => {
+    for (const [position, collegeId] of finalOrder.entries()) {
+      await tx.listEntry.update({
         where: { userId_collegeId: { userId, collegeId } },
         data: { position },
-      }),
-    ),
-  );
+      });
+    }
+  });
   return { ok: true as const, count: finalOrder.length };
 }
 

@@ -6,6 +6,8 @@ import { prisma } from "@/lib/db";
 import { CheckoutButton } from "@/components/billing/checkout-button";
 import { WaitlistButton } from "@/components/billing/waitlist-button";
 import { checkoutConfig } from "@/lib/checkout";
+import { safeTimeZone } from "@/lib/deadlines";
+import { cn } from "@/lib/utils";
 import { ParentPayLink } from "@/components/billing/parent-pay";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +42,8 @@ export default async function PlanSettingsPage({
 }) {
   const [user, params] = await Promise.all([requireCurrentUser("/settings/plan"), searchParams]);
   const paidBanner = params.paid === "1";
+  const selected =
+    params.plan === "plus" ? "PLUS" : params.plan === "pass" ? "SEASON_PASS" : null;
   const [sub, waits] = await Promise.all([
     prisma.subscription.findUnique({ where: { userId: user.id } }),
     prisma.planWaitlist.findMany({ where: { userId: user.id }, select: { tier: true } }),
@@ -48,8 +52,9 @@ export default async function PlanSettingsPage({
   const tier = resolveActiveTier(sub);
   const open = { PLUS: Boolean(checkoutConfig("PLUS")), SEASON_PASS: Boolean(checkoutConfig("SEASON_PASS")) };
   const parentPayAvailable = open.SEASON_PASS && Boolean(process.env.AUTH_SECRET);
+  const tz = safeTimeZone(user.timeZone, "UTC");
   const endDate = sub?.currentPeriodEnd && tier !== "FREE"
-    ? formatInTimeZone(sub.currentPeriodEnd, user.timeZone || "UTC", "MMM d, yyyy")
+    ? formatInTimeZone(sub.currentPeriodEnd, tz, "MMM d, yyyy")
     : null;
 
   return (
@@ -96,13 +101,27 @@ export default async function PlanSettingsPage({
         </ul>
       </details>
 
+      {tier === "PLUS" && (
+        <p className="rounded-card border border-line bg-surface-2 px-4 py-3 text-body-sm text-ink-2" data-testid="manage-subscription-note">
+          Need to manage or cancel your Plus subscription? Email{" "}
+          <a href="mailto:hello@caliberadmissions.com" className="font-medium text-ink underline underline-offset-4">
+            hello@caliberadmissions.com
+          </a>{" "}
+          and we&apos;ll help right away.
+        </p>
+      )}
+
       <div className="@container">
         <div className="grid gap-5 @min-[600px]:grid-cols-2">
           {plans.map((plan) => (
             <section
               key={plan.id}
               aria-label={plan.name}
-              className="relative flex min-w-0 flex-col gap-5 overflow-hidden rounded-card border border-line bg-surface p-5"
+              data-selected={selected === plan.id || undefined}
+              className={cn(
+                "relative flex min-w-0 flex-col gap-5 overflow-hidden rounded-card border bg-surface p-5",
+                selected === plan.id ? "border-ink ring-2 ring-ink/10" : "border-line",
+              )}
             >
               {plan.id === "PLUS" && (
                 <div aria-hidden="true" className="pointer-events-none absolute -right-4 -top-5 size-24 rounded-full bg-brand-tint">

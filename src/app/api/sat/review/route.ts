@@ -10,23 +10,22 @@ import {
   reviewQueue,
 } from "@/server/sat";
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { requireApiUserId } from "@/server/session";
 
 export async function GET() {
-  const session = await auth();
-  if (!session?.user?.id)
+  const userId = await requireApiUserId();
+  if (!userId)
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const [queue, counts] = await Promise.all([
-    reviewQueue(session.user.id),
-    reviewCounts(session.user.id),
+    reviewQueue(userId),
+    reviewCounts(userId),
   ]);
   return NextResponse.json({ queue, counts });
 }
 
 // Local bookmarks supplement due reviews. They never grant free review credit.
 export async function POST(request: Request) {
-  const session = await auth();
-  const userId = session?.user?.id;
+  const userId = await requireApiUserId();
   if (!userId)
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const input = z

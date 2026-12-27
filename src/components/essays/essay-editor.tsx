@@ -10,7 +10,7 @@ import { Sheet } from "@/components/ui/overlays";
 import { cn } from "@/lib/utils";
 import { ESSAY_TYPES, inferEssayType, type EssayType } from "@/lib/essays/feedback";
 import { countWords, ESSAY_MAX_CHARS } from "@/lib/essays/text";
-import { essayTypeForPrompt, findLibraryPromptByText } from "@/lib/essays/library";
+import { essayTypeForPrompt, findLibraryPromptByText, platformLabel } from "@/lib/essays/library";
 import { RubricCard } from "./rubric-card";
 import { PlatformLogo, platformIdForStored } from "./platform-logo";
 
@@ -87,14 +87,15 @@ export function EssayEditor({
       const draft = latest.current;
       const last = previous.current;
       if (draft.content !== last.content || draft.title !== last.title || draft.status !== last.status) {
+        const body = JSON.stringify({
+          content: draft.content !== last.content ? draft.content : undefined,
+          title: draft.title !== last.title ? draft.title : undefined,
+          status: draft.status !== last.status ? draft.status : undefined,
+        });
         const res = await fetch(url, {
           method: "PATCH", headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            content: draft.content !== last.content ? draft.content : undefined,
-            title: draft.title !== last.title ? draft.title : undefined,
-            status: draft.status !== last.status ? draft.status : undefined,
-          }),
-          keepalive: true,
+          body,
+          keepalive: new TextEncoder().encode(body).byteLength < 60_000,
         }).catch(() => null);
         if (!res?.ok) { setSaved("error"); return false; }
         previous.current = draft;
@@ -171,7 +172,8 @@ export function EssayEditor({
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return toast.error("Could not restore that version.");
     setContent(data.content);
-    previous.current = latest.current = { ...previous.current, content: data.content };
+    previous.current = { ...previous.current, content: data.content };
+    latest.current = { ...latest.current, content: data.content };
     setPanel(null);
     toast.success("Version restored.");
     const refreshed = await fetch(url).then(r => r.json()).catch(() => null);
@@ -206,18 +208,37 @@ export function EssayEditor({
     finally { setBusy(false); }
   }
 
+  const highlightTimer = React.useRef<number | null>(null);
+  React.useEffect(() => () => {
+    if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
+  }, []);
+  React.useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const closeFeedbackOnDesktop = () => {
+      if (media.matches) setPanel((current) => (current === "Feedback" ? null : current));
+    };
+    closeFeedbackOnDesktop();
+    media.addEventListener("change", closeFeedbackOnDesktop);
+    return () => media.removeEventListener("change", closeFeedbackOnDesktop);
+  }, []);
+
   function highlight(start: number, end: number) {
     setPanel(null);
-    window.setTimeout(() => {
+    if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
+    highlightTimer.current = window.setTimeout(() => {
+      highlightTimer.current = null;
       const el = field.current;
       if (!el) return;
+      const maxLen = el.value.length;
+      const s = Math.max(0, Math.min(start, maxLen));
+      const e = Math.max(s, Math.min(end, maxLen));
       el.focus();
-      el.setSelectionRange(start, end);
+      el.setSelectionRange(s, e);
       const range = document.createElement("div");
       range.style.cssText = "position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere";
       range.style.font = getComputedStyle(el).font;
       range.style.width = el.clientWidth + "px";
-      range.textContent = content.slice(0, end);
+      range.textContent = el.value.slice(0, e);
       document.body.append(range);
       const offset = range.offsetHeight;
       range.remove();
@@ -309,7 +330,7 @@ export function EssayEditor({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="inline-flex min-w-0 items-center gap-2 text-sm text-ink-2" data-testid="essay-platform">
               {logoId && !essay.collegeName ? <PlatformLogo id={logoId} size="sm" decorative /> : null}
-              {essay.collegeName ?? libraryPrompt?.group.name ?? (logoId === "UC" ? "University of California" : logoId === "COALITION" ? "Coalition on Scoir" : "Common App")}
+              {platformLabel(essay.platform ?? "", essay.prompt, essay.collegeName)}
             </span>
             <NativeSelect aria-label="Status" wrapperClassName="w-auto" value={status} className="h-10 text-sm"
               onChange={e => { setStatus(e.target.value as Status); setSaved("saving"); }}>
@@ -339,10 +360,10 @@ export function EssayEditor({
         </div>
         <aside aria-label="Essay tools" className="hidden space-y-3 lg:block">
           <h2 className="py-3 font-semibold">Feedback</h2>
-          {panel !== "Feedback" && tools}
+          {tools}
         </aside>
       </div>
-      <Sheet open={panel !== null} title={panel ?? "More"} onOpenChange={open => { if (!open) setPanel(null); }}>
+      <Sheet open={panel !== null} title={panel ?? "More"} onOpenChange={open => { if (!open && !busy) setPanel(null); }}>
         {panel === "Feedback" ? <div className="space-y-4">{getFeedback}{tools}</div> :
           panel === "Version history" ? <div className="space-y-3">
             <Button variant="ghost" disabled={busy} onClick={() => setPanel("More")}>Back</Button>

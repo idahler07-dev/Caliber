@@ -487,7 +487,7 @@ function ListAction({ college }: { college: College }) {
         body: JSON.stringify({ collegeId: college.id }),
       });
       if (!res.ok) {
-        if ((await res.json()).error === "free_limit_reached") {
+        if ((await res.json().catch(() => null))?.error === "free_limit_reached") {
           toast.error("Your list is full", {
             action: { label: "Edit my list", onClick: () => router.push("/colleges/list") },
           });
@@ -556,6 +556,12 @@ function CompareCell({
   );
 }
 
+function subscribeNarrow(notify: () => void) {
+  const media = window.matchMedia("(max-width: 759px)");
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+
 export function CompareView({
   colleges,
   allOptions,
@@ -570,7 +576,13 @@ export function CompareView({
   const [query, setQuery] = React.useState("");
   const [open, setOpen] = React.useState(false);
   const [diff, setDiff] = React.useState(false);
-  const [phone, setPhone] = React.useState(true);
+  const mediaPhone = React.useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia("(max-width: 759px)").matches,
+    () => false,
+  );
+  const [measuredPhone, setMeasuredPhone] = React.useState<boolean | null>(null);
+  const phone = measuredPhone ?? mediaPhone;
   const [page, setPage] = React.useState(0);
   const root = React.useRef<HTMLDivElement>(null);
   const touch = React.useRef<{ x: number; y: number } | null>(null);
@@ -583,13 +595,14 @@ export function CompareView({
   React.useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const observer = new ResizeObserver(([entry]) => setPhone(entry.contentRect.width < 760));
+    const observer = new ResizeObserver(([entry]) => setMeasuredPhone(entry.contentRect.width < 760));
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  function navigate(slugs: string[]) {
+  function navigate(slugs: string[], added = false) {
     setOpen(false);
-    setPage(Math.max(0, slugs.length - 2));
+    const nextLast = Math.max(0, slugs.length - 2);
+    setPage((prev) => (added ? nextLast : Math.max(0, Math.min(prev, nextLast))));
     startTransition(() =>
       router.push("/colleges/compare?c=" + (slugs.length ? encodeURIComponent(slugs.join(",")) : "none"), {
         scroll: false,
@@ -850,7 +863,7 @@ export function CompareView({
                   data-slug={c.slug}
                   disabled={busy}
                   className="flex w-full cursor-pointer items-center gap-3 rounded-lg py-3 text-left text-sm hover:bg-surface-2"
-                  onClick={() => navigate([...selected, c.slug])}
+                  onClick={() => navigate([...selected, c.slug], true)}
                 >
                   <CollegeLogo name={c.name} slug={c.slug} size={32} />
                   <span className="min-w-0 [overflow-wrap:anywhere]">

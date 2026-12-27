@@ -105,10 +105,16 @@ const STATE_REGIONS: Record<string, string> = {
   UT: "West",
   WA: "West",
   WY: "West",
+  // Territories
+  AS: "Territories",
+  GU: "Territories",
+  MP: "Territories",
+  PR: "Territories",
+  VI: "Territories",
 };
 
 export function regionFromState(state: string): string {
-  return STATE_REGIONS[state.trim().toUpperCase()] ?? "South";
+  return STATE_REGIONS[state.trim().toUpperCase()] ?? "Other";
 }
 
 export function slugifyCollegeName(name: string): string {

@@ -60,7 +60,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
             <Overlay />
             <D.Content forceMount asChild>
               <motion.div
-                className="fixed top-1/2 left-1/2 z-[70] w-[min(440px,calc(100vw-32px))] rounded-[16px] border border-line bg-white p-6 shadow-[var(--sh-lg)] outline-none"
+                className="fixed top-1/2 left-1/2 z-[70] max-h-[calc(100dvh-32px)] w-[min(440px,calc(100vw-32px))] overflow-y-auto rounded-[16px] border border-line bg-white p-6 shadow-[var(--sh-lg)] outline-none"
                 style={{ x: "-50%", y: "-50%" }}
                 initial={{ opacity: 0, scale: still ? 1 : 0.96 }}
                 animate={{ opacity: 1, scale: 1, transition: { duration: 0.2, ease: EO } }}
@@ -150,6 +150,12 @@ export function Tooltip({
 }) {
   const [open, setOpen] = React.useState(false);
   const touch = React.useRef(false);
+  const rafRef = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
   return (
     <T.Provider delayDuration={300} skipDelayDuration={200}>
       <T.Root open={open} onOpenChange={setOpen}>
@@ -157,10 +163,20 @@ export function Tooltip({
           asChild
           onPointerDown={(e) => {
             touch.current = e.pointerType === "touch";
+            if (rafRef.current !== null) {
+              cancelAnimationFrame(rafRef.current);
+              rafRef.current = null;
+            }
           }}
           onClick={() => {
             // Radix closes on click; on touch, open again right after so a tap shows the tip.
-            if (touch.current) requestAnimationFrame(() => setOpen(true));
+            if (touch.current) {
+              if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+              rafRef.current = requestAnimationFrame(() => {
+                rafRef.current = null;
+                setOpen(true);
+              });
+            }
           }}
         >
           {children}

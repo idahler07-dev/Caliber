@@ -56,10 +56,12 @@ async function details(userId: string, zone: string) {
 
 export default async function ProgressPage() {
   const user = await requireCurrentUser("/sat/progress");
+  const zone = safeTimeZone(user.timeZone, "UTC");
+  const today = formatInTimeZone(new Date(), zone, "yyyy-MM-dd");
   const [p, ranges, { skills, days }] = await Promise.all([
     progress(user.id),
     latestRanges(user.id),
-    details(user.id, safeTimeZone(user.timeZone, "UTC")),
+    details(user.id, zone),
   ]);
   const scores = user.testScores
     .filter((s) => s.testType === "SAT" && s.isOfficial)
@@ -250,6 +252,7 @@ export default async function ProgressPage() {
         </section>
       )}
       <ScoreImport
+        today={today}
         scores={scores.map(({ id, score, ebrw, math, takenAt }) => ({
           id,
           score,

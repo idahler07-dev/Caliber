@@ -223,8 +223,23 @@ async function practiceCandidates(userId: string, skill: string | string[] | nul
     ...(skills.length ? { skill: { in: skills } } : {}),
     ...(difficulties.length ? { difficulty: { in: difficulties } } : {}),
   };
-  const raw = await prisma.satQuestion.findMany({ where, select: { id: true, ref: true, skill: true } });
-  const all = excludeBluebook ? raw.filter((q) => !isActiveBluebookRef(q.ref)) : raw;
+  let playableRaw: { id: string; ref: string; skill: string }[];
+  if (countOnly) {
+    const raw = await prisma.satQuestion.findMany({
+      where,
+      select: { id: true, ref: true, skill: true, stem: true, passage: true, choicesJson: true },
+    });
+    playableRaw = raw.filter((q) => {
+      const choices = Array.isArray(q.choicesJson) ? (q.choicesJson as string[]) : [];
+      return isPlayableQuestion({ stem: q.stem, passage: q.passage, choices });
+    });
+  } else {
+    playableRaw = await prisma.satQuestion.findMany({
+      where,
+      select: { id: true, ref: true, skill: true },
+    });
+  }
+  const all = excludeBluebook ? playableRaw.filter((q) => !isActiveBluebookRef(q.ref)) : playableRaw;
   if (countOnly && status === "all") return all;
   const seen = await prisma.satAttempt.findMany({
     where: { userId, questionId: { in: all.map((q) => q.id) } },
@@ -304,6 +319,16 @@ export async function submitAnswer(
 
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sat-answer:${userId}`}::text))`;
+    const openTests = await tx.satTest.findMany({
+      where: { userId, status: "IN_PROGRESS" },
+      select: { m1Json: true, m2Json: true },
+    });
+    const inActiveTest = openTests.some((t) => {
+      const m1 = Array.isArray(t.m1Json) ? (t.m1Json as string[]) : [];
+      const m2 = Array.isArray(t.m2Json) ? (t.m2Json as string[]) : [];
+      return m1.includes(input.questionId) || m2.includes(input.questionId);
+    });
+    if (inActiveTest) return { ok: false, error: "not_found" };
     const q = await tx.satQuestion.findFirst({ where: { id: input.questionId, active: true, ...cbFilter() } });
     if (!q) return { ok: false, error: "not_found" };
 
@@ -380,7 +405,7 @@ export async function tagError(userId: string, attemptId: string, cause: string)
 
 export async function reviewQueue(userId: string, limit = 20) {
   const items = await prisma.satReviewItem.findMany({
-    where: { userId, doneAt: null, dueAt: { lte: new Date() }, question: { active: true, ...cbFilter() } },
+    where: { userId, doneAt: null, dueAt: { lte: new Date() }, question: { active: true, ...PLAYABLE_WHERE, ...cbFilter() } },
     orderBy: { dueAt: "asc" },
     take: limit,
     include: { question: { select: { ...PUBLIC_Q } } },
@@ -389,7 +414,7 @@ export async function reviewQueue(userId: string, limit = 20) {
 }
 
 export async function reviewCounts(userId: string) {
-  const qWhere = { active: true, ...cbFilter() };
+  const qWhere = { active: true, ...PLAYABLE_WHERE, ...cbFilter() };
   const [due, total] = await Promise.all([
     prisma.satReviewItem.count({ where: { userId, doneAt: null, dueAt: { lte: new Date() }, question: qWhere } }),
     prisma.satReviewItem.count({ where: { userId, doneAt: null, question: qWhere } }),
@@ -429,9 +454,10 @@ export async function progress(userId: string) {
   const tz = safeTimeZone(user?.timeZone);
   const todayKey = dayKeyInTz(new Date(), tz);
   const dayStrings = new Set(streakRows.map((a) => dayKeyInTz(a.createdAt, tz)));
+  const [ty, tm, td] = todayKey.split("-").map(Number);
   let streak = 0;
-  for (let d = new Date(); ; d = new Date(d.getTime() - DAY_MS)) {
-    const k = dayKeyInTz(d, tz);
+  for (let t = Date.UTC(ty, tm - 1, td); ; t -= DAY_MS) {
+    const k = new Date(t).toISOString().slice(0, 10);
     if (dayStrings.has(k)) streak++;
     else if (streak > 0 || k !== todayKey) break;
     if (streak > 400) break;
@@ -520,11 +546,14 @@ export async function startTest(userId: string, section: Section, length: TestLe
         where: { active: true, ...PLAYABLE_WHERE, ...cbFilter(), skill: { in: skills } },
         select: { id: true, stem: true, passage: true, choicesJson: true },
       });
-      const totalMcq = sectionPool.filter((q) => {
+      const totalPlayable = sectionPool.filter((q) => {
         const choices = Array.isArray(q.choicesJson) ? (q.choicesJson as string[]) : [];
-        return choices.length === 4 && isPlayableQuestion({ stem: q.stem, passage: q.passage, choices });
+        return (
+          (choices.length === 4 || (section === "MATH" && choices.length === 0)) &&
+          isPlayableQuestion({ stem: q.stem, passage: q.passage, choices })
+        );
       }).length;
-      const target = Math.min(FULL_MODULE_SIZE[section], Math.floor(totalMcq / 2));
+      const target = Math.min(FULL_MODULE_SIZE[section], Math.floor(totalPlayable / 2));
       if (target < MODULE_SIZE) return { ok: false as const, error: "not_enough_questions" as const };
       m1 = await pickQuestionsTx(tx, section, [1, 2], [], target);
       if (m1.length < target) {
@@ -604,7 +633,7 @@ export async function answerTest(userId: string, id: string, questionId: string,
   });
 }
 
-export async function submitModule(userId: string, id: string) {
+export async function submitModule(userId: string, id: string, expectedModule?: number) {
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sat-test:${id}`}::text))`;
     const t = await tx.satTest.findFirst({ where: { id, userId, status: "IN_PROGRESS" } });
@@ -612,6 +641,10 @@ export async function submitModule(userId: string, id: string) {
     const answers = t.answersJson as Record<string, string>;
     const m1 = t.m1Json as string[];
     const m2 = t.m2Json as string[] | null;
+    const currentModule = m2 ? 2 : 1;
+    if (expectedModule !== undefined && currentModule !== expectedModule) {
+      return { ok: false as const, error: "module_mismatch" as const };
+    }
     /* One check for both kinds: a letter must match; a typed response matches by value (7/2 = 3.5). */
     const keyTx = async (ids: string[]) => {
       const rows = await tx.satQuestion.findMany({ where: { id: { in: ids } }, select: { id: true, answer: true, choicesJson: true } });

@@ -472,7 +472,9 @@ export function useCalStage(size: number) {
     const pose = opts.pose ?? pick<"upright" | "tilted" | "chin">(["upright", "tilted", "chin"], lastPeek.current.pose);
     const show = pose === "chin" ? 0.76 : 0.84; // how much of him shows above the edge
     const box = (cx: number) => ({ left: cx - size * 0.56, right: cx + size * 0.56, top: b.top - size * show - 2, bottom: b.top - 1 });
-    const free = (Object.keys(spots) as ("left" | "centre" | "right")[]).filter((k) => !coversSomething(box(spots[k])));
+    const free = still
+      ? (Object.keys(spots) as ("left" | "centre" | "right")[])
+      : (Object.keys(spots) as ("left" | "centre" | "right")[]).filter((k) => !coversSomething(box(spots[k])));
     // never over the question or anything else: with no free spot there is no peek (he looks from his own row instead)
     if (!opts.spot && !free.length) return false;
     const spot = opts.spot ?? pick<"left" | "centre" | "right">(free, lastPeek.current.spot);
@@ -728,7 +730,7 @@ export function CalStage({ stage, follow = true, behind, className, title, place
   const bounce = useTransform(() => (behind ? 0 : Number.isNaN(line.get()) ? 1 : Math.min(1, Math.max(0, (line.get() - y.get() - size * 1.04) / (size * 0.2)))));
   return (
     // Keep the home and greeting artwork below sticky controls.
-    <div ref={root} data-cal-place={place} className={cn("relative inline-grid place-items-center", place ? "z-0" : "z-[60]", className)} style={{ width: size, height: size * 1.04 }}>
+    <div ref={root} data-cal-place={place} className={cn("relative inline-grid place-items-center", place ? "z-0" : "z-10", className)} style={{ width: size, height: size * 1.04 }}>
       <motion.span
         aria-hidden
         className="absolute bottom-0 left-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(65,35,12,0.19),transparent)]"

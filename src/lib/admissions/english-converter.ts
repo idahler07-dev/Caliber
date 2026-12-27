@@ -239,6 +239,7 @@ export function checkMinimum(
   score: number,
   mins: { ielts: number | null; toefl: number | null; det: number | null },
 ): MinimumCheck {
+  if (!isValidEnglishScore(test, score)) return "none";
   if (test === "IELTS") return mins.ielts == null ? "none" : score >= mins.ielts ? "meets" : "below";
   if (test === "DET") return mins.det == null ? "none" : score >= mins.det ? "meets" : "below";
   if (mins.toefl == null) return "none";

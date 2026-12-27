@@ -1,20 +1,20 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
 import {
   addCollegeToList,
   removeCollegeFromList,
   reorderList,
   setEntryRound,
 } from "@/server/college-list";
+import { requireApiUserId } from "@/server/session";
 
 const collegeIdSchema = z.object({
   collegeId: z.string().trim().min(1).max(64),
 });
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await requireApiUserId();
+  if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const result = await addCollegeToList(session.user.id, parsed.data.collegeId);
+  const result = await addCollegeToList(userId, parsed.data.collegeId);
   if (!result.ok) {
     if (result.error === "not_found") {
       return NextResponse.json({ error: "not_found" }, { status: 404 });
@@ -49,8 +49,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await requireApiUserId();
+  if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -67,7 +67,7 @@ export async function DELETE(request: Request) {
   }
 
   const result = await removeCollegeFromList(
-    session.user.id,
+    userId,
     parsed.data.collegeId,
   );
   return NextResponse.json(result);
@@ -82,8 +82,8 @@ const patchSchema = z.union([
 ]);
 
 export async function PATCH(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await requireApiUserId();
+  if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const json = await request.json().catch(() => null);
@@ -92,16 +92,17 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "validation_error" }, { status: 400 });
   }
   if ("order" in parsed.data) {
-    const res = await reorderList(session.user.id, parsed.data.order);
+    const res = await reorderList(userId, parsed.data.order);
     return NextResponse.json(res);
   }
   const res = await setEntryRound(
-    session.user.id,
+    userId,
     parsed.data.collegeId,
     parsed.data.roundId,
   );
   if (!res.ok) {
-    return NextResponse.json({ error: res.error }, { status: 404 });
+    const status = res.error === "round_passed" ? 409 : 404;
+    return NextResponse.json({ error: res.error }, { status });
   }
   return NextResponse.json(res);
 }

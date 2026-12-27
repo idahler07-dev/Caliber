@@ -33,6 +33,7 @@ const errorText: Record<string, string> = {
   rate_limited: "Too many checks from this connection in the last hour. Try again later.",
   expired: "This check closed after two hours. Start a new one.",
   not_enough_questions: "The questions aren't ready yet. Try again in a few minutes.",
+  save_expired: "This check result expired or is no longer available. Start a new one to save your score.",
 };
 
 export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; count: number; minutes: number }) {
@@ -44,10 +45,12 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
   const [calcOpen, setCalcOpen] = React.useState(false);
   const [loadingQ, setLoadingQ] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [errorKind, setErrorKind] = React.useState<"load" | "grade" | null>(null);
   const [result, setResult] = React.useState<Result | null>(null);
   const [resultToken, setResultToken] = React.useState<string | null>(null);
   const [starting, setStarting] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
+  const abortRef = React.useRef<AbortController | null>(null);
 
   // Pick up a check in progress after a reload.
   React.useEffect(() => {
@@ -70,36 +73,54 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
     }
   }
 
-  const fetchQuestion = React.useCallback(async (token: string, i: number): Promise<Q | null> => {
-    try {
-      const r = await fetch(`/api/sat/diagnostic?t=${encodeURIComponent(token)}&i=${i}`);
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        setError(d.error ?? "load");
+  const fetchQuestion = React.useCallback(
+    async (token: string, i: number, opts?: { silent?: boolean; signal?: AbortSignal }): Promise<Q | null> => {
+      const silent = opts?.silent ?? false;
+      const signal = opts?.signal;
+      try {
+        const r = await fetch(`/api/sat/diagnostic?t=${encodeURIComponent(token)}&i=${i}`, { signal });
+        if (signal?.aborted) return null;
+        const d = await r.json().catch(() => ({}));
+        if (signal?.aborted) return null;
+        if (!r.ok) {
+          if (!silent) {
+            setErrorKind("load");
+            setError(d.error ?? "load");
+          }
+          return null;
+        }
+        setQuestions((prev) => ({ ...prev, [i]: d.question }));
+        return d.question as Q;
+      } catch {
+        if (signal?.aborted) return null;
+        if (!silent) {
+          setErrorKind("load");
+          setError("load");
+        }
         return null;
       }
-      setQuestions((prev) => ({ ...prev, [i]: d.question }));
-      return d.question as Q;
-    } catch {
-      setError("load");
-      return null;
-    }
-  }, []);
+    },
+    [],
+  );
 
   React.useEffect(() => {
     if (stage !== "run" || !saved) return;
-    let live = true;
+    const controller = new AbortController();
+    abortRef.current = controller;
     (async () => {
       if (!questions[index]) {
         setLoadingQ(true);
-        await fetchQuestion(saved.token, index);
-        if (live) setLoadingQ(false);
+        await fetchQuestion(saved.token, index, { signal: controller.signal });
+        if (!controller.signal.aborted) setLoadingQ(false);
       }
       // Fetch the next one quietly so Next feels instant.
-      if (index + 1 < saved.count && !questions[index + 1]) void fetchQuestion(saved.token, index + 1);
+      if (!controller.signal.aborted && index + 1 < saved.count && !questions[index + 1]) {
+        void fetchQuestion(saved.token, index + 1, { silent: true, signal: controller.signal });
+      }
     })();
     return () => {
-      live = false;
+      controller.abort();
+      if (abortRef.current === controller) abortRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, index, saved?.token]);
@@ -122,6 +143,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
 
   async function start() {
     setError(null);
+    setErrorKind(null);
     if (saved) {
       setStage("run");
       setIndex(firstUnansweredIndex(saved));
@@ -144,8 +166,11 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
   }
 
   function restart() {
+    abortRef.current?.abort();
+    abortRef.current = null;
     try {
       sessionStorage.removeItem(PROGRESS_KEY);
+      localStorage.removeItem(FREE_CHECK_RESULT_KEY);
     } catch {
       /* ignore */
     }
@@ -157,12 +182,14 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
     setCalcOpen(false);
     setStage("intro");
     setError(null);
+    setErrorKind(null);
   }
 
   async function finish() {
     if (!saved) return;
     setStage("grading");
     setError(null);
+    setErrorKind(null);
     try {
       const r = await fetch("/api/sat/diagnostic/grade", {
         method: "POST",
@@ -171,6 +198,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
+        setErrorKind("grade");
         setError(d.error ?? "grade");
         setStage("run");
         return;
@@ -186,6 +214,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
       setStage("done");
       window.scrollTo({ top: 0 });
     } catch {
+      setErrorKind("grade");
       setError("grade");
       setStage("run");
     }
@@ -199,13 +228,25 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
     }
     setSaving(true);
     setError(null);
+    setErrorKind(null);
     try {
       const r = await fetch("/api/sat/diagnostic/claim", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ resultToken }),
       });
+      const d = await r.json().catch(() => ({}));
       if (!r.ok) {
+        if (r.status === 400 || r.status === 404) {
+          try {
+            localStorage.removeItem(FREE_CHECK_RESULT_KEY);
+          } catch {
+            /* ignore */
+          }
+          setResultToken(null);
+          setError(d.error === "expired" || r.status === 400 || r.status === 404 ? "save_expired" : "save");
+          return;
+        }
         setError("save");
         return;
       }
@@ -274,9 +315,13 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
             <p className="text-body-sm text-ink-2">
               {signedIn ? "Save this result" : "Sign in to save this result"} and review the questions you missed.
             </p>
-            {error === "save" && <p role="alert" className="text-sm text-bad-ink">Couldn’t save it just now. Try again.</p>}
+            {(error === "save" || error === "save_expired") && (
+              <p role="alert" className="text-sm text-bad-ink">
+                {error === "save_expired" ? errorText.save_expired : "Couldn’t save it just now. Try again."}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
-              <Button size="lg" className="max-sm:w-full" onClick={saveResult} disabled={saving}>
+              <Button size="lg" className="max-sm:w-full" onClick={saveResult} disabled={saving || error === "save_expired"}>
                 {saving ? "Saving…" : "Save my result"}
               </Button>
               <Button size="lg" className="max-sm:w-full" variant="ghost" onClick={restart} disabled={saving}>Take it again</Button>
@@ -313,9 +358,12 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
             </Button>
           ) : null}
           <Button variant="ghost" size="sm" disabled={stage === "grading"} onClick={() => {
+            abortRef.current?.abort();
+            abortRef.current = null;
             setCalcOpen(false);
             setLoadingQ(false);
             setError(null);
+            setErrorKind(null);
             setStage("intro");
           }}>Leave the check</Button>
         </div>
@@ -330,11 +378,32 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
       >
         <div className="h-full rounded-full bg-cal-strong motion-safe:transition-[width] motion-safe:duration-300" style={{ width: `${((index + 1) / saved.count) * 100}%` }} />
       </div>
-      {error && error !== "save" ? (
+      {error && error !== "save" && error !== "save_expired" ? (
         <ErrorState
-          title={error === "expired" ? "This check timed out" : "Couldn't load the question"}
-          description={errorText[error] ?? "Check your connection and try again."}
-          onRetry={error === "expired" ? restart : () => { setError(null); void fetchQuestion(saved.token, index); }}
+          title={
+            error === "expired"
+              ? "This check timed out"
+              : errorKind === "grade" || error === "grade"
+                ? "Couldn't grade your check"
+                : "Couldn't load the question"
+          }
+          description={
+            errorText[error] ??
+            (errorKind === "grade" || error === "grade"
+              ? "Your answers are still saved here. Check your connection and try again."
+              : "Check your connection and try again.")
+          }
+          onRetry={
+            error === "expired"
+              ? restart
+              : errorKind === "grade" || error === "grade"
+                ? () => void finish()
+                : () => {
+                    setError(null);
+                    setErrorKind(null);
+                    void fetchQuestion(saved.token, index);
+                  }
+          }
         />
       ) : !q || loadingQ ? (
         <Card aria-busy="true"><span className="skeleton h-4 w-1/3" /><span className="skeleton mt-4 h-5 w-full" /><span className="skeleton mt-2 h-5 w-4/5" /><div className="mt-6 space-y-2">{[0, 1, 2, 3].map((i) => <span key={i} className="skeleton h-12 w-full rounded-[8px]" />)}</div><span className="sr-only">Loading question</span></Card>

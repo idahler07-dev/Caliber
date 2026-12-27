@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const clientIp = extractClientIp(request.headers) ?? "unknown";
+    const clientIp = extractClientIp(request.headers);
     const result = await requestEmailOtp({
       email: parsed.data.email,
       nextPath: parsed.data.next,

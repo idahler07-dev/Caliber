@@ -123,7 +123,7 @@ function TrackedG({ t, colorFrom, children, ...rest }: { t: MotionValue<string>;
 type Look = CalMood | "worried" | "smile" | "dizzy";
 const PILL = `M0 ${EYE_HALF}V${-EYE_HALF}`;
 const ink = { fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round" } as const;
-function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
+function Eye({ look, side, still }: { look: Look; side: -1 | 1; still?: boolean }) {
   switch (look) {
     case "smile":
     case "happy":
@@ -164,7 +164,7 @@ function Eye({ look, side }: { look: Look; side: -1 | 1 }) {
       return (
         <g>
           <path d="M0 0m-2.2 0a2.2 2.2 0 1 1 4.4 0a4.6 4.6 0 1 1-9.2 0a7 7 0 1 1 14 0a9.2 9.2 0 1 1-18.4 0" {...ink} strokeWidth="3" />
-          <animateTransform attributeName="transform" type="rotate" from={side < 0 ? "0" : "360"} to={side < 0 ? "360" : "0"} dur="1.1s" repeatCount="indefinite" />
+          {!still && <animateTransform attributeName="transform" type="rotate" from={side < 0 ? "0" : "360"} to={side < 0 ? "360" : "0"} dur="1.1s" repeatCount="indefinite" />}
         </g>
       );
     case "thinking":
@@ -591,14 +591,14 @@ export function Cal({
                   {dizzy ? (
                     <>
                       <TrackedG t={calmScale}>
-                        <Eye look={eyes} side={side} />
+                        <Eye look={eyes} side={side} still={!!still} />
                       </TrackedG>
                       <TrackedG t={spiralScale}>
-                        <Eye look="dizzy" side={side} />
+                        <Eye look="dizzy" side={side} still={!!still} />
                       </TrackedG>
                     </>
                   ) : (
-                    <Eye look={eyes} side={side} />
+                    <Eye look={eyes} side={side} still={!!still} />
                   )}
                   {/* soft: one small soft catchlight, top left like the light, on open eyes only */}
                   {soft && (eyes === "calm" || eyes === "focused" || eyes === "excited") && <ellipse cx="-2" cy="-5.6" rx="2.1" ry="2.6" fill="#fff" opacity=".85" />}

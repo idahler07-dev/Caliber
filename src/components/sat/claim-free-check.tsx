@@ -40,7 +40,7 @@ export function ClaimFreeCheck() {
       body: JSON.stringify({ resultToken: token }),
     })
       .then(async (r) => {
-        if (!r.ok && r.status !== 400) return;
+        if (!r.ok && r.status !== 400 && r.status !== 404) return;
         const d = await r.json().catch(() => ({}));
         try {
           localStorage.removeItem(FREE_CHECK_RESULT_KEY);

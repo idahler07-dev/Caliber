@@ -76,9 +76,9 @@ export async function parentSummary(studentId: string) {
   ]);
   if (!student) return null;
   return {
-    studentName: student.name?.split(" ")[0] ?? "Your student",
+    studentName: student.name?.trim().split(/\s+/)[0] || "Your student",
     timeZone: student.timeZone,
-    colleges: list.map((l) => ({ name: l.college.name, slug: l.college.slug, category: fits.get(l.collegeId)!.category })),
+    colleges: list.map((l) => ({ name: l.college.name, slug: l.college.slug, category: fits.get(l.collegeId)?.category ?? null })),
     applications: apps.map((a) => ({
       college: a.college.name, slug: a.college.slug, status: a.status,
       done: a.items.filter((i) => i.done).length, total: a.items.length,

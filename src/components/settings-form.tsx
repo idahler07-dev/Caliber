@@ -18,14 +18,13 @@ function offsetOf(zone: string, now: Date): string {
   }
 }
 
-function zoneOptions(initial: string, device: string): SelectOption<string>[] {
-  const now = new Date();
+function zoneOptions(initial: string, device: string, now: Date | null): SelectOption<string>[] {
   const all: string[] =
-    typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : ["UTC"];
+    now && typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : ["UTC"];
   const zones = Array.from(new Set(["UTC", ...all, initial, device].filter(Boolean)));
   return zones.map((z) => {
     const city = z.split("/").pop()!.replace(/_/g, " ");
-    const off = offsetOf(z, now);
+    const off = now ? offsetOf(z, now) : "";
     return { value: z, label: z === "UTC" ? "UTC" : `${city} (${z.split("/")[0]})`, hint: off, keywords: `${z} ${off}` };
   });
 }
@@ -82,7 +81,8 @@ export function SettingsForm({
   const [name, setName] = React.useState(initialName);
   const [timeZone, setTimeZone] = React.useState(initialTimeZone || "UTC");
   const [deviceZone, setDeviceZone] = React.useState("");
-  const options = React.useMemo(() => zoneOptions(initialTimeZone, deviceZone), [initialTimeZone, deviceZone]);
+  const [now, setNow] = React.useState<Date | null>(null);
+  const options = React.useMemo(() => zoneOptions(initialTimeZone, deviceZone, now), [initialTimeZone, deviceZone, now]);
   const nameSave = useSaveStatus();
   const zoneSave = useSaveStatus();
   const confirmed = React.useRef({ name: initialName.trim(), timeZone });
@@ -91,6 +91,7 @@ export function SettingsForm({
 
   React.useEffect(() => {
     setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+    setNow(new Date());
   }, []);
 
   // The API requires a zone even for name edits. Read the last successful

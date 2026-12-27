@@ -112,8 +112,6 @@ export function SelectSheet<T extends string>({
     return () => window.clearTimeout(t);
   }, [open, options, value, searchable, phone]);
 
-  React.useEffect(() => setActive(0), [q]);
-
   const pick = (o: SelectOption<T> | undefined) => {
     if (!o) return;
     onChange(o.value);
@@ -123,6 +121,7 @@ export function SelectSheet<T extends string>({
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
+      if (shown.length === 0) return;
       setActive((a) => {
         const n = Math.min(shown.length - 1, a + 1);
         listRef.current?.querySelector<HTMLElement>(`[data-index="${n}"]`)?.scrollIntoView({ block: "nearest" });
@@ -130,18 +129,27 @@ export function SelectSheet<T extends string>({
       });
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
+      if (shown.length === 0) return;
       setActive((a) => {
         const n = Math.max(0, a - 1);
         listRef.current?.querySelector<HTMLElement>(`[data-index="${n}"]`)?.scrollIntoView({ block: "nearest" });
         return n;
       });
     } else if (e.key === "Enter") {
+      if (e.nativeEvent.isComposing) return;
       e.preventDefault();
       pick(shown[active]);
     } else if (e.key === "Home") {
+      if (e.target instanceof HTMLInputElement || shown.length === 0) return;
+      e.preventDefault();
       setActive(0);
+      listRef.current?.querySelector<HTMLElement>('[data-index="0"]')?.scrollIntoView({ block: "nearest" });
     } else if (e.key === "End") {
-      setActive(shown.length - 1);
+      if (e.target instanceof HTMLInputElement || shown.length === 0) return;
+      e.preventDefault();
+      const n = shown.length - 1;
+      setActive(n);
+      listRef.current?.querySelector<HTMLElement>(`[data-index="${n}"]`)?.scrollIntoView({ block: "nearest" });
     }
   };
 
@@ -160,8 +168,13 @@ export function SelectSheet<T extends string>({
         <Search className="size-4 text-ink-muted" aria-hidden="true" />
         <input
           ref={searchRef}
+          role="combobox"
+          aria-expanded={open}
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setActive(0);
+          }}
           onKeyDown={onKeyDown}
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
@@ -227,7 +240,7 @@ export function SelectSheet<T extends string>({
                     exit={{ opacity: 0, transition: { duration: 0.15 } }}
                   />
                 </D.Overlay>
-                <D.Content forceMount asChild aria-describedby={undefined} onKeyDown={onKeyDown}>
+                <D.Content forceMount asChild aria-describedby={undefined}>
                   <motion.div
                     data-testid="select-sheet"
                     className="fixed inset-x-0 bottom-0 z-[90] flex max-h-[75dvh] flex-col rounded-t-[20px] bg-white pb-[env(safe-area-inset-bottom)] shadow-[var(--sh-lg)] outline-none"

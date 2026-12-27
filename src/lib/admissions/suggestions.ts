@@ -248,10 +248,14 @@ function scoreMajor(
   if (!major || major.toLowerCase() === "not sure yet") {
     return { score: null, matched: false };
   }
+  const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const needle = major.toLowerCase();
-  const matched = college.popularMajors.some(
-    (m) => m.toLowerCase().includes(needle) || needle.includes(m.toLowerCase()),
-  );
+  const needleRe = new RegExp(`\\b${escapeRe(needle)}\\b`);
+  const matched = college.popularMajors.some((raw) => {
+    const m = raw.trim().toLowerCase();
+    if (!m) return false;
+    return needleRe.test(m) || new RegExp(`\\b${escapeRe(m)}\\b`).test(needle);
+  });
   return { score: matched ? 92 : 54, matched };
 }
 
@@ -395,6 +399,8 @@ export function evaluateCollegeFitDetailed(
         sat: sat25,
         sat25,
         sat75,
+        gpaNormalized4,
+        gpaAvg,
         isInternational: intl,
         needsSubstantialAid: afford.needsSubstantialAid,
         intlAidPolicy: aidPolicy,
@@ -410,7 +416,7 @@ export function evaluateCollegeFitDetailed(
       }
     } else if (category === "MATCH" && admitRate !== null && admitRate > 0.5 && !needAwareBumped) {
       const safetyTarget = Math.min(1600, sat75 + 10);
-      if (satScore <= sat75) {
+      if (sat75 < 1600 && satScore <= sat75) {
         whatWouldChange.push(
           `Reaching ${safetyTarget} on the SAT (+${safetyTarget - satScore} pts) moves your fit from Match to Safety.`,
         );

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { fromZonedTime } from "date-fns-tz";
 import {
   CheckCircle2,
   Database,
@@ -131,12 +132,16 @@ function floatOrNull(raw: string): number | null {
 }
 
 async function apiJson<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; data: T }> {
-  const res = await fetch(url, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const data = (await res.json().catch(() => ({}))) as T;
-  return { ok: res.ok, data };
+  try {
+    const res = await fetch(url, {
+      ...init,
+      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    });
+    const data = (await res.json().catch(() => ({}))) as T;
+    return { ok: res.ok, data };
+  } catch {
+    return { ok: false, data: {} as T };
+  }
 }
 
 export function ManageConsole({
@@ -450,13 +455,27 @@ export function ManageConsole({
   async function addRound(e: React.FormEvent) {
     e.preventDefault();
     if (!editing) return;
+    let deadlineIso: string;
+    try {
+      const tz = roundTz.trim() || "America/New_York";
+      deadlineIso =
+        roundRule === "US_EASTERN"
+          ? fromZonedTime(`${roundDate}T23:59:00`, "America/New_York").toISOString()
+          : roundRule === "COLLEGE_LOCAL"
+            ? fromZonedTime(`${roundDate}T23:59:00`, tz).toISOString()
+            : `${roundDate}T23:59:00.000Z`;
+      if (Number.isNaN(Date.parse(deadlineIso))) throw new Error("invalid_date");
+    } catch {
+      toast.error("Could not add round (check time zone and date).");
+      return;
+    }
     const res = await apiJson<{ error?: string }>("/api/manage/rounds", {
       method: "POST",
       body: JSON.stringify({
         collegeId: editing.id,
         name: roundName.trim(),
         roundType,
-        deadlineIso: `${roundDate}T23:59:00.000Z`,
+        deadlineIso,
         timeRule: roundRule,
         collegeTimeZone: roundTz.trim() || "America/New_York",
         isBinding: roundBinding,
@@ -497,21 +516,30 @@ export function ManageConsole({
     router.refresh();
   }
 
-  async function markVerifiedToday(collegeId: string, category: string) {
-    const res = await apiJson("/api/manage/sources", {
-      method: "POST",
-      body: JSON.stringify({
-        collegeId,
-        category,
-        sourceName: "Admin manual verification",
-        notes: "Reviewed in /manage stale-facts queue",
-      }),
-    });
-    if (!res.ok) {
-      toast.error("Could not record verification.");
+  async function markVerifiedToday(collegeId: string, categories: string[]) {
+    const list = categories.length > 0 ? categories : ["admissions"];
+    const results = await Promise.all(
+      list.map((category) =>
+        apiJson("/api/manage/sources", {
+          method: "POST",
+          body: JSON.stringify({
+            collegeId,
+            category,
+            sourceName: "Admin manual verification",
+            notes: "Reviewed in /manage stale-facts queue",
+          }),
+        }),
+      ),
+    );
+    if (results.some((r) => !r.ok)) {
+      toast.error("Could not record verification for all stale categories.");
       return;
     }
-    toast.success("Marked verified today.");
+    toast.success(
+      list.length > 1
+        ? `Marked ${list.length} categories verified today.`
+        : "Marked verified today.",
+    );
     router.refresh();
   }
 
@@ -668,7 +696,7 @@ export function ManageConsole({
           <div className="text-label font-medium text-muted-foreground">
             Stale (&gt;1 yr)
           </div>
-          <div className="mt-1 text-2xl font-semibold text-warn tabular-nums">{counts.stale}</div>
+          <div className="mt-1 text-2xl font-semibold text-warn-ink tabular-nums">{counts.stale}</div>
         </Card>
         <Card className="p-4">
           <div className="text-label font-medium text-muted-foreground">
@@ -752,14 +780,13 @@ export function ManageConsole({
                     className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-subtle"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <CollegeLogo name={c.name} size={36} />
+                      <CollegeLogo name={c.name} slug={c.slug} size={36} />
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold text-ink">
                           {c.name}
                         </div>
                         <div className="text-xs text-muted-foreground">
                           {c.city}, {c.state}
-                          {c.isSample ? " · Sample" : ""}
                         </div>
                       </div>
                     </div>
@@ -891,6 +918,28 @@ export function ManageConsole({
                       <option value="MEDIUM">Medium (3k–12k)</option>
                       <option value="LARGE">Large (12k+)</option>
                     </NativeSelect>
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="m-undergrad">Undergraduates</Label>
+                    <Input
+                      id="m-undergrad"
+                      type="number"
+                      min={0}
+                      value={undergradCount}
+                      onChange={(e) => setUndergradCount(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="m-gpa">Average GPA</Label>
+                    <Input
+                      id="m-gpa"
+                      type="number"
+                      step="0.01"
+                      min={0}
+                      max={4}
+                      value={gpaAvg}
+                      onChange={(e) => setGpaAvg(e.target.value)}
+                    />
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="m-admit">Admit rate (%)</Label>
@@ -1104,6 +1153,16 @@ export function ManageConsole({
                       />
                     </div>
                     <div className="space-y-1">
+                      <Label htmlFor="m-recs">Recommendations</Label>
+                      <Input
+                        id="m-recs"
+                        type="number"
+                        min={0}
+                        value={recCount}
+                        onChange={(e) => setRecCount(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1">
                       <Label htmlFor="m-fee">App fee ($)</Label>
                       <Input
                         id="m-fee"
@@ -1273,7 +1332,7 @@ export function ManageConsole({
                     </NativeSelect>
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="r-date">Date (UTC)</Label>
+                    <Label htmlFor="r-date">Deadline date</Label>
                     <Input
                       id="r-date"
                       type="date"
@@ -1436,7 +1495,14 @@ export function ManageConsole({
                     <Button
                       type="button"
                       className="min-h-11 px-3"
-                      onClick={() => void markVerifiedToday(c.id, "admissions")}
+                      onClick={() =>
+                        void markVerifiedToday(
+                          c.id,
+                          c.freshness.status === "MISSING"
+                            ? ["admissions"]
+                            : c.freshness.staleCategories,
+                        )
+                      }
                     >
                       <CheckCircle2 className="size-4" aria-hidden="true" />
                       Mark verified today
@@ -1502,7 +1568,7 @@ export function ManageConsole({
           {h6Extract ? (
             <div className="space-y-4 rounded-xl border bg-subtle/50 p-4">
               {h6Extract.warnings.length > 0 ? (
-                <ul className="list-disc pl-5 text-xs text-warn">
+                <ul className="list-disc pl-5 text-xs text-warn-ink">
                   {h6Extract.warnings.map((w, idx) => (
                     <li key={idx}>{w}</li>
                   ))}

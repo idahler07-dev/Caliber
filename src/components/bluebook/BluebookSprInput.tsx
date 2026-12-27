@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 import "./bluebook-math.css";
 
 interface BluebookSprInputProps {
@@ -83,8 +83,15 @@ export function validateSprValue(input: string): SprValidationResult {
 }
 
 export function BluebookSprInput({ value, onChange, disabled = false }: BluebookSprInputProps) {
+  const uid = useId();
+  const fieldId = `bb-spr-field-${uid}`;
+  const errorId = `bb-spr-error-${uid}`;
   const [rejectedMsg, setRejectedMsg] = useState<string | null>(null);
   const validation = useMemo(() => validateSprValue(value), [value]);
+
+  useEffect(() => {
+    setRejectedMsg(null);
+  }, [value]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = e.target.value.replace(/\s+/g, "").replace(/[\u2212\u2013]/g, "-");
@@ -135,7 +142,7 @@ export function BluebookSprInput({ value, onChange, disabled = false }: Bluebook
     <div className="bb-spr-wrap">
       <div className={`bb-spr-box ${!validation.isValid ? "is-invalid" : ""}`}>
         <input
-          id="bb-spr-field"
+          id={fieldId}
           type="text"
           inputMode="text"
           autoComplete="off"
@@ -144,15 +151,16 @@ export function BluebookSprInput({ value, onChange, disabled = false }: Bluebook
           disabled={disabled}
           value={value}
           onChange={handleChange}
+          onBlur={() => setRejectedMsg(null)}
           aria-label="Answer"
           aria-invalid={!validation.isValid}
-          aria-describedby={activeError ? "bb-spr-error" : undefined}
+          aria-describedby={activeError ? errorId : undefined}
           className="bb-spr-input"
         />
         <span className="bb-spr-underline" aria-hidden="true" />
       </div>
       {activeError && (
-        <p id="bb-spr-error" className="bb-spr-error" role="alert">
+        <p id={errorId} className="bb-spr-error" role="alert">
           {activeError}
         </p>
       )}
@@ -204,43 +212,45 @@ export function BluebookSprDirections(_props: { defaultOpen?: boolean } = {}) {
       </ul>
 
       <p className="bb-spr-dir-examples">Examples</p>
-      <table className="bb-spr-table">
-        <thead>
-          <tr>
-            <th scope="col">Answer</th>
-            <th scope="col">Acceptable ways to enter answer</th>
-            <th scope="col">Unacceptable: will NOT receive credit</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>3.5</td>
-            <td>3.5<br />3.50<br />7/2</td>
-            <td>31/2<br />3 1/2</td>
-          </tr>
-          <tr>
-            <td>
-              <span className="bb-mini-frac is-big">
-                <span>2</span>
-                <span>3</span>
-              </span>
-            </td>
-            <td>2/3<br />.6666<br />.6667<br />0.666<br />0.667</td>
-            <td>0.66<br />.66<br />0.67<br />.67</td>
-          </tr>
-          <tr>
-            <td>
-              −
-              <span className="bb-mini-frac is-big">
-                <span>1</span>
-                <span>3</span>
-              </span>
-            </td>
-            <td>−1/3<br />−.3333<br />−0.333</td>
-            <td>−.33<br />−0.33</td>
-          </tr>
-        </tbody>
-      </table>
+      <div className="bb-spr-table-wrap">
+        <table className="bb-spr-table">
+          <thead>
+            <tr>
+              <th scope="col">Answer</th>
+              <th scope="col">Acceptable ways to enter answer</th>
+              <th scope="col">Unacceptable: will NOT receive credit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>3.5</td>
+              <td>3.5<br />3.50<br />7/2</td>
+              <td>31/2<br />3 1/2</td>
+            </tr>
+            <tr>
+              <td>
+                <span className="bb-mini-frac is-big">
+                  <span>2</span>
+                  <span>3</span>
+                </span>
+              </td>
+              <td>2/3<br />.6666<br />.6667<br />0.666<br />0.667</td>
+              <td>0.66<br />.66<br />0.67<br />.67</td>
+            </tr>
+            <tr>
+              <td>
+                −
+                <span className="bb-mini-frac is-big">
+                  <span>1</span>
+                  <span>3</span>
+                </span>
+              </td>
+              <td>−1/3<br />−.3333<br />−0.333</td>
+              <td>−.33<br />−0.33</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </aside>
   );
 }

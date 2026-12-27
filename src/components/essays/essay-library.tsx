@@ -63,7 +63,7 @@ export function EssayLibrary({
         body: JSON.stringify(body),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
+      if (!res.ok || !data.id) {
         toast.error(data.error === "limit_reached" ? "You have reached the essay limit." : "Could not start that essay.");
         return;
       }

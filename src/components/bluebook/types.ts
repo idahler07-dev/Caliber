@@ -47,8 +47,8 @@ export interface BluebookExamShellProps {
     answers: Record<string, AnswerValue>;
     flagged: string[];
   }) => void;
-  /** Shows a Submit button on the review page. */
-  onSubmit?: () => void;
+  /** Shows a Submit button on the review page. Return false (or reject) to keep saved notes/timer. */
+  onSubmit?: () => Promise<boolean | void> | void;
   submitting?: boolean;
   submitLabel?: string;
   error?: string | null;

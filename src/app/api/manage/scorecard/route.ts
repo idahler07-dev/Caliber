@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { mapScorecardSchool } from "@/lib/admissions/scorecard";
 import {
+  httpUrlSchema,
   importScorecardCollege,
   requireAdminApi,
   scorecardMappedSchema,
@@ -12,12 +13,12 @@ const postSchema = z.discriminatedUnion("mode", [
   z.object({
     mode: z.literal("mapped"),
     college: scorecardMappedSchema,
-    sourceUrl: z.string().trim().url().nullable().optional(),
+    sourceUrl: httpUrlSchema.nullable().optional(),
   }),
   z.object({
     mode: z.literal("raw"),
     raw: z.record(z.string(), z.unknown()),
-    sourceUrl: z.string().trim().url().nullable().optional(),
+    sourceUrl: httpUrlSchema.nullable().optional(),
   }),
 ]);
 

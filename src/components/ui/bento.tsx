@@ -83,7 +83,8 @@ export function Columns({
 }) {
   if (highlightIndex != null && !highlight) highlight = (i) => i === highlightIndex;
   if (tones && !tone) tone = (i) => tones[i] ?? "bg-input";
-  const pct = (v: number) => Math.max(0, Math.min(1, (v - min) / (max - min))) * 100;
+  const span = max - min;
+  const pct = (v: number) => (span > 0 ? Math.max(0, Math.min(1, (v - min) / span)) * 100 : 0);
   const gap = data.length > 10 ? "gap-[3px]" : "gap-2";
   // room at the top for value labels, so bars keep their true scale below it
   const top = values === "none" ? 0 : 20;
@@ -133,12 +134,12 @@ export function Columns({
                 {d.label}
               </span>
             ))
-          ) : (
+          ) : data.length > 0 ? (
             <>
               <span className="flex-1">{data[0].label}</span>
               <span>{data[data.length - 1].label}</span>
             </>
-          )}
+          ) : null}
         </div>
       )}
     </figure>

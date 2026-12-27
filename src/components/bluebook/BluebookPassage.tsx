@@ -51,41 +51,84 @@ export function BluebookPassage({
 }) {
   const root = React.useRef<HTMLDivElement>(null);
   const wrap = React.useRef<HTMLDivElement>(null);
-  const [pending, setPending] = React.useState<{ start: number; end: number; x: number; y: number } | null>(null);
+  const captureTimer = React.useRef<number | null>(null);
+  const activeRef = React.useRef(active);
+  activeRef.current = active;
+  const annotationsRef = React.useRef(annotations);
+  annotationsRef.current = annotations;
+  const onChangeRef = React.useRef(onChange);
+  onChangeRef.current = onChange;
+
+  const [pending, setPending] = React.useState<{
+    start: number;
+    end: number;
+    x: number;
+    y: number;
+    below: boolean;
+    rawRect: { left: number; width: number; top: number; bottom: number };
+  } | null>(null);
   const [openId, setOpenId] = React.useState<string | null>(null);
   const [draft, setDraft] = React.useState("");
 
-  const toolbarAt = (rect: DOMRect) => {
-    const box = wrap.current!.getBoundingClientRect();
-    return { x: rect.left - box.left + rect.width / 2, y: rect.top - box.top };
+  React.useEffect(() => {
+    return () => {
+      if (captureTimer.current !== null) window.clearTimeout(captureTimer.current);
+    };
+  }, []);
+
+  const positionPopover = (rect: { left: number; width: number; top: number; bottom: number }, halfW: number, popH: number) => {
+    const el = wrap.current;
+    if (!el) return { x: 0, y: 0, below: false };
+    const box = el.getBoundingClientRect();
+    const rawX = rect.left - box.left + rect.width / 2;
+    const minX = Math.max(halfW + 8, 8 - box.left + halfW);
+    const maxX = Math.min(box.width - halfW - 8, window.innerWidth - 8 - box.left - halfW);
+    const x = maxX >= minX ? Math.min(maxX, Math.max(minX, rawX)) : Math.max(8, box.width / 2);
+    const rawY = rect.top - box.top;
+    const below = rawY < popH + 12;
+    const y = below ? rect.bottom - box.top + 8 : rawY;
+    return { x, y, below };
   };
 
   function capture() {
-    if (!active || !root.current) return;
+    if (!activeRef.current || !root.current) return;
     const o = selectionOffsets(root.current);
     if (!o) return;
+    const rawRect = { left: o.rect.left, width: o.rect.width, top: o.rect.top, bottom: o.rect.bottom };
     setOpenId(null);
-    setPending({ start: o.start, end: o.end, ...toolbarAt(o.rect) });
+    setPending({ start: o.start, end: o.end, rawRect, ...positionPopover(rawRect, 90, 44) });
+  }
+
+  function scheduleCapture() {
+    if (captureTimer.current !== null) window.clearTimeout(captureTimer.current);
+    captureTimer.current = window.setTimeout(() => {
+      captureTimer.current = null;
+      capture();
+    }, 0);
   }
 
   function apply(style: HlStyle) {
     if (!pending) return;
     const id = `a${Date.now().toString(36)}`;
-    onChange(placeAnnotation(annotations, { id, start: pending.start, end: pending.end, style }));
+    onChangeRef.current(placeAnnotation(annotationsRef.current, { id, start: pending.start, end: pending.end, style }));
     window.getSelection()?.removeAllRanges();
     setPending(null);
     return id;
   }
 
   function openMark(a: Annotation, el: HTMLElement) {
-    if (!active) return;
+    if (!activeRef.current) return;
+    if (captureTimer.current !== null) {
+      window.clearTimeout(captureTimer.current);
+      captureTimer.current = null;
+    }
     setPending(null);
     setOpenId(a.id);
     setDraft(a.note ?? "");
-    const p = toolbarAt(el.getBoundingClientRect());
-    setNoteAt(p);
+    const r = el.getBoundingClientRect();
+    setNoteAt(positionPopover({ left: r.left, width: r.width, top: r.top, bottom: r.bottom }, 130, 180));
   }
-  const [noteAt, setNoteAt] = React.useState({ x: 0, y: 0 });
+  const [noteAt, setNoteAt] = React.useState({ x: 0, y: 0, below: false });
   const open = annotations.find((a) => a.id === openId) ?? null;
 
   const isRich = isRichSatHtml(text);
@@ -151,14 +194,20 @@ export function BluebookPassage({
         ref={root}
         className={`bb-passage${active ? " is-annotating" : ""}`}
         data-testid="bb-passage"
-        onPointerUp={() => window.setTimeout(capture, 0)}
+        onPointerUp={scheduleCapture}
         onKeyUp={(e) => e.shiftKey && capture()}
       >
         {lines}
       </div>
 
       {pending ? (
-        <div className="bb-hl-toolbar" role="toolbar" aria-label="Annotate selection" style={{ left: pending.x, top: pending.y }}>
+        <div
+          className="bb-hl-toolbar"
+          role="toolbar"
+          aria-label="Annotate selection"
+          data-below={pending.below ? "true" : undefined}
+          style={{ left: pending.x, top: pending.y }}
+        >
           {STYLES.map((s) => (
             <button key={s.id} type="button" className={`bb-hl-swatch bb-hl-swatch-${s.id}`} aria-label={s.label} onClick={() => apply(s.id)} />
           ))}
@@ -166,11 +215,12 @@ export function BluebookPassage({
             type="button"
             className="bb-hl-note-btn"
             onClick={() => {
+              const rawRect = pending.rawRect;
               const id = apply("yellow");
               if (id) {
                 setOpenId(id);
                 setDraft("");
-                setNoteAt({ x: pending.x, y: pending.y });
+                setNoteAt(positionPopover(rawRect, 130, 180));
               }
             }}
           >
@@ -180,7 +230,13 @@ export function BluebookPassage({
       ) : null}
 
       {open ? (
-        <div className="bb-note-pop" role="dialog" aria-label="Note" style={{ left: noteAt.x, top: noteAt.y }}>
+        <div
+          className="bb-note-pop"
+          role="dialog"
+          aria-label="Note"
+          data-below={noteAt.below ? "true" : undefined}
+          style={{ left: noteAt.x, top: noteAt.y }}
+        >
           <div className="bb-note-styles">
             {STYLES.map((s) => (
               <button

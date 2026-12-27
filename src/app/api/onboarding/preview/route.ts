@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { evaluateCollegeFit } from "@/lib/admissions/suggestions";
 import { onboardingCompleteSchema } from "@/server/onboarding";
+import { requireApiUserId } from "@/server/session";
 
 // Evaluate the current answers without finishing onboarding or saving a list.
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const userId = await requireApiUserId();
+  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const answers = onboardingCompleteSchema.safeParse(await request.json().catch(() => null));
   if (!answers.success) return NextResponse.json({ error: "validation_error" }, { status: 400 });
   const { satStatus, satTakenScore, budgetBand, intendedMajor, country } = answers.data;

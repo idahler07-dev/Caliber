@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { safeTimeZone } from "@/lib/deadlines";
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import {
   createCustomDeadline,
@@ -10,6 +9,7 @@ import {
   editCustomDeadline,
   setDeadlineCompleted,
 } from "@/server/deadlines";
+import { requireApiUserId } from "@/server/session";
 
 const fields = z.object({
   collegeId: z.string().min(1).max(128).nullish(),
@@ -47,17 +47,17 @@ async function customInput(userId: string, data: z.infer<typeof fields>) {
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await requireApiUserId();
+  if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const parsed = createSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "validation_error" }, { status: 400 });
   }
-  const input = await customInput(session.user.id, parsed.data);
+  const input = await customInput(userId, parsed.data);
   if (!input) return NextResponse.json({ error: "validation_error" }, { status: 400 });
-  const deadline = await createCustomDeadline(session.user.id, {
+  const deadline = await createCustomDeadline(userId, {
     ...input,
     completed: parsed.data.completed,
   });
@@ -65,8 +65,8 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await requireApiUserId();
+  if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const parsed = patchSchema.safeParse(await request.json().catch(() => null));
@@ -74,13 +74,13 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "validation_error" }, { status: 400 });
   }
   if ("title" in parsed.data) {
-    const input = await customInput(session.user.id, parsed.data);
+    const input = await customInput(userId, parsed.data);
     if (!input) return NextResponse.json({ error: "validation_error" }, { status: 400 });
-    const ok = await editCustomDeadline(session.user.id, parsed.data.id, input);
+    const ok = await editCustomDeadline(userId, parsed.data.id, input);
     return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
   }
   const ok = await setDeadlineCompleted(
-    session.user.id,
+    userId,
     parsed.data.id,
     parsed.data.completed,
   );
@@ -88,14 +88,14 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await requireApiUserId();
+  if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const parsed = deleteSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "validation_error" }, { status: 400 });
   }
-  const ok = await deleteCustomDeadline(session.user.id, parsed.data.id);
+  const ok = await deleteCustomDeadline(userId, parsed.data.id);
   return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
 }

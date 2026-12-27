@@ -16,7 +16,7 @@ export default async function TestPage({ params, searchParams }: { params: Promi
   return (
     <div className="space-y-8">
       <PageHeader kicker="Prepare · SAT" title="Practice test" />
-      <TestRunner studentName={(user.profile?.preferredName ?? user.name ?? "").trim().split(/\s+/)[0] || "Student"} initial={JSON.parse(JSON.stringify(t))} exam={exam === "1"} />
+      <TestRunner studentName={(user.profile?.preferredName?.trim() || user.name?.trim() || "Student").split(/\s+/)[0]} initial={JSON.parse(JSON.stringify(t))} exam={exam === "1"} />
     </div>
   );
 }

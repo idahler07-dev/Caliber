@@ -114,6 +114,11 @@ async function request(method: string, body: unknown) {
       method, headers: { "content-type": "application/json" }, body: JSON.stringify(body),
     });
     if (res.ok) return true;
+    const problem = await res.json().catch(() => null);
+    if (res.status === 400 && problem?.error === "validation_error") {
+      toast.error("That date or time isn’t valid in your time zone (it may fall in a DST jump).");
+      return false;
+    }
   } catch { /* Keep the form open on network failure. */ }
   toast.error("Could not save your changes. Try again.");
   return false;
@@ -214,15 +219,20 @@ export function DeadlinesView({ items: serverItems, suggested, colleges, zone, t
     setRemoved(ids => [...ids, d.id]);
     setExpanded(null);
     router.refresh();
+    let undoing = false;
     toast("Deadline deleted", {
       duration: 8000,
       action: {
         label: "Undo",
         onClick: async () => {
-          if (await request("POST", {
+          if (undoing) return;
+          undoing = true;
+          const restored = await request("POST", {
             title: d.title, date: d.date, time: d.time, collegeId: d.college?.id ?? null,
             completed: d.completed,
-          })) router.refresh();
+          });
+          if (restored) router.refresh();
+          else undoing = false;
         },
       },
     });

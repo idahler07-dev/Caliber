@@ -15,6 +15,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { Dialog as D } from "radix-ui";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
@@ -183,11 +184,15 @@ const isTyping = (t: EventTarget | null) =>
 function useCollapsed() {
   const [collapsed, setCollapsed] = React.useState(false);
   React.useEffect(() => {
-    setCollapsed(window.localStorage.getItem("caliber.sidebar") === "closed");
+    try {
+      setCollapsed(window.localStorage.getItem("caliber.sidebar") === "closed");
+    } catch {}
   }, []);
   const toggle = React.useCallback(() => {
     setCollapsed((c) => {
-      window.localStorage.setItem("caliber.sidebar", c ? "open" : "closed");
+      try {
+        window.localStorage.setItem("caliber.sidebar", c ? "open" : "closed");
+      } catch {}
       return !c;
     });
   }, []);
@@ -238,17 +243,23 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
   const scrollTop = useScrollTop(panelRef, pathname);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const [sheetOpen, setSheetOpen] = React.useState(false);
+  const openPalette = React.useCallback(() => {
+    setSheetOpen(false);
+    setPaletteOpen(true);
+  }, []);
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;
       if (mod && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setSheetOpen(false);
         setPaletteOpen((o) => !o);
       } else if (e.key === "/" && !mod && !isTyping(e.target)) {
         e.preventDefault();
+        setSheetOpen(false);
         setPaletteOpen(true);
-      } else if (mod && e.key === "\\") {
+      } else if (mod && e.key === "\\" && window.innerWidth >= 768 && !isTyping(e.target)) {
         e.preventDefault();
         toggleCollapsed();
       }
@@ -267,6 +278,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
   const initials = getInitials(user.name || user.email);
   const title = titleFor(pathname);
   const depth2 = Boolean(title?.[2]);
+  const avatarBtnRef = React.useRef<HTMLButtonElement>(null);
 
   return (
     <div className="min-h-dvh bg-surface md:h-dvh md:min-h-0 md:overflow-hidden md:bg-paper">
@@ -295,12 +307,13 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
           <button
             type="button"
             aria-label="Search"
-            onClick={() => setPaletteOpen(true)}
+            onClick={openPalette}
             className="press grid size-11 cursor-pointer place-items-center rounded-[10px] text-ink-2 hover:bg-surface-2 hover:text-ink"
           >
             <Search className="size-5" aria-hidden="true" />
           </button>
           <button
+            ref={avatarBtnRef}
             type="button"
             aria-label="Account menu"
             aria-expanded={sheetOpen}
@@ -320,7 +333,8 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
           rail={rail}
           canExpand
           onToggle={toggleCollapsed}
-          onSearch={() => setPaletteOpen(true)}
+          onSearch={openPalette}
+          paletteOpen={paletteOpen}
         />
 
         {/* The page: an inset panel on 768+, the plain surface on phones */}
@@ -403,7 +417,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
         </ul>
       </nav>
 
-      <AccountSheet open={sheetOpen} onClose={() => setSheetOpen(false)} user={user} />
+      <AccountSheet open={sheetOpen} onClose={() => setSheetOpen(false)} user={user} triggerRef={avatarBtnRef} />
       <QuickSwitcher open={paletteOpen} setOpen={setPaletteOpen} isAdmin={user.role === "ADMIN"} />
     </div>
   );
@@ -433,6 +447,7 @@ function Sidebar({
   canExpand,
   onToggle,
   onSearch,
+  paletteOpen,
 }: {
   user: AppShellUser;
   initials: string;
@@ -441,10 +456,14 @@ function Sidebar({
   canExpand: boolean;
   onToggle: () => void;
   onSearch: () => void;
+  paletteOpen: boolean;
 }) {
   const still = useReducedMotion();
   const [menuOpen, setMenuOpen] = React.useState(false);
   React.useEffect(() => setMenuOpen(false), [pathname]);
+  React.useEffect(() => {
+    if (paletteOpen) setMenuOpen(false);
+  }, [paletteOpen]);
   /* Shortcut keys follow the platform: the Mac key on Apple devices, Ctrl everywhere else. */
   const [mac, setMac] = React.useState(true);
   React.useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)), []);
@@ -538,7 +557,7 @@ function Sidebar({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] leading-5 font-medium text-ink">{user.name}</span>
                   <span className="block truncate text-[12px] leading-4 text-ink-muted">
-                    {user.classOf ? `Class of ${user.classOf}` : user.tier === "FREE" ? "Free plan" : "Plus"}
+                    {user.classOf ? `Class of ${user.classOf}` : user.tier === "FREE" ? "Free plan" : user.tier === "SEASON_PASS" ? "Season Pass" : "Plus"}
                   </span>
                 </span>
                 <UpDown />
@@ -741,13 +760,13 @@ function AccountMenu({ user, open, onClose, rail }: { user: AppShellUser; open: 
           )}
         >
           {ACCOUNT_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} role="menuitem" className={row}>
+            <Link key={l.href} href={l.href} role="menuitem" onClick={onClose} className={row}>
               <l.icon className="size-4" aria-hidden="true" />
               {l.label}
             </Link>
           ))}
           {user.role === "ADMIN" ? (
-            <Link href="/manage" role="menuitem" className={row}>
+            <Link href="/manage" role="menuitem" onClick={onClose} className={row}>
               <Shield className="size-4" aria-hidden="true" />
               College admin
             </Link>
@@ -763,61 +782,79 @@ function AccountMenu({ user, open, onClose, rail }: { user: AppShellUser; open: 
   );
 }
 
-function AccountSheet({ open, onClose, user }: { open: boolean; onClose: () => void; user: AppShellUser }) {
+function AccountSheet({
+  open,
+  onClose,
+  user,
+  triggerRef,
+}: {
+  open: boolean;
+  onClose: () => void;
+  user: AppShellUser;
+  triggerRef?: React.RefObject<HTMLButtonElement | null>;
+}) {
   const still = useReducedMotion();
-  React.useEffect(() => {
-    if (!open) return;
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [open, onClose]);
   const row = "flex h-[52px] w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 text-[15px] leading-[22px] font-medium text-ink no-underline active:bg-surface-2";
   return (
-    <AnimatePresence>
-      {open ? (
-        <motion.div
-          className="fixed inset-0 z-[70] md:hidden"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
-        >
-          <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-[rgba(14,26,20,0.32)]" />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Account"
-            initial={still ? { opacity: 0 } : { y: "100%" }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={still ? { opacity: 0 } : { y: "100%" }}
-            transition={still ? { duration: 0 } : GENTLE}
-            className="absolute inset-x-0 bottom-0 rounded-t-[20px] bg-surface px-3 pt-2 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-[var(--shadow-lg)]"
-          >
-            <span className="mx-auto mb-3 block h-1 w-9 rounded-full bg-line-strong" aria-hidden="true" />
-            <div className="px-3 pb-2">
-              <p className="truncate text-[15px] leading-[22px] font-semibold text-ink">{user.name}</p>
-              <p className="truncate text-[13px] leading-[18px] text-ink-muted">{user.email}</p>
-            </div>
-            {ACCOUNT_LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className={row}>
-                <l.icon className="size-5 text-ink-muted" aria-hidden="true" />
-                {l.label}
-              </Link>
-            ))}
-            {user.role === "ADMIN" ? (
-              <Link href="/manage" className={row}>
-                <Shield className="size-5 text-ink-muted" aria-hidden="true" />
-                College admin
-              </Link>
-            ) : null}
-            <button type="button" onClick={() => void signOut({ redirectTo: "/" })} className={row}>
-              <LogOut className="size-5 text-ink-muted" aria-hidden="true" />
-              Sign out
-            </button>
-          </motion.div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+    <D.Root open={open} onOpenChange={(next) => !next && onClose()}>
+      <AnimatePresence>
+        {open ? (
+          <D.Portal forceMount>
+            <D.Overlay forceMount asChild>
+              <motion.div
+                className="fixed inset-0 z-[70] bg-[rgba(14,26,20,0.32)] md:hidden"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16 }}
+              />
+            </D.Overlay>
+            <D.Content
+              forceMount
+              asChild
+              aria-describedby={undefined}
+              onCloseAutoFocus={(e) => {
+                if (triggerRef?.current) {
+                  e.preventDefault();
+                  triggerRef.current.focus();
+                }
+              }}
+            >
+              <motion.div
+                initial={still ? { opacity: 0 } : { y: "100%" }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={still ? { opacity: 0 } : { y: "100%" }}
+                transition={still ? { duration: 0 } : GENTLE}
+                className="fixed inset-x-0 bottom-0 z-[70] rounded-t-[20px] bg-surface px-3 pt-2 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-[var(--shadow-lg)] outline-none md:hidden"
+              >
+                <D.Title className="sr-only">Account</D.Title>
+                <span className="mx-auto mb-3 block h-1 w-9 rounded-full bg-line-strong" aria-hidden="true" />
+                <div className="px-3 pb-2">
+                  <p className="truncate text-[15px] leading-[22px] font-semibold text-ink">{user.name}</p>
+                  <p className="truncate text-[13px] leading-[18px] text-ink-muted">{user.email}</p>
+                </div>
+                {ACCOUNT_LINKS.map((l) => (
+                  <Link key={l.href} href={l.href} onClick={onClose} className={row}>
+                    <l.icon className="size-5 text-ink-muted" aria-hidden="true" />
+                    {l.label}
+                  </Link>
+                ))}
+                {user.role === "ADMIN" ? (
+                  <Link href="/manage" onClick={onClose} className={row}>
+                    <Shield className="size-5 text-ink-muted" aria-hidden="true" />
+                    College admin
+                  </Link>
+                ) : null}
+                <button type="button" onClick={() => void signOut({ redirectTo: "/" })} className={row}>
+                  <LogOut className="size-5 text-ink-muted" aria-hidden="true" />
+                  Sign out
+                </button>
+              </motion.div>
+            </D.Content>
+          </D.Portal>
+        ) : null}
+      </AnimatePresence>
+    </D.Root>
   );
 }
 
@@ -827,13 +864,36 @@ type CollegeRow = { slug: string; name: string; shortName: string | null; city: 
 let collegeCache: Promise<CollegeRow[]> | null = null;
 function loadColleges() {
   collegeCache ??= fetch("/api/search/colleges")
-    .then((r) => (r.ok ? r.json() : { colleges: [] }))
-    .then((j: { colleges: CollegeRow[] }) => j.colleges)
+    .then((r) => {
+      if (!r.ok) throw new Error("search failed");
+      return r.json();
+    })
+    .then((j: { colleges?: unknown }) => {
+      if (!Array.isArray(j?.colleges)) throw new Error("invalid search response");
+      return j.colleges as CollegeRow[];
+    })
     .catch(() => {
       collegeCache = null;
       return [];
     });
   return collegeCache;
+}
+function readRecent(): Hit[] {
+  try {
+    const raw: unknown = JSON.parse(window.localStorage.getItem("caliber.recent") ?? "[]");
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter(
+        (item): item is Hit =>
+          Boolean(item) &&
+          typeof item === "object" &&
+          typeof (item as Hit).href === "string" &&
+          typeof (item as Hit).label === "string",
+      )
+      .slice(0, 5);
+  } catch {
+    return [];
+  }
 }
 const norm = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ");
 
@@ -845,17 +905,14 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
   const [colleges, setColleges] = React.useState<CollegeRow[]>([]);
   const [recent, setRecent] = React.useState<Hit[]>([]);
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const listRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     if (!open) return;
     setQ("");
     setActive(0);
     void loadColleges().then(setColleges);
-    try {
-      setRecent((JSON.parse(window.localStorage.getItem("caliber.recent") ?? "[]") as Hit[]).slice(0, 5));
-    } catch {
-      setRecent([]);
-    }
+    setRecent(readRecent());
     const t = window.setTimeout(() => inputRef.current?.focus(), 20);
     return () => window.clearTimeout(t);
   }, [open]);
@@ -873,12 +930,14 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
     return [...pages, ...cs];
   }, [q, colleges, isAdmin, recent]);
 
-  React.useEffect(() => setActive(0), [q]);
+  React.useEffect(() => {
+    listRef.current?.querySelector<HTMLElement>(`#qs-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [active]);
 
   const go = (h: Hit | undefined) => {
     if (!h) return;
     try {
-      const prev: Hit[] = JSON.parse(window.localStorage.getItem("caliber.recent") ?? "[]");
+      const prev = readRecent();
       const next = [{ ...h, group: "Recent" as const }, ...prev.filter((p) => p.href !== h.href)].slice(0, 5);
       window.localStorage.setItem("caliber.recent", JSON.stringify(next));
     } catch {}
@@ -887,93 +946,102 @@ function QuickSwitcher({ open, setOpen, isAdmin }: { open: boolean; setOpen: (o:
   };
 
   return (
-    <AnimatePresence>
-      {open ? (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-[80] flex items-start justify-center bg-[rgba(17,17,17,0.32)] px-3 pt-3 md:pt-[12vh]"
-          onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}
-        >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Search Caliber"
-            initial={still ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14, ease: EXPO }}
-            className="w-full max-w-[560px] overflow-hidden rounded-[16px] border border-line bg-white shadow-[var(--sh-lg)]"
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setOpen(false);
-              else if (e.key === "ArrowDown") {
-                e.preventDefault();
-                setActive((a) => Math.min(hits.length - 1, a + 1));
-              } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                setActive((a) => Math.max(0, a - 1));
-              } else if (e.key === "Enter") {
-                e.preventDefault();
-                go(hits[active]);
-              }
-            }}
-          >
-            <div className="flex h-12 items-center gap-2.5 border-b border-line px-4">
-              <Search className="size-4 text-ink-muted" aria-hidden="true" />
-              <input
-                ref={inputRef}
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Jump to a page, tool or college"
-                aria-label="Search pages, tools and colleges"
-                role="combobox"
-                aria-expanded="true"
-                aria-controls="qs-list"
-                aria-activedescendant={hits[active] ? `qs-${active}` : undefined}
-                className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-muted focus-visible:shadow-none md:text-sm"
+    <D.Root open={open} onOpenChange={setOpen}>
+      <AnimatePresence>
+        {open ? (
+          <D.Portal forceMount>
+            <D.Overlay forceMount asChild>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.14 }}
+                className="fixed inset-0 z-[80] bg-[rgba(17,17,17,0.32)]"
               />
-              <span className="hidden md:inline-flex">
-                <Kbd>Esc</Kbd>
-              </span>
-              <button type="button" onClick={() => setOpen(false)} className="-mr-1 cursor-pointer rounded-[8px] px-2 py-1 text-[15px] font-medium text-ink-2 md:hidden">
-                Cancel
-              </button>
-            </div>
-            <div id="qs-list" role="listbox" className="max-h-[min(60dvh,380px)] overflow-y-auto p-1">
-              {hits.length === 0 ? (
-                <p className="px-3 py-8 text-center text-sm text-muted-foreground">No matches. Try a page, college name or city.</p>
-              ) : (
-                hits.map((h, i) => (
-                  <React.Fragment key={`${h.group}-${h.href}`}>
-                    {i === 0 || hits[i - 1].group !== h.group ? (
-                      <div className="px-3 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">{h.group}</div>
-                    ) : null}
-                    <button
-                      id={`qs-${i}`}
-                      type="button"
-                      role="option"
-                      aria-selected={i === active}
-                      onMouseMove={() => setActive(i)}
-                      onClick={() => go(h)}
-                      className={cn(
-                        "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[8px] px-3 text-left text-sm font-medium text-ink",
-                        i === active && "bg-subtle",
-                      )}
-                    >
-                      {h.tool ? <ToolTile id={h.tool} size="sm" className="size-7 rounded-[7px]" /> : null}
-                      <span className="min-w-0 flex-1">{h.line ? h.label : h.label.split(": ").at(-1)}</span>
-                      {!h.line && h.label.includes(": ") && <span className="text-xs text-ink-muted">{h.label.split(": ")[0]}</span>}
-                      {h.line ? <span className="shrink-0 text-xs text-muted-foreground">{h.line}</span> : null}
-                    </button>
-                  </React.Fragment>
-                ))
-              )}
-            </div>
-          </motion.div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+            </D.Overlay>
+            <D.Content forceMount asChild aria-describedby={undefined}>
+              <motion.div
+                initial={still ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.14, ease: EXPO }}
+                className="fixed inset-x-3 top-3 z-[80] mx-auto w-auto max-w-[560px] overflow-hidden rounded-[16px] border border-line bg-white shadow-[var(--sh-lg)] outline-none md:top-[12vh]"
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    if (!hits.length) return;
+                    setActive((a) => Math.min(hits.length - 1, a + 1));
+                  } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    if (!hits.length) return;
+                    setActive((a) => Math.max(0, a - 1));
+                  } else if (e.key === "Enter") {
+                    if (e.nativeEvent.isComposing) return;
+                    e.preventDefault();
+                    go(hits[active]);
+                  }
+                }}
+              >
+                <D.Title className="sr-only">Search Caliber</D.Title>
+                <div className="flex h-12 items-center gap-2.5 border-b border-line px-4">
+                  <Search className="size-4 text-ink-muted" aria-hidden="true" />
+                  <input
+                    ref={inputRef}
+                    value={q}
+                    onChange={(e) => {
+                      setQ(e.target.value);
+                      setActive(0);
+                    }}
+                    placeholder="Jump to a page, tool or college"
+                    aria-label="Search pages, tools and colleges"
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-controls="qs-list"
+                    aria-activedescendant={hits[active] ? `qs-${active}` : undefined}
+                    className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-muted focus-visible:shadow-none md:text-sm"
+                  />
+                  <span className="hidden md:inline-flex">
+                    <Kbd>Esc</Kbd>
+                  </span>
+                  <button type="button" onClick={() => setOpen(false)} className="-mr-1 cursor-pointer rounded-[8px] px-2 py-1 text-[15px] font-medium text-ink-2 md:hidden">
+                    Cancel
+                  </button>
+                </div>
+                <div ref={listRef} id="qs-list" role="listbox" className="max-h-[min(60dvh,380px)] overflow-y-auto p-1">
+                  {hits.length === 0 ? (
+                    <p className="px-3 py-8 text-center text-sm text-muted-foreground">No matches. Try a page, college name or city.</p>
+                  ) : (
+                    hits.map((h, i) => (
+                      <React.Fragment key={`${h.group}-${h.href}`}>
+                        {i === 0 || hits[i - 1].group !== h.group ? (
+                          <div className="px-3 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">{h.group}</div>
+                        ) : null}
+                        <button
+                          id={`qs-${i}`}
+                          type="button"
+                          role="option"
+                          aria-selected={i === active}
+                          onMouseMove={() => setActive(i)}
+                          onClick={() => go(h)}
+                          className={cn(
+                            "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[8px] px-3 text-left text-sm font-medium text-ink",
+                            i === active && "bg-subtle",
+                          )}
+                        >
+                          {h.tool ? <ToolTile id={h.tool} size="sm" className="size-7 rounded-[7px]" /> : null}
+                          <span className="min-w-0 flex-1">{h.line ? h.label : h.label.split(": ").at(-1)}</span>
+                          {!h.line && h.label.includes(": ") && <span className="text-xs text-ink-muted">{h.label.split(": ")[0]}</span>}
+                          {h.line ? <span className="shrink-0 text-xs text-muted-foreground">{h.line}</span> : null}
+                        </button>
+                      </React.Fragment>
+                    ))
+                  )}
+                </div>
+              </motion.div>
+            </D.Content>
+          </D.Portal>
+        ) : null}
+      </AnimatePresence>
+    </D.Root>
   );
 }

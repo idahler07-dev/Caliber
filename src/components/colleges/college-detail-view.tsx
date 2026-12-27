@@ -16,6 +16,7 @@ import { getC7Weighting } from "@/lib/admissions/cds-c7";
 import { cn } from "@/lib/utils";
 import { en } from "@/messages/en";
 import { TEST_POLICY_LABEL, type CollegeFactsProp } from "./college-facts";
+import { FitPrompt } from "./fit-prompt";
 import type {
   AffordabilityRisk,
   ApplicationPlatform,
@@ -181,12 +182,11 @@ type Section = (typeof tabs)[number];
 const textLink =
   "inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink underline underline-offset-4";
 const title = "text-lg font-semibold tracking-tight";
-const pct = (n?: number | null) =>
-  n == null
-    ? null
-    : new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 }).format(
-        n > 1 ? n / 100 : n,
-      );
+const pct = (n?: number | null) => {
+  if (n == null || !Number.isFinite(n) || n < 0) return null;
+  if (n === 0) return "0%";
+  return formatAdmitRate(n);
+};
 const money = (n?: number | null) => (n == null ? null : formatUsd(n));
 
 function Rows({ rows }: { rows: [string, React.ReactNode][] }) {
@@ -443,17 +443,18 @@ function CollegeData({
     total != null && c.tuition != null && c.roomBoardOnCampus != null
       ? total - c.tuition - c.roomBoardOnCampus - (c.booksSupplies ?? 0)
       : null;
+  const isPublic = f?.isPublic ?? c.control === "PUBLIC";
   if (section === "Cost & aid")
     return (
       <>
         <Rows
           rows={[
-            [f?.isPublic ? "Out-of-state tuition" : "Tuition", money(c.tuition)],
+            [isPublic ? "Out-of-state tuition" : "Tuition", money(c.tuition)],
             ["Housing and food", money(c.roomBoardOnCampus)],
             ["Books and supplies", money(c.booksSupplies)],
             ["Other expenses", other != null && other > 0 ? money(other) : null],
             [other != null && other < 0 ? "Estimated yearly cost" : "Full yearly cost", money(total)],
-            ["In-state tuition", f?.isPublic ? money(f.tuitionInState) : null],
+            ["In-state tuition", isPublic ? money(f?.tuitionInState) : null],
           ]}
         />
         {other != null && other < 0 && (
@@ -474,7 +475,7 @@ function CollegeData({
               rows={[
                 ["Merit aid", formatBool(a.meritAidIntl)],
                 ["International recipients", a.intlRecipientsCount?.toLocaleString("en-US")],
-                ["Average award", money(a.avgIntlAwardUsd)],
+                ["Average award", money(eligibleIntlAward(a))],
                 ["ISFAA accepted", formatBool(a.isfaaAccepted)],
                 ["CSS Profile required", formatBool(a.cssProfileRequired)],
                 ["CSS fee waiver", formatBool(a.cssFeeWaiverAvailable)],
@@ -666,28 +667,61 @@ export function CollegeDetailView({
     if (action !== "add") setRound(roundId);
   }
   async function toggle() {
+    const wasOnList = onList;
     const previous = round;
-    await persist(onList ? "remove" : "add");
-    toast(onList ? "Removed from your list" : "Added to your list", {
+    await persist(wasOnList ? "remove" : "add");
+    router.refresh();
+    toast(wasOnList ? "Removed from your list" : "Added to your list", {
       action: {
         label: "Undo",
         onClick: () =>
           void run(async () => {
-            await persist(onList ? "add" : "remove");
-            if (onList && previous) await persist("round", previous);
+            await persist(wasOnList ? "add" : "remove");
+            if (wasOnList && previous) {
+              try {
+                await persist("round", previous);
+              } catch (err) {
+                router.refresh();
+                const msg = err instanceof Error ? err.message : "";
+                toast(
+                  msg === "This deadline has passed."
+                    ? "Added back to your list. Its previous deadline has passed, so no round was restored."
+                    : "Added back to your list, but could not restore your previous round.",
+                );
+                return;
+              }
+            }
+            router.refresh();
           }),
       },
     });
   }
   async function apply() {
-    if (!onList) await persist("add");
+    let autoAdded = false;
+    if (!onList) {
+      await persist("add");
+      autoAdded = true;
+    }
     const response = await fetch("/api/applications", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ collegeId: c.id }),
-    });
-    if (!response.ok) throw new Error("Could not start your application. Try again.");
-    router.push("/applications#app-" + (await response.json()).id);
+    }).catch(() => null);
+    if (!response?.ok) {
+      if (autoAdded) {
+        const rolledBack = await persist("remove").then(() => true, () => false);
+        router.refresh();
+        throw new Error(
+          rolledBack
+            ? "Could not start your application. Try again."
+            : "Could not start your application. The college stayed on your list.",
+        );
+      }
+      throw new Error("Could not start your application. Try again.");
+    }
+    const data = await response.json();
+    router.refresh();
+    router.push("/applications#app-" + data.id);
   }
   const actions = (
     <>
@@ -777,10 +811,25 @@ export function CollegeDetailView({
             </>
           ) : (
             <>
-              <p className="text-sm">{fit?.prompt || "Add your GPA and SAT to see your fit."}</p>
-              <Link className={textLink} href={isSignedIn ? "/profile#academics" : signIn}>
-                {isSignedIn ? "Add GPA" : "Sign in to check your fit"}
-              </Link>
+              {isSignedIn ? (
+                fit?.prompt ? (
+                  <FitPrompt
+                    prompt={fit.prompt}
+                    className={fit.prompt.startsWith("Add ") ? textLink : "text-sm text-ink-2"}
+                  />
+                ) : (
+                  <Link className={textLink} href="/profile#academics">
+                    Add your GPA and SAT
+                  </Link>
+                )
+              ) : (
+                <>
+                  <p className="text-sm">{fit?.prompt || "Add your GPA and SAT to see your fit."}</p>
+                  <Link className={textLink} href={signIn}>
+                    Sign in to check your fit
+                  </Link>
+                </>
+              )}
             </>
           )}
         </div>
@@ -885,8 +934,25 @@ export function CollegeDetailView({
                         aria-pressed={r.id === round}
                         onClick={() =>
                           run(async () => {
-                            if (!onList) await persist("add");
-                            await persist("round", r.id === round ? null : r.id);
+                            let autoAdded = false;
+                            if (!onList) {
+                              await persist("add");
+                              autoAdded = true;
+                            }
+                            try {
+                              await persist("round", r.id === round ? null : r.id);
+                            } catch (err) {
+                              if (autoAdded) {
+                                const rolledBack = await persist("remove").then(() => true, () => false);
+                                router.refresh();
+                                if (!rolledBack) {
+                                  const msg = err instanceof Error ? err.message : "Could not save that round.";
+                                  throw new Error(`${msg} The college stayed on your list.`);
+                                }
+                              }
+                              throw err;
+                            }
+                            router.refresh();
                             toast.success(r.id === round ? "Round cleared" : "Round saved to My list");
                           })
                         }

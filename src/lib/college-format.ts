@@ -31,5 +31,6 @@ export function formatAdmitOneIn(
 /** "$88,400" */
 export function formatUsd(n: number): string {
   if (!Number.isFinite(n)) return "$0";
-  return `$${Math.round(n).toLocaleString("en-US")}`;
+  const rounded = Math.round(n) || 0;
+  return rounded < 0 ? `-$${Math.abs(rounded).toLocaleString("en-US")}` : `$${rounded.toLocaleString("en-US")}`;
 }

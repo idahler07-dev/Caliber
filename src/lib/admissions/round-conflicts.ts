@@ -88,12 +88,13 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
     });
   }
 
-  if (restrictive.length > 1) {
+  if (restrictive.length + flagged.length > 1 && restrictive.length > 0) {
+    const combined = [...restrictive, ...flagged];
     out.push({
       severity: "error",
       code: "MULTIPLE_REA",
-      message: `Restrictive Early Action usually allows one college only. You have ${names(restrictive)}.`,
-      collegeIds: restrictive.map((r) => r.collegeId),
+      message: `Restrictive Early Action usually allows one college only. You have ${names(combined)}.`,
+      collegeIds: combined.map((r) => r.collegeId),
     });
   }
 
@@ -134,8 +135,30 @@ export function checkRoundConflicts(rounds: ChosenRound[]): RoundConflict[] {
     });
   }
 
+  const byId = new Map<string, ChosenRound[]>();
+  for (const r of rounds) {
+    const idKey = r.collegeId.trim();
+    if (!idKey) continue;
+    const list = byId.get(idKey) ?? [];
+    list.push(r);
+    byId.set(idKey, list);
+  }
+  const reportedIds = new Set<string>();
+  for (const [idKey, dupes] of byId.entries()) {
+    if (dupes.length > 1) {
+      reportedIds.add(idKey);
+      out.push({
+        severity: "warning",
+        code: "DUPLICATE_COLLEGE",
+        message: `${dupes[0].collegeName} appears ${dupes.length} times in your plan. You usually apply to each college in one round per cycle.`,
+        collegeIds: dupes.map((r) => r.collegeId),
+      });
+    }
+  }
+
   const byName = new Map<string, ChosenRound[]>();
   for (const r of rounds) {
+    if (reportedIds.has(r.collegeId.trim())) continue;
     const key = r.collegeName.trim().toLowerCase();
     if (!key) continue;
     const list = byName.get(key) ?? [];

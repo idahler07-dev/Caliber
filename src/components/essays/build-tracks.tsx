@@ -46,18 +46,29 @@ export function BuildTracks() {
   const [position, setPosition] = React.useState(0);
   const [ready, setReady] = React.useState(false);
   const [temporary, setTemporary] = React.useState(false);
+  const [loadFailed, setLoadFailed] = React.useState(false);
+  const notesRef = React.useRef<Record<string, string>>({});
   const [sheet, setSheet] = React.useState<"Notes" | "My topics" | null>(null);
   const [starting, setStarting] = React.useState("");
   const field = React.useRef<HTMLTextAreaElement>(null);
 
   React.useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-      const valid = questions.filter(q => typeof saved?.[q.key] === "string");
-      setNotes(Object.fromEntries(valid.map(q => [q.key, saved[q.key]])));
+      const raw = localStorage.getItem(KEY);
+      if (raw !== null) {
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+          throw new Error("invalid_notes");
+        }
+        const valid = questions.filter(q => typeof saved[q.key] === "string");
+        const loaded = Object.fromEntries(valid.map(q => [q.key, saved[q.key]]));
+        notesRef.current = loaded;
+        setNotes(loaded);
+      }
       const last = questions.find(q => q.key === localStorage.getItem(POSITION));
       if (last) setPosition(last.index);
     } catch {
+      setLoadFailed(true);
       setTemporary(true);
     } finally {
       setReady(true);
@@ -84,8 +95,13 @@ export function BuildTracks() {
   }
 
   function update(text: string) {
-    const next = { ...notes, [current.key]: text };
+    const next = { ...notesRef.current, [current.key]: text };
+    notesRef.current = next;
     setNotes(next);
+    if (loadFailed) {
+      setTemporary(true);
+      return;
+    }
     try {
       localStorage.setItem(KEY, JSON.stringify(next));
       setTemporary(false);
@@ -171,7 +187,11 @@ export function BuildTracks() {
             <Textarea id="memory" ref={field} value={value} maxLength={3000} onChange={e => update(e.target.value)}
               className="min-h-32 resize-none rounded-xl p-4 text-base leading-6 sm:min-h-44" placeholder="Jot down what you remember." />
             <p className="mt-2 text-xs text-ink-2" role="status">
-              {temporary ? "Storage unavailable. Copy your notes before leaving." : "Notes stay on this device."}
+              {loadFailed
+                ? "Saved notes could not be loaded. New notes stay in this tab until you copy them."
+                : temporary
+                  ? "Storage unavailable. Copy your notes before leaving."
+                  : "Notes stay on this device."}
             </p>
             <div className="mt-4 flex items-center justify-between gap-1">
               <Button variant="ghost" className="px-2" onClick={() => move(position - 1)}>Previous</Button>

@@ -22,8 +22,14 @@ const TOOLS: Hit[] = FREE_TOOLS.map((t) => ({ href: t.href, label: t.label, line
 let collegeCache: Promise<CollegeRow[]> | null = null;
 function loadColleges() {
   collegeCache ??= fetch("/api/search/colleges")
-    .then((r) => (r.ok ? r.json() : { colleges: [] }))
-    .then((j: { colleges: CollegeRow[] }) => j.colleges)
+    .then((r) => {
+      if (!r.ok) throw new Error("search failed");
+      return r.json();
+    })
+    .then((j: { colleges?: unknown }) => {
+      if (!Array.isArray(j?.colleges)) throw new Error("invalid search response");
+      return j.colleges as CollegeRow[];
+    })
     .catch(() => {
       collegeCache = null;
       return [];
@@ -159,11 +165,14 @@ export function CommandSearch({ className }: { className?: string }) {
                     onKeyDown={(e) => {
                       if (e.key === "ArrowDown") {
                         e.preventDefault();
+                        if (!hits.length) return;
                         setActive((a) => Math.min(hits.length - 1, a + 1));
                       } else if (e.key === "ArrowUp") {
                         e.preventDefault();
+                        if (!hits.length) return;
                         setActive((a) => Math.max(0, a - 1));
                       } else if (e.key === "Enter") {
+                        if (e.nativeEvent.isComposing) return;
                         e.preventDefault();
                         go(hits[active]);
                       }

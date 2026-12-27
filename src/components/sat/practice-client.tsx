@@ -12,7 +12,7 @@ import { AnswerArt } from "./answer-art";
 import { FilterField } from "./parts";
 import { QuestionPlayer, type PlayerQuestion } from "./question-player";
 
-const preference = "caliber:practice-options";
+const preferenceKey = (userId: string) => `caliber:practice-options:${userId}`;
 const track = "flex h-11 w-full rounded-full md:h-10 [&>button]:rounded-full [&>button]:px-1 [&>button>span]:rounded-full";
 const row = "grid gap-2 sm:grid-cols-[140px_minmax(0,1fr)] sm:items-center";
 const label = "text-sm font-medium text-ink";
@@ -47,6 +47,7 @@ function MatchCount({ query }: { query: string }) {
 }
 
 export function PracticeClient({ userId, initial, restore, setup, start }: { userId: string; initial: PracticeOptions; restore: boolean; setup: boolean; start: boolean }) {
+  const preference = preferenceKey(userId);
   const [options, setOptions] = React.useState(initial);
   const [ready, setReady] = React.useState(false);
   const [playing, setPlaying] = React.useState(!setup && (start || initial.skills.length > 0));
@@ -82,7 +83,7 @@ export function PracticeClient({ userId, initial, restore, setup, start }: { use
       }
     }
     setReady(true);
-  }, [restore]);
+  }, [restore, preference]);
 
   React.useEffect(() => {
     if (!ready) return;
@@ -95,7 +96,7 @@ export function PracticeClient({ userId, initial, restore, setup, start }: { use
         /* Keep practicing without storage. */
       }
     }
-  }, [ready, url, playing]);
+  }, [ready, url, playing, preference]);
 
   const source = React.useCallback(async () => {
     const r = await fetch(`/api/sat/questions?count=${setSize}&${filters}`);

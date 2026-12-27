@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
 import { deleteEssay, getEssay, saveEssay } from "@/server/essays";
+import { requireApiUserId } from "@/server/session";
 import { ESSAY_MAX_CHARS } from "@/lib/essays/text";
 
 const patchSchema = z
@@ -17,29 +17,29 @@ const patchSchema = z
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function GET(_req: Request, ctx: Ctx) {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const userId = await requireApiUserId();
+  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { id } = await ctx.params;
-  const essay = await getEssay(session.user.id, id);
+  const essay = await getEssay(userId, id);
   if (!essay) return NextResponse.json({ error: "not_found" }, { status: 404 });
   return NextResponse.json({ essay });
 }
 
 export async function PATCH(request: Request, ctx: Ctx) {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const userId = await requireApiUserId();
+  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { id } = await ctx.params;
   const parsed = patchSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "validation_error" }, { status: 400 });
-  const res = await saveEssay(session.user.id, id, parsed.data);
+  const res = await saveEssay(userId, id, parsed.data);
   if (!res.ok) return NextResponse.json({ error: res.error }, { status: res.error === "not_found" ? 404 : 400 });
   return NextResponse.json(res);
 }
 
 export async function DELETE(_req: Request, ctx: Ctx) {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const userId = await requireApiUserId();
+  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { id } = await ctx.params;
-  const ok = await deleteEssay(session.user.id, id);
+  const ok = await deleteEssay(userId, id);
   return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
 }

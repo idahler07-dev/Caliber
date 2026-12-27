@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ bank: string; section: string }> }) {
   const p = await params;
-  const b = BANKS[p.bank as BankSlug];
-  const sec = SECTION_SLUGS[p.section];
+  const b = Object.hasOwn(BANKS, p.bank) ? BANKS[p.bank as BankSlug] : undefined;
+  const sec = Object.hasOwn(SECTION_SLUGS, p.section) ? SECTION_SLUGS[p.section] : undefined;
   return { title: b && sec ? `${SECTION_LABEL[sec]} · ${b.title}` : "Question bank" };
 }
 

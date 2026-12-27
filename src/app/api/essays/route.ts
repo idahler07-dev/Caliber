@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
 import { createEssay, listEssays } from "@/server/essays";
+import { requireApiUserId } from "@/server/session";
 
 const postSchema = z.union([
   z.object({ catalogKey: z.string().trim().min(1).max(40) }),
@@ -16,17 +16,17 @@ const postSchema = z.union([
 ]);
 
 export async function GET() {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  return NextResponse.json({ essays: await listEssays(session.user.id) });
+  const userId = await requireApiUserId();
+  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  return NextResponse.json({ essays: await listEssays(userId) });
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const userId = await requireApiUserId();
+  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const parsed = postSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "validation_error" }, { status: 400 });
-  const res = await createEssay(session.user.id, parsed.data);
+  const res = await createEssay(userId, parsed.data);
   if (!res.ok) {
     return NextResponse.json({ error: res.error }, { status: res.error === "limit_reached" ? 403 : 404 });
   }

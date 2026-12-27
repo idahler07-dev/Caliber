@@ -14,9 +14,11 @@ export async function POST(request: Request) {
   const secret = diagnosticSecret();
   const ids = readQuestionToken(parsed.data.token, secret);
   if (!ids) return NextResponse.json({ error: "expired" }, { status: 400 });
-  const ip = extractClientIp(request.headers) ?? "unknown";
-  const rl = await checkAndIncrementRateLimit({ key: `diag:grade:${ip}`, limit: 12, windowMs: 3_600_000 });
-  if (!rl.allowed) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  const ip = extractClientIp(request.headers);
+  if (ip) {
+    const rl = await checkAndIncrementRateLimit({ key: `diag:grade:${ip}`, limit: 12, windowMs: 3_600_000 });
+    if (!rl.allowed) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  }
   const answers = cleanAnswers(ids, parsed.data.answers);
   const result = await gradeDiagnostic(ids, answers);
   return NextResponse.json({ result, resultToken: makeResultToken(ids, answers, secret) });

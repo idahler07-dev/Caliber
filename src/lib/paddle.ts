@@ -71,7 +71,8 @@ export function subscriptionFromEvent(ev: PaddleEvent, now = new Date()): Subscr
   let tier: "PLUS" | "SEASON_PASS" | null =
     tierRaw === "PLUS" || tierRaw === "SEASON_PASS" ? tierRaw : null;
 
-  if ((plusPrice || seasonPrice) && d.items && d.items.length > 0) {
+  if (plusPrice || seasonPrice) {
+    if (!d.items || d.items.length === 0) return null;
     const priceIds = d.items
       .map((it) => it?.price?.id?.trim())
       .filter((id): id is string => Boolean(id));
@@ -100,7 +101,9 @@ export function subscriptionFromEvent(ev: PaddleEvent, now = new Date()): Subscr
   };
   if (type === "transaction.completed" && tier === "SEASON_PASS") {
     if (d.status && d.status !== "completed") return null;
-    const end = new Date(now);
+    const occurredAt = ev.occurred_at ? new Date(ev.occurred_at) : null;
+    const anchor = occurredAt && !Number.isNaN(occurredAt.getTime()) ? occurredAt : now;
+    const end = new Date(anchor);
     end.setUTCMonth(end.getUTCMonth() + SEASON_MONTHS);
     return { ...base, tier: "SEASON_PASS", status: "ACTIVE", paddleSubscriptionId: null, currentPeriodEnd: end };
   }
@@ -108,7 +111,7 @@ export function subscriptionFromEvent(ev: PaddleEvent, now = new Date()): Subscr
     const end = d.current_billing_period?.ends_at ? new Date(d.current_billing_period.ends_at) : null;
     const validEnd = end && !Number.isNaN(end.getTime()) ? end : null;
     const status =
-      type === "subscription.canceled" || d.status === "canceled"
+      type === "subscription.canceled" || d.status === "canceled" || d.status === "paused"
         ? "CANCELED"
         : d.status === "past_due"
           ? "PAST_DUE"

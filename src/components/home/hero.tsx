@@ -9,16 +9,23 @@ import { cn } from "@/lib/utils";
 
 export function GreetingCal({ day }: { day: string }) {
   const cal = useCalStage(68);
+  const playedDayRef = useRef<string | null>(null);
+  const playRef = useRef(cal.play);
   useEffect(() => {
+    playRef.current = cal.play;
+  }, [cal.play]);
+  useEffect(() => {
+    if (playedDayRef.current === day) return;
+    playedDayRef.current = day;
     try {
       if (localStorage.getItem("cal-home-day") === day) return;
       localStorage.setItem("cal-home-day", day);
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-        void cal.play("wiggle");
+        void playRef.current("wiggle");
     } catch {
       /* Storage is optional. */
     }
-  }, [cal, day]);
+  }, [day]);
   return (
     <Link href="/cal" aria-label="Ask Cal" className="shrink-0 rounded-full">
       <CalStage stage={cal} title="Cal" place="home" />

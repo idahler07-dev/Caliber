@@ -11,7 +11,8 @@ import { requireCurrentUser } from "@/server/session";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ bank: string }> }) {
-  const b = BANKS[(await params).bank as BankSlug];
+  const { bank } = await params;
+  const b = Object.hasOwn(BANKS, bank) ? BANKS[bank as BankSlug] : undefined;
   return { title: b ? b.title : "Question bank" };
 }
 

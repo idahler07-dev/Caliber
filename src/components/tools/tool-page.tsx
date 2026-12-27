@@ -21,6 +21,8 @@ export async function ToolPage({ children }: {
           email: user.email,
           tier: resolveActiveTier(user.subscription),
           profilePercent: await profileStrength(user),
+          role: user.role,
+          classOf: user.profile?.graduationYear ?? null,
         }}
       >
         {children(true, user.profile)}

@@ -32,9 +32,8 @@ export function intlCostOfAttendance(c: IntlCostInput): number | null {
     if (inTuition !== null && outTuition !== null && coa !== null) {
       result = coa + Math.max(0, outTuition - inTuition);
     } else if (
-      inTuition === null &&
       outTuition !== null &&
-      (coa === null || outTuition > coa)
+      (coa === null || (inTuition === null && outTuition > coa))
     ) {
       result =
         outTuition +
@@ -84,7 +83,7 @@ export type CostInput = {
 };
 
 function resolvedAid(c: CostInput): number {
-  if (c.intlAidPolicy !== undefined || c.meritAidIntl !== undefined) {
+  if (c.intlAidPolicy !== undefined || c.meritAidIntl === true) {
     return eligibleIntlAward(c) ?? 0;
   }
   const raw = c.givesIntlAid ? finiteNonNeg(c.avgIntlAwardUsd) : null;
@@ -109,7 +108,8 @@ export function fourYear(yearly: number): number {
 
 export function formatUsd(n: number): string {
   if (!Number.isFinite(n)) return "$0";
-  return `$${Math.round(n).toLocaleString("en-US")}`;
+  const rounded = Math.round(n) || 0;
+  return rounded < 0 ? `-$${Math.abs(rounded).toLocaleString("en-US")}` : `$${rounded.toLocaleString("en-US")}`;
 }
 
 /** Aid policies where international students can receive need-based aid. */

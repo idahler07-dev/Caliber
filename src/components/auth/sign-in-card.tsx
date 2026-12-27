@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Check } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
@@ -51,9 +50,8 @@ type SignInCardProps = {
 };
 
 export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail = "" }: SignInCardProps) {
-  const router = useRouter();
   const postLoginUrl = `/api/post-login?next=${encodeURIComponent(nextPath)}`;
-  const [step, setStep] = React.useState<"start" | "code">(initialEmail.includes("@") ? "code" : "start");
+  const [step, setStep] = React.useState<"start" | "code">("start");
   const [email, setEmail] = React.useState(initialEmail);
   const [touched, setTouched] = React.useState(false);
   const [sendError, setSendError] = React.useState("");
@@ -128,8 +126,7 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
       const res = await signIn("email", { redirect: false, email: trimmed, code: v, redirectTo: postLoginUrl });
       if (res?.ok && !res.error) {
         setState("success");
-        router.push(postLoginUrl);
-        router.refresh();
+        window.location.assign(postLoginUrl);
         return;
       }
       if (res?.code === "expired") setCodeError(en.auth.expiredCode);
@@ -162,8 +159,7 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
         setSendError("Demo sign-in failed.");
         return;
       }
-      router.push(postLoginUrl);
-      router.refresh();
+      window.location.assign(postLoginUrl);
     } catch {
       setSendError("Demo sign-in failed.");
     } finally {

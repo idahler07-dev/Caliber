@@ -36,6 +36,7 @@ import { ReferenceSheet } from "./calculator";
 import { ReferenceSheetWindow } from "./reference-sheet";
 import { DesmosWindow } from "./desmos-window";
 import { BarDivider, CrossOutKey, QuestionSkeleton, TimerReadout, ToolButton, ToolPanel, formatClock } from "./parts";
+import { useDialogFocus, useEscapeLayer } from "./escape-stack";
 import { sectionOf, skillBySlug } from "@/lib/sat/skills";
 
 export type PlayerQuestion = {
@@ -58,7 +59,7 @@ const CAUSES: { id: string; label: string }[] = [
 ];
 
 export const flagKey = (userId: string) => "caliber:sat:flags:" + userId;
-const NOTES_KEY = "caliber:sat:notes";
+const notesKey = (userId: string) => "caliber:sat:notes:" + userId;
 
 function readStorageMap<T>(key: string): Record<string, T> {
   if (typeof window === "undefined") return {};
@@ -131,6 +132,7 @@ export function QuestionPlayer({
   const [elapsedById, setElapsedById] = React.useState<Record<string, number>>({});
 
   const [checking, setChecking] = React.useState(false);
+  const [hintBusy, setHintBusy] = React.useState(false);
   const [tool, setTool] = React.useState<"calc" | "ref" | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [explainOpen, setExplainOpen] = React.useState(false);
@@ -150,18 +152,25 @@ export function QuestionPlayer({
   const activeMsRef = React.useRef(0);
   const activeSinceRef = React.useRef<number | null>(Date.now());
   const resultRef = React.useRef<HTMLDivElement>(null);
+  const loadSeqRef = React.useRef(0);
+  const hintBusyRef = React.useRef(false);
 
   React.useEffect(() => {
     setFlaggedIds(readFlags(userId));
-    setNotesById(readStorageMap<string>(NOTES_KEY));
+    setNotesById(readStorageMap<string>(notesKey(userId)));
   }, [userId]);
 
   const load = React.useCallback(async () => {
+    const seq = ++loadSeqRef.current;
     setFinished(false);
     setLoadFailed(false);
     setQueue(null);
     setNavOpen(false);
     setExplainOpen(false);
+    setCrossMode(false);
+    setTimerPaused(false);
+    setTool(null);
+    setError(null);
     setAnswersById({});
     setResultsById({});
     setHintsById({});
@@ -171,10 +180,12 @@ export function QuestionPlayer({
     setElapsedById({});
     try {
       const r = await source();
+      if (loadSeqRef.current !== seq) return;
       setLimited(Boolean(r.limited));
       setQueue(r.questions);
       setI(0);
     } catch {
+      if (loadSeqRef.current !== seq) return;
       setLoadFailed(true);
       setQueue([]);
     }
@@ -193,6 +204,11 @@ export function QuestionPlayer({
   const reported = q ? Boolean(reportedById[q.id]) : false;
   const struck = React.useMemo(() => (q ? (struckById[q.id] ?? {}) : {}), [q, struckById]);
   const elapsedSec = q ? (elapsedById[q.id] ?? 0) : 0;
+
+  useEscapeLayer(focus && navOpen, () => setNavOpen(false), 10);
+  useEscapeLayer(focus && explainOpen && Boolean(result), () => setExplainOpen(false), 10);
+  useEscapeLayer(focus && !finished && Boolean(onExit), () => onExit?.(), -10);
+  useEscapeLayer(!focus && tool === "ref", () => setTool(null), 10);
 
   React.useEffect(() => {
     started.current = Date.now();
@@ -304,7 +320,7 @@ export function QuestionPlayer({
     const next = { ...notesById, [q.id]: text };
     if (!text.trim()) delete next[q.id];
     setNotesById(next);
-    writeStorageMap(NOTES_KEY, next);
+    writeStorageMap(notesKey(userId), next);
   }
 
   function toggleStrike(letter: string) {
@@ -363,14 +379,10 @@ export function QuestionPlayer({
 
   keysRef.current = (e: KeyboardEvent) => {
     if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (focus && e.key === "Escape") {
-      if (navOpen) return setNavOpen(false);
-      if (explainOpen) return setExplainOpen(false);
-      if (tool) return setTool(null);
-      return onExit?.();
-    }
-    if (finished || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+    if (e.key === "Escape") return;
+    if (finished || tool === "calc" || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
     const el = e.target as HTMLElement | null;
+    if (el?.closest('[data-testid="calculator-window"]')) return;
     if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
     const key = e.key.toUpperCase();
     if (key === "ENTER") {
@@ -394,11 +406,24 @@ export function QuestionPlayer({
   };
 
   async function showHint() {
-    if (!q) return;
+    if (!q || hintBusyRef.current) return;
     const qid = q.id;
-    const r = await fetch(`/api/sat/hint?questionId=${encodeURIComponent(qid)}`).catch(() => null);
-    const d = r ? await r.json().catch(() => ({})) : {};
-    setHintsById((prev) => ({ ...prev, [qid]: r?.ok ? d.hint : "No hint for this one." }));
+    hintBusyRef.current = true;
+    setHintBusy(true);
+    setError(null);
+    try {
+      const r = await fetch(`/api/sat/hint?questionId=${encodeURIComponent(qid)}`).catch(() => null);
+      if (!r?.ok) {
+        setError("Couldn't load the hint. Try again.");
+        return;
+      }
+      const d = await r.json().catch(() => ({}));
+      const text = typeof d.hint === "string" && d.hint.trim() ? d.hint : "No hint for this one.";
+      setHintsById((prev) => ({ ...prev, [qid]: text }));
+    } finally {
+      hintBusyRef.current = false;
+      setHintBusy(false);
+    }
   }
 
   async function tag(c: string) {
@@ -520,6 +545,9 @@ export function QuestionPlayer({
             disabled={Boolean(result) || checking}
             placeholder="403 or 3/4"
             aria-describedby="grid-in-hint"
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.nativeEvent.isComposing) void check();
+            }}
           />
           <p id="grid-in-hint" className="text-label text-muted-foreground">
             A whole number, a decimal or a fraction.
@@ -535,10 +563,10 @@ export function QuestionPlayer({
       {hint && !result ? (
         <div className="flex gap-3 rounded-xl bg-subtle p-3.5" data-testid="hint">
           <Lightbulb className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <p className="text-sm leading-[22px] text-ink-2">
+          <div className="text-sm leading-[22px] text-ink-2">
             <span className="font-medium text-ink">Hint. </span>
             <MathText text={hint} />
-          </p>
+          </div>
         </div>
       ) : null}
 
@@ -547,7 +575,7 @@ export function QuestionPlayer({
           <Button variant="tactile" onClick={check} disabled={!chosen || checking || timerPaused} aria-busy={checking} className="max-sm:flex-1">
             Check answer
           </Button>
-          <Button variant="ghost" onClick={showHint} disabled={hint !== null}>
+          <Button variant="ghost" onClick={() => void showHint()} disabled={hint !== null || hintBusy} aria-busy={hintBusy}>
             <Lightbulb aria-hidden="true" />
             Show hint
           </Button>
@@ -722,10 +750,10 @@ export function QuestionPlayer({
         {hint && !result ? (
           <div className="mt-5 flex gap-3 rounded-[12px] border border-line-subtle bg-surface-2 p-4" data-testid="hint">
             <Lightbulb className="mt-0.5 size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-            <p className="text-sm leading-[22px] text-ink-2">
+            <div className="text-sm leading-[22px] text-ink-2">
               <span className="font-medium text-ink">Hint. </span>
               <MathText text={hint} />
-            </p>
+            </div>
           </div>
         ) : null}
         {result ? (
@@ -828,7 +856,7 @@ export function QuestionPlayer({
                 <FocusTool icon={Calculator} label="Calculator" pressed={tool === "calc"} onClick={() => setTool(tool === "calc" ? null : "calc")} />
               </>
             ) : null}
-            <FocusTool icon={Lightbulb} label="Hint" onClick={() => void showHint()} disabled={hint !== null || Boolean(result)} />
+            <FocusTool icon={Lightbulb} label="Hint" onClick={() => void showHint()} disabled={hint !== null || hintBusy || Boolean(result)} />
           </>
         )}
         bottom={
@@ -847,7 +875,7 @@ export function QuestionPlayer({
             </button>
             <Button onClick={result ? advance : check} disabled={!chosen || checking || timerPaused} aria-busy={checking}
               className="h-12 rounded-xl px-5 max-sm:flex-1">
-              {!result ? (onReturnToReview ? "Try again" : "Check") : last ? "See results" : "Next question"}
+              {!result ? "Check" : last ? "See results" : "Next question"}
             </Button>
           </div>
         }
@@ -1194,14 +1222,19 @@ function QuestionNavSheet({
   onSelect: (index: number) => void;
   onResults: () => void;
 }) {
+  const sheetRef = React.useRef<HTMLElement>(null);
+  useDialogFocus(open, sheetRef);
   if (!open) return null;
   const allDone = questions.length > 0 && answeredCount === questions.length;
   return (
     <div className="fixed inset-0 z-[67]">
       <div aria-hidden="true" className="absolute inset-0 bg-[rgba(17,17,17,0.28)]" onClick={onClose} />
       <section
+        ref={sheetRef}
+        tabIndex={-1}
         id="question-nav-sheet"
         role="dialog"
+        data-escape-managed="true"
         aria-modal="true"
         aria-label="Question navigator"
         className={cn(
@@ -1311,12 +1344,17 @@ function QuestionNavSheet({
 
 /* The explanation: a panel that floats in from the right on laptop, a sheet from the bottom on phone. */
 function ExplanationDrawer({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
+  const drawerRef = React.useRef<HTMLElement>(null);
+  useDialogFocus(open, drawerRef);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[66]">
       <div aria-hidden="true" className="absolute inset-0 cursor-default bg-[rgba(17,17,17,0.28)]" onClick={onClose} />
       <section
+        ref={drawerRef}
+        tabIndex={-1}
         role="dialog"
+        data-escape-managed="true"
         aria-modal="true"
         aria-label="Explanation"
         className="absolute flex flex-col overflow-hidden bg-surface shadow-[0_0_0_1px_var(--line),var(--sh-lg)] max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[82dvh] max-md:rounded-t-[20px] md:top-3 md:right-3 md:bottom-3 md:w-[440px] md:rounded-[18px]"

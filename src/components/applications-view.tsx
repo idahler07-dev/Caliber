@@ -38,6 +38,7 @@ export type ApplicationProp = {
   roundsClosed: boolean;
   deadlineShort: string | null;
   daysLeft: number | null;
+  passed?: boolean;
   deadlineState: DeadlineState;
   essays: { total: number; started: number };
   aidForms: AidFormStatus[];
@@ -88,12 +89,15 @@ function label(status: string) {
 function submitted(app: ApplicationProp) {
   return !["PLANNING", "IN_PROGRESS"].includes(app.status);
 }
+function isAppPassed(app: ApplicationProp) {
+  return Boolean(app.passed || (app.daysLeft != null && app.daysLeft < 0));
+}
 function due(app: ApplicationProp) {
   if (submitted(app)) return label(app.status);
   if (app.roundsClosed) return "Rounds closed";
   if (!app.rounds.length && !app.round) return "No published rounds";
-  if (app.daysLeft == null) return "No round yet";
-  if (app.daysLeft < 0) return "Deadline passed";
+  if (isAppPassed(app)) return "Deadline passed";
+  if (app.daysLeft == null) return app.round ? "Updating…" : "No round yet";
   if (!app.daysLeft) return "Due today";
   return app.daysLeft === 1 ? "1 day left" : app.daysLeft + " days left";
 }
@@ -221,7 +225,8 @@ function Folder({
       ))}
     </NativeSelect>
   );
-  const urgent = !submitted(app) && app.daysLeft != null && app.daysLeft < 7;
+  const passed = !submitted(app) && isAppPassed(app);
+  const urgent = !submitted(app) && !passed && app.daysLeft != null && app.daysLeft < 7;
   return (
     <article id={"app-" + app.id} aria-label={app.name} className="scroll-mt-24">
       <div
@@ -233,7 +238,9 @@ function Folder({
               : "bg-ok-bg text-ok-ink"
             : urgent
               ? "bg-bad-bg text-bad-ink"
-              : "border-b-surface bg-surface text-ink-2",
+              : passed
+                ? "bg-surface-2 text-ink-2"
+                : "border-b-surface bg-surface text-ink-2",
         )}
       >
         {due(app)}
@@ -438,25 +445,111 @@ export function ApplicationsView({
   startable: StartableProp[];
 }) {
   const router = useRouter();
-  const [busy, begin] = React.useTransition();
+  const [busy, setBusy] = React.useState(false);
   const [sheet, setSheet] = React.useState(false);
   const [removing, setRemoving] = React.useState<ApplicationProp | null>(null);
-  const [pending, optimistic] = React.useOptimistic(applications, (apps, body: Record<string, unknown>) =>
-    apps.map((app) => {
-      if (body.applicationId === app.id && typeof body.status === "string")
-        return { ...app, status: body.status };
-      if (body.itemId)
-        return {
-          ...app,
-          items: app.items.map((i) => (i.id === body.itemId ? { ...i, done: Boolean(body.done) } : i)),
-        };
-      return app;
-    }),
+  const [prevApps, setPrevApps] = React.useState(applications);
+  const [statuses, setStatuses] = React.useState<Record<string, string>>({});
+  const [itemStates, setItemStates] = React.useState<Record<string, boolean>>({});
+  const [roundPicks, setRoundPicks] = React.useState<Record<string, string | null>>({});
+  const [deletedIds, setDeletedIds] = React.useState<Record<string, true>>({});
+
+  if (applications !== prevApps) {
+    setPrevApps(applications);
+    const ids = new Set(applications.map((a) => a.id));
+    setDeletedIds((prev) => {
+      let changed = false;
+      const next: Record<string, true> = {};
+      for (const id of Object.keys(prev)) {
+        if (ids.has(id)) next[id] = true;
+        else changed = true;
+      }
+      return changed ? next : prev;
+    });
+    setStatuses((prev) => {
+      let changed = false;
+      const next: Record<string, string> = {};
+      for (const a of applications) {
+        if (Object.hasOwn(prev, a.id)) {
+          if (a.status !== prev[a.id]) next[a.id] = prev[a.id];
+          else changed = true;
+        }
+      }
+      if (Object.keys(prev).length !== Object.keys(next).length) changed = true;
+      return changed ? next : prev;
+    });
+    setItemStates((prev) => {
+      let changed = false;
+      const next: Record<string, boolean> = {};
+      for (const a of applications) {
+        for (const item of a.items) {
+          if (Object.hasOwn(prev, item.id)) {
+            if (item.done !== prev[item.id]) next[item.id] = prev[item.id];
+            else changed = true;
+          }
+        }
+      }
+      if (Object.keys(prev).length !== Object.keys(next).length) changed = true;
+      return changed ? next : prev;
+    });
+    setRoundPicks((prev) => {
+      let changed = false;
+      const next: Record<string, string | null> = {};
+      for (const a of applications) {
+        if (Object.hasOwn(prev, a.collegeId)) {
+          if (a.roundId !== prev[a.collegeId]) next[a.collegeId] = prev[a.collegeId];
+          else changed = true;
+        }
+      }
+      if (Object.keys(prev).length !== Object.keys(next).length) changed = true;
+      return changed ? next : prev;
+    });
+  }
+
+  const pending = React.useMemo<ApplicationProp[]>(
+    () =>
+      applications
+        .filter((app) => !deletedIds[app.id])
+        .map((app) => {
+          const nextStatus = Object.hasOwn(statuses, app.id) ? statuses[app.id] : app.status;
+          const nextItems = app.items.map((i) =>
+            Object.hasOwn(itemStates, i.id) ? { ...i, done: itemStates[i.id] } : i,
+          );
+          if (Object.hasOwn(roundPicks, app.collegeId)) {
+            const nextRoundId = roundPicks[app.collegeId];
+            if (nextRoundId !== app.roundId) {
+              const nextRound = app.rounds.find((r) => r.id === nextRoundId) ?? null;
+              const nextDeadlineState: DeadlineState = nextRound
+                ? nextRound.passed
+                  ? "passed"
+                  : "upcoming"
+                : "none";
+              return {
+                ...app,
+                status: nextStatus,
+                items: nextItems,
+                roundId: nextRoundId,
+                round: nextRound?.name ?? null,
+                deadlineDisplay: nextRound?.display ?? null,
+                deadlineShort: null,
+                daysLeft: null,
+                passed: nextRound?.passed ?? false,
+                deadlineState: nextDeadlineState,
+              };
+            }
+          }
+          if (nextStatus === app.status && !app.items.some((i) => Object.hasOwn(itemStates, i.id))) {
+            return app;
+          }
+          return { ...app, status: nextStatus, items: nextItems };
+        }),
+    [applications, deletedIds, statuses, itemStates, roundPicks],
   );
+
   const count = pending.length;
   const active = pending.filter((app) => !submitted(app));
   const nearest = active
-    .filter((app) => app.daysLeft != null && app.daysLeft >= 0)
+    .filter((app) => !isAppPassed(app) && app.daysLeft != null && app.daysLeft >= 0)
     .sort((a, b) => a.daysLeft! - b.daysLeft!)[0];
   const [expanded, setExpanded] = React.useState<string | null>(
     (nearest ?? active[0] ?? pending[0])?.id ?? null,
@@ -484,29 +577,95 @@ export function ApplicationsView({
   }
   const change: Change = (body, method = "PATCH", path = "/api/applications") => {
     if (busy) return;
-    begin(async () => {
-      optimistic(body);
+    setBusy(true);
+
+    const statusAppId =
+      method === "PATCH" && typeof body.applicationId === "string" && typeof body.status === "string"
+        ? body.applicationId
+        : null;
+    const itemId =
+      method === "PATCH" && typeof body.itemId === "string" ? body.itemId : null;
+    const roundCollegeId =
+      method === "PATCH" &&
+      path === "/api/colleges/list" &&
+      typeof body.collegeId === "string" &&
+      Object.hasOwn(body, "roundId")
+        ? body.collegeId
+        : null;
+    const deleteAppId =
+      method === "DELETE" && typeof body.applicationId === "string" ? body.applicationId : null;
+
+    if (statusAppId) {
+      setStatuses((prev) => ({ ...prev, [statusAppId]: body.status as string }));
+    }
+    if (itemId) {
+      setItemStates((prev) => ({ ...prev, [itemId]: Boolean(body.done) }));
+    }
+    if (roundCollegeId) {
+      setRoundPicks((prev) => ({ ...prev, [roundCollegeId]: (body.roundId as string | null) ?? null }));
+    }
+    if (deleteAppId) {
+      setRemoving(null);
+      setDeletedIds((prev) => ({ ...prev, [deleteAppId]: true }));
+      if (deleteAppId === expanded) {
+        open(pending.find((app) => app.id !== deleteAppId)?.id ?? null);
+      }
+    }
+
+    void (async () => {
       try {
         const res = await fetch(path, {
           method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         });
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        if (method === "POST") {
+        if (!res.ok) {
+          const problem = await res.json().catch(() => null);
+          if (problem?.error === "round_passed") {
+            throw new Error("This deadline has passed.");
+          }
+          throw new Error("Couldn’t save that change. Please try again.");
+        }
+        const data = await res.json().catch(() => null);
+        if (method === "POST" && data?.id) {
           setSheet(false);
           open(data.id);
-        } else if (method === "DELETE") {
-          setRemoving(null);
-          if (body.applicationId === expanded)
-            open(applications.find((app) => app.id !== expanded)?.id ?? null);
         }
         router.refresh();
-      } catch {
-        toast.error("Couldn’t save that change. Please try again.");
+      } catch (err) {
+        if (statusAppId) {
+          setStatuses((prev) => {
+            const next = { ...prev };
+            delete next[statusAppId];
+            return next;
+          });
+        }
+        if (itemId) {
+          setItemStates((prev) => {
+            const next = { ...prev };
+            delete next[itemId];
+            return next;
+          });
+        }
+        if (roundCollegeId) {
+          setRoundPicks((prev) => {
+            const next = { ...prev };
+            delete next[roundCollegeId];
+            return next;
+          });
+        }
+        if (deleteAppId) {
+          setDeletedIds((prev) => {
+            const next = { ...prev };
+            delete next[deleteAppId];
+            return next;
+          });
+        }
+        toast.error(err instanceof Error && err.message ? err.message : "Couldn’t save that change. Please try again.");
+      } finally {
+        setBusy(false);
       }
-    });
+    })();
   };
   function choices() {
     return (

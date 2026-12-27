@@ -156,7 +156,7 @@ export function ExploreView({
     const rows = [...colleges];
     if (sort === "name") return rows.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === "admit") {
-      const sortRate = (c: ExploreCollegeRow) => (c.openAdmission === true ? 1 : c.admitRate ? normalizeAdmitRate(c.admitRate) ?? 2 : 2);
+      const sortRate = (c: ExploreCollegeRow) => (c.openAdmission === true ? 1 : c.admitRate != null ? normalizeAdmitRate(c.admitRate) ?? 2 : 2);
       return rows.sort((a, b) => sortRate(a) - sortRate(b) || best(a, b));
     }
     if (sort === "net") return rows.sort((a, b) => (a.cost ?? Infinity) - (b.cost ?? Infinity) || best(a, b));
@@ -383,22 +383,63 @@ function CostInfo() {
 }
 
 function CostField({ budget, cost, onChange }: { budget: number | null; cost: number | null; onChange: (value: number | null) => void }) {
+  const [draft, setDraft] = React.useState(cost == null ? "" : String(cost));
+  const [lastCost, setLastCost] = React.useState(cost);
+
+  if (cost !== lastCost) {
+    setLastCost(cost);
+    const currentParsed = draft.trim() ? parseUsd(draft.trim()) : null;
+    if (cost !== currentParsed || cost === null) {
+      setDraft(cost == null ? "" : String(cost));
+    }
+  }
+
+  const trimmed = draft.trim();
+  const parsed = trimmed ? parseUsd(trimmed) : null;
+  const invalid = Boolean(trimmed && parsed === null);
+
+  function applyValue(next: number | null) {
+    setDraft(next == null ? "" : String(next));
+    onChange(next);
+  }
+
   return (
     <div>
       <label className="block text-sm font-medium text-ink">
         Maximum yearly cost
         <span className="mt-2 flex h-11 items-center gap-2 rounded-xl border border-line px-3 focus-within:border-ink">
           $
-          <input inputMode="numeric" aria-label="Maximum yearly cost" className="min-w-0 flex-1 text-base outline-none" placeholder="Any amount"
-            value={cost ?? ""} onChange={(e) => {
+          <input
+            inputMode="numeric"
+            aria-label="Maximum yearly cost"
+            aria-invalid={invalid}
+            className="min-w-0 flex-1 text-base outline-none"
+            placeholder="Any amount"
+            value={draft}
+            onChange={(e) => {
               const value = e.currentTarget.value;
-              if (!value || parseUsd(value) != null) onChange(parseUsd(value));
-            }} />
+              setDraft(value);
+              if (!value.trim()) {
+                onChange(null);
+                return;
+              }
+              const next = parseUsd(value);
+              if (next != null) {
+                onChange(next);
+              }
+            }}
+            onBlur={() => {
+              if (trimmed && parsed != null) {
+                setDraft(String(parsed));
+              }
+            }}
+          />
         </span>
       </label>
+      {invalid && <p className="mt-1 text-xs text-ink-2">Enter a dollar amount (e.g. 20,000).</p>}
       <div className="flex flex-wrap justify-between gap-x-3 text-[13px] font-medium">
-        {budget != null && <button type="button" className="min-h-11 cursor-pointer hover:underline" onClick={() => onChange(budget)}>My budget · {usd(budget)}</button>}
-        {cost != null && <button type="button" className="min-h-11 cursor-pointer text-ink-muted hover:underline" onClick={() => onChange(null)}>Clear cost</button>}
+        {budget != null && <button type="button" className="min-h-11 cursor-pointer hover:underline" onClick={() => applyValue(budget)}>My budget · {usd(budget)}</button>}
+        {(cost != null || trimmed) && <button type="button" className="min-h-11 cursor-pointer text-ink-muted hover:underline" onClick={() => applyValue(null)}>Clear cost</button>}
       </div>
     </div>
   );
@@ -434,7 +475,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (v: string) =
 function FilterMenu<K extends string>({ label, options, value, onChange }: { label: string; options: Record<K, string>; value: Set<K>; onChange: (v: Set<K>) => void }) {
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger className={cn(chipClass, value.size > 0 && "bg-surface-2")}>
+      <DropdownMenu.Trigger className={cn(chipClass, "group", value.size > 0 && "bg-surface-2")}>
         {label}
         {value.size ? <span className="num grid size-5 place-items-center rounded-full bg-ink text-xs font-semibold text-white">{value.size}</span> : null}
         <ChevronDown className="size-3.5 text-ink-muted transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />

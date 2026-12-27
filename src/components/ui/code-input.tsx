@@ -54,7 +54,8 @@ export function CodeInput({
       ref={input}
       maxLength={6}
       value={value}
-      onChange={onChange}
+      pasteTransformer={(pasted) => pasted.replace(/\D/g, "")}
+      onChange={(v) => onChange(v.replace(/\D/g, "").slice(0, 6))}
       onComplete={onComplete}
       disabled={disabled || s === "checking" || s === "success"}
       autoFocus={autoFocus}

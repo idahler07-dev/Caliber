@@ -81,7 +81,13 @@ export function resolveYear(d: CalDate, todayYmd: string): { year: number; month
   if (d.year) return { year: d.year, month: d.month, day: d.day };
   const [y, m, day] = todayYmd.split("-").map(Number);
   const passed = d.month < m || (d.month === m && d.day < day);
-  return { year: passed ? y + 1 : y, month: d.month, day: d.day };
+  let year = passed ? y + 1 : y;
+  if (d.month === 2 && d.day === 29) {
+    while (!isRealDate({ year, month: 2, day: 29 })) {
+      year += 1;
+    }
+  }
+  return { year, month: d.month, day: d.day };
 }
 
 export function isValidSatTotal(score: number): boolean {
@@ -108,8 +114,20 @@ export function parseCalAction(message: string): CalAction | null {
     return { type: "add_deadline", title: title || "Deadline", date: found?.date ?? null };
   }
 
-  // 2. SAT score: "log my SAT score 1480", "my SAT is 1420", "I got 1390 on the SAT".
-  if (!/\b(target|goal|aim|want|hope|need|predict|practice test|mock|estimate|superscore)\b/i.test(lower)) {
+  // 2. College: check before sat_score so "add MIT to my list because my SAT is 1480" adds MIT.
+  const col = text.match(/\b(?:add|save|put)\s+(.+?)\s+(?:to|on|onto|in|into)\s+(?:my\s+)?(?:college\s+)?(?:list|colleges)\b/i);
+  if (col) {
+    const query = cleanQuery(col[1]);
+    if (
+      query &&
+      !/\b(it|this|that|them|these|those|one|a college|colleges|note|reminder|task|todo|to-do|item|thing|deadline|essay)\b$/i.test(query)
+    ) {
+      return { type: "add_college", query };
+    }
+  }
+
+  // 3. SAT score: "log my SAT score 1480", "my SAT is 1420", "I got 1390 on the SAT", "I need to update my SAT score to 1480".
+  if (!/\b(target|goal|aim|want|hope|predict|practice test|mock|estimate|superscore)\b|\bneed\b(?!\s+to\s+(?:log|record|save|set|update|add|put)\b)/i.test(lower)) {
     const verb = text.match(/\b(?:log|record|save|set|update|add|put)\b[^.?!]{0,25}?\bsat\b(?:\s+(?:score|total|result))?\b[^.?!\d]{0,12}?(\d{3,4})\b/i);
     const stated = text.match(/\bmy\s+(?:new\s+|official\s+|real\s+)?sat(?:\s+(?:score|total|result))?\s+(?:is|was|=|:)\s*(?:now\s+)?(\d{3,4})\b/i);
     const got = text.match(/\bi\s+(?:got|scored)\s+(?:a\s+)?(\d{3,4})\s+on\s+(?:the|my)\s+sat\b/i);
@@ -117,13 +135,5 @@ export function parseCalAction(message: string): CalAction | null {
     if (hit) return { type: "sat_score", score: Number(hit[1]) };
   }
 
-  // 3. College: "add MIT to my list", "save Stanford to my colleges", "put Amherst on my list".
-  const col = text.match(/\b(?:add|save|put)\s+(.+?)\s+(?:to|on|onto|in|into)\s+(?:my\s+)?(?:college\s+)?(?:list|colleges)\b/i);
-  if (col) {
-    const query = cleanQuery(col[1]);
-    if (query && !/\b(it|this|that|them|these|those|one|a college|colleges)\b$/i.test(query)) {
-      return { type: "add_college", query };
-    }
-  }
   return null;
 }

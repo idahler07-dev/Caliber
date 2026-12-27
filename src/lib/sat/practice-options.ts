@@ -1,5 +1,5 @@
 import type { BankSource, BankStatus } from "./qb-structure";
-import { SKILL_SLUGS } from "./skills";
+import { sectionOf, SKILL_SLUGS } from "./skills";
 
 export type PracticeOptions = {
   section: "mixed" | "RW" | "MATH";
@@ -11,22 +11,42 @@ export type PracticeOptions = {
   count: "5" | "10" | "20" | "50";
 };
 
+function firstParam(v: string | string[] | undefined): string | undefined {
+  return Array.isArray(v) ? v[0] : v;
+}
+
+function joinParam(v: string | string[] | undefined): string {
+  return Array.isArray(v) ? v.join(",") : String(v ?? "");
+}
+
 export function parsePracticeOptions(input: Record<string, string | string[] | undefined>): PracticeOptions {
-  const { section, skills, skill, source, difficulty, status, excludeBluebook, count } = input;
+  const { section: rawSection, skills, skill, source: rawSource, difficulty, status: rawStatus, excludeBluebook: rawExclude, count: rawCount } = input;
+  const sectionValues = [
+    ...new Set(
+      (Array.isArray(rawSection) ? rawSection : [rawSection])
+        .flatMap((v) => String(v ?? "").split(","))
+        .filter((v): v is "RW" | "MATH" => v === "RW" || v === "MATH"),
+    ),
+  ];
+  const section: PracticeOptions["section"] = sectionValues.length === 1 ? sectionValues[0] : "mixed";
+  const source = firstParam(rawSource);
+  const status = firstParam(rawStatus);
+  const excludeBluebook = firstParam(rawExclude);
+  const count = firstParam(rawCount);
   const validSkills = [
     ...new Set(
-      String(skills ?? skill ?? "")
+      joinParam(skills ?? skill)
         .split(",")
-        .filter((s) => SKILL_SLUGS.includes(s)),
+        .filter((s) => SKILL_SLUGS.includes(s) && (section === "mixed" || sectionOf(s) === section)),
     ),
   ];
   return {
-    section: section === "RW" || section === "MATH" ? section : "mixed",
+    section,
     skills: validSkills,
     source: source === "cb" || source === "caliber" ? source : "all",
     difficulty: [
       ...new Set(
-        String(difficulty ?? "")
+        joinParam(difficulty)
           .split(",")
           .map(Number)
           .filter((d) => d === 1 || d === 2 || d === 3),

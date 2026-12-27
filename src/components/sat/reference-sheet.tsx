@@ -7,6 +7,7 @@
 import * as React from "react";
 import { Close } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
+import { useDialogFocus, useEscapeLayer } from "./escape-stack";
 
 function Frac({ num, den }: { num: string; den: string }) {
   return (
@@ -375,7 +376,22 @@ export function ReferenceSheetWindow({ open, onClose }: { open: boolean; onClose
   const windowRef = React.useRef<HTMLElement>(null);
   const [pos, setPos] = React.useState({ x: 80, y: 88 });
   const [isDesktop, setIsDesktop] = React.useState(false);
+  const [dragging, setDragging] = React.useState(false);
   const dragOffset = React.useRef<{ dx: number; dy: number } | null>(null);
+
+  useEscapeLayer(open, onClose, 10);
+  useDialogFocus(open, windowRef);
+
+  const clampPos = React.useCallback((x: number, y: number) => {
+    const rect = windowRef.current?.getBoundingClientRect();
+    const w = rect?.width ?? Math.min(680, window.innerWidth - 32);
+    const maxX = Math.max(16, window.innerWidth - w - 16);
+    const maxY = Math.max(72, window.innerHeight - 80);
+    return {
+      x: Math.min(maxX, Math.max(16, x)),
+      y: Math.min(maxY, Math.max(72, y)),
+    };
+  }, []);
 
   React.useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
@@ -386,46 +402,44 @@ export function ReferenceSheetWindow({ open, onClose }: { open: boolean; onClose
   }, []);
 
   React.useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  React.useEffect(() => {
     if (!open || typeof window === "undefined") return;
     const width = Math.min(680, window.innerWidth - 32);
     setPos({
       x: Math.max(16, Math.round((window.innerWidth - width) / 2)),
       y: 88,
     });
-  }, [open]);
+    const onResize = () => setPos((prev) => clampPos(prev.x, prev.y));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [open, clampPos]);
 
-  function handlePointerDown(e: React.PointerEvent) {
-    if (!isDesktop) return;
-    if ((e.target as HTMLElement).closest("button")) return;
-    e.preventDefault();
-    dragOffset.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y };
-
+  React.useEffect(() => {
+    if (!dragging) return;
     const handleMove = (ev: PointerEvent) => {
-      if (!dragOffset.current || !windowRef.current) return;
-      const rect = windowRef.current.getBoundingClientRect();
-      const maxX = Math.max(16, window.innerWidth - rect.width - 16);
-      const maxY = Math.max(72, window.innerHeight - 80);
-      setPos({
-        x: Math.min(maxX, Math.max(16, ev.clientX - dragOffset.current.dx)),
-        y: Math.min(maxY, Math.max(72, ev.clientY - dragOffset.current.dy)),
-      });
+      if (!dragOffset.current) return;
+      setPos(clampPos(ev.clientX - dragOffset.current.dx, ev.clientY - dragOffset.current.dy));
     };
     const handleUp = () => {
       dragOffset.current = null;
-      window.removeEventListener("pointermove", handleMove);
-      window.removeEventListener("pointerup", handleUp);
+      setDragging(false);
     };
     window.addEventListener("pointermove", handleMove);
     window.addEventListener("pointerup", handleUp);
+    window.addEventListener("pointercancel", handleUp);
+    return () => {
+      dragOffset.current = null;
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleUp);
+      window.removeEventListener("pointercancel", handleUp);
+    };
+  }, [dragging, clampPos]);
+
+  function handlePointerDown(e: React.PointerEvent) {
+    if (!isDesktop || e.button !== 0) return;
+    if ((e.target as HTMLElement).closest("button")) return;
+    e.preventDefault();
+    dragOffset.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y };
+    setDragging(true);
   }
 
   if (!open) return null;
@@ -440,7 +454,9 @@ export function ReferenceSheetWindow({ open, onClose }: { open: boolean; onClose
       />
       <section
         ref={windowRef}
+        tabIndex={-1}
         role="dialog"
+        data-escape-managed="true"
         aria-modal={!isDesktop ? "true" : undefined}
         aria-label="Reference Sheet"
         style={isDesktop ? { left: pos.x, top: pos.y } : undefined}

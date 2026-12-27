@@ -32,93 +32,114 @@ export async function syncApplicationDeadlines(
   userId: string,
   studentTimeZone: string,
 ) {
-  const entries = await prisma.listEntry.findMany({
-    where: { userId },
-    include: {
-      college: { select: { id: true, name: true } },
-      round: true,
-    },
-  });
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sync-deadlines:${userId}`}::text))`;
 
-  const existing = await prisma.deadline.findMany({
-    where: { userId, category: "application" },
-  });
-  const byCollege = new Map(existing.map((d) => [d.collegeId, d]));
-  const wanted = new Set<string>();
-
-  for (const entry of entries) {
-    if (!entry.round) {
-      await prisma.application.updateMany({
-        where: { userId, collegeId: entry.collegeId },
-        data: { roundType: "RD", deadlineAt: null },
-      });
-      continue;
-    }
-    wanted.add(entry.collegeId);
-    const resolved = resolveRoundDeadline(
-      entry.round.deadlineAt,
-      entry.round.timeRule,
-      entry.round.collegeTimeZone,
-      studentTimeZone,
-    );
-    const title = `${entry.college.name} — ${entry.round.name}`;
-    const current = byCollege.get(entry.collegeId);
-
-    if (!current) {
-      const created = await prisma.deadline.create({
-        data: {
-          userId,
-          collegeId: entry.collegeId,
-          title,
-          category: "application",
-          dueAt: resolved.at,
-          timeRule: entry.round.timeRule,
-          sourceTimeZone: resolved.effectiveTimeZone,
-        },
-      });
-      await replaceReminders(created.id, userId, resolved.at);
-    } else if (
-      current.dueAt.getTime() !== resolved.at.getTime() ||
-      current.title !== title ||
-      current.timeRule !== entry.round.timeRule ||
-      current.sourceTimeZone !== resolved.effectiveTimeZone
-    ) {
-      await prisma.deadline.update({
-        where: { id: current.id },
-        data: {
-          title,
-          dueAt: resolved.at,
-          timeRule: entry.round.timeRule,
-          sourceTimeZone: resolved.effectiveTimeZone,
-        },
-      });
-      await replaceReminders(current.id, userId, resolved.at);
-    }
-
-    await prisma.application.updateMany({
-      where: { userId, collegeId: entry.collegeId },
-      data: {
-        roundType: entry.round.roundType,
-        deadlineAt: resolved.at,
+    const entries = await tx.listEntry.findMany({
+      where: { userId },
+      include: {
+        college: { select: { id: true, name: true } },
+        round: true,
       },
     });
-  }
 
-  const stale = existing.filter((d) => d.collegeId && !wanted.has(d.collegeId));
-  if (stale.length > 0) {
-    const staleCollegeIds = stale
-      .map((d) => d.collegeId)
-      .filter((id): id is string => Boolean(id));
-    await prisma.deadline.deleteMany({
-      where: { id: { in: stale.map((d) => d.id) }, userId },
+    const existing = await tx.deadline.findMany({
+      where: { userId, category: "application" },
+      orderBy: { createdAt: "asc" },
     });
-    if (staleCollegeIds.length > 0) {
-      await prisma.application.updateMany({
-        where: { userId, collegeId: { in: staleCollegeIds } },
-        data: { roundType: "RD", deadlineAt: null },
+
+    const byCollege = new Map<string, (typeof existing)[number]>();
+    const duplicateIds: string[] = [];
+    for (const d of existing) {
+      if (!d.collegeId) continue;
+      if (byCollege.has(d.collegeId)) {
+        duplicateIds.push(d.id);
+      } else {
+        byCollege.set(d.collegeId, d);
+      }
+    }
+    if (duplicateIds.length > 0) {
+      await tx.deadline.deleteMany({
+        where: { id: { in: duplicateIds }, userId },
       });
     }
-  }
+
+    const wanted = new Set<string>();
+
+    for (const entry of entries) {
+      if (!entry.round) {
+        await tx.application.updateMany({
+          where: { userId, collegeId: entry.collegeId },
+          data: { roundType: "RD", deadlineAt: null },
+        });
+        continue;
+      }
+      wanted.add(entry.collegeId);
+      const resolved = resolveRoundDeadline(
+        entry.round.deadlineAt,
+        entry.round.timeRule,
+        entry.round.collegeTimeZone,
+        studentTimeZone,
+      );
+      const title = `${entry.college.name} — ${entry.round.name}`;
+      const current = byCollege.get(entry.collegeId);
+
+      if (!current) {
+        const created = await tx.deadline.create({
+          data: {
+            userId,
+            collegeId: entry.collegeId,
+            title,
+            category: "application",
+            dueAt: resolved.at,
+            timeRule: entry.round.timeRule,
+            sourceTimeZone: resolved.effectiveTimeZone,
+          },
+        });
+        await replaceReminders(created.id, userId, resolved.at, tx);
+      } else if (
+        current.dueAt.getTime() !== resolved.at.getTime() ||
+        current.title !== title ||
+        current.timeRule !== entry.round.timeRule ||
+        current.sourceTimeZone !== resolved.effectiveTimeZone
+      ) {
+        await tx.deadline.update({
+          where: { id: current.id },
+          data: {
+            title,
+            dueAt: resolved.at,
+            timeRule: entry.round.timeRule,
+            sourceTimeZone: resolved.effectiveTimeZone,
+          },
+        });
+        await replaceReminders(current.id, userId, resolved.at, tx);
+      }
+
+      await tx.application.updateMany({
+        where: { userId, collegeId: entry.collegeId },
+        data: {
+          roundType: entry.round.roundType,
+          deadlineAt: resolved.at,
+        },
+      });
+    }
+
+    const stale = existing.filter((d) => !d.collegeId || !wanted.has(d.collegeId));
+    if (stale.length > 0) {
+      const staleCollegeIds = stale
+        .map((d) => d.collegeId)
+        .filter((id): id is string => Boolean(id));
+      await tx.deadline.deleteMany({
+        where: { id: { in: stale.map((d) => d.id) }, userId },
+      });
+      if (staleCollegeIds.length > 0) {
+        await tx.application.updateMany({
+          where: { userId, collegeId: { in: staleCollegeIds } },
+          data: { roundType: "RD", deadlineAt: null },
+        });
+      }
+    }
+  });
 }
 
 export async function syncApplicationDeadlinesForUser(userId: string) {

@@ -62,7 +62,7 @@ export default async function ExploreCollegesPage() {
       meetsFullNeedIntl: c.aid?.meetsFullNeedIntl ?? false,
       meritAidIntl: c.aid?.meritAidIntl ?? false,
       isfaaAccepted: c.aid?.isfaaAccepted ?? false,
-      fitCategory: fit?.category ?? null,
+      fitCategory: eligible ? fit?.category ?? null : null,
       fitPrompt: fit?.prompt ?? null,
     };
   });

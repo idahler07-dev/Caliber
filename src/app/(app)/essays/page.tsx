@@ -3,6 +3,7 @@ import { EssayLibrary, type EssayRow } from "@/components/essays/essay-library";
 import { prisma } from "@/lib/db";
 import { libraryEssays } from "@/server/essays";
 import { requireCurrentUser } from "@/server/session";
+import { safeTimeZone } from "@/lib/deadlines";
 import { formatInTimeZone } from "date-fns-tz";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export const metadata = { title: "Essays" };
 
 export default async function EssaysPage() {
   const user = await requireCurrentUser("/essays");
-  const tz = user.timeZone || "UTC";
+  const tz = safeTimeZone(user.timeZone, "UTC");
   const [rows, entries] = await Promise.all([
     libraryEssays(user.id),
     prisma.listEntry.findMany({

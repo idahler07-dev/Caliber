@@ -46,7 +46,11 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
   /* Official prompts carry their own limit; only a custom prompt asks for one. */
   const preset = picked ? picked.wordLimit : (groups[0]?.prompts[0]?.wordLimit ?? null);
   const custom = preset == null;
-  const limit = custom ? (/^\d{2,4}$/.test(limitRaw.trim()) ? Number(limitRaw) : null) : preset;
+  const limit = custom
+    ? /^\d{2,4}$/.test(limitRaw.trim()) && Number(limitRaw) > 0
+      ? Number(limitRaw)
+      : null
+    : preset;
   const over = limit != null && words > limit;
 
   function pickPrompt(key: string) {
@@ -71,6 +75,18 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
   }
 
   const result = React.useMemo(() => gradeEssayRubric(content, type, limit), [content, type, limit]);
+  const priorityDims = React.useMemo(() => {
+    const remaining = new Set(result.priorities);
+    const matched: { name: string; tip: string }[] = [];
+    for (const d of result.dimensions) {
+      if (remaining.has(d.tip)) {
+        matched.push({ name: d.name, tip: d.tip });
+        remaining.delete(d.tip);
+      }
+    }
+    return matched;
+  }, [result.dimensions, result.priorities]);
+  const priorityNames = React.useMemo(() => new Set(priorityDims.map((p) => p.name)), [priorityDims]);
   const ready = words >= 40;
 
   return (
@@ -90,6 +106,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
                   onChange={(e) => {
                     setSource(e.target.value as Source);
                     setPromptKey("");
+                    setType("Personal Statement");
                   }}
                 >
                   {SOURCES.map((o) => (
@@ -222,16 +239,16 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
                         style={{ width: ready ? `${100 * score / max}%` : "0%" }}
                       />
                     </div>
-                    {ready && !result.priorities.includes(tip) && <p className="text-label leading-5 text-ink-2">{tip}</p>}
+                    {ready && !priorityNames.has(name) && <p className="text-label leading-5 text-ink-2">{tip}</p>}
                   </li>
                 ))}
               </ul>
             </details>
-            {ready && result.priorities.length > 0 && (
+            {ready && priorityDims.length > 0 && (
               <div className="mt-5 border-t border-line pt-4">
                 <h3 className="text-body-sm font-semibold">Work on next</h3>
                 <ol className="mt-2 list-decimal space-y-2 pl-5 text-body-sm text-ink-2">
-                  {result.priorities.map(tip => <li key={tip}>{tip}</li>)}
+                  {priorityDims.map(({ name, tip }) => <li key={name}>{tip}</li>)}
                 </ol>
               </div>
             )}

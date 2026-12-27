@@ -16,14 +16,14 @@ import { calConfigured, complete } from "./provider";
 
 /** Monthly spend ceiling in USD; when reached, Cal drops to basic mode for everyone. */
 export function monthlyBudgetMicro(): number {
-  const usd = Number(process.env.CAL_MONTHLY_BUDGET_USD ?? "100");
-  return Math.round((Number.isFinite(usd) ? usd : 100) * 1_000_000);
+  const usd = Number(process.env.CAL_MONTHLY_BUDGET_USD?.trim() || "100");
+  return Math.round((Number.isFinite(usd) && usd > 0 ? usd : 100) * 1_000_000);
 }
 
 /** Per-user monthly AI spend ceiling in USD; guards against a single user exhausting the pool. */
 export function userMonthlyBudgetMicro(): number {
-  const usd = Number(process.env.CAL_USER_MONTHLY_BUDGET_USD ?? "5");
-  return Math.round((Number.isFinite(usd) ? usd : 5) * 1_000_000);
+  const usd = Number(process.env.CAL_USER_MONTHLY_BUDGET_USD?.trim() || "5");
+  return Math.round((Number.isFinite(usd) && usd > 0 ? usd : 5) * 1_000_000);
 }
 
 export async function monthSpendMicro(): Promise<number> {
@@ -43,10 +43,11 @@ export async function userMonthSpendMicro(userId: string): Promise<number> {
 }
 
 async function recordUsage(userId: string, model: string, inTok: number, outTok: number) {
+  const period = monthKey();
   const cost = costMicroUsd(model, inTok, outTok);
   await prisma.calUsage.upsert({
-    where: { userId_periodKey_model: { userId, periodKey: monthKey(), model } },
-    create: { userId, periodKey: monthKey(), model, inputTokens: inTok, outputTokens: outTok, costMicroUsd: cost, requestCount: 1 },
+    where: { userId_periodKey_model: { userId, periodKey: period, model } },
+    create: { userId, periodKey: period, model, inputTokens: inTok, outputTokens: outTok, costMicroUsd: cost, requestCount: 1 },
     update: {
       inputTokens: { increment: inTok },
       outputTokens: { increment: outTok },
@@ -58,8 +59,9 @@ async function recordUsage(userId: string, model: string, inTok: number, outTok:
 
 /** Messages sent today, counted in the RateLimit table (atomic per key). */
 async function bumpDaily(userId: string, cap: number): Promise<{ ok: boolean; used: number }> {
-  const key = `cal-day:${userId}:${dayKey()}`;
-  const resetAt = new Date(`${dayKey()}T23:59:59.999Z`);
+  const day = dayKey();
+  const key = `cal-day:${userId}:${day}`;
+  const resetAt = new Date(`${day}T23:59:59.999Z`);
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`rl:${key}`}::text))`;
     const row = await tx.rateLimit.findUnique({ where: { key } });
@@ -103,7 +105,7 @@ export type CalReply =
       /** Present when the message was a command Cal carried out (issue #57). */
       actions?: CalActionResult[];
     }
-  | { ok: false; error: "cap" | "empty"; left: number };
+  | { ok: false; error: "cap" | "empty" | "aborted"; left: number };
 
 /** A stored message; assistant turns may carry the actions Cal took, so links survive a reload. */
 type StoredMessage = CalChatMessage & { actions?: CalActionResult[] };
@@ -117,6 +119,7 @@ function cleanHistory(raw: unknown): StoredMessage[] {
 export async function chat(
   userId: string,
   input: { message: string; conversationId?: string | null; contextPath?: string | null },
+  signal?: AbortSignal,
 ): Promise<CalReply> {
   const message = input.message.trim();
   if (!message) return { ok: false, error: "empty", left: 0 };
@@ -141,6 +144,7 @@ export async function chat(
   if (isEssayWritingRequest(message)) {
     reply = ESSAY_REFUSAL;
   } else if (action) {
+    if (signal?.aborted) return { ok: false, error: "aborted", left };
     // A clear command: do it and confirm in plain words. No model call needed.
     const result = await executeCalAction(userId, action);
     actions = [result];
@@ -151,6 +155,7 @@ export async function chat(
       (await userMonthSpendMicro(userId)) >= userMonthlyBudgetMicro();
     const useAi = calConfigured() && !overBudget;
     if (useAi) {
+      if (signal?.aborted) return { ok: false, error: "aborted", left };
       const day = await bumpDaily(userId, cap);
       if (!day.ok) return { ok: false, error: "cap", left: 0 };
       left = Math.max(0, cap - day.used);
@@ -161,8 +166,16 @@ export async function chat(
             model: CAL_MODELS.fast,
             system: CAL_SYSTEM + (input.contextPath ? `\nThe student is on the page: ${input.contextPath.slice(0, 80)}.` : ""),
             messages: trimHistory([...history, { role: "user", content: message }]),
+            signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30_000)]) : undefined,
           })
         : null;
+    if (signal?.aborted) {
+      if (useAi) {
+        await refundDaily(userId);
+        left = Math.min(cap, left + 1);
+      }
+      return { ok: false, error: "aborted", left };
+    }
     if (result) {
       reply = result.text;
       mode = "ai";
@@ -175,6 +188,8 @@ export async function chat(
       reply = offlineAnswer(message);
     }
   }
+
+  if (signal?.aborted) return { ok: false, error: "aborted", left };
 
   const convoId = convo?.id ?? null;
   const saved = await prisma.$transaction(async (tx) => {

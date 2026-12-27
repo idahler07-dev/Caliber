@@ -2,7 +2,7 @@
 
 /* Bluebook's break screen and finished screen, matched to the captures in
    caliber-design/references/bluebook/break-and-finished-screens.png. */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import "./bluebook.css";
 import { bbFonts } from "./fonts";
@@ -20,15 +20,20 @@ export function BluebookBreakScreen({
   studentName?: string;
   onResume: () => void;
 }) {
-  const [endsAt] = useState(() => Date.now() + seconds * 1000);
-  const [left, setLeft] = useState(seconds);
+  const safeSeconds = Math.max(0, Math.floor(seconds));
+  const [endsAt] = useState(() => Date.now() + safeSeconds * 1000);
+  const [left, setLeft] = useState(safeSeconds);
+  const resumedRef = useRef(false);
   useEffect(() => {
     const id = window.setInterval(() => setLeft(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))), 250);
     return () => window.clearInterval(id);
   }, [endsAt]);
   // Practice: the break ends by itself when the clock runs out, as on test day
   useEffect(() => {
-    if (left === 0) onResume();
+    if (left <= 0 && !resumedRef.current) {
+      resumedRef.current = true;
+      onResume();
+    }
   }, [left, onResume]);
 
   return (
