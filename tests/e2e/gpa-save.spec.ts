@@ -44,6 +44,7 @@ test("GPA converter keeps edits when switching scales", async ({ page }) => {
   await page.goto("/tools/gpa-converter?scale=GPA_5&grade=4.5");
   const field = page.locator("#gpa-raw-input");
   const scale = page.getByRole("button", { name: /^Scale:/ });
+  await expect(field).toHaveValue("4.5");
   await field.fill("4,8");
   await expect(page.getByTestId("gpa-result")).toContainText("3.84");
   await scale.click();

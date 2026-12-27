@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/controls";
 import { CollegeLogo } from "@/components/ui/data";
 import { CheckCircle, Info, Minus, Plus } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/overlays";
-import { ToolIcon } from "@/components/icons/CaliberIcons";
+import { ConverterArt } from "./converter-art";
 import {
   ENGLISH_TESTS,
   checkMinimum,
@@ -61,42 +61,6 @@ function Segmented<T extends string>({ label, value, options, onChange }: {
         </label>
       ))}
     </div>
-  );
-}
-
-function Voices({ active }: { active: boolean }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 176 128" className="w-[24%] max-w-24 shrink-0">
-      <defs>
-        <linearGradient id="voices-back" x2=".35" y2="1">
-          <stop stopColor="#54504b" />
-          <stop offset="1" stopColor="#242321" />
-        </linearGradient>
-        <linearGradient id="voices-front" x2=".25" y2="1">
-          <stop stopColor="#ff9840" />
-          <stop offset="1" stopColor="var(--brand)" />
-        </linearGradient>
-        <path id="voice-reply" d="M99 12h47q20 0 20 20v21q0 15-14 19v11q0 6-5 3l-18-13H99q-20 0-20-20V32q0-20 20-20Z" />
-        <path id="voice-main" d="M32 28h54q24 0 24 24v22q0 22-24 22H52l-20 14q-6 4-6-3V95Q8 92 8 74V52q0-24 24-24Z" />
-      </defs>
-      <ellipse cx="82" cy="118" rx="59" ry="5" fill="var(--ink)" opacity=".07" />
-      <g transform="rotate(8 123 43)">
-        <use href="#voice-reply" y="6" fill="var(--ink)" />
-        <use href="#voice-reply" fill="url(#voices-back)" />
-        <path d="M116 42v3m10-10v17m10-24v30m10-20v10" stroke="white" strokeWidth="5" strokeLinecap="round" />
-      </g>
-      <g transform="rotate(-7 59 64)">
-        <use href="#voice-main" y="7" fill="var(--brand-deep)" />
-        <use href="#voice-main" fill="url(#voices-front)" />
-        <path d="M17 51q0-15 16-15h40" fill="none" stroke="white" strokeOpacity=".34" strokeWidth="4" strokeLinecap="round" />
-        {[35, 59, 83].map((x, i) => (
-          <g key={x} opacity={active ? 1 : 0.45} className="motion-safe:transition-opacity" style={{ transitionDelay: i * 60 + "ms" }}>
-            <circle cx={x} cy="66" r="8" fill="var(--brand-deep)" opacity=".6" />
-            <circle cx={x} cy="63" r="8" fill="white" />
-          </g>
-        ))}
-      </g>
-    </svg>
   );
 }
 
@@ -283,7 +247,7 @@ export function EnglishConverter({ colleges, isSignedIn, initialTest }: {
                 </Tooltip>
               )}
               <div className="flex-1" />
-              <Voices active={Boolean(result)} />
+              <ConverterArt name="english" active={Boolean(result)} />
             </div>
             <div role="status" aria-atomic="true">
               <dl className="mt-2 divide-y divide-line">
@@ -351,8 +315,8 @@ export function EnglishConverter({ colleges, isSignedIn, initialTest }: {
             { href: "/tools/essay-grader", icon: "essay", title: "Essay grader" },
             { href: "/free-sat-test", icon: "sat-check", title: "SAT check" },
           ] as const).map(({ href, icon, title }) => (
-            <Link key={href} href={href} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 text-body-sm font-medium hover:bg-surface-2 lg:flex-row lg:items-center">
-              <ToolIcon name={icon} size="sm" />
+            <Link key={href} href={href} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 text-body-sm font-semibold tracking-tight transition-colors hover:bg-surface-2 lg:flex-row lg:items-center">
+              <ConverterArt name={icon} small />
               {title}
             </Link>
           ))}

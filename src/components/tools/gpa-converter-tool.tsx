@@ -7,7 +7,7 @@ import { ChevronRight } from "@/components/ui/icons";
 import type { GradeScale } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/controls";
-import { ToolIcon } from "@/components/icons/CaliberIcons";
+import { ConverterArt } from "./converter-art";
 import { PickMenu } from "@/components/tools/pick-menu";
 import { useUrlState } from "@/lib/use-url-state";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
@@ -44,45 +44,6 @@ const MORE_TOOLS = [
   { href: "/tools/essay-grader", icon: "essay", title: "Essay grader" },
   { href: "/free-sat-test", icon: "sat-check", title: "SAT check" },
 ] as const;
-
-function BalanceScales() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 240 194" className="pointer-events-none w-[42%] max-w-48 shrink-0">
-      <defs>
-        <linearGradient id="gpa-steel" x2=".25" y2="1">
-          <stop stopColor="#53504b" />
-          <stop offset="1" stopColor="#242321" />
-        </linearGradient>
-        <linearGradient id="gpa-enamel" x2=".25" y2="1">
-          <stop stopColor="#ff9840" />
-          <stop offset="1" stopColor="var(--brand)" />
-        </linearGradient>
-        <path id="gpa-pan" d="M-39 110h78q6 0 4 7c-10 34-76 34-86 0q-2-7 4-7Z" />
-      </defs>
-      <ellipse cx="120" cy="180" rx="78" ry="7" fill="var(--ink)" opacity=".08" />
-      <g fill="url(#gpa-steel)">
-        <rect x="109" y="9" width="22" height="161" rx="11" />
-        <path d="M94 167q15-6 15-31h22q0 25 15 31Z" />
-        <rect x="65" y="161" width="110" height="20" rx="10" fill="var(--ink)" />
-        <rect x="65" y="157" width="110" height="18" rx="9" />
-        {[50, 190].map((x) => (
-          <g key={x} transform={`translate(${x} 0)`}>
-            <path d="M-32 112 0 39l32 73" stroke="#383633" strokeWidth="8" strokeLinejoin="round" fill="none" />
-            <use href="#gpa-pan" y="6" fill="var(--brand-deep)" />
-            <use href="#gpa-pan" fill="url(#gpa-enamel)" />
-            <path d="M-33 116h55" stroke="white" strokeOpacity=".38" strokeWidth="4" strokeLinecap="round" />
-          </g>
-        ))}
-        <rect x="32" y="32" width="176" height="18" rx="9" fill="var(--ink)" />
-        <rect x="32" y="28" width="176" height="17" rx="8.5" />
-        <circle cx="120" cy="39" r="24" />
-        <circle cx="120" cy="41" r="15" fill="var(--brand-deep)" />
-        <circle cx="120" cy="37" r="15" fill="url(#gpa-enamel)" />
-        <path d="M112 35q1-6 8-7" fill="none" stroke="white" strokeOpacity=".45" strokeWidth="4" strokeLinecap="round" />
-      </g>
-    </svg>
-  );
-}
 
 export function GpaConverterTool({
   colleges,
@@ -194,7 +155,7 @@ export function GpaConverterTool({
                 {converted === null ? "Enter a valid grade" : "Estimate on a 4.0 scale"}
               </p>
             </div>
-            <BalanceScales />
+            <ConverterArt name="gpa" />
           </div>
         </div>
 
@@ -246,8 +207,8 @@ export function GpaConverterTool({
         <h2 className="mb-3 text-title font-semibold tracking-tight">More free tools</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {MORE_TOOLS.map(({ href, icon, title }) => (
-            <Link key={href} href={href} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 text-body-sm font-medium hover:bg-surface-2 lg:flex-row lg:items-center">
-              <ToolIcon name={icon} size="sm" />
+            <Link key={href} href={href} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 text-body-sm font-semibold tracking-tight transition-colors hover:bg-surface-2 lg:flex-row lg:items-center">
+              <ConverterArt name={icon} small />
               {title}
             </Link>
           ))}
