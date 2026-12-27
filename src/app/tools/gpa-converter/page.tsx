@@ -29,17 +29,7 @@ export default async function GpaConverterPage() {
     id: c.id,
     slug: c.slug,
     name: c.name,
-    shortName: c.shortName,
-    city: c.city,
-    state: c.state,
-    admitRate: c.admitRate,
-    sat25: c.sat25,
-    sat75: c.sat75,
     gpaAvg: c.gpaAvg,
-    costOfAttendance: c.costOfAttendance,
-    testPolicy: c.testPolicy,
-    meetsFullNeedIntl: c.aid?.meetsFullNeedIntl ?? false,
-    isfaaAccepted: c.aid?.isfaaAccepted ?? false,
   }));
 
   const isSignedInOnboarded = Boolean(
@@ -47,7 +37,6 @@ export default async function GpaConverterPage() {
   );
 
   if (isSignedInOnboarded && user) {
-
     return (
       <AppShell
         user={{
@@ -57,7 +46,7 @@ export default async function GpaConverterPage() {
           profilePercent: await profileStrength(user),
         }}
       >
-        <GpaConverterTool colleges={colleges} isSignedIn />
+        <GpaConverterTool colleges={colleges} canSave />
       </AppShell>
     );
   }
@@ -66,7 +55,7 @@ export default async function GpaConverterPage() {
     <div className="min-h-screen bg-background text-ink">
       <PublicHeader />
       <main className="mx-auto max-w-[1120px] px-4 pb-16 sm:px-6 lg:px-8">
-        <GpaConverterTool colleges={colleges} isSignedIn={Boolean(user)} />
+        <GpaConverterTool colleges={colleges} canSave={false} />
       </main>
       <PublicFooter />
     </div>
