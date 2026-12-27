@@ -2,7 +2,7 @@
 
 /* Caliber's own practice-test interface. Runs on this device only: no scores are saved.
    /mock/full runs Reading and Writing, a 10-minute break, then Math. */
-import { use, useCallback, useState } from "react";
+import { use, useCallback, useState, useSyncExternalStore } from "react";
 import { notFound } from "next/navigation";
 import { BluebookExamShell } from "@/components/bluebook/BluebookExamShell";
 import type { BluebookModule } from "@/components/bluebook/types";
@@ -35,7 +35,7 @@ const RW_MODULE: BluebookModule = {
       number: 2,
       passage:
         "Although urban planners long assumed that adding highway lanes permanently reduces traffic congestion, empirical studies across dozens of metropolitan areas show that expanded capacity quickly attracts additional drivers—a phenomenon known as induced demand.",
-      stem: "Which choice best describes the function of the underlined phrase 'induced demand' in the text?",
+      stem: "Which choice best describes the function of the phrase 'induced demand' in the text?",
       options: [
         { key: "A", text: "It names the mechanism that explains why wider highways rarely stay uncongested." },
         { key: "B", text: "It introduces an exception to the pattern observed by urban planners." },
@@ -103,8 +103,11 @@ const FLOWS: Record<string, BluebookModule[]> = {
 
 const BREAK_SECONDS = 10 * 60;
 
+const subscribeHydration = () => () => {};
+
 export default function MockPage({ params }: { params: Promise<{ testId: string }> }) {
   const { testId } = use(params);
+  const hydrated = useSyncExternalStore(subscribeHydration, () => true, () => false);
   const flow = FLOWS[testId];
   const [step, setStep] = useState(0);
   const [onBreak, setOnBreak] = useState(false);
@@ -135,7 +138,7 @@ export default function MockPage({ params }: { params: Promise<{ testId: string 
     setStep(after);
   };
   return (
-    <>
+    <div inert={!hydrated} className={mod.isMath ? undefined : "bb-mock-reading"}>
       <BluebookExamShell
         key={mod.id}
         module={mod}
@@ -147,6 +150,6 @@ export default function MockPage({ params }: { params: Promise<{ testId: string 
         submitLabel="Next"
       />
       {mod.isMath && calc ? <DesmosWindow exam onClose={() => setCalc(false)} /> : null}
-    </>
+    </div>
   );
 }

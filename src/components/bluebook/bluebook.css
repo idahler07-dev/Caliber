@@ -1700,3 +1700,25 @@ html:has(.bb-root) {
     right: auto;
   }
 }
+
+@media (max-width: 767px) {
+  .bb-mock-reading .bb-topbar {
+    padding-block: 6px 2px;
+  }
+
+  .bb-mock-reading .bb-tool-btn {
+    flex-direction: row;
+    gap: 6px;
+    min-width: 44px;
+    font-size: 13px;
+  }
+
+  .bb-mock-reading .bb-more-wrap {
+    margin-inline-start: auto;
+  }
+
+  .bb-mock-reading .bb-more-menu {
+    left: auto;
+    right: 16px;
+  }
+}
