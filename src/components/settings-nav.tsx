@@ -11,26 +11,25 @@ const TABS = [
   { href: "/settings/data", label: "Data" },
 ];
 
-/* Settings sub-nav: hairline tabs with an ink underline on the current one. Scrolls sideways on phones. */
 export function SettingsNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Settings" className="no-scrollbar -mx-4 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0">
-      <ul className="flex justify-between gap-2 sm:justify-start sm:gap-6">
+    <nav aria-label="Settings" className="-mx-3 min-w-0 border-b border-line md:mx-0 md:border-0">
+      <ul className="flex flex-wrap sm:justify-start md:flex-col md:gap-1">
         {TABS.map((t) => {
           const on = path === t.href;
           return (
-            <li key={t.href}>
+            <li key={t.href} className="grow sm:grow-0">
               <Link
                 href={t.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex h-11 items-center text-[13px] whitespace-nowrap sm:text-sm transition-colors",
-                  on ? "font-medium text-ink" : "text-ink-2 hover:text-ink",
+                  "relative flex min-h-11 min-w-11 items-center justify-center px-3 text-[13px] whitespace-nowrap transition-colors focus-visible:-outline-offset-2 sm:text-sm md:justify-start md:rounded-[12px]",
+                  on ? "font-medium text-ink md:bg-surface-2" : "text-ink-2 hover:text-ink md:hover:bg-subtle",
                 )}
               >
                 {t.label}
-                {on ? <span aria-hidden="true" className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink" /> : null}
+                {on ? <span aria-hidden="true" className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-ink md:hidden" /> : null}
               </Link>
             </li>
           );

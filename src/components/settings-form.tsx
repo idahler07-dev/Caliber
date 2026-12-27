@@ -1,10 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { Compass } from "@/components/ui/icons";
-import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/controls";
 import { SelectSheet, type SelectOption } from "@/components/ui/SelectSheet";
 
@@ -20,11 +18,11 @@ function offsetOf(zone: string, now: Date): string {
   }
 }
 
-function zoneOptions(): SelectOption<string>[] {
+function zoneOptions(initial: string, device: string): SelectOption<string>[] {
   const now = new Date();
   const all: string[] =
     typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : ["UTC"];
-  const zones = all.includes("UTC") ? all : ["UTC", ...all];
+  const zones = Array.from(new Set(["UTC", ...all, initial, device].filter(Boolean)));
   return zones.map((z) => {
     const city = z.split("/").pop()!.replace(/_/g, " ");
     const off = offsetOf(z, now);
@@ -32,7 +30,45 @@ function zoneOptions(): SelectOption<string>[] {
   });
 }
 
-/* General settings as one card: email, display name, time zone. */
+type Status = "idle" | "saving" | "saved" | "error" | "blank";
+
+function SaveStatus({ status }: { status: Status }) {
+  return (
+    <span role="status" className="text-sm text-ink-muted">
+      {status === "saving" ? "Saving…" : status === "saved" ? "Saved" : ""}
+    </span>
+  );
+}
+
+function SaveError({ field, retry }: { field: string; retry: () => void }) {
+  return (
+    <div role="alert" className="flex flex-wrap items-center gap-x-2 text-sm text-bad-ink">
+      Could not save {field}.
+      <button type="button" onClick={retry} className="min-h-11 min-w-11 font-medium underline underline-offset-4">
+        Retry
+      </button>
+    </div>
+  );
+}
+
+function useSaveStatus() {
+  const [status, setStatus] = React.useState<Status>("idle");
+  const revision = React.useRef(0);
+
+  React.useEffect(() => {
+    if (status !== "saved") return;
+    const timer = window.setTimeout(() => setStatus("idle"), 2000);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  function change(next: Status) {
+    setStatus(next);
+    return ++revision.current;
+  }
+
+  return { status, change, revision };
+}
+
 export function SettingsForm({
   email,
   initialName,
@@ -45,101 +81,132 @@ export function SettingsForm({
   const router = useRouter();
   const [name, setName] = React.useState(initialName);
   const [timeZone, setTimeZone] = React.useState(initialTimeZone || "UTC");
-  const [saving, setSaving] = React.useState(false);
-  const options = React.useMemo(zoneOptions, []);
-  const dirty = name.trim() !== initialName.trim() || timeZone !== initialTimeZone;
+  const [deviceZone, setDeviceZone] = React.useState("");
+  const options = React.useMemo(() => zoneOptions(initialTimeZone, deviceZone), [initialTimeZone, deviceZone]);
+  const nameSave = useSaveStatus();
+  const zoneSave = useSaveStatus();
+  const confirmed = React.useRef({ name: initialName.trim(), timeZone });
+  const queue = React.useRef(Promise.resolve());
+  const at = email.lastIndexOf("@") + 1;
 
-  function detect() {
-    try {
-      const z = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (z) setTimeZone(z);
-    } catch {
-      toast.error("Could not detect your time zone.");
-    }
-  }
+  React.useEffect(() => {
+    setDeviceZone(Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+  }, []);
 
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      const res = await fetch("/api/settings", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...(name.trim() ? { name: name.trim() } : {}), timeZone }),
-      });
-      if (!res.ok) {
-        toast.error("Could not save. Check the time zone and try again.");
+  // The API requires a zone even for name edits. Read the last successful
+  // zone when the write starts, after any earlier requests have settled.
+  function save(field: "name" | "timeZone", value: string) {
+    const state = field === "name" ? nameSave : zoneSave;
+    const revision = state.change("saving");
+    queue.current = queue.current.then(async () => {
+      if (confirmed.current[field] === value) {
+        if (state.revision.current === revision) state.change("idle");
         return;
       }
-      toast.success("Saved. Deadlines now show in your time zone.");
-      router.refresh();
-    } finally {
-      setSaving(false);
+      try {
+        const res = await fetch("/api/settings", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ timeZone: confirmed.current.timeZone, [field]: value }),
+        });
+        if (!res.ok) throw new Error("Settings update failed");
+        confirmed.current[field] = value;
+        if (state.revision.current === revision) state.change("saved");
+        router.refresh();
+      } catch {
+        if (state.revision.current === revision) state.change("error");
+      }
+    });
+  }
+
+  function saveName() {
+    const trimmed = name.trim();
+    setName(trimmed);
+    if (!trimmed) {
+      if (name || confirmed.current.name) nameSave.change("blank");
+      return;
     }
+    save("name", trimmed);
+  }
+
+  function selectZone(zone: string) {
+    setTimeZone(zone);
+    save("timeZone", zone);
   }
 
   return (
-    <form onSubmit={save} className="overflow-hidden rounded-[12px] border border-line bg-surface">
-      <dl className="divide-y divide-line">
-        <div className="grid gap-1.5 px-5 py-4 sm:grid-cols-[200px_1fr] sm:items-center">
-          <dt className="text-sm font-medium text-ink">Email</dt>
-          <dd className="min-w-0 text-sm break-all text-ink-2">{email}</dd>
-        </div>
-        <div className="grid gap-1.5 px-5 py-4 sm:grid-cols-[200px_1fr] sm:items-center">
-          <dt>
-            <Label htmlFor="settings-name">Display name</Label>
+    <>
+      <dl className="divide-y divide-line rounded-[20px] border border-line bg-surface px-4 sm:px-6">
+        <div className="py-5 sm:py-6">
+          <dt className="mb-2 flex items-center justify-between gap-2">
+            <Label htmlFor="settings-name" className="text-sm font-medium">Display name</Label>
+            <SaveStatus status={nameSave.status} />
           </dt>
           <dd>
             <Input
               id="settings-name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                nameSave.change("idle");
+              }}
+              onBlur={saveName}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur();
+              }}
+              aria-invalid={nameSave.status === "blank"}
+              aria-describedby={nameSave.status === "blank" ? "settings-name-error" : undefined}
               placeholder="Preferred name"
               maxLength={80}
-              className="max-w-md"
+              className="rounded-[12px] px-3.5 text-base md:h-11"
             />
+            {nameSave.status === "blank" && (
+              <p id="settings-name-error" role="alert" className="mt-2 text-sm text-bad-ink">Enter a display name.</p>
+            )}
+            {nameSave.status === "error" && <SaveError field="display name" retry={saveName} />}
           </dd>
         </div>
-        <div className="grid gap-1.5 px-5 py-4 sm:grid-cols-[200px_1fr] sm:items-start">
-          <dt className="pt-2.5">
+        <div className="py-5 sm:py-6">
+          <dt className="mb-1 text-sm font-medium text-ink">Email</dt>
+          <dd className="text-base text-ink-2 [overflow-wrap:anywhere]">{email.slice(0, at)}<wbr />{email.slice(at)}</dd>
+        </div>
+        <div className="py-5 sm:py-6">
+          <dt className="mb-2 flex items-center justify-between gap-2">
             <span className="text-sm font-medium text-ink">Time zone</span>
-            <span className="block text-[13px] text-muted-foreground">Deadlines and reminders</span>
+            <SaveStatus status={zoneSave.status} />
           </dt>
-          <dd className="flex max-w-md flex-col gap-2">
+          <dd>
             <SelectSheet
               label="Time zone"
               value={timeZone}
               options={options}
-              onChange={setTimeZone}
+              onChange={selectZone}
               searchable
               searchPlaceholder="City or UTC offset"
               data-testid="tz-select"
-              footer={
-                <button
-                  type="button"
-                  onClick={detect}
-                  className="flex min-h-11 w-full items-center gap-2 rounded-[8px] px-3 text-sm font-medium text-ink hover:bg-subtle"
-                >
-                  <Compass className="size-4" aria-hidden="true" />
-                  Detect automatically
-                </button>
-              }
+              className="h-11 rounded-[12px] px-3.5 text-base font-normal"
             />
-            <button
-              type="button"
-              onClick={detect}
-              className="hitbox-44 self-start text-[13px] text-ink-2 underline underline-offset-4 hover:text-ink"
-            >
-              Detect automatically
-            </button>
+            {zoneSave.status === "error" && <SaveError field="time zone" retry={() => selectZone(timeZone)} />}
+            {deviceZone && (
+              <button
+                type="button"
+                onClick={() => selectZone(deviceZone)}
+                className="mt-2 flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 text-left text-sm"
+              >
+                <span className="font-medium text-ink underline underline-offset-4">Use device time zone</span>
+                <span className="text-ink-muted [overflow-wrap:anywhere]">{deviceZone.replace(/_/g, " ")}</span>
+              </button>
+            )}
           </dd>
         </div>
       </dl>
-      <div className="flex justify-end border-t border-line bg-subtle px-5 py-3">
-        <Button type="submit" disabled={saving || !dirty} aria-busy={saving}>
-          {saving ? "Saving…" : "Save"}
-        </Button>
-      </div>
-    </form>
+      <button
+        type="button"
+        className="mt-4 min-h-12 w-full rounded-[16px] border border-line bg-surface px-4 text-left text-sm font-medium text-ink md:hidden"
+        onClick={() => void queue.current.then(() => signOut({ redirectTo: "/" }))}
+      >
+        Sign out
+      </button>
+    </>
   );
 }

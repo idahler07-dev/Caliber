@@ -89,12 +89,16 @@ test("plan page shows checkout as not open without Paddle config", async ({ page
   await page.goto("/settings/plan");
   // No Paddle config: no checkout button, a real waitlist toggle instead.
   await expect(page.getByRole("button", { name: /Get Plus/ })).toHaveCount(0);
-  const join = page.getByRole("button", { name: "Join the waitlist" });
-  await join.click();
-  await expect(page.getByRole("button", { name: /We.ll email you/ }).first()).toHaveAttribute("aria-pressed", "true");
-  await page.reload();
-  await expect(page.getByRole("button", { name: /We.ll email you/ }).first()).toBeVisible();
-  await page.getByRole("button", { name: /We.ll email you/ }).first().click();
-  await expect(page.getByRole("button", { name: "Join the waitlist" })).toBeVisible();
+  for (const name of ["Plus", "Season Pass"]) {
+    const card = page.getByRole("region", { name, exact: true });
+    const join = card.getByRole("button", { name: "Join the waitlist" });
+    const joined = card.getByRole("button", { name: /You.re on the list/i });
+    await join.click();
+    await expect(joined).toHaveAttribute("aria-pressed", "true");
+    await page.reload();
+    await expect(joined).toBeVisible();
+    await joined.click();
+    await expect(join).toHaveAttribute("aria-pressed", "false");
+  }
   await expect(page.getByTestId("checkout-note")).toContainText("not open yet");
 });
