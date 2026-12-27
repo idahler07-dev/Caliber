@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+  <defs>
+    <linearGradient id="post">
+      <stop stop-color="#838e9c"/><stop offset=".16" stop-color="#ced5de"/>
+      <stop offset=".34" stop-color="#f5f7fa"/><stop offset=".7" stop-color="#b3bdca"/>
+      <stop offset="1" stop-color="#657081"/>
+    </linearGradient>
+    <linearGradient id="orange" x2=".25" y2="1">
+      <stop stop-color="#ffac55"/><stop offset=".5" stop-color="#ff791a"/><stop offset="1" stop-color="#ee5907"/>
+    </linearGradient>
+    <linearGradient id="graphite" x2=".17" y2="1">
+      <stop stop-color="#586271"/><stop offset=".55" stop-color="#343d49"/><stop offset="1" stop-color="#1e2631"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#2d3745" stop-opacity=".24"/><stop offset="1" stop-color="#677481" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rivet" cx=".35" cy=".26" r=".76">
+      <stop stop-color="#fff"/><stop offset=".57" stop-color="#dfe4ec"/><stop offset="1" stop-color="#7e8792"/>
+    </radialGradient>
+    <path id="right" d="M76 32H176Q178 32 180 34L198 49Q201 51.5 198 54L180 69Q178 71 176 71H76Q71 71 71 66V37Q71 32 76 32Z"/>
+    <path id="left" d="M57 84H155Q160 84 160 89V118Q160 123 155 123H57Q55 123 53 121L35 106Q32 103.5 35 101L53 86Q55 84 57 84Z"/>
+    <g id="bolt">
+      <circle cy=".8" r="2.8" fill="#21262e" opacity=".4"/>
+      <circle r="2.5" fill="url(#rivet)"/>
+    </g>
+  </defs>
+  <ellipse cx="121" cy="161" rx="88" ry="9" fill="url(#shadow)"/>
+  <ellipse cx="120" cy="161" rx="33" ry="5" fill="url(#shadow)"/>
+  <rect x="113" y="13" width="14" height="149" rx="3" fill="url(#post)"/>
+  <rect x="111" y="12" width="18" height="7" rx="3" fill="url(#graphite)"/>
+  <path d="M114 13.5h11" stroke="#aeb8c4" stroke-linecap="round"/>
+  <path d="M113 67l14-2v16l-14-3zm0 52 14 1v14l-14-4z" fill="#253141" opacity=".26"/>
+  <g transform="rotate(-6 120 52)">
+    <use href="#right" y="3" fill="#bf4107"/>
+    <use href="#right" fill="url(#orange)"/>
+    <path d="M75 34H176L195 50" stroke="#ffca8c" stroke-linecap="round" fill="none"/>
+    <path d="M166 42l11 9.5-11 9.5" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <use href="#bolt" x="120" y="42"/><use href="#bolt" x="120" y="61"/>
+  </g>
+  <g transform="rotate(5 120 103)">
+    <use href="#left" y="3" fill="#121821"/>
+    <use href="#left" fill="url(#graphite)"/>
+    <path d="M38 101L56 86H155" stroke="#8692a0" stroke-linecap="round" fill="none"/>
+    <path d="M67 94l-11 9.5 11 9.5" stroke="#fafbff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <use href="#bolt" x="120" y="94"/><use href="#bolt" x="120" y="113"/>
+  </g>
+  <rect x="109" y="153" width="22" height="9" rx="2" fill="url(#graphite)"/>
+  <rect x="104" y="159" width="32" height="4" rx="2" fill="url(#graphite)"/>
+</svg>

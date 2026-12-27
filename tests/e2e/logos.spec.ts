@@ -23,10 +23,13 @@ test.describe("public", () => {
     }
   });
 
-  test("a missing page shows the search illustration", async ({ page }) => {
+  test("a missing page shows a signpost and both recovery links", async ({ page }) => {
     await page.goto("/no-such-page-here");
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-    await expectLoaded(page.locator('img[data-illustration="search"]'));
+    await expectLoaded(page.locator('img[data-illustration="signpost"]'));
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: "Go home" })).toHaveAttribute("href", "/");
+    await expect(main.getByRole("link", { name: "Explore colleges" })).toHaveAttribute("href", "/colleges/explore");
   });
 
   test("English converter names each scale in plain text, no maker logos", async ({ page }) => {

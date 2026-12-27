@@ -95,11 +95,25 @@ export function ErrorState({
   );
 }
 
+function subscribeToConnection(notify: () => void) {
+  window.addEventListener("online", notify);
+  window.addEventListener("offline", notify);
+  return () => {
+    window.removeEventListener("online", notify);
+    window.removeEventListener("offline", notify);
+  };
+}
+
 export function OfflineBanner() {
+  const offline = React.useSyncExternalStore(subscribeToConnection, () => !navigator.onLine, () => false);
   return (
-    <div role="status" className="flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 text-sm font-medium text-ink shadow-[inset_0_0_0_1px_var(--border)]">
-      <Offline className="size-4 shrink-0" aria-hidden="true" />
-      You're offline. Changes will save when you're back.
+    <div role="status" className="bg-warn-bg text-warn-ink">
+      {offline && (
+        <div className="mx-auto flex min-h-9 max-w-[1200px] items-center gap-2 px-5 py-1.5 text-body-sm md:px-6 xl:px-10">
+          <Offline className="size-4 shrink-0" aria-hidden="true" />
+          You’re offline. Changes may not save.
+        </div>
+      )}
     </div>
   );
 }
