@@ -27,3 +27,22 @@ test("every button has a 44 by 44 tap area", async ({ page }) => {
 // Need a test mailbox or a test-only code in CI first (TESTING.md).
 test.fixme("email code: sending, sent with 'Resend in 30 s', wrong code, expired code, too many tries", async () => {});
 test.fixme("code box moves to the next digit by itself and accepts paste", async () => {});
+
+test("the email step, code entry and return control fit small screens", async ({ page }) => {
+  await page.route("**/api/auth/otp/request", route => route.fulfill({ json: { ok: true, resendAfterSeconds: 30 } }));
+  // Exercise the layout without sending email or attempting a real sign-in.
+  await page.route("**/api/auth/callback/email", route => route.abort());
+  await page.goto("/login");
+  await expect(page).toHaveURL(/\/sign-in$/);
+  const email = page.getByLabel("Email address");
+  await email.fill("demo@caliber.example");
+  await page.getByRole("button", { name: /Continue with email/i }).click();
+  const code = page.getByLabel("6-digit code");
+  await expect(code).toBeVisible();
+  await code.fill("12345");
+  await expect(code).toHaveValue("12345");
+  const viewport = page.viewportSize()!;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+  await page.getByRole("button", { name: /Use another email/i }).click();
+  await expect(email).toBeVisible();
+});
