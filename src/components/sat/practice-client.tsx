@@ -104,7 +104,7 @@ export function PracticeClient({
   return (
     <SessionPanel
       title="Focus session"
-      art="goal"
+      art="layers"
       description={<span className="tabular-nums">Up to {setSize} questions · {skills.length ? skills.length === 1 ? SKILLS.find((s) => s.slug === skills[0])?.name : `${skills.length} skills` : "All skills"}</span>}
     >
       <section aria-label="Choose questions" className="grid grid-cols-2 gap-3 sm:gap-4">

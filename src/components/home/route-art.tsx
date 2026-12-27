@@ -1,20 +1,19 @@
 import styles from "./entrance.module.css";
+import { ink, orange } from "./art";
 
-// The arc starts just beyond Cal’s shadow.
+// The sheet crosses the mascot's baseline at (200, 182).
 export function RouteArt() {
   return (
     <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 500 220">
-      <ellipse cx="120" cy="182" rx="43" ry="5" fill="#000" opacity=".4" />
-      <g className={styles.trail}>
-        <path d="M181 165C262 192 343 115 302 100C265 86 262 164 385 73" fill="none" stroke="white" strokeLinecap="round" strokeWidth="4" />
-        <g fill="#202124" stroke="#ff792f" strokeWidth="5">
-          <circle cx="180" cy="165" r="7" />
-        </g>
-      </g>
-      <g className={styles.plane} strokeLinejoin="round" strokeWidth="3">
-        <path d="M349 53 455 19 418 105 389 76 373 95 373 67Z" fill="#fff" stroke="#fff" />
-        <path d="M373 67 455 19 389 76 373 95Z" fill="#ff6819" stroke="#ff6819" />
-        <path d="M389 76 455 19 418 105Z" fill="#ffac75" stroke="#ffac75" />
+      <path d="M0 220Q110 160 283 181T500 116V220Z" fill="#ffe0bd" />
+      <path d="M70 220Q170 192 304 196T500 161V220Z" fill="#ffc284" />
+      <ellipse cx="200" cy="182" rx="42" ry="5" fill={ink} opacity=".09" />
+      <path className={styles.trail} d="M327 110C234 137 238 177 305 174Q364 170 425 164Q377 164 305 170C248 172 255 140 327 110Z" fill={ink} />
+      <g className={styles.plane}>
+        <path d="M289 75 458 16 330 138 322 84Z" fill={ink} />
+        <path d="M289 75 458 16 397 115 354 97 330 88Z" fill={orange} />
+        <path d="M330 88 458 16 352 96 330 138Z" fill="#ffd5a4" />
+        <path d="M352 96 458 16 397 115Z" fill="#ff5800" />
       </g>
     </svg>
   );

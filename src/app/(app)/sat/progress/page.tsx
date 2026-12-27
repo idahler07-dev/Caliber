@@ -30,29 +30,18 @@ export default async function ProgressPage() {
     <div className="mx-auto max-w-[1000px] space-y-6 md:space-y-8">
       <PageHeader title="Progress" />
       {p.total > 0 ? (
-        <div data-testid="totals" className="grid grid-cols-3 divide-x divide-line rounded-[20px] border border-line bg-paper py-5 sm:py-7">
+        <dl data-testid="totals" className="grid grid-cols-3 divide-x divide-line rounded-[20px] border border-line bg-paper py-5 sm:py-7">
           {[
-            { label: "Answered", value: p.total, art: "layers" },
-            { label: "Correct", value: `${p.accuracy}%`, art: null },
-            { label: "Day streak", value: p.streak, art: "daily" },
-          ].map(({ label, value, art }) => (
-            <div key={label} className="flex flex-col-reverse items-center justify-center gap-2 sm:flex-row-reverse sm:gap-3">
-              <dl className="flex flex-col-reverse text-center sm:text-left">
-                <dt className="text-xs text-ink-2 sm:text-sm">{label}</dt>
-                <dd className="text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">{value}</dd>
-              </dl>
-              {art ? (
-                <Image src={`/review-art/${art}.svg`} width={400} height={240} alt="" className="h-10 w-auto sm:h-11 lg:h-14" />
-              ) : (
-                <svg viewBox="0 0 40 40" aria-hidden="true" className="size-10 sm:size-11 lg:size-14" fill="none" strokeWidth="4">
-                  <circle cx="20" cy="20" r="16" className="stroke-line" />
-                  <circle cx="20" cy="20" r="16" pathLength="100" strokeDasharray={`${p.accuracy} 100`} transform="rotate(-90 20 20)" className="stroke-brand" />
-                  <path d="m14 20 4 4 8-8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="stroke-ink" />
-                </svg>
-              )}
+            { label: "Answered", value: p.total },
+            { label: "Correct", value: `${p.accuracy}%` },
+            { label: "Day streak", value: p.streak },
+          ].map(({ label, value }) => (
+            <div key={label} className="flex flex-col-reverse gap-1 text-center">
+              <dt className="text-xs text-ink-2 sm:text-sm">{label}</dt>
+              <dd className="text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">{value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       ) : (
         <div data-testid="totals" className="flex items-center justify-between gap-2 rounded-[20px] border border-line bg-paper py-6 pl-5 md:py-8 md:pl-8">
           <div>
@@ -60,7 +49,7 @@ export default async function ProgressPage() {
             <p className="mt-2 text-sm text-ink-2">No questions answered yet.</p>
             <Button asChild className="mt-5 min-h-11"><Link href="/sat/practice">Start practice</Link></Button>
           </div>
-          <Image src="/review-art/bars.svg" alt="" width={400} height={240} className="h-auto w-[44%] max-w-64" />
+          <Image src="/review-art/layers.svg" alt="" width={400} height={240} className="h-auto w-[44%] max-w-64" />
         </div>
       )}
       <section aria-labelledby="by-skill" className="space-y-3">

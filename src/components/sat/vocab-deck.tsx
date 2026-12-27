@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Kbd, NativeSelect } from "@/components/ui/controls";
@@ -179,8 +180,9 @@ export function VocabDeck() {
       </div>
       {!card ? (
         <div className="rounded-[12px] bg-white shadow-[0_0_0_1px_var(--border)]">
+          <Image src="/review-art/cards.svg" width={400} height={240} alt="" className="mx-auto h-auto w-40 pt-6" />
           <EmptyState
-            art="book"
+            className="pt-0"
             title={statusFilter === "mastered" ? "No mastered words yet" : statusFilter === "learning" ? "Nothing marked to practice" : "No cards here"}
             line={statusFilter === "mastered" ? "Mark a word Got it and it moves here." : "Words you mark Still learning gather here for another look."}
             action={

@@ -46,7 +46,7 @@ function Dot({ on }: { on: boolean }) {
   );
 }
 
-export function BankTopics({ title, bankLabel, backHref, source, topics }: { title: string; bankLabel: string; backHref: string; source: BankSource; topics: BankTopic[] }) {
+export function BankTopics({ section, title, bankLabel, backHref, source, topics }: { section: "RW" | "MATH"; title: string; bankLabel: string; backHref: string; source: BankSource; topics: BankTopic[] }) {
   const reduce = useReducedMotion();
   const [selected, setSelected] = React.useState<string[]>([]);
   const [levels, setLevels] = React.useState<number[]>([]);
@@ -139,7 +139,7 @@ export function BankTopics({ title, bankLabel, backHref, source, topics }: { tit
             {topics.length} domains · {total.toLocaleString("en-US")} questions
           </p>
         </div>
-        <Image src="/review-art/layers.svg" width={400} height={240} alt="" className="hidden h-auto w-40 sm:block" />
+        <Image src={section === "MATH" ? "/review-art/calculator.svg" : "/review-art/layers.svg"} width={400} height={240} alt="" className="hidden h-auto w-40 sm:block" />
         <Link
           href={href(topics.map((t) => t.slug))}
           className="group inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-[14px] font-medium text-white no-underline transition-colors hover:bg-ink-2"
