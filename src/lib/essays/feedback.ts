@@ -98,10 +98,12 @@ export function localFeedback(
   }
 
   // Polish
-  if (opts.wordLimit && words > opts.wordLimit) {
-    comments.push({ group: "Polish", note: `${words - opts.wordLimit} words over the ${opts.wordLimit}-word limit. What can go without losing the main idea?` });
-  } else if (opts.wordLimit && words < opts.wordLimit * 0.6) {
-    comments.push({ group: "Polish", note: `You have used ${words} of ${opts.wordLimit} words. Is there a scene or reflection you skipped?` });
+  const wordLimit =
+    opts.wordLimit != null && Number.isFinite(opts.wordLimit) && opts.wordLimit > 0 ? opts.wordLimit : null;
+  if (wordLimit && words > wordLimit) {
+    comments.push({ group: "Polish", note: `${words - wordLimit} words over the ${wordLimit}-word limit. What can go without losing the main idea?` });
+  } else if (wordLimit && words < wordLimit * 0.6) {
+    comments.push({ group: "Polish", note: `You have used ${words} of ${wordLimit} words. Is there a scene or reflection you skipped?` });
   }
   if (/ {2,}/.test(content)) {
     comments.push({ group: "Polish", note: "There are double spaces. Some portals flag them." });
@@ -147,7 +149,8 @@ export type RubricResult = {
 /** Best guess at the essay type from its title and prompt; the student can change it. */
 export function inferEssayType(title: string, prompt: string): EssayType {
   const t = `${title} ${prompt}`.toLowerCase();
-  if (/\bwhy (us|this (college|university|school))\b|why do you want to (attend|go to|study at)|what (draws|attracts) you to|why are you interested in (attending|our)|\bwhy [a-z]+\?/.test(t)) return "Why Us";
+  const isWhySchoolTitle = /^[Ww]hy\s+(?!not\b|me\b|fail\b|try\b|care\b|wait\b|stop\b|now\b|here\b|then\b|this\b|that\b|Not\b|Me\b|Fail\b|Try\b|Care\b|Wait\b|Stop\b|Now\b|Here\b|Then\b|This\b|That\b)[A-Z][a-zA-Z&.-]*(?:\s+[A-Z][a-zA-Z&.-]*)*\??$/.test(title.trim());
+  if (isWhySchoolTitle || /\bwhy (us|this (college|university|school))\b|why do you want to (attend|go to|study at)|what (draws|attracts) you to|why are you interested in (attending|our)/.test(t)) return "Why Us";
   if (/\b(intended )?major\b|academic interests?|field of study|area of study|what (do|would) you (want|plan|like) to study/.test(t)) return "Why Major";
   if (/\bcommunit(y|ies)\b|\bbelong|diversity|identity|background/.test(t)) return "Community";
   if (/extracurricular|\bactivit(y|ies)\b|work experience|leadership/.test(t)) return "Extracurricular";
@@ -268,9 +271,10 @@ export function gradeEssayRubric(
   );
 
   // 6. Length and polish (10).
+  const safeLimit = wordLimit != null && Number.isFinite(wordLimit) && wordLimit > 0 ? wordLimit : null;
   let lengthScore: number;
-  if (wordLimit && wordLimit > 0) {
-    const r = words / wordLimit;
+  if (safeLimit) {
+    const r = words / safeLimit;
     lengthScore = r > 1 ? 0 : r >= 0.85 ? 6 : r >= 0.6 ? 4 : 2;
   } else {
     lengthScore = words >= 250 ? 6 : words >= 150 ? 4 : 2;
@@ -278,7 +282,7 @@ export function gradeEssayRubric(
   const repeated = sents.some((s, i) => i > 0 && s.toLowerCase() === sents[i - 1].toLowerCase());
   const polish = clamp(lengthScore + (/ {2,}/.test(content) ? 0 : 2) + (repeated ? 0 : 2), 10);
 
-  const over = wordLimit && words > wordLimit ? words - wordLimit : 0;
+  const over = safeLimit && words > safeLimit ? words - safeLimit : 0;
   const dimensions: RubricDimension[] = [
     { name: "Prompt fit", score: promptFit, max: 20, tip: promptFit >= 16 ? fit.good : fit.ask },
     {
@@ -322,11 +326,11 @@ export function gradeEssayRubric(
       score: polish,
       max: 10,
       tip: over
-        ? `${over} words over the ${wordLimit}-word limit. What can go without losing the main idea?`
+        ? `${over} words over the ${safeLimit}-word limit. What can go without losing the main idea?`
         : polish >= 8
           ? "Length and spacing look ready."
-          : wordLimit
-            ? `You have used ${words} of ${wordLimit} words. Is there a scene or a thought you skipped?`
+          : safeLimit
+            ? `You have used ${words} of ${safeLimit} words. Is there a scene or a thought you skipped?`
             : "Check the word limit for this prompt and use most of it.",
     },
   ];

@@ -19,6 +19,17 @@ const BLOCK_STRIP_TAGS = new Set([
   "noframes",
 ]);
 
+const RAWTEXT_STRIP_TAGS = new Set([
+  "script",
+  "style",
+  "iframe",
+  "noscript",
+  "noembed",
+  "noframes",
+]);
+
+const VOID_BLOCK_TAGS = new Set(["embed"]);
+
 const ALLOWED_TAGS: Record<string, string> = {
   // HTML text/layout
   p: "p",
@@ -410,6 +421,18 @@ export function sanitizeSatHtml(html: string): string {
   let skipDepth = 0;
 
   while (i < n) {
+    // HTML5 rawtext elements (<script>, <style>, <iframe>, etc.) do not nest and ignore quotes/< until matching close tag.
+    if (skipTag && RAWTEXT_STRIP_TAGS.has(skipTag)) {
+      const closeRe = new RegExp(`</${skipTag}(?=[\\s/>])[^>]*>`, "gi");
+      closeRe.lastIndex = i;
+      const cm = closeRe.exec(html);
+      if (!cm) break;
+      i = closeRe.lastIndex;
+      skipTag = null;
+      skipDepth = 0;
+      continue;
+    }
+
     const lt = html.indexOf("<", i);
     if (lt === -1) {
       if (!skipTag) out.push(html.slice(i));
@@ -419,8 +442,16 @@ export function sanitizeSatHtml(html: string): string {
       out.push(html.slice(i, lt));
     }
 
-    // HTML comments
+    // HTML comments (HTML5 abrupt-closing forms <!--> and <!--->)
     if (html.startsWith("<!--", lt)) {
+      if (html.startsWith("<!-->", lt)) {
+        i = lt + 5;
+        continue;
+      }
+      if (html.startsWith("<!--->", lt)) {
+        i = lt + 6;
+        continue;
+      }
       const end = html.indexOf("-->", lt + 4);
       i = end === -1 ? n : end + 3;
       continue;
@@ -442,22 +473,26 @@ export function sanitizeSatHtml(html: string): string {
     while (nameEnd < n && /[a-zA-Z0-9:_-]/.test(html[nameEnd]!)) nameEnd++;
     const tagLower = html.slice(nameStart, nameEnd).toLowerCase();
 
-    // Find closing '>' respecting quotes.
+    // Find closing '>' respecting quotes; abort if another '<' appears outside quotes (e.g. "<b</p>").
     let gt = nameEnd;
     let quote: string | null = null;
+    let aborted = false;
     while (gt < n) {
       const ch = html[gt]!;
       if (quote) {
         if (ch === quote) quote = null;
       } else if (ch === '"' || ch === "'") {
         quote = ch;
+      } else if (ch === "<") {
+        aborted = true;
+        break;
       } else if (ch === ">") {
         break;
       }
       gt++;
     }
-    if (gt >= n) {
-      // Unclosed tag: drop/escape cleanly.
+    if (aborted || gt >= n) {
+      // Unclosed tag: drop/escape cleanly without consuming the next tag.
       if (!skipTag) out.push("&lt;");
       i = lt + 1;
       continue;
@@ -468,7 +503,7 @@ export function sanitizeSatHtml(html: string): string {
     const trimmedAttrs = selfClosing ? rawAttrs.replace(/\/\s*$/, "") : rawAttrs;
     i = gt + 1;
 
-    // Inside a forbidden block tag (<script>, <style>, <foreignObject>, etc.)
+    // Inside a forbidden non-rawtext block tag (<foreignObject>, <template>, <object>)
     if (skipTag) {
       if (tagLower === skipTag) {
         if (isClose) {
@@ -477,7 +512,7 @@ export function sanitizeSatHtml(html: string): string {
             skipTag = null;
             skipDepth = 0;
           }
-        } else if (!selfClosing) {
+        } else if (!selfClosing && !VOID_BLOCK_TAGS.has(tagLower)) {
           skipDepth++;
         }
       }
@@ -485,7 +520,8 @@ export function sanitizeSatHtml(html: string): string {
     }
 
     if (!isClose && BLOCK_STRIP_TAGS.has(tagLower)) {
-      if (!selfClosing) {
+      if (!VOID_BLOCK_TAGS.has(tagLower)) {
+        // In HTML5, <script/>, <style/>, <iframe/>, etc. are not self-closing outside XML.
         skipTag = tagLower;
         skipDepth = 1;
       }
@@ -639,21 +675,40 @@ export function satHtmlToPlainText(
     opts?.omitFigures ? " " : ` [Table: ${tableToPlainText(tbl)}] `,
   );
   // Preserve MathML alttext descriptions.
-  s = s.replace(/<math\b[^>]*\balttext\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>[\s\S]*?<\/math>/gi, (_, a: string, b: string) => ` ${a || b} `);
+  s = s.replace(/<math\b[^>]*\balttext\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/math>/gi, (_, a: string | undefined, b: string | undefined, inner: string) => {
+    const label = (a ?? b ?? "").trim();
+    return label ? ` ${label} ` : inner;
+  });
   // Render remaining <mfrac> elements as num/den when alttext is missing.
   s = replaceMfrac(s);
   // Preserve SVG graph descriptions unless rendering a compact row preview.
-  s = s.replace(/<svg\b[^>]*\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>[\s\S]*?<\/svg>/gi, (_, a: string, b: string) =>
-    opts?.omitFigures ? " " : ` [Figure: ${a || b}] `,
-  );
+  s = s.replace(/<svg\b[^>]*\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>[\s\S]*?<\/svg>/gi, (_, a: string | undefined, b: string | undefined) => {
+    if (opts?.omitFigures) return " ";
+    const label = (a ?? b ?? "").trim();
+    return label ? ` [Figure: ${label}] ` : " [Figure] ";
+  });
   s = s.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, opts?.omitFigures ? " " : " [Figure] ");
   // Preserve base64 math image alt text.
-  s = s.replace(/<img\b[^>]*\balt\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi, (_, a: string, b: string) => ` ${a || b} `);
+  s = s.replace(/<img\b[^>]*\balt\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi, (_, a: string | undefined, b: string | undefined) => {
+    const label = (a ?? b ?? "").trim();
+    if (label) return ` ${label} `;
+    return opts?.omitFigures ? " " : " [image] ";
+  });
   s = s.replace(/<img\b[^>]*>/gi, opts?.omitFigures ? " " : " [image] ");
   s = s.replace(/<br\s*\/?>/gi, " ");
   s = s.replace(/<\/(?:p|div|li|tr)>/gi, " ");
-  // Strip real HTML/XML tags only, preserving math comparisons like "x < 5 and y > 2".
-  s = s.replace(/<\/?[a-zA-Z][a-zA-Z0-9:_-]*(?:\s[^>]*)?\/?>/g, "");
+  // Strip real HTML/XML tags only, preserving math comparisons like "x < 5 and y > 2" and "y<x and z>w".
+  s = s.replace(
+    /<\/?(?:[a-zA-Z][a-zA-Z0-9:_-]*)(?:\s+[a-zA-Z_:][a-zA-Z0-9_.:-]*\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)|\s+(?:hidden|disabled|checked|readonly|required|multiple|selected|autofocus|novalidate|open|controls|loop|muted|playsinline|defer|async|nomodule|ismap|reversed|nowrap))*\s*\/?>/g,
+    (tag) => {
+      const nameMatch = /^<\/?([a-zA-Z][a-zA-Z0-9:_-]*)/.exec(tag);
+      const name = nameMatch?.[1]?.toLowerCase() ?? "";
+      if (Object.prototype.hasOwnProperty.call(ALLOWED_TAGS, name) || BLOCK_STRIP_TAGS.has(name) || STRIP_EXTRA_TAGS.has(name)) {
+        return "";
+      }
+      return tag;
+    },
+  );
   s = decodeEntities(s).replace(/\s+/g, " ").trim();
   if (maxLen && s.length > maxLen) {
     const cut = s.slice(0, maxLen).replace(/\s+\S*$/, "").trim();
@@ -662,12 +717,27 @@ export function satHtmlToPlainText(
   return s;
 }
 
+const STRIP_EXTRA_TAGS = new Set([
+  "html", "head", "body", "a", "article", "section", "header", "footer", "nav", "aside", "main",
+  "h1", "h2", "h3", "h4", "h5", "h6", "pre", "code", "label", "form", "input", "button",
+  "select", "option", "textarea", "meta", "link", "base", "image", "feimage", "use", "set",
+  "animate", "animatetransform", "font", "center", "mark", "del", "ins", "abbr", "cite", "q",
+  "dl", "dt", "dd", "video", "audio", "source", "canvas",
+]);
+
 const BROKEN_PLACEHOLDER_TEXT = "[Figure/graph shown in College Board ID";
 
 function hasVisibleSatContent(fragment: string): boolean {
   if (!fragment) return false;
   const clean = isRichSatHtml(fragment) ? sanitizeSatHtml(fragment) : fragment;
-  if (/<(?:svg|img|math|table)(?=[\s/>])/i.test(clean)) return true;
+  if (/<img\b[^>]*\bsrc\s*=\s*"data:image\//i.test(clean)) return true;
+  if (/<svg\b[^>]*>[\s\S]*?<(?:path|circle|ellipse|rect|line|polyline|polygon|text)\b/i.test(clean)) return true;
+  if (/<svg\b[^>]*\baria-label\s*=\s*"[^"]*\S[^"]*"/i.test(clean)) return true;
+  if (/<math\b[^>]*\balttext\s*=\s*"[^"]*\S[^"]*"/i.test(clean)) return true;
+  if (/<table\b[^>]*>[\s\S]*?<\/table>/i.test(clean)) {
+    const tables = clean.match(/<table\b[^>]*>[\s\S]*?<\/table>/gi) ?? [];
+    if (tables.some((tbl) => tableToPlainText(tbl).length > 0)) return true;
+  }
   return satHtmlToPlainText(clean, undefined, { omitFigures: true }).length > 0;
 }
 

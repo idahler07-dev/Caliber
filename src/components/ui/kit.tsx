@@ -236,8 +236,12 @@ function SheetBody({ title, description, children, footer, onClose }: Omit<Overl
           <G d={CLOSE} />
         </button>
       </div>
-      {description ? <DialogPrimitive.Description className="-mt-2 px-5 pb-2 text-center text-body-sm text-ink-muted">{description}</DialogPrimitive.Description> : null}
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">{children}</div>
+      {description ? (
+        <DialogPrimitive.Description className="-mt-2 px-5 pb-2 text-center text-body-sm text-ink-muted">{description}</DialogPrimitive.Description>
+      ) : (
+        <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>
+      )}
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5" onPointerDownCapture={(e) => e.stopPropagation()}>{children}</div>
       {footer ? <div className="flex gap-2 border-t border-line-subtle px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] [&>*]:flex-1">{footer}</div> : null}
     </>
   );
@@ -278,7 +282,11 @@ export function Modal({ open, onOpenChange, title, description, children, footer
                 >
                   <div className="relative p-6 pr-14">
                     <DialogPrimitive.Title className="text-h3 text-ink">{title}</DialogPrimitive.Title>
-                    {description ? <DialogPrimitive.Description className="mt-2 text-body text-ink-muted">{description}</DialogPrimitive.Description> : null}
+                    {description ? (
+                      <DialogPrimitive.Description className="mt-2 text-body text-ink-muted">{description}</DialogPrimitive.Description>
+                    ) : (
+                      <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>
+                    )}
                     <DialogPrimitive.Close aria-label="Close" className="absolute top-4 right-4 grid size-8 place-items-center rounded-sm text-ink-2 hover:bg-surface-2">
                       <G d={CLOSE} />
                     </DialogPrimitive.Close>
@@ -335,7 +343,11 @@ export function Drawer({ open, onOpenChange, title, description, children, foote
                       <G d={CLOSE} />
                     </DialogPrimitive.Close>
                   </div>
-                  {description ? <DialogPrimitive.Description className="px-6 pt-4 text-body-sm text-ink-muted">{description}</DialogPrimitive.Description> : null}
+                  {description ? (
+                    <DialogPrimitive.Description className="px-6 pt-4 text-body-sm text-ink-muted">{description}</DialogPrimitive.Description>
+                  ) : (
+                    <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>
+                  )}
                   <div className="min-h-0 flex-1 overflow-y-auto p-6">{children}</div>
                   {footer ? <div className="flex justify-end gap-2 border-t border-line-subtle px-6 py-4">{footer}</div> : null}
                 </motion.div>
@@ -429,6 +441,9 @@ export function InlineError({ what, onRetry }: { what: string; onRetry?: () => v
 /* ---------- College logo (spec 11) ---------- */
 export function Logo({ name, shortName, src, size = 32, className }: { name: string; shortName?: string; src?: string | null; size?: 20 | 28 | 32 | 48 | 64; className?: string }) {
   const [broken, setBroken] = React.useState(false);
+  React.useEffect(() => {
+    setBroken(false);
+  }, [src]);
   const radius = size >= 64 ? 16 : size >= 48 ? 12 : 8;
   const pad = size >= 64 ? 8 : size >= 48 ? 6 : 3;
   const letter = (shortName ?? name).replace(/^(The)\s+/i, "").trim()[0]?.toUpperCase() ?? "";
@@ -510,7 +525,8 @@ export function ScoreRing({ value, max, label, size = 120, display }: { value: n
   const ref = React.useRef<SVGSVGElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const reduced = useReducedMotion();
-  const target = len * (1 - Math.max(0, Math.min(1, value / max)));
+  const ratio = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
+  const target = len * (1 - ratio);
   return (
     <div className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg ref={ref} width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
@@ -539,7 +555,11 @@ export function ScoreRing({ value, max, label, size = 120, display }: { value: n
 
 /* ---------- Range bar (spec 16): college middle 50% and the student ---------- */
 export function RangeBar({ low, high, you, min = 400, max = 1600, className }: { low: number; high: number; you?: number | null; min?: number; max?: number; className?: string }) {
-  const pct = (v: number) => `${((Math.max(min, Math.min(max, v)) - min) / (max - min)) * 100}%`;
+  const span = max - min;
+  const pctNum = (v: number) => (span > 0 ? ((Math.max(min, Math.min(max, v)) - min) / span) * 100 : 0);
+  const lowPct = pctNum(low);
+  const highPct = Math.max(lowPct, pctNum(high));
+  const pct = (v: number) => `${pctNum(v)}%`;
   return (
     <div className={cn("min-w-60", className)}>
       <div className="relative h-5">
@@ -550,7 +570,7 @@ export function RangeBar({ low, high, you, min = 400, max = 1600, className }: {
         ) : null}
       </div>
       <div className="relative mt-1 h-2 rounded-full bg-surface-2">
-        <span className="absolute inset-y-0 rounded-full bg-viz-5" style={{ left: pct(low), width: `calc(${pct(high)} - ${pct(low)})` }} />
+        <span className="absolute inset-y-0 rounded-full bg-viz-5" style={{ left: `${lowPct}%`, width: `${highPct - lowPct}%` }} />
         {you != null ? <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-action ring-2 ring-surface" style={{ left: pct(you) }} /> : null}
       </div>
       <div className="num mt-1.5 flex justify-between text-caption text-ink-muted">
@@ -588,7 +608,7 @@ export function BarChart({
             <span className="relative h-3 bg-[repeating-linear-gradient(90deg,var(--line-subtle)_0_2px,transparent_2px_6px)] bg-[length:100%_1px] bg-center bg-no-repeat">
               <motion.span
                 className={cn("absolute inset-y-0 left-0 origin-left rounded-r-[4px]", fill)}
-                style={{ width: `${(r.value / top) * 100}%` }}
+                style={{ width: `${top > 0 ? Math.max(0, Math.min(100, (r.value / top) * 100)) : 0}%` }}
                 initial={{ scaleX: reduced ? 1 : 0 }}
                 animate={{ scaleX: inView || reduced ? 1 : 0 }}
                 transition={{ duration: 0.6, ease: EASE_OUT, delay: i * 0.06 }}
@@ -635,20 +655,41 @@ export function SegmentedProgress({ states, label = "Progress" }: { states: ("to
 }
 
 /* ---------- Date tile (spec 17) ---------- */
-export function DateTile({ date, state = "normal" }: { date: Date; state?: "normal" | "soon" | "overdue" }) {
-  const mon = date.toLocaleString("en-US", { month: "short" }).toUpperCase();
+export function DateTile({ date, state = "normal", timeZone }: { date: Date; state?: "normal" | "soon" | "overdue"; timeZone?: string }) {
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+  const tz = timeZone ?? (mounted ? undefined : "UTC");
+  const mon = date.toLocaleString("en-US", { month: "short", timeZone: tz }).toUpperCase();
+  const day = date.toLocaleString("en-US", { day: "numeric", timeZone: tz });
+  const aria = date.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: tz });
   return (
-    <span className="inline-flex h-12 w-11 shrink-0 flex-col overflow-hidden rounded-md border border-line bg-surface md:h-[52px] md:w-12" aria-label={date.toLocaleDateString("en-US", { month: "long", day: "numeric" })}>
-      <span className={cn("grid h-4 place-items-center text-[11px] leading-4 font-semibold", state === "overdue" ? "bg-bad-bg text-bad-ink" : state === "soon" ? "bg-warn-bg text-warn-ink" : "bg-surface-2 text-ink-muted")}>{mon}</span>
-      <span className="num grid flex-1 place-items-center text-num-s text-ink">{date.getDate()}</span>
+    <span className="inline-flex h-12 w-11 shrink-0 flex-col overflow-hidden rounded-md border border-line bg-surface md:h-[52px] md:w-12" aria-label={aria} suppressHydrationWarning>
+      <span className={cn("grid h-4 place-items-center text-[11px] leading-4 font-semibold", state === "overdue" ? "bg-bad-bg text-bad-ink" : state === "soon" ? "bg-warn-bg text-warn-ink" : "bg-surface-2 text-ink-muted")} suppressHydrationWarning>{mon}</span>
+      <span className="num grid flex-1 place-items-center text-num-s text-ink" suppressHydrationWarning>{day}</span>
     </span>
   );
 }
 
 /* ---------- Countdown card (spec 17) ---------- */
-export function CountdownCard({ label, date, parts }: { label: string; date: Date; parts?: { done: number; total: number } }) {
-  const days = Math.max(0, Math.ceil((date.getTime() - Date.now()) / 86400000));
-  const when = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(date);
+export function CountdownCard({ label, date, parts, nowMs, timeZone }: { label: string; date: Date; parts?: { done: number; total: number }; nowMs?: number; timeZone?: string }) {
+  const [clientNow, setClientNow] = React.useState<number | null>(nowMs ?? null);
+  React.useEffect(() => {
+    if (nowMs == null) setClientNow(Date.now());
+  }, [nowMs]);
+  const refNow = nowMs ?? clientNow;
+  const days = refNow != null ? Math.max(0, Math.ceil((date.getTime() - refNow) / 86400000)) : 0;
+  const tz = timeZone ?? (refNow != null ? undefined : "UTC");
+  const when = new Intl.DateTimeFormat(refNow != null ? undefined : "en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: tz,
+  }).format(date);
+  const pct = parts && parts.total > 0 ? Math.max(0, Math.min(100, (parts.done / parts.total) * 100)) : 0;
   return (
     <div className="rounded-lg border border-line bg-surface p-5 md:p-6">
       <p className="text-body-sm text-ink-muted">{label}</p>
@@ -656,11 +697,11 @@ export function CountdownCard({ label, date, parts }: { label: string; date: Dat
         <CountUp to={days} className="text-num-xl text-ink" />
         <span className="text-h3 text-ink">{days === 1 ? "day" : "days"}</span>
       </p>
-      <p className="mt-2 text-body text-ink-2">{when} your time</p>
+      <p className="mt-2 text-body text-ink-2" suppressHydrationWarning>{when} your time</p>
       {parts ? (
         <div className="mt-4 flex flex-col gap-2">
           <div className="h-1.5 overflow-hidden rounded-full bg-surface-3">
-            <span className="block h-full rounded-full bg-ink" style={{ width: `${(parts.done / parts.total) * 100}%` }} />
+            <span className="block h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
           </div>
           <p className="num text-caption text-ink-muted">
             {parts.done} of {parts.total} parts ready

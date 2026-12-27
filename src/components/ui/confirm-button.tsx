@@ -94,8 +94,9 @@ export function ConfirmButton({
 
   // Replace the timers with your real request: set "loading", await it, then "done".
   const handle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (state !== "idle") return;
     onClick?.(e);
-    if (forced || state !== "idle" || (!kind && !loads)) return;
+    if (forced || (!kind && !loads)) return;
     if (loads && !kind) {
       // the arrow shoots ahead first, then the spinner while the next page loads
       setOwn("loading");

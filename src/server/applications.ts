@@ -63,26 +63,36 @@ export async function startApplication(userId: string, collegeId: string) {
       ).at
     : null;
 
-  const app = await prisma.application.create({
-    data: {
-      userId,
-      collegeId,
-      // The column can't be empty, so it is never read: the round is the one on the list entry.
-      ...(entry.round && { roundType: entry.round.roundType }),
-      deadlineAt: resolvedDeadlineAt,
-      platform: req?.platform ?? "COMMON_APP",
-      status: "PLANNING",
-      items: {
-        create: items.map((item, position) => ({
-          groupName: item.groupName,
-          title: item.title,
-          notes: item.notes ?? null,
-          position,
-        })),
+  try {
+    const app = await prisma.application.create({
+      data: {
+        userId,
+        collegeId,
+        // The column can't be empty, so it is never read: the round is the one on the list entry.
+        ...(entry.round && { roundType: entry.round.roundType }),
+        deadlineAt: resolvedDeadlineAt,
+        platform: req?.platform ?? "COMMON_APP",
+        status: "PLANNING",
+        items: {
+          create: items.map((item, position) => ({
+            groupName: item.groupName,
+            title: item.title,
+            notes: item.notes ?? null,
+            position,
+          })),
+        },
       },
-    },
-  });
-  return { ok: true as const, id: app.id, created: true };
+    });
+    return { ok: true as const, id: app.id, created: true };
+  } catch (err) {
+    if ((err as { code?: string })?.code === "P2002") {
+      const raced = await prisma.application.findUnique({
+        where: { userId_collegeId: { userId, collegeId } },
+      });
+      if (raced) return { ok: true as const, id: raced.id, created: false };
+    }
+    throw err;
+  }
 }
 
 export async function listApplications(userId: string) {
@@ -166,17 +176,18 @@ export async function setApplicationStatus(
     | "WAITLISTED"
     | "DEFERRED"
     | "REJECTED",
-) {
+): Promise<"ok" | "not_found" | "invalid_transition"> {
   const current = await prisma.application.findFirst({
     where: { id: applicationId, userId },
     select: { status: true },
   });
-  if (!current || !canMoveStatus(current.status, status)) return false;
+  if (!current) return "not_found";
+  if (!canMoveStatus(current.status, status)) return "invalid_transition";
   const res = await prisma.application.updateMany({
-    where: { id: applicationId, userId },
+    where: { id: applicationId, userId, status: current.status },
     data: { status },
   });
-  return res.count > 0;
+  return res.count > 0 ? "ok" : "invalid_transition";
 }
 
 export async function deleteApplication(userId: string, applicationId: string) {

@@ -64,7 +64,15 @@ export function AskCal({
   const wrap = React.useRef<HTMLDivElement>(null);
   const surface = React.useRef<HTMLDivElement>(null);
   const content = React.useRef<HTMLDivElement>(null);
+  const aliveRef = React.useRef(true);
   const busy = state !== "closed" && state !== "open";
+
+  React.useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+    };
+  }, []);
 
   React.useLayoutEffect(() => {
     if (label.current) labelLeft.current = label.current.offsetLeft;
@@ -88,18 +96,24 @@ export function AskCal({
     } else {
       setState("rolling");
       await rollTo(end, 0.5);
+      if (!aliveRef.current) return;
       await bump();
+      if (!aliveRef.current) return;
     }
     if (!chat) {
       onOpen?.();
       await new Promise((r) => setTimeout(r, 200));
+      if (!aliveRef.current) return;
       await rollTo(h / 2, 0.45);
+      if (!aliveRef.current) return;
       rollDeg.set(0);
       setState("closed");
       return;
     }
     // the panel: grows from the button's corner, kept inside the screen
-    const wr = wrap.current!.getBoundingClientRect();
+    const wrapEl = wrap.current;
+    if (!wrapEl) return;
+    const wr = wrapEl.getBoundingClientRect();
     const w = Math.min(380, window.innerWidth - 24);
     let left = anchor === "left" ? 0 : bw - w;
     const abs = wr.left + left;
@@ -121,7 +135,8 @@ export function AskCal({
         cy.set(SEAT);
         sc.set(28 / S);
         sf.style.cssText += `;width:${panel.w}px;height:${panel.h}px;border-radius:28px;background:#fff`;
-        await animate(content.current!, { opacity: [0, 1] }, { duration: 0.15 });
+        if (!aliveRef.current || !content.current) return;
+        await animate(content.current, { opacity: [0, 1] }, { duration: 0.15 });
       } else {
         const ease = [0.2, 0.9, 0.25, 1] as const;
         const x0 = cx.get(), x1 = panel.left + SEAT;
@@ -141,8 +156,10 @@ export function AskCal({
           { duration: 0.46, ease, backgroundColor: { duration: 0.16, ease: "easeOut" } }, // ink to white early, so it never passes through a muddy grey
         );
         await hop;
-        await animate(content.current!, { opacity: [0, 1], y: [6, 0] }, { duration: 0.22, ease: "easeOut" });
+        if (!aliveRef.current || !content.current) return;
+        await animate(content.current, { opacity: [0, 1], y: [6, 0] }, { duration: 0.22, ease: "easeOut" });
       }
+      if (!aliveRef.current) return;
       setState("open");
       content.current?.querySelector("textarea")?.focus();
     };
@@ -157,7 +174,8 @@ export function AskCal({
     const end = bw - h / 2;
     if (!still) {
       const ease = [0.4, 0, 0.2, 1] as const;
-      await animate(content.current!, { opacity: 0 }, { duration: 0.12 });
+      if (content.current) await animate(content.current, { opacity: 0 }, { duration: 0.12 });
+      if (!aliveRef.current || !surface.current) return;
       const x0 = cx.get();
       const hop = animate(0, 1, {
         duration: 0.4,
@@ -170,10 +188,15 @@ export function AskCal({
       void animate(sc, 1, { duration: 0.4, ease });
       void animate(surface.current, { left: 0, width: bw, height: h, borderRadius: h / 2, backgroundColor: panel.from, boxShadow: "0 0 0 1px rgba(23,23,23,0), 0 0 0 0 rgba(23,23,23,0)" }, { duration: 0.4, ease, backgroundColor: { duration: 0.16, delay: 0.24, ease: "easeIn" } });
       await hop;
+      if (!aliveRef.current) return;
       await bump();
+      if (!aliveRef.current) return;
     }
     setPanel(null);
-    if (!still) await rollTo(h / 2, 0.45);
+    if (!still) {
+      await rollTo(h / 2, 0.45);
+      if (!aliveRef.current) return;
+    }
     cx.set(h / 2);
     cy.set(h / 2);
     wiped.set(h / 2);
@@ -186,7 +209,12 @@ export function AskCal({
   // Escape or a tap outside closes the chat
   React.useEffect(() => {
     if (state !== "open") return;
-    const key = (e: KeyboardEvent) => e.key === "Escape" && void close();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        void close();
+      }
+    };
     const tap = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && void close();
     addEventListener("keydown", key);
     addEventListener("pointerdown", tap);
@@ -320,7 +348,7 @@ export function CalChat({
             placeholder="Message Cal"
             aria-label="Message Cal"
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 send();
               }

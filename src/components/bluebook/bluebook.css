@@ -28,6 +28,7 @@
   --bb-red-tint: #fef2f2;
   --bb-font-ui: var(--font-geist), system-ui, sans-serif;
   --bb-font-passage: Georgia, "Times New Roman", serif;
+  --bb-topbar-h: 74px;
 
   position: fixed;
   inset: 0;
@@ -80,7 +81,7 @@
   align-items: center;
   flex-shrink: 0;
   position: relative;
-  z-index: 30;
+  z-index: 45;
 }
 
 .bb-topbar-left {
@@ -212,17 +213,17 @@
 /* ================= DIRECTIONS DRAWER ================= */
 .bb-directions-backdrop {
   position: absolute;
-  inset: 74px 0 74px 0;
+  inset: var(--bb-topbar-h, 74px) 0 74px 0;
   background: rgba(15, 23, 42, 0.25);
   z-index: 25;
 }
 
 .bb-directions-drawer {
   position: absolute;
-  top: 74px;
+  top: var(--bb-topbar-h, 74px);
   left: 24px;
   width: min(680px, calc(100vw - 48px));
-  max-height: calc(100dvh - 160px);
+  max-height: calc(100dvh - var(--bb-topbar-h, 74px) - 86px);
   overflow-y: auto;
   background: #ffffff;
   border: 1px solid var(--bb-border);
@@ -1107,6 +1108,10 @@
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
   font-family: var(--bb-font-ui);
 }
+.bb-root .bb-hl-toolbar[data-below="true"],
+.bb-root .bb-note-pop[data-below="true"] {
+  transform: translate(-50%, 0);
+}
 .bb-root .bb-hl-toolbar { display: flex; align-items: center; gap: 6px; padding: 6px; }
 .bb-root .bb-hl-swatch { width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--bb-border); cursor: pointer; }
 .bb-root .bb-hl-swatch[aria-pressed="true"] { outline: 2px solid var(--bb-blue); outline-offset: 1px; }
@@ -1241,10 +1246,10 @@ html:has(.bb-root) {
 
 .bb-more-panel {
   position: absolute;
-  top: 74px;
+  top: var(--bb-topbar-h, 74px);
   right: 24px;
   width: min(520px, calc(100vw - 48px));
-  max-height: calc(100dvh - 170px);
+  max-height: calc(100dvh - var(--bb-topbar-h, 74px) - 96px);
   overflow-y: auto;
   background: #ffffff;
   border: 1px solid var(--bb-border);
@@ -1307,7 +1312,7 @@ html:has(.bb-root) {
 
 .bb-time-notice {
   position: absolute;
-  top: 110px;
+  top: calc(var(--bb-topbar-h, 74px) + 36px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 35;
@@ -1615,6 +1620,10 @@ html:has(.bb-root) {
 }
 
 @media (max-width: 767px) {
+  .caliber-exam {
+    --bb-topbar-h: 116px;
+  }
+
   .caliber-exam .bb-topbar {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 12px;
@@ -1639,6 +1648,14 @@ html:has(.bb-root) {
   .caliber-exam .bb-workspace {
     display: block;
     overflow-y: auto;
+  }
+
+  .caliber-exam .bb-line-reader {
+    position: fixed;
+    top: var(--bb-topbar-h, 116px);
+    right: 0;
+    bottom: 64px;
+    left: 0;
   }
 
   .caliber-exam .bb-pane {

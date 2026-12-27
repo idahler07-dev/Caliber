@@ -6,6 +6,7 @@ import { CollegeLogo } from "@/components/ui/data";
 import { Card, Progress } from "@/components/ui/controls";
 import { getParentView } from "@/server/parent";
 import { checkAndIncrementRateLimit } from "@/server/rate-limit";
+import { safeTimeZone } from "@/lib/deadlines";
 import { extractClientIp } from "@/lib/client-ip";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ export default async function ParentPage({ params }: { params: Promise<{ token: 
   const v = await getParentView(token);
   if (!v) notFound();
 
+  const tz = safeTimeZone(v.timeZone, "UTC");
   const name = v.studentName || "Your student";
   return (
     <main className="mx-auto max-w-5xl px-4 pt-6 pb-10 text-ink [overflow-wrap:anywhere] sm:px-8 sm:pt-10">
@@ -39,7 +41,7 @@ export default async function ParentPage({ params }: { params: Promise<{ token: 
         <CaliberLogo className="-ml-1.5" animate={false} />
         <h1 className="mt-5 text-h1 sm:mt-8">{name}’s college plan</h1>
         <p className="mt-1 text-body-sm text-ink-muted">
-          Read only until <time dateTime={v.expiresAt.toISOString()}>{formatInTimeZone(v.expiresAt, v.timeZone, "MMM d, yyyy")}</time>
+          Read only until <time dateTime={v.expiresAt.toISOString()}>{formatInTimeZone(v.expiresAt, tz, "MMM d, yyyy")}</time>
         </p>
       </header>
 
@@ -58,11 +60,11 @@ export default async function ParentPage({ params }: { params: Promise<{ token: 
                     <li key={i} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                       <time
                         dateTime={dueAt.toISOString()}
-                        aria-label={formatInTimeZone(dueAt, v.timeZone, "MMMM d, yyyy")}
+                        aria-label={formatInTimeZone(dueAt, tz, "MMMM d, yyyy")}
                         className="flex size-12 shrink-0 flex-col items-center justify-center rounded-md border border-line-subtle bg-paper"
                       >
-                        <span className="text-caption font-semibold text-brand-deep">{formatInTimeZone(dueAt, v.timeZone, "MMM")}</span>
-                        <span className="text-title tabular-nums">{formatInTimeZone(dueAt, v.timeZone, "d")}</span>
+                        <span className="text-caption font-semibold text-brand-deep">{formatInTimeZone(dueAt, tz, "MMM")}</span>
+                        <span className="text-title tabular-nums">{formatInTimeZone(dueAt, tz, "d")}</span>
                       </time>
                       <div>
                         <p className="text-body font-medium">{college || label}</p>

@@ -46,7 +46,9 @@ function RollingScore({ value }: { value: number }) {
 }
 
 async function saveSat(
-  change: { satTargetScore: number } | { satTestDate: string | null },
+  change:
+    | { satTargetScore: number }
+    | { satTestDate: string | null; satStatus?: "BOOKED" | "NOT_YET" },
 ) {
   const response = await fetch("/api/profile", {
     method: "PATCH",
@@ -60,10 +62,12 @@ export function SatDate({
   testDate,
   today,
   label,
+  satStatus,
 }: {
   testDate: string;
   today: string;
   label: string;
+  satStatus?: string | null;
 }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -76,7 +80,21 @@ export function SatDate({
     setBusy(true);
     setError(false);
     try {
-      if (await saveSat({ satTestDate: date || null })) {
+      const nextDate = date || null;
+      const nextStatus =
+        satStatus === "TAKEN"
+          ? undefined
+          : nextDate
+            ? "BOOKED"
+            : satStatus === "BOOKED"
+              ? "NOT_YET"
+              : undefined;
+      if (
+        await saveSat({
+          satTestDate: nextDate,
+          ...(nextStatus ? { satStatus: nextStatus } : {}),
+        })
+      ) {
         dialog.current?.close();
         router.refresh();
       } else setError(true);
@@ -216,6 +234,7 @@ export function ScoreGoal({ target }: { target: number | null }) {
     const from = small.current!.getBoundingClientRect(),
       to = large.current!.getBoundingClientRect(),
       box = panel.getBoundingClientRect();
+    if (!from.width || !to.width) return;
     const k = from.width / to.width;
     const start = {
       transform: `translate(${from.left - box.left - (to.left - box.left) * k}px,${from.top - box.top - (to.top - box.top) * k}px) scale(${k})`,
@@ -308,6 +327,7 @@ export function ScoreGoal({ target }: { target: number | null }) {
         ref={dialog}
         aria-labelledby="sat-goal-title"
         className={styles.dialog}
+        onClose={() => setOpened(false)}
         onCancel={(e) => {
           e.preventDefault();
           if (!busy) void close();

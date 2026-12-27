@@ -196,10 +196,17 @@ export function BankTopics({
     eligible.length > 0 &&
     eligible.every((r) => selected.includes(r.topic.slug));
   const empty = !pending && !failed && total === 0;
+  React.useEffect(() => {
+    if (pending || failed) return;
+    const allowed = new Set(eligible.map((r) => r.topic.slug));
+    setSelected((prev) => (prev.every((slug) => allowed.has(slug)) ? prev : prev.filter((slug) => allowed.has(slug))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending, failed, empty, counts, levels, status, skipTests]);
   const clear = () => {
     setLevels([]);
     setStatus("all");
     setSkipTests(false);
+    setSelected([]);
   };
   const pill = selected.length > 0 && !empty && !failed;
   return (

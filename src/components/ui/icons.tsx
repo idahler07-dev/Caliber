@@ -29,6 +29,13 @@ export type Icon = React.ComponentType<IconProps>;
 const circ = ([cx, cy, r]: [number, number, number], i: number, fill: boolean) => (
   <circle key={i} cx={cx} cy={cy} r={r} fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : undefined} />
 );
+const omitCustom = (p: IconProps): React.SVGProps<SVGSVGElement> => {
+  const rest = { ...p };
+  delete rest.filled;
+  delete rest.bold;
+  delete rest.duo;
+  return rest;
+};
 const solar = (n: GlyphName, name: string): Icon => {
   const g = GLYPHS[n] as import("@/components/icons/glyphs").Glyph;
   const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, filled, ...p }, ref) => (
@@ -44,9 +51,9 @@ const solar = (n: GlyphName, name: string): Icon => {
       strokeLinejoin="round"
       className={className}
       style={style}
-      aria-hidden={p["aria-hidden"] ?? true}
-      aria-label={p["aria-label"]}
       data-glyph={n}
+      {...omitCustom(p)}
+      aria-hidden={p["aria-hidden"] ?? !p["aria-label"]}
     >
       {g.s ? <path d={g.s} /> : null}
       {g.c?.map((c, i) => circ(c, i, false))}
@@ -86,8 +93,8 @@ const stroke = (d: string, name: string): Icon => {
       strokeLinejoin="round"
       className={className}
       style={style}
-      aria-hidden={p["aria-hidden"] ?? true}
-      aria-label={p["aria-label"]}
+      {...omitCustom(p)}
+      aria-hidden={p["aria-hidden"] ?? !p["aria-label"]}
     >
       <path d={d} />
     </svg>
@@ -100,7 +107,16 @@ const stroke = (d: string, name: string): Icon => {
    (Solar's half-tone disc looked washed out next to text). */
 const solidCheck = (name: string): Icon => {
   const I = React.forwardRef<SVGSVGElement, IconProps>(({ size = 20, className, style, ...p }, ref) => (
-    <svg ref={ref} width={size} height={size} viewBox="0 0 24 24" className={className} style={style} aria-hidden={p["aria-hidden"] ?? true} aria-label={p["aria-label"]}>
+    <svg
+      ref={ref}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      className={className}
+      style={style}
+      {...omitCustom(p)}
+      aria-hidden={p["aria-hidden"] ?? !p["aria-label"]}
+    >
       <circle cx="12" cy="12" r="10" fill="currentColor" />
       <path d="M7.6 12.3l2.9 2.9 5.9-6.1" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </svg>

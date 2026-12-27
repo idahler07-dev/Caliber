@@ -1,6 +1,6 @@
 import { eligibleIntlAward } from "@/lib/money";
 import { CompareView, type CompareCollegeProp } from "@/components/colleges/compare-view";
-import { resolveRoundDeadline } from "@/lib/deadlines";
+import { isPassed, resolveRoundDeadline, safeTimeZone } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
 import { getCollegesForCompare, listAllCollegeOptions } from "@/server/colleges";
 import { collegeFit } from "@/server/college-fit";
@@ -15,7 +15,7 @@ export default async function CompareCollegesPage({
   searchParams: Promise<{ c?: string }>;
 }) {
   const user = await requireCurrentUser("/colleges/compare");
-  const tz = user.timeZone || "UTC";
+  const tz = safeTimeZone(user.timeZone, "UTC");
   const params = await searchParams;
 
   const [allOptions, saved] = await Promise.all([
@@ -65,7 +65,8 @@ export default async function CompareCollegesPage({
       resolved: resolveRoundDeadline(r.deadlineAt, r.timeRule, r.collegeTimeZone, tz),
     }));
     // the picked round; else the next one still open; else the last one that closed
-    const passed = (x: (typeof resolvedRounds)[number]) => x.resolved.at.getTime() < now.getTime();
+    const passed = (x: (typeof resolvedRounds)[number]) =>
+      isPassed(x.round.deadlineAt, x.round.timeRule, x.round.collegeTimeZone, tz, now);
     const shown =
       resolvedRounds.find((x) => x.round.id === pickedRound.get(c.id)) ??
       resolvedRounds.find((x) => !passed(x)) ??

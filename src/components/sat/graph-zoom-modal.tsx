@@ -6,7 +6,9 @@
  * mobile pinch-to-zoom, and keyboard controls (+, -, 0, Esc).
  */
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { Close } from "@/components/ui/icons";
+import { useDialogFocus, useEscapeLayer } from "./escape-stack";
 
 const MIN_ZOOM = 100;
 const MAX_ZOOM = 350;
@@ -35,23 +37,26 @@ export function GraphZoomModal({
   onClose: () => void;
 }) {
   const [zoom, setZoom] = React.useState(DEFAULT_ZOOM);
+  const [mounted, setMounted] = React.useState(false);
+  const dialogRef = React.useRef<HTMLElement>(null);
   const scrollerRef = React.useRef<HTMLDivElement>(null);
   const dragRef = React.useRef<{ x: number; y: number; sl: number; st: number } | null>(null);
   const pinchRef = React.useRef<{ dist: number; zoom: number } | null>(null);
 
   React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  React.useEffect(() => {
     if (open) setZoom(DEFAULT_ZOOM);
   }, [open, svgHtml, imgSrc]);
+
+  useEscapeLayer(open, onClose, 20);
+  useDialogFocus(open, dialogRef);
 
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        onClose();
-        return;
-      }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "+" || e.key === "=") {
         e.preventDefault();
@@ -66,7 +71,7 @@ export function GraphZoomModal({
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, onClose]);
+  }, [open]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -85,7 +90,7 @@ export function GraphZoomModal({
     return () => el.removeEventListener("touchmove", handlePinchMove);
   }, [open]);
 
-  if (!open || (!svgHtml && !imgSrc)) return null;
+  if (!mounted || !open || (!svgHtml && !imgSrc)) return null;
 
   const safeW = Math.max(180, Math.min(900, Math.round(baseWidth || 320)));
   const ratio = baseWidth > 0 && baseHeight > 0 ? baseHeight / baseWidth : 0.75;
@@ -101,7 +106,7 @@ export function GraphZoomModal({
   }
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
-    if (e.pointerType === "touch") return;
+    if (e.pointerType === "touch" || e.button !== 0) return;
     const el = scrollerRef.current;
     if (!el) return;
     dragRef.current = { x: e.clientX, y: e.clientY, sl: el.scrollLeft, st: el.scrollTop };
@@ -140,11 +145,14 @@ export function GraphZoomModal({
     pinchRef.current = null;
   }
 
-  return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6">
+  return createPortal(
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6">
       <div aria-hidden="true" className="absolute inset-0 bg-[rgba(17,17,17,0.52)]" onClick={onClose} />
       <section
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
+        data-escape-managed="true"
         aria-label="Zoomed graph"
         aria-modal="true"
         className="relative z-10 flex max-h-[90dvh] w-full max-w-[960px] flex-col overflow-hidden rounded-[16px] border border-line bg-surface shadow-[var(--shadow-lg)]"
@@ -225,6 +233,7 @@ export function GraphZoomModal({
           </div>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

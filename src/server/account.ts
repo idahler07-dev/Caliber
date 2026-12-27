@@ -32,7 +32,9 @@ export async function exportUserData(userId: string) {
   const data = {
     ...user,
     listEntries: user.listEntries.map((e) => {
-      const { category, fitScore, affordabilityRisk, signalsCompared, reason } = fits.get(e.collegeId)!;
+      const fit = fits.get(e.collegeId);
+      if (!fit) return e;
+      const { category, fitScore, affordabilityRisk, signalsCompared, reason } = fit;
       return { ...e, category, fitScore, affordabilityRisk, signalsCompared, reason };
     }),
     applications: user.applications.map((a) => ({ ...a, roundType: rounds.get(a.collegeId)?.roundType ?? null })),
@@ -40,17 +42,27 @@ export async function exportUserData(userId: string) {
   return { exportedAt: new Date().toISOString(), data };
 }
 
-export async function requestDeletion(userId: string) {
+export async function requestDeletion(userId: string): Promise<Date | null> {
   const now = new Date();
-  await prisma.$transaction([
-    prisma.user.update({ where: { id: userId }, data: { deletionRequestedAt: now } }),
+  const updated = await prisma.$transaction(async (tx) => {
+    const res = await tx.user.updateMany({
+      where: { id: userId, deletedAt: null },
+      data: { deletionRequestedAt: now },
+    });
+    if (res.count === 0) return false;
     // Parent links stop working immediately.
-    prisma.parentAccess.updateMany({ where: { studentId: userId, revokedAt: null }, data: { revokedAt: now } }),
-  ]);
+    await tx.parentAccess.updateMany({ where: { studentId: userId, revokedAt: null }, data: { revokedAt: now } });
+    return true;
+  });
+  return updated ? now : null;
 }
 
-export async function cancelDeletion(userId: string) {
-  await prisma.user.update({ where: { id: userId }, data: { deletionRequestedAt: null } });
+export async function cancelDeletion(userId: string): Promise<boolean> {
+  const res = await prisma.user.updateMany({
+    where: { id: userId, deletedAt: null },
+    data: { deletionRequestedAt: null },
+  });
+  return res.count > 0;
 }
 
 export function purgeDate(requestedAt: Date): Date {

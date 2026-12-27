@@ -89,7 +89,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
           <Button className="mt-6 max-sm:px-3" asChild><Link href="/colleges/explore">Explore colleges</Link></Button>
         </section>
       ) : (
-        <CostCalculator rows={rows} initialBudgetUsd={budgetUsdOf(user.profile)} />
+        <CostCalculator rows={rows} initialBudgetUsd={budgetUsdOf(user.profile)} currentYear={new Date().getFullYear()} />
       )}
     </div>
   );

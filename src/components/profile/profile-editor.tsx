@@ -84,13 +84,17 @@ const REGIONS = ["Northeast", "Midwest", "South", "West"] as const;
 const HONOR_LEVELS = ["School", "Regional", "National", "International"] as const;
 
 async function callProfileApi(method: "PATCH" | "POST" | "DELETE", body: unknown) {
-  const res = await fetch("/api/profile", {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const data = (await res.json().catch(() => ({}))) as { error?: string };
-  return { ok: res.ok, error: data.error };
+  try {
+    const res = await fetch("/api/profile", {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    return { ok: res.ok, error: data.error };
+  } catch {
+    return { ok: false, error: "network_error" };
+  }
 }
 
 /* A live Common App counter beside a field label: "12 / 50", red when over. */
@@ -275,6 +279,8 @@ export function ProfileEditor({
   const [englishTestDate, setEnglishTestDate] = React.useState(initial.academics.englishTestDate);
   const [englishWaiverNote, setEnglishWaiverNote] = React.useState(initial.academics.englishWaiverNote);
   const [savingAcademics, setSavingAcademics] = React.useState(false);
+  const [budgetError, setBudgetError] = React.useState("");
+  const [gpaError, setGpaError] = React.useState("");
 
   // Activities state
   const [actTitle, setActTitle] = React.useState("");
@@ -306,10 +312,40 @@ export function ProfileEditor({
   const [earlyInterest, setEarlyInterest] = React.useState(initial.preferences.earlyInterest);
   const [savingPrefs, setSavingPrefs] = React.useState(false);
 
+  const resetUnsaved = React.useCallback(() => {
+    setSchoolName(initial.academics.schoolName);
+    setCurriculum(initial.academics.curriculum);
+    setGpaScale(initial.academics.gpaScale);
+    setGpaRaw(initial.academics.gpaRaw);
+    setManualGpa4(
+      initial.academics.gpaNormalized4 !== null ? String(initial.academics.gpaNormalized4) : "",
+    );
+    setIntendedMajor(initial.academics.intendedMajor);
+    setBudgetText(formatBudget(initial.academics.budgetUsd));
+    setBudgetError("");
+    setGpaError("");
+    setSatStatus(initial.academics.satStatus);
+    setSatTakenScore(initial.academics.satTakenScore);
+    setSatTargetScore(initial.academics.satTargetScore);
+    setSatTestDate(initial.academics.satTestDate);
+    setStudyWindow(initial.academics.studyWindow);
+    setEnglishTestType(initial.academics.englishTestType);
+    setEnglishTestScore(initial.academics.englishTestScore);
+    setEnglishTestDate(initial.academics.englishTestDate);
+    setEnglishWaiverNote(initial.academics.englishWaiverNote);
+    setPreferredSize(initial.preferences.preferredSize);
+    setPreferredSetting(initial.preferences.preferredSetting);
+    setPreferredRegions(initial.preferences.preferredRegions);
+    setNeedAid(initial.preferences.needAid);
+    setTestOptionalOnly(initial.preferences.testOptionalOnly);
+    setEarlyInterest(initial.preferences.earlyInterest);
+  }, [initial]);
+
+  const parsedManualGpa = manualGpa4.trim() ? Number(manualGpa4) : NaN;
   const previewGpa =
     gpaScale === "OTHER"
-      ? Number.isFinite(Number(manualGpa4)) && manualGpa4 !== ""
-        ? Math.min(4, Math.max(0, Math.round(Number(manualGpa4) * 100) / 100))
+      ? Number.isFinite(parsedManualGpa) && parsedManualGpa >= 0 && parsedManualGpa <= 4
+        ? Math.round(parsedManualGpa * 100) / 100
         : null
       : gpaScale
         ? normalizeGpaTo4(gpaScale, gpaRaw)
@@ -322,11 +358,35 @@ export function ProfileEditor({
 
   async function saveAcademics(e: React.FormEvent) {
     e.preventDefault();
+    if (step === 0) {
+      if (gpaScale && gpaScale !== "OTHER" && gpaRaw.trim() && previewGpa === null) {
+        setGpaError("That grade doesn't match the selected scale.");
+        return;
+      }
+      if (
+        gpaScale === "OTHER" &&
+        manualGpa4.trim() &&
+        (!Number.isFinite(parsedManualGpa) || parsedManualGpa < 0 || parsedManualGpa > 4)
+      ) {
+        setGpaError("Enter a US 4.0 estimate between 0.00 and 4.00.");
+        return;
+      }
+      setGpaError("");
+      const budgetTrimmed = budgetText.trim();
+      const parsedBudget = budgetTrimmed ? parseUsd(budgetTrimmed) : null;
+      if (budgetTrimmed && parsedBudget === null) {
+        setBudgetError("Enter a whole dollar amount, like 20000.");
+        return;
+      }
+      setBudgetError("");
+    }
     setSavingAcademics(true);
     try {
       const takenNum = satTakenScore.trim() ? Number(satTakenScore) : null;
       const targetNum = satTargetScore.trim() ? Number(satTargetScore) : null;
       const manualNum = gpaScale === "OTHER" && manualGpa4.trim() ? Number(manualGpa4) : null;
+      const clearEnglishScore = englishTestType === "NONE" || englishTestType === "WAIVER";
+      const parsedBudget = budgetText.trim() ? parseUsd(budgetText) : null;
 
       const res = await callProfileApi("PATCH", {
         section: "academics",
@@ -338,26 +398,39 @@ export function ProfileEditor({
               gpaRaw: gpaRaw.trim() || null,
               gpaNormalized4Manual: manualNum !== null && Number.isFinite(manualNum) ? manualNum : null,
               intendedMajor: intendedMajor.trim() || null,
-              budgetUsd: parseUsd(budgetText),
+              budgetUsd: parsedBudget,
             }
           : {
               satStatus: satStatus || null,
-              satTakenScore: takenNum !== null && Number.isFinite(takenNum) ? takenNum : null,
+              satTakenScore:
+                satStatus === "NOT_YET"
+                  ? null
+                  : takenNum !== null && Number.isFinite(takenNum)
+                    ? takenNum
+                    : null,
               satTargetScore: targetNum !== null && Number.isFinite(targetNum) ? targetNum : null,
               satTestDate: satTestDate || null,
               studyWindow: studyWindow || null,
               englishTestType,
-              englishTestScore: englishTestScore.trim() || null,
-              englishTestDate: englishTestDate || null,
-              englishWaiverNote: englishWaiverNote.trim() || null,
+              englishTestScore: clearEnglishScore ? null : englishTestScore.trim() || null,
+              englishTestDate: clearEnglishScore ? null : englishTestDate || null,
+              englishWaiverNote: englishTestType === "WAIVER" ? englishWaiverNote.trim() || null : null,
             }),
       });
 
       if (!res.ok) {
-        toast.error("Check your score ranges and try saving again.");
+        toast.error(
+          step === 0
+            ? "Check your GPA and budget values and try saving again."
+            : "Check your score ranges and try saving again.",
+        );
         return;
       }
-      toast.success("Academics, tests, and college fit scores updated.");
+      toast.success(
+        step === 0
+          ? "Academics, budget, and college fit scores updated."
+          : "Tests and college fit scores updated.",
+      );
       refreshSection(location.hash === `#${steps[step].id}` ? steps[step + 1].id : undefined);
     } finally {
       setSavingAcademics(false);
@@ -590,7 +663,12 @@ export function ProfileEditor({
         children
       ) : (
         <div className="flex items-center justify-between gap-2 text-sm font-medium">
-          <a data-step-link className="inline-flex min-h-11 items-center" href="#sections">
+          <a
+            data-step-link
+            className="inline-flex min-h-11 items-center"
+            href="#sections"
+            onClick={resetUnsaved}
+          >
             Back to profile
           </a>
           <span>
@@ -652,7 +730,10 @@ export function ProfileEditor({
                       id="prof-gpa-scale"
 
                       value={gpaScale}
-                      onChange={(e) => setGpaScale(e.target.value as GradeScale | "")}
+                      onChange={(e) => {
+                        setGpaScale(e.target.value as GradeScale | "");
+                        if (gpaError) setGpaError("");
+                      }}
                     >
                       <option value="">Select scale</option>
                       {GPA_SCALES.map((s) => (
@@ -675,7 +756,11 @@ export function ProfileEditor({
                     <Input
                       id="prof-gpa-raw"
                       value={gpaRaw}
-                      onChange={(e) => setGpaRaw(e.target.value)}
+                      onChange={(e) => {
+                        setGpaRaw(e.target.value);
+                        if (gpaError) setGpaError("");
+                      }}
+                      aria-invalid={Boolean(gpaError && gpaScale !== "OTHER") || undefined}
                       placeholder={
                         gpaScale === "A_LEVELS"
                           ? "A*AA"
@@ -687,6 +772,11 @@ export function ProfileEditor({
                       }
                       maxLength={40}
                     />
+                    {gpaError && gpaScale !== "OTHER" ? (
+                      <p role="alert" className="text-[13px] text-bad-ink">
+                        {gpaError}
+                      </p>
+                    ) : null}
                   </div>
 
                   {gpaScale === "OTHER" ? (
@@ -699,9 +789,18 @@ export function ProfileEditor({
                         min={0}
                         max={4}
                         value={manualGpa4}
-                        onChange={(e) => setManualGpa4(e.target.value)}
+                        onChange={(e) => {
+                          setManualGpa4(e.target.value);
+                          if (gpaError) setGpaError("");
+                        }}
+                        aria-invalid={Boolean(gpaError) || undefined}
                         placeholder="3.70"
                       />
+                      {gpaError ? (
+                        <p role="alert" className="text-[13px] text-bad-ink">
+                          {gpaError}
+                        </p>
+                      ) : null}
                     </div>
                   ) : null}
 
@@ -731,9 +830,24 @@ export function ProfileEditor({
                         autoComplete="off"
                         value={budgetText}
                         onChange={(e) => {
-                          const usd = parseUsd(e.target.value);
-                          setBudgetText(usd == null ? "" : formatBudget(usd));
+                          setBudgetText(e.target.value);
+                          if (budgetError) setBudgetError("");
                         }}
+                        onBlur={() => {
+                          const raw = budgetText.trim();
+                          if (!raw) {
+                            setBudgetError("");
+                            return;
+                          }
+                          const usd = parseUsd(raw);
+                          if (usd === null) {
+                            setBudgetError("Enter a whole dollar amount, like 20000.");
+                          } else {
+                            setBudgetError("");
+                            setBudgetText(formatBudget(usd));
+                          }
+                        }}
+                        aria-invalid={Boolean(budgetError) || undefined}
                         placeholder="$20,000"
                         className="num pr-16"
                       />
@@ -741,6 +855,11 @@ export function ProfileEditor({
                         a year
                       </span>
                     </div>
+                    {budgetError ? (
+                      <p role="alert" className="text-[13px] text-bad-ink">
+                        {budgetError}
+                      </p>
+                    ) : null}
                     <p className="text-[13px] text-muted-foreground">
                       Same number as Money &amp; Aid. Private.
                     </p>
@@ -763,7 +882,10 @@ export function ProfileEditor({
                         id="prof-sat-status"
                         label="SAT status"
                         value={satStatus}
-                        change={setSatStatus}
+                        change={(next) => {
+                          setSatStatus(next);
+                          if (next === "NOT_YET") setSatTakenScore("");
+                        }}
                         options={[
                           ["TAKEN", "Taken"],
                           ["BOOKED", "Booked"],
@@ -772,7 +894,7 @@ export function ProfileEditor({
                         ]}
                       />
                     </div>
-                    {(satStatus === "TAKEN" || satTakenScore) && (
+                    {(satStatus === "TAKEN" || (satStatus !== "NOT_YET" && satTakenScore)) && (
                       <div className="space-y-1.5">
                         <Label htmlFor="prof-sat-score">Current SAT (400–1600)</Label>
                         <Input
@@ -911,6 +1033,7 @@ export function ProfileEditor({
               <a
                 className="inline-flex min-h-11 items-center px-2 text-sm font-medium"
                 href={"#" + (steps[step + 1]?.id ?? "sections")}
+                onClick={resetUnsaved}
               >
                 Skip
               </a>
@@ -1029,7 +1152,7 @@ export function ProfileEditor({
                     value={actRole}
                     onChange={(e) => setActRole(e.target.value.slice(0, COMMON_APP_LIMITS.role))}
                     maxLength={COMMON_APP_LIMITS.role}
-                    aria-describedby="act-role-count"
+                    aria-describedby={actRole.length >= COMMON_APP_LIMITS.role * 0.8 ? "act-role-count" : undefined}
                   />
                 </div>
                 <div className="space-y-1">
@@ -1046,7 +1169,9 @@ export function ProfileEditor({
                     value={actOrg}
                     onChange={(e) => setActOrg(e.target.value.slice(0, COMMON_APP_LIMITS.organization))}
                     maxLength={COMMON_APP_LIMITS.organization}
-                    aria-describedby="act-org-count"
+                    aria-describedby={
+                      actOrg.length >= COMMON_APP_LIMITS.organization * 0.8 ? "act-org-count" : undefined
+                    }
                   />
                 </div>
               </div>
@@ -1066,7 +1191,14 @@ export function ProfileEditor({
                     value={actDesc}
                     onChange={(e) => setActDesc(e.target.value.slice(0, COMMON_APP_LIMITS.description))}
                     maxLength={COMMON_APP_LIMITS.description}
-                    aria-describedby="act-desc-count act-desc-tips"
+                    aria-describedby={
+                      [
+                        actDesc.length >= COMMON_APP_LIMITS.description * 0.8 ? "act-desc-count" : "",
+                        actDesc.trim() ? "act-desc-tips" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ") || undefined
+                    }
                   />
                   <DescriptionChecks text={actDesc} />
                 </div>
@@ -1294,6 +1426,7 @@ export function ProfileEditor({
               <a
                 className="inline-flex min-h-11 items-center px-2 text-sm font-medium"
                 href={"#" + (steps[step + 1]?.id ?? "sections")}
+                onClick={resetUnsaved}
               >
                 Skip
               </a>

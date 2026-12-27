@@ -9,7 +9,6 @@ import { CaliberLogo } from "@/components/ui/logo";
 import { CollegeLogo } from "@/components/ui/data";
 import { Check } from "@/components/ui/icons";
 import { FREE_TOOLS } from "@/lib/free-tools";
-import { checkoutConfig } from "@/lib/checkout";
 import { cn } from "@/lib/utils";
 import { EASE, Reveal, SectionHead, useReducedMotion } from "./motion";
 import { ArtInView } from "./art";
@@ -553,8 +552,12 @@ export function Tools() {
 export function Pricing({
   limits,
   plusMessages,
+  plusOpen = false,
+  passOpen = false,
 }: {
   plusMessages: number;
+  plusOpen?: boolean;
+  passOpen?: boolean;
   limits: {
     listColleges: number;
     satQuestionsPerDay: number;
@@ -585,7 +588,7 @@ export function Pricing({
         "Unlimited SAT practice",
         "More essay feedback and Cal messages",
       ],
-      action: checkoutConfig("PLUS") ? "View Plus" : "Join the waitlist",
+      action: plusOpen ? "View Plus" : "Join the waitlist",
       href: "/sign-in?plan=plus",
     },
     {
@@ -597,7 +600,7 @@ export function Pricing({
         "One payment, no renewal",
         "Share a payment link with a parent",
       ],
-      action: checkoutConfig("SEASON_PASS") ? "View pass" : "Join the waitlist",
+      action: passOpen ? "View pass" : "Join the waitlist",
       href: "/sign-in?plan=pass",
     },
   ];
@@ -852,12 +855,21 @@ export function LandingFooter({
                 <ul className="mt-3">
                   {links.map(([l, h]) => (
                     <li key={l}>
-                      <Link
-                        href={h}
-                        className="inline-flex min-h-11 items-center text-sm text-ink md:min-h-8 transition-colors hover:text-ink-2"
-                      >
-                        {l}
-                      </Link>
+                      {h.startsWith("mailto:") ? (
+                        <a
+                          href={h}
+                          className="inline-flex min-h-11 items-center text-sm text-ink md:min-h-8 transition-colors hover:text-ink-2"
+                        >
+                          {l}
+                        </a>
+                      ) : (
+                        <Link
+                          href={h}
+                          className="inline-flex min-h-11 items-center text-sm text-ink md:min-h-8 transition-colors hover:text-ink-2"
+                        >
+                          {l}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

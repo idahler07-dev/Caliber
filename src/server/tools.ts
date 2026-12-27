@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/db";
+import { collegeWhere } from "@/server/college-scope";
 
 /** Published English minimums for the free English score converter (issue #57). Public data only. */
 export async function listEnglishMinimums() {
   const rows = await prisma.college
     .findMany({
+      where: await collegeWhere(),
       select: {
         slug: true,
         name: true,
@@ -36,6 +38,7 @@ export type EnglishMinimumRow = Awaited<ReturnType<typeof listEnglishMinimums>>[
 export async function listCollegeRounds() {
   const rows = await prisma.college
     .findMany({
+      where: await collegeWhere(),
       select: { name: true, rounds: { select: { roundType: true, isRestrictive: true } } },
       orderBy: { name: "asc" },
     })

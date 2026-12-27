@@ -44,6 +44,8 @@ export default async function GpaConverterPage() {
           email: user.email,
           tier: resolveActiveTier(user.subscription),
           profilePercent: await profileStrength(user),
+          role: user.role,
+          classOf: user.profile?.graduationYear ?? null,
         }}
       >
         <GpaConverterTool colleges={colleges} canSave />

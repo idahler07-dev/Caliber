@@ -29,7 +29,7 @@ export default async function ManagePage() {
         <EmptyState
           art="private"
           title="Admin access required"
-          description="Your account does not have administrator access. Promote an account locally with pnpm db:make-admin."
+          description="Your account does not have administrator access."
           action={
             <Button asChild variant="secondary">
               <Link href="/home">Back to Home</Link>

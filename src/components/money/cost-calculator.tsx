@@ -2,6 +2,7 @@
 
 import { TaskArt } from "@/components/ui/task-art";
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/overlays";
@@ -100,8 +101,11 @@ function Receipt({ r, budget }: { r: MoneyRow; budget: number | null }) {
 function useBudget(initial: number | null) {
   const [text, setText] = React.useState(formatBudget(initial));
   const [state, setState] = React.useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [roundedNote, setRoundedNote] = React.useState<string | null>(null);
+  const cleaned = text.replace(/[$,\s]/g, "");
   const budget = parseUsd(text);
-  const invalid = !!text.trim() && (budget === null || Number(text.replace(/[$,\s]/g, "")) > 1_000_000);
+  const invalid = !!text.trim() && (budget === null || Number(cleaned) > 1_000_000);
+  const hasDecimals = !invalid && /^\d+\.\d{1,2}$/.test(cleaned) && budget !== null && Number(cleaned) !== budget;
   const last = React.useRef(initial);
   const queue = React.useRef(Promise.resolve());
   const revision = React.useRef(0);
@@ -126,6 +130,7 @@ function useBudget(initial: number | null) {
     clearTimeout(timer.current);
     pending.current = null;
     setText(value);
+    setRoundedNote(null);
     const next = parseUsd(value);
     const seq = ++revision.current;
     if (value.trim() && (next === null || Number(value.replace(/[$,\s]/g, "")) > 1_000_000)) {
@@ -153,10 +158,23 @@ function useBudget(initial: number | null) {
     };
     timer.current = window.setTimeout(flush, 700);
   }
-  return { text, budget: invalid ? null : budget, state, invalid, change, blur: () => {
-    if (!invalid) setText(formatBudget(budget));
-    flush();
-  } };
+  return {
+    text,
+    budget: invalid ? null : budget,
+    state,
+    invalid,
+    roundingNote: hasDecimals && budget != null ? `Cents are rounded to whole dollars (${formatUsd(budget)}).` : roundedNote,
+    change,
+    blur: () => {
+      if (!invalid) {
+        if (hasDecimals && budget != null) {
+          setRoundedNote(`Rounded to whole dollars (${formatUsd(budget)}).`);
+        }
+        setText(formatBudget(budget));
+      }
+      flush();
+    },
+  };
 }
 
 function subscribeViewport(notify: () => void) {
@@ -165,7 +183,15 @@ function subscribeViewport(notify: () => void) {
   return () => media.removeEventListener("change", notify);
 }
 
-export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; initialBudgetUsd: number | null }) {
+export function CostCalculator({
+  rows,
+  initialBudgetUsd,
+  currentYear,
+}: {
+  rows: MoneyRow[];
+  initialBudgetUsd: number | null;
+  currentYear?: number;
+}) {
   const desktop = React.useSyncExternalStore(subscribeViewport, () => window.matchMedia("(min-width: 64rem)").matches, () => false);
   const input = useBudget(initialBudgetUsd);
   const { budget } = input;
@@ -201,6 +227,9 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
               input.state === "saving" ? "Saving…" :
               input.state === "error" ? <button className="underline" onClick={() => input.change(input.text)}>Retry save</button> :
               input.state === "saved" ? budget == null ? "Budget cleared" : "Saved to your profile" : null}
+            {!input.invalid && input.roundingNote && (
+              <span className={input.state !== "idle" ? "ml-1.5" : undefined}>{input.roundingNote}</span>
+            )}
           </div>
         </div>
       </section>
@@ -248,7 +277,7 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
               </div>)}
             </dl>
           </section>}
-          <ShareAward colleges={rows.map(r => ({ value: r.id, label: r.name }))} />
+          <ShareAward colleges={rows.map(r => ({ value: r.id, label: r.name }))} currentYear={currentYear} />
         </div>
         {desktop && <aside className="min-w-0 lg:sticky lg:top-5">{receipt}</aside>}
       </div>
@@ -256,26 +285,35 @@ export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; i
   );
 }
 
-function ShareAward({ colleges }: { colleges: { value: string; label: string }[] }) {
+function ShareAward({ colleges, currentYear }: { colleges: { value: string; label: string }[]; currentYear?: number }) {
+  const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [collegeId, setCollegeId] = React.useState(colleges[0]?.value ?? "");
-  const [year, setYear] = React.useState(String(new Date().getFullYear()));
+  const [year, setYear] = React.useState(String(currentYear ?? 2026));
   const [award, setAward] = React.useState("");
   const [busy, setBusy] = React.useState(false);
 
+  const parsedAward = parseUsd(award);
+  const rawAwardNum = Number(award.replace(/[$,\s]/g, ""));
+  const awardInvalid = Boolean(award.trim()) && parsedAward === null;
+  const awardTooHigh = parsedAward !== null && (parsedAward > 120000 || rawAwardNum > 120000);
+  const yearNum = Number(year);
+  const yearInvalid = !year.trim() || !Number.isInteger(yearNum) || yearNum < 2020 || yearNum > 2040;
+  const canShare = parsedAward !== null && !awardTooHigh && !yearInvalid && !busy;
+
   async function share() {
-    const parsed = parseUsd(award);
-    if (parsed == null || parsed > 120000 || Number(year) < 2020 || Number(year) > 2040 || busy) return;
+    if (!canShare || parsedAward == null) return;
     setBusy(true);
     const r = await fetch("/api/aid-outcomes", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ collegeId, cohortYear: Number(year), awardUsd: parsed }),
+      body: JSON.stringify({ collegeId, cohortYear: yearNum, awardUsd: parsedAward }),
     }).catch(() => null);
     setBusy(false);
     if (!r?.ok) return void toast.error("Couldn't share. Check the numbers.");
     setOpen(false);
     setAward("");
+    router.refresh();
     toast.success("Shared without your name.");
   }
 
@@ -293,7 +331,7 @@ function ShareAward({ colleges }: { colleges: { value: string; label: string }[]
         footer={
           <>
             <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button onClick={share} disabled={(parseUsd(award) ?? Infinity) > 120000 || Number(year) < 2020 || Number(year) > 2040 || busy}>Share</Button>
+            <Button onClick={share} disabled={!canShare}>Share</Button>
           </>
         }
       >
@@ -305,11 +343,30 @@ function ShareAward({ colleges }: { colleges: { value: string; label: string }[]
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="min-w-0 text-[13px] font-medium text-ink-2">
               Year applied (2020–2040)
-              <input inputMode="numeric" value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, "").slice(0, 4))} className="num mt-1.5 h-10 w-full min-w-0 rounded-[8px] px-3 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm" />
+              <input
+                inputMode="numeric"
+                aria-invalid={yearInvalid}
+                value={year}
+                onChange={(e) => setYear(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                className="num mt-1.5 h-10 w-full min-w-0 rounded-[8px] px-3 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm"
+              />
+              {yearInvalid && <span className="mt-1 block text-xs text-bad-dark">Enter a year from 2020 to 2040.</span>}
             </label>
             <label className="min-w-0 text-[13px] font-medium text-ink-2">
               Yearly award (up to $120,000)
-              <input inputMode="numeric" value={award} onChange={(e) => setAward(e.target.value)} onBlur={() => setAward(formatBudget(parseUsd(award)))} placeholder="$40,000" className="num mt-1.5 h-10 w-full min-w-0 rounded-[8px] px-3 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none placeholder:text-dis focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm" />
+              <input
+                inputMode="numeric"
+                aria-invalid={awardInvalid || awardTooHigh}
+                value={award}
+                onChange={(e) => setAward(e.target.value)}
+                onBlur={() => {
+                  if (parsedAward != null && !awardTooHigh) setAward(formatBudget(parsedAward));
+                }}
+                placeholder="$40,000"
+                className="num mt-1.5 h-10 w-full min-w-0 rounded-[8px] px-3 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none placeholder:text-dis focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm"
+              />
+              {awardInvalid && <span className="mt-1 block text-xs text-bad-dark">Enter a valid amount (e.g. $40,000).</span>}
+              {awardTooHigh && <span className="mt-1 block text-xs text-bad-dark">Enter $120,000 or less.</span>}
             </label>
           </div>
         </div>

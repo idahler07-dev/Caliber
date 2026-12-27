@@ -30,7 +30,7 @@ export function StudentCard({
 }) {
   const { academics: a, preferences: p, activities, honors } = initial;
   const sat =
-    a.satTakenScore ||
+    (a.satStatus !== "NOT_YET" ? a.satTakenScore : "") ||
     (a.satTargetScore
       ? "Goal " + a.satTargetScore
       : { TAKEN: "Taken", BOOKED: "Booked", NOT_YET: "Not yet", "": "" }[a.satStatus]);
@@ -52,7 +52,8 @@ export function StudentCard({
     .map((x) => x[0] + x.slice(1).toLowerCase())
     .join(" · ");
   // Onboarding can create a preference row without any explicit campus choices.
-  const missing = [a.gpaRaw && a.gpaScale, a.satStatus, activities.length, honors.length, campus].findIndex(
+  const hasGpa = Boolean((a.gpaRaw && a.gpaScale) || a.gpaNormalized4 != null);
+  const missing = [hasGpa, a.satStatus, activities.length, honors.length, campus].findIndex(
     (value) => !value,
   );
   const next = sections[missing];
@@ -66,8 +67,15 @@ export function StudentCard({
   const scale = { GPA_4: 4, GPA_5: 5, PERCENT_100: 100, IB_45: 45, A_LEVELS: "", OTHER: "", "": "" }[
     a.gpaScale
   ];
+  const gpaDisplay = a.gpaRaw
+    ? scale
+      ? `${a.gpaRaw} / ${scale}`
+      : a.gpaRaw
+    : a.gpaNormalized4 != null
+      ? `${a.gpaNormalized4.toFixed(2)} / 4`
+      : "";
   const facts = [
-    ["GPA", a.gpaRaw && scale ? a.gpaRaw + " / " + scale : a.gpaRaw, "academics", "prof-gpa-raw"],
+    ["GPA", gpaDisplay, "academics", "prof-gpa-raw"],
     ["SAT", sat, "testing", "prof-sat-status"],
     ["English", english, "testing", "prof-eng-type"],
     ["Major", a.intendedMajor, "academics", "prof-major"],

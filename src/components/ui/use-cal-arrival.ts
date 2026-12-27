@@ -87,6 +87,13 @@ export function useCalArrival(pathname: string) {
     const from = origin.current?.path === pathname ? origin.current.box : undefined;
     origin.current = null;
     const place = pathname === "/cal" ? "greeting" : pathname === "/home" ? "home" : "dock";
+    if (
+      place === "dock" &&
+      window.matchMedia("(min-width: 768px)").matches &&
+      ["/settings", "/sat/tests"].some((p) => pathname === p || pathname.startsWith(`${p}/`))
+    ) {
+      return;
+    }
     let stop: (() => void) | undefined;
     // App Router may stream the page after its navigation bar has changed.
     const observer = new MutationObserver(start);

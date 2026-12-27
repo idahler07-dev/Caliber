@@ -109,12 +109,16 @@ export async function requestEmailOtp({
   const hashed = hashOtp(email, code);
   const expires = new Date(Date.now() + OTP_TTL_MS);
 
-  await prisma.$transaction([
-    prisma.verificationToken.deleteMany({ where: { identifier } }),
-    prisma.verificationToken.create({
+  const previousTokens = await prisma.verificationToken.findMany({
+    where: { identifier },
+  });
+
+  await prisma.$transaction(async (tx) => {
+    await tx.verificationToken.deleteMany({ where: { identifier } });
+    await tx.verificationToken.create({
       data: { identifier, token: hashed, expires },
-    }),
-  ]);
+    });
+  });
 
   const baseUrl =
     process.env.AUTH_URL ??
@@ -123,7 +127,31 @@ export async function requestEmailOtp({
   const safeNext = safeNextPath(nextPath, "/home");
   const signInUrl = `${baseUrl}/sign-in?email=${encodeURIComponent(email)}&next=${encodeURIComponent(safeNext)}`;
 
-  await sendOtpEmail({ to: email, code, signInUrl });
+  try {
+    await sendOtpEmail({ to: email, code, signInUrl });
+  } catch (err) {
+    // Roll back the token replacement and refund cooldown/send quota on transient mail failure.
+    await prisma.$transaction(async (tx) => {
+      await tx.verificationToken.deleteMany({ where: { identifier, token: hashed } });
+      for (const prev of previousTokens) {
+        if (prev.token !== hashed && prev.expires > new Date()) {
+          await tx.verificationToken.upsert({
+            where: { identifier_token: { identifier: prev.identifier, token: prev.token } },
+            create: { identifier: prev.identifier, token: prev.token, expires: prev.expires },
+            update: { expires: prev.expires },
+          });
+        }
+      }
+      await tx.rateLimit.deleteMany({ where: { key: `otp:cooldown:${email}` } });
+      const sendKey = `otp:send:${email}`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`rl:${sendKey}`}::text))`;
+      const row = await tx.rateLimit.findUnique({ where: { key: sendKey } });
+      if (row && row.count > 0) {
+        await tx.rateLimit.update({ where: { key: sendKey }, data: { count: row.count - 1 } });
+      }
+    }).catch(() => {});
+    throw err;
+  }
 
   return { ok: true, email, resendAfterSeconds: 30 };
 }

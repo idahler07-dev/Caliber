@@ -50,7 +50,7 @@ export function GoalSheet({ date, today, target }: { date: string; today: string
           setOpen(true);
         }}
       >
-        {date && date >= today ? "Change" : "Set date"}
+        {(date && date >= today) || target ? "Change" : "Set date"}
       </Button>
       <Sheet
         open={open}

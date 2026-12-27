@@ -145,7 +145,6 @@ export function CollegeLogo({
   src,
   source,
   size = 36,
-  color,
   className,
 }: {
   name: string;
@@ -160,6 +159,9 @@ export function CollegeLogo({
   const [broken, setBroken] = React.useState(false);
   const known = src ? undefined : (slug ? collegeLogoPathBySlug(slug) : undefined) ?? collegeLogoPath(name);
   const file = src ?? known;
+  React.useEffect(() => {
+    setBroken(false);
+  }, [file]);
   const credit = source ?? (known ? COLLEGE_LOGO_SOURCE_LABEL : undefined);
   const words = name.replace(/^(The)\s+/i, "").split(/\s+/);
   const core = words.filter((w) => /^[A-Z]/.test(w) && !/^(University|College|Institute|Of)$/i.test(w));
@@ -459,11 +461,19 @@ export function ScoreEstimate({
                   )}
                 </div>
                 <div className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
-                  <span className="absolute inset-y-0 left-0 rounded-full bg-cal-strong" style={{ width: `${((s.low - 200) / 600) * 100}%` }} />
-                  <span
-                    className="absolute inset-y-0 rounded-r-full bg-[var(--input)]"
-                    style={{ left: `${((s.low - 200) / 600) * 100}%`, width: `${((s.high - s.low) / 600) * 100}%` }}
-                  />
+                  {(() => {
+                    const lowPct = Math.max(0, Math.min(100, ((s.low - 200) / 600) * 100));
+                    const highPct = Math.max(lowPct, Math.min(100, ((s.high - 200) / 600) * 100));
+                    return (
+                      <>
+                        <span className="absolute inset-y-0 left-0 rounded-full bg-cal-strong" style={{ width: `${lowPct}%` }} />
+                        <span
+                          className="absolute inset-y-0 rounded-r-full bg-[var(--input)]"
+                          style={{ left: `${lowPct}%`, width: `${highPct - lowPct}%` }}
+                        />
+                      </>
+                    );
+                  })()}
                 </div>
               </dd>
             </div>
@@ -485,7 +495,7 @@ export function WeekDots({ days, className }: { days: { label: string; done: boo
             <span
               className={cn(
                 "grid size-6 place-items-center rounded-full",
-                d.done ? "bg-ok-dot text-ok-ink" : "bg-tile",
+                d.done ? "bg-ok-dot text-white" : "bg-tile",
                 d.today && !d.done && "bg-white shadow-[inset_0_0_0_1.5px_var(--ink)]",
               )}
             >
@@ -552,7 +562,10 @@ export function FocusStat({
 }
 
 export function ScoreRange({ low, high, min = 400, max = 1600, label = "Score estimate" }: { low: number; high: number; min?: number; max?: number; label?: string }) {
-  const at = (v: number) => ((v - min) / (max - min)) * 100;
+  const span = max - min;
+  const at = (v: number) => (span > 0 ? Math.max(0, Math.min(100, ((v - min) / span) * 100)) : 0);
+  const left = at(low);
+  const right = Math.max(left, at(high));
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
@@ -561,8 +574,8 @@ export function ScoreRange({ low, high, min = 400, max = 1600, label = "Score es
           {low}–{high}
         </span>
       </div>
-      <div role="img" aria-label={`${label} ${low} to ${high}, on a scale of ${min} to ${max}`} className="relative h-2 rounded-full bg-track">
-        <div className="absolute inset-y-0 rounded-full bg-cal-strong" style={{ left: `${at(low)}%`, width: `${Math.max(4, at(high) - at(low))}%` }} />
+      <div role="img" aria-label={`${label} ${low} to ${high}, on a scale of ${min} to ${max}`} className="relative h-2 overflow-hidden rounded-full bg-track">
+        <div className="absolute inset-y-0 rounded-full bg-cal-strong" style={{ left: `${left}%`, width: `${Math.min(100 - left, Math.max(4, right - left))}%` }} />
       </div>
       <div className="flex justify-between text-caption text-muted-foreground tabular-nums" aria-hidden="true">
         <span>{min}</span>

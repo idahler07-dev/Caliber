@@ -7,7 +7,8 @@ import { checkAndIncrementRateLimit } from "@/server/rate-limit";
 /** Free SAT check, open to signed-out visitors (issue 62). Questions come one at a time, never as a list. */
 
 async function limited(request: Request, kind: string, limit: number) {
-  const ip = extractClientIp(request.headers) ?? "unknown";
+  const ip = extractClientIp(request.headers);
+  if (!ip) return null;
   const r = await checkAndIncrementRateLimit({ key: `diag:${kind}:${ip}`, limit, windowMs: 3_600_000 });
   return r.allowed ? null : NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "retry-after": String(r.retryAfterSeconds) } });
 }

@@ -70,7 +70,7 @@ export function readResultToken(token: string, secret: string, now = Date.now())
 
 export function diagnosticSecret(env: Record<string, string | undefined> = process.env): string {
   if (env.AUTH_SECRET) return env.AUTH_SECRET;
-  if (env.NODE_ENV === "production" && env.VERCEL_ENV === "production") {
+  if (env.NODE_ENV === "production" && env.VERCEL_ENV !== "preview") {
     throw new Error("AUTH_SECRET must be set in production");
   }
   return "caliber-dev-diagnostic-secret-change-in-production";

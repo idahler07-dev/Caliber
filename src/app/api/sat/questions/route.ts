@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import type { BankSource, BankStatus } from "@/lib/sat/qb-structure";
 import { SKILL_SLUGS } from "@/lib/sat/skills";
 import { countPracticeMatches, nextQuestions, practiceQuota } from "@/server/sat";
+import { requireApiUserId } from "@/server/session";
 
 export async function GET(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const userId = await requireApiUserId();
+  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const url = new URL(request.url);
   const skills = (url.searchParams.get("skills") ?? url.searchParams.get("skill") ?? "").split(",").filter(Boolean);
   if (skills.some((s) => !SKILL_SLUGS.includes(s))) return NextResponse.json({ error: "validation_error" }, { status: 400 });
@@ -18,12 +18,12 @@ export async function GET(request: Request) {
   const bbRaw = url.searchParams.get("excludeBluebook");
   const excludeBluebook = bbRaw === "1" || bbRaw === "true";
   if (url.searchParams.get("matches") === "1") {
-    const { matches, bySkill } = await countPracticeMatches(session.user.id, skills, { source, difficulty, status, excludeBluebook });
+    const { matches, bySkill } = await countPracticeMatches(userId, skills, { source, difficulty, status, excludeBluebook });
     return NextResponse.json(url.searchParams.get("bySkill") === "1" ? { matches, bySkill } : { matches });
   }
-  const n = Math.min(100, Math.max(1, Number(url.searchParams.get("count") ?? 20) || 20));
-  const quota = await practiceQuota(session.user.id);
+  const n = Math.min(100, Math.max(1, Math.floor(Number(url.searchParams.get("count") ?? 20)) || 20));
+  const quota = await practiceQuota(userId);
   if (quota.left <= 0) return NextResponse.json({ error: "daily_limit", quota }, { status: 402 });
-  const questions = await nextQuestions(session.user.id, skills.length ? skills : null, Math.min(n, quota.left), { source, difficulty, status, excludeBluebook });
+  const questions = await nextQuestions(userId, skills.length ? skills : null, Math.min(n, quota.left), { source, difficulty, status, excludeBluebook });
   return NextResponse.json({ questions, quota });
 }

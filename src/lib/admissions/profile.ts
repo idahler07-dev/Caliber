@@ -53,14 +53,13 @@ export function computeProfileCompletion(
     input.englishTestType && input.englishTestType !== "NONE",
   );
   const hasActivities = (input.activitiesCount ?? 0) >= 1;
-  const hasTargetAndStudy = Boolean(input.satTargetScore && input.studyWindow);
   const hasList = (input.listCount ?? 0) >= 3;
 
   if (hasGpa) score += 15;
   if (hasSat) score += 15;
   if (hasEnglish) score += 10;
   if (hasActivities) score += 10;
-  if (hasTargetAndStudy) score += 10;
+  if (hasList) score += 10;
 
   const checklist: SetupChecklistItem[] = [
     {

@@ -81,6 +81,7 @@ export function roundFacts(app: RoundFactsInput, tz: string, now: Date) {
     deadlineShort: resolved ? formatInTimeZone(resolved.at, safeTimeZone(tz, "UTC"), "MMM d") : null,
     daysLeft: days,
     deadlineState: deadlineState(days),
+    passed: resolved ? resolved.at.getTime() < now.getTime() : false,
   };
 }
 

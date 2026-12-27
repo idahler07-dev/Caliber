@@ -34,7 +34,7 @@ const RW_MODULE: BluebookModule = {
       id: "q2",
       number: 2,
       passage:
-        "Although urban planners long assumed that adding highway lanes permanently reduces traffic congestion, empirical studies across dozens of metropolitan areas show that expanded capacity quickly attracts additional drivers—a phenomenon known as induced demand.",
+        "Although urban planners long assumed that adding highway lanes permanently reduces traffic congestion, empirical studies across dozens of metropolitan areas show that expanded capacity quickly attracts additional drivers—a phenomenon known as <u>induced demand</u>.",
       stem: "Which choice best describes the function of the underlined phrase 'induced demand' in the text?",
       options: [
         { key: "A", text: "It names the mechanism that explains why wider highways rarely stay uncongested." },

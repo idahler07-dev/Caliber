@@ -9,7 +9,7 @@ import { SAT_VOCAB_DECK, type VocabCategory, type VocabCard } from "@/lib/sat/vo
 import Link from "next/link";
 import { StudyArt } from "@/components/icons/study-art";
 
-const VOCAB_KEY = "caliber:sat:vocab";
+const vocabKey = (userId?: string) => (userId ? `caliber:sat:vocab:${userId}` : "caliber:sat:vocab");
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 type MasteryMap = Record<string, "mastered" | "learning">;
@@ -17,10 +17,10 @@ type StatusFilter = "all" | "learning" | "mastered";
 
 const CATEGORIES: VocabCategory[] = ["Academic", "Contrast & Logic", "Tone & Attitude", "Research & Evidence"];
 
-function loadMastery(): MasteryMap {
+function loadMastery(key: string): MasteryMap {
   if (typeof window === "undefined") return {};
   try {
-    const raw = window.localStorage.getItem(VOCAB_KEY);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === "object" ? (parsed as MasteryMap) : {};
@@ -29,10 +29,10 @@ function loadMastery(): MasteryMap {
   }
 }
 
-function saveMastery(map: MasteryMap) {
+function saveMastery(key: string, map: MasteryMap) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(VOCAB_KEY, JSON.stringify(map));
+    window.localStorage.setItem(key, JSON.stringify(map));
   } catch {
     // Ignore storage quota errors in private mode.
   }
@@ -109,7 +109,8 @@ const DeckCard = React.forwardRef<HTMLButtonElement, {
   );
 });
 
-export function VocabDeck() {
+export function VocabDeck({ userId }: { userId?: string }) {
+  const storageKey = vocabKey(userId);
   const [mastery, setMastery] = React.useState<MasteryMap>({});
   const [category, setCategory] = React.useState<"" | VocabCategory>("");
   const [filter, setFilter] = React.useState<StatusFilter>("all");
@@ -122,9 +123,20 @@ export function VocabDeck() {
   const [hint, setHint] = React.useState(true);
   const reduced = useReducedMotion();
 
+  const masteryRef = React.useRef<MasteryMap>(mastery);
+  const gradesRef = React.useRef<MasteryMap>(grades);
+  const idxRef = React.useRef<number>(idx);
+  const cardsRef = React.useRef<VocabCard[]>(cards);
+  masteryRef.current = mastery;
+  gradesRef.current = grades;
+  idxRef.current = idx;
+  cardsRef.current = cards;
+
   React.useEffect(() => {
-    setMastery(loadMastery());
-  }, []);
+    const loaded = loadMastery(storageKey);
+    masteryRef.current = loaded;
+    setMastery(loaded);
+  }, [storageKey]);
 
   const topic = SAT_VOCAB_DECK.filter(c => !category || c.category === category);
   const known = topic.filter(c => mastery[c.id] === "mastered").length;
@@ -135,6 +147,7 @@ export function VocabDeck() {
   const card = done ? undefined : cards[idx];
 
   function move(index: number, slide = 0) {
+    idxRef.current = index;
     setDirection(slide);
     setIdx(index);
     setFlipped(false);
@@ -142,6 +155,8 @@ export function VocabDeck() {
   }
 
   function start(deck: VocabCard[], status: StatusFilter) {
+    cardsRef.current = deck;
+    gradesRef.current = {};
     setCards(deck);
     setFilter(status);
     setGrades({});
@@ -150,8 +165,9 @@ export function VocabDeck() {
 
   function select(nextTopic: typeof category, status: StatusFilter) {
     setCategory(nextTopic);
+    const currentMastery = masteryRef.current;
     start(SAT_VOCAB_DECK.filter(c =>
-      (!nextTopic || c.category === nextTopic) && (status === "all" || mastery[c.id] === status)
+      (!nextTopic || c.category === nextTopic) && (status === "all" || currentMastery[c.id] === status)
     ), status);
   }
 
@@ -161,22 +177,29 @@ export function VocabDeck() {
       const j = Math.floor(Math.random() * (i + 1));
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
+    cardsRef.current = copy;
     setCards(copy);
-    move(copy.findIndex(c => !grades[c.id]));
+    move(copy.findIndex(c => !gradesRef.current[c.id]));
   }
 
   const mark = React.useCallback((state: MasteryMap[string]) => {
-    if (!card) return;
-    const next = { ...mastery, [card.id]: state };
+    const list = cardsRef.current;
+    const curIdx = idxRef.current;
+    const curGrades = gradesRef.current;
+    const activeCard = curGrades && Object.keys(curGrades).length === list.length ? undefined : list[curIdx];
+    if (!activeCard) return;
+    const next = { ...masteryRef.current, [activeCard.id]: state };
+    masteryRef.current = next;
     setMastery(next);
-    saveMastery(next);
-    const round = { ...grades, [card.id]: state };
+    saveMastery(storageKey, next);
+    const round = { ...curGrades, [activeCard.id]: state };
+    gradesRef.current = round;
     setGrades(round);
     // Return to skipped words before finishing, even if the last card was graded first.
     const unseen = (c: VocabCard) => !round[c.id];
-    const ahead = cards.findIndex((c, i) => i > idx && unseen(c));
-    move(ahead >= 0 ? ahead : cards.findIndex(unseen), state === "mastered" ? 1 : -1);
-  }, [card, cards, grades, idx, mastery]);
+    const ahead = list.findIndex((c, i) => i > curIdx && unseen(c));
+    move(ahead >= 0 ? ahead : list.findIndex(unseen), state === "mastered" ? 1 : -1);
+  }, [storageKey]);
 
   React.useEffect(() => {
     if (!card) return;
@@ -229,8 +252,12 @@ export function VocabDeck() {
               <h2 className="text-title font-semibold tracking-tight">Deck done</h2>
               <p className="mt-1 text-sm text-ink-2">{cards.length - misses.length} known, {misses.length} to learn</p>
             </div>
-            <Button size="lg" className="mt-6" onClick={() => misses.length ? start(misses, "learning") : start(cards, filter)}>
-              {misses.length ? (misses.length === 1 ? "Practice this word" : "Practice these " + misses.length) : "Restart deck"}
+            <Button
+              size="lg"
+              className="mt-6"
+              onClick={() => (misses.length ? start(misses, "learning") : select(category, filter === "all" ? "all" : filter))}
+            >
+              {misses.length ? (misses.length === 1 ? "Practice this word" : "Practice these " + misses.length) : filter === "all" ? "Restart deck" : "Done"}
             </Button>
             <Link className="mt-3 flex min-h-11 items-center text-sm text-ink-2 underline underline-offset-4" href="/sat/practice?skill=craft-structure">Practice Craft and Structure</Link>
           </section>

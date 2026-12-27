@@ -11,7 +11,7 @@ import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { profileStrength } from "@/server/profile-strength";
 import { collegeFit } from "@/server/college-fit";
-import { daysLeft, resolveRoundDeadline, urgency } from "@/lib/deadlines";
+import { daysLeft, isPassed, resolveRoundDeadline, safeTimeZone, urgency } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
 import { resolveActiveTier } from "@/lib/tier";
 import { getCollegeDetailBySlug } from "@/server/colleges";
@@ -65,7 +65,7 @@ export default async function CollegeDetailPage({
   }
 
   const { college, anonymizedOutcomes } = detail;
-  const studentTimeZone = user?.timeZone || "UTC";
+  const studentTimeZone = safeTimeZone(user?.timeZone, "UTC");
   const now = new Date();
   const isSignedInOnboarded = Boolean(
     user && user.ageConfirmedAt && user.onboardedAt,
@@ -186,7 +186,7 @@ export default async function CollegeDetailPage({
         isRestrictive: r.isRestrictive,
         deadlineDisplay: resolved.display,
         dateLabel: formatInTimeZone(resolved.at, user ? studentTimeZone : resolved.effectiveTimeZone, "MMM d"),
-        passed: resolved.at <= now,
+        passed: isPassed(r.deadlineAt, r.timeRule, r.collegeTimeZone, studentTimeZone, now),
         daysLeft: dLeft,
         urgency: urgency(dLeft),
       };

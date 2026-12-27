@@ -30,13 +30,14 @@ export function ScoreLink() {
   );
 }
 
-export function ScoreImport({ scores }: { scores: Row[] }) {
+export function ScoreImport({ scores, today: serverToday }: { scores: Row[]; today?: string }) {
   const router = useRouter();
   const [rows, setRows] = React.useState<Row[]>(scores);
   const [ebrw, setEbrw] = React.useState("");
   const [math, setMath] = React.useState("");
   const [date, setDate] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
+  const [clientToday, setClientToday] = React.useState<string | undefined>(serverToday);
 
   const [busy, setBusy] = React.useState(false);
   const [open, setOpen] = React.useState(false);
@@ -50,8 +51,13 @@ export function ScoreImport({ scores }: { scores: Row[] }) {
   }
   const valid = (v: string) => /^(?:[2-7]\d0|800)$/.test(v);
   const ready = valid(ebrw) && valid(math);
-  const now = new Date();
-  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const today = serverToday ?? clientToday;
+
+  React.useEffect(() => {
+    if (serverToday) return;
+    const now = new Date();
+    setClientToday(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+  }, [serverToday]);
 
   React.useEffect(() => {
     function reveal() {

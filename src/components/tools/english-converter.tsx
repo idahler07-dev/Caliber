@@ -264,7 +264,7 @@ export function EnglishConverter({ colleges, isSignedIn, initialTest }: {
             {minimums.slice(0, 3).map((c) => (
               <Link key={c.slug} href={"/colleges/" + c.slug}
                 className="flex min-h-14 items-center gap-2 px-3 py-2 first:rounded-t-2xl last:rounded-b-2xl hover:bg-surface-2 sm:gap-3 sm:px-5">
-                <CollegeLogo name={c.name} size={32} />
+                <CollegeLogo name={c.name} slug={c.slug} size={32} />
                 <div className="min-w-0 flex-1 text-body-sm font-medium">
                   {c.name}
                   {c.waiver && <div className="text-caption font-normal text-ink-muted">Waiver possible</div>}

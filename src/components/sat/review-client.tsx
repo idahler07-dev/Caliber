@@ -217,8 +217,11 @@ export function ReviewClient({ userId }: { userId: string }) {
         <section aria-label="Due questions" className="space-y-3">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {criteria.map((key) => {
+              const matchingOthers = rows.filter((row) =>
+                criteria.every((other) => other === key || !filters[other] || filters[other] === label(row)[other]),
+              );
               const counts = new Map<string, number>();
-              for (const row of rows) {
+              for (const row of matchingOthers) {
                 const value = label(row)[key];
                 counts.set(value, (counts.get(value) ?? 0) + 1);
               }
@@ -238,8 +241,11 @@ export function ReviewClient({ userId }: { userId: string }) {
                   }
                 >
                   <option value="">
-                    {key} ({rows.length})
+                    {key} ({matchingOthers.length})
                   </option>
+                  {filters[key] && !counts.has(filters[key]) ? (
+                    <option value={filters[key]}>{filters[key]} (0)</option>
+                  ) : null}
                   {Array.from(counts, ([value, count]) => (
                     <option key={value} value={value}>
                       {value} ({count})

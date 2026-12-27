@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
 import {
   deleteApplication,
   setApplicationStatus,
   setItemDone,
   startApplication,
 } from "@/server/applications";
+import { requireApiUserId } from "@/server/session";
 
 const id = z.string().trim().min(1).max(64);
 const postSchema = z.object({ collegeId: id });
@@ -27,13 +27,8 @@ const patchSchema = z.union([
 ]);
 const deleteSchema = z.object({ applicationId: id });
 
-async function userId() {
-  const session = await auth();
-  return session?.user?.id ?? null;
-}
-
 export async function POST(request: Request) {
-  const uid = await userId();
+  const uid = await requireApiUserId();
   if (!uid) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const parsed = postSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
@@ -45,21 +40,28 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const uid = await userId();
+  const uid = await requireApiUserId();
   if (!uid) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const parsed = patchSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "validation_error" }, { status: 400 });
   }
-  const ok =
-    "itemId" in parsed.data
-      ? await setItemDone(uid, parsed.data.itemId, parsed.data.done)
-      : await setApplicationStatus(uid, parsed.data.applicationId, parsed.data.status);
-  return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
+  if ("itemId" in parsed.data) {
+    const ok = await setItemDone(uid, parsed.data.itemId, parsed.data.done);
+    return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
+  }
+  const res = await setApplicationStatus(uid, parsed.data.applicationId, parsed.data.status);
+  if (res === "not_found") {
+    return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
+  }
+  if (res === "invalid_transition") {
+    return NextResponse.json({ ok: false, error: "invalid_transition" }, { status: 409 });
+  }
+  return NextResponse.json({ ok: true });
 }
 
 export async function DELETE(request: Request) {
-  const uid = await userId();
+  const uid = await requireApiUserId();
   if (!uid) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const parsed = deleteSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {

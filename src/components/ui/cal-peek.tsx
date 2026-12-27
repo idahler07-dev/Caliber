@@ -186,10 +186,13 @@ export function CalPeek({
   // around, a point at the task, or a duck and a peek from another spot along the edge.
   React.useEffect(() => {
     if (still) return;
+    let cancelled = false;
     let last: string | undefined;
     let t = 0;
     const next = () => {
+      if (cancelled) return;
       t = window.setTimeout(async () => {
+        if (cancelled) return;
         if (!busy.current && document.visibilityState === "visible") {
           const moves = ["wave", "look", "repeek", ...(box.current?.querySelector("[data-cal-point]") ? ["point"] : [])].filter((m) => m !== last);
           const m = moves[Math.floor(Math.random() * moves.length)]!;
@@ -201,22 +204,30 @@ export function CalPeek({
             const s = Math.random() < 0.5 ? -1 : 1;
             setLook({ x: s, y: 0.1 });
             await new Promise((r) => setTimeout(r, 700));
+            if (cancelled) return;
             setLook({ x: -s, y: 0.2 });
             await new Promise((r) => setTimeout(r, 800));
+            if (cancelled) return;
             setLook(undefined);
           } else {
             await animate(rise, hidden, { duration: 0.25, ease: "easeIn" });
+            if (cancelled) return;
             busy.current = false;
             await new Promise((r) => setTimeout(r, 700));
+            if (cancelled) return;
             await peek();
           }
+          if (cancelled) return;
           busy.current = false;
         }
-        next();
+        if (!cancelled) next();
       }, 25000 + Math.random() * 15000);
     };
     next();
-    return () => clearTimeout(t);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [peek, rise, hidden, still]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // a tap on him: a duck and giggle, a happy spin, or a wave, never the same twice in a row

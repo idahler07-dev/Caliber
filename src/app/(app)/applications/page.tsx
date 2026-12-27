@@ -13,8 +13,16 @@ export default async function ApplicationsPage() {
   const [apps, startable] = await Promise.all([listApplications(user.id), startableColleges(user.id)]);
 
   const now = new Date();
-  const applications: ApplicationProp[] = apps.map((a) => {
-    return {
+  const isSubmitted = (status: string) => !["PLANNING", "IN_PROGRESS"].includes(status);
+  const decorated = apps.map((a, index) => {
+    const facts = roundFacts(a, tz, now);
+    const pickedPassed = a.round
+      ? isPassed(a.round.deadlineAt, a.round.timeRule, a.round.collegeTimeZone, tz, now)
+      : false;
+    const deadlineAtMs = a.round
+      ? resolveRoundDeadline(a.round.deadlineAt, a.round.timeRule, a.round.collegeTimeZone, tz).at.getTime()
+      : null;
+    const prop: ApplicationProp = {
       id: a.id,
       collegeId: a.collegeId,
       onList: a.onList,
@@ -29,7 +37,9 @@ export default async function ApplicationsPage() {
       slug: a.college.slug,
       name: a.college.name,
       status: a.status,
-      ...roundFacts(a, tz, now),
+      ...facts,
+      passed: pickedPassed,
+      deadlineState: pickedPassed ? "passed" : facts.deadlineState,
       essays: a.essays,
       aidForms: aidFormsFor(a.items, a.college.aid),
       items: a.items.map((i) => ({
@@ -40,7 +50,27 @@ export default async function ApplicationsPage() {
         notes: i.notes,
       })),
     };
+    const bucket = isSubmitted(a.status)
+      ? 3
+      : deadlineAtMs == null
+        ? 1
+        : pickedPassed
+          ? 2
+          : 0;
+    return { prop, bucket, deadlineAtMs, index };
   });
+
+  decorated.sort((a, b) => {
+    if (a.bucket !== b.bucket) return a.bucket - b.bucket;
+    const aMs = a.deadlineAtMs ?? Number.POSITIVE_INFINITY;
+    const bMs = b.deadlineAtMs ?? Number.POSITIVE_INFINITY;
+    if (aMs !== bMs) return aMs - bMs;
+    const byName = a.prop.name.localeCompare(b.prop.name);
+    if (byName !== 0) return byName;
+    return a.index - b.index;
+  });
+
+  const applications: ApplicationProp[] = decorated.map((d) => d.prop);
 
   return <ApplicationsView applications={applications} startable={startable} />;
 }

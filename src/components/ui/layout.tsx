@@ -10,7 +10,8 @@
  * Content column up to 1080px with 56px side padding (18px on phone).
  */
 import * as React from "react";
-import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowLeft, type Icon } from "./icons";
 import { Tooltip } from "./overlays";
@@ -94,7 +95,7 @@ export function BottomTabs({ tabs, current }: { tabs: NavLink[]; current?: strin
           const Icon = t.icon;
           return (
             <li key={t.href}>
-              <a
+              <Link
                 href={t.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
@@ -108,7 +109,7 @@ export function BottomTabs({ tabs, current }: { tabs: NavLink[]; current?: strin
                   {Icon && <Icon filled={on} className="relative size-[22px]" aria-hidden="true" />}
                 </span>
                 {t.label}
-              </a>
+              </Link>
             </li>
           );
         })}
@@ -122,9 +123,9 @@ export function TopBar({ logo, title, back, actions }: { logo: React.ReactNode; 
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-white/92 px-2 backdrop-blur-md md:hidden">
       {back ? (
-        <a href={back} aria-label="Back" className="grid size-11 place-items-center rounded-full text-ink outline-2 -outline-offset-4 outline-transparent hover:bg-soft focus-visible:outline-ring">
+        <Link href={back} aria-label="Back" className="grid size-11 place-items-center rounded-full text-ink outline-2 -outline-offset-4 outline-transparent hover:bg-soft focus-visible:outline-ring">
           <ArrowLeft className="size-5" />
-        </a>
+        </Link>
       ) : (
         <div className="flex h-11 items-center pl-2">{logo}</div>
       )}
@@ -225,6 +226,8 @@ export function PageHeader({
   aside?: React.ReactNode;
 }) {
   const path = usePathname() ?? "";
+  const router = useRouter();
+  const sectionNavRef = React.useRef<HTMLElement>(null);
   const tabs = APPLY_TABS.some((t) => path === t.href || path.startsWith(`${t.href}/`))
     ? APPLY_TABS
     : path === "/sat" || path.startsWith("/sat/")
@@ -233,6 +236,9 @@ export function PageHeader({
   const current = path === "/sat/official" ? "/sat/bank" : tabs
     ?.filter((t) => path === t.href || path.startsWith(`${t.href}/`))
     .sort((x, y) => y.href.length - x.href.length)[0]?.href;
+  React.useEffect(() => {
+    sectionNavRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [current]);
   return (
     <div className="pt-2 pb-2">
       <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-stretch max-md:gap-4">
@@ -245,13 +251,13 @@ export function PageHeader({
       {tabs === SAT_TABS ? (
         <nav aria-label="Section" className="mt-4 flex items-center gap-1 border-b md:hidden">
           {SAT_TABS.filter((t) => PRIMARY_SAT.includes(t.href)).map((t) => (
-            <a key={t.href} href={t.href} aria-current={current === t.href ? "page" : undefined}
+            <Link key={t.href} href={t.href} aria-current={current === t.href ? "page" : undefined}
               className={cn("flex min-h-11 flex-1 items-center justify-center border-b-2 text-[13px] font-semibold no-underline",
                 current === t.href ? "border-ink text-ink" : "border-transparent text-ink-2")}>
               {t.label}
-            </a>
+            </Link>
           ))}
-          <select aria-label="More SAT pages" value={current && !PRIMARY_SAT.includes(current) ? current : ""} onChange={(e) => { const href = e.target.value; e.target.value = current && !PRIMARY_SAT.includes(current) ? current : ""; location.href = href; }}
+          <select aria-label="More SAT pages" value={current && !PRIMARY_SAT.includes(current) ? current : ""} onChange={(e) => { const href = e.target.value; e.target.value = current && !PRIMARY_SAT.includes(current) ? current : ""; if (href) router.push(href); }}
             className="min-h-11 w-[26%] min-w-0 bg-transparent text-[13px] font-semibold text-ink">
             <option value="" disabled>More</option>
             {SAT_TABS.filter((t) => !PRIMARY_SAT.includes(t.href)).map((t) => <option key={t.href} value={t.href}>{t.label}</option>)}
@@ -261,15 +267,15 @@ export function PageHeader({
       ) : tabs ? (
 
         <nav
+          ref={sectionNavRef}
           aria-label="Section"
           className="no-scrollbar -mx-5 mt-4 flex h-11 gap-6 overflow-x-auto border-b border-line px-5 [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] md:hidden"
         >
           {tabs.map((t) => (
-            <a
+            <Link
               key={t.href}
               href={t.href}
               aria-current={current === t.href ? "page" : undefined}
-              ref={current === t.href ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined}
               className={cn(
                 "relative flex shrink-0 items-center text-[14px] leading-5 font-medium whitespace-nowrap no-underline",
                 current === t.href ? "text-ink" : "text-ink-muted",
@@ -277,7 +283,7 @@ export function PageHeader({
             >
               {t.label}
               {current === t.href ? <span className="absolute inset-x-0 bottom-0 h-0.5 bg-ink" aria-hidden="true" /> : null}
-            </a>
+            </Link>
           ))}
         </nav>
       ) : null}

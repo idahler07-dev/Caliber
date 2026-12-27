@@ -52,25 +52,36 @@ export function CRing({
       setPct(Math.round(value * 100));
       return;
     }
+    let raf = 0;
+    let alive = true;
+    el.classList.remove("in");
     el.classList.add("arm");
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e?.isIntersecting) return;
         io.disconnect();
-        requestAnimationFrame(() => el.classList.add("in"));
-        const target = Math.round(value * 100);
-        const start = performance.now();
-        const tick = (t: number) => {
-          const k = Math.min(1, (t - start) / 1000);
-          setPct(Math.round(target * (1 - (1 - k) ** 3)));
-          if (k < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
+        raf = requestAnimationFrame(() => {
+          if (!alive) return;
+          el.classList.add("in");
+          const target = Math.round(value * 100);
+          const start = performance.now();
+          const tick = (t: number) => {
+            if (!alive) return;
+            const k = Math.min(1, (t - start) / 1000);
+            setPct(Math.round(target * (1 - (1 - k) ** 3)));
+            if (k < 1) raf = requestAnimationFrame(tick);
+          };
+          raf = requestAnimationFrame(tick);
+        });
       },
       { threshold: 0.4 },
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
   }, [value]);
 
   const v = done ? 1 : value;

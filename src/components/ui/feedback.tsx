@@ -21,7 +21,7 @@ export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
       aria-hidden="true"
       data-slot="skeleton"
       className={cn(
-        "rounded-lg bg-[linear-gradient(90deg,var(--tile)_0%,var(--tile)_40%,var(--subtle)_50%,var(--tile)_60%,var(--tile)_100%)] bg-size-[200%_100%] animate-[shimmer_1.6s_linear_infinite] motion-reduce:animate-none",
+        "rounded-lg bg-[linear-gradient(90deg,var(--tile)_0%,var(--tile)_40%,var(--subtle)_50%,var(--tile)_60%,var(--tile)_100%)] bg-size-[200%_100%] animate-[cal-shimmer_1.6s_linear_infinite] motion-reduce:animate-none",
         className,
       )}
       {...props}

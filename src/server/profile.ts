@@ -316,11 +316,11 @@ export const moveEntrySchema = z.object({section:z.literal("move"),id:z.string()
 export async function editEntry(userId:string,{id,entry}:z.infer<typeof editEntrySchema>){
   const where={id,userId};
   if(entry.kind==="activity"){
-    const {title,role,organization,description,hoursPerWeek,weeksPerYear}=entry;
-    return (await prisma.activity.updateMany({where,data:{title,role,organization,description,hoursPerWeek,weeksPerYear}})).count>0;
+    const {title,type,role,organization,description,hoursPerWeek,weeksPerYear}=entry;
+    return (await prisma.activity.updateMany({where,data:{title,type:type||null,role:role||null,organization:organization||null,description:description||null,hoursPerWeek,weeksPerYear}})).count>0;
   }
   const {title,level,gradeLevel}=entry;
-  return (await prisma.honor.updateMany({where,data:{title,level,gradeLevel}})).count>0;
+  return (await prisma.honor.updateMany({where,data:{title,level:level||null,gradeLevel:gradeLevel||null}})).count>0;
 }
 
 export async function moveEntry(userId:string,{kind,id,direction}:z.infer<typeof moveEntrySchema>){

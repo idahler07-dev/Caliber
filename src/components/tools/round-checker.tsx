@@ -58,12 +58,15 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
   function addCollege(clear = false) {
     const key = next.current++;
     focusKey.current = key;
-    setRows([...(clear ? [] : rows), { key, name: "", round: "RD", restrictive: false }]);
+    setRows((prev) => [...(clear ? [] : prev), { key, name: "", round: "RD", restrictive: false }]);
   }
 
   function removeCollege(index: number) {
-    focusKey.current = (rows[index + 1] ?? rows[index - 1]).key;
-    setRows(rows.filter((_, i) => i !== index));
+    setRows((prev) => {
+      if (prev.length <= 1) return prev;
+      focusKey.current = (prev[index + 1] ?? prev[index - 1])?.key ?? null;
+      return prev.filter((_, i) => i !== index);
+    });
   }
 
   const conflicts = React.useMemo(
@@ -97,7 +100,17 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
       const early = EARLY.find((r) => c.rounds.includes(r));
       if (early) return update(key, { name, round: early, restrictive: c.restrictive && (early === "EA" || early === "REA" || early === "SCEA") });
     }
-    update(key, { name });
+    setRows((rs) =>
+      rs.map((r) => {
+        if (r.key !== key) return r;
+        const wasFixed = r.name in KNOWN_RESTRICTIVE;
+        const prevKnown = known.get(r.name);
+        const wasKnownRestrictive = Boolean(wasFixed || prevKnown?.restrictive);
+        return wasKnownRestrictive
+          ? { ...r, name, round: "RD", restrictive: false }
+          : { ...r, name };
+      }),
+    );
   }
 
   return (
@@ -133,7 +146,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
                       id={`college-${r.key}`}
                       list="college-names"
                       value={r.name}
-                      maxLength={80}
+                      maxLength={160}
                       placeholder="Search colleges"
                       autoComplete="off"
                       className="md:h-11"

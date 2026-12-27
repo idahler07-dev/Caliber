@@ -80,9 +80,9 @@ type Q = {
   step: number; // the saved onboarding step this question belongs to
   ask: (a: A) => string;
   hint?: (a: A) => React.ReactNode;
-  options?: (a: A) => string[];
+  options?: (a: A, detected?: string) => string[];
   layout?: "tiles";
-  meta?: (a: A) => Record<string, Opt>;
+  meta?: (a: A, detected?: string) => Record<string, Opt>;
   search?: { label: string; placeholder: string; find: (q: string) => PickItem[]; free?: (q: string) => string; empty?: (q: string) => string };
   typed?: { label: string; placeholder: string };
   picker?: { min: number; max: number; step: number; bar: number; start: number };
@@ -116,13 +116,11 @@ function guessCountry(): string | undefined {
 }
 const POPULAR = ["IN", "CN", "NG", "VN", "BR"];
 const nameOf = (code: string) => allCountries().find((c) => c.code === code)?.name ?? code;
-const quickCountries = () => {
-  const g = guessCountry();
-  return [...new Set([...(g ? [g] : []), ...POPULAR])].slice(0, 5).map(nameOf);
+const quickCountries = (detected?: string) => {
+  return [...new Set([...(detected ? [detected] : []), ...POPULAR])].slice(0, 5).map(nameOf);
 };
-const countryMeta = (): Record<string, Opt> => {
-  const g = guessCountry();
-  return Object.fromEntries(allCountries().map((c) => [c.name, { icon: <Flag code={c.code} />, line: c.code === g ? "Looks like you're here" : undefined }]));
+const countryMeta = (_a: A, detected?: string): Record<string, Opt> => {
+  return Object.fromEntries(allCountries().map((c) => [c.name, { icon: <Flag code={c.code} />, line: c.code === detected ? "Looks like you're here" : undefined }]));
 };
 
 /* Majors: a few quick picks, a search over the common ones, and you can always type your own. */
@@ -198,7 +196,7 @@ const QUESTIONS: Q[] = [
       find: (q) => searchCountries(q).map((c) => ({ value: c.name, label: c.name, icon: <Flag code={c.code} /> })),
       empty: (q) => `No country matches “${q}”. Try another spelling.`,
     },
-    options: quickCountries,
+    options: (_a, detected) => quickCountries(detected),
     meta: countryMeta,
     beat: () => "greet",
   },
@@ -208,7 +206,7 @@ const QUESTIONS: Q[] = [
     ask: () => "How much can your family pay each year?",
     hint: () => "Include tuition, housing and food. Only you can see this.",
     options: () => BUDGET.map(([, l]) => l),
-    meta: (a) => Object.fromEntries(BUDGET.map(([band, l]) => [l, { line: a.country ? (formatLocalBudgetRange(band, a.country) ?? undefined) : undefined }])),
+    meta: (a) => Object.fromEntries(BUDGET.map(([band, l]) => [l, { line: a.country ? (formatLocalBudgetRange(band, flagOf(a.country) ?? a.country) ?? undefined) : undefined }])),
     beat: () => "nod",
   },
   {
@@ -313,7 +311,11 @@ function payloadFrom(a: A, age: boolean, step: number) {
     ...(given(a, "country") ? { country: a.country } : {}),
     ...(band ? { budgetBand: band } : {}),
     ...(given(a, "major") ? { intendedMajor: a.major } : {}),
-    ...(sat ? { satStatus: sat, satTestDate: sat === "BOOKED" && a.date ? a.date : null } : {}),
+    ...(sat
+      ? { satStatus: sat, satTestDate: sat === "BOOKED" && a.date ? a.date : null }
+      : a.sat === SKIP
+        ? { satTestDate: null }
+        : {}),
     timeZone,
     satTakenScore: sat === "TAKEN" && Number.isInteger(score) && score >= 400 && score <= 1600 ? score : null,
     onboardingStep: step,
@@ -606,10 +608,14 @@ export function OnboardingChat({
   ageRef.current = age;
   const QS = activeQuestions(answers);
 
+  const [detectedCountry, setDetectedCountry] = React.useState<string | undefined>(undefined);
+  React.useEffect(() => {
+    setDetectedCountry(guessCountry());
+  }, []);
   const i = typeof step === "number" ? step : QS.length;
   const q = typeof step === "number" ? QS[step] : undefined;
   const seg = q ? SEGMENTS.indexOf(q.segment ?? q.key) : SEGMENTS.length;
-  const base = q?.options?.(answers);
+  const base = q?.options?.(answers, detectedCountry);
   const prev = q ? answers[q.key] : undefined;
   const opts = base && prev && prev !== SKIP && q?.search && !base.includes(prev) ? [prev, ...base.slice(0, -1)] : base;
 
@@ -687,6 +693,7 @@ export function OnboardingChat({
         });
         if(!response.ok) throw new Error();
         const data=await response.json();
+        if(!Array.isArray(data?.colleges)) throw new Error();
         if(active) {
           setColleges(data.colleges);
           setPreviewFailed(false);
@@ -709,22 +716,31 @@ export function OnboardingChat({
   const answer = async (text: string) => {
     if (!q || moving.current) return;
     moving.current = true;
-    quiet.current.forEach(clearTimeout);
-    setPicked(text);
-    ans.current = { ...ans.current, [q.key]: text, ...(q.key==="sat" ? {date:text==="It's booked"?date:""}:{}) };
-    setAnswers(ans.current);
-    const skip = text === SKIP;
-    const beat = skip ? "nod" : q.beat(text);
-    const last = i === activeQuestions(ans.current).length - 1;
-    if (beat === "load" || (skip && last)) { cal.lookAt(null); go("finding",1);return; }
+    let handedOffToLoad = false;
+    try {
+      quiet.current.forEach(clearTimeout);
+      setPicked(text);
+      ans.current = { ...ans.current, [q.key]: text, ...(q.key==="sat" ? {date:text==="It's booked"?date:""}:{}) };
+      setAnswers(ans.current);
+      const skip = text === SKIP;
+      const beat = skip ? "nod" : q.beat(text);
+      const last = i === activeQuestions(ans.current).length - 1;
+      if (beat === "load" || (skip && last)) {
+        handedOffToLoad = true;
+        cal.lookAt(null);
+        go("finding", 1);
+        return;
+      }
 
-    const choice = !skip && document.querySelector(`[data-choice="${CSS.escape(text)}"]`);
-    cal.lookAt(choice || null);
-    void cal.play(beat);
-    await pause(reduced ? 0 : 250);
-    cal.lookAt(null);
-    go(i + 1, 1);
-    moving.current = false;
+      const choice = !skip && document.querySelector(`[data-choice="${CSS.escape(text)}"]`);
+      cal.lookAt(choice || null);
+      void cal.play(beat);
+      await pause(reduced ? 0 : 250);
+      cal.lookAt(null);
+      go(i + 1, 1);
+    } finally {
+      if (!handedOffToLoad) moving.current = false;
+    }
   };
 
   // the first page: a name and the 13+ confirmation
@@ -868,7 +884,7 @@ export function OnboardingChat({
             <motion.section key={"a" + String(step)} custom={dir} variants={PAGE} initial="enter" animate="center" exit="exit" className="mx-auto flex max-w-[520px] flex-col gap-3 lg:mx-0">
               {q?.search && (
                 <motion.div variants={RISE}>
-                  <SearchPick key={q.key} label={q.search.label} placeholder={q.search.placeholder} search={q.search.find} free={q.search.free} empty={q.search.empty} onPick={(it) => void answer(it.value)} onLook={look} onQuery={(t) => setSearching(t.length > 0)} />
+                  <SearchPick key={q.key} label={q.search.label} placeholder={q.search.placeholder} search={q.search.find} free={q.search.free} empty={q.search.empty} maxLength={q.key === "major" ? 80 : undefined} onPick={(it) => void answer(it.value)} onLook={look} onQuery={(t) => setSearching(t.length > 0)} />
                 </motion.div>
               )}
               {q?.search && !searching && (
@@ -878,7 +894,7 @@ export function OnboardingChat({
               )}
               {q && opts && !searching && (
                 <>
-                  <ChoiceList name={q.ask(answers)} options={opts} meta={q.meta?.(answers)} layout={q.layout} lineFor={q.key === "grade" ? applyLine : undefined} picked={picked ?? answers[q.key]} onPick={(v) => { if(q.key==="sat" && v==="It's booked") {setPicked(v);return;} void answer(v); }} onLook={look} />
+                  <ChoiceList name={q.ask(answers)} options={opts} meta={q.meta?.(answers, detectedCountry)} layout={q.layout} lineFor={q.key === "grade" ? applyLine : undefined} picked={picked ?? answers[q.key]} onPick={(v) => { if(q.key==="sat" && v==="It's booked") {setPicked(v);return;} void answer(v); }} onLook={look} />
                   {booked && (
                     <form className="grid gap-2 rounded-xl bg-surface-2 p-4" onSubmit={(event)=>{event.preventDefault();void answer("It's booked");}}>
                       <Label htmlFor="sat-test-date">Test date (optional)</Label>

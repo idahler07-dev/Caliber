@@ -17,9 +17,9 @@ import { requireCurrentUser } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 
-function clock(timeZone: string) {
+function clock(timeZone: string, now: Date) {
   const tz = safeTimeZone(timeZone, "UTC");
-  const hour = Number(formatInTimeZone(new Date(), tz, "H"));
+  const hour = Number(formatInTimeZone(now, tz, "H"));
   const greeting =
     hour < 5
       ? "Good evening"
@@ -30,7 +30,7 @@ function clock(timeZone: string) {
           : "Good evening";
   return {
     greeting,
-    dateLabel: formatInTimeZone(new Date(), tz, "EEEE, MMMM d"),
+    dateLabel: formatInTimeZone(now, tz, "EEEE, MMMM d"),
     tz,
   };
 }
@@ -109,8 +109,8 @@ export default async function HomePage() {
   const firstName =
     (user.profile?.preferredName ?? user.name ?? "").trim().split(/\s+/)[0] ||
     "there";
-  const { greeting, dateLabel, tz } = clock(user.timeZone);
   const now = new Date();
+  const { greeting, dateLabel, tz } = clock(user.timeZone, now);
 
   // deadlines: what the student tracks, else the rounds of the colleges on the list
   const tracked = deadlines
@@ -336,6 +336,7 @@ export default async function HomePage() {
               <SatDate
                 testDate={testDate}
                 today={formatInTimeZone(now, tz, "yyyy-MM-dd")}
+                satStatus={admissions.satStatus}
                 label={
                   satDate
                     ? formatInTimeZone(satDate, "UTC", "EEE, MMM d")

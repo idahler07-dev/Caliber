@@ -13,6 +13,7 @@ import {
   LandingFooter,
 } from "@/components/landing3/sections";
 import { prisma } from "@/lib/db";
+import { checkoutConfig } from "@/lib/checkout";
 import { collegeWhere, countColleges } from "@/server/college-scope";
 import { LIMITS } from "@/server/plans";
 
@@ -69,6 +70,8 @@ export default async function LandingPage() {
         <Pricing
           limits={LIMITS.FREE}
           plusMessages={LIMITS.PLUS.calMessagesPerDay}
+          plusOpen={Boolean(checkoutConfig("PLUS"))}
+          passOpen={Boolean(checkoutConfig("SEASON_PASS"))}
         />
         <Questions />
         <FinalCta />

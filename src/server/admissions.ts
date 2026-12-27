@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { isPassed } from "@/lib/deadlines";
+import { isPassed, safeTimeZone } from "@/lib/deadlines";
 import type { EvaluationInput } from "@/lib/admissions/evaluation";
 
 /*
@@ -7,7 +7,8 @@ import type { EvaluationInput } from "@/lib/admissions/evaluation";
  * checklist progress and essay titles. Essay text is never loaded here, only titles and counts.
  */
 export async function loadAdmissionsSignals(userId: string) {
-  const [entries, apps, essays] = await Promise.all([
+  const [user, entries, apps, essays] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId }, select: { timeZone: true } }),
     prisma.listEntry.findMany({ where: { userId }, select: { collegeId: true, roundId: true, college: { select: { rounds: true } } } }),
     prisma.application.findMany({
       where: { userId },
@@ -15,6 +16,7 @@ export async function loadAdmissionsSignals(userId: string) {
     }),
     prisma.essay.findMany({ where: { userId }, select: { title: true, wordCount: true } }),
   ]);
+  const studentTz = safeTimeZone(user?.timeZone);
   const items = apps.flatMap((a) => a.items);
   return {
     listIds: entries.map((e) => e.collegeId),
@@ -24,7 +26,7 @@ export async function loadAdmissionsSignals(userId: string) {
       (e) =>
         e.roundId ||
         (e.college.rounds.length > 0 &&
-          e.college.rounds.every((r) => isPassed(r.deadlineAt, r.timeRule, r.collegeTimeZone, "UTC"))),
+          e.college.rounds.every((r) => isPassed(r.deadlineAt, r.timeRule, r.collegeTimeZone, studentTz))),
     ).length,
     applicationsStarted: apps.length,
     checklistDone: items.filter((i) => i.done).length,

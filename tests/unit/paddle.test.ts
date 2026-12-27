@@ -100,7 +100,10 @@ describe("subscriptionFromEvent", () => {
   it("ignores events without our userId/tier, unknown tiers and unknown statuses", () => {
     expect(subscriptionFromEvent({ event_type: "subscription.created", data: { status: "active" } })).toBeNull();
     expect(subscriptionFromEvent({ event_type: "subscription.created", data: { status: "active", custom_data: { userId: "u", tier: "ADMIN" } } })).toBeNull();
-    expect(subscriptionFromEvent({ event_type: "subscription.created", data: { status: "paused", custom_data: custom } })).toBeNull();
+    expect(subscriptionFromEvent({ event_type: "subscription.created", data: { status: "bogus", custom_data: custom } })).toBeNull();
     expect(subscriptionFromEvent({ event_type: "transaction.completed", data: { custom_data: custom } })).toBeNull();
+  });
+  it("maps paused subscriptions to CANCELED", () => {
+    expect(subscriptionFromEvent({ event_type: "subscription.paused", data: { id: "sub_p", status: "paused", custom_data: custom } })?.status).toBe("CANCELED");
   });
 });

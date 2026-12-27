@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { requireApiUserId } from "@/server/session";
 import { updateUserSettings, userSettingsSchema } from "@/server/settings";
 
 export async function PATCH(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await requireApiUserId();
+  if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -17,6 +17,6 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const user = await updateUserSettings(session.user.id, parsed.data);
+  const user = await updateUserSettings(userId, parsed.data);
   return NextResponse.json({ ok: true, user });
 }

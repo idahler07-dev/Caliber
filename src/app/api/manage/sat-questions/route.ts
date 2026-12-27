@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminApi } from "@/server/admin";
+import { isValidSprAnswer } from "@/lib/sat/engine";
 import { SKILL_SLUGS } from "@/lib/sat/skills";
 import { importQuestions } from "@/server/sat";
 import { prisma } from "@/lib/db";
@@ -17,8 +18,8 @@ const item = z.object({
   explanation: z.string().trim().min(1).max(2000),
 }).superRefine((val, ctx) => {
   if (val.choices.length === 0) {
-    if (!val.answer.trim()) {
-      ctx.addIssue({ code: "custom", path: ["answer"], message: "SPR answer is required" });
+    if (!val.answer.trim() || !isValidSprAnswer(val.answer)) {
+      ctx.addIssue({ code: "custom", path: ["answer"], message: "SPR answer must be a valid number or fraction" });
     }
   } else if (val.choices.length !== 4) {
     ctx.addIssue({ code: "custom", path: ["choices"], message: "MCQ must have 4 choices" });

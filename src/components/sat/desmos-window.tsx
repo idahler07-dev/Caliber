@@ -19,6 +19,7 @@ import { calc } from "@/lib/sat/engine";
 import { desmosKey, loadDesmos, mountDesmos, type CalcMode, type DesmosInstance } from "@/lib/sat/desmos";
 import { EASE_EDITORIAL } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { useEscapeLayer } from "./escape-stack";
 
 export type { CalcMode };
 
@@ -165,8 +166,8 @@ export function DesmosWindow({ onClose, exam = false }: { onClose: () => void; /
   const phone = useIsPhone();
   const drag = React.useRef<{ dx: number; dy: number } | null>(null);
   const [mounted, setMounted] = React.useState(false);
-  const closeRef = React.useRef(onClose);
-  closeRef.current = onClose;
+
+  useEscapeLayer(true, onClose, 10);
 
   React.useEffect(() => {
     setMounted(true);
@@ -174,15 +175,12 @@ export function DesmosWindow({ onClose, exam = false }: { onClose: () => void; /
       setSize((sz) => ({ w: sz.w, h: Math.min(sz.h, window.innerHeight - 88 - 80) }));
       setPos({ x: 24, y: 88 });
     } else setPos({ x: Math.max(16, window.innerWidth - W - 24), y: 88 });
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
     const onResize = () => {
       setSize((s) => ({ w: clamp(s.w, MIN_W, window.innerWidth), h: clamp(s.h, MIN_H, window.innerHeight) }));
       setPos((p) => (p ? { x: clamp(p.x, 0, window.innerWidth - sizeRef.current.w), y: clamp(p.y, 0, window.innerHeight - HEADER) } : p));
     };
-    window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
     return () => {
-      window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
     };
   }, [exam]);
@@ -236,6 +234,7 @@ export function DesmosWindow({ onClose, exam = false }: { onClose: () => void; /
   return createPortal(
     <motion.section
       role="dialog"
+      data-escape-managed="true"
       aria-modal={phone ? "true" : undefined}
       aria-label="Calculator"
       initial={{ opacity: 0, y: phone ? 24 : 8 }}

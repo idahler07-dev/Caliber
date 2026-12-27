@@ -78,8 +78,8 @@ export function toTex(src: string): string {
   s = s.replace(/\^(-?\d+(?:\.\d+)?)(?![\d.])/g, (m, e: string) => (e.length > 1 ? `^{${e}}` : m));
   // a_10, x_max -> a_{10}, x_{max} so the whole subscript goes down
   s = s.replace(/_([A-Za-z0-9]{2,})/g, "_{$1}");
-  // fractions: ATOM/ATOM (including sin(x)/cos(x) and parenthesized groups)
-  const atom = String.raw`\\sqrt\{[^{}]*\}|[A-Za-z0-9.]+(?:\^\{[^{}]*\}|\^[A-Za-z0-9]|_\{[^{}]*\}|_[A-Za-z0-9])?`;
+  // fractions: ATOM/ATOM (including sin(x)/cos(x), (x+1)^2/3, sqrt(x^(2))/2, a/b/c)
+  const atom = String.raw`\\sqrt\{(?:[^{}]|\{[^{}]*\})*\}|[A-Za-z0-9.]+(?:\^\{(?:[^{}]|\{[^{}]*\})*\}|\^[A-Za-z0-9]|_\{(?:[^{}]|\{[^{}]*\})*\}|_[A-Za-z0-9])?`;
   for (let guard = 0; guard < 20; guard++) {
     const slash = findFractionSlash(s, atom);
     if (!slash) break;
@@ -103,38 +103,106 @@ export function toTex(src: string): string {
 
 const FUNC_CALL_LEFT_RE = /(?:sin|cos|tan|log|ln|sqrt)$/;
 const FUNC_CALL_RIGHT_RE = /^(?:sin|cos|tan|log|ln|sqrt)\(/;
+const PROSE_ABBR_RE = /^(?:n\/a|w\/o|w\/|c\/o|b\/c|b\/w|s\/o|i\/o|and\/or|either\/or|yes\/no|true\/false|on\/off|24\/7)$/i;
+
+/** Finds matching '{' starting from a closing '}' index; returns start index or -1. */
+function braceStart(s: string, closeIdx: number): number {
+  if (s[closeIdx] !== "}") return -1;
+  let depth = 0;
+  for (let j = closeIdx; j >= 0; j--) {
+    if (s[j] === "}") depth++;
+    else if (s[j] === "{") {
+      depth--;
+      if (depth === 0) return j;
+    }
+  }
+  return -1;
+}
+
+/** Finds matching '}' starting from an opening '{' index; returns end index (exclusive) or -1. */
+function braceEnd(s: string, openIdx: number): number {
+  if (s[openIdx] !== "{") return -1;
+  let depth = 0;
+  for (let j = openIdx; j < s.length; j++) {
+    if (s[j] === "{") depth++;
+    else if (s[j] === "}") {
+      depth--;
+      if (depth === 0) return j + 1;
+    }
+  }
+  return -1;
+}
+
+/** Finds matching '(' starting from a closing ')' index, including optional function prefix. */
+function parenBaseStart(s: string, closeIdx: number): number {
+  let depth = 0;
+  for (let j = closeIdx; j >= 0; j--) {
+    if (s[j] === ")") depth++;
+    else if (s[j] === "(") {
+      depth--;
+      if (depth === 0) {
+        const fn = FUNC_CALL_LEFT_RE.exec(s.slice(0, j));
+        return fn ? j - fn[0].length : j;
+      }
+    }
+  }
+  return -1;
+}
+
+/** Finds the left operand start ending at `mid`, keeping `base^exp` and `\frac{...}{...}` intact. */
+function findLeftOperandStart(s: string, mid: number, atom: string): number {
+  if (mid <= 0) return -1;
+  const ch = s[mid - 1];
+  if (ch === ")") {
+    return parenBaseStart(s, mid - 1);
+  }
+  if (ch === "}") {
+    const open = braceStart(s, mid - 1);
+    if (open < 0) return -1;
+    // \sqrt{...}
+    if (s.slice(0, open).endsWith("\\sqrt")) return open - 5;
+    // \frac{num}{den}
+    if (s[open - 1] === "}") {
+      const numOpen = braceStart(s, open - 1);
+      if (numOpen >= 5 && s.slice(0, numOpen).endsWith("\\frac")) return numOpen - 5;
+    }
+    // base^{exp} or base_{sub}
+    if (s[open - 1] === "^" || s[open - 1] === "_") {
+      const baseStart = findLeftOperandStart(s, open - 1, atom);
+      if (baseStart >= 0) return baseStart;
+    }
+    return -1;
+  }
+  const left = new RegExp(`(?:${atom})$`).exec(s.slice(0, mid));
+  if (!left) return -1;
+  let start = mid - left[0].length;
+  // If the matched atom is an exponent/subscript right after ^ or _, include its base too (e.g. (x+1)^2/3).
+  if (start > 0 && (s[start - 1] === "^" || s[start - 1] === "_")) {
+    const baseStart = findLeftOperandStart(s, start - 1, atom);
+    if (baseStart >= 0) start = baseStart;
+  }
+  return start;
+}
 
 /** Finds the first a/b where a and b are atoms, function calls, or parenthesised groups. */
 function findFractionSlash(s: string, atom: string): { start: number; mid: number; end: number } | null {
   for (let mid = s.indexOf("/"); mid >= 0; mid = s.indexOf("/", mid + 1)) {
-    // left operand
-    let start = -1;
-    if (s[mid - 1] === ")") {
-      let depth = 0;
-      for (let j = mid - 1; j >= 0; j--) {
-        if (s[j] === ")") depth++;
-        else if (s[j] === "(") {
-          depth--;
-          if (depth === 0) {
-            start = j;
-            const fn = FUNC_CALL_LEFT_RE.exec(s.slice(0, j));
-            if (fn) start = j - fn[0].length;
-            break;
-          }
-        }
-      }
-    } else {
-      const left = new RegExp(`(?:${atom})$`).exec(s.slice(0, mid));
-      if (left) start = mid - left[0].length;
-    }
+    const start = findLeftOperandStart(s, mid, atom);
+    const leftSlice = start >= 0 ? s.slice(start, mid) : "";
     // right operand
     let end = -1;
     if (s[mid + 1] === "(") {
       end = groupEnd(s, mid + 1);
+    } else if (s.slice(mid + 1).startsWith("\\sqrt{")) {
+      end = braceEnd(s, mid + 6);
     } else {
       const fn = FUNC_CALL_RIGHT_RE.exec(s.slice(mid + 1));
       if (fn) {
         end = groupEnd(s, mid + 1 + fn[0].length - 1);
+      } else if (/^\d+(?:\.\d+)?$/.test(leftSlice) && /^(\d+(?:\.\d+)?)[A-Za-z]/.test(s.slice(mid + 1))) {
+        // Keep coefficient fractions like "2/3x + 5" as "\frac{2}{3}x + 5".
+        const numMatch = /^\d+(?:\.\d+)?/.exec(s.slice(mid + 1));
+        if (numMatch) end = mid + 1 + numMatch[0].length;
       } else {
         const right = new RegExp(`^(?:${atom})`).exec(s.slice(mid + 1));
         if (right) end = mid + 1 + right[0].length;
@@ -165,7 +233,7 @@ export function mathRuns(text: string): MathRun[] {
     const trail = TRAIL.exec(joined)?.[0] ?? "";
     joined = joined.slice(0, joined.length - trail.length);
     const lone = /^(?:!=|[+\-−*×·÷=<>≤≥≠]{1,2})$/.test(joined.trim());
-    const prose = /^\d+s$/.test(joined.trim());
+    const prose = /^\d+s$/.test(joined.trim()) || PROSE_ABBR_RE.test(joined.trim());
     // a lone lowercase letter other than "a" and "i" is a variable: "the value of x"
     const variable = /^[b-hj-z]$/.test(joined);
     if (joined && (STRONG.test(joined) || variable) && !isPlainNumber(joined) && !lone && !prose && balanced(joined)) runs.push({ type: "math", tex: toTex(joined) });

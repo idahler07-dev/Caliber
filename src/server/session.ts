@@ -34,6 +34,22 @@ export async function getCurrentUser() {
   return user;
 }
 
+export async function requireApiUserId(): Promise<string | null> {
+  const session = await auth();
+  const id = session?.user?.id;
+  if (!id) {
+    return null;
+  }
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, deletedAt: true },
+  });
+  if (!user || user.deletedAt) {
+    return null;
+  }
+  return user.id;
+}
+
 export async function requireCurrentUser(nextPath?: string) {
   const user = await getCurrentUser();
   if (!user) {

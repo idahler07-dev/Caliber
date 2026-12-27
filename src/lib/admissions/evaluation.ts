@@ -292,10 +292,23 @@ const THEME_PHRASE: Record<Theme, string> = {
   Sports: "sport and competition",
 };
 
+const EXACT_THEME_WORDS = new Set(["math", "band", "art", "code", "data", "sales", "team", "sport", "film", "law"]);
+
+function themeWordRegex(w: string): RegExp {
+  const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (w === "invest") return /\binvest(?:s|ed|ing|ment|ments|or|ors)?\b/;
+  if (w.length <= 3 || EXACT_THEME_WORDS.has(w)) return new RegExp(`\\b${escaped}\\b`);
+  return new RegExp(`\\b${escaped}`);
+}
+
+const THEME_REGEXES: Record<Theme, RegExp[]> = Object.fromEntries(
+  (Object.keys(THEME_WORDS) as Theme[]).map((theme) => [theme, THEME_WORDS[theme].map(themeWordRegex)]),
+) as Record<Theme, RegExp[]>;
+
 export function themesOf(text: string): Theme[] {
   const t = ` ${text.toLowerCase()} `;
-  return (Object.keys(THEME_WORDS) as Theme[]).filter((theme) =>
-    THEME_WORDS[theme].some((w) => (w.length <= 3 ? new RegExp(`\\b${w}\\b`).test(t) : t.includes(w))),
+  return (Object.keys(THEME_REGEXES) as Theme[]).filter((theme) =>
+    THEME_REGEXES[theme].some((re) => re.test(t)),
   );
 }
 

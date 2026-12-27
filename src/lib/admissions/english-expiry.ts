@@ -21,7 +21,7 @@ function parseDate(value: Date | string | null | undefined): Date | null {
   if (!value) return null;
   if (typeof value === "string") {
     const trimmed = value.trim();
-    const ymdMatch = trimmed.match(/^(\d{4}-\d{2}-\d{2})(?:$|T)/);
+    const ymdMatch = trimmed.match(/^(\d{4}-\d{2}-\d{2})(?:$|[T\s])/);
     if (ymdMatch && !isRealYmd(ymdMatch[1])) return null;
   }
   const d = value instanceof Date ? value : new Date(value);

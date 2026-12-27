@@ -8,6 +8,7 @@ import { BluebookReferenceModal } from "./BluebookReferenceModal";
 import "./bluebook.css";
 import { Bookmark, Pencil } from "@/components/ui/icons";
 import { MathText } from "@/components/sat/math-text";
+import { useDialogFocus, useEscapeLayer } from "@/components/sat/escape-stack";
 import { isRichSatHtml } from "@/lib/sat/rich-html";
 
 type MorePanel = "help" | "shortcuts" | "assistive" | "break" | null;
@@ -80,6 +81,41 @@ export function BluebookExamShell({
   const [fiveMinNotice, setFiveMinNotice] = useState(false);
   const fiveMinShownRef = useRef(false);
 
+  const topbarRef = useRef<HTMLElement>(null);
+  const morePanelRef = useRef<HTMLElement>(null);
+  const directionsRef = useRef<HTMLElement>(null);
+  const navigatorRef = useRef<HTMLElement>(null);
+  const [topbarHeight, setTopbarHeight] = useState<number | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => {
+      setIsMobile(mq.matches);
+      if (mq.matches) setExpandedPane("none");
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    const el = topbarRef.current;
+    if (!el) return;
+    const update = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0) setTopbarHeight(h);
+    };
+    update();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", update);
+      return () => window.removeEventListener("resize", update);
+    }
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   // Resizable Split Pane (percentage for left pane, clamped 30%–70%)
   const [leftWidthPct, setLeftWidthPct] = useState(42);
   const [expandedPane, setExpandedPane] = useState<"none" | "left" | "right">("none");
@@ -119,25 +155,30 @@ export function BluebookExamShell({
     return () => window.clearInterval(id);
   }, [untimed, outsideSeconds]);
 
-  /* Time is up: go to the review page once, as Bluebook does. */
+  /* Time is up: go to the review page once, as Bluebook does.
+     Keep bb-ends in storage until submit succeeds so reloading stays expired. */
   useEffect(() => {
     if (untimed || secondsLeft > 0 || expiredFiredRef.current) return;
     expiredFiredRef.current = true;
-    try {
-      window.localStorage.removeItem(`bb-ends:${module.id}`);
-    } catch {}
     setStage("review");
     setNavigatorOpen(false);
     onTimeExpired?.(answersRef.current);
-  }, [secondsLeft, untimed, onTimeExpired, module.id]);
+  }, [secondsLeft, untimed, onTimeExpired]);
 
-  /* A submitted module starts fresh next time: drop its saved end time and notes. */
-  const submitModule = useCallback(() => {
+  /* A submitted module starts fresh next time: drop its saved end time and notes only after onSubmit succeeds. */
+  const submitModule = useCallback(async () => {
+    if (!onSubmit) return;
+    let ok: boolean | void;
+    try {
+      ok = await onSubmit();
+    } catch {
+      return;
+    }
+    if (ok === false) return;
     try {
       window.localStorage.removeItem(`bb-ends:${module.id}`);
       window.localStorage.removeItem(`bb-notes:${module.id}`);
     } catch {}
-    onSubmit?.();
   }, [module.id, onSubmit]);
 
   const timeUp = !untimed && secondsLeft <= 0;
@@ -160,19 +201,15 @@ export function BluebookExamShell({
     return () => window.clearTimeout(id);
   }, [fiveMinNotice]);
 
-  // Close only the topmost overlay on Escape
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (morePanel) return setMorePanel(null);
-      if (moreOpen) return setMoreOpen(false);
-      if (referenceOpen) return setReferenceOpen(false);
-      if (directionsOpen) return setDirectionsOpen(false);
-      if (navigatorOpen) return setNavigatorOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [morePanel, moreOpen, referenceOpen, directionsOpen, navigatorOpen]);
+  // Close only the topmost overlay on Escape (BluebookReferenceModal & DesmosWindow register their own layers).
+  useEscapeLayer(Boolean(morePanel), () => setMorePanel(null), 10);
+  useEscapeLayer(moreOpen, () => setMoreOpen(false), 15);
+  useEscapeLayer(directionsOpen, () => setDirectionsOpen(false), 10);
+  useEscapeLayer(navigatorOpen, () => setNavigatorOpen(false), 10);
+
+  useDialogFocus(Boolean(morePanel), morePanelRef);
+  useDialogFocus(directionsOpen, directionsRef);
+  useDialogFocus(navigatorOpen, navigatorRef);
 
   // Split-pane drag listeners
   const startResize = useCallback((e: React.PointerEvent) => {
@@ -254,24 +291,24 @@ export function BluebookExamShell({
 
   const handleToggleEliminate = (key: OptionKey) => {
     if (!currentQuestion) return;
-    setEliminated((prev) => {
-      const next = new Set(prev[currentQuestion.id] ?? []);
-      if (next.has(key)) {
-        next.delete(key);
-      } else {
-        next.add(key);
-        // Crossing out the currently selected choice deselects it
-        if (answers[currentQuestion.id] === key) {
-          setAnswers((ans) => {
-            const copy = { ...ans };
-            delete copy[currentQuestion.id];
-            return copy;
-          });
-          onAnswer?.(currentQuestion.id, null);
-        }
-      }
-      return { ...prev, [currentQuestion.id]: next };
-    });
+    const qid = currentQuestion.id;
+    const next = new Set(eliminated[qid] ?? []);
+    const removing = next.has(key);
+    if (removing) {
+      next.delete(key);
+    } else {
+      next.add(key);
+    }
+    setEliminated((prev) => ({ ...prev, [qid]: next }));
+    // Crossing out the currently selected choice deselects it
+    if (!removing && answers[qid] === key) {
+      setAnswers((ans) => {
+        const copy = { ...ans };
+        delete copy[qid];
+        return copy;
+      });
+      onAnswer?.(qid, null);
+    }
   };
 
   const handleToggleFlag = () => {
@@ -310,36 +347,42 @@ export function BluebookExamShell({
     if (isRichPassage && annotating) setAnnotating(false);
   }, [isRichPassage, annotating]);
 
-  // Keyboard shortcuts listed under More > Shortcuts
+  // Keyboard shortcuts listed under More > Shortcuts (ref avoids tearing down listener on every timer tick)
+  const shortcutRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  shortcutRef.current = (e: KeyboardEvent) => {
+    if (!e.altKey || stage !== "question" || anyOverlayOpen) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    const k = e.key.toLowerCase();
+    if (e.key === "ArrowRight") handleNext();
+    else if (e.key === "ArrowLeft") handleBack();
+    else if (k === "m" || e.code === "KeyM") handleToggleFlag();
+    else if ((k === "e" || e.code === "KeyE") && !isSpr) setElimMode((m) => !m);
+    else if (!isSpr && /^Key[ABCD]$/.test(e.code)) handleSelectOption(e.code.slice(3) as OptionKey);
+    else return;
+    e.preventDefault();
+  };
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!e.altKey || stage !== "question" || anyOverlayOpen) return;
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-      const k = e.key.toLowerCase();
-      if (e.key === "ArrowRight") handleNext();
-      else if (e.key === "ArrowLeft") handleBack();
-      else if (k === "m" || e.code === "KeyM") handleToggleFlag();
-      else if ((k === "e" || e.code === "KeyE") && !isSpr) setElimMode((m) => !m);
-      else if (!isSpr && /^Key[ABCD]$/.test(e.code)) handleSelectOption(e.code.slice(3) as OptionKey);
-      else return;
-      e.preventDefault();
-    };
+    const onKey = (e: KeyboardEvent) => shortcutRef.current(e);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, []);
 
+  const effectiveExpandedPane = isMobile ? "none" : expandedPane;
   const computedLeftWidth =
-    expandedPane === "left" ? "100%" : expandedPane === "right" ? "0%" : `${leftWidthPct}%`;
+    effectiveExpandedPane === "left" ? "100%" : effectiveExpandedPane === "right" ? "0%" : `${leftWidthPct}%`;
   const computedRightWidth =
-    expandedPane === "right" ? "100%" : expandedPane === "left" ? "0%" : `${100 - leftWidthPct}%`;
+    effectiveExpandedPane === "right" ? "100%" : effectiveExpandedPane === "left" ? "0%" : `${100 - leftWidthPct}%`;
 
   if (!currentQuestion) return null;
 
   return (
-    <div className="bb-root caliber-exam">
+    <div
+      className="bb-root caliber-exam"
+      style={topbarHeight ? ({ ["--bb-topbar-h" as string]: `${topbarHeight}px` } as React.CSSProperties) : undefined}
+    >
       {/* ================= TOP BAR ================= */}
-      <header className="bb-topbar">
+      <header ref={topbarRef} className="bb-topbar">
         <div className="bb-topbar-left">
           <div className="bb-section-title">
             <span className="bb-full-title">{module.sectionTitle}</span>
@@ -508,7 +551,7 @@ export function BluebookExamShell({
       {morePanel && (
         <>
           <div className="bb-directions-backdrop" onClick={() => setMorePanel(null)} aria-hidden="true" />
-          <section className="bb-more-panel" role="dialog" aria-label={MORE_TITLES[morePanel]}>
+          <section ref={morePanelRef} tabIndex={-1} className="bb-more-panel" role="dialog" data-escape-managed="true" aria-label={MORE_TITLES[morePanel]}>
             <h3>{MORE_TITLES[morePanel]}</h3>
             {MORE_BODY[morePanel]}
             <div className="bb-directions-footer">
@@ -524,7 +567,7 @@ export function BluebookExamShell({
       {directionsOpen && (
         <>
           <div className="bb-directions-backdrop" onClick={() => setDirectionsOpen(false)} aria-hidden="true" />
-          <section className="bb-directions-drawer" role="dialog" aria-label="Section directions">
+          <section ref={directionsRef} tabIndex={-1} className="bb-directions-drawer" role="dialog" data-escape-managed="true" aria-label="Section directions">
             <h3>Directions</h3>
             <p>{module.directions}</p>
             <div className="bb-directions-footer">
@@ -611,25 +654,27 @@ export function BluebookExamShell({
         onPointerMove={(e) => {
           if (!lineReader) return;
           const rect = workspaceRef.current?.getBoundingClientRect();
-          if (rect) setReaderY(e.clientY - rect.top);
+          if (rect) {
+            setReaderY(isMobile ? e.clientY - (topbarRef.current?.getBoundingClientRect().height ?? 116) : e.clientY - rect.top);
+          }
         }}
       >
         {lineReader && readerY !== null && (
           <div className="bb-line-reader" aria-hidden="true" style={{ ["--bb-reader-y" as string]: `${readerY}px` }} />
         )}
         {/* Left Passage Pane (for SPR questions: the official directions) */}
-        {!singleColumn && expandedPane !== "right" && (
+        {!singleColumn && effectiveExpandedPane !== "right" && (
           <section className="bb-pane bb-pane-left" style={{ width: computedLeftWidth }} aria-label={isSpr ? "Directions" : "Passage"}>
             <div className="bb-pane-toolbar">
               <button
                 type="button"
                 className="bb-expand-btn"
-                title={expandedPane === "left" ? "Restore split view" : "Expand passage"}
+                title={effectiveExpandedPane === "left" ? "Restore split view" : "Expand passage"}
                 onClick={() => setExpandedPane((p) => (p === "left" ? "none" : "left"))}
               >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path
-                    d={expandedPane === "left" ? "M9.5 2.5v4h4M6.5 13.5v-4h-4M9.5 6.5l4.5-4.5M6.5 9.5L2 14" : "M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9 7M2.5 13.5L7 9"}
+                    d={effectiveExpandedPane === "left" ? "M9.5 2.5v4h4M6.5 13.5v-4h-4M9.5 6.5l4.5-4.5M6.5 9.5L2 14" : "M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9 7M2.5 13.5L7 9"}
                     stroke="currentColor"
                     strokeWidth="1.6"
                     strokeLinecap="round"
@@ -653,7 +698,7 @@ export function BluebookExamShell({
         )}
 
         {/* Draggable Divider */}
-        {!singleColumn && expandedPane === "none" && (
+        {!singleColumn && effectiveExpandedPane === "none" && (
           <div
             role="separator"
             aria-label="Resize passage and question"
@@ -678,7 +723,7 @@ export function BluebookExamShell({
         )}
 
         {/* Right Question Pane */}
-        {(singleColumn || expandedPane !== "left") && (
+        {(singleColumn || effectiveExpandedPane !== "left") && (
           <section
             className={`bb-pane bb-pane-right ${singleColumn ? "bb-pane-single" : ""}`}
             style={singleColumn ? undefined : { width: computedRightWidth }}
@@ -689,12 +734,12 @@ export function BluebookExamShell({
               <button
                 type="button"
                 className="bb-expand-btn"
-                title={expandedPane === "right" ? "Restore split view" : "Expand question"}
+                title={effectiveExpandedPane === "right" ? "Restore split view" : "Expand question"}
                 onClick={() => setExpandedPane((p) => (p === "right" ? "none" : "right"))}
               >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path
-                    d={expandedPane === "right" ? "M9.5 2.5v4h4M6.5 13.5v-4h-4M9.5 6.5l4.5-4.5M6.5 9.5L2 14" : "M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9 7M2.5 13.5L7 9"}
+                    d={effectiveExpandedPane === "right" ? "M9.5 2.5v4h4M6.5 13.5v-4h-4M9.5 6.5l4.5-4.5M6.5 9.5L2 14" : "M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9 7M2.5 13.5L7 9"}
                     stroke="currentColor"
                     strokeWidth="1.6"
                     strokeLinecap="round"
@@ -738,6 +783,7 @@ export function BluebookExamShell({
 
             {isSpr ? (
               <BluebookSprInput
+                key={currentQuestion.id}
                 value={selectedOption ?? ""}
                 onChange={handleSprChange}
               />
@@ -794,7 +840,7 @@ export function BluebookExamShell({
 
         <div className="bb-nav-trigger-wrap" hidden={stage === "review"}>
           {navigatorOpen && (
-            <section className="bb-popover" role="dialog" aria-label="Question navigator">
+            <section ref={navigatorRef} tabIndex={-1} className="bb-popover" role="dialog" data-escape-managed="true" aria-label="Question navigator">
               <div className="bb-popover-header">
                 <h4 className="bb-popover-title">{module.sectionTitle} Questions</h4>
                 <button type="button" className="bb-popover-close" aria-label="Close navigator" onClick={() => setNavigatorOpen(false)}>
@@ -897,7 +943,7 @@ export function BluebookExamShell({
                 Back
               </button>
               {onSubmit && (
-                <button type="button" className="bb-btn-primary" disabled={submitting} aria-busy={submitting} onClick={submitModule}>
+                <button type="button" className="bb-btn-primary" disabled={submitting} aria-busy={submitting} onClick={() => void submitModule()}>
                   {submitLabel}
                 </button>
               )}
@@ -930,7 +976,7 @@ const MORE_TITLES: Record<Exclude<MorePanel, null>, string> = {
 const MORE_BODY: Record<Exclude<MorePanel, null>, React.ReactNode> = {
   help: (
     <ul className="bb-more-list">
-      <li>Choose an answer by clicking it. Click it again or choose another to change it.</li>
+      <li>Choose an answer by clicking it. Click another choice to change your answer.</li>
       <li>Use Mark for Review to flag a question, then find it in the question list at the bottom.</li>
       <li>Turn on ABC to cross out answers you have ruled out.</li>
       <li>Drag the bar between the passage and the question to resize them.</li>

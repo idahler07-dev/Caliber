@@ -59,14 +59,20 @@ export function searchCountries(q: string, limit = 6): Country[] {
 
 type FlagSet = Record<string, React.ComponentType<React.SVGProps<SVGSVGElement>>>;
 let flags: FlagSet | undefined;
-let loading: Promise<FlagSet> | undefined;
-const load = () => (loading ??= import("country-flag-icons/react/3x2").then((m) => (flags = m as unknown as FlagSet)));
+let loading: Promise<FlagSet | undefined> | undefined;
+const load = () =>
+  (loading ??= import("country-flag-icons/react/3x2")
+    .then((m) => (flags = m as unknown as FlagSet))
+    .catch(() => {
+      loading = undefined;
+      return undefined;
+    }));
 
 /** A country's flag, 3:2, with a hairline so white flags still read on white. */
 export function Flag({ code, className }: { code: string; className?: string }) {
   const [, redraw] = React.useReducer((n: number) => n + 1, 0);
   React.useEffect(() => {
-    if (!flags) void load().then(redraw);
+    if (!flags) void load().then((loaded) => loaded && redraw());
   }, []);
   const F = flags?.[code.replace("-", "_")];
   const box = cn("h-[18px] w-[27px] shrink-0 rounded-[3px] shadow-[0_0_0_1px_rgba(23,23,23,.12)]", className);

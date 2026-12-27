@@ -25,7 +25,14 @@ export const onboardingPatchSchema = z.object({
   intendedMajor: z.string().trim().min(1).max(80).optional(),
   satStatus: z.nativeEnum(SatStatus).optional(),
   satTestDate: z.iso.date().nullable().optional(),
-  satTakenScore: z.number().int().min(400).max(1600).nullable().optional(),
+  satTakenScore: z
+    .number()
+    .int()
+    .min(400)
+    .max(1600)
+    .refine((v) => v % 10 === 0, { message: "SAT scores end in 0" })
+    .nullable()
+    .optional(),
   timeZone: z
     .string()
     .trim()
@@ -155,7 +162,9 @@ export async function completeOnboarding(
         intendedMajor: input.intendedMajor,
         satStatus: input.satStatus,
         satTestDate: input.satTestDate ? new Date(input.satTestDate) : input.satTestDate,
-        satTakenScore: input.satTakenScore ?? null,
+        ...(input.satTakenScore !== undefined && {
+          satTakenScore: input.satTakenScore,
+        }),
         onboardingStep: 7,
       },
       create: {

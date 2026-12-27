@@ -9,6 +9,7 @@ import {
   type CalActionResult,
 } from "@/lib/cal-actions";
 import { addCollegeToList, FREE_LIST_LIMIT } from "@/server/college-list";
+import { safeTimeZone } from "@/lib/deadlines";
 import { createCustomDeadline } from "@/server/deadlines";
 import { updateAcademicsAndTests } from "@/server/profile";
 
@@ -108,7 +109,7 @@ async function addDeadline(
   now: Date,
 ): Promise<CalActionResult> {
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { timeZone: true } });
-  const tz = user?.timeZone || "UTC";
+  const tz = safeTimeZone(user?.timeZone);
   if (!action.date) {
     return {
       ok: false,

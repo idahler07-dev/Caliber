@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { safeNextPath } from "@/lib/safe-redirect";
 import {
   completeOnboarding,
@@ -7,10 +6,11 @@ import {
   onboardingPatchSchema,
   saveOnboardingProgress,
 } from "@/server/onboarding";
+import { requireApiUserId } from "@/server/session";
 
 export async function PATCH(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await requireApiUserId();
+  if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -23,13 +23,13 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const profile = await saveOnboardingProgress(session.user.id, parsed.data);
+  const profile = await saveOnboardingProgress(userId, parsed.data);
   return NextResponse.json({ ok: true, profile });
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await requireApiUserId();
+  if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -48,6 +48,6 @@ export async function POST(request: Request) {
       : null;
   const redirectTo = safeNextPath(rawNext, "/home");
 
-  const profile = await completeOnboarding(session.user.id, parsed.data);
+  const profile = await completeOnboarding(userId, parsed.data);
   return NextResponse.json({ ok: true, profile, redirectTo });
 }

@@ -108,6 +108,16 @@ export function TestRunner({ initial, studentName, exam = false }: { initial: T;
   const pending = React.useRef(new Map<string, string | null>());
   const timers = React.useRef(new Map<string, number>());
   const inFlight = React.useRef(new Map<string, Promise<boolean>>());
+  const submittedModuleRef = React.useRef<number | null>(null);
+  const [submittedModule, setSubmittedModule] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    const activeTimers = timers.current;
+    return () => {
+      for (const id of activeTimers.values()) window.clearTimeout(id);
+      activeTimers.clear();
+    };
+  }, []);
 
   const isFull = t.length === "full" || t.questions.length > 8;
   const moduleSeconds = isFull ? (t.section === "RW" ? 32 * 60 : 35 * 60) : 10 * 60;
@@ -218,36 +228,47 @@ export function TestRunner({ initial, studentName, exam = false }: { initial: T;
     }
   }
 
-  async function submit() {
+  async function submit(): Promise<boolean> {
+    if (submittedModuleRef.current === t.module) return false;
     setBusy(true);
     setError(null);
     try {
       const savedOk = await flush();
       if (!savedOk) {
         setError("Some answers didn't save. Check your connection and try submitting again.");
-        return;
+        return false;
       }
       const r = await fetch(`/api/sat/tests/${t.id}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "submitModule" }),
+        body: JSON.stringify({ action: "submitModule", expectedModule: t.module }),
       });
-      if (!r.ok) return setError("The module didn't submit. Your answers are saved, so try again.");
+      if (!r.ok) {
+        setError("The module didn't submit. Your answers are saved, so try again.");
+        return false;
+      }
+      // Lock this module once the server acknowledges submission so a failed follow-up GET cannot double-submit Module 2.
+      submittedModuleRef.current = t.module;
+      setSubmittedModule(t.module);
       const res = await fetch(`/api/sat/tests/${t.id}`);
       const g = await res.json().catch(() => null);
       if (!res.ok || !g?.test) {
         setError("The module submitted, but we couldn't load the next step. Reload the page to continue.");
-        return;
+        return false;
       }
       try {
         localStorage.removeItem(`caliber:test:${t.id}:m${t.module}`);
       } catch {
         /* ignore */
       }
+      submittedModuleRef.current = null;
+      setSubmittedModule(null);
       setT(g.test);
       router.refresh();
+      return true;
     } catch {
       setError("The module didn't submit. Check your connection and try again.");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -345,9 +366,9 @@ export function TestRunner({ initial, studentName, exam = false }: { initial: T;
         untimed={untimed}
         calculatorOpen={tool === "calc"}
         onOpenCalculator={() => setTool((c) => (c === "calc" ? null : "calc"))}
-        onSubmit={() => void submit()}
-        submitting={busy}
-        submitLabel={submitLabel}
+        onSubmit={() => submit()}
+        submitting={busy || submittedModule === t.module}
+        submitLabel={submittedModule === t.module ? "Reload to continue" : submitLabel}
         error={saveFailed ? "Answers are waiting in this tab. Keep it open. We’ll retry when you reconnect." : error}
         onLeave={() => setExitOpen(true)}
       />
@@ -485,7 +506,7 @@ function TestResult({ t }: { t: T }) {
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 text-body-sm text-ink">{satHtmlToPlainText(q.stem, 180)}</span>
                       <span className="mt-0.5 block text-label text-muted-foreground tabular-nums">
-                        {ok ? `You answered ${q.chosen}` : `You answered ${q.chosen ?? "nothing"} · Answer ${q.answer}`}
+                        {ok ? `You answered ${q.chosen}` : `You answered ${q.chosen || "nothing"} · Answer ${q.answer}`}
                       </span>
                     </span>
                     <ChevronDown aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />

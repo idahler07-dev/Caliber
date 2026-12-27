@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
 import {
   academicsSchema,
   entrySchema,
@@ -18,6 +17,7 @@ import {
   updateAcademicsAndTests,
   updatePreferences,
 } from "@/server/profile";
+import { requireApiUserId } from "@/server/session";
 
 const patchBodySchema = z.discriminatedUnion("section", [
   academicsSchema,
@@ -33,8 +33,8 @@ const deleteBodySchema = z.object({
 });
 
 export async function PATCH(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await requireApiUserId();
+  if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -47,30 +47,30 @@ export async function PATCH(request: Request) {
   if (parsed.data.section === "entry" || parsed.data.section === "move") {
     const ok =
       parsed.data.section === "entry"
-        ? await editEntry(session.user.id, parsed.data)
-        : await moveEntry(session.user.id, parsed.data);
+        ? await editEntry(userId, parsed.data)
+        : await moveEntry(userId, parsed.data);
     return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
   }
   if (parsed.data.section === "budget") {
-    await updateBudget(session.user.id, parsed.data.budgetUsd);
+    await updateBudget(userId, parsed.data.budgetUsd);
     return NextResponse.json({ ok: true, budgetUsd: parsed.data.budgetUsd });
   }
 
   if (parsed.data.section === "academics") {
-    const profile = await updateAcademicsAndTests(session.user.id, parsed.data);
+    const profile = await updateAcademicsAndTests(userId, parsed.data);
     return NextResponse.json({
       ok: true,
       gpaNormalized4: profile.gpaNormalized4,
     });
   }
 
-  await updatePreferences(session.user.id, parsed.data);
+  await updatePreferences(userId, parsed.data);
   return NextResponse.json({ ok: true });
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await requireApiUserId();
+  if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -81,14 +81,14 @@ export async function POST(request: Request) {
   }
 
   if (parsed.data.kind === "activity") {
-    const res = await addActivity(session.user.id, parsed.data);
+    const res = await addActivity(userId, parsed.data);
     if (!res.ok) {
       return NextResponse.json({ error: res.error, limit: res.limit }, { status: 400 });
     }
     return NextResponse.json({ ok: true, id: res.activity.id });
   }
 
-  const res = await addHonor(session.user.id, parsed.data);
+  const res = await addHonor(userId, parsed.data);
   if (!res.ok) {
     return NextResponse.json({ error: res.error, limit: res.limit }, { status: 400 });
   }
@@ -96,8 +96,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await requireApiUserId();
+  if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -109,8 +109,8 @@ export async function DELETE(request: Request) {
 
   const ok =
     parsed.data.kind === "activity"
-      ? await deleteActivity(session.user.id, parsed.data.id)
-      : await deleteHonor(session.user.id, parsed.data.id);
+      ? await deleteActivity(userId, parsed.data.id)
+      : await deleteHonor(userId, parsed.data.id);
 
   return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
 }

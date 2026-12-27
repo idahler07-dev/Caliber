@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
 import { CAL_MAX_MESSAGE_CHARS, suggestedPrompts } from "@/lib/cal-rules";
 import { calDailyStatus, chat, getConversation, latestConversation } from "@/server/cal/cal";
 import { checkAndIncrementRateLimit } from "@/server/rate-limit";
+import { requireApiUserId } from "@/server/session";
 
 const postSchema = z.object({
   message: z.string().trim().min(1).max(CAL_MAX_MESSAGE_CHARS),
@@ -12,30 +12,31 @@ const postSchema = z.object({
 });
 
 export async function GET(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const userId = await requireApiUserId();
+  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const url = new URL(request.url);
   const id = url.searchParams.get("conversationId");
   // new=1: the Cal page opening on its start screen needs no old chat
-  const convo = id ? await getConversation(session.user.id, id) : url.searchParams.get("new") ? null : await latestConversation(session.user.id);
+  const convo = id ? await getConversation(userId, id) : url.searchParams.get("new") ? null : await latestConversation(userId);
   return NextResponse.json({
     conversation: convo ? { id: convo.id, messages: convo.messagesJson } : null,
-    status: await calDailyStatus(session.user.id),
+    status: await calDailyStatus(userId),
     suggestions: suggestedPrompts(url.searchParams.get("path")),
   });
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const userId = await requireApiUserId();
+  if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const parsed = postSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "validation_error" }, { status: 400 });
   // Burst limit on top of the daily cap.
-  const burst = await checkAndIncrementRateLimit({ key: `cal-burst:${session.user.id}`, limit: 10, windowMs: 60_000 });
+  const burst = await checkAndIncrementRateLimit({ key: `cal-burst:${userId}`, limit: 10, windowMs: 60_000 });
   if (!burst.allowed) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
-  const res = await chat(session.user.id, parsed.data);
+  const res = await chat(userId, parsed.data, request.signal);
   if (!res.ok) {
-    return NextResponse.json({ error: res.error }, { status: res.error === "cap" ? 402 : 400 });
+    const status = res.error === "cap" ? 402 : res.error === "aborted" ? 499 : 400;
+    return NextResponse.json({ error: res.error }, { status });
   }
   return NextResponse.json(res);
 }

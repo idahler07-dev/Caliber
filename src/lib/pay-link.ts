@@ -13,7 +13,9 @@ export function makePayToken(userId: string, secret: string, now = Date.now(), d
 }
 
 export function readPayToken(token: string, secret: string, now = Date.now()): { userId: string } | null {
-  const [payload, mac] = token.split(".");
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [payload, mac] = parts;
   if (!payload || !mac || token.length > 400) return null;
   const expected = Buffer.from(sig(payload, secret));
   const given = Buffer.from(mac);

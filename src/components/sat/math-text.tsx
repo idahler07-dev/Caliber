@@ -24,7 +24,7 @@ type ZoomState = {
 
 function namespaceSvgIds(svgHtml: string, prefix: string): string {
   const ids = new Set<string>();
-  svgHtml.replace(/\bid="([^"]+)"/g, (_, id: string) => {
+  svgHtml.replace(/\bid\s*=\s*(['"])([^'"]+)\1/g, (_, _quote: string, id: string) => {
     ids.add(id);
     return _;
   });
@@ -33,9 +33,9 @@ function namespaceSvgIds(svgHtml: string, prefix: string): string {
   for (const id of ids) {
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     out = out
-      .replace(new RegExp(`\\bid="${escaped}"`, "g"), `id="${prefix}${id}"`)
-      .replace(new RegExp(`url\\(#${escaped}\\)`, "g"), `url(#${prefix}${id})`)
-      .replace(new RegExp(`((?:xlink:)?href="#)${escaped}(")`, "g"), `$1${prefix}${id}$2`);
+      .replace(new RegExp(`\\bid\\s*=\\s*(['"])${escaped}\\1`, "g"), `id=$1${prefix}${id}$1`)
+      .replace(new RegExp(`url\\(\\s*(['"]?)#${escaped}\\1\\s*\\)`, "g"), `url($1#${prefix}${id}$1)`)
+      .replace(new RegExp(`((?:xlink:)?href\\s*=\\s*(['"])#)${escaped}\\2`, "g"), `$1${prefix}${id}$2`);
   }
   return out;
 }
@@ -115,7 +115,7 @@ export function MathText({
       );
     }
     return (
-      <>
+      <div>
         <div
           ref={richRef}
           className={cn("sat-rich", className)}
@@ -140,7 +140,7 @@ export function MathText({
           baseHeight={zoomState?.baseHeight ?? 240}
           onClose={() => setZoomState(null)}
         />
-      </>
+      </div>
     );
   }
 

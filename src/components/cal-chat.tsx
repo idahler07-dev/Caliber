@@ -107,6 +107,7 @@ export function CalChat({
   starters = [],
   openChat = false,
   initialContext,
+  initialStatus,
 }: {
   path?: string;
   initialText?: string;
@@ -114,12 +115,13 @@ export function CalChat({
   firstName?: string;
   starters?: string[]; // the start screen's questions, sent from the server so it paints at once
   openChat?: boolean; // the address names a chat (?c=): wait for it rather than flash the start screen
+  initialStatus?: { left: number | null; ai: boolean } | null;
 }) {
   const [messages, setMessages] = React.useState<Msg[]>([]);
   const [convoId, setConvoId] = React.useState<string | null>(null);
   const [context, setContext] = React.useState(initialContext);
-  const [left, setLeft] = React.useState<number | null>(null);
-  const [ai, setAi] = React.useState<boolean | null>(null);
+  const [left, setLeft] = React.useState<number | null>(initialStatus?.left ?? null);
+  const [ai, setAi] = React.useState<boolean | null>(initialStatus ? Boolean(initialStatus.ai) : null);
   const [loaded, setLoaded] = React.useState(!openChat);
   const [text, setText] = React.useState(initialText);
   const [busy, setBusy] = React.useState(false);
@@ -128,6 +130,8 @@ export function CalChat({
   const [error, setError] = React.useState<string | null>(null);
   const [fresh, setFresh] = React.useState<number | null>(null); // the answer that is writing itself in
 
+  const sendingTextRef = React.useRef("");
+  const messagesLenRef = React.useRef(0);
   const jump = React.useRef(false); // an old chat just loaded: start at its end, no smooth scroll
   const logRef = React.useRef<HTMLDivElement>(null);
   const boxRef = React.useRef<HTMLTextAreaElement>(null);
@@ -145,21 +149,32 @@ export function CalChat({
 
   // Like 1609: /cal opens on a fresh start screen; a chat keeps its own address (?c=) so a reload brings it back.
   React.useEffect(() => {
+    const controller = new AbortController();
     const c = new URLSearchParams(window.location.search).get("c");
     const q = c ? `conversationId=${encodeURIComponent(c)}` : "new=1";
-    void fetch(`/api/cal?path=${encodeURIComponent(path)}&${q}`)
-      .then((r) => r.json())
+    void fetch(`/api/cal?path=${encodeURIComponent(path)}&${q}`, { signal: controller.signal })
+      .then(async (r) => {
+        if (!r.ok) throw new Error("load_failed");
+        return r.json();
+      })
       .then((d) => {
+        if (controller.signal.aborted) return;
         if (c && d.conversation) {
           jump.current = true;
+          messagesLenRef.current = d.conversation.messages.length;
           setMessages(d.conversation.messages);
           setConvoId(d.conversation.id);
         }
         setLeft((current) => current ?? d.status?.left ?? null);
         setAi(Boolean(d.status?.ai));
       })
-      .catch(() => setError("Could not load Cal."))
-      .finally(() => setLoaded(true));
+      .catch(() => {
+        if (!controller.signal.aborted) setError("Could not load Cal.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoaded(true);
+      });
+    return () => controller.abort();
   }, [path]);
 
   // The border and padding take 12px of the 200px composer.
@@ -281,31 +296,43 @@ export function CalChat({
   }, [avatar, busy, fresh, reduced]);
 
   function undoSend(message: string) {
-    setMessages((m) => m.slice(0, -1));
+    setMessages((m) => {
+      const next = m.slice(0, -1);
+      messagesLenRef.current = next.length;
+      return next;
+    });
     setText((draft) => draft || message);
   }
 
   function stop(event: React.MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
+    const sent = sendingTextRef.current;
+    sendingTextRef.current = "";
     request.current?.abort();
     request.current = null;
-    undoSend(messages.at(-1)?.content ?? "");
+    undoSend(sent);
+    setError("Stopped. If Cal already started saving a change, refresh to check your chat.");
     small.setMood("calm");
     setBusy(false);
     boxRef.current?.focus();
   }
 
   async function send(message: string) {
-    if (!message.trim() || request.current || capped || !loaded) return;
+    if (!message.trim() || request.current || !loaded) return;
     followReply.current = true;
     const controller = new AbortController();
     request.current = controller;
+    sendingTextRef.current = message;
     const current = big.root.current ?? small.root.current;
     origin.current = current?.querySelector("svg")?.getBoundingClientRect() ?? null;
     setBusy(true);
     setError(null);
     setFresh(null);
-    setMessages((m) => [...m, { role: "user", content: message }]);
+    setMessages((m) => {
+      const next = [...m, { role: "user" as const, content: message }];
+      messagesLenRef.current = next.length;
+      return next;
+    });
     if (message === text) setText("");
     small.setMood("thinking");
     try {
@@ -322,6 +349,7 @@ export function CalChat({
         undoSend(message);
         setCapReached(true);
         setLeft(0);
+        setError("AI answers pause until tomorrow. Commands like “add MIT to my list” still work.");
         return;
       }
       if (!res.ok || typeof d?.reply !== "string") {
@@ -340,7 +368,9 @@ export function CalChat({
         u.searchParams.delete("attempt");
         window.history.replaceState(window.history.state, "", u);
       }
-      setFresh(messages.length + 1);
+      const nextIndex = messagesLenRef.current;
+      messagesLenRef.current = nextIndex + 1;
+      setFresh(nextIndex);
       setMessages((m) => [...m, { role: "assistant", content: d.reply, ...(Array.isArray(d.actions) ? { actions: d.actions } : {}) }]);
     } catch {
       if (!controller.signal.aborted) {
@@ -350,6 +380,7 @@ export function CalChat({
     } finally {
       if (request.current === controller) {
         request.current = null;
+        sendingTextRef.current = "";
         small.setMood("calm");
         setBusy(false);
       }
@@ -369,6 +400,7 @@ export function CalChat({
   function newChat() {
     if (busy) return;
     followReply.current = true;
+    messagesLenRef.current = 0;
     setMessages([]);
     setConvoId(null);
     setFresh(null);
@@ -482,58 +514,57 @@ export function CalChat({
           </p>
         ) : null}
         {capped ? (
-          <div role="status" className="flex min-h-14 flex-wrap items-center justify-between gap-2 rounded-[20px] bg-surface-2 px-4 text-sm text-ink" data-testid="cal-capped">
-            Back tomorrow
-            <Link href="/settings/plan" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
+          <div role="status" className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-2 px-3.5 text-[13px] text-ink" data-testid="cal-capped">
+            <span>AI answers pause until tomorrow. Commands still work.</span>
+            <Link href="/settings/plan" className="inline-flex min-h-10 items-center font-medium underline underline-offset-4">
               See plans
             </Link>
           </div>
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void send(text);
-            }}
-          >
-            {context && (
-              <button type="button" aria-label={`Remove ${context}`} disabled={busy} onClick={clearContext}
-                className="mb-2 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-2 px-3 text-sm text-ink-2 hover:bg-surface-3">
-                {context}
-                <Close className="size-4" aria-hidden="true" />
-              </button>
-            )}
-            <div className="flex min-h-14 items-end gap-2 rounded-[20px] border border-line bg-surface-2 p-[5px] focus-within:border-ink-muted">
-              <textarea
-                ref={boxRef}
-                aria-label="Message Cal"
-                value={text}
-                maxLength={2000}
-                rows={1}
-                onChange={(e) => {
-                  if (!started && !text && e.target.value) void big.play("nod");
-                  setText(e.target.value);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                    e.preventDefault();
-                    void send(text);
-                  }
-                }}
-                placeholder="Ask Cal anything"
-                className="pl-3 min-h-9 min-w-0 flex-1 resize-none self-center bg-transparent py-1.5 text-[16px] leading-6 text-ink outline-none placeholder:text-ink-muted sm:text-[15px]"
-              />
-              <button
-                type={busy ? "button" : "submit"}
-                aria-label={busy ? "Stop" : "Send"}
-                onClick={busy ? stop : undefined}
-                disabled={!busy && (!loaded || !text.trim())}
-                className="press grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-ink text-white transition-colors duration-150 hover:bg-ink-2 disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-ink-muted"
-              >
-                {busy ? <span aria-hidden="true" className="size-3.5 rounded-sm bg-current" /> : <ArrowUp className="size-[18px]" aria-hidden="true" />}
-              </button>
-            </div>
-          </form>
-        )}
+        ) : null}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send(text);
+          }}
+        >
+          {context && (
+            <button type="button" aria-label={`Remove ${context}`} disabled={busy} onClick={clearContext}
+              className="mb-2 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-2 px-3 text-sm text-ink-2 hover:bg-surface-3">
+              {context}
+              <Close className="size-4" aria-hidden="true" />
+            </button>
+          )}
+          <div className="flex min-h-14 items-end gap-2 rounded-[20px] border border-line bg-surface-2 p-[5px] focus-within:border-ink-muted">
+            <textarea
+              ref={boxRef}
+              aria-label="Message Cal"
+              value={text}
+              maxLength={2000}
+              rows={1}
+              onChange={(e) => {
+                if (!started && !text && e.target.value) void big.play("nod");
+                setText(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  void send(text);
+                }
+              }}
+              placeholder={capped ? "Try a command, e.g. add MIT to my list" : "Ask Cal anything"}
+              className="pl-3 min-h-9 min-w-0 flex-1 resize-none self-center bg-transparent py-1.5 text-[16px] leading-6 text-ink outline-none placeholder:text-ink-muted sm:text-[15px]"
+            />
+            <button
+              type={busy ? "button" : "submit"}
+              aria-label={busy ? "Stop" : "Send"}
+              onClick={busy ? stop : undefined}
+              disabled={!busy && (!loaded || !text.trim())}
+              className="press grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-ink text-white transition-colors duration-150 hover:bg-ink-2 disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-ink-muted"
+            >
+              {busy ? <span aria-hidden="true" className="size-3.5 rounded-sm bg-current" /> : <ArrowUp className="size-[18px]" aria-hidden="true" />}
+            </button>
+          </div>
+        </form>
         <p className="mt-2 h-4 text-center text-[12px] leading-4 text-ink-muted">
           {ai && left !== null && !capped ? `${left} ${left === 1 ? "message" : "messages"} left today` : ""}
         </p>
