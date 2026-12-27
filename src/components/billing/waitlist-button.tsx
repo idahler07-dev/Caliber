@@ -3,10 +3,9 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Check } from "@/components/ui/icons";
 
 /* While checkout is closed: ask to hear when a plan opens. Saved on the server; tap again to undo. */
-export function WaitlistButton({ tier, initialOn, label }: { tier: "PLUS" | "SEASON_PASS"; initialOn: boolean; label: string }) {
+export function WaitlistButton({ tier, initialOn }: { tier: "PLUS" | "SEASON_PASS"; initialOn: boolean }) {
   const [on, setOn] = React.useState(initialOn);
   const [busy, setBusy] = React.useState(false);
   async function toggle() {
@@ -30,15 +29,8 @@ export function WaitlistButton({ tier, initialOn, label }: { tier: "PLUS" | "SEA
     }
   }
   return (
-    <Button variant={on ? "secondary" : "default"} onClick={toggle} disabled={busy} aria-pressed={on} className="w-full">
-      {on ? (
-        <>
-          <Check className="size-4" aria-hidden="true" />
-          We&apos;ll email you
-        </>
-      ) : (
-        label
-      )}
+    <Button variant={on ? "secondary" : "default"} onClick={toggle} disabled={busy} aria-pressed={on} className="w-full shadow-none md:h-11">
+      {on ? "You’re on the list" : "Join the waitlist"}
     </Button>
   );
 }
