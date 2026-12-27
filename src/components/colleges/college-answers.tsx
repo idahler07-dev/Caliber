@@ -25,7 +25,7 @@ export function CollegeAnswers(props: Props) {
   return (
     <section
       aria-label="The short answers"
-      className={cn(CARD, "grid grid-cols-2 overflow-hidden @3xl:grid-cols-4 @3xl:py-5")}
+      className={cn(CARD, "grid grid-cols-2 overflow-hidden @min-[600px]:grid-cols-4 @min-[600px]:py-5")}
     >
       <Chances {...props} />
       <Sat {...props} />
@@ -38,12 +38,12 @@ export function CollegeAnswers(props: Props) {
 /** Name, big value, one simple visual, one line. Rows line up across cells; an unknown fact drops its visual. */
 function Cell({ label, value, small, visual, children }: { label: string; value: React.ReactNode; small?: boolean; visual?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="min-w-0 border-[#e4e2dc] px-3 py-3.5 @sm:px-5 even:border-l nth-[n+3]:border-t @3xl:px-5 @3xl:py-0 @3xl:nth-[n+2]:border-l @3xl:nth-[n+3]:border-t-0">
+    <div className="min-w-0 border-[#e4e2dc] px-3 py-3.5 @min-[780px]:px-5 even:border-l nth-[n+3]:border-t @min-[600px]:py-0 @min-[600px]:nth-[n+2]:border-l @min-[600px]:nth-[n+3]:border-t-0">
       <h2 className="text-sm @3xl:text-[16px] leading-5 font-semibold text-[#39393e]">{label}</h2>
       <p
         className={cn(
           "mt-0.5 flex min-h-9 items-end leading-[1.15] font-heading font-bold tracking-[-0.03em] break-words text-ink tabular-nums @3xl:min-h-12",
-          small ? "text-[clamp(18px,5.9cqw,24px)] @3xl:text-[26px]" : "text-[clamp(24px,8cqw,30px)] @3xl:text-[36px]",
+          small ? "text-[clamp(18px,5.9cqw,22px)] @3xl:text-[26px]" : "text-[clamp(24px,8cqw,30px)] @3xl:text-[36px]",
         )}
       >
         {value}
@@ -137,20 +137,22 @@ function Sat({ college, studentSat }: Props) {
         ) : null
       }
     >
-      <p>{range ? (studentSat != null ? `Middle half: ${range}` : "Middle 50%") : "The college doesn’t share its scores."}</p>
+      <p>{range ? (studentSat != null ? `Middle half: ${range}` : "Middle 50%") : "No SAT range available."}</p>
     </Cell>
   );
 }
 
 function Cost({ college, fit }: Props) {
-  const { cost, aid, pay } = collegeCost(college);
-  const yours = pay ?? cost;
+  const { cost, aid, pay, tuition, tuitionOnly } = collegeCost(college);
+  const yours = pay ?? cost ?? tuition;
+  const label = tuitionOnly ? (aid ? "Est. tuition" : "Annual tuition") : (aid ? "Est. yearly cost" : "Yearly cost");
   const [headline, line] = aidAnswer(college.aid);
   return (
-    <Cell label={aid ? "Est. yearly cost" : "Yearly cost"} value={yours != null ? formatUsd(yours) : "Not listed"} small={yours == null} visual={aid ? <Pill>After average aid</Pill> : <Pill>{headline}</Pill>}>
+    <Cell label={label} value={yours != null ? formatUsd(yours) : "Not listed"} small={yours == null} visual={aid ? <Pill>After average aid</Pill> : <Pill>{headline}</Pill>}>
       {aid && cost != null ? <p>{formatUsd(cost)} before aid</p> : null}
+      {tuitionOnly ? <p>Excludes living costs</p> : null}
       {line ? <p>{line}</p> : null}
-      {yours != null && fit?.affordabilityRisk ? <AffordabilityBadge risk={fit.affordabilityRisk} className="mt-2" /> : null}
+      {!tuitionOnly && yours != null && fit?.affordabilityRisk ? <AffordabilityBadge risk={fit.affordabilityRisk} className="mt-2" /> : null}
     </Cell>
   );
 }
@@ -185,7 +187,7 @@ export const NOT_ENOUGH = "Not enough data to judge";
 
 export function collegeCost(college: CollegeDetailProp) {
   const f = college.facts;
-  return yearlyCost({
+  const result = yearlyCost({
     control: college.control,
     costOfAttendance: college.costOfAttendance ?? f?.costOfAttendance ?? null,
     tuitionInState: f?.tuitionInState ?? null,
@@ -196,10 +198,14 @@ export function collegeCost(college: CollegeDetailProp) {
     intlAidPolicy: college.aid?.intlAidPolicy,
     meritAidIntl: college.aid?.meritAidIntl,
   });
+  const tuition = classesCost(college);
+  const tuitionOnly = tuition != null && (result.cost == null ||
+    (result.cost === tuition && college.costOfAttendance == null && f?.costOfAttendance == null));
+  return { ...result, tuition, tuitionOnly };
 }
 
 /** What classes cost a student from abroad. */
-export function classesCost({ control, tuition, facts: f }: CollegeDetailProp) {
+function classesCost({ control, tuition, facts: f }: CollegeDetailProp) {
   return control === "PUBLIC" ? (f?.tuitionOutOfState ?? tuition) : (tuition ?? f?.tuitionOutOfState ?? null);
 }
 

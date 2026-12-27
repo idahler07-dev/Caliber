@@ -237,9 +237,9 @@ export function CollegeDetailView({
 
   const onTabKey = (e: React.KeyboardEvent, index: number) => {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
+    if (!step && e.key !== "Home" && e.key !== "End") return;
     e.preventDefault();
-    const next = TABS[(index + step + TABS.length) % TABS.length];
+    const next = TABS[e.key === "Home" ? 0 : e.key === "End" ? TABS.length - 1 : (index + step + TABS.length) % TABS.length];
     setActiveTab(next.id);
     document.getElementById(`tab-${next.id}`)?.focus();
   };
@@ -286,7 +286,7 @@ export function CollegeDetailView({
         />
 
         <section>
-          <div role="tablist" aria-label="College sections" className="mb-3 flex justify-between border-b border-[#dcd8ce] @3xl:mt-1 @3xl:mb-4 @3xl:justify-start @3xl:gap-10">
+          <div role="tablist" aria-label="College sections" className="mb-3 flex justify-between border-b border-[#dcd8ce] @3xl:mt-1 @3xl:mb-4 @sm:justify-start @sm:gap-10">
             {TABS.map((tab, index) => {
               const on = tab.id === activeTab;
               return (
