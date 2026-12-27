@@ -1,34 +1,19 @@
 "use client";
 
-/*
- * Money & aid (design/MONEY-AID-PLAN.md, rounds 2 and 3, Dec 21: "clear at a glance", "more illustrative").
- * - One answer on top, in words: which college costs you the least, and how many
- *   fit your budget. The budget field sits right beside it.
- * - Then every college, cheapest first, with one big number: what you'd pay a
- *   year after the college's average aid for international students. Under the
- *   name, the sum in plain words: cost minus aid.
- * - A receipt for the cheapest college (after OnePrep's cost receipt), and per
- *   college a bar that is the whole cost, split into what aid covers (green) and
- *   what's left for you (dark, orange when over budget), labelled right under it.
- * - Links kept: the college's net price calculator, College Board's CSS Profile
- *   page, and an ISFAA tag (each college's own form).
- */
 import { TaskArt } from "@/components/ui/task-art";
 import * as React from "react";
-import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/overlays";
-import { ExternalLink } from "@/components/ui/icons";
+import { Sheet } from "@/components/ui/overlays";
 import { CollegeLogo } from "@/components/ui/data";
 import { SelectSheet } from "@/components/ui/SelectSheet";
 import { formatBudget, parseUsd } from "@/lib/budget";
-import { formatUsd, sortByMoney, yearlyCost } from "@/lib/money";
+import { formatUsd, moneyScale, pct, sortByMoney, yearlyCost } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 export type MoneyRow = {
   id: string;
+  slug: string;
   name: string;
   control?: string | null;
   policy: string;
@@ -54,277 +39,223 @@ export type MoneyRow = {
 /** College Board's own CSS Profile page for international students. */
 export const CSS_PROFILE_URL = "https://cssprofile.collegeboard.org/international-students";
 
-/* Under each name: the full price, in plain words. */
-function costLine(r: MoneyRow) {
-  const { cost } = yearlyCost(r);
-  if (cost == null) return <>Cost not published yet</>;
-  return (
-    <>
-      Full cost <span className="num">{formatUsd(cost)}</span> a year
-    </>
-  );
+function noAid(r: MoneyRow) {
+  return r.policy === "NONE" && !r.meritAidIntl;
 }
 
-/*
- * The picture of one college's year: the whole bar is the full cost; the green
- * part is what its average aid covers, the dark part is what's left for you.
- * The labels sit right under their own part, so no key is needed.
- */
-function SplitBar({ r, ok }: { r: MoneyRow; ok: boolean | null }) {
-  const { cost, aid, pay } = yearlyCost(r);
-  if (cost == null || pay == null) return null;
-  const aidPct = aid > 0 ? Math.min(100, (aid / cost) * 100) : 0;
-  const payTone = ok === false ? "bg-brand" : "bg-action";
-  return (
-    <div data-testid="split-bar">
-      <div
-        role="img"
-        aria-label={aid > 0 ? `${formatUsd(aid)} of the ${formatUsd(cost)} cost is covered by average aid, leaving ${formatUsd(pay)} for you` : `No aid: you pay the full ${formatUsd(cost)}`}
-        className="flex h-3.5 overflow-hidden rounded-full bg-surface-2"
-      >
-        {aidPct > 0 ? <span className="h-full bg-ok" style={{ width: `${aidPct}%` }} /> : null}
-        {pay > 0 ? <span className={cn("h-full", payTone, aidPct > 0 && "border-l-2 border-surface")} style={{ width: `${Math.max(1.5, 100 - aidPct)}%` }} /> : null}
-      </div>
-      <div className="mt-1.5 flex items-start justify-between gap-3 text-[12.5px] leading-4">
-        {aid > 0 ? (
-          <span className="flex items-center gap-1.5 text-ok-ink">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-ok" />
-            <span>
-              Aid covers <span className="num font-medium">{formatUsd(aid)}</span>
-            </span>
-          </span>
-        ) : (
-          <span className="text-ink-muted">{r.givesIntlAid ? "Aid amount not published" : "No aid for international students"}</span>
-        )}
-        <span className={cn("flex shrink-0 items-center gap-1.5 text-right", ok === false ? "text-brand-deep" : "text-ink")}>
-          <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", payTone)} />
-          <span>
-            You pay <span className="num font-medium">{formatUsd(pay)}</span>
-          </span>
-        </span>
-      </div>
-    </div>
-  );
+function amountLabel(r: MoneyRow) {
+  if (noAid(r)) return "No aid for international students";
+  return r.policy === "UNKNOWN" && !r.meritAidIntl ? "Aid policy unknown" : "Average aid unavailable";
 }
 
-/* The receipt for the cheapest college, after OnePrep's cost receipt: it prints out of a slot. */
-function Receipt({ r }: { r: MoneyRow }) {
-  const still = useReducedMotion();
-  const { cost, aid, pay } = yearlyCost(r);
-  if (cost == null || pay == null) return null;
+function Receipt({ r, budget }: { r: MoneyRow; budget: number | null }) {
+  const { cost, pay, aid } = yearlyCost(r);
+  const tuition = r.tuitionOutOfState;
+  const housing = r.roomBoardOnCampus;
+  const known = cost != null && tuition != null && housing != null && tuition >= 0 && housing >= 0 && tuition + housing <= cost;
+  const gap = pay != null && budget != null ? pay - budget : null;
+  const link = "flex min-h-11 items-center text-sm font-medium underline underline-offset-4 hover:text-brand-deep";
   return (
-    <figure aria-label={`Receipt for ${r.name}`} data-testid="money-receipt" className="relative mx-auto w-full max-w-[300px]">
-      <div aria-hidden="true" className="relative z-10 h-4 rounded-full bg-action shadow-[0_2px_6px_rgba(0,0,0,0.25)]" />
-      <div className="-mt-2 overflow-hidden px-3">
-        <motion.div
-          initial={still ? false : { y: "-100%" }}
-          animate={{ y: 0 }}
-          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-          className="relative bg-surface px-5 pt-6 pb-7 shadow-[0_0_0_1px_var(--line),0_10px_24px_-12px_rgba(17,17,17,0.25)] [mask:conic-gradient(from_-45deg_at_bottom,#0000,#000_1deg_89deg,#0000_90deg)_50%/14px_100%]"
-        >
-          <div className="flex items-center gap-2.5">
-            <CollegeLogo name={r.name} size={28} />
-            <span className="min-w-0 truncate text-[13px] font-medium text-ink">{r.name}</span>
-          </div>
-          <p className="mt-4 text-[12px] text-ink-muted">What you&apos;d pay a year</p>
-          <p className="num text-[32px] leading-10 font-semibold tracking-[-0.02em] text-ink">{formatUsd(pay)}</p>
-          <div aria-hidden="true" className="my-4 border-t border-dashed border-line-strong" />
-          <dl className="space-y-2 text-[13px]">
-            <div className="flex justify-between gap-3">
-              <dt className="text-ink-2">Full cost</dt>
-              <dd className="num text-ink">{formatUsd(cost)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-ink-2">Average aid</dt>
-              <dd className="num text-ok-ink">{aid > 0 ? `− ${formatUsd(aid)}` : formatUsd(0)}</dd>
-            </div>
-          </dl>
-          <div aria-hidden="true" className="my-4 border-t border-dashed border-line-strong" />
-          <div className="flex justify-between gap-3 text-[14px] font-semibold text-ink">
-            <span>You pay</span>
-            <span className="num">{formatUsd(pay)}</span>
-          </div>
-        </motion.div>
+    <figure id="cost-receipt" aria-label={`Receipt for ${r.name}`} data-testid="money-receipt"
+      className="relative mx-1 my-3 rounded-t-xl border border-line bg-surface px-4 pt-4 pb-5 shadow-sm lg:mx-0 lg:mt-0 lg:px-5">
+      <figcaption className="text-lg font-semibold leading-6 tracking-tight [overflow-wrap:anywhere]">{r.name}</figcaption>
+      <p className="mt-1 text-xs text-ink-2">Estimated yearly cost · USD</p>
+      <div className="mt-4 space-y-2 text-sm tabular-nums [&>p]:flex [&>p]:justify-between [&>p]:gap-2">
+        {known && <>
+          <p>Tuition <span>{formatUsd(tuition)}</span></p>
+          <p>Housing and food <span>{formatUsd(housing)}</span></p>
+          <p>Other <span>{formatUsd(cost - tuition - housing)}</span></p>
+        </>}
+        <p className="border-t border-dashed border-line-strong pt-3">Full cost <span>{cost == null ? "Unavailable" : formatUsd(cost)}</span></p>
+        {r.avgIntlAwardUsd != null && cost != null
+          ? <p>Average aid <span>{aid > 0 && "−"}{formatUsd(aid)}</span></p>
+          : <p className="text-ink-2">{amountLabel(r)}</p>}
+        <p className="flex-wrap items-baseline border-t border-dashed border-line-strong pt-3 font-medium">
+          You pay <strong className="text-2xl tracking-tight">{pay == null ? "Unknown" : formatUsd(pay)}</strong>
+        </p>
       </div>
+      {gap != null && <p className={cn("mt-1 flex items-center gap-2 text-sm font-medium", gap > 0 ? "text-bad-dark" : "text-ok-ink")}>
+        <span aria-hidden className="size-2 rounded-full bg-current" />
+        {gap > 0 ? `${formatUsd(gap)} over budget` : "Fits your budget"}
+      </p>}
+      {r.reported && <p className="mt-3 text-xs text-ink-2">Median award of {formatUsd(r.reported.median)} from {r.reported.count} student reports</p>}
+      {r.aidNote && <p className="mt-3 text-sm leading-5 text-ink-2 [overflow-wrap:anywhere]">{r.aidNote}</p>}
+      {(r.netPriceCalcUrl || r.css) && <div className="mt-3 divide-y divide-line-subtle border-t border-line">
+        {r.netPriceCalcUrl && <a href={r.netPriceCalcUrl} target="_blank" rel="noopener noreferrer"
+          aria-label={`${r.name} net price calculator (opens the college’s site)`} className={link}>Net price calculator</a>}
+        {r.css && <a href={CSS_PROFILE_URL} target="_blank" rel="noopener noreferrer"
+          aria-label={`CSS Profile for ${r.name} (opens College Board)`} className={link}>CSS Profile</a>}
+      </div>}
+      <svg aria-hidden className="absolute -bottom-2 left-0 h-[9px] w-full">
+        <defs><pattern id="receipt-edge" width="14" height="9" patternUnits="userSpaceOnUse">
+          <path d="M0 0H14V1L7 8 0 1Z" fill="var(--surface)" />
+          <path d="M0 1L7 8 14 1" fill="none" stroke="var(--line)" />
+        </pattern></defs>
+        <rect width="100%" height="100%" fill="url(#receipt-edge)" />
+      </svg>
     </figure>
   );
 }
 
-function Links({ r }: { r: MoneyRow }) {
-  const link = "inline-flex items-center gap-1 text-[13px] font-medium text-ink-2 underline decoration-line-strong underline-offset-[3px] hover:text-ink hover:decoration-ink";
-  if (!r.netPriceCalcUrl && !r.css && !r.isfaa) return null;
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-      {r.netPriceCalcUrl ? (
-        <a href={r.netPriceCalcUrl} target="_blank" rel="noopener noreferrer" aria-label={`${r.name} net price calculator (opens the college's site)`} className={link}>
-          Net price calculator
-          <ExternalLink className="size-3.5 text-ink-muted" aria-hidden="true" />
-        </a>
-      ) : null}
-      {r.css ? (
-        <a href={CSS_PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label={`CSS Profile for ${r.name} (opens College Board)`} className={link}>
-          CSS Profile
-          <ExternalLink className="size-3.5 text-ink-muted" aria-hidden="true" />
-        </a>
-      ) : null}
-      {r.isfaa ? (
-        <span title="The college's own aid form, on its financial aid site" className="text-[13px] font-medium text-ink-muted">
-          ISFAA form
-        </span>
-      ) : null}
-    </div>
-  );
+function useBudget(initial: number | null) {
+  const [text, setText] = React.useState(formatBudget(initial));
+  const [state, setState] = React.useState<"idle" | "saving" | "saved" | "error">("idle");
+  const budget = parseUsd(text);
+  const invalid = !!text.trim() && (budget === null || Number(text.replace(/[$,\s]/g, "")) > 1_000_000);
+  const last = React.useRef(initial);
+  const queue = React.useRef(Promise.resolve());
+  const revision = React.useRef(0);
+  const timer = React.useRef<number | undefined>(undefined);
+  const pending = React.useRef<(() => void) | null>(null);
+
+  function flush() {
+    clearTimeout(timer.current);
+    pending.current?.();
+    pending.current = null;
+  }
+
+  React.useEffect(() => {
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
+
+  function change(value: string) {
+    clearTimeout(timer.current);
+    pending.current = null;
+    setText(value);
+    const next = parseUsd(value);
+    const seq = ++revision.current;
+    if (value.trim() && (next === null || Number(value.replace(/[$,\s]/g, "")) > 1_000_000)) {
+      setState("idle");
+      return;
+    }
+    setState("saving");
+    // Queue writes so clearing or reverting during an earlier PATCH wins.
+    pending.current = () => {
+      queue.current = queue.current.then(async () => {
+        if (seq !== revision.current) return;
+        if (next !== last.current) {
+          const res = await fetch("/api/profile", {
+            method: "PATCH", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ section: "budget", budgetUsd: next }), keepalive: true,
+          }).catch(() => null);
+          if (!res?.ok) {
+            if (seq === revision.current) setState("error");
+            return;
+          }
+          last.current = next;
+        }
+        if (seq === revision.current) setState("saved");
+      });
+    };
+    timer.current = window.setTimeout(flush, 700);
+  }
+  return { text, budget: invalid ? null : budget, state, invalid, change, blur: () => {
+    if (!invalid) setText(formatBudget(budget));
+    flush();
+  } };
+}
+
+function subscribeViewport(notify: () => void) {
+  const media = window.matchMedia("(min-width: 64rem)");
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
 }
 
 export function CostCalculator({ rows, initialBudgetUsd }: { rows: MoneyRow[]; initialBudgetUsd: number | null }) {
-  const router = useRouter();
-  const [text, setText] = React.useState(formatBudget(initialBudgetUsd));
-  const [saved, setSaved] = React.useState<"idle" | "saving" | "saved">("idle");
-  const budget = parseUsd(text);
-  const lastSaved = React.useRef(initialBudgetUsd);
-  const saveSeq = React.useRef(0);
-
-  // Save a moment after typing stops, to the same profile field Profile edits.
-  React.useEffect(() => {
-    if (budget === lastSaved.current) return;
-    const seq = ++saveSeq.current;
-    const t = window.setTimeout(async () => {
-      setSaved("saving");
-      const res = await fetch("/api/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ section: "budget", budgetUsd: budget }),
-      }).catch(() => null);
-      if (seq !== saveSeq.current) return;
-      if (res?.ok) {
-        lastSaved.current = budget;
-        setSaved("saved");
-        router.refresh();
-      } else {
-        setSaved("idle");
-        toast.error("Couldn't save your budget. Try again.");
-      }
-    }, 700);
-    return () => window.clearTimeout(t);
-  }, [budget, router]);
-
-  const sorted = React.useMemo(() => sortByMoney(rows, "pay"), [rows]);
-  const priced = sorted.filter((r) => yearlyCost(r).pay != null);
-  const cheapest = priced[0] ?? null;
-  const cheapestPay = cheapest ? (yearlyCost(cheapest).pay ?? 0) : null;
-  const within = budget != null ? priced.filter((r) => (yearlyCost(r).pay ?? 0) <= budget).length : null;
-
+  const desktop = React.useSyncExternalStore(subscribeViewport, () => window.matchMedia("(min-width: 64rem)").matches, () => false);
+  const input = useBudget(initialBudgetUsd);
+  const { budget } = input;
+  const [selected, setSelected] = React.useState("");
+  const sorted = sortByMoney(rows, "pay");
+  const chosen = sorted.find(r => r.id === selected) ?? sorted[0];
+  const priced = sorted.filter(r => yearlyCost(r).pay != null);
+  const lowest = priced[0];
+  const within = budget == null ? 0 : priced.filter(r => yearlyCost(r).pay! <= budget).length;
+  const scale = moneyScale(rows, budget);
+  const forms = [
+    { title: "CSS Profile required", colleges: rows.filter(r => r.css) },
+    { title: "ISFAA accepted", colleges: rows.filter(r => r.isfaa) },
+  ].filter(f => f.colleges.length);
+  const receipt = <Receipt r={chosen} budget={budget} />;
   return (
-    <div className="mt-6 space-y-8">
-      {/* The answer, in words, with the budget beside it */}
-      <section aria-label="Summary" className="grid overflow-hidden items-center gap-6 rounded-[20px] border border-line bg-[#fdf1e8] p-6 max-sm:p-4 md:grid-cols-[minmax(0,1fr)_300px] md:gap-10 md:p-8">
-        <div className="min-w-0 space-y-6" data-testid="money-answer">
-        <div>
-          {cheapest && cheapestPay != null ? (
-            <p className="text-[20px] leading-7 font-semibold tracking-[-0.015em] text-balance text-ink max-sm:text-[18px] max-sm:leading-[26px]">
-              {cheapest.name} costs you the least: about <span className="num">{formatUsd(cheapestPay)}</span> a year.
-            </p>
-          ) : (
-            <p className="text-[18px] leading-[26px] font-semibold text-ink">None of your colleges has published its cost yet.</p>
-          )}
-          <p className="mt-1.5 text-[15px] leading-[22px] text-ink-2">
-            {within != null ? (
-              <>
-                <span className={cn("font-semibold", within > 0 ? "text-ok-ink" : "text-brand-deep")}>
-                  {within} of {priced.length}
-                </span>{" "}
-                {priced.length === 1 ? "college fits" : "colleges fit"} your budget of <span className="num">{formatUsd(budget ?? 0)}</span> a year.
-              </>
-            ) : (
-              <>Add your yearly budget to see which colleges you can afford.</>
-            )}
-          </p>
+    <div className="space-y-6">
+      <section className="relative isolate overflow-hidden rounded-[20px] border border-line bg-surface-2 p-4 sm:p-6">
+        <TaskArt name="aid" className="pointer-events-none absolute right-0 bottom-0 -z-10 w-[36%] max-w-[310px]" />
+        <label className="text-sm font-medium" htmlFor="budget">My family can pay</label>
+        <div className="mt-2 flex w-fit max-w-full items-center gap-2">
+          <input id="budget" inputMode="numeric" autoComplete="off" maxLength={14} aria-invalid={input.invalid}
+            value={input.text} onChange={e => input.change(e.target.value)} onBlur={input.blur} placeholder="e.g. $20,000"
+            className="h-12 w-[136px] rounded-xl border border-line-strong bg-surface px-2 text-xl font-semibold tracking-tight tabular-nums placeholder:text-base placeholder:font-normal placeholder:text-ink-muted sm:placeholder:text-xl sm:w-[220px] sm:px-3 sm:text-3xl" />
+          <span className="text-sm text-ink-2">a year</span>
         </div>
-        <div className="flex items-end justify-between gap-3">
-          <div className="min-w-0 max-w-[300px] flex-1">
-            <label htmlFor="budget" className="text-[13px] font-medium text-ink-2">
-              Your budget per year
-            </label>
-            <div className="mt-1.5 flex h-11 items-center rounded-[10px] bg-surface shadow-[inset_0_0_0_1px_var(--line-strong)] focus-within:shadow-[inset_0_0_0_1.5px_var(--action)]">
-              <input
-                id="budget"
-                inputMode="numeric"
-                autoComplete="off"
-                value={text}
-                onChange={(e) => setText(e.target.value.replace(/[^0-9$,]/g, "").slice(0, 11))}
-                onBlur={() => setText(formatBudget(parseUsd(text)))}
-                placeholder="$20,000"
-                className="num h-full min-w-0 flex-1 bg-transparent px-3 text-base font-semibold text-ink outline-none placeholder:font-normal placeholder:text-ink-faint"
-              />
-            </div>
-            <p className="mt-1.5 text-xs text-ink-muted" aria-live="polite">
-              {saved === "saving" ? "Saving…" : "Saved to your profile. Parents never see it."}
-            </p>
+        <div className="mt-3 max-w-[62%] text-sm" data-testid="money-answer">
+          {budget != null && priced.length > 0 && <p className="font-semibold">{within} of {priced.length} {priced.length === 1 ? "college fits" : "colleges fit"} your budget</p>}
+          {priced.length > 1 && <p className="text-ink-2">{lowest.name} costs you the least: about {formatUsd(yearlyCost(lowest).pay!)} a year.</p>}
+          {priced.length < rows.length && <p className="text-ink-2">Missing costs for {rows.length - priced.length} of {rows.length} colleges.</p>}
+          <div role="status" className="mt-1 min-h-4 text-xs text-ink-2">
+            {input.invalid ? "Enter $0 to $1,000,000." :
+              input.state === "saving" ? "Saving…" :
+              input.state === "error" ? <button className="underline" onClick={() => input.change(input.text)}>Retry save</button> :
+              input.state === "saved" ? budget == null ? "Budget cleared" : "Saved to your profile" : null}
           </div>
-          <TaskArt name="aid" className="w-[34%] max-w-[184px] md:hidden xl:block" />
         </div>
-        </div>
-        {cheapest ? <Receipt r={cheapest} /> : null}
       </section>
-
-      {/* Every college, cheapest first, one number each */}
-      <section aria-labelledby="money-list-title">
-        <h2 id="money-list-title" className="mb-3 text-[17px] leading-6 font-semibold tracking-tight text-ink">
-          What you&apos;d pay each year, cheapest first
-        </h2>
-        <ol className="overflow-hidden rounded-[16px] border border-line bg-surface" data-testid="money-rows">
-          {sorted.map((r, i) => {
-            const { cost, pay } = yearlyCost(r);
-            const ok = budget == null || pay == null ? null : pay <= budget;
-            return (
-              <li key={r.id} data-testid="money-row" className="border-b border-line-subtle px-5 py-4 last:border-b-0 max-sm:px-4">
-                <div className="flex items-start gap-3">
-                  <span className="num mt-2 w-5 shrink-0 text-center text-[13px] font-semibold text-ink-muted max-[359px]:hidden">{cost != null ? i + 1 : "–"}</span>
-                  <CollegeLogo name={r.name} size={36} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold">Yearly estimates</h2>
+          <p className="mt-1 text-sm text-ink-2">Full cost minus average international aid, when available. Your award may differ.</p>
+          <ol data-testid="money-rows" className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line">
+            {sorted.map(r => {
+              const { cost, pay, aid } = yearlyCost(r);
+              const active = chosen.id === r.id;
+              return <li key={r.id}>
+                <div data-testid="money-row" className={cn("relative flex min-h-[72px] items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4", active ? "bg-surface-2" : "hover:bg-surface-2")}>
+                  <CollegeLogo slug={r.slug} name={r.name} size={32} />
                   <div className="min-w-0 flex-1">
-                    <div className="text-[15px] leading-5 font-medium text-ink">{r.name}</div>
-                    <div className="mt-0.5 text-[13px] leading-[18px] text-ink-muted">{costLine(r)}</div>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <div className="num text-[20px] leading-7 font-semibold tracking-[-0.01em] text-ink">{pay != null ? formatUsd(pay) : "—"}</div>
-                    {pay == null ? (
-                      <div className="text-[12px] leading-4 text-ink-muted">unknown</div>
-                    ) : ok === true ? (
-                      <span className="mt-0.5 inline-flex h-[22px] items-center rounded-full bg-ok-bg px-2 text-[12px] font-medium whitespace-nowrap text-ok-ink">Fits budget</span>
-                    ) : ok === false ? (
-                      <span className="num mt-0.5 inline-flex h-[22px] items-center rounded-full bg-brand-tint px-2 text-[12px] font-medium whitespace-nowrap text-brand-deep">{formatUsd(pay - (budget ?? 0))} over</span>
-                    ) : (
-                      <div className="text-[12px] leading-4 text-ink-muted">a year</div>
-                    )}
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                      <button type="button" className="cursor-pointer text-left text-sm font-semibold after:absolute after:inset-0 sm:text-base"
+                        aria-label={`Show receipt for ${r.name}`} aria-pressed={active} aria-controls="cost-receipt"
+                        onClick={() => setSelected(r.id)}>{r.name}</button>
+                      {pay != null && <span className="text-sm font-semibold tabular-nums"><span className="sr-only">You pay </span>{formatUsd(pay)}</span>}
+                    </div>
+                    {pay != null && cost != null && <div role="img" data-testid="split-bar"
+                      aria-label={aid > 0 ? `${formatUsd(aid)} of the ${formatUsd(cost)} cost is covered by average aid, leaving ${formatUsd(pay)} for you` : `${amountLabel(r)}. Full cost ${formatUsd(cost)}`}
+                      className="pointer-events-none relative mt-2 h-2">
+                      <div className="flex h-full overflow-hidden rounded-full" style={{ width: pct(cost, scale) + "%" }}>
+                        <span className="bg-ink motion-safe:transition-[width]" style={{ width: pct(pay, cost) + "%" }} />
+                        <span className="flex-1 bg-line-strong" />
+                      </div>
+                      {budget != null && <span className="absolute -inset-y-1 w-0.5 -translate-x-1/2 bg-brand" style={{ left: pct(budget, scale) + "%" }} />}
+                    </div>}
+                    <div className="mt-1 text-xs text-ink-2">{cost == null ? "Cost unavailable" :
+                      r.avgIntlAwardUsd == null ? amountLabel(r) : `Aid covers ${formatUsd(aid)}`}</div>
                   </div>
                 </div>
-                <div className="mt-3 ml-12 min-[360px]:ml-[68px]">
-                  <SplitBar r={r} ok={ok} />
-                </div>
-                {r.aidNote || r.reported || r.netPriceCalcUrl || r.css || r.isfaa ? (
-                  <div className="mt-3 ml-12 space-y-1.5 min-[360px]:ml-[68px]">
-                    {r.aidNote ? <p className="text-[12.5px] leading-[18px] text-ink-muted">{r.aidNote}</p> : null}
-                    {r.reported ? <p className="num text-[12.5px] text-ink-muted">Students report about {formatUsd(r.reported.median)} in aid ({r.reported.count} reports)</p> : null}
-                    <Links r={r} />
-                  </div>
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-[64ch] text-[12.5px] leading-[18px] text-ink-muted">
-          What you&apos;d pay is the cost minus the college&apos;s average aid for international students. Your own aid can differ, so check each net price calculator.
-        </p>
-        <ShareAward colleges={rows.map((r) => ({ value: r.id, label: r.name }))} />
+                {active && !desktop && receipt}
+              </li>;
+            })}
+          </ol>
+          {!!forms.length && <section className="mt-6">
+            <h2 className="text-lg font-semibold">Aid forms</h2>
+            <dl className="mt-2 divide-y divide-line border-y border-line">
+              {forms.map(form => <div key={form.title} className="grid gap-1 py-3 text-sm sm:grid-cols-[10rem_1fr]">
+                <dt className="font-medium">{form.title}</dt>
+                <dd className="text-ink-2">{form.colleges.map(r => r.name).join(" · ")}</dd>
+              </div>)}
+            </dl>
+          </section>}
+          <ShareAward colleges={rows.map(r => ({ value: r.id, label: r.name }))} />
+        </div>
+        {desktop && <aside className="min-w-0 lg:sticky lg:top-5">{receipt}</aside>}
       </div>
     </div>
   );
 }
 
-/* One quiet link for anonymous award reports, instead of a form on every card. */
 function ShareAward({ colleges }: { colleges: { value: string; label: string }[] }) {
   const [open, setOpen] = React.useState(false);
   const [collegeId, setCollegeId] = React.useState(colleges[0]?.value ?? "");
@@ -334,7 +265,7 @@ function ShareAward({ colleges }: { colleges: { value: string; label: string }[]
 
   async function share() {
     const parsed = parseUsd(award);
-    if (parsed == null) return;
+    if (parsed == null || parsed > 120000 || Number(year) < 2020 || Number(year) > 2040 || busy) return;
     setBusy(true);
     const r = await fetch("/api/aid-outcomes", {
       method: "POST",
@@ -345,24 +276,24 @@ function ShareAward({ colleges }: { colleges: { value: string; label: string }[]
     if (!r?.ok) return void toast.error("Couldn't share. Check the numbers.");
     setOpen(false);
     setAward("");
-    toast.success("Thank you. Your report is anonymous.");
+    toast.success("Shared without your name.");
   }
 
   if (!colleges.length) return null;
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="cursor-pointer text-[13px] font-medium text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-ink">
-        Share an award anonymously
+      <button type="button" onClick={() => setOpen(true)} className="min-h-11 cursor-pointer text-[13px] font-medium text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-ink">
+        Share an award
       </button>
-      <Dialog
+      <Sheet
         open={open}
         onOpenChange={setOpen}
-        title="Share an award anonymously"
-        description="We store only the college, the year and the amount: no name or account, so it can't be traced or removed later. Awards show once 5 students have reported."
+        title="Share an award"
+        description="We save the college, year and amount without your name or account. You can’t remove a report later. A median appears after five reports."
         footer={
           <>
             <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button onClick={share} disabled={parseUsd(award) == null || busy}>Share</Button>
+            <Button onClick={share} disabled={(parseUsd(award) ?? Infinity) > 120000 || Number(year) < 2020 || Number(year) > 2040 || busy}>Share</Button>
           </>
         }
       >
@@ -373,16 +304,16 @@ function ShareAward({ colleges }: { colleges: { value: string; label: string }[]
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="min-w-0 text-[13px] font-medium text-ink-2">
-              Year applied
+              Year applied (2020–2040)
               <input inputMode="numeric" value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, "").slice(0, 4))} className="num mt-1.5 h-10 w-full min-w-0 rounded-[8px] px-3 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm" />
             </label>
             <label className="min-w-0 text-[13px] font-medium text-ink-2">
-              Yearly award (USD)
+              Yearly award (up to $120,000)
               <input inputMode="numeric" value={award} onChange={(e) => setAward(e.target.value)} onBlur={() => setAward(formatBudget(parseUsd(award)))} placeholder="$40,000" className="num mt-1.5 h-10 w-full min-w-0 rounded-[8px] px-3 text-base text-ink shadow-[inset_0_0_0_1px_var(--border-default)] outline-none placeholder:text-dis focus:shadow-[inset_0_0_0_1.5px_var(--ink)] md:text-sm" />
             </label>
           </div>
         </div>
-      </Dialog>
+      </Sheet>
     </>
   );
 }
