@@ -1,12 +1,10 @@
-import { DIAGNOSTIC_LABEL } from "@/lib/sat/diagnostic";
-import { desmosKey } from "@/lib/sat/desmos";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "@/components/ui/icons";
 import { PublicFooter } from "@/components/public-footer";
-import { ToolIcon } from "@/components/icons/CaliberIcons";
 import { PublicHeader } from "@/components/public-header";
-import { FullTestPreview, ReviewDaysPreview, SatPreview, ScorePreview, SkillsPreview, TimerPreview, ToolsPreview } from "@/components/landing/previews";
 import { Button } from "@/components/ui/button";
+import { desmosKey } from "@/lib/sat/desmos";
+import { DIAGNOSTIC_LABEL } from "@/lib/sat/diagnostic";
 
 export const metadata = {
   title: "SAT Prep",
@@ -14,126 +12,100 @@ export const metadata = {
     "Digital SAT practice in the real test layout, full timed practice tests and a free score check.",
 };
 
-const STEPS = [
-  { n: "1", title: "Take the free check", body: `${DIAGNOSTIC_LABEL}. A score range and the skills to fix first.`, mock: <ScorePreview /> },
-  { n: "2", title: "Practice by skill", body: "Your weakest skills first, in the test layout.", mock: <SkillsPreview /> },
-  { n: "3", title: "Take full tests", body: "2 adaptive modules per section + 10-min break.", mock: <FullTestPreview /> },
+const steps = [
+  {
+    id: "practice",
+    label: "Practice",
+    title: "Build a set around one skill.",
+    body: "Choose a topic and difficulty. Start with five questions, then revisit the ones you missed.",
+    alt: "Practice settings for section, topics, difficulty, question status, set size and source.",
+    height: 660,
+  },
+  {
+    id: "tests",
+    label: "Timed tests",
+    title: "Get used to the clock.",
+    body: "Try a single section or take a full test with two timed modules per section and a 10-minute break.",
+    alt: "The practice test screen with full test, single section and quick options.",
+    height: 291,
+  },
+  {
+    id: "progress",
+    label: "Results",
+    title: "See how your scores change.",
+    body: "Check your accuracy by skill to plan your next session. Add official SAT scores to track them across test dates.",
+    alt: "An example progress report with practice accuracy and a chart of four official scores.",
+    height: 504,
+  },
 ];
 
-const FEATURES = [
-  { title: "Timed modules", body: "Two modules per section, timed as on test day, with a review page before you submit.", mock: <TimerPreview /> },
-  { title: "Mistakes come back", body: "Spaced review: Day 1, 3, 7, 21", mock: <ReviewDaysPreview /> },
-  /* Until NEXT_PUBLIC_DESMOS_API_KEY is set the built-in Desmos panel is a placeholder, so the card says so (Daler, Dec 19). */
-  desmosKey()
-    ? { title: "Test-day tools", body: "The Desmos graphing calculator and reference sheet in every Math question.", mock: <ToolsPreview />, soon: false }
-    : { title: "Test-day tools", body: "The reference sheet in every Math question. The built-in Desmos calculator is on its way.", mock: <ToolsPreview />, soon: true },
-];
+function CheckLink({ closing = false }: { closing?: boolean }) {
+  return (
+    <Button asChild size="lg" variant={closing ? "night" : "default"} className="max-sm:w-full">
+      <Link href="/free-sat-test">Take the free SAT check</Link>
+    </Button>
+  );
+}
 
 export default function SatPrepPublicPage() {
   return (
     <div className="min-h-screen bg-background text-ink">
       <PublicHeader />
-
-      <main>
-        {/* Hero: message on the left, the player on the right */}
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-16 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:px-8 lg:pt-20 lg:pb-24">
+      <main className="mx-auto max-w-[1120px] px-4 pb-10 sm:px-6 sm:pb-16">
+        <section className="grid items-center gap-7 py-9 md:grid-cols-2 md:gap-10 md:py-14">
           <div>
-            <div className="mb-5 flex items-center gap-3">
-              <ToolIcon name="sat-check" size="sm" />
-              <p className="text-[18px] text-ink-muted">Digital SAT prep</p>
-            </div>
-            <h1 className="text-[36px] leading-[42px] font-medium tracking-[-0.03em] text-ink sm:text-[52px] sm:leading-[58px]">
-              Digital SAT® practice that finds your weak spots.
-            </h1>
-            <p className="mt-4 max-w-[46ch] text-lead text-ink-2">
-              The real test layout, timed modules and full practice tests, focused on the skills you miss most.
+            <h1 className="text-display text-balance">Know what to practice for the SAT.</h1>
+            <p className="mt-4 max-w-[42ch] text-lead text-pretty text-ink-2">
+              Get a score range for Reading and Writing and for Math. See which skills to work on first.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg">
-                <Link href="/free-sat-test">
-                  Take the free SAT check
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-              <Button asChild variant="secondary" size="lg">
-                <Link href="/sign-in">Start free</Link>
-              </Button>
+            <p className="mt-6 text-body-sm font-medium">{DIAGNOSTIC_LABEL} · No account needed</p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 max-sm:justify-center">
+              <CheckLink />
+              <Button asChild variant="link" className="min-h-11"><Link href="/sign-in">Sign in</Link></Button>
             </div>
           </div>
-
-          <div className="dots relative rounded-[16px] p-6 shadow-[0_0_0_1px_var(--border)] sm:p-12">
-            <SatPreview />
-            <div className="mt-4 sm:-mb-16 sm:ml-auto sm:w-[78%]">
-              <ScorePreview />
-            </div>
-          </div>
+          <Image
+            src="/sat-prep/player.png"
+            width={390}
+            height={640}
+            alt="A Reading and Writing question in the practice player with a passage and four choices."
+            priority
+            unoptimized
+            className="mx-auto h-auto w-full max-w-[350px] rounded-2xl shadow-lg"
+          />
         </section>
 
-        {/* How it works */}
-        <section aria-labelledby="how-title" className="border-y bg-subtle py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-2xl text-center">
-              <div className="mb-3 text-label font-semibold text-muted-foreground">How it works</div>
-              <h2 id="how-title" className="text-[30px] leading-9 font-medium tracking-[-0.03em] text-balance text-ink sm:text-[42px] sm:leading-[48px]">
-                From your first check to your target score.
-              </h2>
+        {steps.map(({ id, label, title, body, alt, height }, index) => (
+          <section key={id} aria-labelledby={id} className="grid items-center gap-5 border-t border-line py-8 md:grid-cols-2 md:gap-10 md:py-12">
+            <div className={index % 2 === 0 ? "md:order-last" : undefined}>
+              <p className="mb-2 text-body-sm font-semibold text-brand-deep">{label}</p>
+              <h2 id={id} className="text-h1 text-balance">{title}</h2>
+              <p className="mt-3 max-w-[42ch] text-body text-pretty text-ink-2 md:text-lead">{body}</p>
+              {id === "tests" && (
+                <p className="mt-3 max-w-[42ch] text-body text-pretty text-ink-2 md:text-lead">
+                  {desmosKey()
+                    ? "Open the reference sheet or the Desmos graphing calculator on any Math question."
+                    : "Open the reference sheet on any Math question. The built-in Desmos calculator is coming soon."}
+                </p>
+              )}
             </div>
-            <ol className="mt-12 grid gap-4 md:grid-cols-3">
-              {STEPS.map((s) => (
-                <li key={s.n} className="flex flex-col rounded-[16px] bg-white p-6 shadow-[0_0_0_1px_var(--border)]">
-                  <span className="grid size-8 place-items-center rounded-full bg-ink text-sm font-semibold text-white tabular-nums">{s.n}</span>
-                  <h3 className="mt-4 text-title font-semibold text-ink">{s.title}</h3>
-                  <p className="mt-1.5 text-body text-ink-2">{s.body}</p>
-                  <div className="dots mt-5 flex flex-1 items-center rounded-[16px] p-4">
-                    <div className="w-full">{s.mock}</div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
+            <Image
+              src={`/sat-prep/${id}.png`}
+              width={390}
+              height={height}
+              alt={alt}
+              unoptimized
+              loading="eager"
+              className="mx-auto h-auto w-full max-w-[350px] rounded-2xl"
+            />
+          </section>
+        ))}
 
-        {/* What's inside */}
-        <section aria-labelledby="inside-title" className="py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-2xl text-center">
-              <h2 id="inside-title" className="text-[30px] leading-9 font-medium tracking-[-0.03em] text-balance text-ink sm:text-[42px] sm:leading-[48px]">
-                Practice that feels like test day.
-              </h2>
-            </div>
-            <div className="mt-12 grid gap-4 md:grid-cols-3">
-              {FEATURES.map((f) => (
-                <div key={f.title} className="flex flex-col rounded-[16px] bg-subtle p-6 shadow-[0_0_0_1px_var(--border)]">
-                  <div className="flex min-h-36 items-center">
-                    <div className="w-full">{f.mock}</div>
-                  </div>
-                  <h3 className="mt-6 flex flex-wrap items-center gap-2 text-title font-semibold text-ink">
-                    {f.title}
-                    {"soon" in f && f.soon ? (
-                      <span className="rounded-full bg-stage px-2.5 py-0.5 text-caption font-medium text-ink-2 shadow-[inset_0_0_0_1px_var(--stage-line)]">Coming soon</span>
-                    ) : null}
-                  </h3>
-                  <p className="mt-1.5 text-body text-ink-2">{f.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8">
-          <div className="mx-auto flex max-w-4xl flex-col items-center rounded-[16px] bg-ink px-6 py-16 text-center">
-            <h2 className="text-[28px] leading-9 font-medium tracking-[-0.03em] text-white sm:text-[36px] sm:leading-[42px]">Find your starting score.</h2>
-            <p className="mt-3 text-lead text-white/70">{DIAGNOSTIC_LABEL} · no account</p>
-            <Button asChild variant="secondary" size="lg" className="mt-8">
-              <Link href="/free-sat-test">
-                Take the free SAT check
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
+        <section className="mt-2 flex flex-col gap-5 rounded-2xl bg-night p-5 text-on-night md:flex-row md:items-center md:justify-between md:p-8">
+          <h2 className="text-h2 text-balance">Find your starting score range.</h2>
+          <CheckLink closing />
         </section>
       </main>
-
       <PublicFooter />
     </div>
   );
