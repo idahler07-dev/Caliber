@@ -21,10 +21,26 @@ const range = (a: number | null | undefined, b: number | null | undefined) => (a
 const row = (label: string, value: React.ReactNode): Row | null => (value == null || value === "" ? null : [label, value]);
 const any = (rows: (Row | null)[]) => rows.some(Boolean);
 
-function Panel({ title, note, className, children }: { title: string; note?: string; className?: string; children?: React.ReactNode }) {
+function CourseCatalog() {
+  return (
+    <svg viewBox="0 0 88 56" aria-hidden="true" className="w-14 shrink-0 @3xl:w-[76px]">
+      <path fill="#25262b" d="M4 13q0-3 3-3h74q3 0 3 3v34q0 3-3 3H52q-8 6-16 0H7q-3 0-3-3Z" />
+      <path fill="#a9b0bd" d="M8 10h72v35H58q-9 0-14 4-6-4-14-4H8Z" />
+      <path fill="#d6dae2" d="M10 6q21-5 34 4 13-9 34-4v36q-21-4-34 5-13-9-34-5Z" />
+      <path fill="#fff" d="M12 4q19-4 32 6v36q-13-10-32-7Zm64 0q-19-4-32 6v36q13-10 32-7Z" />
+      <path fill="#e9ebef" d="M44 10q4-3 9-5l-3 37-6 4Z" />
+      <path fill="#f76414" d="M59 4q4-1 8-1v24l-4-3-4 4Z" />
+    </svg>
+  );
+}
+
+function Panel({ title, note, className, children, illustration }: { illustration?: React.ReactNode; title: string; note?: string; className?: string; children?: React.ReactNode }) {
   return (
     <section className={cn(CARD, "min-w-0 p-4 @3xl:p-7", className)}>
-      <h2 className="font-heading text-[20px] leading-7 font-[650] tracking-[-0.02em] text-ink">{title}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-heading text-[20px] leading-7 font-[600] tracking-[-0.02em] text-ink">{title}</h2>
+        {illustration}
+      </div>
       {note ? <p className="mt-0.5 text-[14px] leading-5 text-ink-muted">{note}</p> : null}
       {children ? <div className="mt-5">{children}</div> : null}
     </section>
@@ -47,8 +63,7 @@ function Unlisted({ title, site }: { title: string; site: string | null }) {
 }
 
 const TILES = cn(
-  // Hairlines are the gaps, so every row stays ruled however many facts there are.
-  "empty:hidden grid grid-cols-2 gap-px overflow-hidden rounded-[20px] bg-[#e4e2dc] shadow-[0_0_0_1px_#e4e2dc,0_4px_10px_-6px_rgb(24_24_30/.16)] @3xl:grid-cols-4 @max-3xl:[&>li:last-child:nth-child(odd)]:col-span-2",
+  "empty:hidden grid gap-x-6 divide-y divide-[#ededf0] px-1 @3xl:grid-cols-4 @3xl:divide-y-0 @3xl:px-3",
   "[&:has(>li:only-child)]:grid-cols-1 @3xl:[&:has(>li:nth-child(2):last-child)]:grid-cols-2 @3xl:[&:has(>li:nth-child(3):last-child)]:grid-cols-3 @3xl:[&:has(>li:nth-child(5):last-child)]:grid-cols-5 @3xl:[&:has(>li:nth-child(6):last-child)]:grid-cols-3",
 );
 
@@ -109,7 +124,7 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
                     <p className="flex items-baseline justify-between text-[16px] leading-6 text-ink">
                       {t.name}
                       <span className="text-[14px] text-ink-muted">
-                        <span className="text-[20px] font-bold tracking-[-0.03em] text-ink tabular-nums">{t.min}</span> of {t.top}
+                        <span className="text-[20px] font-[600] tracking-[-0.03em] text-ink tabular-nums">{t.min}</span> of {t.top}
                       </span>
                     </p>
                     <span className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-[#e6e6e9]" aria-hidden="true">
@@ -234,7 +249,7 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
           <div className={cn("grid gap-5", total != null && (aid || calc) && "@3xl:grid-cols-[1.2fr_1fr] @3xl:gap-10")}>
             {total != null ? (
               <div className="min-w-0">
-                <p className="font-heading text-[34px] font-bold leading-none tracking-tight tabular-nums @3xl:text-[40px]">{formatUsd(total)}</p>
+                <p className="font-heading text-[34px] font-[600] leading-none tracking-tight tabular-nums @3xl:text-[40px]">{formatUsd(total)}</p>
                 {breakdown ? (
                   <>
                     <div aria-hidden="true" className="mt-5 flex h-3 overflow-hidden rounded-full bg-(--c)">
@@ -249,7 +264,7 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
                           <dt className="flex items-center gap-1.5 text-sm text-ink-2">
                             <span aria-hidden="true" className={cn("h-2 w-3 rounded-sm", tone)} />{label}
                           </dt>
-                          <dd className="mt-1 font-heading text-xl font-bold tracking-tight tabular-nums">{formatUsd(amount)}</dd>
+                          <dd className="mt-1 font-heading text-xl font-[600] tracking-tight tabular-nums">{formatUsd(amount)}</dd>
                         </div>
                       ))}
                     </dl>
@@ -263,16 +278,16 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
                   <dl className="grid gap-3 tabular-nums">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
                       <dt className="text-ink-2">Average aid</dt>
-                      <dd className="font-semibold text-ok-ink">−{formatUsd(aid)}</dd>
+                      <dd className="font-semibold text-ink">−{formatUsd(aid)}</dd>
                     </div>
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                       <dt className="text-sm font-semibold">{tuitionOnly ? "Est. tuition after aid" : "Est. cost after aid"}</dt>
-                      <dd className="font-heading text-2xl font-bold tracking-tight">{formatUsd(pay)}</dd>
+                      <dd className="font-heading text-2xl font-[600] tracking-tight">{formatUsd(pay)}</dd>
                     </div>
                   </dl>
                 ) : null}
                 {calc ? (
-                  <Button asChild variant="secondary" className={cn("min-h-11 w-full", aid && "mt-4")}>
+                  <Button asChild variant="secondary" className={cn("min-h-11 w-full !border-0 !bg-[#252528] !text-white !shadow-none hover:!bg-[#39393c] [&_svg]:!text-current", aid && "mt-4")}>
                     <a href={calc} target="_blank" rel="noopener noreferrer">
                       Net price calculator <ExternalLink aria-hidden="true" className="size-[18px] stroke-2" />
                     </a>
@@ -353,12 +368,12 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
       </ul>
 
       {majors.length ? (
-        <Panel title="Popular majors">
+        <Panel title="Popular majors" illustration={<CourseCatalog />}>
           <ul className="-my-2 grid gap-x-10 @3xl:grid-cols-2">
             {majors.map((m) => (
               <li key={m} className="flex min-h-11 items-center justify-between gap-2 border-b border-line-subtle py-2 text-[15px] font-medium last:border-0 @3xl:[&:nth-last-child(2):nth-child(odd)]:border-0">
                 <span className="min-w-0 break-words">{m}</span>
-                {mine(m) ? <span className="shrink-0 rounded-full bg-brand-tint px-2.5 py-1 text-xs font-semibold text-brand-deep">Your major</span> : null}
+                {mine(m) ? <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-brand-deep">Your major</span> : null}
               </li>
             ))}
           </ul>

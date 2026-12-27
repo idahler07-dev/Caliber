@@ -9,7 +9,6 @@ import { formatUsd, policyGivesAid, yearlyCost } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 import type { CollegeDetailFitProp, CollegeDetailProp, CollegeDetailRound } from "./college-detail-view";
-import { CARD } from "./college-visuals";
 import { satScale } from "./sat-range";
 
 type Props = {
@@ -25,7 +24,7 @@ export function CollegeAnswers(props: Props) {
   return (
     <section
       aria-label="The short answers"
-      className={cn(CARD, "grid grid-cols-2 overflow-hidden @min-[600px]:grid-cols-4 @min-[600px]:py-5")}
+      className="grid grid-cols-2 gap-x-6 gap-y-5 px-1 py-2 @min-[600px]:grid-cols-4 @min-[600px]:px-3 @min-[600px]:py-5 @3xl:gap-x-10"
     >
       <Chances {...props} />
       <Sat {...props} />
@@ -38,31 +37,27 @@ export function CollegeAnswers(props: Props) {
 /** Name, big value, one simple visual, one line. Rows line up across cells; an unknown fact drops its visual. */
 function Cell({ label, value, small, visual, children }: { label: string; value: React.ReactNode; small?: boolean; visual?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="min-w-0 border-[#e4e2dc] px-3 py-3.5 @min-[780px]:px-5 even:border-l nth-[n+3]:border-t @min-[600px]:py-0 @min-[600px]:nth-[n+2]:border-l @min-[600px]:nth-[n+3]:border-t-0">
-      <h2 className="text-sm @3xl:text-[16px] leading-5 font-semibold text-[#39393e]">{label}</h2>
+    <div className="min-w-0">
+      <h2 className="text-sm @3xl:text-[16px] leading-5 font-medium text-[#56565c]">{label}</h2>
       <p
         className={cn(
-          "mt-0.5 flex min-h-9 items-end leading-[1.15] font-heading font-bold tracking-[-0.03em] break-words text-ink tabular-nums @3xl:min-h-12",
+          "mt-0.5 flex min-h-9 items-end leading-[1.15] font-heading font-[600] tracking-[-0.025em] break-words text-ink tabular-nums @3xl:min-h-12",
           small ? "text-[clamp(18px,6.4cqw,24px)] @3xl:text-[clamp(24px,3.2cqw,32px)]" : "text-[clamp(24px,8cqw,30px)] @3xl:text-[36px]",
         )}
       >
         {value}
       </p>
-      {visual ? <div className="mt-2.5 flex min-h-6 items-center">{visual}</div> : null}
-      {children ? <div className="mt-1.5 text-[13px] @3xl:text-sm leading-[18px] text-ink-2">{children}</div> : null}
+      {visual ? <div className="mt-1.5 flex min-h-5 items-center">{visual}</div> : null}
+      {children ? <div className="mt-0.5 text-[13px] @3xl:text-sm leading-[18px] text-ink-2">{children}</div> : null}
     </div>
   );
 }
 
-function Pill({ tone = "bg-[#f1f2f5] text-[#37383e]", children }: { tone?: string; children: React.ReactNode }) {
-  return (
-    <span className={cn("inline-flex min-h-6 items-center rounded-xl px-2.5 @max-[310px]:px-1.5 py-1 text-xs font-semibold @3xl:text-[13px]", tone)}>
-      {children}
-    </span>
-  );
+function Detail({ children }: { children: React.ReactNode }) {
+  return <span className="text-[13px] font-medium text-[#36363b] @3xl:text-sm">{children}</span>;
 }
 
-const track = "relative h-2 w-full rounded-full bg-[#e6e6e9]";
+const track = "relative h-1.5 w-full rounded-full bg-[#e6e6e9]";
 const action = "font-medium text-brand-deep hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center";
 
 function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
@@ -82,7 +77,7 @@ function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
       visual={
         share != null ? (
           <div className={track} aria-hidden="true">
-            <span className="absolute inset-y-0 left-0 rounded-full bg-brand-deep" style={{ width: `${share}%` }} />
+            <span className="absolute inset-y-0 left-0 rounded-full bg-[#303036]" style={{ width: `${share}%` }} />
           </div>
         ) : null
       }
@@ -109,7 +104,7 @@ function Sat({ college, studentSat }: Props) {
   const lo = college.sat25 ?? college.facts?.sat25 ?? null;
   const hi = college.sat75 ?? college.facts?.sat75 ?? null;
   const blind = college.testPolicy === "TEST_BLIND" || college.facts?.testPolicy2027 === "TEST_BLIND";
-  if (blind) return <Cell label="SAT" value="Not used" small visual={<Pill>Don’t send it</Pill>} />;
+  if (blind) return <Cell label="SAT" value="Not used" small visual={<Detail>Don’t send it</Detail>} />;
 
   const scale = lo != null && hi != null ? satScale([{ sat25: lo, sat75: hi }], studentSat) : null;
   const at = (n: number) => (scale ? ((Math.min(Math.max(n, scale.lo), scale.hi) - scale.lo) / (scale.hi - scale.lo)) * 100 : 0);
@@ -148,7 +143,7 @@ function Cost({ college, fit }: Props) {
   const label = tuitionOnly ? (aid ? "Est. tuition" : "Annual tuition") : (aid ? "Est. yearly cost" : "Yearly cost");
   const [headline, line] = aidAnswer(college.aid);
   return (
-    <Cell label={label} value={yours != null ? formatUsd(yours) : "Not listed"} small={yours == null} visual={aid ? <Pill>After average aid</Pill> : <Pill>{headline}</Pill>}>
+    <Cell label={label} value={yours != null ? formatUsd(yours) : "Not listed"} small={yours == null} visual={aid ? <Detail>After average aid</Detail> : <Detail>{headline}</Detail>}>
       {aid && cost != null ? <p>{formatUsd(cost)} before aid</p> : null}
       {tuitionOnly ? <p>Excludes living costs</p> : null}
       {line ? <p>{line}</p> : null}
@@ -175,7 +170,7 @@ function Due({ college }: { college: CollegeDetailProp }) {
       </Cell>
     );
   return (
-    <Cell label="Deadline" value={next.dateLabel} visual={<Pill tone={next.daysLeft <= 7 ? "bg-[#ffebdc] text-[#9c3300]" : undefined}>{daysLeft(next.daysLeft)}</Pill>}>
+    <Cell label="Deadline" value={next.dateLabel} visual={<Detail>{daysLeft(next.daysLeft)}</Detail>}>
       <p>{next.name}</p>
       {next.isBinding ? <p>You must go if admitted.</p> : next.isRestrictive ? <p>It limits where else you can apply early.</p> : null}
     </Cell>

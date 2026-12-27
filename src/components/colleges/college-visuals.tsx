@@ -16,14 +16,14 @@ export const PAGE_INK = {
   "--c-tint": "#f4f3f0",
 } as React.CSSProperties;
 
-export const CARD = "rounded-[20px] bg-white shadow-[0_0_0_1px_#e4e2dc,0_4px_10px_-6px_rgb(24_24_30/.16)]";
+export const CARD = "rounded-[20px] bg-[#f6f6f8]";
 
 /** One fact in a shared card: the value big, then what it is. */
 export function FactTile({ value, label, className }: { value: React.ReactNode; label: React.ReactNode; className?: string }) {
   return (
-    <li className={cn("min-w-0 bg-white px-3 py-4 @3xl:px-5 @3xl:py-5", className)}>
-      <p className="font-heading break-words text-[18px] leading-[1.2] font-[650] tracking-[-0.02em] text-ink tabular-nums @3xl:text-[clamp(19px,2.3cqw,24px)]">{value}</p>
-      <p className="mt-1.5 text-[14px] leading-5 text-ink-2 @3xl:text-[16px] @3xl:leading-6">{label}</p>
+    <li className={cn("flex min-w-0 flex-row-reverse items-baseline justify-between gap-3 py-3 @3xl:block @3xl:py-2", className)}>
+      <p className="font-heading break-words text-right text-[16px] leading-[1.2] font-[550] @3xl:text-left tracking-[-0.02em] text-ink tabular-nums @3xl:text-[clamp(19px,2.3cqw,24px)]">{value}</p>
+      <p className="@3xl:mt-1.5 text-[15px] leading-5 text-ink-2 @3xl:text-[16px] @3xl:leading-6">{label}</p>
     </li>
   );
 }
@@ -32,7 +32,7 @@ export function FactTile({ value, label, className }: { value: React.ReactNode; 
 export function More({ title, hint, children }: { title: string; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
     <details className="group">
-      <summary className="flex min-h-[72px] cursor-pointer list-none items-center gap-4 px-4 py-3 transition-colors duration-[var(--t-press)] hover:bg-[#faf9f7] @3xl:px-7 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-[72px] cursor-pointer list-none items-center gap-4 px-4 py-3 transition-colors duration-[var(--t-press)] hover:bg-[#eeeef1] @3xl:px-7 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1 @3xl:flex @3xl:items-baseline @3xl:justify-between @3xl:gap-6">
           <span className="block text-[16px] leading-6 font-semibold text-ink">{title}</span>
           {hint ? <span className="block text-pretty text-[14px] leading-5 text-ink-muted group-open:hidden">{hint}</span> : null}

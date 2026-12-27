@@ -286,7 +286,7 @@ export function CollegeDetailView({
         />
 
         <section>
-          <div role="tablist" aria-label="College sections" className="mb-3 flex justify-between border-b border-[#dcd8ce] @3xl:mt-1 @3xl:mb-4 @sm:justify-start @sm:gap-10">
+          <div role="tablist" aria-label="College sections" className="mb-4 flex items-center rounded-[15px] bg-[#f1f1f3] p-1 @sm:w-fit @3xl:mb-6">
             {TABS.map((tab, index) => {
               const on = tab.id === activeTab;
               return (
@@ -301,7 +301,7 @@ export function CollegeDetailView({
                   onClick={() => setActiveTab(tab.id)}
                   onKeyDown={(e) => onTabKey(e, index)}
                   className={cn(
-                    "relative min-h-12 px-1 font-heading text-[16px] font-[650] whitespace-nowrap @3xl:text-[20px] transition-colors duration-[var(--t-press)]",
+                    "relative isolate min-h-11 flex-1 px-1 text-[14px] font-medium whitespace-nowrap @sm:px-6 @3xl:text-[16px] transition-colors duration-[var(--t-press)]",
                     on ? "text-ink" : "text-ink-muted hover:text-ink",
                   )}
                 >
@@ -309,7 +309,7 @@ export function CollegeDetailView({
                     <motion.span
                       layoutId="college-tab"
                       transition={SPRING_TACTILE}
-                      className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-brand"
+                      className="absolute inset-0 -z-10 rounded-[11px] bg-white shadow-[0_1px_4px_rgb(0_0_0/.1)]"
                       aria-hidden="true"
                     />
                   ) : null}
