@@ -19,6 +19,46 @@ async function reset() {
 test.describe("Cal", () => {
   test.beforeEach(reset);
   test.afterAll(reset);
+  test("Cal keeps the draft when stopped or when a request fails", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const stop = page.getByRole("button", { name: "Stop", exact: true });
+    let count = 0;
+    let release!: () => void;
+    const stopped = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/api/cal", async (route) => {
+      if (++count === 1) {
+        await stopped;
+        return route.fulfill({ json: { reply: "Late reply", left: 1 } });
+      }
+      return route.fulfill({ status: 429, json: {} });
+    });
+    await page.goto("/cal");
+    const box = page.getByLabel("Message Cal");
+    const send = page.getByRole("button", { name: "Send", exact: true });
+    await expect(send).toBeDisabled();
+    await box.fill("How should I study?");
+    await send.click();
+    await stop.click();
+    release();
+    await expect(box).toHaveValue("How should I study?");
+    await send.click();
+    await expect(page.getByText("Slow down a little and try again.")).toBeVisible();
+    await expect(box).toHaveValue("How should I study?");
+    await expect(page.locator("[data-role=assistant]")).toHaveCount(0);
+  });
+
+  test("the last free reply stays visible when the composer reaches its limit", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.route("**/api/cal?*", route => route.fulfill({ json: { status: { ai: true, left: 1 } } }));
+    await page.route("**/api/cal", route => route.fulfill({ json: { reply: "Review algebra.", left: 0 } }));
+    await page.goto("/cal");
+    await expect(page.getByText("1 message left today")).toBeVisible();
+    await page.getByLabel("Message Cal").fill("What next?");
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(page.getByTestId("cal-log")).toContainText("Review algebra.");
+    await expect(page.getByTestId("cal-capped")).toContainText("Back tomorrow");
+    await expect(page.getByRole("link", { name: "See plans" })).toHaveAttribute("href", "/settings/plan");
+  });
 
   test("signed out is 401", async ({ playwright, baseURL }) => {
     const ctx = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
