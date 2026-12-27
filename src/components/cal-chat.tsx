@@ -14,7 +14,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { useReducedMotion } from "@/components/ui/use-reduced-motion";
 import Image from "next/image";
-import { ArrowRight, ArrowUp, Check, Info, Plus } from "@/components/ui/icons";
+import { ArrowRight, ArrowUp, Check, Close, Info } from "@/components/ui/icons";
 import { CalStage, useCalStage } from "@/components/ui/cal-stage";
 import type { CalActionResult } from "@/lib/cal-actions";
 import { cn } from "@/lib/utils";
@@ -47,7 +47,7 @@ function ActionLinks({ actions }: { actions: CalActionResult[] }) {
         <li key={i} className="flex items-center gap-2 text-[14px]">
           {a.ok ? <Check className="size-4 shrink-0 text-pass" aria-hidden="true" /> : <Info className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />}
           <span className="sr-only">{a.ok ? "Done." : "Not done."}</span>
-          <Link href={a.href} className="group inline-flex min-h-6 items-center gap-1 font-medium text-ink underline-offset-4 hover:underline">
+          <Link href={a.href} className="group inline-flex min-h-10 items-center gap-1 font-medium text-ink underline-offset-4 hover:underline">
             {a.label}
             <ArrowRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
@@ -106,22 +106,25 @@ export function CalChat({
   firstName,
   starters = [],
   openChat = false,
+  initialContext,
 }: {
   path?: string;
   initialText?: string;
+  initialContext?: string;
   firstName?: string;
   starters?: string[]; // the start screen's questions, sent from the server so it paints at once
   openChat?: boolean; // the address names a chat (?c=): wait for it rather than flash the start screen
 }) {
   const [messages, setMessages] = React.useState<Msg[]>([]);
   const [convoId, setConvoId] = React.useState<string | null>(null);
-  const [suggestions, setSuggestions] = React.useState<string[]>(starters);
+  const [context, setContext] = React.useState(initialContext);
   const [left, setLeft] = React.useState<number | null>(null);
   const [ai, setAi] = React.useState<boolean | null>(null);
   const [loaded, setLoaded] = React.useState(!openChat);
   const [text, setText] = React.useState(initialText);
   const [busy, setBusy] = React.useState(false);
-  const [capped, setCapped] = React.useState(false);
+  const [capReached, setCapReached] = React.useState(false);
+  const capped = capReached || (ai === true && left === 0);
   const [error, setError] = React.useState<string | null>(null);
   const [fresh, setFresh] = React.useState<number | null>(null); // the answer that is writing itself in
 
@@ -138,7 +141,7 @@ export function CalChat({
     return () => media.removeEventListener("change", update);
   }, []);
   const big = useCalStage(compact ? 88 : 112);
-  const small = useCalStage(36);
+  const small = useCalStage(28);
 
   // Like 1609: /cal opens on a fresh start screen; a chat keeps its own address (?c=) so a reload brings it back.
   React.useEffect(() => {
@@ -152,21 +155,19 @@ export function CalChat({
           setMessages(d.conversation.messages);
           setConvoId(d.conversation.id);
         }
-        if (Array.isArray(d.suggestions) && d.suggestions.length) setSuggestions(d.suggestions);
-        setLeft(d.status?.left ?? null);
+        setLeft((current) => current ?? d.status?.left ?? null);
         setAi(Boolean(d.status?.ai));
-        setCapped(Boolean(d.status?.ai) && (d.status?.left ?? 1) <= 0);
       })
       .catch(() => setError("Could not load Cal."))
       .finally(() => setLoaded(true));
   }, [path]);
 
-  // the box grows with what you type, up to about six lines
+  // The border and padding take 12px of the 200px composer.
   React.useLayoutEffect(() => {
     const el = boxRef.current;
     if (!el) return;
     el.style.height = "0px";
-    el.style.height = `${Math.min(el.scrollHeight, 168)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 188)}px`;
   }, [text]);
 
   // The pending row becomes the reply in place, keeping Cal mounted.
@@ -279,8 +280,23 @@ export function CalChat({
     };
   }, [avatar, busy, fresh, reduced]);
 
+  function undoSend(message: string) {
+    setMessages((m) => m.slice(0, -1));
+    setText((draft) => draft || message);
+  }
+
+  function stop(event: React.MouseEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    request.current?.abort();
+    request.current = null;
+    undoSend(messages.at(-1)?.content ?? "");
+    small.setMood("calm");
+    setBusy(false);
+    boxRef.current?.focus();
+  }
+
   async function send(message: string) {
-    if (!message.trim() || busy) return;
+    if (!message.trim() || request.current || capped || !loaded) return;
     followReply.current = true;
     const controller = new AbortController();
     request.current = controller;
@@ -290,7 +306,7 @@ export function CalChat({
     setError(null);
     setFresh(null);
     setMessages((m) => [...m, { role: "user", content: message }]);
-    setText("");
+    if (message === text) setText("");
     small.setMood("thinking");
     try {
       const res = await fetch("/api/cal", {
@@ -303,16 +319,20 @@ export function CalChat({
       await travel.current;
       if (controller.signal.aborted) return;
       if (res.status === 402) {
-        setCapped(true);
+        undoSend(message);
+        setCapReached(true);
         setLeft(0);
         return;
       }
-      if (!res.ok) {
+      if (!res.ok || typeof d?.reply !== "string") {
+        undoSend(message);
         setError(res.status === 429 ? "Slow down a little and try again." : "Cal could not answer. Try again.");
         return;
       }
+      setContext(undefined);
       setConvoId(d.conversationId);
       setLeft(d.left);
+      if (d.mode === "ai") setAi(true);
       if (d.conversationId) {
         const u = new URL(window.location.href);
         u.searchParams.set("c", d.conversationId);
@@ -323,12 +343,27 @@ export function CalChat({
       setFresh(messages.length + 1);
       setMessages((m) => [...m, { role: "assistant", content: d.reply, ...(Array.isArray(d.actions) ? { actions: d.actions } : {}) }]);
     } catch {
-      if (!controller.signal.aborted) setError("Cal could not answer. Try again.");
+      if (!controller.signal.aborted) {
+        undoSend(message);
+        setError("Cal could not answer. Try again.");
+      }
     } finally {
-      request.current = null;
-      small.setMood("calm");
-      setBusy(false);
+      if (request.current === controller) {
+        request.current = null;
+        small.setMood("calm");
+        setBusy(false);
+      }
     }
+  }
+
+  function clearContext() {
+    setContext(undefined);
+    if (text === initialText) setText("");
+    const u = new URL(window.location.href);
+    u.searchParams.delete("attempt");
+    u.searchParams.delete("q");
+    window.history.replaceState(window.history.state, "", u);
+    boxRef.current?.focus();
   }
 
   function newChat() {
@@ -350,6 +385,14 @@ export function CalChat({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="sr-only" role="status">{busy ? "Cal is thinking" : fresh === null ? "" : messages[fresh]?.content}</div>
+      {started && (
+        <div className="mx-auto flex w-full max-w-[720px] justify-end">
+          <button type="button" onClick={newChat} disabled={busy}
+            className="press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-ink-2 hover:bg-surface-2 disabled:opacity-60">
+            New chat
+          </button>
+        </div>
+      )}
       <div
         ref={logRef}
         onScroll={(event) => {
@@ -372,35 +415,23 @@ export function CalChat({
                 {hi} I’m <span className="text-brand-deep">Cal.</span>
               </h2>
               <p data-cal-intro="" className="mt-2 text-[15px] leading-6 text-ink-muted sm:text-base">What would you like to work on?</p>
-              {suggestions.length > 0 ? (
-                <ul data-cal-intro="" className="mt-6 [@media(max-height:700px)]:mt-3 grid w-full grid-cols-2 gap-2.5 text-left sm:mt-8 sm:gap-3">
-                  {suggestions.slice(0, 4).map((s, i) => {
-                    return (
-                      <li key={s}>
-                        <button
-                          type="button"
-                          onFocus={(e) => e.currentTarget.matches(":focus-visible") && big.lookAt(e.currentTarget)}
-                          onBlur={() => big.lookAt(null)}
-                          onClick={() => void send(s)}
-                          disabled={busy || capped}
-                          className="group relative flex h-full w-full cursor-pointer flex-col items-start overflow-hidden rounded-[18px] border border-line bg-surface p-3.5 pb-0 text-left text-[14px] leading-5 font-medium tracking-[-0.012em] text-ink shadow-xs transition-colors hover:border-line-strong hover:bg-surface-2/50 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[132px] sm:p-5 sm:pr-[100px] sm:text-[17px] sm:leading-[23px] [@media(max-height:700px)]:pt-2.5"
-                        >
-                          <span className="text-balance">{s}</span>
-                          <ArrowRight aria-hidden="true" className="absolute bottom-4 left-3.5 size-[18px] -rotate-45 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none sm:bottom-5 sm:left-5" />
-                          <Image
-                            src={`/cal/${TOPICS[i]}.svg`}
-                            alt=""
-                            width={80}
-                            height={60}
-                            unoptimized
-                            className="mt-auto mb-2.5 w-[68px] self-end pt-2 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-1 sm:absolute sm:right-2 sm:bottom-4 sm:m-0 sm:w-[88px] sm:pt-0 [@media(max-height:700px)_and_(max-width:639px)]:mb-1.5 [@media(max-height:700px)_and_(max-width:639px)]:w-[56px] [@media(max-height:700px)_and_(max-width:639px)]:pt-1"
-                          />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
+              <ul data-cal-intro="" className="mt-6 w-full max-w-[480px] divide-y divide-line-subtle rounded-[16px] border border-line bg-surface text-left sm:mt-8 [@media(max-height:700px)]:mt-3">
+                {starters.slice(0, 4).map((s, i) => (
+                  <li key={s} className="first:rounded-t-[16px] last:rounded-b-[16px]">
+                    <button
+                      type="button"
+                      onFocus={(e) => e.currentTarget.matches(":focus-visible") && big.lookAt(e.currentTarget)}
+                      onBlur={() => big.lookAt(null)}
+                      onClick={() => void send(s)}
+                      disabled={busy || capped}
+                      className="flex min-h-14 w-full cursor-pointer items-center gap-2 rounded-[inherit] px-3 py-2 text-left text-[14px] leading-5 font-medium text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60 sm:gap-3 sm:px-4 sm:text-[15px]"
+                    >
+                      <Image src={`/cal/${TOPICS[i]}.svg`} alt="" width={32} height={24} unoptimized className="w-8 shrink-0" />
+                      {s}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : (
             <ol key="chat" className="mx-auto flex w-full max-w-[720px] flex-col gap-6 pt-6 pb-4 sm:gap-8">
@@ -414,19 +445,26 @@ export function CalChat({
                 const pending = busy && i === lastAnswer;
                 return (
                   <li key={i} data-role={pending ? "thinking" : "assistant"} className="flex gap-3 sm:gap-4">
-                    <div className="w-9 shrink-0">
+                    <div className="w-7 shrink-0">
                       {i === lastAnswer ? <CalStage stage={small} follow={false} title={pending ? "Cal is thinking" : "Cal"} /> : null}
                     </div>
-                    <div data-cal-thinking={pending ? "" : undefined} className="min-w-0 flex-1 pt-1">
+                    <div data-cal-thinking={pending ? "" : undefined} className="min-w-0 max-w-[640px] flex-1 pt-0.5">
                       <p className="text-[15px] leading-6 font-semibold tracking-tight text-ink">Cal</p>
                       {pending ? (
                         <p className="cal-thinking mt-1.5 text-[15px] leading-6">Thinking…</p>
                       ) : (
                         <motion.div initial={reduced || i !== fresh ? false : { opacity: 0, y: 3 }}
                           animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }}
-                          className="mt-1.5 min-h-6 text-[15px] leading-6 text-ink sm:text-base sm:leading-7">
+                          className="mt-1.5 min-h-6 text-[15px] leading-6 text-ink">
                           <Rich text={i === fresh ? typing.shown : m.content} />
                           {m.actions?.length && (i !== fresh || typing.done) ? <ActionLinks actions={m.actions} /> : null}
+                          {(i !== fresh || typing.done) && (
+                            <ReplyActions
+                              content={m.content}
+                              retry={!m.actions?.length && messages[i - 1]?.role === "user" ? () => void send(messages[i - 1].content) : undefined}
+                              disabled={busy || capped}
+                            />
+                          )}
                         </motion.div>
                       )}
                     </div>
@@ -444,34 +482,27 @@ export function CalChat({
           </p>
         ) : null}
         {capped ? (
-          <p className="rounded-[14px] border border-line bg-surface-2 px-4 py-3 text-[14px] text-ink" data-testid="cal-capped">
-            You&apos;ve used today&apos;s messages. More tomorrow, or{" "}
-            <Link href="/settings/plan" className="font-medium underline underline-offset-4">
-              see plans
+          <div role="status" className="flex min-h-14 flex-wrap items-center justify-between gap-2 rounded-[20px] bg-surface-2 px-4 text-sm text-ink" data-testid="cal-capped">
+            Back tomorrow
+            <Link href="/settings/plan" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
+              See plans
             </Link>
-            .
-          </p>
+          </div>
         ) : (
           <form
-            className="flex items-end"
             onSubmit={(e) => {
               e.preventDefault();
               void send(text);
             }}
           >
-            <div className="flex min-h-14 min-w-0 flex-1 items-end gap-2 rounded-[24px] border border-line-strong bg-surface p-2 shadow-[0_4px_18px_rgba(32,24,12,0.07)] transition-[border-color,box-shadow] duration-200 focus-within:border-ink-muted focus-within:shadow-[0_4px_22px_rgba(32,24,12,0.11)]">
-              {started && (
-                <button
-                  type="button"
-                  aria-label="New chat"
-                  title="New chat"
-                  onClick={newChat}
-                  disabled={busy}
-                  className="press grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-surface-2 text-ink hover:bg-line disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <Plus className="size-5" aria-hidden="true" />
-                </button>
-              )}
+            {context && (
+              <button type="button" aria-label={`Remove ${context}`} disabled={busy} onClick={clearContext}
+                className="mb-2 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-2 px-3 text-sm text-ink-2 hover:bg-surface-3">
+                {context}
+                <Close className="size-4" aria-hidden="true" />
+              </button>
+            )}
+            <div className="flex min-h-14 items-end gap-2 rounded-[20px] border border-line bg-surface-2 p-[5px] focus-within:border-ink-muted">
               <textarea
                 ref={boxRef}
                 aria-label="Message Cal"
@@ -489,23 +520,56 @@ export function CalChat({
                   }
                 }}
                 placeholder="Ask Cal anything"
-                className={cn(!started && "pl-3", "min-h-9 min-w-0 flex-1 resize-none self-center bg-transparent py-1.5 text-[16px] leading-6 text-ink outline-none placeholder:text-ink-muted sm:text-[15px]")}
+                className="pl-3 min-h-9 min-w-0 flex-1 resize-none self-center bg-transparent py-1.5 text-[16px] leading-6 text-ink outline-none placeholder:text-ink-muted sm:text-[15px]"
               />
               <button
-                type="submit"
-                aria-label="Send"
-                disabled={busy || !text.trim()}
-                className="press grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-brand-deep text-white transition-colors duration-150 hover:bg-ink disabled:cursor-not-allowed disabled:bg-ink disabled:text-white"
+                type={busy ? "button" : "submit"}
+                aria-label={busy ? "Stop" : "Send"}
+                onClick={busy ? stop : undefined}
+                disabled={!busy && (!loaded || !text.trim())}
+                className="press grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-ink text-white transition-colors duration-150 hover:bg-ink-2 disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-ink-muted"
               >
-                <ArrowUp className="size-[18px]" aria-hidden="true" />
+                {busy ? <span aria-hidden="true" className="size-3.5 rounded-sm bg-current" /> : <ArrowUp className="size-[18px]" aria-hidden="true" />}
               </button>
             </div>
           </form>
         )}
-        <p className={cn("mt-2 h-4 text-[12px] leading-4 text-ink-muted", started && !capped && "sm:pl-14")}>
+        <p className="mt-2 h-4 text-center text-[12px] leading-4 text-ink-muted">
           {ai && left !== null && !capped ? `${left} ${left === 1 ? "message" : "messages"} left today` : ""}
         </p>
       </div>
+    </div>
+  );
+}
+
+function ReplyActions({ content, retry, disabled }: { content: string; retry?: () => void; disabled: boolean }) {
+  const [result, setResult] = React.useState("");
+  React.useEffect(() => {
+    if (!result) return;
+    const timer = window.setTimeout(() => setResult(""), 2500);
+    return () => window.clearTimeout(timer);
+  }, [result]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(content);
+      setResult("Copied");
+    } catch {
+      setResult("Couldn’t copy");
+    }
+  }
+
+  const button = "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 hover:bg-surface-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10";
+  return (
+    <div className="-ml-2 mt-1 flex flex-wrap gap-1 text-[13px] text-ink-muted">
+      <button type="button" onClick={copy} className={button}>
+        <span aria-live="polite">{result || "Copy"}</span>
+      </button>
+      {retry && (
+        <button type="button" onClick={retry} disabled={disabled} className={button}>
+          Try again
+        </button>
+      )}
     </div>
   );
 }

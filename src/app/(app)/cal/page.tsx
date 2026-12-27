@@ -11,13 +11,21 @@ export default async function CalPage({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   const raw = sp.q;
   let q = (Array.isArray(raw) ? raw[0] : raw)?.slice(0, CAL_MAX_MESSAGE_CHARS) ?? "";
+  let context = q.startsWith("Help me with this SAT ") ? "SAT question" : undefined;
   const user = await getCurrentUser().catch(() => null);
   if (user && typeof sp.attempt === "string" && !sp.c) {
     const attempt = await prisma.satAttempt.findFirst({
       where: { id: sp.attempt, userId: user.id, mode: { in: ["PRACTICE", "REVIEW"] } },
       select: { chosen: true, question: { select: { stem: true, passage: true, choicesJson: true, answer: true } } },
     });
-    if (attempt) q = practicePrompt(attempt.question, attempt.chosen);
+    if (attempt) {
+      q = practicePrompt(attempt.question, attempt.chosen);
+      context = "SAT question";
+    }
+  }
+  const starters = suggestedPrompts("/cal");
+  if (user && !(await prisma.listEntry.findFirst({ where: { userId: user.id }, select: { id: true } }))) {
+    starters[1] = "Which colleges fit me?";
   }
   const firstName = (user?.profile?.preferredName ?? user?.name ?? "").trim().split(/\s+/)[0] || undefined;
   return (
@@ -25,7 +33,7 @@ export default async function CalPage({ searchParams }: { searchParams: Promise<
     // Laptop: panel height less its 56px bar; the main's bottom padding is taken back. Phone: between the top bar and the tabs.
     <div className="flex h-[calc(100dvh-56px-56px-env(safe-area-inset-bottom))] relative isolate min-h-0 flex-col max-md:-mb-6 md:-mb-16 md:h-[calc(100dvh-16px-56px-2px)] md:pb-5">
       <h1 className="sr-only">Cal</h1>
-      <CalChat initialText={q} firstName={firstName} starters={suggestedPrompts("/cal")} openChat={Boolean(sp.c)} />
+      <CalChat initialText={q} firstName={firstName} starters={starters} initialContext={context} openChat={Boolean(sp.c)} />
     </div>
   );
 }
