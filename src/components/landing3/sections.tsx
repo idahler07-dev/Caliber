@@ -811,7 +811,8 @@ export function FinalCta() {
 export function LandingFooter({
   note = "© 2026 Caliber. Not affiliated with College Board or any college.",
   inner,
-}: { note?: React.ReactNode; inner?: string } = {}) {
+  compactMobile = false,
+}: { note?: React.ReactNode; inner?: string; compactMobile?: boolean } = {}) {
   const cols: [string, [string, string][]][] = [
     [
       "Product",
@@ -836,20 +837,24 @@ export function LandingFooter({
     ],
   ];
   return (
-    <footer className="border-t border-line pt-14 pb-10 md:pt-16">
+    <footer className={cn("border-t border-line pt-14 pb-10 md:pt-16", compactMobile && "max-md:py-8")}>
       <div className={inner ? cn("mx-auto w-full", inner) : WRAP}>
-        <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
+        <div className={cn("flex flex-col gap-10 lg:flex-row lg:justify-between", compactMobile && "max-md:gap-6")}>
           <div>
             <CaliberLogo size={26} />
             <p className="mt-3 max-w-[320px] text-[15px] text-balance text-ink-muted">
               Your path to a US college, in one place.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-10 md:grid-cols-3 md:gap-16">
+          <div className={cn("grid grid-cols-2 gap-10 md:grid-cols-3 md:gap-16", compactMobile && "max-md:gap-x-3 max-md:gap-y-5")}>
             {cols.map(([title, links]) => (
-              <div key={title}>
+              <div key={title} className={compactMobile && title === "Company" ? "max-md:col-span-2" : undefined}>
                 <p className="text-[14px] text-ink-muted">{title}</p>
-                <ul className="mt-3">
+                <ul className={cn(
+                  "mt-3",
+                  compactMobile && "max-md:mt-1",
+                  compactMobile && title === "Company" && "max-md:flex max-md:flex-wrap max-md:gap-x-6",
+                )}>
                   {links.map(([l, h]) => (
                     <li key={l}>
                       <Link
@@ -865,7 +870,7 @@ export function LandingFooter({
             ))}
           </div>
         </div>
-        <p className="mt-14 border-t border-line-subtle pt-6 text-[13px] leading-5 text-pretty text-ink-muted">
+        <p className={cn("mt-14 border-t border-line-subtle pt-6 text-[13px] leading-5 text-pretty text-ink-muted", compactMobile && "max-md:mt-6 max-md:pt-4")}>
           {note}
         </p>
       </div>
