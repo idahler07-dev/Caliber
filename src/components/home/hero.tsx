@@ -3,8 +3,8 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import type { AdmissionsRoadmap } from "@/lib/admissions/evaluation";
 import { CalStage, useCalStage } from "@/components/ui/cal-stage";
-import art from "@/components/ui/task-art.module.css";
-import { TaskArt } from "@/components/ui/task-art";
+import { RouteArt } from "./route-art";
+
 import { cn } from "@/lib/utils";
 
 export function GreetingCal({ day }: { day: string }) {
@@ -26,81 +26,12 @@ export function GreetingCal({ day }: { day: string }) {
   );
 }
 
-function ProfileBadge() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 240 190" className="w-full">
-      <defs>
-        <linearGradient id="lanyard" x2=".3" y2="1">
-          <stop stopColor="#ffac57" />
-          <stop offset="1" stopColor="#fa5504" />
-        </linearGradient>
-        <linearGradient id="pass" x2=".4" y2="1">
-          <stop stopColor="#394350" />
-          <stop offset="1" stopColor="#13171e" />
-        </linearGradient>
-      </defs>
-      <g transform="rotate(11 120 95)">
-        <rect
-          x="21"
-          y="48"
-          width="198"
-          height="127"
-          rx="20"
-          fill="#101721"
-          opacity=".09"
-        />
-        <rect
-          x="21"
-          y="40"
-          width="198"
-          height="127"
-          rx="20"
-          fill="url(#pass)"
-        />
-        <rect
-          x="21"
-          y="40"
-          width="198"
-          height="122"
-          rx="20"
-          fill="url(#pass)"
-          stroke="#545c67"
-        />
-        <rect x="94" y="51" width="52" height="10" rx="5" fill="#080b10" />
-        <rect
-          x="105"
-          y="-15"
-          width="30"
-          height="72"
-          rx="6"
-          fill="url(#lanyard)"
-        />
-        <circle cx="120" cy="42" r="5" fill="white" />
-        <rect
-          x="40"
-          y="73"
-          width="65"
-          height="71"
-          rx="12"
-          fill="url(#lanyard)"
-        />
-        <circle cx="72" cy="98" r="13" fill="#fff8ee" />
-        <path d="M49 135a23 20 0 0 1 46 0" fill="#fff8ee" />
-        <path
-          d="M124 87h64M124 107h44M124 127h56"
-          stroke="#fff"
-          strokeWidth="8"
-          strokeLinecap="round"
-        />
-      </g>
-    </svg>
-  );
-}
-
 export function HomeHero({
+  day,
   roadmap,
   needsGpa,
 }: {
+  day: string;
   roadmap: AdmissionsRoadmap;
   needsGpa: boolean;
 }) {
@@ -124,31 +55,24 @@ export function HomeHero({
         }[next.id] ?? "Continue")
       : "Set up practice";
   const primary =
-    "inline-flex min-h-11 items-center rounded-full bg-action px-5 text-sm font-semibold text-on-action no-underline hover:bg-action-hover";
+    "inline-flex min-h-11 items-center rounded-full bg-brand-deep hover:bg-action px-5 text-sm font-semibold text-on-action no-underline";
   return (
     <section
       aria-label="Today"
-      className="relative isolate overflow-hidden rounded-[20px] flex flex-col justify-center bg-surface-2 p-4 @min-[580px]:p-6"
+      className="@container relative isolate flex flex-col justify-center overflow-hidden rounded-[20px] border border-line-subtle bg-linear-to-br from-white via-white to-[#fff0db]"
     >
-      <div className="absolute top-3 right-4 -z-10 hidden w-[22%] max-w-[95px] @min-[320px]:block @min-[580px]:top-1/2 @min-[580px]:right-5 @min-[580px]:w-[30%] @min-[580px]:max-w-[220px] @min-[580px]:-translate-y-1/2">
-        {next?.id === "list" ? (
-          <TaskArt name="campus" />
-        ) : next?.id === "applications" ? (
-          <TaskArt name="essay" />
-        ) : next?.id === "rounds" || next?.id === "testing" ? (
-          <TaskArt name="dates" />
-        ) : (
-          <span className={cn(art.art, art.profile)}>
-            <ProfileBadge />
-          </span>
-        )}
+      <div className="absolute right-0 bottom-0 -z-10 aspect-[500/220] w-full max-w-[360px] @min-[520px]:w-[49%]">
+        <RouteArt />
+        <div className="absolute bottom-[14%] left-[40%] -translate-x-1/2 origin-bottom scale-90 @min-[600px]:scale-100">
+          <GreetingCal day={day} />
+        </div>
       </div>
-      <div className="@min-[580px]:w-[64%]">
+      <div className="mb-[min(46cqw,166px)] p-5 pb-0 @min-[520px]:mb-0 @min-[520px]:w-[57%] @min-[520px]:p-6 @min-[520px]:pr-0">
         <p className="text-sm font-medium text-ink-muted">Next step</p>
-        <h2 className="mt-1 @min-[320px]:pr-[25%] @min-[580px]:pr-0 text-[27px] @min-[580px]:text-[30px] leading-tight font-semibold tracking-tight">
+        <h2 className="mt-1 text-[27px] @min-[580px]:text-[30px] leading-tight font-semibold tracking-tight">
           {title}
         </h2>
-        <p className="mt-2 max-w-[40ch] text-[15px] @min-[320px]:@max-[580px]:pt-1 leading-5 text-ink-2">
+        <p className="mt-2 max-w-[40ch] text-[15px] leading-5 text-ink-2">
           {info}
         </p>
         <div className="my-3 flex flex-wrap items-center gap-x-5">

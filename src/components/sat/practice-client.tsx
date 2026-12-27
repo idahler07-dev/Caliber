@@ -156,7 +156,7 @@ export function PracticeClient({ userId, initial, restore, setup, start }: { use
           <h2 id="setup-title" className="text-xl font-semibold tracking-tight">
             Customize
           </h2>
-          <AnswerArt className="pointer-events-none absolute -right-3 -bottom-2 -z-10 w-32 sm:w-44" />
+          <AnswerArt className="pointer-events-none absolute right-0 bottom-2 -z-10 w-32 sm:w-44" />
         </div>
         <div className="space-y-4 p-4 sm:p-6">
           <div className={row}>

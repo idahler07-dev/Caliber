@@ -5,7 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Popover } from "radix-ui";
-import { ExternalLink, Info } from "@/components/ui/icons";
+import { ChevronDown, ExternalLink, Info } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { CollegeLogo } from "@/components/ui/data";
 import { CategoryTag } from "@/components/ui/states";
@@ -278,49 +278,21 @@ function Sources({ college: c, section }: { college: CollegeDetailProp; section:
   );
 }
 
-function FitDial({ score }: { score: number }) {
-  const id = React.useId();
+function KeyFact({ label, value, children }: {
+  label: string;
+  value: string | null;
+  children: React.ReactNode;
+}) {
   return (
-    <svg
-      viewBox="0 0 140 85"
-      className="absolute right-0 top-0 w-28"
-      role="img"
-      aria-label={`Fit score ${score} out of 100`}
-    >
-      <defs>
-        <linearGradient id={id}>
-          <stop stopColor="#ffd09f" />
-          <stop offset="1" stopColor="#ff6419" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M14 72a56 56 0 0 1 112 0"
-        fill="none"
-        stroke="var(--line)"
-        strokeWidth={6}
-        strokeLinecap="round"
-      />
-      <path
-        d="M14 72a56 56 0 0 1 112 0"
-        fill="none"
-        stroke={`url(#${id})`}
-        strokeWidth={6}
-        strokeLinecap="round"
-        pathLength={100}
-        strokeDasharray={`${score} 100`}
-      />
-      {Array.from({ length: 21 }, (_, i) => (
-        <path
-          key={i}
-          transform={`rotate(${9 * i} 70 72)`}
-          d={i % 5 === 0 ? "M22 72h9" : "M22 72h4"}
-          stroke="currentColor"
-          opacity={i % 5 === 0 ? 0.8 : 0.3}
-        />
-      ))}
-      <path transform={`rotate(${score * 1.8} 70 72)`} d="M19 72L71 69V75Z" fill="currentColor" />
-      <circle cx={70} cy={72} r={5} fill="#ff6419" stroke="currentColor" strokeWidth={2} />
-    </svg>
+    <div className="min-w-0 bg-surface p-3 sm:p-4 lg:p-5">
+      <dt className="text-sm font-medium leading-5 text-ink-2">{label}</dt>
+      <dd className="mt-1">
+        <span className={cn("block font-semibold tracking-tight tabular-nums", value && value.length <= 10 ? "text-[clamp(18px,6vw,24px)] leading-7" : "text-base leading-7")}>
+          {value ?? "Not listed"}
+        </span>
+        <div className="mt-1.5 text-[13px] leading-[18px] text-ink-2">{children}</div>
+      </dd>
+    </div>
   );
 }
 
@@ -334,7 +306,6 @@ function Admissions({ c, studentSat }: { c: CollegeDetailProp; studentSat: numbe
     <>
       <Rows
         rows={[
-          ["Admit rate", formatAdmitRate(c.admitRate, f?.openAdmission)],
           ["Testing", policy && policy !== "UNKNOWN" ? TEST_POLICY_LABEL[policy] : null],
           ["Average GPA", c.gpaAvg],
           ["SAT average", f?.satAverage],
@@ -467,7 +438,7 @@ function CollegeData({
             {a.intlAidPolicy !== "UNKNOWN" && (
               <p className="text-sm">
                 {formatAidPolicyLabel(a.intlAidPolicy)}
-                {a.meetsFullNeedIntl ? " · Meets full demonstrated need" : ""}
+                {a.meetsFullNeedIntl ? " · Meets the financial need the college calculates for admitted students" : ""}
               </p>
             )}
             <Rows
@@ -622,7 +593,10 @@ export function CollegeDetailView({
   const total = intlCostOfAttendance({ ...c, tuitionInState: c.facts?.tuitionInState });
   const award = eligibleIntlAward(c.aid ?? {});
   const net = award != null && total != null ? Math.max(0, total - award) : null;
-  const dial = fit?.category && fit.fitScore != null && fit.signalsCompared >= 3 ? fit.fitScore : null;
+  const nextRound = c.rounds.filter((r) => !r.passed).sort((a, b) => a.daysLeft - b.daysLeft)[0];
+  const policy = c.facts?.testPolicy2027 ?? c.testPolicy;
+  const satRange = c.sat25 != null && c.sat75 != null ? `${c.sat25}–${c.sat75}` : null;
+  const fitScore = fit?.category && fit.fitScore != null && fit.signalsCompared >= 3 ? fit.fitScore : null;
   React.useEffect(() => {
     if (!header.current) return;
     const observer = new IntersectionObserver(([entry]) => setFloating(entry.boundingClientRect.bottom <= 0));
@@ -726,7 +700,7 @@ export function CollegeDetailView({
           Explore colleges
         </Link>
       )}
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-linear-to-br from-[#fff9f2] to-[#ffe3c7] p-3 sm:p-5 lg:p-6">
         <div className="flex min-w-0 flex-1 basis-[380px] items-start gap-3">
           <CollegeLogo name={c.name} slug={c.slug} size={56} />
           <div className="min-w-0">
@@ -745,63 +719,64 @@ export function CollegeDetailView({
             )}
           </div>
         </div>
-        <div ref={header} className="grid w-full grid-cols-[.9fr_1.25fr] gap-2 sm:w-auto sm:min-w-[300px]">
+        <div ref={header} className="grid w-full grid-cols-[.9fr_1.25fr] gap-2 max-[355px]:grid-cols-1 sm:w-auto sm:min-w-[300px]">
           {actions}
         </div>
       </header>
-      <section className="grid divide-y divide-line overflow-hidden rounded-2xl border border-line md:grid-cols-2 md:divide-x md:divide-y-0">
-        <div className="relative space-y-2 p-3 md:p-6">
-          <h2 className="text-sm font-medium text-ink-2">Your fit</h2>
-          {fit?.category ? (
+      <dl aria-label="College at a glance" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
+        <KeyFact label="Admit rate" value={formatAdmitRate(c.admitRate, c.facts?.openAdmission)}>
+          {c.facts?.openAdmission || c.admitRate ? "School-wide figure" : "Check with college"}
+        </KeyFact>
+        <KeyFact label="SAT range" value={satRange}>
+          {satRange ? "Middle 50% of scores" : policy !== "UNKNOWN" ? TEST_POLICY_LABEL[policy] : "Check testing policy"}
+        </KeyFact>
+        <KeyFact label={net != null ? "Est. yearly cost" : "Full yearly cost"} value={money(net ?? total)}>
+          {net != null ? "After average international aid" : total != null ? "Before financial aid" : "Check with college"}
+        </KeyFact>
+        <KeyFact label="Next deadline" value={nextRound?.dateLabel ?? (c.rounds.length ? "Passed" : null)}>
+          {nextRound ? (
             <>
-              <CategoryTag category={fit.category} className="text-lg" />
-              {dial != null && <FitDial score={dial} />}
-              <p className="text-sm leading-5">{fit.reason || fit.basis}</p>
-              {dial != null && (
-                <details className="text-sm">
-                  <summary className="cursor-pointer py-2 font-medium">Fit score · {dial}/100</summary>
-                  <p>
-                    Based on {fit.signalsCompared} profile signals. This score measures fit, not admission
-                    odds.
-                  </p>
-                  <Rows
-                    rows={Object.entries(fit.parts)
-                      .filter(([, v]) => v !== "n/a")
-                      .map(([k, v]) => [k[0].toUpperCase() + k.slice(1), v])}
-                  />
-                  {fit.whatWouldChange.map((note) => (
-                    <p key={note}>{note}</p>
-                  ))}
-                </details>
-              )}
+              <p>{nextRound.name}</p>
+              <p className="font-medium text-brand-deep">
+                {nextRound.daysLeft <= 0 ? "Today" : nextRound.daysLeft === 1 ? "Tomorrow" : `${nextRound.daysLeft} days left`}
+              </p>
             </>
+          ) : "Check with college"}
+        </KeyFact>
+      </dl>
+      <div className="flex flex-wrap items-start justify-between gap-x-5 gap-y-1 px-1">
+        <div className="min-w-0 flex-1 basis-[300px]">
+          {fit?.category ? (
+            <details className="group text-sm">
+              <summary className="flex min-h-11 cursor-pointer items-center gap-3 font-medium">
+                <CategoryTag category={fit.category} /> Why this fit?
+                <ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" />
+              </summary>
+              <p className="mb-2 leading-5">{fit.reason || fit.basis}</p>
+              {fitScore != null && (
+                <div>
+                  <p>Fit score · {fitScore}/100 based on {fit.signalsCompared} profile signals.</p>
+                  <Rows rows={Object.entries(fit.parts)
+                    .filter(([, v]) => v !== "n/a")
+                    .map(([k, v]) => [k[0].toUpperCase() + k.slice(1), v])} />
+                  {fit.whatWouldChange.map((note) => <p key={note}>{note}</p>)}
+                </div>
+              )}
+              <p className="text-ink-muted">Fit estimates help you compare colleges. They don’t predict admission.</p>
+            </details>
           ) : (
-            <>
-              <p className="text-sm">{fit?.prompt || "Add your GPA and SAT to see your fit."}</p>
+            <div className="text-sm">
+              <p>{fit?.prompt || "Add your GPA and SAT to see your fit."}</p>
               <Link className={textLink} href={isSignedIn ? "/profile#academics" : signIn}>
                 {isSignedIn ? "Add GPA" : "Sign in to check your fit"}
               </Link>
-            </>
+            </div>
           )}
         </div>
-        <div className="space-y-1 p-3 md:p-6">
-          <h2 className="text-sm font-medium text-ink-2">
-            {net != null ? "Estimated yearly cost" : "Full yearly cost"}
-          </h2>
-          <p className="text-[30px] font-semibold leading-tight tracking-tight tabular-nums">
-            {money(net ?? total) ?? "Check with college"}
-          </p>
-          {net != null && (
-            <p className="text-sm text-ink-2">After average international aid · Full cost {money(total)}</p>
-          )}
-          <Link
-            className={textLink}
-            href={isSignedIn ? "/money?college=" + encodeURIComponent(c.slug) : signIn}
-          >
-            Check my cost
-          </Link>
-        </div>
-      </section>
+        <Link className={textLink} href={isSignedIn ? "/money?college=" + encodeURIComponent(c.slug) : signIn}>
+          Check my cost
+        </Link>
+      </div>
       <div
         ref={tablist}
         role="tablist"

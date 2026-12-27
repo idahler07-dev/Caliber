@@ -20,7 +20,7 @@ import type { CalActionResult } from "@/lib/cal-actions";
 import { cn } from "@/lib/utils";
 
 type Msg = { role: "user" | "assistant"; content: string; actions?: CalActionResult[] };
-const TOPICS = ["week", "college", "practice", "deadlines"] as const;
+const TOPICS = ["daily", "campus", "layers", "deadlines"] as const;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** The Caliber C on a charcoal tile. Kept for places that need a flat mark. */
@@ -406,7 +406,7 @@ export function CalChat({
           {!loaded ? null : !started ? (
             <div
               key="start"
-              className="m-auto flex w-full max-w-[640px] shrink-0 flex-col items-center py-5 text-center [@media(max-height:700px)]:py-2"
+              className="@container m-auto flex w-full max-w-[640px] shrink-0 flex-col items-center py-5 text-center [@media(max-height:700px)]:py-2"
             >
               <button type="button" aria-label="Say hi to Cal" className="grid shrink-0 cursor-pointer rounded-full" onClick={() => void big.play("greet")}>
                 <CalStage stage={big} title="Cal" place="greeting" />
@@ -415,19 +415,31 @@ export function CalChat({
                 {hi} I’m <span className="text-brand-deep">Cal.</span>
               </h2>
               <p data-cal-intro="" className="mt-2 text-[15px] leading-6 text-ink-muted sm:text-base">What would you like to work on?</p>
-              <ul data-cal-intro="" className="mt-6 w-full max-w-[480px] divide-y divide-line-subtle rounded-[16px] border border-line bg-surface text-left sm:mt-8 [@media(max-height:700px)]:mt-3">
+              <ul data-cal-intro="" className="mt-6 [@media(max-height:700px)]:mt-3 grid w-full grid-cols-2 gap-2.5 text-left @min-[600px]:mt-8 @min-[600px]:gap-3.5">
                 {starters.slice(0, 4).map((s, i) => (
-                  <li key={s} className="first:rounded-t-[16px] last:rounded-b-[16px]">
+                  <li key={s}>
                     <button
                       type="button"
+                      onPointerEnter={(e) => { if (e.pointerType === "mouse") big.lookAt(e.currentTarget); }}
+                      onPointerLeave={() => big.lookAt(null)}
                       onFocus={(e) => e.currentTarget.matches(":focus-visible") && big.lookAt(e.currentTarget)}
                       onBlur={() => big.lookAt(null)}
                       onClick={() => void send(s)}
                       disabled={busy || capped}
-                      className="flex min-h-14 w-full cursor-pointer items-center gap-2 rounded-[inherit] px-3 py-2 text-left text-[14px] leading-5 font-medium text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60 sm:gap-3 sm:px-4 sm:text-[15px]"
+                      className="group relative flex h-full min-h-28 w-full cursor-pointer flex-col items-start rounded-2xl bg-linear-to-br from-[#fbfaf8] to-[#f5f1eb] p-3.5 pb-2 text-left text-[14px] leading-5 font-medium tracking-[-0.015em] text-ink ring-1 ring-line-subtle ring-inset motion-safe:transition-shadow hover:ring-line-strong disabled:cursor-not-allowed disabled:opacity-60 @min-[600px]:min-h-[136px] @min-[600px]:rounded-[20px] @min-[600px]:p-5 @min-[600px]:pr-[42%] @min-[600px]:text-[17px] @min-[600px]:leading-[23px] [@media(max-height:700px)_and_(max-width:639px)]:min-h-24 [@media(max-height:700px)_and_(max-width:639px)]:p-2.5"
                     >
-                      <Image src={`/cal/${TOPICS[i]}.svg`} alt="" width={32} height={24} unoptimized className="w-8 shrink-0" />
-                      {s}
+                      <span className="text-pretty">{s}</span>
+                      <span className="mt-auto flex w-full items-end justify-between gap-1 pt-1 @min-[600px]:pt-3">
+                        <ArrowRight aria-hidden="true" className="mb-1.5 size-4 shrink-0 -rotate-45 text-ink-muted motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 @min-[600px]:mb-0 @min-[600px]:size-[18px]" />
+                        <Image
+                          src={`/review-art/${TOPICS[i]}.svg`}
+                          alt=""
+                          width={160}
+                          height={96}
+                          unoptimized
+                          className="w-[75%] max-w-28 @min-[600px]:absolute @min-[600px]:top-1/2 @min-[600px]:right-2 @min-[600px]:w-[40%] @min-[600px]:max-w-none @min-[600px]:-translate-y-1/2 [@media(max-height:700px)_and_(max-width:639px)]:max-w-[68px]"
+                        />
+                      </span>
                     </button>
                   </li>
                 ))}

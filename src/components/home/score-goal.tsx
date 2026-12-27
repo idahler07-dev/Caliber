@@ -211,7 +211,7 @@ export function ScoreGoal({ target }: { target: number | null }) {
   // Move the dial from its exact position on the card to the dialog and back.
   async function animate(reverse: boolean) {
     const panel = dialog.current!;
-    if (reduced() || !panel.animate) return;
+    if (saved == null || reduced() || !panel.animate) return;
     panel.getAnimations().forEach((a) => a.cancel());
     const from = small.current!.getBoundingClientRect(),
       to = large.current!.getBoundingClientRect(),
@@ -287,7 +287,7 @@ export function ScoreGoal({ target }: { target: number | null }) {
       <button
         type="button"
         id="sat-goal"
-        className={styles.card}
+        className={styles.card} data-empty={saved == null}
         aria-haspopup="dialog"
         onClick={open}
       >
@@ -301,7 +301,7 @@ export function ScoreGoal({ target }: { target: number | null }) {
           className={styles.small}
           style={{ visibility: opened ? "hidden" : "visible" }}
         >
-          <Gauge value={saved} />
+          {saved != null && <Gauge value={saved} />}
         </span>
       </button>
       <dialog

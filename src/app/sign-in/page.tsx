@@ -26,7 +26,7 @@ export default async function SignInPage({
 
   return (
     <main className="grid min-h-dvh grid-cols-1 bg-surface lg:grid-cols-2">
-      <div className="min-w-0 px-4 pt-[max(2rem,calc(50svh-15rem))] pb-8 lg:px-10">
+      <div className="min-w-0 px-4 pt-[max(1.5rem,calc(50svh-18rem))] pb-8 lg:px-10 lg:pt-[max(2rem,calc(50svh-15rem))]">
         <SignInCard
           nextPath={nextPath}
           googleEnabled={isGoogleAuthEnabled}

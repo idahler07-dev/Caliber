@@ -9,7 +9,7 @@ import { ChevronDown } from "@/components/ui/icons";
 import type { AidFormStatus, DeadlineState } from "@/lib/admissions/tracker";
 import { nextStatuses, statusLabel } from "@/lib/admissions/tracker";
 import { cn } from "@/lib/utils";
-import { EmptyState } from "@/components/ui/states";
+import { Letter, Stamp } from "./applications/mail";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/controls";
 import { CollegeLogo } from "@/components/ui/data";
@@ -45,42 +45,6 @@ export type ApplicationProp = {
 };
 
 export type StartableProp = { collegeId: string; name: string };
-
-function FolderArt() {
-  const id = React.useId();
-  return (
-    <svg aria-hidden="true" className="w-full max-w-[224px]" viewBox="0 0 240 142">
-      <defs>
-        <linearGradient id={id} x2="0" y2="1">
-          <stop stopColor="var(--brand)" />
-          <stop offset="1" stopColor="var(--brand-deep)" />
-        </linearGradient>
-        <radialGradient id={id + "s"}>
-          <stop stopColor="var(--ink)" stopOpacity=".18" />
-          <stop offset="1" stopColor="var(--ink)" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="121" cy="122" rx="107" ry="11" fill={"url(#" + id + "s)"} />
-      <path d="M56 121Q46 121 45 111L39 39Q38 29 48 29H87L102 43H185Q196 43 196 54V114Z" fill="var(--ink)" />
-      <g transform="rotate(-7 118 84)">
-        <rect x="65" y="18" width="103" height="83" rx="6" fill="var(--surface)" stroke="var(--line)" />
-        <path d="M79 32h25" stroke="var(--brand)" strokeWidth="4" strokeLinecap="round" />
-        <path d="M79 44h69M79 54h53" stroke="var(--line)" strokeWidth="3" strokeLinecap="round" />
-      </g>
-      <g transform="rotate(6 124 67)">
-        <rect x="83" y="28" width="98" height="73" rx="6" fill="var(--surface)" stroke="var(--line)" />
-        <path d="M96 41h34M96 51h56" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
-        <path d="M151 28h15v20l-7-5-8 5Z" fill="var(--brand)" />
-      </g>
-      <path
-        d="M46 111L58 70Q60 62 68 62H198Q208 62 205 72L193 114Q191 122 182 122H55Q43 122 46 111"
-        fill={"url(#" + id + ")"}
-      />
-      <path d="M62 66Q65 64 70 64H199" stroke="white" strokeOpacity=".5" fill="none" />
-      <path d="M56 119H182Q190 119 191 114" stroke="white" strokeOpacity=".22" fill="none" />
-    </svg>
-  );
-}
 
 function label(status: string) {
   return status === "REJECTED" ? "Not accepted" : statusLabel(status);
@@ -241,7 +205,7 @@ function Folder({
       <div className="-mt-px rounded-[20px] rounded-tl-none border border-line bg-surface">
         <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-y-2 p-3 sm:p-5 @[720px]:grid-cols-[minmax(0,1fr)_145px_156px_auto] @[720px]:gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <CollegeLogo name={app.name} slug={app.slug} size={40} />
+            <Stamp college={app} width={48} sent={submitted(app)} />
             <h2 className="text-base font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">
               {app.name}
             </h2>
@@ -558,12 +522,16 @@ export function ApplicationsView({
         />
       ))}
       {!count ? (
-        <EmptyState
-          art={<FolderArt />}
-          title="Start your first application"
-          description="Choose a college to see its deadlines and checklist."
-          action={<Button onClick={() => setSheet(true)}>Choose a college</Button>}
-        />
+        <section className="flex flex-col-reverse items-center justify-between gap-3 overflow-hidden rounded-[20px] border border-[#f4ddc6] bg-linear-to-br from-[#fffaf4] to-[#ffe5cb] p-5 sm:flex-row sm:p-8">
+          <div className="max-w-md text-center sm:text-left">
+            <h2 className="text-2xl font-semibold tracking-tight text-balance">Start your first application</h2>
+            <p className="mt-2 mb-5 text-[15px] text-pretty text-ink-2">Choose a college to see its deadlines and checklist.</p>
+            <Button onClick={() => setSheet(true)}>Choose a college</Button>
+          </div>
+          <div className="relative h-[138px] w-[180px] shrink-0 lg:h-[198px] lg:w-[260px]">
+            <Letter className="absolute top-0 left-0 origin-top-left scale-[.4] lg:scale-[.58]" />
+          </div>
+        </section>
       ) : (
         startable.length > 0 && (
           <section>

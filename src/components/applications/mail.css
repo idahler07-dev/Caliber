@@ -1,0 +1,14 @@
+.mail-letter { animation: mail-letter 420ms cubic-bezier(.2,.7,.25,1); }
+@keyframes mail-letter { from { transform: translateY(56px) rotate(2deg); } }
+.mail-pen { transform: rotate(-28deg); transform-origin: 2% 42%; animation: mail-pen calc(420ms * 1.6) cubic-bezier(.2,.7,.25,1); }
+@keyframes mail-pen { 0%, 35% { opacity: 0; transform: translate(34px, -26px) rotate(-36deg); } }
+.mail-postmark { transform: rotate(-12deg); animation: mail-postmark 350ms cubic-bezier(.2,.7,.25,1); }
+.mail-sent { animation: mail-sent 350ms cubic-bezier(.2,.7,.25,1); }
+@keyframes mail-sent { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes mail-postmark { from { opacity: 0; transform: rotate(-20deg) scale(1.5); } }
+@media (prefers-reduced-motion: reduce) {
+  .mail-letter,
+  .mail-pen,
+  .mail-sent,
+  .mail-postmark { animation: none; }
+}
