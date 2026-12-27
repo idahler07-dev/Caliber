@@ -6,19 +6,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { AnswerChoice, AnswerGroup, Card } from "@/components/ui/controls";
-import { ArrowLeft, ArrowRight, Calculator, Check } from "@/components/ui/icons";
-import { ToolHero } from "@/components/tools/tool-hero";
-import { ScorePreview, SkillsPreview } from "@/components/landing/previews";
-import { PageHeader } from "@/components/ui/layout";
+import { AnswerArt } from "./answer-art";
 import { ErrorState } from "@/components/ui/states";
-import { Spinner } from "@/components/ui/c-ring";
 import type { DomainRow, ScoreRange } from "@/lib/sat/engine";
 import { sectionOf, type Section } from "@/lib/sat/skills";
 import { DomainTable, SectionRanges } from "./score-report";
 import { FREE_CHECK_RESULT_KEY } from "./claim-free-check";
 import { DesmosWindow } from "./desmos-window";
 
-/** Free SAT check before sign-in (issue 62). Answers stay in this browser until the student saves them. */
+/** Free SAT check before sign-in (issue 62). Progress stays in this tab. Finishing sends the answers for grading. */
 
 type Q = { id: string; skill: string; passage: string | null; stem: string; choices: string[] };
 type Result = {
@@ -50,6 +46,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<Result | null>(null);
   const [resultToken, setResultToken] = React.useState<string | null>(null);
+  const [starting, setStarting] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
 
   // Pick up a check in progress after a reload.
@@ -130,6 +127,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
       setIndex(firstUnansweredIndex(saved));
       return;
     }
+    setStarting(true);
     try {
       const r = await fetch("/api/sat/diagnostic", { method: "POST" });
       const d = await r.json().catch(() => ({}));
@@ -140,6 +138,8 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
       setStage("run");
     } catch {
       setError("start");
+    } finally {
+      setStarting(false);
     }
   }
 
@@ -149,6 +149,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
     } catch {
       /* ignore */
     }
+    setLoadingQ(false);
     setSaved(null);
     setQuestions({});
     setResult(null);
@@ -223,45 +224,34 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
 
   if (stage === "intro") {
     return (
-      <div className="space-y-8 pb-6" data-testid="free-check">
-        <ToolHero
-          signedIn={signedIn}
-          title="Free SAT check"
-          lede="A score range and your weakest skills."
-          facts={[`${count} questions`, `~${minutes} min`, "All 8 skill areas"]}
-        />
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-          <Card className="gap-5 p-6 sm:p-8">
-            <h2 className="text-title font-semibold tracking-[-.01em] text-ink">What you get</h2>
-            <ul className="space-y-3 text-body text-ink-2">
-              {[
-                "A score range for Reading and Writing and for Math",
-                "Priority skills to target first",
-                "3 questions per skill area, easy to hard",
-                "No timer. Skip any question.",
-              ].map((t) => (
-                <li key={t} className="flex gap-3">
-                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-tile text-ink">
-                    <Check className="size-3" bold aria-hidden="true" />
-                  </span>
-                  {t}
-                </li>
-              ))}
+      <div className="mx-auto max-w-[1040px] pt-8 pb-6 md:pt-12" data-testid="free-check">
+        <h1 className="mb-6 text-[clamp(28px,8.6vw,40px)] leading-[1.2] font-semibold tracking-[-.035em] text-ink">
+          Free SAT check
+        </h1>
+        <div className="group grid overflow-clip rounded-[20px] border border-line bg-surface md:grid-cols-2">
+          <div className="min-w-0 space-y-5 p-5 lg:p-8">
+            <h2 className="text-lg font-semibold tracking-tight tabular-nums sm:text-xl">
+              {saved ? `${Object.keys(saved.answers).length} of ${saved.count} answered` : `${count} questions · about ${minutes} min`}
+            </h2>
+            <ul className="space-y-2 text-body-sm text-ink-2 sm:text-base">
+              <li>Get score ranges for Reading and Writing and Math.</li>
+              <li>See which skills to practice first.</li>
+              <li>Take your time. Skipped questions count as wrong.</li>
             </ul>
-            {error ? <p role="alert" className="text-sm text-bad-dark">{errorText[error] ?? "The check didn't start. Check your connection and try again."}</p> : null}
-            <div className="flex flex-wrap gap-3 border-t pt-5">
-              <Button size="lg" onClick={start}>
-                {saved ? "Continue your check" : "Start the free check"}
-                <ArrowRight className="size-4" aria-hidden="true" />
+            {error && <p role="alert" className="text-sm text-bad-ink">{errorText[error] ?? "The check didn’t start. Check your connection and try again."}</p>}
+            <div className="flex flex-wrap gap-2">
+              <Button size="lg" className="max-sm:w-full" onClick={start} disabled={starting}>
+                {saved ? "Resume" : starting ? "Starting…" : "Start the free check"}
               </Button>
-              {saved ? <Button size="lg" variant="ghost" onClick={restart}>Start over</Button> : null}
+              {saved && (
+                <Button size="lg" variant="ghost" className="max-sm:w-full" onClick={() => {
+                  if (window.confirm("Discard your answers and start over?")) restart();
+                }}>Start over</Button>
+              )}
             </div>
-            <p className="text-caption text-muted-foreground">Answers stay in this browser until you save.</p>
-          </Card>
-          <div className="dots space-y-4 rounded-[16px] p-4 shadow-[0_0_0_1px_var(--border)] sm:p-8" role="group" aria-label="Example result">
-            <ScorePreview />
-            <SkillsPreview />
-            <p className="text-center text-caption text-muted-foreground">A short check gives a range, not an official score.</p>
+          </div>
+          <div aria-hidden="true" className="relative min-h-32 overflow-hidden bg-surface-2">
+            <AnswerArt className="absolute bottom-0 left-1/2 w-[230px] max-w-full -translate-x-1/2 md:w-[95%] md:max-w-[440px] motion-safe:[&>g:last-child]:transition-transform motion-safe:[&>g:last-child]:duration-300 motion-safe:group-hover:[&>g:last-child]:-translate-x-1 motion-safe:group-hover:[&>g:last-child]:translate-y-1" />
           </div>
         </div>
       </div>
@@ -270,36 +260,33 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
 
   if (stage === "done" && result) {
     return (
-      <div className="space-y-8" data-testid="free-check-result">
-        <PageHeader
-          kicker="Free SAT check"
-          title={result.total ? `Your estimate: ${result.total.label}` : "Your result"}
-          lede={`${result.answered} of ${result.questions} answered. An estimate, not an official score.`}
-        />
-        <Card className="gap-5 p-6">
+      <div className="mx-auto max-w-[1040px] space-y-5 pt-8 pb-6 md:pt-12" data-testid="free-check-result">
+        <div>
+          <h1 className="text-[clamp(28px,8.6vw,40px)] leading-[1.2] font-semibold tracking-[-.035em]">Your SAT estimate</h1>
+          <p className="mt-2 text-body-sm text-ink-2">{result.answered} of {result.questions} answered</p>
+        </div>
+        <Card className="gap-5 p-4 sm:p-6">
           <SectionRanges
             total={result.total ? { low: result.total.range.low, high: result.total.range.high } : null}
             sections={result.sections.map((s) => ({ section: s.section, low: s.range.low, high: s.range.high }))}
           />
+          <div className="space-y-3 border-t border-line pt-5">
+            <p className="text-body-sm text-ink-2">
+              {signedIn ? "Save this result" : "Sign in to save this result"} and review the questions you missed.
+            </p>
+            {error === "save" && <p role="alert" className="text-sm text-bad-ink">Couldn’t save it just now. Try again.</p>}
+            <div className="flex flex-wrap gap-2">
+              <Button size="lg" className="max-sm:w-full" onClick={saveResult} disabled={saving}>
+                {saving ? "Saving…" : "Save my result"}
+              </Button>
+              <Button size="lg" className="max-sm:w-full" variant="ghost" onClick={restart} disabled={saving}>Take it again</Button>
+            </div>
+          </div>
         </Card>
-        <Card className="gap-3 p-6">
+        <Card className="gap-3 p-4 sm:p-6">
           <h2 className="text-body font-semibold tracking-[-.01em] text-ink">By domain</h2>
           <DomainTable rows={result.domains} />
           <p className="text-caption text-muted-foreground">Start with the areas where you got the fewest right.</p>
-        </Card>
-        <Card className="gap-4 p-6 md:max-w-2xl">
-          <h2 className="text-body font-semibold tracking-[-.01em] text-ink">Keep this result</h2>
-          <p className="text-sm text-ink-2">
-            Save it to a free account and your practice starts from it: weak domains first, and the questions you missed come back for review.
-          </p>
-          {error === "save" ? <p role="alert" className="text-sm text-bad-dark">Couldn&apos;t save it just now. Try again.</p> : null}
-          <div className="flex flex-wrap gap-3">
-            <Button size="lg" onClick={saveResult} disabled={saving}>
-              {saving ? <Spinner className="size-4" /> : null}
-              {signedIn ? "Save to my SAT progress" : "Save your result"}
-            </Button>
-            <Button size="lg" variant="ghost" onClick={restart}>Take it again</Button>
-          </div>
         </Card>
       </div>
     );
@@ -313,7 +300,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
   const isMath = q ? sectionOf(q.skill) === "MATH" : false;
 
   return (
-    <div className="space-y-6" data-testid="free-check-run">
+    <div className="mx-auto max-w-[770px] space-y-4 pb-6 sm:space-y-6" data-testid="free-check-run">
       <div className="flex flex-wrap items-center justify-between gap-3 pt-8 max-md:pt-4">
         <p className="text-sm font-medium tabular-nums text-ink">
           Question {index + 1} of {saved.count}
@@ -322,10 +309,15 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
         <div className="flex items-center gap-2">
           {isMath ? (
             <Button variant="secondary" size="sm" aria-pressed={calcOpen} onClick={() => setCalcOpen((o) => !o)}>
-              <Calculator className="size-4" aria-hidden="true" />Calculator
+              Calculator
             </Button>
           ) : null}
-          <Button variant="ghost" size="sm" onClick={restart}>Leave the check</Button>
+          <Button variant="ghost" size="sm" disabled={stage === "grading"} onClick={() => {
+            setCalcOpen(false);
+            setLoadingQ(false);
+            setError(null);
+            setStage("intro");
+          }}>Leave the check</Button>
         </div>
       </div>
       <div
@@ -336,7 +328,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
         aria-valuemax={saved.count}
         className="h-1.5 w-full overflow-hidden rounded-full bg-track"
       >
-        <div className="h-full rounded-full bg-cal-strong transition-[width] duration-300" style={{ width: `${((index + 1) / saved.count) * 100}%` }} />
+        <div className="h-full rounded-full bg-cal-strong motion-safe:transition-[width] motion-safe:duration-300" style={{ width: `${((index + 1) / saved.count) * 100}%` }} />
       </div>
       {error && error !== "save" ? (
         <ErrorState
@@ -347,7 +339,7 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
       ) : !q || loadingQ ? (
         <Card aria-busy="true"><span className="skeleton h-4 w-1/3" /><span className="skeleton mt-4 h-5 w-full" /><span className="skeleton mt-2 h-5 w-4/5" /><div className="mt-6 space-y-2">{[0, 1, 2, 3].map((i) => <span key={i} className="skeleton h-12 w-full rounded-[8px]" />)}</div><span className="sr-only">Loading question</span></Card>
       ) : (
-        <Card className="gap-4 p-6">
+        <Card className="gap-4 p-4 sm:p-6">
           {q.passage ? <MathText as="div" className="whitespace-pre-line text-base leading-relaxed text-ink" text={q.passage} /> : null}
           <MathText as="p" className="text-body-lg text-ink" text={q.stem} />
           <AnswerGroup
@@ -369,17 +361,16 @@ export function FreeCheck({ signedIn, count, minutes }: { signedIn: boolean; cou
         </Card>
       )}
       <div className="flex items-center justify-between gap-3">
-        <Button variant="secondary" onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0}>
-          <ArrowLeft className="size-4" aria-hidden="true" />Back
+        <Button variant="secondary" onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0 || stage === "grading"}>
+          Back
         </Button>
         {last ? (
           <Button onClick={finish} disabled={stage === "grading"}>
-            {stage === "grading" ? <Spinner className="size-4" /> : null}
-            See my result
+            {stage === "grading" ? "Grading…" : "See my result"}
           </Button>
         ) : (
           <Button onClick={() => setIndex((i) => Math.min(saved.count - 1, i + 1))}>
-            {chosen ? "Next" : "Skip"}<ArrowRight className="size-4" aria-hidden="true" />
+            {chosen ? "Next" : "Skip"}
           </Button>
         )}
       </div>
