@@ -9,7 +9,9 @@ import { getCurrentUser } from "@/server/session";
  * Frame for the free tools: the app shell for a signed-in, onboarded student,
  * the public header and footer for everyone else. Same as the GPA converter.
  */
-export async function ToolPage({ children }: { children: (signedIn: boolean) => React.ReactNode }) {
+export async function ToolPage({ children }: {
+  children: (signedIn: boolean, profile: NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>["profile"]) => React.ReactNode;
+}) {
   const user = await getCurrentUser();
   if (user && user.ageConfirmedAt && user.onboardedAt) {
     return (
@@ -21,14 +23,14 @@ export async function ToolPage({ children }: { children: (signedIn: boolean) => 
           profilePercent: await profileStrength(user),
         }}
       >
-        {children(true)}
+        {children(true, user.profile)}
       </AppShell>
     );
   }
   return (
     <div className="min-h-screen bg-background text-ink">
       <PublicHeader />
-      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">{children(Boolean(user))}</main>
+      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">{children(Boolean(user), user?.profile ?? null)}</main>
       <PublicFooter />
     </div>
   );

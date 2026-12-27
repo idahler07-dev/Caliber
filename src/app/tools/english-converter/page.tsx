@@ -13,5 +13,19 @@ export const metadata: Metadata = {
 
 export default async function EnglishConverterPage() {
   const colleges = await listEnglishMinimums();
-  return <ToolPage>{(signedIn) => <EnglishConverter colleges={colleges} isSignedIn={signedIn} />}</ToolPage>;
+  return (
+    <ToolPage>
+      {(signedIn, profile) => (
+        <EnglishConverter
+          colleges={colleges}
+          isSignedIn={signedIn}
+          initialTest={profile ? {
+            type: profile.englishTestType,
+            score: profile.englishTestScore,
+            date: profile.englishTestDate?.toISOString().slice(0, 10) ?? null,
+          } : null}
+        />
+      )}
+    </ToolPage>
+  );
 }

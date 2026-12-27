@@ -3,201 +3,249 @@
 import * as React from "react";
 import { CollegeLogo } from "@/components/ui/data";
 import Link from "next/link";
-import { ArrowRight } from "@/components/ui/icons";
+import { ChevronRight } from "@/components/ui/icons";
 import type { GradeScale } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, FieldError, Input, Label } from "@/components/ui/controls";
-import { ToolHero } from "@/components/tools/tool-hero";
+import { Label } from "@/components/ui/controls";
+import { ToolIcon } from "@/components/icons/CaliberIcons";
 import { PickMenu } from "@/components/tools/pick-menu";
 import { useUrlState } from "@/lib/use-url-state";
 import { normalizeGpaTo4 } from "@/lib/admissions/gpa";
-import { en } from "@/messages/en";
+
 
 export type ToolCollegeRow = {
   id: string;
   slug: string;
   name: string;
-  shortName: string | null;
-  city: string;
-  state: string;
-  admitRate: number | null;
-  sat25: number | null;
-  sat75: number | null;
   gpaAvg: number | null;
-  costOfAttendance: number | null;
-  testPolicy: "REQUIRED" | "TEST_OPTIONAL" | "TEST_BLIND" | "UNKNOWN";
-  meetsFullNeedIntl: boolean;
-  isfaaAccepted: boolean;
 };
 
 type ScaleOption = {
   id: Exclude<GradeScale, "OTHER">;
   label: string;
   suffix: string;
-  placeholder: string;
+  method: string;
   helper: string;
   defaultSample: string;
 };
 
 /* Short labels, in the order most applicants abroad use them. */
 const SCALE_OPTIONS: ScaleOption[] = [
-  { id: "IB_45", label: "IB", suffix: "/ 45", placeholder: "39", helper: "Your IB total, out of 45.", defaultSample: "39" },
-  { id: "A_LEVELS", label: "A-level", suffix: "", placeholder: "A*AA", helper: "Your A-level grades together, like A*AA.", defaultSample: "A*AA" },
-  { id: "PERCENT_100", label: "100%", suffix: "%", placeholder: "92", helper: "Your average, from 0 to 100.", defaultSample: "92" },
-  { id: "GPA_4", label: "4.0", suffix: "/ 4.0", placeholder: "3.85", helper: "Your GPA, up to 4.3.", defaultSample: "3.85" },
-  { id: "GPA_5", label: "5.0", suffix: "/ 5.0", placeholder: "4.6", helper: "Your average, from 0 to 5.", defaultSample: "4.6" },
+  { id: "IB_45", label: "IB", suffix: "/ 45", method: "We divide your IB total by 45 and multiply by 4.", helper: "Enter an IB total from 0 to 45.", defaultSample: "39" },
+  { id: "A_LEVELS", label: "A-level", suffix: "", method: "We average grade points from A* (4.0) to E (1.8).", helper: "Enter A-level grades like A*AA or A*, A, A.", defaultSample: "A*AA" },
+  { id: "PERCENT_100", label: "100%", suffix: "%", method: "We divide your percentage by 25.", helper: "Enter a percentage from 0 to 100.", defaultSample: "92" },
+  { id: "GPA_4", label: "4.0", suffix: "/ 4.0", method: "We cap grades above 4.0 at 4.0.", helper: "Enter a GPA from 0 to 4.3.", defaultSample: "3.85" },
+  { id: "GPA_5", label: "5.0", suffix: "/ 5.0", method: "We multiply your grade by 0.8.", helper: "Enter a GPA from 0 to 5.", defaultSample: "4.6" },
 ];
+
+const MORE_TOOLS = [
+  { href: "/tools/english-converter", icon: "english", title: "English converter" },
+  { href: "/tools/round-checker", icon: "rounds", title: "Round checker" },
+  { href: "/tools/essay-grader", icon: "essay", title: "Essay grader" },
+  { href: "/free-sat-test", icon: "sat-check", title: "SAT check" },
+] as const;
+
+function BalanceScales() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 240 190" className="pointer-events-none absolute -right-[3%] -bottom-1 w-[49%] max-w-48 md:max-w-64">
+      <defs>
+        <linearGradient id="gpa-steel" x2="0" y2="1">
+          <stop stopColor="var(--ink-2)" />
+          <stop offset=".7" stopColor="var(--ink)" />
+        </linearGradient>
+        <linearGradient id="gpa-pivot" x2=".4" y2="1">
+          <stop stopColor="var(--brand)" />
+          <stop offset="1" stopColor="var(--brand-deep)" />
+        </linearGradient>
+      </defs>
+      <g fill="url(#gpa-steel)">
+        <rect x="111" y="4" width="18" height="173" rx="9" />
+        <path d="M99 169q11-7 11-28h20q0 21 11 28Z" />
+        <path d="M49 190q0-25 24-25h94q24 0 24 25Z" />
+        {[44, 196].map((x) => (
+          <g key={x} transform={`translate(${x} 39)`}>
+            <path d="M-35 82 0 0l35 82" stroke="var(--ink)" strokeWidth="9" strokeLinejoin="round" fill="none" />
+            <path d="M-38 76h76q6 0 5 6c-7 39-79 39-86 0q-1-6 5-6Z" />
+            <path d="M-35 80h70" stroke="var(--surface)" strokeOpacity=".2" strokeWidth="3" strokeLinecap="round" />
+          </g>
+        ))}
+        <rect x="28" y="31" width="184" height="16" rx="8" />
+        <circle cx="120" cy="39" r="24" />
+        <circle cx="120" cy="39" r="14" fill="url(#gpa-pivot)" stroke="var(--surface-2)" strokeWidth="4" />
+      </g>
+    </svg>
+  );
+}
 
 export function GpaConverterTool({
   colleges,
-  isSignedIn,
+  canSave,
 }: {
   colleges: ToolCollegeRow[];
-  isSignedIn: boolean;
+  canSave: boolean;
 }) {
-  const [url, setUrl] = useUrlState({ scale: "IB_45", grade: "39" }, { scale: (v) => SCALE_OPTIONS.some((o) => o.id === v) });
-  const scale = url.scale as Exclude<GradeScale, "OTHER">;
+  const [url, setUrl] = useUrlState(
+    { scale: "IB_45", grade: "39" },
+    { scale: (v) => SCALE_OPTIONS.some((o) => o.id === v) },
+  );
+  const activeScale = SCALE_OPTIONS.find((opt) => opt.id === url.scale) ?? SCALE_OPTIONS[0];
+  const scale = activeScale.id;
   const rawValue = url.grade;
-  const setRawValue = (grade: string) => setUrl({ grade });
-
-  const activeScale =
-    SCALE_OPTIONS.find((opt) => opt.id === scale) ?? SCALE_OPTIONS[0];
   const converted = normalizeGpaTo4(scale, rawValue);
   const invalidInput = rawValue.trim().length > 0 && converted === null;
-
   const comparedColleges = React.useMemo(() => {
-    const withGpa = colleges.filter((c) => c.gpaAvg !== null);
-    if (converted === null) return withGpa.slice(0, 3);
-    return [...withGpa]
-      .sort((a, b) => {
-        const diffA = Math.abs((a.gpaAvg ?? 0) - converted);
-        const diffB = Math.abs((b.gpaAvg ?? 0) - converted);
-        return diffA - diffB;
-      })
+    if (converted === null) return [];
+    return colleges
+      .filter((c): c is ToolCollegeRow & { gpaAvg: number } => c.gpaAvg !== null)
+      .sort((a, b) => Math.abs(a.gpaAvg - converted) - Math.abs(b.gpaAvg - converted))
       .slice(0, 3);
   }, [colleges, converted]);
 
-  return (
-    <div className="mx-auto max-w-[880px] space-y-8 pb-6">
-      <ToolHero
-        signedIn={isSignedIn}
-        title="GPA converter"
-        lede="Your grades on the US 4.0 scale."
-        facts={["IB, A-level, 100%, 4.0, 5.0", "Colleges near your GPA"]}
-      />
+  const query = new URLSearchParams({ scale, grade: rawValue });
+  const signIn = "/sign-in?next=" + encodeURIComponent("/tools/gpa-converter?" + query);
+  const gradeKey = scale + ":" + rawValue.trim();
+  const [needsSignIn, setNeedsSignIn] = React.useState(!canSave);
+  const [save, setSave] = React.useState<{ key: string; status: "pending" | "saved" | "error" } | null>(null);
+  const pending = save?.status === "pending";
+  const saved = save?.key === gradeKey && save.status === "saved";
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] md:items-start">
-        <Card className="gap-6 p-6">
-          <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3">
-            <div className="space-y-2">
-              <Label id="gpa-scale-label">Scale</Label>
-              <PickMenu
-                label="Scale"
-                value={scale}
-                onChange={(v) => {
-                  setUrl({ scale: v, grade: SCALE_OPTIONS.find((o) => o.id === v)?.defaultSample ?? "" });
-                }}
-                options={SCALE_OPTIONS.map((o) => ({ value: o.id, view: o.label, text: o.label }))}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="gpa-raw-input">Grade</Label>
-              <div className="relative">
-                <Input
-                  id="gpa-raw-input"
-                  value={rawValue}
-                  onChange={(e) => setRawValue(e.target.value)}
-                  placeholder={activeScale.placeholder}
-                  aria-invalid={invalidInput || undefined}
-                  className="h-12 pr-16 text-body font-semibold tabular-nums md:h-12"
+  async function saveGpa() {
+    if (converted === null || pending || needsSignIn || saved) return;
+    setSave({ key: gradeKey, status: "pending" });
+    try {
+      const response = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ section: "academics", gpaScale: scale, gpaRaw: rawValue.trim() }),
+      });
+      if (response.status === 401) {
+        setNeedsSignIn(true);
+        setSave(null);
+        return;
+      }
+      if (!response.ok || !(await response.json()).ok) throw new Error("Save failed");
+      setSave({ key: gradeKey, status: "saved" });
+    } catch {
+      setSave({ key: gradeKey, status: "error" });
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-[1040px] space-y-9 pt-8 pb-6 md:pt-12">
+      <section>
+        <h1 className="mb-6 text-[40px] leading-[48px] font-semibold tracking-[-.035em] text-ink">
+          GPA converter
+        </h1>
+        <div className="grid overflow-hidden rounded-[20px] border border-line bg-surface md:grid-cols-2">
+          <div className="@container flex min-w-0 flex-col justify-center gap-4 p-5 lg:p-8">
+            <div className="grid gap-3 @min-[280px]:grid-cols-[2fr_3fr]">
+              <div className="min-w-0 space-y-2">
+                <div className="text-label font-medium">Scale</div>
+                <PickMenu
+                  label="Scale"
+                  value={scale}
+                  onChange={(v) => {
+                    if (v !== scale) {
+                      setUrl({ scale: v, grade: SCALE_OPTIONS.find((o) => o.id === v)?.defaultSample ?? "" });
+                    }
+                  }}
+                  options={SCALE_OPTIONS.map((o) => ({ value: o.id, view: o.label, text: o.label }))}
                 />
-                {activeScale.suffix ? (
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-body text-muted-foreground">
-                    {activeScale.suffix}
-                  </span>
-                ) : null}
+              </div>
+              <div className="min-w-0 space-y-2">
+                <Label htmlFor="gpa-raw-input">Grade</Label>
+                <div className="flex h-12 items-center gap-2 rounded-[8px] border border-line px-3.5 focus-within:ring-2 focus-within:ring-ink">
+                  <input
+                    id="gpa-raw-input"
+                    className="h-full min-w-0 flex-1 text-body font-semibold tabular-nums focus:outline-none"
+                    value={rawValue}
+                    maxLength={40}
+                    inputMode={scale === "A_LEVELS" ? "text" : "decimal"}
+                    onChange={(e) => setUrl({ grade: e.target.value })}
+                    placeholder={activeScale.defaultSample}
+                    aria-invalid={invalidInput || undefined}
+                    aria-describedby="gpa-help"
+                  />
+                  {activeScale.suffix && <span className="shrink-0 text-ink-muted">{activeScale.suffix}</span>}
+                </div>
               </div>
             </div>
-          </div>
-          {invalidInput && <FieldError msg={`That isn't a grade on this scale. ${activeScale.helper}`} />}
-        </Card>
-
-        <div className="lg:sticky lg:top-28">
-        <Card className="gap-4 p-6" data-testid="gpa-result">
-          <div className="text-label font-medium text-muted-foreground">Your US GPA</div>
-          <div className="tabular-nums">
-            <span className="num text-[48px] leading-[52px] font-semibold tracking-[-0.03em] text-ink">{converted !== null ? converted.toFixed(2) : "—"}</span>
-            {converted !== null ? <span className="text-lead text-muted-foreground"> / 4.0</span> : null}
-          </div>
-          <p className="text-sm text-ink-2">
-            {converted !== null
-              ? converted >= 3.85
-                ? "In the range of the most selective US colleges."
-                : converted >= 3.5
-                  ? "In range for many selective US colleges."
-                  : converted >= 3.0
-                    ? "In range for many US colleges."
-                    : "Below the range most US colleges publish. Check each college's own scale."
-              : "Enter your grades to see your US GPA."}
-          </p>
-          <Button asChild className="min-h-11 w-full">
-            <Link href={isSignedIn ? "/profile" : "/sign-in?next=%2Fprofile"}>
-              Save my GPA
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </Button>
-          <p className="border-t pt-3 text-caption text-muted-foreground">An estimate. Colleges read your own scale.</p>
-        </Card>
-        </div>
-      </div>
-
-      {/* Three colleges near this GPA (hidden when there are none to show, never an empty card) */}
-      {comparedColleges.length > 0 ? (
-      <Card className="gap-4 p-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-title font-semibold tracking-[-.01em] text-ink">Colleges near your GPA</h2>
-            <p className="text-sm text-ink-2">
-              {converted !== null ? `Average GPA closest to your ${converted.toFixed(2)}.` : "Enter your grades to compare."}
+            <p id="gpa-help" className={invalidInput ? "text-body-sm text-bad-ink" : "text-body-sm text-ink-2"}>
+              {invalidInput || converted === null ? activeScale.helper : activeScale.method}
             </p>
           </div>
-          <Link href="/colleges/explore" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline-offset-4 hover:underline">
-            Explore all colleges
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+          <div data-testid="gpa-result" className="relative min-h-40 overflow-hidden bg-surface-2 py-6 pr-[47%] pl-5 md:min-h-56 md:py-10 lg:pl-8">
+            <div role="status" aria-atomic="true">
+              <span className="sr-only">Your US GPA </span>
+              <div className="text-[64px] leading-none font-semibold tracking-[-.04em] text-ink tabular-nums">
+                {converted === null ? "—" : converted.toFixed(2)}
+              </div>
+              <p className="mt-2 text-body-sm text-ink-2">
+                {converted === null ? "Enter a valid grade" : "on the US 4.0 scale"}
+              </p>
+            </div>
+            <BalanceScales />
+          </div>
         </div>
 
-        <div className="divide-y">
-          {comparedColleges.map((c) => {
-            const diff = converted !== null && c.gpaAvg !== null ? converted - c.gpaAvg : null;
-            return (
-              <div key={c.id} className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex min-w-0 items-center gap-3">
-                  <CollegeLogo name={c.name} size={36} />
-                  <div className="min-w-0 space-y-0.5">
-                    <Link href={`/colleges/${c.slug}`} className="text-sm font-semibold text-ink underline-offset-4 hover:underline">
-                      {c.name}
-                    </Link>
-                    <div className="text-label text-muted-foreground tabular-nums">
-                      {c.city}, {c.state} · Average GPA {c.gpaAvg !== null ? c.gpaAvg.toFixed(2) : en.brand.notVerified} · Admits{" "}
-                      {c.admitRate !== null ? `${Math.round(c.admitRate * 100)}%` : en.brand.notVerified}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {diff !== null ? (
-                    <Badge variant={diff >= 0.05 ? "ok" : diff >= -0.15 ? "muted" : "warn"}>
-                      {diff >= 0.05 ? "Above its average" : diff >= -0.15 ? "Near its average" : "Below its average"}
-                    </Badge>
-                  ) : null}
-                  {c.meetsFullNeedIntl ? <Badge variant="ok">Full need met</Badge> : null}
-                </div>
-              </div>
-            );
-          })}
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+          {needsSignIn && converted !== null ? (
+            <Button asChild size="lg"><Link href={signIn}>Save my GPA</Link></Button>
+          ) : (
+            <Button size="lg" onClick={saveGpa} disabled={converted === null || pending || saved} loading={pending}>
+              {saved ? "GPA saved" : "Save my GPA"}
+            </Button>
+          )}
+          <Button asChild size="lg" variant="secondary">
+            <Link href="/colleges/explore">Explore colleges</Link>
+          </Button>
+          <p className="text-caption text-ink-2 sm:ml-auto sm:text-right">
+            An estimate. Colleges read your original grades.
+          </p>
         </div>
-      </Card>
-      ) : null}
+        <div role="status">
+          {saved && <span className="sr-only">GPA saved to your profile.</span>}
+          {needsSignIn && canSave && <p className="mt-2 text-body-sm">Sign in again to save your GPA.</p>}
+          {save?.key === gradeKey && save.status === "error" && (
+            <p className="mt-2 text-body-sm text-bad-ink">Couldn’t save your GPA. Please try again.</p>
+          )}
+        </div>
+      </section>
+
+      {comparedColleges.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-title font-semibold tracking-tight">Colleges closest to your GPA</h2>
+          <div className="divide-y divide-line-subtle rounded-2xl border border-line bg-surface">
+            {comparedColleges.map((c) => (
+              <Link
+                key={c.id}
+                href={`/colleges/${c.slug}`}
+                className="flex min-h-14 items-center gap-2 px-3 py-1.5 first:rounded-t-2xl last:rounded-b-2xl hover:bg-surface-2 sm:gap-3 sm:px-5"
+              >
+                <CollegeLogo name={c.name} size={32} />
+                <span className="min-w-0 flex-1 text-body-sm font-medium">{c.name}</span>
+                <span className="text-body-sm font-semibold tabular-nums">
+                  <span className="hidden font-normal text-ink-muted sm:inline">Average GPA </span>
+                  {c.gpaAvg.toFixed(2)}
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-3 text-title font-semibold tracking-tight">More free tools</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {MORE_TOOLS.map(({ href, icon, title }) => (
+            <Link key={href} href={href} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 text-body-sm font-medium hover:bg-surface-2 lg:flex-row lg:items-center">
+              <ToolIcon name={icon} size="sm" />
+              {title}
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
