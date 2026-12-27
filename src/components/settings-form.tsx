@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Input, Label } from "@/components/ui/controls";
 import { SelectSheet, type SelectOption } from "@/components/ui/SelectSheet";
@@ -134,69 +135,78 @@ export function SettingsForm({
   }
 
   return (
-    <dl className="divide-y divide-line rounded-[20px] border border-line bg-surface px-4 sm:px-6">
-      <div className="py-5 sm:py-6">
-        <dt className="mb-2 flex items-center justify-between gap-2">
-          <Label htmlFor="settings-name" className="text-sm font-medium">Display name</Label>
-          <SaveStatus status={nameSave.status} />
-        </dt>
-        <dd>
-          <Input
-            id="settings-name"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              nameSave.change("idle");
-            }}
-            onBlur={saveName}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur();
-            }}
-            aria-invalid={nameSave.status === "blank"}
-            aria-describedby={nameSave.status === "blank" ? "settings-name-error" : undefined}
-            placeholder="Preferred name"
-            maxLength={80}
-            className="rounded-[12px] px-3.5 text-base md:h-11"
-          />
-          {nameSave.status === "blank" && (
-            <p id="settings-name-error" role="alert" className="mt-2 text-sm text-bad-ink">Enter a display name.</p>
-          )}
-          {nameSave.status === "error" && <SaveError field="display name" retry={saveName} />}
-        </dd>
-      </div>
-      <div className="py-5 sm:py-6">
-        <dt className="mb-1 text-sm font-medium text-ink">Email</dt>
-        <dd className="text-base text-ink-2 [overflow-wrap:anywhere]">{email.slice(0, at)}<wbr />{email.slice(at)}</dd>
-      </div>
-      <div className="py-5 sm:py-6">
-        <dt className="mb-2 flex items-center justify-between gap-2">
-          <span className="text-sm font-medium text-ink">Time zone</span>
-          <SaveStatus status={zoneSave.status} />
-        </dt>
-        <dd>
-          <SelectSheet
-            label="Time zone"
-            value={timeZone}
-            options={options}
-            onChange={selectZone}
-            searchable
-            searchPlaceholder="City or UTC offset"
-            data-testid="tz-select"
-            className="h-11 rounded-[12px] px-3.5 text-base font-normal"
-          />
-          {zoneSave.status === "error" && <SaveError field="time zone" retry={() => selectZone(timeZone)} />}
-          {deviceZone && (
-            <button
-              type="button"
-              onClick={() => selectZone(deviceZone)}
-              className="mt-2 flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 text-left text-sm"
-            >
-              <span className="font-medium text-ink underline underline-offset-4">Use device time zone</span>
-              <span className="text-ink-muted [overflow-wrap:anywhere]">{deviceZone.replace(/_/g, " ")}</span>
-            </button>
-          )}
-        </dd>
-      </div>
-    </dl>
+    <>
+      <dl className="divide-y divide-line rounded-[20px] border border-line bg-surface px-4 sm:px-6">
+        <div className="py-5 sm:py-6">
+          <dt className="mb-2 flex items-center justify-between gap-2">
+            <Label htmlFor="settings-name" className="text-sm font-medium">Display name</Label>
+            <SaveStatus status={nameSave.status} />
+          </dt>
+          <dd>
+            <Input
+              id="settings-name"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                nameSave.change("idle");
+              }}
+              onBlur={saveName}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur();
+              }}
+              aria-invalid={nameSave.status === "blank"}
+              aria-describedby={nameSave.status === "blank" ? "settings-name-error" : undefined}
+              placeholder="Preferred name"
+              maxLength={80}
+              className="rounded-[12px] px-3.5 text-base md:h-11"
+            />
+            {nameSave.status === "blank" && (
+              <p id="settings-name-error" role="alert" className="mt-2 text-sm text-bad-ink">Enter a display name.</p>
+            )}
+            {nameSave.status === "error" && <SaveError field="display name" retry={saveName} />}
+          </dd>
+        </div>
+        <div className="py-5 sm:py-6">
+          <dt className="mb-1 text-sm font-medium text-ink">Email</dt>
+          <dd className="text-base text-ink-2 [overflow-wrap:anywhere]">{email.slice(0, at)}<wbr />{email.slice(at)}</dd>
+        </div>
+        <div className="py-5 sm:py-6">
+          <dt className="mb-2 flex items-center justify-between gap-2">
+            <span className="text-sm font-medium text-ink">Time zone</span>
+            <SaveStatus status={zoneSave.status} />
+          </dt>
+          <dd>
+            <SelectSheet
+              label="Time zone"
+              value={timeZone}
+              options={options}
+              onChange={selectZone}
+              searchable
+              searchPlaceholder="City or UTC offset"
+              data-testid="tz-select"
+              className="h-11 rounded-[12px] px-3.5 text-base font-normal"
+            />
+            {zoneSave.status === "error" && <SaveError field="time zone" retry={() => selectZone(timeZone)} />}
+            {deviceZone && (
+              <button
+                type="button"
+                onClick={() => selectZone(deviceZone)}
+                className="mt-2 flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 text-left text-sm"
+              >
+                <span className="font-medium text-ink underline underline-offset-4">Use device time zone</span>
+                <span className="text-ink-muted [overflow-wrap:anywhere]">{deviceZone.replace(/_/g, " ")}</span>
+              </button>
+            )}
+          </dd>
+        </div>
+      </dl>
+      <button
+        type="button"
+        className="mt-4 min-h-12 w-full rounded-[16px] border border-line bg-surface px-4 text-left text-sm font-medium text-ink md:hidden"
+        onClick={() => void queue.current.then(() => signOut({ redirectTo: "/" }))}
+      >
+        Sign out
+      </button>
+    </>
   );
 }
