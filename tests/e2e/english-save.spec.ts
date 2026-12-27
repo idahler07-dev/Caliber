@@ -32,3 +32,22 @@ test.describe("English score in the student profile", () => {
     expect(writes).toHaveLength(1);
   });
 });
+
+test("score controls use test increments and remember each draft", async ({ page }) => {
+  await page.goto("/tools/english-converter");
+  const score = page.getByLabel("Overall score");
+  const increase = page.getByRole("button", { name: "Increase score" });
+  await score.fill("8,5");
+  await increase.click();
+  await expect(score).toHaveValue("9");
+  await expect(increase).toBeDisabled();
+  await score.press("ArrowDown");
+  await expect(score).toHaveValue("8.5");
+
+  await page.getByRole("radio", { name: "Duolingo" }).click();
+  await score.fill("125");
+  await increase.click();
+  await expect(score).toHaveValue("130");
+  await page.getByRole("radio", { name: "IELTS" }).click();
+  await expect(score).toHaveValue("8.5");
+});

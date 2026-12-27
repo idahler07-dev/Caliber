@@ -1,13 +1,14 @@
 "use client";
 
+import styles from "./english-converter.module.css";
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/controls";
 import { CollegeLogo } from "@/components/ui/data";
-import { Info } from "@/components/ui/icons";
+import { CheckCircle, Info, Minus, Plus } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/overlays";
-import { ToolIcon } from "@/components/icons/CaliberIcons";
+import { ConverterArt } from "./converter-art";
 import {
   ENGLISH_TESTS,
   checkMinimum,
@@ -23,6 +24,8 @@ const FAMILIES = [
   { id: "DET", label: "Duolingo", minimum: "det" },
 ] as const;
 
+const stepButton = "grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 transition-colors enabled:hover:bg-brand-tint enabled:hover:text-brand-deep disabled:opacity-40";
+
 const STATUS = { meets: "Meets minimum", below: "Below minimum", unclear: "Check range", none: "No minimum" };
 
 function Segmented<T extends string>({ label, value, options, onChange }: {
@@ -32,7 +35,16 @@ function Segmented<T extends string>({ label, value, options, onChange }: {
   onChange: (v: T) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-xl bg-surface-2 p-1">
+    <div role="radiogroup" aria-label={label} className="relative flex rounded-2xl bg-surface-2 p-1">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-1">
+        <div
+          className="h-full rounded-[12px] bg-surface shadow-sm ring-1 ring-line motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out"
+          style={{
+            width: 100 / options.length + "%",
+            transform: `translateX(${options.findIndex((o) => o.id === value) * 100}%)`,
+          }}
+        />
+      </div>
       {options.map((o) => (
         <label key={o.id} className="relative min-w-0 flex-1">
           <input
@@ -43,36 +55,12 @@ function Segmented<T extends string>({ label, value, options, onChange }: {
             onChange={() => onChange(o.id)}
             className="peer absolute inset-0 size-full cursor-pointer opacity-0"
           />
-          <span className="flex h-11 items-center justify-center rounded-lg text-[13px] font-medium text-ink-2 transition-colors peer-checked:bg-surface peer-checked:text-ink peer-checked:ring-1 peer-checked:ring-line peer-hover:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-ink sm:text-sm">
+          <span className="flex h-11 items-center justify-center rounded-lg text-[13px] font-medium text-ink-2 transition-colors peer-checked:text-ink peer-hover:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-ink sm:text-sm">
             {o.label}
           </span>
         </label>
       ))}
     </div>
-  );
-}
-
-function Voices({ active }: { active: boolean }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 170 118" className="pointer-events-none absolute -top-2 -right-1 w-[26%] max-w-[114px]">
-      <defs>
-        <linearGradient id="voices-back" x2=".4" y2="1">
-          <stop stopColor="var(--ink-2)" />
-          <stop offset="1" stopColor="var(--ink)" />
-        </linearGradient>
-        <linearGradient id="voices-front" x2=".25" y2="1">
-          <stop stopColor="var(--brand)" />
-          <stop offset="1" stopColor="var(--brand-deep)" />
-        </linearGradient>
-      </defs>
-      <path fill="url(#voices-back)" d="M98 0h54q18 0 18 18v31q0 18-18 18h-2v12q0 5-5 2l-19-14H98q-18 0-18-18V18Q80 0 98 0Z" />
-      <path fill="url(#voices-front)" stroke="var(--surface-2)" strokeWidth="5" d="M24 20h71q21 0 21 21v40q0 20-21 20H50l-21 14q-6 3-6-3v-11Q3 101 3 81V41Q3 20 24 20Z" />
-      <path d="M10 46v-5q0-14 14-14h62" fill="none" stroke="var(--surface)" strokeOpacity=".23" strokeWidth="3" strokeLinecap="round" />
-      {[34, 59, 84].map((x, i) => (
-        <circle key={x} cx={x} cy="61" r="7" fill="var(--surface)" opacity={active ? 1 : 0.38}
-          className="motion-safe:transition-opacity" style={{ transitionDelay: i * 60 + "ms" }} />
-      ))}
-    </svg>
   );
 }
 
@@ -153,7 +141,10 @@ export function EnglishConverter({ colleges, isSignedIn, initialTest }: {
   const test = meta.id;
   const family = FAMILIES.find((f) => f.id === test) ?? FAMILIES[1];
   const raw = url.score.trim();
-  const result = raw ? convertEnglishScore(test, Number(raw)) : null;
+  const drafts = React.useRef<Partial<Record<EnglishTest, string>>>({});
+  const toeflScale = React.useRef<EnglishTest>("TOEFL_LEGACY");
+  const numeric = raw.replace(",", ".");
+  const result = /^\d+(?:\.\d*)?$/.test(numeric) ? convertEnglishScore(test, Number(numeric)) : null;
   const invalid = Boolean(raw && !result);
   const equivalent = (id: EnglishTest) => result?.equivalents.find((e) => e.test === id)?.value ?? "—";
   const sources = Array.from(new Set(result?.equivalents.map((e) => e.source)));
@@ -163,7 +154,15 @@ export function EnglishConverter({ colleges, isSignedIn, initialTest }: {
   const meets = minimums.filter((c) => c.status === "meets").length;
 
   function choose(next: EnglishTest) {
-    setUrl({ test: next, score: ENGLISH_TESTS.find((t) => t.id === next)?.example ?? "" });
+    drafts.current[test] = url.score;
+    if (family.id === "TOEFL") toeflScale.current = test;
+    setUrl({ test: next, score: drafts.current[next] ?? ENGLISH_TESTS.find((t) => t.id === next)?.example ?? "" });
+  }
+
+  function adjust(direction: number) {
+    if (!result) return;
+    const score = Math.min(meta.max, Math.max(meta.min, result.score + direction * meta.step));
+    setUrl({ score: String(score) });
   }
 
   return (
@@ -172,12 +171,11 @@ export function EnglishConverter({ colleges, isSignedIn, initialTest }: {
         <h1 className="mb-6 text-[clamp(28px,8.6vw,40px)] leading-[1.2] font-semibold tracking-[-.035em] text-ink">
           English converter
         </h1>
-        <div className="grid overflow-hidden rounded-[20px] border border-line bg-surface md:grid-cols-2">
+        <div className="grid overflow-hidden rounded-[20px] border border-line bg-surface shadow-sm md:grid-cols-2">
           <div className="flex min-w-0 flex-col justify-center gap-5 p-5 lg:p-8">
             <div className="space-y-2">
-              <div className="text-label font-medium">Test</div>
               <Segmented label="Test" value={family.id} options={FAMILIES}
-                onChange={(id) => choose(id === "TOEFL" ? "TOEFL_LEGACY" : id)} />
+                onChange={(id) => choose(id === "TOEFL" ? toeflScale.current : id)} />
               {family.id === "TOEFL" && (
                 <Segmented<EnglishTest> label="TOEFL scale" value={test} onChange={choose} options={[
                   { id: "TOEFL_LEGACY", label: "Total (0–120)" },
@@ -187,21 +185,44 @@ export function EnglishConverter({ colleges, isSignedIn, initialTest }: {
             </div>
             <div className="space-y-2">
               <Label htmlFor="english-score">Overall score</Label>
-              <div className="flex h-12 items-center gap-2 rounded-lg border border-line px-3.5 focus-within:ring-2 focus-within:ring-ink">
+              <div className="flex items-center gap-2 rounded-2xl border border-line p-2 focus-within:border-ink">
+                <button
+                  type="button"
+                  aria-label="Decrease score"
+                  disabled={!result || result.score <= meta.min}
+                  onClick={() => adjust(-1)}
+                  className={stepButton}
+                >
+                  <Minus aria-hidden="true" className="size-5" />
+                </button>
                 <input
                   id="english-score"
                   inputMode="decimal"
                   value={url.score}
                   maxLength={40}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+                      event.preventDefault();
+                      adjust(event.key === "ArrowUp" ? 1 : -1);
+                    }
+                  }}
                   onChange={(e) => setUrl({ score: e.target.value })}
                   placeholder={meta.example}
                   aria-invalid={invalid || undefined}
                   aria-describedby="english-help"
-                  className="h-full min-w-0 flex-1 text-base font-semibold tabular-nums focus:outline-none"
+                  className={`${styles.score} h-12 min-w-0 flex-1 text-center font-semibold tracking-tight tabular-nums focus:outline-none`}
                 />
-                <span className="text-ink-muted">/ {meta.max}</span>
+                <button
+                  type="button"
+                  aria-label="Increase score"
+                  disabled={!result || result.score >= meta.max}
+                  onClick={() => adjust(1)}
+                  className={stepButton}
+                >
+                  <Plus aria-hidden="true" className="size-5" />
+                </button>
               </div>
-              <div id="english-help" className="text-body-sm text-ink-2">
+              <div id="english-help" className="text-center text-caption text-ink-muted">
                 {invalid ? (
                   <p role="alert" className="text-bad-ink">
                     Enter {test === "IELTS" ? "an" : "a"} {meta.short} score from {meta.min} to {meta.max}, in steps of {meta.step}.
@@ -209,36 +230,37 @@ export function EnglishConverter({ colleges, isSignedIn, initialTest }: {
                 ) : family.id === "TOEFL" && result ? (
                   test === "TOEFL_BAND" ? "TOEFL iBT total · " + equivalent("TOEFL_LEGACY") : "TOEFL iBT band · " + equivalent("TOEFL_BAND")
                 ) : (
-                  <p>{meta.label} · {meta.min}–{meta.max} in steps of {meta.step}</p>
+                  <p>{meta.label} · {meta.min}–{meta.max}</p>
                 )}
               </div>
             </div>
           </div>
 
           <div data-testid="english-result" className="relative min-w-0 overflow-hidden bg-surface-2 p-5 lg:p-8">
-            <Voices active={Boolean(result)} />
-            <div className="flex min-h-11 items-center gap-1 pr-[24%]">
-              <h2 className="text-lg font-semibold tracking-tight">Comparable scores</h2>
+            <div className="flex min-h-11 items-center">
+              <h2 className="text-base font-semibold tracking-tight sm:text-lg"><span className="max-[360px]:hidden">Comparable scores</span><span className="min-[361px]:hidden">Results</span></h2>
               {result && (
                 <Tooltip content={sources.join(". ")}>
-                  <button type="button" aria-label="Comparison sources" className="grid size-9 shrink-0 place-items-center text-ink-muted hover:text-ink">
+                  <button type="button" aria-label="Comparison sources" className="grid size-11 shrink-0 place-items-center text-ink-muted hover:text-ink">
                     <Info aria-hidden="true" className="size-4" />
                   </button>
                 </Tooltip>
               )}
+              <div className="flex-1" />
+              <ConverterArt name="english" active={Boolean(result)} />
             </div>
             <div role="status" aria-atomic="true">
-              <dl className="mt-3 divide-y divide-line">
+              <dl className="mt-2 divide-y divide-line">
                 {FAMILIES.filter((f) => f.id !== family.id).map(({ id, label }) => (
                   <div key={id} className="flex min-h-[72px] items-center justify-between gap-3 py-2">
-                    <dt className="text-body-sm font-medium text-ink-2">
+                    <dt className="text-base font-medium text-ink">
                       {id === "TOEFL" ? "TOEFL iBT" : label}
-                      <span className="block text-caption font-normal">
+                      <span className="block text-caption font-normal text-ink-muted">
                         {id === "TOEFL" ? "Total · 0–120" : id === "IELTS" ? "Academic · 0–9" : "English Test · 10–160"}
                       </span>
                     </dt>
                     <dd className="text-right tabular-nums">
-                      <span className="text-[24px] leading-7 font-semibold tracking-tight lg:text-[28px]">
+                      <span className="text-[21px] leading-8 max-[360px]:text-[18px] font-semibold tracking-tight sm:text-[28px]">
                         {equivalent(id === "TOEFL" ? "TOEFL_LEGACY" : id)}
                       </span>
                       {id === "TOEFL" && result && <span className="block text-caption text-ink-2">Band {equivalent("TOEFL_BAND")}</span>}
@@ -246,9 +268,9 @@ export function EnglishConverter({ colleges, isSignedIn, initialTest }: {
                   </div>
                 ))}
               </dl>
-              <p className="border-t border-line pt-3 text-body-sm text-ink-2">
+              <p className="border-t border-line pt-3 text-pretty text-body-sm text-ink-2">
                 {!result ? "Enter a valid score to compare." : minimums.length === 0 ? "No published minimums available for this test." : (
-                  <>Meets the minimum at <strong>{meets} of {minimums.length}</strong> colleges.</>
+                  <>Meets the minimum at <strong className="whitespace-nowrap">{meets} of {minimums.length}</strong> {minimums.length === 1 ? "college" : "colleges"}.</>
                 )}
               </p>
             </div>
@@ -273,7 +295,10 @@ export function EnglishConverter({ colleges, isSignedIn, initialTest }: {
                   <span className="text-body-sm font-medium tabular-nums">
                     {family.label} {family.id === "TOEFL" && "total "}{family.id === "IELTS" ? c.ielts?.toFixed(1) : c[family.minimum]}
                   </span>
-                  {c.status && <span className="block text-caption text-ink-2 sm:w-28">{STATUS[c.status]}</span>}
+                  {c.status && <span className={`flex items-center justify-end gap-1 text-caption sm:w-32 ${c.status === "meets" ? "text-ok-ink" : "text-ink-2"}`}>
+                    {c.status === "meets" && <CheckCircle aria-hidden="true" className="size-4" />}
+                    {STATUS[c.status]}
+                  </span>}
                 </div>
               </Link>
             ))}
@@ -290,8 +315,8 @@ export function EnglishConverter({ colleges, isSignedIn, initialTest }: {
             { href: "/tools/essay-grader", icon: "essay", title: "Essay grader" },
             { href: "/free-sat-test", icon: "sat-check", title: "SAT check" },
           ] as const).map(({ href, icon, title }) => (
-            <Link key={href} href={href} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 text-body-sm font-medium hover:bg-surface-2 lg:flex-row lg:items-center">
-              <ToolIcon name={icon} size="sm" />
+            <Link key={href} href={href} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 text-body-sm font-semibold tracking-tight transition-colors hover:bg-surface-2 lg:flex-row lg:items-center">
+              <ConverterArt name={icon} small />
               {title}
             </Link>
           ))}

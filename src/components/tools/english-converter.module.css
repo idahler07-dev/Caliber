@@ -1,0 +1,6 @@
+@layer base {
+  /* Keep the editable score larger than the mobile form reset. */
+  input.score {
+    font-size: clamp(26px, 6vw, 32px) !important;
+  }
+}
