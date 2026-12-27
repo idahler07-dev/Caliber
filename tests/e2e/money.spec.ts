@@ -67,15 +67,21 @@ test("money answers at a glance, shows a receipt and lists colleges cheapest fir
       // One number per college, and the sum behind it in words
       const grinnell = item.filter({ hasText: NAMES.grinnell }).first();
       await expect(grinnell).toContainText("$25,700");
-      await expect(grinnell).toContainText("Full cost $84,600");
+      await grinnell.getByRole("button", { name: "Show receipt for Grinnell College" }).click();
+      const receipt = page.getByTestId("money-receipt");
+      await expect(receipt).toContainText(NAMES.grinnell);
+      await expect(receipt).toContainText(/Full cost\s*\$84,600/);
+      await expect(receipt).toContainText(/You pay\s*\$25,700/);
       // The picture: the bar is the full cost, split into what aid covers and what's left
       await expect(grinnell.getByRole("img", { name: /\$58,900 of the \$84,600 cost is covered by average aid, leaving \$25,700 for you/ })).toBeVisible();
       await expect(grinnell).toContainText("Aid covers $58,900");
       await expect(grinnell).toContainText("You pay $25,700");
 
       // Links kept: the college's own calculator and College Board's CSS Profile site
-      await expect(grinnell.getByRole("link", { name: /net price calculator/ })).toHaveAttribute("href", /^https?:\/\//);
-      await expect(grinnell.getByRole("link", { name: /CSS Profile/ })).toHaveAttribute("href", CSS_PROFILE);
+      await expect(receipt.getByRole("link", { name: /net price calculator/i })).toHaveAttribute("href", /^https?:\/\//);
+      await expect(receipt.getByRole("link", { name: /CSS Profile/ })).toHaveAttribute("href", CSS_PROFILE);
+      await expect(page.getByTestId("money-receipt")).toHaveCount(1);
+      await expect(item.filter({ hasText: NAMES.uiuc }).first()).toContainText(/No aid for international students/i);
       await shoot(page, String(width));
     }
   } finally {

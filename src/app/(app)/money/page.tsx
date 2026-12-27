@@ -3,11 +3,10 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
-import { EmptyState } from "@/components/ui/states";
 import { CostCalculator, type MoneyRow } from "@/components/money/cost-calculator";
 import { MIN_REPORTS, summarizeAid } from "@/lib/aid-outcomes";
 import { budgetUsdOf } from "@/lib/budget";
-import { eligibleIntlAward, intlCostOfAttendance, policyGivesAid } from "@/lib/money";
+import { eligibleIntlAward, policyGivesAid } from "@/lib/money";
 import { prisma } from "@/lib/db";
 import { requireCurrentUser } from "@/server/session";
 
@@ -20,6 +19,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   const user = await requireCurrentUser("/money");
   const select = {
     id: true,
+    slug: true,
     name: true,
     control: true,
     costOfAttendance: true,
@@ -47,14 +47,6 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
     const sum = summarizeAid(byCollege.get(c.id) ?? []);
     const policy = c.aid?.intlAidPolicy ?? "UNKNOWN";
     const meritAidIntl = c.aid?.meritAidIntl ?? false;
-    const cost = intlCostOfAttendance({
-      control: c.control,
-      costOfAttendance: c.costOfAttendance,
-      tuitionInState: c.tuitionInState,
-      tuitionOutOfState: c.tuition,
-      roomBoardOnCampus: c.roomBoardOnCampus,
-      booksSupplies: c.booksSupplies,
-    });
     const avgAward = eligibleIntlAward({
       intlAidPolicy: policy,
       meritAidIntl,
@@ -62,6 +54,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
     });
     return {
       id: c.id,
+      slug: c.slug,
       name: c.name,
       control: c.control,
       policy,
@@ -69,7 +62,8 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
       meritAidIntl,
       givesIntlAid: policyGivesAid(policy) || meritAidIntl,
       meetsFullNeedIntl: c.aid?.meetsFullNeedIntl ?? false,
-      costOfAttendance: cost,
+      // yearlyCost applies the international tuition adjustment once.
+      costOfAttendance: c.costOfAttendance,
       tuitionInState: c.tuitionInState,
       tuitionOutOfState: c.tuition,
       roomBoardOnCampus: c.roomBoardOnCampus,
@@ -84,21 +78,16 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   });
 
   return (
-    <div className="pb-14">
-      <PageHeader title="Money & aid" lede={focus ? focus.name : "What each college on your list may cost, and the aid forms it needs."} />
-      {focus && <Link className="inline-flex min-h-11 items-center text-sm font-medium underline" href="/money">See my full list</Link>}
+    <div className="mx-auto max-w-[1060px] space-y-5">
+      <PageHeader title="Money & aid" aside={focus ? (
+        <Link className="inline-flex min-h-11 items-center text-sm font-medium underline" href="/money">See my full list</Link>
+      ) : undefined} />
       {rows.length === 0 ? (
-        <EmptyState
-          art={<TaskArt name="aid" className="w-full max-w-[260px]" />}
-          className="mt-6"
-          title="Add colleges to see costs"
-          description="Add colleges from Explore to compare costs and the aid forms each one needs."
-          action={
-            <Button asChild>
-              <Link href="/colleges/explore">Explore colleges</Link>
-            </Button>
-          }
-        />
+        <section className="relative isolate overflow-hidden rounded-[20px] border border-line bg-linear-to-br from-surface via-surface to-brand-tint p-5 sm:p-8">
+          <TaskArt name="aid" className="pointer-events-none absolute right-0 bottom-0 -z-10 w-[40%] max-w-[320px]" />
+          <h2 className="max-w-[18ch] text-2xl font-semibold tracking-tight sm:text-3xl">See what college will cost you</h2>
+          <Button className="mt-6 max-sm:px-3" asChild><Link href="/colleges/explore">Explore colleges</Link></Button>
+        </section>
       ) : (
         <CostCalculator rows={rows} initialBudgetUsd={budgetUsdOf(user.profile)} />
       )}
