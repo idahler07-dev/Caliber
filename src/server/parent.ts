@@ -61,16 +61,16 @@ export async function parentSummary(studentId: string) {
     prisma.user.findFirst({ where: { id: studentId, deletedAt: null, deletionRequestedAt: null }, select: { name: true, timeZone: true } }),
     prisma.listEntry.findMany({
       where: { userId: studentId }, orderBy: { position: "asc" },
-      select: { collegeId: true, college: { select: { name: true } } },
+      select: { collegeId: true, college: { select: { name: true, slug: true } } },
     }),
     prisma.application.findMany({
       where: { userId: studentId },
-      select: { status: true, college: { select: { name: true } }, items: { select: { done: true } } },
+      select: { status: true, college: { select: { name: true, slug: true } }, items: { select: { done: true } } },
     }),
     prisma.deadline.findMany({
       where: { userId: studentId, collegeId: { not: null }, completed: false, dueAt: { gte: new Date() } },
       orderBy: { dueAt: "asc" }, take: 8,
-      select: { title: true, dueAt: true, college: { select: { name: true } } },
+      select: { category: true, title: true, dueAt: true, college: { select: { name: true } } },
     }),
     listFits(studentId),
   ]);
@@ -78,11 +78,17 @@ export async function parentSummary(studentId: string) {
   return {
     studentName: student.name?.split(" ")[0] ?? "Your student",
     timeZone: student.timeZone,
-    colleges: list.map((l) => ({ name: l.college.name, category: fits.get(l.collegeId)!.category })),
+    colleges: list.map((l) => ({ name: l.college.name, slug: l.college.slug, category: fits.get(l.collegeId)!.category })),
     applications: apps.map((a) => ({
-      college: a.college.name, status: a.status,
+      college: a.college.name, slug: a.college.slug, status: a.status,
       done: a.items.filter((i) => i.done).length, total: a.items.length,
     })),
-    deadlines: deadlines.map((d) => ({ title: d.title, dueAt: d.dueAt, college: d.college?.name ?? null })),
+    // Only generated application titles are safe to share. A custom title
+    // can contain private notes even when the deadline has a college.
+    deadlines: deadlines.map((d) => ({
+      title: d.category === "application" ? d.title : "College deadline",
+      dueAt: d.dueAt,
+      college: d.college?.name ?? null,
+    })),
   };
 }

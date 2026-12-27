@@ -82,7 +82,7 @@ describe("Reach / Match / Safety", () => {
     expect(live.category).toBe("REACH");
     const [row] = await getListForUser("u1");
     expect(row).toMatchObject({ category: live.category, affordabilityRisk: live.affordabilityRisk, reason: live.reason });
-    expect((await parentSummary("u1"))!.colleges).toEqual([{ name: "Illinois", category: live.category }]);
+    expect((await parentSummary("u1"))!.colleges).toEqual([{ name: "Illinois", slug: "uiuc", category: live.category }]);
     const out = await exportUserData("u1");
     expect((out.data as { listEntries: unknown[] }).listEntries[0]).toMatchObject({ category: live.category, reason: live.reason });
   });
