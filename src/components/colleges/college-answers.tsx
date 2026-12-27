@@ -43,7 +43,7 @@ function Cell({ label, value, small, visual, children }: { label: string; value:
       <p
         className={cn(
           "mt-0.5 flex min-h-9 items-end leading-[1.15] font-heading font-bold tracking-[-0.03em] break-words text-ink tabular-nums @3xl:min-h-12",
-          small ? "text-[clamp(18px,5.9cqw,22px)] @3xl:text-[26px]" : "text-[clamp(24px,8cqw,30px)] @3xl:text-[36px]",
+          small ? "text-[clamp(18px,6.4cqw,24px)] @3xl:text-[clamp(24px,3.2cqw,32px)]" : "text-[clamp(24px,8cqw,30px)] @3xl:text-[36px]",
         )}
       >
         {value}
@@ -56,13 +56,13 @@ function Cell({ label, value, small, visual, children }: { label: string; value:
 
 function Pill({ tone = "bg-[#f1f2f5] text-[#37383e]", children }: { tone?: string; children: React.ReactNode }) {
   return (
-    <span className={cn("inline-flex min-h-6 items-center rounded-xl px-2.5 py-1 text-xs font-semibold @3xl:text-[13px]", tone)}>
+    <span className={cn("inline-flex min-h-6 items-center rounded-xl px-2.5 @max-[310px]:px-1.5 py-1 text-xs font-semibold @3xl:text-[13px]", tone)}>
       {children}
     </span>
   );
 }
 
-const track = "relative h-2 w-full rounded-full bg-[#e5e5e8]";
+const track = "relative h-2 w-full rounded-full bg-[#e6e6e9]";
 const action = "font-medium text-brand-deep hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center";
 
 function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
@@ -126,7 +126,7 @@ function Sat({ college, studentSat }: Props) {
             role="img"
             aria-label={`Half of admitted students scored ${lo} to ${hi} on the SAT.${studentSat != null ? ` You have ${studentSat}.` : ""}`}
           >
-            <span className="absolute inset-y-0 rounded-full bg-[#26231f]" style={{ left: `${at(lo)}%`, right: `${100 - at(hi)}%` }} />
+            <span className="absolute inset-y-0 rounded-full bg-[#303036]" style={{ left: `${at(lo)}%`, right: `${100 - at(hi)}%` }} />
             {studentSat != null ? (
               <span
                 className="absolute top-1/2 size-4 -translate-1/2 rounded-full border-2 border-white bg-brand-deep shadow-[0_1px_3px_rgb(25_24_22/.35)]"

@@ -22,7 +22,7 @@ const PILL: Record<string, { label: string; tone: string }> = {
 
 /** The logo on its own thick white tile. It is the only picture on the page. */
 function LogoTile({ children, className }: { children: React.ReactNode; className: string }) {
-  return <div className={cn("shrink-0 overflow-hidden bg-white shadow-[0_3px_0_#d4d4d4,0_9px_16px_-5px_rgb(0_0_0/.5)] [&>span]:scale-[.85]", className)}>{children}</div>;
+  return <div className={cn("shrink-0 overflow-hidden bg-white shadow-[inset_0_-2px_4px_rgb(0_0_0/.06),0_2px_0_#ceced2,0_6px_12px_-4px_rgb(0_0_0/.4)]", className)}>{children}</div>;
 }
 
 /** The college at a glance: its name, its logo and the three facts that describe the place. */
@@ -82,7 +82,7 @@ export function CollegeHero({
   const pill = fit?.category ? PILL[fit.category] : null;
   // Once the college is on the list or started, the application becomes the filled button.
   const started = applicationId || onList;
-  const filled = "!border-0 !bg-white !text-[#191816] !shadow-none hover:!bg-white/90";
+  const filled = "!border-0 !bg-white !text-[#191816] !shadow-[0_2px_3px_rgb(0_0_0/.18)] hover:!bg-white/90";
   const clear =
     "!border-0 !bg-white/5 !text-white !shadow-[inset_0_0_0_1px_rgb(255_255_255/.5)] hover:!bg-white/10 [&_svg]:!text-current";
   const facts: [string, string][] = [];
@@ -112,11 +112,11 @@ export function CollegeHero({
               {college.name}
             </h1>
           </div>
-          <LogoTile className="rounded-[20px] @3xl:hidden">
-            <Mark college={mark} size={72} />
+          <LogoTile className="rounded-[20px] p-2 @3xl:hidden">
+            <Mark college={mark} size={56} />
           </LogoTile>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2 @3xl:mt-6 @max-[328px]:[&>button]:flex-1 @max-[328px]:[&>a]:flex-1 [&>*]:!px-3 @3xl:[&>*]:!px-5">
+        <div className="mt-4 flex flex-wrap gap-2 [&_svg]:!size-[18px] [&_svg]:stroke-[2.25] @3xl:mt-6 @max-[328px]:[&>button]:flex-1 @max-[328px]:[&>a]:flex-1 [&>*]:!px-3 @3xl:[&>*]:!px-5">
           {isSignedIn ? (
             <>
               <AddRemoveButton
@@ -154,8 +154,8 @@ export function CollegeHero({
         </div>
       </div>
 
-      <LogoTile className="rounded-[36px] @max-3xl:hidden">
-        <Mark college={mark} size={136} />
+      <LogoTile className="rounded-[36px] p-4 @max-3xl:hidden">
+        <Mark college={mark} size={104} />
       </LogoTile>
 
       <dl className="mt-4 flex justify-between gap-2 border-t border-white/15 pt-3 @3xl:mt-0 @3xl:flex-col @3xl:justify-start @3xl:gap-4 @3xl:border-l @3xl:border-t-0 @3xl:py-1 @3xl:pl-6">

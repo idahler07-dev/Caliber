@@ -48,7 +48,7 @@ function Unlisted({ title, site }: { title: string; site: string | null }) {
 
 const TILES = cn(
   // Hairlines are the gaps, so every row stays ruled however many facts there are.
-  "empty:hidden grid grid-cols-2 gap-px overflow-hidden rounded-[20px] bg-[#e4e2dc] shadow-[0_0_0_1px_#e4e2dc,0_12px_24px_-20px_rgb(25_24_22/.35)] @3xl:grid-cols-4 @max-3xl:[&>li:last-child:nth-child(odd)]:col-span-2",
+  "empty:hidden grid grid-cols-2 gap-px overflow-hidden rounded-[20px] bg-[#e4e2dc] shadow-[0_0_0_1px_#e4e2dc,0_4px_10px_-6px_rgb(24_24_30/.16)] @3xl:grid-cols-4 @max-3xl:[&>li:last-child:nth-child(odd)]:col-span-2",
   "[&:has(>li:only-child)]:grid-cols-1 @3xl:[&:has(>li:nth-child(2):last-child)]:grid-cols-2 @3xl:[&:has(>li:nth-child(3):last-child)]:grid-cols-3 @3xl:[&:has(>li:nth-child(5):last-child)]:grid-cols-5 @3xl:[&:has(>li:nth-child(6):last-child)]:grid-cols-3",
 );
 
@@ -112,8 +112,8 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
                         <span className="text-[20px] font-bold tracking-[-0.03em] text-ink tabular-nums">{t.min}</span> of {t.top}
                       </span>
                     </p>
-                    <span className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-(--c-line)" aria-hidden="true">
-                      <span className="rounded-full bg-ink" style={{ width: `${(t.min / t.top) * 100}%` }} />
+                    <span className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-[#e6e6e9]" aria-hidden="true">
+                      <span className="rounded-full bg-[#414148]" style={{ width: `${(t.min / t.top) * 100}%` }} />
                     </span>
                   </li>
                 ))}
@@ -125,15 +125,15 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
               <ol className="flex flex-col gap-4">
                 {tips.map((tip, i) => (
                   <li key={tip} className="flex gap-3 text-[16px] leading-6 text-ink">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-white" aria-hidden="true">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#f1f1f3] text-sm font-semibold text-[#303036]" aria-hidden="true">
                       {i + 1}
                     </span>
-                    <span className="min-w-0 pt-0.5">{tip}</span>
+                    <span className="min-w-0">{tip}</span>
                   </li>
                 ))}
               </ol>
               <Link href="/profile" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-deep hover:underline">
-                Update profile <ArrowRight aria-hidden="true" className="size-4" />
+                Update profile <ArrowRight aria-hidden="true" className="size-[18px] stroke-2" />
               </Link>
             </Panel>
           ) : null}
@@ -274,7 +274,7 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
                 {calc ? (
                   <Button asChild variant="secondary" className={cn("min-h-11 w-full", aid && "mt-4")}>
                     <a href={calc} target="_blank" rel="noopener noreferrer">
-                      Net price calculator <ExternalLink aria-hidden="true" className="size-4" />
+                      Net price calculator <ExternalLink aria-hidden="true" className="size-[18px] stroke-2" />
                     </a>
                   </Button>
                 ) : null}
@@ -389,7 +389,7 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
           {site ? (
             <a href={site} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-brand-deep hover:underline">
               Visit the college’s site
-              <ExternalLink className="size-4" aria-hidden="true" />
+              <ExternalLink className="size-[18px] stroke-2" aria-hidden="true" />
             </a>
           ) : null}
         </More>

@@ -24,3 +24,10 @@ Only work on /colleges/[slug] here. My List belongs to a separate Codex session 
 | Applying | [390](applying-390.png) | [1440](applying-1440.png) |
 | Cost & aid | [390](aid-390.png) | [1440](aid-1440.png) |
 | Campus | [390](campus-390.png) | [1440](campus-1440.png) |
+
+## Visual review
+
+- Keep the mark inside one white tile. Use padding to inset the logo without a second scale transform. Keep the graphite hero and Cal unchanged in character.
+- Use Caliber’s own arrows and chevrons at a consistent weight. A light edge keeps expanded rows distinct on hover.
+- Give the SAT range more weight alongside cost and deadline. Use slimmer English score tracks and quieter numbered steps so secondary details compete less with the summary.
+- Compare Applying at 320 px for the aid label and at 1440 px for the score bars. This pass changes presentation only.

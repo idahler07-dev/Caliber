@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronLeft, ExternalLink } from "lucide-react";
+import { ChevronDown, ArrowLeft, ExternalLink } from "@/components/ui/icons";
 import { motion, MotionConfig } from "motion/react";
 import * as React from "react";
 import { toast } from "sonner";
@@ -253,7 +253,7 @@ export function CollegeDetailView({
             href="/colleges/explore"
             className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-medium text-ink-muted transition-colors duration-[var(--t-press)] hover:text-ink"
           >
-            <ChevronLeft className="size-4" aria-hidden="true" />
+            <ArrowLeft className="size-[18px] stroke-2" aria-hidden="true" />
             Colleges
           </Link>
         ) : null}
@@ -350,7 +350,7 @@ function Sources({ college }: { college: CollegeDetailProp }) {
     {hasSources ? <details className="group min-w-0 open:w-full">
       <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-medium text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
         Sources{college.sources.length ? ` (${college.sources.length})` : ""}
-        <ChevronDown className="size-4 transition-transform duration-[var(--t-move)] group-open:rotate-180" aria-hidden="true" />
+        <ChevronDown className="size-[18px] stroke-[2.5] transition-transform duration-[var(--t-move)] group-open:rotate-180" aria-hidden="true" />
       </summary>
       <ul className="divide-y divide-line border-t border-line">
         {college.sources.map((src) => (
@@ -364,7 +364,7 @@ function Sources({ college }: { college: CollegeDetailProp }) {
               {src.sourceUrl ? (
                 <a href={src.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-medium text-ink underline underline-offset-4">
                   Open<span className="sr-only"> {src.sourceName}</span>
-                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                  <ExternalLink className="size-4 stroke-2" aria-hidden="true" />
                 </a>
               ) : null}
             </span>

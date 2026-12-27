@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,7 +16,7 @@ export const PAGE_INK = {
   "--c-tint": "#f4f3f0",
 } as React.CSSProperties;
 
-export const CARD = "rounded-[20px] bg-white shadow-[inset_0_0_0_1px_#e4e2dc,0_12px_24px_-20px_rgb(25_24_22/.35)]";
+export const CARD = "rounded-[20px] bg-white shadow-[0_0_0_1px_#e4e2dc,0_4px_10px_-6px_rgb(24_24_30/.16)]";
 
 /** One fact in a shared card: the value big, then what it is. */
 export function FactTile({ value, label, className }: { value: React.ReactNode; label: React.ReactNode; className?: string }) {
@@ -37,7 +37,7 @@ export function More({ title, hint, children }: { title: string; hint?: React.Re
           <span className="block text-[16px] leading-6 font-semibold text-ink">{title}</span>
           {hint ? <span className="block text-pretty text-[14px] leading-5 text-ink-muted group-open:hidden">{hint}</span> : null}
         </span>
-        <ChevronDown aria-hidden className="size-5 shrink-0 text-ink-2 transition-transform duration-[var(--t-move)] group-open:rotate-180" />
+        <ChevronDown aria-hidden className="size-5 shrink-0 stroke-[2.5] text-ink-2 transition-transform duration-[var(--t-move)] group-open:rotate-180" />
       </summary>
       <div className="px-4 pt-1 pb-6 @3xl:px-7">{children}</div>
     </details>
