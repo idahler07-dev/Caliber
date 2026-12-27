@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import * as React from "react";
 import { DropdownMenu, Popover } from "radix-ui";
 import { useRouter } from "next/navigation";
@@ -11,7 +12,6 @@ import { NativeSelect } from "@/components/ui/controls";
 import { CollegeLogo } from "@/components/ui/data";
 import {
   AffordabilityBadge,
-  EmptyState,
   type AffordabilityRiskKind,
   type FitCategoryKind,
 } from "@/components/ui/states";
@@ -264,16 +264,36 @@ export function MyListView({ initialItems }: { initialItems: ListItemProp[] }) {
     return (
       <>
         <h1 className="mb-6 text-[28px] leading-9 font-semibold tracking-tight md:text-[32px]">My college list</h1>
-        <EmptyState
-          art="saved"
-          title="Start your college list"
-          description="Aim for 6 to 10."
-          action={
-            <Button asChild>
-              <Link href="/colleges/explore">Explore colleges</Link>
-            </Button>
-          }
-        />
+        <div className="grid items-stretch gap-5 lg:grid-cols-[1.25fr_1fr]">
+          <section className="flex flex-col-reverse justify-end gap-3 rounded-[20px] bg-linear-to-br from-[#fff9f2] to-[#ffe3c7] p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-1 lg:flex-col-reverse lg:items-start lg:justify-center lg:p-7">
+            <div>
+              <h2 className="text-[22px] font-semibold leading-tight tracking-tight">Start your college list</h2>
+              <p className="mt-2 max-w-[36ch] text-[15px] leading-6 text-ink-2">
+                Save colleges to compare costs, check your fit and track deadlines.
+              </p>
+              <Button asChild className="mt-4 min-h-11">
+                <Link href="/colleges/explore">Explore colleges</Link>
+              </Button>
+            </div>
+            <Image src="/review-art/campus.svg" width={400} height={240} alt="" className="w-36 self-center sm:w-[38%] lg:w-44 lg:self-end" />
+          </section>
+          <section className="rounded-[20px] border border-line p-5 sm:p-6">
+            <h2 className="text-lg font-semibold tracking-tight">How to balance your list</h2>
+            <dl className="mt-2 divide-y divide-line-subtle">
+              {[
+                ["Safety", "Your academic profile is strong for this college."],
+                ["Match", "Your profile is close to the typical student’s."],
+                ["Reach", "Admission is highly competitive for your profile."],
+              ].map(([label, explanation]) => (
+                <div key={label} className="grid grid-cols-[4rem_1fr] gap-3 py-3 text-sm leading-5">
+                  <dt className="font-semibold">{label}</dt>
+                  <dd className="text-ink-2">{explanation}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-1 text-[13px] text-ink-muted">These estimates can’t guarantee admission or aid.</p>
+          </section>
+        </div>
       </>
     );
 

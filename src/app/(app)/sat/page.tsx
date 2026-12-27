@@ -5,7 +5,7 @@ import { officialBankEnabled } from "@/lib/sat/official";
 import { ChevronRight, Flag } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
-import { AnswerArt } from "@/components/sat/answer-art";
+import Image from "next/image";
 import { GoalSheet } from "@/components/sat/goal-sheet";
 import { progress, latestRanges, practiceQuota, reviewCounts } from "@/server/sat";
 import { ScoreLink } from "@/components/sat/score-import";
@@ -61,9 +61,9 @@ export default async function SatOverviewPage() {
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
         <section
           aria-labelledby="daily-set"
-          className="relative isolate flex min-h-[240px] flex-col justify-center overflow-hidden rounded-[22px] bg-surface-2 p-5 sm:p-7"
+          className="relative isolate flex min-h-[240px] flex-col justify-center overflow-hidden rounded-[22px] bg-linear-to-br from-surface via-[#fff6eb] to-[#ffdbb6] p-5 sm:p-7"
         >
-          <AnswerArt className="pointer-events-none absolute -right-5 bottom-0 -z-10 w-[48%] sm:-right-7 sm:w-[45%]" />
+          <Image src="/review-art/daily.svg" width={400} height={240} alt="" className="pointer-events-none absolute right-0 bottom-7 -z-10 h-auto w-[40%] max-w-64 sm:bottom-auto sm:w-[42%]" />
           <h2 id="daily-set" className="text-sm font-medium text-ink-2">
             Today
           </h2>
@@ -156,7 +156,7 @@ export default async function SatOverviewPage() {
               Take a test to see your score <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
             </Link>
           )}
-          <div className="min-w-0 space-y-2">
+          <div className="grid min-w-0 justify-items-start">
             <ScoreLink />
             {officialBankEnabled() && (
               <Link className={quiet} href="/sat/official">

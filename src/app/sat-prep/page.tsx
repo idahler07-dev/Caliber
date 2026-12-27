@@ -52,7 +52,7 @@ export default function SatPrepPublicPage() {
     <div className="min-h-screen bg-background text-ink">
       <PublicHeader />
       <main className="mx-auto max-w-[1120px] px-4 pb-10 sm:px-6 sm:pb-16">
-        <section className="grid items-center gap-7 py-9 md:grid-cols-2 md:gap-10 md:py-14">
+        <section className="grid items-center gap-4 py-6 md:grid-cols-2 md:gap-10 md:py-14">
           <div>
             <h1 className="text-display text-balance">Know what to practice for the SAT.</h1>
             <p className="mt-4 max-w-[42ch] text-lead text-pretty text-ink-2">
@@ -64,15 +64,18 @@ export default function SatPrepPublicPage() {
               <Button asChild variant="link" className="min-h-11"><Link href="/sign-in">Sign in</Link></Button>
             </div>
           </div>
-          <Image
-            src="/sat-prep/player.png"
-            width={390}
-            height={640}
-            alt="A Reading and Writing question in the practice player with a passage and four choices."
-            priority
-            unoptimized
-            className="mx-auto h-auto w-full max-w-[350px] rounded-2xl shadow-lg"
-          />
+          {/* Focus the mobile preview on the passage and choices, omitting the 89px toolbar. */}
+          <div className="mx-auto w-full max-w-[350px] overflow-hidden rounded-2xl shadow-lg">
+            <Image
+              src="/sat-prep/player.png"
+              width={390}
+              height={640}
+              alt="A Reading and Writing question in the practice player with a passage and four choices."
+              priority
+              unoptimized
+              className="h-auto w-full max-md:-mt-[22.82%]"
+            />
+          </div>
         </section>
 
         {steps.map(({ id, label, title, body, alt, height }, index) => (

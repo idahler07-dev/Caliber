@@ -1,0 +1,40 @@
+/* A single curved paper edge carries the illustration. Keep the copy side clear. */
+.feature, .strip {
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(108deg, var(--surface) 32%, #fff3e6 78%, #ffe2c4);
+}
+.feature::before, .strip::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -10%;
+  bottom: -50%;
+  width: 64%;
+  height: 75%;
+  background: linear-gradient(100deg, transparent 5%, #ffc48c 100%);
+  transform: rotate(-13deg);
+  border-radius: 50% 0 0;
+}
+.strip {
+  background: linear-gradient(105deg, var(--surface) 36%, #fff2e2);
+}
+.strip::before {
+  bottom: -56%;
+  opacity: .66;
+}
+.strip:focus-visible { outline-offset: -4px; }
+@media (max-width: 639px) {
+  .feature {
+    background: linear-gradient(15deg, var(--surface) 34%, #fff3e6 80%, #ffe2c4);
+  }
+  .feature::before {
+    top: -15%;
+    right: -12%;
+    width: 115%;
+    height: 53%;
+    border-radius: 0 0 0 70%;
+    background: linear-gradient(140deg, transparent 45%, #ffca963d);
+  }
+}

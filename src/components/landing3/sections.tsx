@@ -12,7 +12,6 @@ import { FREE_TOOLS } from "@/lib/free-tools";
 import { checkoutConfig } from "@/lib/checkout";
 import { cn } from "@/lib/utils";
 import { EASE, Reveal, SectionHead, useReducedMotion } from "./motion";
-import { ArtInView } from "./art";
 import styles from "./stories.module.css";
 
 const WRAP = "mx-auto w-full max-w-[1240px] px-5 md:px-10";
@@ -521,6 +520,14 @@ export function CalExample() {
   );
 }
 
+const toolDrawings = {
+  "sat-check": "test",
+  essay: "lens",
+  rounds: "deadlines",
+  gpa: "calculator",
+  english: "voices",
+} as const;
+
 export function Tools() {
   return (
     <section id="tools" className={cn(WRAP, SECTION)}>
@@ -530,17 +537,14 @@ export function Tools() {
           <Link
             key={t.id}
             href={t.href}
-            className="flex min-h-40 flex-col justify-between gap-4 rounded-[20px] border border-line-subtle bg-surface p-5 font-medium tracking-tight no-underline transition-colors last:col-span-2 hover:border-ink sm:last:col-span-1"
+            className="group flex flex-col justify-between gap-3 rounded-[20px] border border-line-subtle bg-linear-to-br from-surface via-surface to-[#fff1df] p-4 font-medium tracking-tight no-underline transition-colors last:col-span-2 hover:border-ink max-sm:last:flex-row-reverse max-sm:last:items-center sm:last:col-span-1"
           >
-            <ArtInView
-              id={
-                t.id === "sat-check"
-                  ? "sat"
-                  : t.id === "essay"
-                    ? "grader"
-                    : t.id
-              }
-              className="size-12"
+            <Image
+              src={`/review-art/${toolDrawings[t.id]}.svg`}
+              width={400}
+              height={240}
+              alt=""
+              className="h-auto w-full max-w-44 self-center max-sm:group-last:w-[40%] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"
             />
             {t.label}
           </Link>

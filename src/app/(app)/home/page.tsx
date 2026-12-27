@@ -3,8 +3,9 @@ import { ChevronDown, ChevronRight } from "@/components/ui/icons";
 import { formatInTimeZone } from "date-fns-tz";
 import { CollegeLogo } from "@/components/ui/data";
 import { ScoreGoal, SatDate } from "@/components/home/score-goal";
-import { TaskArt } from "@/components/ui/task-art";
-import { HomeHero, GreetingCal } from "@/components/home/hero";
+import Image from "next/image";
+import { CardHeading } from "@/components/home/card-heading";
+import { HomeHero } from "@/components/home/hero";
 import { buildAdmissionsRoadmap } from "@/lib/admissions/evaluation";
 import { daysLeft, safeTimeZone } from "@/lib/deadlines";
 import { prisma } from "@/lib/db";
@@ -193,22 +194,22 @@ export default async function HomePage() {
   ));
   return (
     <div className="@container mx-auto max-w-[1024px] pb-2 text-ink">
-      <header className="mb-4 flex items-center justify-between gap-3 px-4 @min-[580px]:px-0">
+      <header className="mb-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-[clamp(23px,5cqw,34px)] font-semibold leading-tight tracking-tight break-words">
             {greeting}, <span className="text-ink-muted">{firstName}</span>
           </h1>
-          <p className="mt-1 text-sm text-ink-muted @min-[580px]:hidden">
+          <p className="mt-1 text-sm text-ink-muted">
             {dateLabel}
           </p>
         </div>
-        <GreetingCal day={dateLabel} />
-        <p className="ml-auto hidden shrink-0 text-sm text-ink-muted @min-[580px]:block">
-          {dateLabel}
-        </p>
+
+        <Link href="/cal" className="hidden @min-[460px]:inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-line bg-surface px-4 text-sm font-semibold no-underline hover:bg-surface-2">
+          Ask Cal <ChevronRight aria-hidden="true" className="size-4" />
+        </Link>
       </header>
       <div className="grid grid-cols-1 gap-4 @min-[780px]:grid-cols-[minmax(0,1fr)_310px] @min-[780px]:gap-5">
-        <HomeHero roadmap={roadmap} needsGpa={user.profile?.gpaNormalized4 == null} />
+        <HomeHero day={dateLabel} roadmap={roadmap} needsGpa={user.profile?.gpaNormalized4 == null} />
         <section
           aria-label="Upcoming deadlines"
           className={cn(
@@ -216,7 +217,7 @@ export default async function HomePage() {
             "self-start @min-[780px]:col-start-2 @min-[780px]:row-start-2 @min-[780px]:row-span-2",
           )}
         >
-          <PanelHeading
+          <CardHeading scene="deadlines"
             title="Deadlines"
             href="/deadlines"
             action="All deadlines"
@@ -282,7 +283,7 @@ export default async function HomePage() {
             "@min-[780px]:col-start-1 @min-[780px]:row-start-2",
           )}
         >
-          <PanelHeading title="This week" href="/sat" action="SAT overview" />
+          <CardHeading scene="practice" title="This week" href="/sat" action="SAT overview" />
           <div className="border-t border-line-subtle">
             {sessionRows[0] ?? (
               <Link href="/sat/practice" className="block p-4">
@@ -315,12 +316,12 @@ export default async function HomePage() {
             "flex flex-col @min-[780px]:col-start-2 @min-[780px]:row-start-1",
           )}
         >
-          <PanelHeading
+          <CardHeading scene="analytics"
             title="SAT"
             href="/sat/progress"
             action="See progress"
           />
-          <div className="mt-auto px-4 pb-4 @min-[580px]:px-5">
+          <div className="my-auto px-4 py-4 @min-[580px]:px-5">
             <div className="flex flex-wrap items-center justify-between gap-x-2">
               {satDate ? (
                 <p className="text-[26px] font-semibold tracking-tight">
@@ -425,7 +426,7 @@ export default async function HomePage() {
                 <p className="mt-2 text-sm">Explore colleges</p>
               </div>
               {roadmap.next?.id !== "list" && (
-                <TaskArt name="campus" className="w-1/2 max-w-[240px]" />
+                <Image src="/review-art/campus.svg" alt="" width={400} height={240} className="mr-3 my-2 h-auto w-[38%] max-w-[178px]" />
               )}
             </Link>
           )}

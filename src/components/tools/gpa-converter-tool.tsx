@@ -3,6 +3,7 @@
 import * as React from "react";
 import { CollegeLogo } from "@/components/ui/data";
 import Link from "next/link";
+import Image from "next/image";
 import { ChevronRight } from "@/components/ui/icons";
 import type { GradeScale } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/button";
@@ -44,38 +45,6 @@ const MORE_TOOLS = [
   { href: "/tools/essay-grader", icon: "essay", title: "Essay grader" },
   { href: "/free-sat-test", icon: "sat-check", title: "SAT check" },
 ] as const;
-
-function BalanceScales() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 240 190" className="pointer-events-none absolute -right-[3%] -bottom-1 w-[49%] max-w-48 md:max-w-64">
-      <defs>
-        <linearGradient id="gpa-steel" x2="0" y2="1">
-          <stop stopColor="var(--ink-2)" />
-          <stop offset=".7" stopColor="var(--ink)" />
-        </linearGradient>
-        <linearGradient id="gpa-pivot" x2=".4" y2="1">
-          <stop stopColor="var(--brand)" />
-          <stop offset="1" stopColor="var(--brand-deep)" />
-        </linearGradient>
-      </defs>
-      <g fill="url(#gpa-steel)">
-        <rect x="111" y="4" width="18" height="173" rx="9" />
-        <path d="M99 169q11-7 11-28h20q0 21 11 28Z" />
-        <path d="M49 190q0-25 24-25h94q24 0 24 25Z" />
-        {[44, 196].map((x) => (
-          <g key={x} transform={`translate(${x} 39)`}>
-            <path d="M-35 82 0 0l35 82" stroke="var(--ink)" strokeWidth="9" strokeLinejoin="round" fill="none" />
-            <path d="M-38 76h76q6 0 5 6c-7 39-79 39-86 0q-1-6 5-6Z" />
-            <path d="M-35 80h70" stroke="var(--surface)" strokeOpacity=".2" strokeWidth="3" strokeLinecap="round" />
-          </g>
-        ))}
-        <rect x="28" y="31" width="184" height="16" rx="8" />
-        <circle cx="120" cy="39" r="24" />
-        <circle cx="120" cy="39" r="14" fill="url(#gpa-pivot)" stroke="var(--surface-2)" strokeWidth="4" />
-      </g>
-    </svg>
-  );
-}
 
 export function GpaConverterTool({
   colleges,
@@ -174,17 +143,17 @@ export function GpaConverterTool({
               {invalidInput || converted === null ? activeScale.helper : activeScale.method}
             </p>
           </div>
-          <div data-testid="gpa-result" className="relative min-h-40 overflow-hidden bg-surface-2 py-6 pr-[47%] pl-5 md:min-h-56 md:py-10 lg:pl-8">
+          <div data-testid="gpa-result" className="grid min-h-40 grid-cols-[auto_1fr] items-center bg-linear-to-br from-[#fff8ef] to-[#ffe5c8] py-5 pl-5 md:min-h-56 lg:pl-8">
             <div role="status" aria-atomic="true">
               <span className="sr-only">Your US GPA </span>
-              <div className="text-[64px] leading-none font-semibold tracking-[-.04em] text-ink tabular-nums">
+              <div className="text-[clamp(48px,16vw,64px)] leading-none font-semibold tracking-[-.04em] text-ink tabular-nums">
                 {converted === null ? "—" : converted.toFixed(2)}
               </div>
               <p className="mt-2 text-body-sm text-ink-2">
                 {converted === null ? "Enter a valid grade" : "on the US 4.0 scale"}
               </p>
             </div>
-            <BalanceScales />
+            <Image src="/review-art/calculator.svg" alt="" width={400} height={240} className="pointer-events-none h-auto w-full max-w-72 justify-self-center" />
           </div>
         </div>
 

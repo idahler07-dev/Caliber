@@ -205,3 +205,14 @@
     transition: none;
   }
 }
+
+.card[data-empty="true"] {
+  grid-template-columns: 1fr auto;
+  background: none;
+}
+.card[data-empty="true"] .small {
+  position: absolute;
+  inset: 50% 20px auto auto;
+  width: 40px;
+  height: 24px;
+}

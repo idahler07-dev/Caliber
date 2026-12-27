@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Check } from "@/components/ui/icons";
@@ -173,10 +174,13 @@ export function SignInCard({ nextPath, googleEnabled, demoEnabled, initialEmail 
 
   return (
     <div className="mx-auto w-full max-w-[480px]">
-      <Link href="/" aria-label="Caliber home" className="inline-flex min-h-11 items-center">
-        <CaliberLogo />
-      </Link>
-      <h1 className="mt-8 text-[28px] leading-9 font-semibold tracking-tight lg:mt-10 lg:text-[32px] lg:leading-10">
+      <div className="flex items-center justify-between">
+        <Link href="/" aria-label="Caliber home" className="inline-flex min-h-11 items-center">
+          <CaliberLogo />
+        </Link>
+        <Image src="/review-art/campus.svg" width={400} height={240} alt="" className="h-auto w-[42%] max-w-44 lg:hidden" />
+      </div>
+      <h1 className="mt-4 text-[28px] leading-9 font-semibold tracking-tight lg:mt-10 lg:text-[32px] lg:leading-10">
         {step === "start" ? "Welcome back" : "Check your inbox"}
       </h1>
       {step === "start" ? (

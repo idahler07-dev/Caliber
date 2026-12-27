@@ -32,6 +32,7 @@ import type { Icon as IconType } from "@/components/ui/icons";
 import { OfflineBanner } from "@/components/ui/feedback";
 import { Kbd } from "@/components/ui/controls";
 import { Home, Campus, Checklist, Pen, Coin, Book, Chat as CalGlyph, Search } from "@/components/icons/navigation";
+import { SectionSwitcher } from "./app-nav";
 import { Cal } from "@/components/ui/cal";
 import { useCalArrival } from "@/components/ui/use-cal-arrival";
 import { CaliberLogo, CaliberMark } from "@/components/ui/logo";
@@ -228,6 +229,7 @@ function useScrollTop(panel: React.RefObject<HTMLDivElement | null>, pathname: s
 export function AppShell({ user, children }: { user: AppShellUser; children: React.ReactNode }) {
   const pathname = usePathname();
   useCalArrival(pathname);
+  const still = useReducedMotion();
   const showDock = pathname !== "/home" && pathname !== "/cal";
   const [userCollapsed, toggleWide] = useCollapsed();
   const wide = useWide();
@@ -284,13 +286,13 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
             {title[2]}
           </Link>
         ) : (
-          <span
-            className="truncate text-[17px] leading-6 font-semibold text-ink transition-opacity duration-150"
-            style={{ opacity: scrollTop > 40 ? 1 : 0 }}
-            aria-hidden={scrollTop <= 40}
-          >
-            {title?.[1] ?? "Caliber"}
-          </span>
+          scrollTop > 40 && title ? (
+            <span className="truncate text-[17px] leading-6 font-semibold text-ink">{title[1]}</span>
+          ) : (
+            <Link href="/home" aria-label="Caliber home" className="inline-flex min-h-11 items-center">
+              <CaliberLogo size={24} />
+            </Link>
+          )
         )}
         <div className="flex shrink-0 items-center">
           <button
@@ -366,6 +368,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
 
           <OfflineBanner />
           <main id="main" className="mx-auto w-full max-w-[1200px] min-w-0 px-5 pb-[calc(80px+env(safe-area-inset-bottom))] md:px-6 md:pb-16 xl:px-10">
+            <SectionSwitcher pathname={pathname} />
             {children}
           </main>
         </div>
@@ -376,7 +379,7 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
         aria-label="Tabs"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line-subtle bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur-[16px] md:hidden"
       >
-        <ul className="grid grid-cols-5">
+        <ul className="grid grid-cols-5 px-1">
           {PHONE_TABS.map((tab) => {
             const active = isMatch(pathname, tab.matchPrefix);
             const Icon = tab.icon;
@@ -386,16 +389,18 @@ export function AppShell({ user, children }: { user: AppShellUser; children: Rea
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group/tab flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] leading-4 font-medium no-underline transition-colors duration-150",
-                    active ? "font-semibold text-ink" : "text-ink-muted",
+                    "group/tab relative isolate mx-0.5 my-1 flex h-12 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[11px] leading-4 font-medium no-underline transition-colors duration-150",
+                    active ? "font-semibold text-brand-deep" : "text-ink-2",
                   )}
                 >
+                  {active && <motion.span aria-hidden="true" layoutId="active-tab" transition={still ? { duration: 0 } : GENTLE}
+                    className="absolute inset-0 -z-10 rounded-[14px] bg-brand-tint" />}
                   {tab.href === "/cal" && showDock ? (
                     <span data-cal-place="dock" className="pointer-events-none grid size-6 place-items-center">
                       <Cal size={24} shadow={false} />
                     </span>
                   ) : (
-                    <Icon filled={active} className="size-6 motion-safe:transition-transform duration-[140ms] motion-safe:group-active/tab:scale-95" aria-hidden="true" />
+                    <Icon filled={active} className={cn("size-[23px] motion-safe:transition-transform duration-[140ms] motion-safe:group-active/tab:scale-95", active && "text-brand-deep")} aria-hidden="true" />
                   )}
                   <span>{tab.label}</span>
                 </Link>
@@ -618,13 +623,13 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                 "relative flex items-center rounded-xl text-[14px] leading-5 font-medium no-underline transition-[background-color,color,box-shadow] duration-150",
                 rail ? "size-10 justify-center" : "h-10 gap-3 px-2.5",
                 inside
-                  ? "bg-surface text-ink ring-1 ring-line ring-inset"
+                  ? "bg-surface font-semibold text-ink ring-1 ring-line ring-inset shadow-sm"
                   : "text-ink-2 hover:bg-surface-2",
               )}
             >
               <Icon
                 filled={active || inside}
-                className={cn("size-5 shrink-0", inside ? "text-ink" : "text-ink-muted")}
+                className={cn("size-[21px] shrink-0", inside ? "text-brand-deep" : "text-ink-2")}
                 aria-hidden="true"
               />
               {rail ? null : <span className="truncate">{item.label}</span>}
@@ -657,7 +662,7 @@ function NavList({ items, pathname, rail }: { items: NavItem[]; pathname: string
                 <Tip>{item.label}</Tip>
               )
             ) : null}
-            <AnimatePresence initial={false}>
+            <AnimatePresence key={rail ? "compact" : "full"} initial={false}>
               {!rail && inside && item.children ? (
                 <motion.ul
                   initial={still ? false : { height: 0, opacity: 0 }}
