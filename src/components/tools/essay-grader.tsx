@@ -1,10 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { Card, Input, Label, NativeSelect, Textarea } from "@/components/ui/controls";
-import { ToolHero } from "@/components/tools/tool-hero";
-import { RubricCard } from "@/components/essays/rubric-card";
-import { ESSAY_TYPES, type EssayType } from "@/lib/essays/feedback";
+import { Input, Label, NativeSelect, Textarea } from "@/components/ui/controls";
+import Link from "next/link";
+import { Gauge } from "@/components/home/gauge";
+import { ToolIcon } from "@/components/icons/CaliberIcons";
+import { Button } from "@/components/ui/button";
+import { essayBand } from "@/lib/tone";
+import { ESSAY_TYPES, gradeEssayRubric, type EssayType } from "@/lib/essays/feedback";
 import { countWords } from "@/lib/essays/text";
 import { COLLEGE_SUPPLEMENTS, PLATFORM_GROUPS, findLibraryPrompt, type PlatformId } from "@/lib/essays/library";
 import { cn } from "@/lib/utils";
@@ -53,136 +56,212 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
     setType(p.essayType);
   }
 
-  return (
-    <div className="space-y-8 pb-6">
-      <ToolHero
-        signedIn={isSignedIn}
-        title="Essay grader"
-        lede="Rubric scoring and focused questions, without rewriting your voice."
-      />
+  function loadSample() {
+    if (!content.trim() || window.confirm("Replace your draft with the sample? Download your draft first to keep a copy.")) {
+      setContent(SAMPLE);
+    }
+  }
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)] lg:items-start">
-        <Card className="gap-4 p-6">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="grader-app">Application</Label>
-              <NativeSelect
-                id="grader-app"
-                value={source}
-                onChange={(e) => {
-                  setSource(e.target.value as Source);
-                  setPromptKey("");
-                }}
-              >
-                {SOURCES.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.text}
-                  </option>
-                ))}
-              </NativeSelect>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="grader-prompt">Prompt</Label>
-              <NativeSelect id="grader-prompt" value={promptKey} onChange={(e) => pickPrompt(e.target.value)}>
-                <option value="">Any prompt</option>
-                {groups.map((g) =>
-                  g.prompts.map((p) => (
-                    <option key={p.key} value={p.key}>
-                      {p.title}
+  function downloadDraft() {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
+    link.download = "essay-draft.txt";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  const result = React.useMemo(() => gradeEssayRubric(content, type, limit), [content, type, limit]);
+  const ready = words >= 40;
+
+  return (
+    <div className="mx-auto max-w-[1040px] space-y-9 pt-8 pb-6 md:pt-12">
+      <section>
+        <h1 className="mb-6 text-[clamp(28px,8.6vw,40px)] leading-[1.2] font-semibold tracking-[-.035em] text-ink">
+          Essay grader
+        </h1>
+        <div className="grid grid-cols-[minmax(0,1fr)] overflow-clip rounded-[20px] border border-line bg-surface lg:grid-cols-[minmax(0,1.16fr)_minmax(0,1fr)]">
+          <div className="space-y-3 p-4 sm:p-6">
+            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_1.2fr] [&>div]:min-w-0 [&_select]:truncate [&_select]:sm:text-sm">
+              <div className="space-y-1.5">
+                <Label htmlFor="grader-app">Application</Label>
+                <NativeSelect
+                  id="grader-app"
+                  value={source}
+                  onChange={(e) => {
+                    setSource(e.target.value as Source);
+                    setPromptKey("");
+                  }}
+                >
+                  {SOURCES.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.text}
                     </option>
-                  )),
-                )}
-                {colleges.map((c) => (
-                  <optgroup key={c.id} label={c.shortName ?? c.name}>
-                    {c.sections.flatMap((sec) => sec.prompts).map((p) => (
+                  ))}
+                </NativeSelect>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="grader-prompt">Prompt</Label>
+                <NativeSelect id="grader-prompt" value={promptKey} onChange={(e) => pickPrompt(e.target.value)}>
+                  <option value="">Any prompt</option>
+                  {groups.map((g) =>
+                    g.prompts.map((p) => (
                       <option key={p.key} value={p.key}>
                         {p.title}
                       </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </NativeSelect>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="grader-type">Essay type</Label>
-              <NativeSelect id="grader-type" value={type} onChange={(e) => setType(e.target.value as EssayType)}>
-                {ESSAY_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </NativeSelect>
-            </div>
-          </div>
-          {picked ? (
-            <p className="rounded-[8px] bg-subtle px-3.5 py-3 text-sm leading-relaxed text-ink-2" data-testid="grader-prompt-text">
-              {picked.prompt}
-            </p>
-          ) : null}
-          {custom ? (
-            <div className="space-y-1.5">
-              <Label htmlFor="grader-limit">Word limit</Label>
-              <Input
-                id="grader-limit"
-                inputMode="numeric"
-                value={limitRaw}
-                maxLength={4}
-                placeholder="—"
-                onChange={(e) => setLimitRaw(e.target.value)}
-                className="w-28 tabular-nums"
-              />
-            </div>
-          ) : null}
-          <div className="space-y-1.5">
-            <div className="flex items-end justify-between gap-3">
-              <Label htmlFor="grader-text">Draft</Label>
-              {content ? null : (
-                <button
-                  type="button"
-                  onClick={() => setContent(SAMPLE)}
-                  className="hitbox-44 relative rounded-full border border-line px-2.5 py-0.5 text-[12px] font-medium text-ink-2 hover:border-line-strong hover:text-ink"
-                >
-                  Load sample
-                </button>
-              )}
-            </div>
-            <div className="overflow-hidden rounded-[12px] shadow-[0_0_0_1px_var(--border)] focus-within:shadow-[0_0_0_1.5px_var(--ink)]">
-              <Textarea
-                id="grader-text"
-                value={content}
-                maxLength={20000}
-                spellCheck
-                onChange={(e) => setContent(e.target.value)}
-                className="min-h-[300px] resize-y rounded-none border-0 text-base leading-relaxed shadow-none focus-visible:shadow-none focus-visible:outline-none"
-                placeholder="Paste your draft"
-              />
-              <div className="flex items-center justify-end border-t bg-subtle px-3 py-2">
-                <p
-                  className={cn("text-label font-semibold tabular-nums", over ? "text-accent-brand-hover" : "text-ink-2")}
-                  data-testid="grader-words"
-                  aria-live="polite"
-                >
-                  {words}
-                  {limit ? ` / ${limit}` : ""} words
-                  <span className="font-normal text-muted-foreground"> · {words ? Math.max(1, Math.round(words / 200)) : 0} min read</span>
-                </p>
+                    )),
+                  )}
+                  {colleges.map((c) => (
+                    <optgroup key={c.id} label={c.shortName ?? c.name}>
+                      {c.sections.flatMap((sec) => sec.prompts).map((p) => (
+                        <option key={p.key} value={p.key}>
+                          {p.title}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </NativeSelect>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="grader-type">Essay type</Label>
+                <NativeSelect id="grader-type" value={type} onChange={(e) => setType(e.target.value as EssayType)}>
+                  {ESSAY_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </NativeSelect>
               </div>
             </div>
+            {picked ? (
+              <p className="rounded-[8px] bg-subtle px-3.5 py-3 text-sm leading-relaxed text-ink-2" data-testid="grader-prompt-text">
+                {picked.prompt}
+              </p>
+            ) : null}
+            {custom ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="grader-limit">Word limit</Label>
+                <Input
+                  id="grader-limit"
+                  inputMode="numeric"
+                  value={limitRaw}
+                  maxLength={4}
+                  placeholder="—"
+                  onChange={(e) => setLimitRaw(e.target.value)}
+                  className="w-28 tabular-nums"
+                />
+              </div>
+            ) : null}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor="grader-text">Draft</Label>
+                <Button type="button" onClick={loadSample} className="h-10 px-3" variant="ghost">
+                  Load sample
+                </Button>
+              </div>
+              <div className="overflow-hidden rounded-[12px] shadow-[0_0_0_1px_var(--border)] focus-within:shadow-[0_0_0_1.5px_var(--ink)]">
+                <Textarea
+                  id="grader-text"
+                  value={content}
+                  maxLength={20000}
+                  spellCheck={false}
+                  autoComplete="off"
+                  onChange={(e) => setContent(e.target.value)}
+                  className="min-h-[300px] resize-y rounded-none border-0 text-base leading-relaxed shadow-none focus-visible:shadow-none focus-visible:outline-none"
+                  placeholder="Paste your draft"
+                />
+                <div className="flex items-center justify-end border-t bg-subtle px-3 py-2">
+                  <p
+                    className={cn("text-label font-semibold tabular-nums", over ? "text-bad-ink" : "text-ink-2")}
+                    data-testid="grader-words"
+                    aria-live="polite"
+                  >
+                    {over && "Over limit · "}{words}
+                    {limit ? ` / ${limit}` : ""} words
+                    <span className="font-normal text-ink-2"> · {words ? Math.max(1, Math.round(words / 200)) : 0} min read</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <p className="text-label text-ink-2">Your draft stays in this tab. Download a copy before leaving.</p>
           </div>
-        </Card>
 
-        <RubricCard
-          content={content}
-          wordLimit={limit}
-          essayType={type}
-          onTypeChange={setType}
-          hideType
-          cta={{ href: isSignedIn ? "/essays" : "/sign-in?next=%2Fessays", label: "Save this draft" }}
-          defaultOpen
-          idPrefix="grader"
-          className="lg:sticky lg:top-28"
-        />
-      </div>
+          <div className="bg-surface-2 p-5 sm:p-7" data-testid="rubric">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-body-sm font-medium text-ink-2">Essay score</h2>
+                <p aria-live="polite" aria-atomic="true" className="mt-1 whitespace-nowrap tabular-nums">
+                  <span className="text-[clamp(32px,8vw,48px)] leading-none font-semibold tracking-[-.04em]" data-testid="rubric-total">
+                    {ready ? result.total : "—"}
+                  </span>
+                  <span className="text-sm text-ink-2"> / 100</span>
+                </p>
+                {ready && <p data-testid="rubric-band" className="mt-1 text-sm font-medium">{essayBand(result.total)}</p>}
+              </div>
+              {/* Match the editor's dial, mapping the rubric to its full sweep. */}
+              <div className="w-[46%] max-w-44 motion-safe:[&_svg>g]:transition-transform motion-safe:[&_svg>g]:duration-500">
+                <Gauge value={400 + (ready ? result.total * 12 : 0)} />
+              </div>
+            </div>
+            {!ready && (
+              <p className="mt-4 text-body-sm text-ink-2" data-testid="rubric-empty">
+                {words ? `${words} / 40 words to see your score` : "Paste a draft to see your score. Start with at least 40 words."}
+              </p>
+            )}
+            <details open className="mt-4 border-t border-line">
+              <summary className="cursor-pointer py-3 text-body-sm font-semibold">Score breakdown</summary>
+              <ul className="space-y-3" data-testid="rubric-parts">
+                {result.dimensions.map(({ name, score, max, tip }) => (
+                  <li key={name} className="space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-2 text-body-sm">
+                      <span className="font-medium">{name}</span>
+                      <span className="text-ink-2 tabular-nums">{ready ? score : "—"} / {max}</span>
+                    </div>
+                    <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-line">
+                      <div
+                        className="h-full rounded-full bg-brand motion-safe:transition-[width] motion-safe:duration-300"
+                        style={{ width: ready ? `${100 * score / max}%` : "0%" }}
+                      />
+                    </div>
+                    {ready && !result.priorities.includes(tip) && <p className="text-label leading-5 text-ink-2">{tip}</p>}
+                  </li>
+                ))}
+              </ul>
+            </details>
+            {ready && result.priorities.length > 0 && (
+              <div className="mt-5 border-t border-line pt-4">
+                <h3 className="text-body-sm font-semibold">Work on next</h3>
+                <ol className="mt-2 list-decimal space-y-2 pl-5 text-body-sm text-ink-2">
+                  {result.priorities.map(tip => <li key={tip}>{tip}</li>)}
+                </ol>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+          <Button size="lg" onClick={downloadDraft} disabled={!words} className="disabled:text-ink-2 transition-transform! motion-reduce:transition-none!">Download draft</Button>
+          <Button asChild size="lg" variant="secondary">
+            <Link href={isSignedIn ? "/essays" : "/sign-in?next=%2Fessays"} target="_blank" rel="noopener noreferrer">
+              {isSignedIn ? "Open essays" : "Sign in to open essays"}
+            </Link>
+          </Button>
+        </div>
+      </section>
+      <section>
+        <h2 className="mb-3 text-title font-semibold tracking-tight">More free tools</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {([
+            { href: "/tools/gpa-converter", icon: "gpa", title: "GPA converter" },
+            { href: "/tools/english-converter", icon: "english", title: "English converter" },
+            { href: "/tools/round-checker", icon: "rounds", title: "Round checker" },
+            { href: "/free-sat-test", icon: "sat-check", title: "SAT check" },
+          ] as const).map(({ href, icon, title }) => (
+            <Link key={href} href={href} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 text-body-sm font-medium hover:bg-surface-2 lg:flex-row lg:items-center">
+              <ToolIcon name={icon} size="sm" />
+              {title}
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
