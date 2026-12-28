@@ -1,3 +1,4 @@
+import styles from "./college-controls.module.css";
 import { CollegePaper } from "./college-paper";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ function Panel({ title, note, className, children, illustration }: { illustratio
         {illustration}
       </div>
       {note ? <p className="mt-2 text-[14px] leading-5 text-ink-muted">{note}</p> : null}
-      {children ? <div className="mt-5">{children}</div> : null}
+      {children ? <div className="mt-3">{children}</div> : null}
     </section>
   );
 }
@@ -50,7 +51,7 @@ function Unlisted({ title, site }: { title: string; site: string | null }) {
   );
 }
 
-const TILES = "empty:hidden divide-y divide-[#e2e3e7]";
+const TILES = "empty:hidden divide-y divide-[#d8def4]";
 const PAIR = "grid gap-5 empty:hidden @min-[620px]:grid-cols-2 @3xl:gap-8 [&>:only-child]:col-span-full [&:has(ul:empty)>*]:col-span-full";
 
 /* ---------------------------------------------------------------- Applying */
@@ -91,7 +92,7 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
     <div className="flex flex-col gap-6">
       <div className={PAIR}>
         {policy || r ? (
-          <Panel title="What they ask for" illustration={<CollegePaper kind="application" />} className="bg-[#f4f5f7] [&:has(ul:empty)]:hidden">
+          <Panel title="What they ask for" illustration={<CollegePaper kind="application" />} className="[&:has(ul:empty)]:hidden">
             <ul aria-label="What they ask for" className={TILES}>
               {policy ? <FactTile value={policy === "REQUIRED" ? "Needed" : policy === "TEST_BLIND" ? "Not used" : "Optional"} label="SAT or ACT" /> : null}
               {essays ? <FactTile value={essays} label={essays === 1 ? "Essay" : "Essays"} /> : null}
@@ -103,7 +104,7 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
           </Panel>
         ) : null}
         {english.length ? (
-          <Panel className="bg-transparent px-1 py-2 @min-[620px]:pt-8 @3xl:px-2 @3xl:pt-12" title="Minimum English scores" note={r?.englishWaiverAvailable ? "A waiver may be available." : "Choose one accepted test."}>
+          <Panel className="bg-transparent px-1 py-2 @min-[620px]:pt-11 @3xl:px-2 @3xl:pt-14" title="Minimum English scores" note={r?.englishWaiverAvailable ? "A waiver may be available." : "Choose one accepted test."}>
             <ul className="flex flex-col gap-5 @3xl:gap-7">
               {english.map((t) => (
                 <li key={t.name}>
@@ -113,8 +114,8 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
                       <span className="text-[20px] font-[600] tracking-[-0.03em] text-ink tabular-nums">{t.min}</span> of {t.top}
                     </span>
                   </p>
-                  <span className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-[#e6e6e9]" aria-hidden="true">
-                    <span className="rounded-full bg-[#414148]" style={{ width: `${(t.min / t.top) * 100}%` }} />
+                  <span className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-[#e8eafa]" aria-hidden="true">
+                    <span className="rounded-full bg-[#4659db]" style={{ width: `${(t.min / t.top) * 100}%` }} />
                   </span>
                 </li>
               ))}
@@ -123,18 +124,18 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
         ) : null}
       </div>
       {tips.length ? (
-        <Panel title="Refine your fit estimate" className="bg-[#f6f6f7]">
+        <Panel title="Refine your fit estimate" className="bg-[#f5f6fa]">
           <ol className="grid gap-4 @3xl:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] @3xl:gap-7">
             {tips.map((tip, i) => (
               <li key={tip} className="flex gap-3 text-[16px] leading-6 text-ink">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-sm font-semibold text-[#303036]" aria-hidden="true">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#dfe5ff] text-sm font-semibold text-[#253686]" aria-hidden="true">
                   {i + 1}
                 </span>
                 <span className="min-w-0">{tip}</span>
               </li>
             ))}
           </ol>
-          <Link href="/profile" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-deep hover:underline">
+          <Link href="/profile" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#3144bd] hover:underline">
             Update profile <ArrowRight aria-hidden="true" className="size-[18px] stroke-2" />
           </Link>
         </Panel>
@@ -238,13 +239,13 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
                 <p className="font-heading text-[28px] font-[550] leading-none tracking-tight tabular-nums @3xl:text-[32px]">{formatUsd(total)}</p>
                 {breakdown ? (
                   <>
-                    <div aria-hidden="true" className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-(--c)">
-                      <span className="bg-ink" style={{ width: `${breakdown.percent}%` }} />
+                    <div aria-hidden="true" className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-[#6578ec]">
+                      <span className="bg-[#263777]" style={{ width: `${breakdown.percent}%` }} />
                     </div>
                     <dl className="mt-3 grid grid-cols-2 gap-2">
                       {[
-                        { label: "Tuition", amount: breakdown.tuition, tone: "bg-ink" },
-                        { label: "Other costs", amount: breakdown.other, tone: "bg-(--c)" },
+                        { label: "Tuition", amount: breakdown.tuition, tone: "bg-[#263777]" },
+                        { label: "Other costs", amount: breakdown.other, tone: "bg-[#6578ec]" },
                       ].map(({ label, amount, tone }) => (
                         <div key={label}>
                           <dt className="flex items-center gap-1.5 text-sm text-ink-2">
@@ -273,7 +274,7 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
                   </dl>
                 ) : null}
                 {calc ? (
-                  <Button asChild variant="secondary" className={cn("min-h-11 w-full !border-0 !bg-[#252528] !text-white !shadow-none hover:!bg-[#39393c] [&_svg]:!text-current", aid && "mt-4")}>
+                  <Button asChild variant="secondary" className={cn(styles.key, "min-h-11 w-full mb-1", aid && "mt-4")}>
                     <a href={calc} target="_blank" rel="noopener noreferrer">
                       Net price calculator <ExternalLink aria-hidden="true" className="size-[18px] stroke-2" />
                     </a>
@@ -345,7 +346,7 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
   return (
     <div className="flex flex-col gap-4">
       <div className={PAIR}>
-        <section className="px-1 pt-2 @min-[620px]:pt-8 @3xl:px-2 @3xl:pt-12 has-[ul:empty]:hidden">
+        <section className="px-1 pt-2 @min-[620px]:pt-11 @3xl:px-2 @3xl:pt-14 has-[ul:empty]:hidden">
           <h2 className="font-heading text-[22px] font-[600] tracking-tight @3xl:text-[26px]">Life there</h2>
           <ul aria-label="Life there" className={cn(TILES, "mt-3")}>
             {finish != null ? <FactTile value={pct(finish)} label="Graduate within six years" /> : null}
@@ -361,9 +362,9 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
           <Panel title="Popular majors" illustration={<CollegePaper kind="catalog" />}>
             <ul className="-my-2">
               {majors.map((m) => (
-                <li key={m} className="flex min-h-11 items-center justify-between gap-2 border-b border-[#e2e3e7] py-2 text-[16px] font-medium last:border-0">
+                <li key={m} className="flex min-h-11 items-center justify-between gap-2 border-b border-[#d8def4] py-2 text-[16px] font-medium last:border-0">
                   <span className="min-w-0 break-words">{m}</span>
-                  {mine(m) ? <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-brand-deep">Your major</span> : null}
+                  {mine(m) ? <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#3144bd]">Your major</span> : null}
                 </li>
               ))}
             </ul>
@@ -394,7 +395,7 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
             ]}
           />
           {site ? (
-            <a href={site} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-brand-deep hover:underline">
+            <a href={site} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-[#3144bd] hover:underline">
               Visit the college’s site
               <ExternalLink className="size-[18px] stroke-2" aria-hidden="true" />
             </a>

@@ -2,6 +2,16 @@
 
 Source is Claude’s college branch at 5dc1fb521d6e7f005d76b2ef1354f9a5cdb29da4. This work stays on codex/college-page-review until Daler reviews the previews.
 
+## Current review standard
+
+Use the [60 design checks](DESIGN-60.md) for every college detail pass. This section supersedes previous visual proposals. Keep the solid graphite hero, neutral fit text, single logo tile and Cal. Give each tab one paper object in its tinted section. The folder anchors requirements, the receipt anchors annual cost and the catalog anchors majors. Cobalt marks navigation and data. The orange action has a 3 px lower edge that compresses on press.
+
+Reviewed [OnePrep](https://oneprep.xyz/), [Linus Prep](https://linusprep.com/) and [Duolingo](https://www.duolingo.com/) at two viewport sizes, plus the OnePrep app references in design/v3. Keep artwork near a choice, reduce decoration beside numbers and let the product lead on narrow screens.
+
+Amherst review covered all three tabs at 320, 390, 768 and 1440 px. Keyboard selection followed focus, no document overflow appeared, and axe reported no violations in main. Hero faces measure 44 px. Primary label contrast is 7.07 to 1 and secondary is 11.13 to 1. The 320 px hero stacks the actions. At 390 px the unsaved pair shares a row.
+
+Pending owner review. The checklist is a standard, not a claim that all states were inspected. Further review should include missing data, authenticated saved states and real device checks. Copy proposals only include “Sign in to save” for signed-out visitors and “Start checklist” if the action only starts tracking. No product label changes.
+
 ## College detail
 
 - Keep the graphite hero and use the college’s actual mark as the single illustration. A neutral bevel separates the logo from the dark panel. Fit colors remain paired with text.

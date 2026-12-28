@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./college-controls.module.css";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -77,9 +78,8 @@ export function CollegeHero({
   const fitLabel = fit?.category ? FIT_LABEL[fit.category] : null;
   // Once the college is on the list or started, the application becomes the filled button.
   const started = applicationId || onList;
-  const filled = "!border-0 !bg-white !text-[#191816] !shadow-[0_2px_3px_rgb(0_0_0/.18)] hover:!bg-white/90";
-  const clear =
-    "!border-0 !bg-[#38383b] !text-white !shadow-none hover:!bg-[#464649] [&_svg]:!text-current";
+  const filled = styles.key;
+  const clear = cn(styles.key, styles.secondary);
   const facts: [string, string][] = [];
   if (college.city || college.state) facts.push([[college.city, college.state].filter(Boolean).join(", "), "Location"]);
   if (college.control) facts.push([college.control === "PUBLIC" ? "Public" : "Private", "Type"]);
@@ -104,7 +104,7 @@ export function CollegeHero({
             <Mark college={mark} size={56} />
           </LogoTile>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2 [&_svg]:!size-[18px] [&_svg]:stroke-[2.25] @3xl:mt-6 @max-[328px]:[&>button]:flex-1 @max-[328px]:[&>a]:flex-1 [&>*]:!px-3 @3xl:[&>*]:!px-5">
+        <div className="mt-4 flex flex-wrap gap-2.5 pb-1 [&_svg]:!size-[18px] [&_svg]:stroke-[2.25] @3xl:mt-6 @max-[328px]:[&>button]:flex-1 @max-[328px]:[&>a]:flex-1 [&>*]:!px-3 @3xl:[&>*]:!px-5">
           {isSignedIn ? (
             <>
               <AddRemoveButton

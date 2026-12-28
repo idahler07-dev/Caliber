@@ -4,19 +4,16 @@ import * as React from "react";
 import { ChevronDown } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
-/**
- * The page is black, white and one orange. The college's own colour stays in
- * the hero, so every school reads equally clearly underneath it.
- */
+/** Information uses cobalt. Orange marks the next action. */
 export const PAGE_INK = {
-  "--c": "#ff6a13",
+  "--c": "#4659db",
   "--c-text": "var(--ink)",
   "--c-soft": "#ff6a13",
   "--c-line": "#e4e2dc",
   "--c-tint": "#f4f3f0",
 } as React.CSSProperties;
 
-export const CARD = "rounded-[20px] bg-[#f6f6f8]";
+export const CARD = "rounded-[22px] bg-[#eff2ff]";
 
 /** One fact in a shared card: the value big, then what it is. */
 export function FactTile({ value, label, className }: { value: React.ReactNode; label: React.ReactNode; className?: string }) {
@@ -37,7 +34,7 @@ export function More({ title, hint, children }: { title: string; hint?: React.Re
           <span className="block text-[16px] leading-6 font-semibold text-ink">{title}</span>
           {hint ? <span className="block text-pretty text-[14px] leading-5 text-ink-muted group-open:hidden">{hint}</span> : null}
         </span>
-        <ChevronDown aria-hidden className="size-5 shrink-0 stroke-[2.5] text-ink-2 transition-transform duration-[var(--t-move)] group-open:rotate-180" />
+        <ChevronDown aria-hidden className="size-5 shrink-0 stroke-[2.5] text-[#3144bd] transition-transform duration-[var(--t-move)] group-open:rotate-180" />
       </summary>
       <div className="px-4 pt-1 pb-6 @3xl:px-7">{children}</div>
     </details>

@@ -57,8 +57,8 @@ function Detail({ children }: { children: React.ReactNode }) {
   return <span className="text-[13px] font-medium text-[#36363b] @3xl:text-sm">{children}</span>;
 }
 
-const track = "relative h-1.5 w-full rounded-full bg-[#e6e6e9]";
-const action = "font-medium text-brand-deep hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center";
+const track = "relative h-1.5 w-full rounded-full bg-[#e8eafa]";
+const action = "font-medium text-[#3144bd] hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center";
 
 function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
   const raw = college.admitRate ?? college.facts?.admitRate ?? null;
@@ -77,7 +77,7 @@ function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
       visual={
         share != null ? (
           <div className={track} aria-hidden="true">
-            <span className="absolute inset-y-0 left-0 rounded-full bg-[#303036]" style={{ width: `${share}%` }} />
+            <span className="absolute inset-y-0 left-0 rounded-full bg-[#4659db]" style={{ width: `${share}%` }} />
           </div>
         ) : null
       }
@@ -121,7 +121,7 @@ function Sat({ college, studentSat }: Props) {
             role="img"
             aria-label={`Half of admitted students scored ${lo} to ${hi} on the SAT.${studentSat != null ? ` You have ${studentSat}.` : ""}`}
           >
-            <span className="absolute inset-y-0 rounded-full bg-[#303036]" style={{ left: `${at(lo)}%`, right: `${100 - at(hi)}%` }} />
+            <span className="absolute inset-y-0 rounded-full bg-[#4659db]" style={{ left: `${at(lo)}%`, right: `${100 - at(hi)}%` }} />
             {studentSat != null ? (
               <span
                 className="absolute top-1/2 size-4 -translate-1/2 rounded-full border-2 border-white bg-brand-deep shadow-[0_1px_3px_rgb(25_24_22/.35)]"

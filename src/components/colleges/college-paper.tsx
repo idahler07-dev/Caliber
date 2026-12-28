@@ -1,41 +1,55 @@
-/** Small editorial illustrations. Keep the paper, binding and accent consistent. */
+/** Hand-drawn from the three-object study. Each object has a face, a lower edge and a paper layer. */
 export function CollegePaper({ kind }: { kind: "application" | "cost" | "catalog" }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 104 76" className="w-[72px] shrink-0 @3xl:w-[96px]">
-      <ellipse cx="52" cy="67" rx="41" ry="3" fill="#20242c" opacity=".08" />
+    <svg aria-hidden="true" viewBox="0 0 120 104" className="w-[clamp(78px,25cqw,100px)] shrink-0 @3xl:w-[112px]">
       {kind === "application" ? (
-        <>
-          <path fill="#242832" d="M11 18q0-5 5-5h23q3 0 5 3l4 5h38q5 0 5 5v35q0 5-5 5H17q-6 0-6-6Z" />
-          <g transform="rotate(-8 51 36)">
-            <rect x="26" y="10" width="52" height="50" rx="3" fill="#bec5ce" />
-            <rect x="28" y="7" width="52" height="49" rx="3" fill="#fff" stroke="#d4d9e0" />
-            <path fill="#ff681b" d="M65 7h10v19l-5-3-5 3Z" />
-            <path stroke="#59606e" strokeWidth="3" strokeLinecap="round" d="M36 17h15" />
-            <path stroke="#c5cbd5" strokeWidth="2.5" strokeLinecap="round" d="M36 24h21m-21 6h31" />
+        <g transform="rotate(-12 60 54)">
+          <path fill="#c5cdfa" d="M10 78h96q9 1 7 10-1 6-10 7H23Q9 94 10 78"/>
+          <rect x="9" y="19" width="92" height="72" rx="8" fill="#253686"/>
+          <rect x="10" y="19" width="91" height="38" rx="7" fill="#3647bd"/>
+          <rect x="26" y="9" width="61" height="60" rx="4" fill="#c4cbef"/>
+          <rect x="26" y="7" width="61" height="60" rx="4" fill="#fffdf7"/>
+          <path d="M35 15h41M35 22h22" stroke="#34394b" strokeWidth="3.5" strokeLinecap="round"/>
+          <rect x="43" y="26" width="49" height="34" rx="3" fill="#dfe3f3"/>
+          <rect x="44" y="27" width="49" height="33" rx="3" fill="#fff"/>
+          <path d="M51 33h28M51 39h18" stroke="#59617c" strokeWidth="3" strokeLinecap="round"/>
+          <path fill="#8395ff" d="M16 44q0-8 7-8h17q4 0 6 5l2 5h57q7 0 5 7l-10 33H17Z"/>
+          <path fill="#4659db" d="M16 45q0-7 7-7h16q4 0 6 5 2 5 7 5h54q6 0 4 7l-9 31q-1 5-8 5H22q-6 0-6-7Z"/>
+          <g transform="rotate(-26 66 70)">
+            <path fill="#23388f" d="M32 77 48 64h41a7 7 0 0 1 0 14H48Z"/>
+            <rect x="45" y="60" width="51" height="12" rx="6" fill="#dc5210"/>
+            <path fill="#ff802e" d="M45 60h45q6 0 6 6H45Z"/>
+            <path fill="#fff4de" d="m32 66 14-6q3 1 3 6 4 1 1 6Z"/>
+            <path fill="#30364a" d="m32 66 6-2.6 1 5Z"/>
           </g>
-          <path fill="#545d6d" d="M11 61l6-24q1-4 6-4h69q6 0 4 6l-6 23q-1 4-6 4H16q-5 0-5-5Z" />
-          <path fill="#383e4b" d="M12 62l6-22q1-4 6-4h71l-6 26q-1 4-6 4H16q-4 0-4-4Z" />
-          <path stroke="#ff7832" strokeLinecap="round" strokeWidth="4" d="M26 44h16" />
-        </>
+        </g>
       ) : kind === "cost" ? (
-        <g transform="rotate(6 52 38) translate(-6 0) scale(1.14 1)">
-          <path fill="#262b35" d="M18 17q0-8 9-8h47q9 0 9 8v8H18Z" />
-          <path fill="#b3bbc8" d="M27 9h47q-7 0-7 8v27q0 18-10 21l-5-4-6 4-6-4-6 4-6-4-6 4q7-9 7-23V17Z" />
-          <path fill="#fff" stroke="#cbd0da" d="M26 9h48q-7 0-7 8v26q0 13-8 19l-5-4-6 4-6-4-6 4-6-4-6 4-6-4q8-6 8-19Z" />
-          <path stroke="#343b48" strokeLinecap="round" strokeWidth="3.5" d="M34 19h13" />
-          <path stroke="#a7afbb" strokeLinecap="round" strokeWidth="2.5" d="M34 29h13m9 0h4M34 36h9m13 0h4" />
-          <path stroke="#ff6514" strokeLinecap="round" strokeWidth="4" d="M43 47h15" />
+        <g transform="rotate(9 60 52)">
+          <path fill="#c5cdfa" d="M12 92 34 34l76-1q9 1 4 9L93 78H80L67 99H16Z"/>
+          <path fill="#24368a" d="M10 42 109 21v32q0 5-3 9L92 78q-4 4-10 3l-64-6q-8-1-8-9Z"/>
+          <path fill="#3549b9" d="M10 41 85 51v30l-67-6q-8-1-8-9Z"/>
+          <path fill="#4659db" d="M11 36 30 10q4-6 12-5l59 5q13 1 6 13L89 49q-4 6-13 5l-59-5q-11-1-6-13Z"/>
+          <ellipse cx="90" cy="24" rx="7.5" ry="6" fill="#22337f"/>
+          <ellipse cx="90" cy="21" rx="7.5" ry="6" fill="#ff792c"/>
+          <path fill="#1e2c70" d="M25 32q1-3 4-3l49 4q3 0 2 3l-4 6-55-4Z"/>
+          <path fill="#bbc4ec" d="M8 89q8-8 10-35 1-19 15-20l44 3q-6 5-8 20-2 32-8 40L9 94Z"/>
+          <path fill="#fffdf7" d="M8 90q6-10 9-37 2-21 17-20l43 4q-10 6-11 28-1 20-7 30l-5-4-5 3-5-4-5 3-5-4-5 3-5-4-5 3-5-4Z"/>
+          <path d="M28 48h17m10 0h5M27 58h16m11 0h5M25 68h15m12 0h5" stroke="#41485c" strokeWidth="3.4" strokeLinecap="round"/>
+          <path d="M23 75h33" stroke="#939bb2" strokeWidth="1.6"/>
+          <path d="M36 82h17" stroke="#ff7025" strokeWidth="4.5" strokeLinecap="round"/>
         </g>
       ) : (
-        <>
-          <path fill="#272c36" d="M6 21q0-4 4-4h84q4 0 4 4v39q0 4-4 4H62q-10 7-20 0H10q-4 0-4-4Z" />
-          <path fill="#a0a9b7" d="M11 16h82v43H70q-10 0-18 5-8-5-18-5H11Z" />
-          <path fill="#d1d7df" d="M13 13q21-6 39 5 18-11 39-5v43q-21-4-39 6-18-10-39-6Z" />
-          <path fill="#fff" stroke="#c9cfd8" d="M16 9q18-4 36 8 18-12 36-8v43q-18-4-36 9-18-13-36-9Z" />
-          <path fill="#e1e6ed" d="M52 17q6-4 11-6l-3 45-8 5Z" />
-          <path fill="#ff681b" d="M69 9q5-1 11-1v35l-5.5-4-5.5 5Z" />
-          <path fill="none" stroke="#c1c8d2" strokeWidth="2.5" strokeLinecap="round" d="M23 22q10 0 20 5m-20 2q10 0 20 5m-20 2q7 0 13 3" />
-        </>
+        <g transform="rotate(-12 60 52)">
+          <path fill="#c5cdfa" d="M9 76h103l1 12-37 2q-10 7-19 2L20 91Z"/>
+          <path fill="#24368a" d="M4 28q0-6 6-6h92q6 0 7 7l6 48q1 9-8 9H75q-8 0-11 3-4 3-10-1l-5-2H15q-6 0-7-7Z"/>
+          <path fill="#4659db" d="M5 26q0-7 7-7h89q6 0 7 7l6 48q0 6-7 6H73q-7 0-11 3-3 2-8-1l-7-2H16q-6 0-6-6Z"/>
+          <path fill="#b6c2fb" d="M10 21q28-7 46 3 20-12 47-6l6 57q-30-3-49 5-15-8-45-5Z"/>
+          <path fill="none" stroke="white" strokeWidth="1.7" d="M15 70q30-3 45 6 18-9 48-6"/>
+          <path fill="#fffaf3" d="M10 17q32-10 46 6 14-14 44-10l7 53q-28-3-47 7-14-11-45-7Z"/>
+          <path fill="#e7e7f9" d="m56 23 4 50 3-3-4-50Z"/>
+          <path d="M21 29q15-3 27 2m-26 8q16-3 27 2M23 49q16-3 24 1m19-19q12-6 26-5M67 41q14-6 25-5M68 51q12-5 22-5" fill="none" stroke="#3d4459" strokeWidth="3.7" strokeLinecap="round"/>
+          <path fill="#ff7225" d="M78 14q5-2 12-2l7 63-7-4-5 6Z"/>
+        </g>
       )}
     </svg>
   );

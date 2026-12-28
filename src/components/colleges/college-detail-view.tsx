@@ -302,14 +302,14 @@ export function CollegeDetailView({
                   onKeyDown={(e) => onTabKey(e, index)}
                   className={cn(
                     "relative min-h-12 px-1 font-heading text-[16px] font-[600] whitespace-nowrap @3xl:text-[19px] transition-colors duration-[var(--t-press)]",
-                    on ? "text-ink" : "text-ink-muted hover:text-ink",
+                    on ? "text-[#3144bd]" : "text-ink-muted hover:text-ink",
                   )}
                 >
                   {on ? (
                     <motion.span
                       layoutId="college-tab"
                       transition={SPRING_TACTILE}
-                      className="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-[#202024]"
+                      className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#4659db] after:absolute after:right-0 after:bottom-0 after:size-[7px] after:rounded-[1px] after:bg-[#4659db]"
                       aria-hidden="true"
                     />
                   ) : null}
