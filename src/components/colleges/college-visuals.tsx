@@ -6,21 +6,21 @@ import { cn } from "@/lib/utils";
 
 /** Information uses cobalt. Orange marks the next action. */
 export const PAGE_INK = {
-  "--c": "#4659db",
+  "--c": "#4559d9",
   "--c-text": "var(--ink)",
   "--c-soft": "#ff6a13",
-  "--c-line": "#e4e2dc",
+  "--c-line": "#dce1ec",
   "--c-tint": "#f4f3f0",
 } as React.CSSProperties;
 
-export const CARD = "rounded-[22px] bg-[#eff2ff]";
+export const CARD = "rounded-[22px] bg-[#e9eeff]";
 
 /** One fact in a shared card: the value big, then what it is. */
 export function FactTile({ value, label, className }: { value: React.ReactNode; label: React.ReactNode; className?: string }) {
   return (
     <li className={cn("flex min-w-0 flex-row-reverse items-baseline justify-between gap-3 py-3.5", className)}>
-      <p className="font-heading break-words text-right text-[16px] leading-[1.2] font-[550] tracking-[-0.02em] text-ink tabular-nums @3xl:text-lg">{value}</p>
-      <p className="text-[15px] leading-5 text-ink-2 @3xl:text-[16px] @3xl:leading-6">{label}</p>
+      <p className="font-heading break-words text-right text-[16px] leading-[1.2] font-[660] tracking-[-0.02em] text-ink tabular-nums @3xl:text-lg">{value}</p>
+      <p className="text-[15px] leading-5 text-[#383e50] @3xl:text-[16px] @3xl:leading-6">{label}</p>
     </li>
   );
 }
@@ -29,12 +29,12 @@ export function FactTile({ value, label, className }: { value: React.ReactNode; 
 export function More({ title, hint, children }: { title: string; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
     <details className="group">
-      <summary className="flex min-h-[72px] cursor-pointer list-none items-center gap-4 px-1 py-3 transition-colors duration-[var(--t-press)] hover:bg-[#eeeef1] @3xl:px-2 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-[72px] cursor-pointer list-none items-center gap-4 px-1 py-3 transition-colors duration-[var(--t-press)] rounded-xl hover:bg-[#f4f6fc] @3xl:px-2 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1 @3xl:flex @3xl:items-baseline @3xl:justify-between @3xl:gap-6">
           <span className="block text-[16px] leading-6 font-semibold text-ink">{title}</span>
           {hint ? <span className="block text-pretty text-[14px] leading-5 text-ink-muted group-open:hidden">{hint}</span> : null}
         </span>
-        <ChevronDown aria-hidden className="size-5 shrink-0 stroke-[2.5] text-[#3144bd] transition-transform duration-[var(--t-move)] group-open:rotate-180" />
+        <ChevronDown aria-hidden className="size-5 shrink-0 stroke-[2] text-[#4559d9] transition-transform duration-[var(--t-move)] group-open:rotate-180" />
       </summary>
       <div className="px-4 pt-1 pb-6 @3xl:px-7">{children}</div>
     </details>

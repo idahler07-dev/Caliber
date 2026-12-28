@@ -1,5 +1,7 @@
 "use client";
 
+import localFont from "next/font/local";
+import styles from "./college-controls.module.css";
 import { ChevronDown, ArrowLeft, ExternalLink } from "@/components/ui/icons";
 import { motion, MotionConfig } from "motion/react";
 import * as React from "react";
@@ -25,6 +27,13 @@ import { PAGE_INK } from "./college-visuals";
 import { CollegeHero } from "./college-hero";
 import { ApplyingSection, CampusSection, MoneySection } from "./college-sections";
 import type { TileCollege } from "./college-tiles";
+
+const detailFont = localFont({
+  src: "./dm-sans.woff2",
+  weight: "100 900",
+  variable: "--detail-face",
+  display: "swap",
+});
 
 export type CollegeDetailRound = {
   id: string;
@@ -246,7 +255,7 @@ export function CollegeDetailView({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="@container flex flex-col gap-4 @3xl:gap-5">
+      <div className={cn(detailFont.variable, styles.detail, "@container flex flex-col gap-4 @3xl:gap-5")}>
         {/* Signed in, the app's own top bar already leads back. */}
         {!isSignedIn ? (
           <Link
@@ -272,7 +281,7 @@ export function CollegeDetailView({
             setActiveTab("applying");
             const tab = document.getElementById("tab-applying");
             tab?.focus({ preventScroll: true });
-            tab?.scrollIntoView({ block: "center" });
+            tab?.scrollIntoView({ block: "start" });
           }}
         />
 
@@ -286,7 +295,7 @@ export function CollegeDetailView({
         />
 
         <section>
-          <div role="tablist" aria-label="College sections" className="mb-5 flex items-center justify-between border-b border-[#dedee2] @sm:justify-start @sm:gap-10 @3xl:mb-7">
+          <div role="tablist" aria-label="College sections" className="mb-5 flex scroll-mt-20 items-center justify-between border-b border-[#dedee2] @sm:justify-start @sm:gap-10 @3xl:mb-6">
             {TABS.map((tab, index) => {
               const on = tab.id === activeTab;
               return (
@@ -301,7 +310,7 @@ export function CollegeDetailView({
                   onClick={() => setActiveTab(tab.id)}
                   onKeyDown={(e) => onTabKey(e, index)}
                   className={cn(
-                    "relative min-h-12 px-1 font-heading text-[16px] font-[600] whitespace-nowrap @3xl:text-[19px] transition-colors duration-[var(--t-press)]",
+                    "relative min-h-12 px-1 font-heading text-[16px] font-[680] tracking-[-0.025em] whitespace-nowrap @3xl:text-[18px] transition-colors duration-[var(--t-press)]",
                     on ? "text-[#3144bd]" : "text-ink-muted hover:text-ink",
                   )}
                 >
@@ -309,7 +318,7 @@ export function CollegeDetailView({
                     <motion.span
                       layoutId="college-tab"
                       transition={SPRING_TACTILE}
-                      className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#4659db] after:absolute after:right-0 after:bottom-0 after:size-[7px] after:rounded-[1px] after:bg-[#4659db]"
+                      className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#4559d9]"
                       aria-hidden="true"
                     />
                   ) : null}

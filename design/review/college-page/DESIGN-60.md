@@ -36,10 +36,10 @@ Each feature pairs one visual idea with a short message. A coherent silhouette s
 Linus concentrates attention with a warm action on a dark field. OnePrep changes color by subject. Caliber keeps the meaning of each color stable across tabs.
 
 19. Sample the hero at both ends. Both should be solid graphite #1C1C1E.
-20. Use #FF863E for the primary button face. Keep its text graphite, with at least 4.5 to 1 contrast.
+20. Use #FF7829 for the primary button face. Keep its text graphite, with at least 4.5 to 1 contrast.
 21. Use white on #3A3B43 for the secondary hero action. Check both default and hover faces.
 22. Reserve the cobalt family for selected navigation, links, data and paper objects. Check that no blue fill suggests an error.
-23. Use #EFF2FF behind the illustrated group. Keep nearby factual sections on white so the grouping remains visible.
+23. Use #E9EEFF behind the illustrated group. Keep nearby factual sections on white so the grouping remains visible.
 24. Read a grayscale screenshot. Active tabs need an underline and each chart needs visible text values.
 
 ## 05 · Button construction — Duolingo
@@ -65,7 +65,7 @@ OnePrep puts a short action beside the item it affects. Review labels against ac
 ## 07 · Type and numerical hierarchy — Linus Prep
 A short headline dominates the frame. Smaller copy explains it. Apply the same ordering to figures and their qualifiers.
 
-37. Compare the computed fonts. Use Instrument Sans for headings and Geist for interface text.
+37. Compare the computed fonts. Use the local DM Sans variable face for both headings and controls.
 38. Render the longest school name available. Allow balanced line breaks without touching the logo.
 39. At 320 px inspect the three hero captions. Their baselines should align when the town wraps.
 40. Compare the four summary values. Keep currency symbols, percent signs and score ranges attached to their numbers.

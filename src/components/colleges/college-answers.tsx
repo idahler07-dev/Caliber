@@ -24,7 +24,7 @@ export function CollegeAnswers(props: Props) {
   return (
     <section
       aria-label="The short answers"
-      className="grid grid-cols-2 gap-x-6 gap-y-5 px-1 py-2 @min-[600px]:grid-cols-4 @min-[600px]:px-3 @min-[600px]:py-5 @3xl:gap-x-10"
+      className="grid grid-cols-2 gap-x-5 gap-y-6 px-1 py-2 @min-[600px]:grid-cols-4 @min-[600px]:px-3 @min-[600px]:py-3 @3xl:gap-x-10"
     >
       <Chances {...props} />
       <Sat {...props} />
@@ -38,23 +38,23 @@ export function CollegeAnswers(props: Props) {
 function Cell({ label, value, small, visual, children }: { label: string; value: React.ReactNode; small?: boolean; visual?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <h2 className="text-sm @3xl:text-[16px] leading-5 font-medium text-[#56565c]">{label}</h2>
+      <h2 className="text-sm @3xl:text-[16px] leading-5 font-medium text-[#555963]">{label}</h2>
       <p
         className={cn(
-          "mt-0.5 flex min-h-9 items-end leading-[1.15] font-heading font-[600] tracking-[-0.025em] break-words text-ink tabular-nums @3xl:min-h-10",
+          "mt-1 flex min-h-9 items-center leading-[1.15] font-heading font-[680] tracking-[-0.035em] break-words text-ink tabular-nums @3xl:min-h-10",
           small ? "text-[clamp(18px,6.4cqw,24px)] @3xl:text-[clamp(24px,3.2cqw,32px)]" : "text-[clamp(24px,8cqw,30px)] @3xl:text-[36px]",
         )}
       >
         {value}
       </p>
       {visual ? <div className="mt-1.5 flex min-h-5 items-center">{visual}</div> : null}
-      {children ? <div className="mt-0.5 text-[13px] @3xl:text-sm leading-[18px] text-ink-2">{children}</div> : null}
+      {children ? <div className="mt-1 text-[13px] @3xl:text-sm leading-[18px] text-ink-2">{children}</div> : null}
     </div>
   );
 }
 
 function Detail({ children }: { children: React.ReactNode }) {
-  return <span className="text-[13px] font-medium text-[#36363b] @3xl:text-sm">{children}</span>;
+  return <span className="text-[13px] font-[600] text-[#353947] @3xl:text-sm">{children}</span>;
 }
 
 const track = "relative h-1.5 w-full rounded-full bg-[#e8eafa]";
@@ -77,7 +77,7 @@ function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
       visual={
         share != null ? (
           <div className={track} aria-hidden="true">
-            <span className="absolute inset-y-0 left-0 rounded-full bg-[#4659db]" style={{ width: `${share}%` }} />
+            <span className="absolute inset-y-0 left-0 rounded-full bg-[#4559d9]" style={{ width: `${share}%` }} />
           </div>
         ) : null
       }
@@ -121,7 +121,7 @@ function Sat({ college, studentSat }: Props) {
             role="img"
             aria-label={`Half of admitted students scored ${lo} to ${hi} on the SAT.${studentSat != null ? ` You have ${studentSat}.` : ""}`}
           >
-            <span className="absolute inset-y-0 rounded-full bg-[#4659db]" style={{ left: `${at(lo)}%`, right: `${100 - at(hi)}%` }} />
+            <span className="absolute inset-y-0 rounded-full bg-[#4559d9]" style={{ left: `${at(lo)}%`, right: `${100 - at(hi)}%` }} />
             {studentSat != null ? (
               <span
                 className="absolute top-1/2 size-4 -translate-1/2 rounded-full border-2 border-white bg-brand-deep shadow-[0_1px_3px_rgb(25_24_22/.35)]"

@@ -1,6 +1,6 @@
 # College detail · visual audit
 
-Compared with e6caf27. Numbers match [the checklist](DESIGN-60.md). Local Chromium, sample data, 320, 390, 768 and 1440 CSS px. Saved, existing and missing states used local fixture overrides. This is a design review, not production account testing.
+Compared with d6e05ea. Numbers match [the checklist](DESIGN-60.md). Local Chromium, sample data, 320, 390, 768 and 1440 CSS px. Saved, existing and missing states used local fixture overrides. This is a design review, not production account testing.
 
 
 ## 01 · First impression — Linus Prep
@@ -33,10 +33,10 @@ Compared with e6caf27. Numbers match [the checklist](DESIGN-60.md). Local Chromi
 ## 04 · Color roles — Linus Prep and OnePrep
 
 19. **Pass** · Solid #1C1C1E remains unchanged across the hero.
-20. **Pass** · Graphite on orange gives 7.07 to 1.
+20. **Pass** · Graphite on orange gives 6.46 to 1.
 21. **Pass** · White on graphite gives 11.13 to 1 at rest and 8.53 to 1 on hover.
 22. **Pass** · Blue is used consistently for information and the selected tab.
-23. **Pass** · The #EFF2FF body separates the illustrated section from the adjacent facts.
+23. **Pass** · The #E9EEFF body separates the illustrated section from the adjacent facts.
 24. **Pass** · Grayscale retains the selected underline, labels and exact chart values.
 
 ## 05 · Button construction — Duolingo
@@ -59,7 +59,7 @@ Compared with e6caf27. Numbers match [the checklist](DESIGN-60.md). Local Chromi
 
 ## 07 · Type and numerical hierarchy — Linus Prep
 
-37. **Pass** · Instrument Sans headings and Geist controls retained. Measured Geist 650 for buttons.
+37. **Pass** · DM Sans confirmed on title, tabs, section headings and controls at all four widths.
 38. **Pass** · MIT long-name test wraps before the logo at the narrowest width.
 39. **Pass** · Checked caption alignment on narrow MIT and Purdue views.
 40. **Pass** · Dollar signs, percentage and SAT range remain together on the sample screens.

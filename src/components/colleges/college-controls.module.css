@@ -1,8 +1,24 @@
+.detail {
+  --font-heading: var(--detail-face), sans-serif;
+  --font-sans: var(--detail-face), sans-serif;
+  font-family: var(--font-sans);
+}
+.detail :global(.font-heading) { font-family: var(--font-heading); }
+.detail h2 { text-wrap: balance; }
+.detail [role="tab"] { scroll-margin-top: 80px; }
+.detail :is(a, button, summary, [role="tabpanel"]):focus-visible {
+  outline: 3px solid #4559d9;
+  outline-offset: 3px;
+}
+.detail [aria-label="At a glance"] :focus-visible {
+  outline-color: #aac1ff;
+  outline-offset: 5px;
+}
 /* The sides of a key are solid, so a press shortens its edge by the travel distance. */
 .key {
-  --face: #ff863e;
-  --edge: #cb5419;
-  --hover: #ff9957;
+  --face: #ff7829;
+  --edge: #c94b0a;
+  --hover: #ff914c;
   --label: #1c1c1e;
   --travel: 0px;
   color: var(--label) !important;
@@ -46,8 +62,8 @@
   border-radius: 22px 22px 0 0;
   margin: -20px -20px 0;
   padding-left: 20px;
-  background: #e4eaff;
-  color: #162451;
+  background: #e9eeff;
+  color: #172039;
 }
 .banner h2 { color: inherit; padding-block: 14px; }
 .object {
@@ -69,9 +85,9 @@
   content: "";
   position: absolute;
   z-index: -1;
-  width: 130%;
-  height: 23%;
-  background: #ffffff78;
+  width: 108%;
+  height: 16%;
+  background: #ffffff55;
   filter: blur(9px);
   transform: rotate(-35deg);
 }
@@ -81,7 +97,7 @@
 }
 @container (min-width: 355px) {
   .banner h2 { font-size: clamp(22px,5.7cqw,26px); }
-  .object { min-height: 136px; }
+  .object { min-height: 124px; }
   .object > svg:last-child { width: min(30cqw,112px); }
 }
 @media (prefers-reduced-motion: no-preference) {

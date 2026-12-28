@@ -88,7 +88,7 @@ export function CollegeHero({
   return (
     <section
       aria-label="At a glance"
-      className="relative rounded-[24px] bg-[#1c1c1e] p-4 @sm:p-6 text-white @3xl:grid @3xl:grid-cols-[minmax(0,1fr)_auto_minmax(170px,22%)] @3xl:items-center @3xl:gap-7 @3xl:p-8"
+      className="relative rounded-[24px] bg-[#1c1c1e] p-4 @sm:p-6 text-white @3xl:grid @3xl:grid-cols-[auto_minmax(0,1fr)_minmax(170px,22%)] @3xl:items-center @3xl:gap-7 @3xl:p-8"
     >
       <div className="min-w-0">
         <div className="flex items-start justify-between gap-4 @3xl:block">
@@ -96,7 +96,7 @@ export function CollegeHero({
             {fitLabel ? (
               <p className="mb-1.5 text-sm font-medium text-[#d1d1d6]">{fitLabel}</p>
             ) : null}
-            <h1 className="text-balance break-words font-heading text-[clamp(23px,calc(14cqw_-_16px),28px)] font-[600] leading-[1.12] tracking-[-0.025em] @3xl:text-[40px] @3xl:leading-[1.06]">
+            <h1 className="text-balance break-words font-heading text-[clamp(23px,calc(14cqw_-_16px),28px)] font-[680] leading-[1.12] tracking-[-0.04em] @3xl:text-[40px] @3xl:leading-[1.06]">
               {college.name}
             </h1>
           </div>
@@ -113,7 +113,7 @@ export function CollegeHero({
                 addLabel="Add to list"
                 onAdd={onToggle}
                 onRemove={onToggle}
-                className={cn("!h-11 px-4 @3xl:px-5", started ? clear : filled, onList && "min-w-[108px] @3xl:min-w-[124px]")}
+                className={cn("!h-11 px-4 @3xl:px-5", started ? clear : filled, onList && "min-w-[110px] @3xl:min-w-[126px]")}
               />
               {applicationId ? (
                 <Button asChild className={cn("!h-11 px-4", filled)}>
@@ -142,15 +142,15 @@ export function CollegeHero({
         </div>
       </div>
 
-      <LogoTile className="rounded-[36px] p-4 @max-3xl:hidden">
-        <Mark college={mark} size={104} />
+      <LogoTile className="order-first rounded-[30px] p-4 @max-3xl:hidden">
+        <Mark college={mark} size={90} />
       </LogoTile>
 
-      <dl className="mt-4 flex justify-between gap-2 pt-1 @3xl:border-white/15 @3xl:mt-0 @3xl:flex-col @3xl:justify-start @3xl:gap-4 @3xl:border-l @3xl:border-t-0 @3xl:py-1 @3xl:pl-6">
+      <dl className="mt-5 flex justify-between gap-2 border-t border-white/15 pt-4 @3xl:border-white/15 @3xl:mt-0 @3xl:flex-col @3xl:justify-start @3xl:gap-4 @3xl:border-l @3xl:border-t-0 @3xl:py-1 @3xl:pl-6">
         {facts.map(([value, label]) => (
           <div key={label} className={cn("flex min-w-0 flex-col-reverse", label !== "Location" && "shrink-0")}>
             <dt className="mt-0.5 text-[13px] text-[#c8c8ce] @3xl:text-sm">{label}</dt>
-            <dd className="font-heading text-[clamp(15px,4.5cqw,19px)] text-balance break-words font-[550] leading-[1.2] tracking-[-0.02em] @3xl:text-[22px]">
+            <dd className="font-heading text-[clamp(15px,4.5cqw,19px)] text-balance break-words font-[620] leading-[1.2] tracking-[-0.02em] @3xl:text-[22px]">
               {value}
             </dd>
           </div>

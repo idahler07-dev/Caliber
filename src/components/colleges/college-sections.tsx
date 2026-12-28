@@ -23,21 +23,40 @@ const range = (a: number | null | undefined, b: number | null | undefined) => (a
 const row = (label: string, value: React.ReactNode): Row | null => (value == null || value === "" ? null : [label, value]);
 const any = (rows: (Row | null)[]) => rows.some(Boolean);
 
-function Panel({ title, note, className, children, illustration, action }: { illustration?: React.ReactNode; action?: React.ReactNode; title: string; note?: string; className?: string; children?: React.ReactNode }) {
+function Panel({ title, note, className, children, illustration, action }: { illustration?: "application" | "cost" | "catalog"; action?: React.ReactNode; title: string; note?: string; className?: string; children?: React.ReactNode }) {
   return (
     <section className={cn(CARD, "min-w-0 p-5 @3xl:p-7", className)}>
       <div className={cn("flex items-center justify-between gap-3", illustration && styles.banner, action && "flex-wrap gap-y-1")}>
-        <h2 className="relative z-[1] font-heading text-balance text-[22px] leading-[1.14] font-[600] tracking-[-0.025em] text-ink @3xl:text-[26px]">{title}</h2>
+        <h2 className="relative z-[1] font-heading text-balance text-[22px] leading-[1.14] font-[680] tracking-[-0.024em] text-ink @3xl:text-[26px]">{title}</h2>
         {action}
         {illustration ? (
           <div aria-hidden="true" className={styles.object}>
             <svg viewBox="0 0 228 144" preserveAspectRatio="none" className={styles.ribbon}>
-              <path fill="#cfdaff" d="M0 144C76 144 66 22 172 0H228V144Z" />
-              <path fill="#91abff" d="M35 144C135 131 102 35 228 14V144Z" />
-              <path fill="#6379ed" d="M80 144C160 130 173 77 228 66V144Z" />
-              <path fill="none" stroke="white" strokeOpacity=".75" strokeWidth="2" d="M9 144C117 121 89 17 210 0" />
+              {illustration === "application" ? (
+                <>
+                  <path fill="#ccd8ff" d="M0 144 136 0h92v144Z"/>
+                  <path fill="#b2c5ff" d="M42 144 178 0h50v144Z"/>
+                  <path fill="#809df8" d="M116 144 228 25v119Z"/>
+                  <path stroke="white" strokeOpacity=".85" strokeWidth="2" d="M23 144 159 0"/>
+                </>
+              ) : illustration === "cost" ? (
+                <>
+                  <path fill="#cfdbff" d="M0 144Q52 136 85 83T228 2v142Z"/>
+                  <path fill="#afc4ff" d="M50 144C130 126 104 46 228 24v120Z"/>
+                  <path fill="#7795f2" d="M105 144C172 128 177 84 228 61v83Z"/>
+                  <path stroke="white" strokeWidth="2" fill="none" d="M24 144C110 121 79 32 228 11"/>
+                </>
+              ) : (
+                <>
+                  <path fill="#cdd9ff" d="M18 144a140 140 0 0 1 210-121v121Z"/>
+                  <path fill="#b0c3ff" d="M52 144a106 106 0 0 1 176-80v80Z"/>
+                  <path fill="#849ff7" d="M93 144a66 66 0 0 1 135 0Z"/>
+                  <path stroke="white" strokeWidth="2" fill="none" d="M36 144A122 122 0 0 1 228 44"/>
+                </>
+              )}
+              <path fill="#e9eeff" d="M0 125C60 109 118 170 228 107V144H0Z" />
             </svg>
-            {illustration}
+            <CollegePaper kind={illustration} />
           </div>
         ) : null}
       </div>
@@ -62,7 +81,7 @@ function Unlisted({ title, site }: { title: string; site: string | null }) {
   );
 }
 
-const TILES = "empty:hidden divide-y divide-[#d8def4]";
+const TILES = "empty:hidden divide-y divide-[#d0d8ef]";
 const PAIR = "grid gap-5 empty:hidden @min-[620px]:grid-cols-2 @3xl:gap-8 [&>:only-child]:col-span-full [&:has(ul:empty)>*]:col-span-full";
 
 /* ---------------------------------------------------------------- Applying */
@@ -103,7 +122,7 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
     <div className="flex flex-col gap-6">
       <div className={PAIR}>
         {policy || r ? (
-          <Panel title="What they ask for" illustration={<CollegePaper kind="application" />} className="[&:has(ul:empty)]:hidden">
+          <Panel title="What they ask for" illustration="application" className="[&:has(ul:empty)]:hidden">
             <ul aria-label="What they ask for" className={TILES}>
               {policy ? <FactTile value={policy === "REQUIRED" ? "Needed" : policy === "TEST_BLIND" ? "Not used" : "Optional"} label="SAT or ACT" /> : null}
               {essays ? <FactTile value={essays} label={essays === 1 ? "Essay" : "Essays"} /> : null}
@@ -115,7 +134,7 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
           </Panel>
         ) : null}
         {english.length ? (
-          <Panel className="bg-transparent px-1 py-2 @min-[620px]:pt-10 @3xl:px-2 @3xl:pt-[53px]" title="Minimum English scores" note={r?.englishWaiverAvailable ? "A waiver may be available." : "Choose one accepted test."}>
+          <Panel className="bg-transparent px-1 py-2 @min-[620px]:pt-10 @3xl:px-2 @3xl:pt-[47px]" title="Minimum English scores" note={r?.englishWaiverAvailable ? "A waiver may be available." : "Choose one accepted test."}>
             <ul className="flex flex-col gap-6 @3xl:gap-10">
               {english.map((t) => (
                 <li key={t.name}>
@@ -126,7 +145,7 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
                     </span>
                   </p>
                   <span className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-[#e8eafa]" aria-hidden="true">
-                    <span className="rounded-full bg-[#4659db]" style={{ width: `${(t.min / t.top) * 100}%` }} />
+                    <span className="rounded-full bg-[#4559d9]" style={{ width: `${(t.min / t.top) * 100}%` }} />
                   </span>
                 </li>
               ))}
@@ -242,7 +261,7 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
       {total != null || calc ? (
         <section className={cn(CARD, "grid items-center", total != null && (aid || calc) && "@3xl:grid-cols-[1.12fr_1fr]")}>
           <Panel
-            illustration={<CollegePaper kind="cost" />}
+            illustration="cost"
             title={tuitionOnly ? "Annual tuition" : total != null ? "Annual cost before aid" : "Estimate your cost"}
             note={tuitionOnly ? "Living costs are not included." : undefined}
           >
@@ -263,7 +282,7 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
                           <dt className="flex items-center gap-1.5 text-sm text-ink-2">
                             <span aria-hidden="true" className={cn("h-2 w-3 rounded-sm", tone)} />{label}
                           </dt>
-                          <dd className="mt-1 font-heading text-xl font-[600] tracking-tight tabular-nums">{formatUsd(amount)}</dd>
+                          <dd className="mt-1 font-heading text-xl font-[680] tracking-tight tabular-nums">{formatUsd(amount)}</dd>
                         </div>
                       ))}
                     </dl>
@@ -359,7 +378,7 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
     <div className="flex flex-col gap-4">
       <div className={PAIR}>
         <section className="px-1 pt-2 @min-[620px]:pt-0 @3xl:px-2 has-[ul:empty]:hidden">
-          <h2 className="flex items-center font-heading text-[22px] font-[600] tracking-tight @min-[620px]:min-h-[108px] @3xl:min-h-[136px] @3xl:text-[26px]">Life there</h2>
+          <h2 className="flex items-center font-heading text-[22px] font-[680] tracking-tight @min-[620px]:min-h-[108px] @3xl:min-h-[124px] @3xl:text-[26px]">Life there</h2>
           <ul aria-label="Life there" className={cn(TILES, "mt-3 [&_li>p:first-child]:text-[19px] [&_li]:min-h-[52px]")}>
             {finish != null ? <FactTile value={pct(finish)} label="Graduate within six years" /> : null}
             {stay != null ? <FactTile value={pct(stay)} label="Return for year two" /> : null}
@@ -371,10 +390,10 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
         </section>
 
         {majors.length ? (
-          <Panel title="Popular majors" illustration={<CollegePaper kind="catalog" />}>
+          <Panel title="Popular majors" illustration="catalog">
             <ul>
               {majors.map((m) => (
-                <li key={m} className="flex min-h-[52px] items-center justify-between gap-2 border-b border-[#d8def4] py-2 text-[16px] font-medium last:border-0">
+                <li key={m} className="flex min-h-[52px] items-center justify-between gap-2 border-b border-[#d0d8ef] py-2 text-[16px] font-[560] last:border-0">
                   <span className="min-w-0 break-words">{m}</span>
                   {mine(m) ? <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#3144bd]">Your major</span> : null}
                 </li>
