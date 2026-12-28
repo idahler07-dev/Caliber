@@ -23,12 +23,23 @@ const range = (a: number | null | undefined, b: number | null | undefined) => (a
 const row = (label: string, value: React.ReactNode): Row | null => (value == null || value === "" ? null : [label, value]);
 const any = (rows: (Row | null)[]) => rows.some(Boolean);
 
-function Panel({ title, note, className, children, illustration }: { illustration?: React.ReactNode; title: string; note?: string; className?: string; children?: React.ReactNode }) {
+function Panel({ title, note, className, children, illustration, action }: { illustration?: React.ReactNode; action?: React.ReactNode; title: string; note?: string; className?: string; children?: React.ReactNode }) {
   return (
     <section className={cn(CARD, "min-w-0 p-5 @3xl:p-7", className)}>
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-heading text-balance text-[22px] leading-[1.14] font-[600] tracking-[-0.025em] text-ink @3xl:text-[26px]">{title}</h2>
-        {illustration}
+      <div className={cn("flex items-center justify-between gap-3", illustration && styles.banner, action && "flex-wrap gap-y-1")}>
+        <h2 className="relative z-[1] font-heading text-balance text-[22px] leading-[1.14] font-[600] tracking-[-0.025em] text-ink @3xl:text-[26px]">{title}</h2>
+        {action}
+        {illustration ? (
+          <div aria-hidden="true" className={styles.object}>
+            <svg viewBox="0 0 228 144" preserveAspectRatio="none" className={styles.ribbon}>
+              <path fill="#cfdaff" d="M0 144C76 144 66 22 172 0H228V144Z" />
+              <path fill="#91abff" d="M35 144C135 131 102 35 228 14V144Z" />
+              <path fill="#6379ed" d="M80 144C160 130 173 77 228 66V144Z" />
+              <path fill="none" stroke="white" strokeOpacity=".75" strokeWidth="2" d="M9 144C117 121 89 17 210 0" />
+            </svg>
+            {illustration}
+          </div>
+        ) : null}
       </div>
       {note ? <p className="mt-2 text-[14px] leading-5 text-ink-muted">{note}</p> : null}
       {children ? <div className="mt-3">{children}</div> : null}
@@ -104,8 +115,8 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
           </Panel>
         ) : null}
         {english.length ? (
-          <Panel className="bg-transparent px-1 py-2 @min-[620px]:pt-11 @3xl:px-2 @3xl:pt-14" title="Minimum English scores" note={r?.englishWaiverAvailable ? "A waiver may be available." : "Choose one accepted test."}>
-            <ul className="flex flex-col gap-5 @3xl:gap-7">
+          <Panel className="bg-transparent px-1 py-2 @min-[620px]:pt-10 @3xl:px-2 @3xl:pt-[53px]" title="Minimum English scores" note={r?.englishWaiverAvailable ? "A waiver may be available." : "Choose one accepted test."}>
+            <ul className="flex flex-col gap-6 @3xl:gap-10">
               {english.map((t) => (
                 <li key={t.name}>
                   <p className="flex items-baseline justify-between text-[16px] leading-6 text-ink">
@@ -124,7 +135,11 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
         ) : null}
       </div>
       {tips.length ? (
-        <Panel title="Refine your fit estimate" className="bg-[#f5f6fa]">
+        <Panel title="Refine your fit estimate" className="bg-[#f5f6fa]" action={(
+          <Link href="/profile" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#3144bd] hover:underline">
+            Update profile <ArrowRight aria-hidden="true" className="size-[18px] stroke-2" />
+          </Link>
+        )}>
           <ol className="grid gap-4 @3xl:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] @3xl:gap-7">
             {tips.map((tip, i) => (
               <li key={tip} className="flex gap-3 text-[16px] leading-6 text-ink">
@@ -135,9 +150,6 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
               </li>
             ))}
           </ol>
-          <Link href="/profile" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#3144bd] hover:underline">
-            Update profile <ArrowRight aria-hidden="true" className="size-[18px] stroke-2" />
-          </Link>
         </Panel>
       ) : null}
 
@@ -228,15 +240,15 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
   return (
     <div className="flex flex-col gap-4">
       {total != null || calc ? (
-        <Panel
-          illustration={<CollegePaper kind="cost" />}
-          title={tuitionOnly ? "Annual tuition" : total != null ? "Annual cost before aid" : "Estimate your cost"}
-          note={tuitionOnly ? "Living costs are not included." : undefined}
-        >
-          <div className={cn("grid gap-5", total != null && (aid || calc) && "@3xl:grid-cols-[1.2fr_1fr] @3xl:gap-10")}>
+        <section className={cn(CARD, "grid items-center", total != null && (aid || calc) && "@3xl:grid-cols-[1.12fr_1fr]")}>
+          <Panel
+            illustration={<CollegePaper kind="cost" />}
+            title={tuitionOnly ? "Annual tuition" : total != null ? "Annual cost before aid" : "Estimate your cost"}
+            note={tuitionOnly ? "Living costs are not included." : undefined}
+          >
             {total != null ? (
-              <div className="min-w-0">
-                <p className="font-heading text-[28px] font-[550] leading-none tracking-tight tabular-nums @3xl:text-[32px]">{formatUsd(total)}</p>
+              <div className="min-w-0 pt-2">
+                <p className="font-heading text-[26px] font-[550] leading-none tracking-tight tabular-nums @3xl:text-[32px]">{formatUsd(total)}</p>
                 {breakdown ? (
                   <>
                     <div aria-hidden="true" className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-[#6578ec]">
@@ -259,31 +271,31 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
                 ) : null}
               </div>
             ) : null}
-            {aid || calc ? (
-              <div className={cn("min-w-0", total != null && "border-t border-[#d8dae0] pt-5 @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-8")}>
-                {aid && pay != null ? (
-                  <dl className="grid gap-3 tabular-nums">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
-                      <dt className="text-ink-2">Average aid</dt>
-                      <dd className="text-base font-medium text-ink">−{formatUsd(aid)}</dd>
-                    </div>
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                      <dt className="text-sm font-semibold">{tuitionOnly ? "Est. tuition after aid" : "Est. cost after aid"}</dt>
-                      <dd className="font-heading text-[clamp(24px,8cqw,36px)] leading-tight font-[650] tracking-tight">{formatUsd(pay)}</dd>
-                    </div>
-                  </dl>
-                ) : null}
-                {calc ? (
-                  <Button asChild variant="secondary" className={cn(styles.key, "min-h-11 w-full mb-1", aid && "mt-4")}>
-                    <a href={calc} target="_blank" rel="noopener noreferrer">
-                      Net price calculator <ExternalLink aria-hidden="true" className="size-[18px] stroke-2" />
-                    </a>
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        </Panel>
+          </Panel>
+          {aid || calc ? (
+            <div className={cn("min-w-0 mx-5 pb-5 @3xl:mx-7 @3xl:pb-7", total != null && "border-t border-[#cdd6f4] pt-5 @3xl:border-t-0 @3xl:pt-7")}>
+              {aid && pay != null ? (
+                <dl className="grid gap-3 tabular-nums @3xl:gap-5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm @3xl:text-base @3xl:border-b @3xl:border-[#cdd6f4] @3xl:pb-5">
+                    <dt className="text-ink-2">Average aid</dt>
+                    <dd className="text-base font-medium text-ink">−{formatUsd(aid)}</dd>
+                  </div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                    <dt className="text-sm font-semibold @3xl:text-base">{tuitionOnly ? "Est. tuition after aid" : "Est. cost after aid"}</dt>
+                    <dd className="font-heading text-[clamp(26px,8.5cqw,38px)] leading-tight font-[650] tracking-tight">{formatUsd(pay)}</dd>
+                  </div>
+                </dl>
+              ) : null}
+              {calc ? (
+                <Button asChild variant="secondary" className={cn(styles.key, "min-h-11 w-full mb-1", aid && "mt-4 @3xl:mt-6")}>
+                  <a href={calc} target="_blank" rel="noopener noreferrer">
+                    Net price calculator <ExternalLink aria-hidden="true" className="size-[18px] stroke-2" />
+                  </a>
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
       ) : null}
 
       {rent != null || a?.meritAidIntl || recipients || forms.length ? (
@@ -346,9 +358,9 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
   return (
     <div className="flex flex-col gap-4">
       <div className={PAIR}>
-        <section className="px-1 pt-2 @min-[620px]:pt-11 @3xl:px-2 @3xl:pt-14 has-[ul:empty]:hidden">
-          <h2 className="font-heading text-[22px] font-[600] tracking-tight @3xl:text-[26px]">Life there</h2>
-          <ul aria-label="Life there" className={cn(TILES, "mt-3")}>
+        <section className="px-1 pt-2 @min-[620px]:pt-0 @3xl:px-2 has-[ul:empty]:hidden">
+          <h2 className="flex items-center font-heading text-[22px] font-[600] tracking-tight @min-[620px]:min-h-[108px] @3xl:min-h-[136px] @3xl:text-[26px]">Life there</h2>
+          <ul aria-label="Life there" className={cn(TILES, "mt-3 [&_li>p:first-child]:text-[19px] [&_li]:min-h-[52px]")}>
             {finish != null ? <FactTile value={pct(finish)} label="Graduate within six years" /> : null}
             {stay != null ? <FactTile value={pct(stay)} label="Return for year two" /> : null}
             {intl != null ? <FactTile value={pct(intl)} label="International students" /> : null}
@@ -360,9 +372,9 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
 
         {majors.length ? (
           <Panel title="Popular majors" illustration={<CollegePaper kind="catalog" />}>
-            <ul className="-my-2">
+            <ul>
               {majors.map((m) => (
-                <li key={m} className="flex min-h-11 items-center justify-between gap-2 border-b border-[#d8def4] py-2 text-[16px] font-medium last:border-0">
+                <li key={m} className="flex min-h-[52px] items-center justify-between gap-2 border-b border-[#d8def4] py-2 text-[16px] font-medium last:border-0">
                   <span className="min-w-0 break-words">{m}</span>
                   {mine(m) ? <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#3144bd]">Your major</span> : null}
                 </li>

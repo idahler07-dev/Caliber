@@ -10,7 +10,7 @@ Reviewed [OnePrep](https://oneprep.xyz/), [Linus Prep](https://linusprep.com/) a
 
 Amherst review covered all three tabs at 320, 390, 768 and 1440 px. Keyboard selection followed focus, no document overflow appeared, and axe reported no violations in main. Hero faces measure 44 px. Primary label contrast is 7.07 to 1 and secondary is 11.13 to 1. The 320 px hero stacks the actions. At 390 px the unsaved pair shares a row.
 
-Pending owner review. The checklist is a standard, not a claim that all states were inspected. Further review should include missing data, authenticated saved states and real device checks. Copy proposals only include “Sign in to save” for signed-out visitors and “Start checklist” if the action only starts tracking. No product label changes.
+See the [current 60-point audit](AUDIT-60.md). Each illustrated heading uses a cobalt sweep. Only the heading art moves on entry. A receipt replaces the printer, and the application and course catalog artwork now fits each panel independently. Added and Remove share a minimum width to prevent a focus shift. Saved, existing and missing states used local fixtures. The signed-out label still leaves sign-in implicit. Pending owner review.
 
 ## College detail
 

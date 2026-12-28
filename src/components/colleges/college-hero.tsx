@@ -113,7 +113,7 @@ export function CollegeHero({
                 addLabel="Add to list"
                 onAdd={onToggle}
                 onRemove={onToggle}
-                className={cn("!h-11 px-4 @3xl:px-5", started ? clear : filled)}
+                className={cn("!h-11 px-4 @3xl:px-5", started ? clear : filled, onList && "min-w-[108px] @3xl:min-w-[124px]")}
               />
               {applicationId ? (
                 <Button asChild className={cn("!h-11 px-4", filled)}>

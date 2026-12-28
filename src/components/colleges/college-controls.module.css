@@ -37,3 +37,60 @@
 @media (prefers-reduced-motion: reduce) {
   .key, .key:active:not(:disabled) { transition: none !important; translate: none; }
 }
+
+/* Keep the artwork inside the title strip, independent of the data below. */
+.banner {
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+  margin: -20px -20px 0;
+  padding-left: 20px;
+  background: #e4eaff;
+  color: #162451;
+}
+.banner h2 { color: inherit; padding-block: 14px; }
+.object {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42cqw;
+  min-height: 108px;
+  flex: none;
+}
+.ribbon {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 100%;
+  width: 124%;
+  z-index: -2;
+}
+.object::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 130%;
+  height: 23%;
+  background: #ffffff78;
+  filter: blur(9px);
+  transform: rotate(-35deg);
+}
+.object > svg:last-child { width: clamp(78px, 29cqw, 112px); }
+@container (min-width: 768px) {
+  .banner { margin: -28px -28px 0; padding-left: 28px; }
+}
+@container (min-width: 355px) {
+  .banner h2 { font-size: clamp(22px,5.7cqw,26px); }
+  .object { min-height: 136px; }
+  .object > svg:last-child { width: min(30cqw,112px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .object > svg:last-child { animation: arrive 400ms cubic-bezier(.2,.8,.25,1) both; }
+  .ribbon { animation: unfurl 480ms cubic-bezier(.2,.8,.25,1) both; }
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translate(7px,6px) rotate(4deg); }
+}
+@keyframes unfurl {
+  from { opacity: .35; transform: translateX(22px); }
+}
