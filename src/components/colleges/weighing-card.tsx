@@ -1,4 +1,3 @@
-import { CARD } from "./college-visuals";
 import { getC7Weighting } from "@/lib/admissions/cds-c7";
 import { cn } from "@/lib/utils";
 
@@ -38,15 +37,15 @@ function Bars({ on }: { on: number }) {
 
 /*
  * "How applications are weighed": the college's own Common Data Set, Section C7 (issue #56, A3).
- * Size and colour carry the ranking: what matters most is a filled tile, what doesn't is grey text.
+ * Text weight and the labeled bars carry the ranking.
  * Without a verified row it isn't shown. Roles are written out because the phone stacks the rows.
  */
 export function WeighingCard({ slug, name }: { slug: string; name?: string | null }) {
   const c7 = getC7Weighting(slug, undefined, name);
   if (!c7) return null;
   return (
-    <section className={cn(CARD, "p-4 @3xl:p-7")}>
-      <h2 className="font-heading text-[20px] leading-7 font-[650] tracking-[-0.02em] text-ink">How applications are weighed</h2>
+    <section className="px-1 py-3 @3xl:px-2">
+      <h2 className="font-heading text-[22px] leading-[1.14] font-[600] tracking-tight @3xl:text-[26px] text-ink">How applications are weighed</h2>
       <table role="table" className="mt-5 block w-full text-left">
         <thead className="sr-only">
           <tr>
@@ -54,42 +53,26 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
             <th scope="col">Factors</th>
           </tr>
         </thead>
-        <tbody role="rowgroup" className="flex flex-col gap-6">
+        <tbody role="rowgroup" className="flex flex-col divide-y divide-[#e5e5e8]">
           {c7.byLevel.filter((g) => g.factors.length).map((group) => {
             const level = LEVEL[group.level] ?? 0;
             return (
-              <tr role="row" key={group.level} className="flex flex-col gap-3 @3xl:flex-row @3xl:gap-6">
+              <tr role="row" key={group.level} className="flex flex-col gap-2 py-4 @3xl:flex-row @3xl:gap-8">
                 <th
                   role="rowheader"
                   scope="row"
-                  className={cn("flex shrink-0 items-center gap-3 text-[16px] leading-6 font-semibold text-ink @3xl:w-40", level >= 2 && "@3xl:pt-3 @3xl:items-start")}
+                  className="flex shrink-0 items-center gap-3 text-[16px] leading-6 font-semibold text-ink @3xl:w-44 @3xl:items-start [&>span]:mt-0.5"
                 >
                   <Bars on={level} />
                   {group.label}
                 </th>
                 <td role="cell" className="block min-w-0 flex-1">
-                  <ul className={cn(level >= 2 ? "grid grid-cols-2 gap-2 @3xl:grid-cols-[repeat(auto-fill,minmax(168px,1fr))]" : "flex flex-wrap gap-2", level === 0 && "gap-x-4 gap-y-1")}>
-                    {group.factors.map((f) => {
-                      const label = PLAIN[f.id] ?? f.label;
-                      if (level === 0) return <li key={f.id} className="text-[14px] leading-6 text-ink-muted">{label}</li>;
-                      if (level === 1)
-                        return (
-                          <li key={f.id} className="inline-flex items-center rounded-full bg-white px-4 py-2 shadow-[inset_0_0_0_1px_var(--line)] text-[14px] leading-5 text-ink">
-                            {label}
-                          </li>
-                        );
-                      return (
-                        <li
-                          key={f.id}
-                          className={cn(
-                            "flex min-h-14 items-center gap-2.5 rounded-[14px] px-3 py-3 text-[14px] @3xl:gap-3 @3xl:px-4 @3xl:text-[16px] leading-5 font-medium",
-                            level === 3 ? "bg-(--c-text) text-white [--on:#191816]" : "bg-(--c-tint) text-ink [--on:var(--c-tint)]",
-                          )}
-                        >
-                          {label}
-                        </li>
-                      );
-                    })}
+                  <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[15px] leading-6">
+                    {group.factors.map((f) => (
+                      <li key={f.id} className={cn("break-words", level === 3 ? "font-semibold text-ink" : level === 0 ? "text-ink-muted" : "text-ink-2")}>
+                        {PLAIN[f.id] ?? f.label}
+                      </li>
+                    ))}
                   </ul>
                 </td>
               </tr>

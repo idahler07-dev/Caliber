@@ -21,9 +21,9 @@ export const CARD = "rounded-[20px] bg-[#f6f6f8]";
 /** One fact in a shared card: the value big, then what it is. */
 export function FactTile({ value, label, className }: { value: React.ReactNode; label: React.ReactNode; className?: string }) {
   return (
-    <li className={cn("flex min-w-0 flex-row-reverse items-baseline justify-between gap-3 py-3 @3xl:block @3xl:py-2", className)}>
-      <p className="font-heading break-words text-right text-[16px] leading-[1.2] font-[550] @3xl:text-left tracking-[-0.02em] text-ink tabular-nums @3xl:text-[clamp(19px,2.3cqw,24px)]">{value}</p>
-      <p className="@3xl:mt-1.5 text-[15px] leading-5 text-ink-2 @3xl:text-[16px] @3xl:leading-6">{label}</p>
+    <li className={cn("flex min-w-0 flex-row-reverse items-baseline justify-between gap-3 py-3.5", className)}>
+      <p className="font-heading break-words text-right text-[16px] leading-[1.2] font-[550] tracking-[-0.02em] text-ink tabular-nums @3xl:text-lg">{value}</p>
+      <p className="text-[15px] leading-5 text-ink-2 @3xl:text-[16px] @3xl:leading-6">{label}</p>
     </li>
   );
 }
@@ -32,7 +32,7 @@ export function FactTile({ value, label, className }: { value: React.ReactNode; 
 export function More({ title, hint, children }: { title: string; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
     <details className="group">
-      <summary className="flex min-h-[72px] cursor-pointer list-none items-center gap-4 px-4 py-3 transition-colors duration-[var(--t-press)] hover:bg-[#eeeef1] @3xl:px-7 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-[72px] cursor-pointer list-none items-center gap-4 px-1 py-3 transition-colors duration-[var(--t-press)] hover:bg-[#eeeef1] @3xl:px-2 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1 @3xl:flex @3xl:items-baseline @3xl:justify-between @3xl:gap-6">
           <span className="block text-[16px] leading-6 font-semibold text-ink">{title}</span>
           {hint ? <span className="block text-pretty text-[14px] leading-5 text-ink-muted group-open:hidden">{hint}</span> : null}
@@ -48,7 +48,7 @@ export function More({ title, hint, children }: { title: string; hint?: React.Re
 export function MoreGroup({ label, children }: { label: string; children: React.ReactNode }) {
   if (!React.Children.toArray(children).length) return null;
   return (
-    <section aria-label={label} className={cn(CARD, "divide-y divide-[#e4e2dc] overflow-hidden")}>
+    <section aria-label={label} className="divide-y divide-[#e5e5e8] border-y border-[#e5e5e8]">
       {children}
     </section>
   );

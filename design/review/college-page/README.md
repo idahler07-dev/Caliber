@@ -41,3 +41,13 @@ The updated screenshots use twice the display resolution for zoom. Checked Apply
 ## Narrow screens
 
 At 320 px, [MIT](mit-320.png) now keeps Massachusetts together. [Purdue](purdue-320.png) wraps West Lafayette while keeping Public and Undergrads intact. The three captions share a baseline. Checked these schools, Drexel and Amherst at nine widths from 320 to 1440 px. The title keeps its previous size once the content width reaches 315 px.
+
+## Three-tab visual review
+
+The full-page captures above now show the graphite header and the complete active panel. The header, school mark, and Cal are unchanged. Each tab uses a single unboxed paper illustration. The two existing list labels “What they ask for” and “Life there” are now visible headings.
+
+- Applying pairs requirements with language scores. A folder identifies the requirements. Admission factors read as text grouped by importance.
+- Cost & aid uses a receipt and a larger after-aid amount. The chart keeps the exact tuition share.
+- Campus pairs outcomes with the bookmarked course catalog. At narrower widths the two sections stack.
+
+Reviewed the rendered layouts twice. Checked all three tabs for overflow and automated accessibility issues at 320, 390, 768 and 1440 px. Awaiting Daler’s review.

@@ -41,7 +41,7 @@ function Cell({ label, value, small, visual, children }: { label: string; value:
       <h2 className="text-sm @3xl:text-[16px] leading-5 font-medium text-[#56565c]">{label}</h2>
       <p
         className={cn(
-          "mt-0.5 flex min-h-9 items-end leading-[1.15] font-heading font-[600] tracking-[-0.025em] break-words text-ink tabular-nums @3xl:min-h-12",
+          "mt-0.5 flex min-h-9 items-end leading-[1.15] font-heading font-[600] tracking-[-0.025em] break-words text-ink tabular-nums @3xl:min-h-10",
           small ? "text-[clamp(18px,6.4cqw,24px)] @3xl:text-[clamp(24px,3.2cqw,32px)]" : "text-[clamp(24px,8cqw,30px)] @3xl:text-[36px]",
         )}
       >
