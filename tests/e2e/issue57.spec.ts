@@ -43,11 +43,26 @@ test.describe("free tools", () => {
     expect(await serious(page)).toEqual([]);
   });
 
+  test("round checker waits for a pair and clears inherited restrictions", async ({ page }) => {
+    await page.goto("/tools/round-checker");
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
+    const college = page.getByLabel("College 1", { exact: true });
+    await expect(page.getByLabel("College 2", { exact: true })).toHaveCount(0);
+    await expect(college).toHaveCount(1);
+    await college.fill("Georgetown University");
+    await expect(page.getByTestId("round-result")).toContainText("One college");
+    await expect(page.getByRole("checkbox", { name: "Restrictive" })).toBeChecked();
+    await college.fill("My other college");
+    await expect(page.getByLabel("Round for college 1")).toHaveValue("RD");
+    await expect(page.getByRole("checkbox", { name: "Restrictive" })).toHaveCount(0);
+  });
+
   test("essay grader scores a draft and never sends it", async ({ page }) => {
     const sent: string[] = [];
     page.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
     await page.goto("/tools/essay-grader");
     await expect(page.getByTestId("rubric-total")).toHaveText("—");
+    await expect(page.getByTestId("rubric-parts")).toHaveCount(0);
     const text = Array.from({ length: 8 }, (_, i) => `On day ${i + 1} in Samarkand I realized my grandmother kept every receipt, and I learned why she counted each one twice.`).join("\n\n");
     await page.getByLabel("Draft", { exact: true }).fill(text);
     await expect(page.getByTestId("rubric-total")).not.toHaveText("—");
