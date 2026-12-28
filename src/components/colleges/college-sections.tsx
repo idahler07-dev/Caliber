@@ -2,7 +2,7 @@ import styles from "./college-controls.module.css";
 import { CollegePaper } from "./college-paper";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, ExternalLink } from "@/components/ui/icons";
+import { ArrowRight, ExternalLink } from "./college-icons";
 import { formatUsd } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { collegeCost, NOT_ENOUGH } from "./college-answers";
@@ -25,37 +25,12 @@ const any = (rows: (Row | null)[]) => rows.some(Boolean);
 
 function Panel({ title, note, className, children, illustration, action }: { illustration?: "application" | "cost" | "catalog"; action?: React.ReactNode; title: string; note?: string; className?: string; children?: React.ReactNode }) {
   return (
-    <section className={cn(CARD, "min-w-0 p-5 @3xl:p-7", className)}>
+    <section className={cn(CARD, "min-w-0 p-5 @3xl:p-7", illustration && styles.illustrated, className)}>
       <div className={cn("flex items-center justify-between gap-3", illustration && styles.banner, action && "flex-wrap gap-y-1")}>
         <h2 className="relative z-[1] font-heading text-balance text-[22px] leading-[1.14] font-[680] tracking-[-0.024em] text-ink @3xl:text-[26px]">{title}</h2>
         {action}
         {illustration ? (
           <div aria-hidden="true" className={styles.object}>
-            <svg viewBox="0 0 228 144" preserveAspectRatio="none" className={styles.ribbon}>
-              {illustration === "application" ? (
-                <>
-                  <path fill="#ccd8ff" d="M0 144 136 0h92v144Z"/>
-                  <path fill="#b2c5ff" d="M42 144 178 0h50v144Z"/>
-                  <path fill="#809df8" d="M116 144 228 25v119Z"/>
-                  <path stroke="white" strokeOpacity=".85" strokeWidth="2" d="M23 144 159 0"/>
-                </>
-              ) : illustration === "cost" ? (
-                <>
-                  <path fill="#cfdbff" d="M0 144Q52 136 85 83T228 2v142Z"/>
-                  <path fill="#afc4ff" d="M50 144C130 126 104 46 228 24v120Z"/>
-                  <path fill="#7795f2" d="M105 144C172 128 177 84 228 61v83Z"/>
-                  <path stroke="white" strokeWidth="2" fill="none" d="M24 144C110 121 79 32 228 11"/>
-                </>
-              ) : (
-                <>
-                  <path fill="#cdd9ff" d="M18 144a140 140 0 0 1 210-121v121Z"/>
-                  <path fill="#b0c3ff" d="M52 144a106 106 0 0 1 176-80v80Z"/>
-                  <path fill="#849ff7" d="M93 144a66 66 0 0 1 135 0Z"/>
-                  <path stroke="white" strokeWidth="2" fill="none" d="M36 144A122 122 0 0 1 228 44"/>
-                </>
-              )}
-              <path fill="#e9eeff" d="M0 125C60 109 118 170 228 107V144H0Z" />
-            </svg>
             <CollegePaper kind={illustration} />
           </div>
         ) : null}
@@ -81,7 +56,7 @@ function Unlisted({ title, site }: { title: string; site: string | null }) {
   );
 }
 
-const TILES = "empty:hidden divide-y divide-[#d0d8ef]";
+const TILES = "empty:hidden divide-y divide-[#e5e8f0]";
 const PAIR = "grid gap-5 empty:hidden @min-[620px]:grid-cols-2 @3xl:gap-8 [&>:only-child]:col-span-full [&:has(ul:empty)>*]:col-span-full";
 
 /* ---------------------------------------------------------------- Applying */
@@ -259,7 +234,7 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
   return (
     <div className="flex flex-col gap-4">
       {total != null || calc ? (
-        <section className={cn(CARD, "grid items-center", total != null && (aid || calc) && "@3xl:grid-cols-[1.12fr_1fr]")}>
+        <section className={cn(CARD, styles.invoice, "grid items-center", total != null && (aid || calc) && "@3xl:grid-cols-[1.12fr_1fr]")}>
           <Panel
             illustration="cost"
             title={tuitionOnly ? "Annual tuition" : total != null ? "Annual cost before aid" : "Estimate your cost"}
@@ -393,9 +368,9 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
           <Panel title="Popular majors" illustration="catalog">
             <ul>
               {majors.map((m) => (
-                <li key={m} className="flex min-h-[52px] items-center justify-between gap-2 border-b border-[#d0d8ef] py-2 text-[16px] font-[560] last:border-0">
+                <li key={m} className="flex min-h-[52px] items-center justify-between gap-2 border-b border-[#e5e8f0] py-2 text-[16px] font-[560] last:border-0">
                   <span className="min-w-0 break-words">{m}</span>
-                  {mine(m) ? <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#3144bd]">Your major</span> : null}
+                  {mine(m) ? <span className="shrink-0 rounded-full bg-[#e9eeff] px-2.5 py-1 text-xs font-semibold text-[#3144bd]">Your major</span> : null}
                 </li>
               ))}
             </ul>

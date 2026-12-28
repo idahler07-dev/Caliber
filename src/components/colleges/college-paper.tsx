@@ -1,75 +1,63 @@
-/** A single paper object beside each section heading. The printed details are decorative. */
+/** The white facts section is the foreground. It hides the base of each drawing. */
 export function CollegePaper({ kind }: { kind: "application" | "cost" | "catalog" }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 144 120"
-      className="shrink-0"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
+    <svg aria-hidden="true" viewBox="0 0 180 120" fill="none" strokeLinecap="round" strokeLinejoin="round">
       {kind === "application" ? (
-        <g transform="rotate(-8 72 60)">
-          <path fill="#253687" opacity=".19" d="M21 73h106l-4 25q-1 11-14 11H35q-14 0-14-12Z"/>
-          <path fill="#253687" d="M15 34q0-9 9-9h83q9 0 9 9v60q0 9-9 9H26q-9 0-9-9Z"/>
-          <rect x="15" y="22" width="101" height="78" rx="9" fill="#3448be"/>
-          <rect x="31" y="15" width="69" height="60" rx="5" fill="#bfccff" transform="rotate(-6 65 45)"/>
-          <g transform="rotate(6 72 40)">
-            <rect x="39" y="9" width="69" height="60" rx="5" fill="#ffffff"/>
-            <path fill="#dce4ff" d="M51 17h10q3 0 3 3v10q0 3-3 3H51q-3 0-3-3V20q0-3 3-3Z"/>
-            <path d="m50 24 5 5 10-12" stroke="#3348cb" strokeWidth="4" fill="none"/>
-            <path d="M73 21h24M73 29h14" stroke="#39416a" strokeWidth="4"/>
-            <path d="M49 40h36" stroke="#b9c7fa" strokeWidth="3"/>
-          </g>
-          <path fill="#94aaff" d="M18 49q0-8 8-8h24q5 0 8 5l3 5h61q8 0 7 8l-8 33q-2 9-11 9H27q-9 0-9-9Z"/>
-          <path fill="#4559d9" d="M18 52q0-8 8-8h24q4 0 7 5l1 2q2 4 7 4h56q8 0 6 8l-7 30q-2 8-10 8H27q-9 0-9-9Z"/>
-          <path fill="#5670ed" d="M27 44h23q4 0 7 5l1 2q2 4 7 4h27L52 101H27q-9 0-9-9V52q0-8 9-8"/>
-          <g transform="rotate(-28 85 71)">
-            <path fill="#263494" opacity=".6" d="M43 75 59 67h59q4 0 4 4v7q0 4-4 4H59Z"/>
-            <path fill="#ffddb3" d="M42 70 60 62v16Z"/>
-            <path fill="#222a4b" d="m42 70 8-3.6v7.2Z"/>
-            <path fill="#de5614" d="M60 62h54v16H60q-4-2 0-5-4-3 0-6-4-3 0-5"/>
-            <path fill="#ff7829" d="M60 62h54v11H60q-4-3 0-6-4-3 0-5"/>
-            <path fill="#ffb854" d="M60 62h54v5H60q-4-3 0-5"/>
-            <path fill="#ff7540" d="M116 62h7q5 0 5 5v6q0 5-5 5h-7Z"/>
-            <path fill="#eb5322" d="M116 73h12q0 5-5 5h-7Z"/>
-            <path fill="#ffffff" d="M109 62h8v16h-8z"/>
-            <path fill="#c2ceff" d="M109 73h8v5h-8z"/>
-          </g>
+        <g transform="rotate(9 90 75)">
+          <rect x="35" y="23" width="114" height="140" rx="16" fill="#24378f"/>
+          <rect x="30" y="20" width="114" height="140" rx="16" fill="#4559d9"/>
+          <rect x="40" y="32" width="94" height="128" rx="8" fill="#293da6"/>
+          <rect x="40" y="29" width="94" height="128" rx="8" fill="white"/>
+          <path fill="#cbd5ff" d="M57 30h60v7a7 7 0 0 1-7 7H64a7 7 0 0 1-7-7Z"/>
+          <path fill="#c94b0a" d="M57 27q0-7 7-7h46q7 0 7 7v7q0 6-6 6H63q-6 0-6-6Z"/>
+          <path fill="#ff7829" fillRule="evenodd" d="M57 25a7 7 0 0 1 7-7h11a12 12 0 0 1 24 0h11a7 7 0 0 1 7 7v5a6 6 0 0 1-6 6H63a6 6 0 0 1-6-6Zm25-7a5 5 0 1 0 10 0 5 5 0 1 0-10 0"/>
+          <path stroke="#ffb476" strokeWidth="3" d="M63 22h12m24 0h12"/>
+          <path stroke="#4559d9" strokeWidth="6" d="m53 62 6 6 12-15M53 89l6 6 12-15"/>
+          <path stroke="#28355f" strokeWidth="6" d="M83 62h34M83 89h24"/>
         </g>
       ) : kind === "cost" ? (
-        <g transform="rotate(9 72 60)">
-          <path fill="#1f368b" opacity=".18" d="M17 99q13 0 13-25V27h84v62q0 18-18 18H17Z"/>
-          <path fill="#283ba4" d="M32 23q0-6 6-6h67q11 0 11 12v62q0 10-10 10H32Z"/>
-          <path fill="#4559d9" d="M32 21q0-8 10-8h50l13-2q11 0 11 12v64q0 10-10 10H32Z"/>
-          <path fill="#bdcbff" d="M16 102q13-11 13-35V28q0-13 13-13h64q-13 0-13 13v42q0 25-12 36l-6-5-7 5-6-5-7 5-6-5-7 5-6-5-7 5-6-5-7 5Z"/>
-          <path fill="white" d="M15 102q13-12 13-39V24q0-13 13-13h64q-13 0-13 13v42q0 25-12 36l-6-5-7 5-6-5-7 5-6-5-7 5-6-5-7 5-6-5-7 5Z"/>
-          <path fill="#e8eeff" d="M15 102q11-11 13-32h64q-1 12-5 20H26Z"/>
-          <path d="M41 26h22" stroke="#4559d9" strokeWidth="6"/>
-          <path d="M40 43h21m11 0h5M40 56h14m18 0h5" stroke="#353d62" strokeWidth="4"/>
-          <path d="M39 70h40" stroke="#acbbe8" strokeWidth="2"/>
-          <path d="M48 81h23" stroke="#4559d9" strokeWidth="5"/>
-          <circle cx="107" cy="74" r="25" fill="#1f368b" opacity=".25"/>
-          <circle cx="105" cy="70" r="25" fill="#d85213"/>
-          <circle cx="105" cy="66" r="25" fill="#ff7829"/>
-          <circle cx="105" cy="66" r="20.5" fill="none" stroke="#ffc486" strokeWidth="2"/>
-          <path d="M112 58c-4-4-14-3-14 3 0 7 14 3 14 10 0 6-10 7-14 3m7-22v4m0 20v4" fill="none" stroke="#ffffff" strokeWidth="4.5"/>
+        <g>
+          <path fill="#253687" d="M19 64q0-11 13-14l102-23q13-3 14 10v95H19Z"/>
+          <path fill="#788ff4" d="M19 67q0-10 12-13l106-23v51H19Z"/>
+          <rect x="25" y="20" width="95" height="70" rx="8" transform="rotate(-12 75 49)" fill="#6379eb"/>
+          <path fill="#253687" d="M23 43 116 23l3 12-93 20Z"/>
+          <g transform="rotate(13 92 52)">
+            <rect x="43" y="19" width="109" height="68" rx="8" fill="#8e9fea"/>
+            <rect x="43" y="15" width="109" height="68" rx="8" fill="white"/>
+            <rect x="52" y="24" width="91" height="49" rx="5" fill="#dce4ff"/>
+            <circle cx="98" cy="48" r="17" fill="#8296ee"/>
+          </g>
+          <rect x="19" y="58" width="141" height="96" rx="16" fill="#253687"/>
+          <rect x="19" y="58" width="136" height="96" rx="16" fill="#4559d9"/>
+          <path fill="#647af0" d="M19 74q0-16 16-16h102L61 131H19Z"/>
+          <path stroke="#9eafff" strokeWidth="3" d="M24 68q4-7 13-7h99"/>
+          <rect x="111" y="81" width="53" height="34" rx="15" fill="#253687"/>
+          <rect x="111" y="77" width="53" height="33" rx="15" fill="#ff7829"/>
+          <circle cx="128" cy="95" r="7" fill="#cb4c12"/>
+          <circle cx="128" cy="93" r="7" fill="#fff4db"/>
+          <g transform="translate(-7 60)">
+            <path fill="#c94b0a" d="M22 39a29 29 0 1 0 58 0 29 29 0 1 0-58 0"/>
+            <circle cx="49" cy="35" r="29" fill="#ff862f"/>
+            <circle cx="49" cy="35" r="23" stroke="#ffc27f" strokeWidth="3"/>
+            <path stroke="white" strokeWidth="5" d="M57 26c-5-4-16-3-16 3 0 8 16 4 16 12 0 6-11 8-16 3m8-25v4m0 24v4"/>
+          </g>
         </g>
       ) : (
-        <g transform="rotate(-10 72 60)">
-          <path fill="#1f368b" opacity=".2" d="M15 43q-1-6 6-6h98q7 0 8 8l9 49q1 6-5 6H91q-12 0-15 6-8-6-19-6H28q-7 0-8-7Z"/>
-          <path fill="#253687" d="M9 37q-1-6 5-6h102q7 0 8 7l10 49q2 8-6 8H93q-10 0-14 4-5 4-10 0-5-4-15-4H24q-7 0-8-7Z"/>
-          <path fill="#4559d9" d="M9 33q-1-6 5-6h102q7 0 8 7l10 49q2 8-6 8H93q-10 0-14 4-5 4-10 0-5-4-15-4H24q-7 0-8-7Z"/>
-          <path fill="#acbdff" d="M16 28q27-7 49 7 21-14 50-7l10 56q-27-4-51 7-24-11-51-7Z"/>
-          <path d="M23 79q27-4 51 7 24-11 50-7" stroke="#f8faff" strokeWidth="2" fill="none"/>
-          <path fill="#ffffff" d="M15 19q31-9 49 7 21-14 50-7l10 56q-28-4-51 7-22-12-51-7Z"/>
-          <path fill="#dce4ff" d="M64 26q-2 24 9 56 2-33-9-56"/>
-          <path d="M26 28q12-3 26 1l3 16q-13-4-26-1Z" fill="#bfccff"/>
-          <path d="M29 44l6-11 7 6 4-5 9 11q-13-4-26-1Z" fill="#4559d9"/>
-          <path d="M31 53q13-3 25 2M32 63q10-3 19 0M77 33q7-4 15-4M79 46q7-4 15-4M81 59q6-3 15-4" fill="none" stroke="#39416a" strokeWidth="3.6"/>
-          <path fill="#253686" opacity=".22" d="m95 18 15-1 14 70-8-4-7 7Z"/>
-          <path fill="#ff7829" d="M91 17q7-2 15-1l13 68-8-5-7 8Z"/>
-          <path fill="#df5217" d="m102 74 15-1 2 11-8-5-7 8Z"/>
+        <g>
+          <rect x="19" y="31" width="40" height="106" rx="6" fill="#26398a"/>
+          <rect x="19" y="31" width="32" height="106" rx="6" fill="#4559d9"/>
+          <path stroke="#b5c5ff" strokeWidth="4" d="M24 45h22M24 51h22M24 102h22"/>
+          <rect x="59" y="8" width="47" height="129" rx="7" fill="#879ae9"/>
+          <rect x="59" y="8" width="39" height="129" rx="7" fill="white"/>
+          <path fill="#ff7829" d="M70 8h17v38l-8-6-9 6Z"/>
+          <path stroke="#4659d9" strokeWidth="5" d="M70 65h17m-17 10h17"/>
+          <g transform="rotate(-18 105 40)">
+            <rect x="104" y="32" width="40" height="116" rx="7" fill="#233687"/>
+            <rect x="104" y="32" width="33" height="116" rx="7" fill="#6078eb"/>
+            <path fill="#3048bb" d="M104 79h33v45h-33Z"/>
+            <path stroke="#e7ebff" strokeWidth="5" d="M112 48h17m-17 10h17"/>
+            <path fill="#ff9b4e" d="M104 91h33v10h-33Z"/>
+          </g>
         </g>
       )}
     </svg>

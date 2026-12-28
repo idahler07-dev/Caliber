@@ -3,7 +3,7 @@
 import Link from "next/link";
 import * as React from "react";
 
-import { ExternalLink } from "@/components/ui/icons";
+import { ExternalLink } from "./college-icons";
 import { AffordabilityBadge } from "@/components/ui/states";
 import { formatUsd, policyGivesAid, yearlyCost } from "@/lib/money";
 import { cn } from "@/lib/utils";

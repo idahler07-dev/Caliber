@@ -8,7 +8,7 @@ import * as React from "react";
 
 import { AddRemoveButton } from "@/components/ui/add-remove-button";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Plus } from "@/components/ui/icons";
+import { ArrowRight, Plus } from "./college-icons";
 import { cn } from "@/lib/utils";
 
 import type { CollegeDetailFitProp, CollegeDetailProp } from "./college-detail-view";
@@ -104,7 +104,7 @@ export function CollegeHero({
             <Mark college={mark} size={56} />
           </LogoTile>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2.5 pb-1 [&_svg]:!size-[18px] [&_svg]:stroke-[2.25] @3xl:mt-6 @max-[328px]:[&>button]:flex-1 @max-[328px]:[&>a]:flex-1 [&>*]:!px-3 @3xl:[&>*]:!px-5">
+        <div className="mt-4 flex flex-wrap gap-x-3 gap-y-4 pb-1.5 [&_svg]:!size-[20px] [&_svg]:stroke-[2.7] @3xl:mt-6 @max-[328px]:[&>button]:flex-1 @max-[328px]:[&>a]:flex-1 [&>*]:!px-3 @3xl:[&>*]:!px-5">
           {isSignedIn ? (
             <>
               <AddRemoveButton
@@ -113,7 +113,7 @@ export function CollegeHero({
                 addLabel="Add to list"
                 onAdd={onToggle}
                 onRemove={onToggle}
-                className={cn("!h-11 px-4 @3xl:px-5", started ? clear : filled, onList && "min-w-[110px] @3xl:min-w-[126px]")}
+                className={cn("!h-11 px-4 @3xl:px-5", started ? clear : filled, onList && "min-w-[114px] @3xl:min-w-[130px]")}
               />
               {applicationId ? (
                 <Button asChild className={cn("!h-11 px-4", filled)}>

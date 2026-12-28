@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown } from "@/components/ui/icons";
+import { ChevronDown } from "./college-icons";
 import { cn } from "@/lib/utils";
 
 /** Information uses cobalt. Orange marks the next action. */

@@ -1,6 +1,6 @@
 # College detail · visual audit
 
-Compared with d6e05ea. Numbers match [the checklist](DESIGN-60.md). Local Chromium, sample data, 320, 390, 768 and 1440 CSS px. Saved, existing and missing states used local fixture overrides. This is a design review, not production account testing.
+Compared with 4894d31. Numbers match [the checklist](DESIGN-60.md). Local Chromium, sample data, 320, 390, 768 and 1440 CSS px. Saved, existing and missing states used local fixture overrides. This is a design review, not production account testing.
 
 
 ## 01 · First impression — Linus Prep
@@ -16,35 +16,35 @@ Compared with d6e05ea. Numbers match [the checklist](DESIGN-60.md). Local Chromi
 
 7. **Pass** · Each populated tab has one illustrated heading. Empty sections omit it.
 8. **Pass** · Hiding the artwork preserved all text and the accessibility snapshot.
-9. **Pass** · The sweep ends above the data. No overlap in twelve measurements.
-10. **Pass** · Measured 28% at 320 and 27% at 390. Maximum desktop width 112 px.
-11. **Pass** · 320 measurements give 15.6 px right and 21.5 px top clearance.
+9. **Pass** · The header clips the base of each drawing at the white facts section.
+10. **Pass** · Measured 41% width at 320 and 42% at 390. Maximum width 174 px.
+11. **Pass** · At 320 the SVG viewport has 12 px right and 33 px top clearance.
 12. **Pass** · No decorative art in the summary or disclosure titles.
 
 ## 03 · Object design — Duolingo
 
-13. **Pass** · A checked sheet and pencil share a folder silhouette.
-14. **Pass** · Itemized receipt replaces the printer. Torn edge is visible at 78 px.
-15. **Pass** · A ribbon and page fold identify the catalog beside the majors.
-16. **Pass** · Compared the three silhouettes at 78 px and enlarged size.
+13. **Pass** · The clipboard has two complete checks and a contrasting clip.
+14. **Pass** · The wallet and coin meet the header baseline. The dollar sign stays visible.
+15. **Pass** · The book spines share a baseline. One ribbon identifies the center volume.
+16. **Pass** · Reviewed at 114 px through 174 px.
 17. **Pass** · Inspected lower faces, shadow edges and paper overlaps in the vector study.
-18. **Pass** · Cobalt faces and warm paper share one orange accent per subject.
+18. **Pass** · Cobalt faces, white paper and orange accents share a single light direction.
 
 ## 04 · Color roles — Linus Prep and OnePrep
 
 19. **Pass** · Solid #1C1C1E remains unchanged across the hero.
 20. **Pass** · Graphite on orange gives 6.46 to 1.
-21. **Pass** · White on graphite gives 11.13 to 1 at rest and 8.53 to 1 on hover.
+21. **Pass** · White on graphite gives 10.01 to 1 at rest and 8.53 to 1 on hover.
 22. **Pass** · Blue is used consistently for information and the selected tab.
-23. **Pass** · The #E9EEFF body separates the illustrated section from the adjacent facts.
+23. **Pass** · Only the header is tinted. Facts sit on white.
 24. **Pass** · Grayscale retains the selected underline, labels and exact chart values.
 
 ## 05 · Button construction — Duolingo
 
-25. **Pass** · Measured 44 px for hero buttons across saved and unsaved cases.
-26. **Pass** · Shared 14 px radius and common text baseline observed.
-27. **Pass** · 10 px between adjacent faces in the 390 capture.
-28. **Pass** · Computed translation changes from 0 to 3 px and the edge drops to zero.
+25. **Pass** · The button face measures 46 px in saved and unsaved cases.
+26. **Pass** · Shared 15 px corners and a common baseline.
+27. **Pass** · 12 px between adjacent faces at 390.
+28. **Pass** · On press, translation goes from zero to 5 px and the solid edge disappears.
 29. **Pass** · Pointer released off target. No action fired. Reserved Remove width fixed focus shift.
 30. **Pass** · Reduced motion reported translate none and duration 0s at all four widths.
 
@@ -72,7 +72,7 @@ Compared with d6e05ea. Numbers match [the checklist](DESIGN-60.md). Local Chromi
 44. **Pass** · No individual outlines. Two columns at 390 and four at 1440.
 45. **Pass** · Tab positions remain fixed during the recorded sequence.
 46. **Pass** · English scores pair with requirements on desktop and follow them on phones.
-47. **Pass** · Illustrated receipt and total share the left column. Aid leads to the net amount.
+47. **Pass** · The wallet and total share the left column. Aid leads to the net amount.
 48. **Pass** · Outcomes precede majors on mobile. Desktop lists start on a shared baseline.
 
 ## 09 · Precision and accessibility — Caliber
@@ -88,7 +88,7 @@ Compared with d6e05ea. Numbers match [the checklist](DESIGN-60.md). Local Chromi
 
 55. **Pass** · 320 stacks the hero actions. Measured document width 320.
 56. **Pass** · At 390 both unsaved actions start at y 160 and fit on one line.
-57. **Pass** · Inspected 768 with sidebar. Art shrinks to 82 px in the two narrow columns.
+57. **Pass** · Measured 124 px for artwork in narrow columns and 174 px in the full width panel at 768.
 58. **Pass** · 1440 aligns the hero, facts, tabs and panels to the content column with small text insets.
 59. **Pass** · The comparison viewer keeps the width, tab and crop when switching versions.
 60. **Pending** · Owner approval outstanding. No merge or production deployment.

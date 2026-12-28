@@ -2,7 +2,7 @@
 
 import localFont from "next/font/local";
 import styles from "./college-controls.module.css";
-import { ChevronDown, ArrowLeft, ExternalLink } from "@/components/ui/icons";
+import { ChevronDown, ArrowLeft, ExternalLink } from "./college-icons";
 import { motion, MotionConfig } from "motion/react";
 import * as React from "react";
 import { toast } from "sonner";

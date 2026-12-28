@@ -18,37 +18,37 @@ The Question Bank gives art roughly the right two-fifths of its category banners
 07. Count illustrations in each active tab. Use at most one, excluding the school mark and app navigation.
 08. Remove the artwork temporarily. The task and all numbers must remain understandable.
 09. Keep the illustration beside its own heading. Its bottom edge must clear the first fact row.
-10. Measure the object against the whole card. Aim for a quarter of its width on phones and cap it at 112 px on desktop.
-11. Check the card at 320 px. Leave visible inset on the top and right, with no clipped corners.
+10. Give the illustration roughly two fifths of the card width on phones. Cap it at 174 px on desktop.
+11. Leave top and right clearance. Crop the base at the white section without clipping identifying details.
 12. Scan the numerical summary and disclosures. Remove decorative symbols from both.
 
 ## 03 · Object design — Duolingo
 Each feature pairs one visual idea with a short message. A coherent silhouette survives even when supporting details get small.
 
-13. Applying uses a folder with papers and a pencil. The open pocket should read before the pencil.
-14. Cost & aid uses a printed receipt. The paper edge must remain visible against the cobalt body.
-15. Campus links its book to Popular majors. Keep the bookmark distinct from page text.
-16. Preview all three at 78 px. The folder, receipt and book must have different outer silhouettes.
+13. Check the complete ticks and solid clip of the Applying clipboard.
+14. Make the wallet clasp and coin legible on Cost & aid.
+15. Keep the ribbon distinct on the books above Popular majors.
+16. Inspect the clipboard, wallet and books at 114 px and 174 px.
 17. Check depth at 200% zoom. Put darker faces beneath the object and keep cast shadows close.
-18. Sample the palette across objects. Reuse cobalt, paper and one orange detail without realistic lighting or extra colored backplates.
+18. Reuse cobalt, paper and orange accents. Avoid glow and sticker backplates.
 
 ## 04 · Color roles — Linus Prep and OnePrep
 Linus concentrates attention with a warm action on a dark field. OnePrep changes color by subject. Caliber keeps the meaning of each color stable across tabs.
 
 19. Sample the hero at both ends. Both should be solid graphite #1C1C1E.
 20. Use #FF7829 for the primary button face. Keep its text graphite, with at least 4.5 to 1 contrast.
-21. Use white on #3A3B43 for the secondary hero action. Check both default and hover faces.
+21. Use white on #40424B for secondary hero actions and test the hover state.
 22. Reserve the cobalt family for selected navigation, links, data and paper objects. Check that no blue fill suggests an error.
-23. Use #E9EEFF behind the illustrated group. Keep nearby factual sections on white so the grouping remains visible.
+23. Use #E9EEFF for the illustrated header, white for the body.
 24. Read a grayscale screenshot. Active tabs need an underline and each chart needs visible text values.
 
 ## 05 · Button construction — Duolingo
 Duolingo’s raised face and solid lower edge give actions a tactile silhouette. Use the effect only where a press does real work.
 
 25. Measure the button face independently of its shadow. Allow at least 44 px height.
-26. Compare the two hero actions. Match their 14 px corner radii, label baseline and face height.
+26. Use matching 15 px corners, face heights and label baselines.
 27. Measure the gap between adjacent button faces. Keep at least 10 px between them.
-28. Hold the primary button down. Its face should move 3 px as the 3 px edge disappears.
+28. Verify the 5 px lower edge disappears as the button travels 5 px.
 29. Release outside the button. The face must recover without shifting the sibling action or activating the command.
 30. Enable reduced motion. Keep a visible pressed edge change with zero travel and no transition.
 
