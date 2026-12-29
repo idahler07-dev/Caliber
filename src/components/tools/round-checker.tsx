@@ -3,11 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Close, Info } from "@/components/ui/icons";
+import { Close, Info, Plus } from "@/components/ui/icons";
+import { CollegeLogo } from "@/components/ui/data";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Label, NativeSelect } from "@/components/ui/controls";
 import { Tooltip } from "@/components/ui/overlays";
-import { ToolIcon } from "@/components/icons/CaliberIcons";
+import { ConverterArt } from "./converter-art";
 import { checkRoundConflicts, type RoundType } from "@/lib/admissions/round-conflicts";
 import { listRowMotion } from "@/lib/motion";
 import type { CollegeRoundsRow } from "@/server/tools";
@@ -82,20 +83,25 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
   const errors = conflicts.filter((c) => c.severity === "error").length;
   const named = rows.filter((r) => r.name.trim()).length;
 
-  const status = !named ? "empty" : errors ? "conflict" : warnings ? "review" : "clear";
+  const status = named < 2 ? "empty" : errors ? "conflict" : warnings ? "review" : "clear";
   const options = React.useMemo(() => Array.from(new Set([...Object.keys(KNOWN_RESTRICTIVE), ...known.keys()]))
     .map((name) => <option key={name} value={name} />), [known]);
 
   const update = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
   /* Picking a known college sets its early round, and whether it limits other early plans. */
-  function setName(key: number, name: string) {
-    const fixed = KNOWN_RESTRICTIVE[name];
+  function setName(row: Row, name: string) {
+    const { key } = row;
+    const fixed = Object.hasOwn(KNOWN_RESTRICTIVE, name) ? KNOWN_RESTRICTIVE[name] : undefined;
     const c = known.get(name);
     if (fixed) return update(key, { name, round: fixed, restrictive: true });
     if (c) {
       const early = EARLY.find((r) => c.rounds.includes(r));
       if (early) return update(key, { name, round: early, restrictive: c.restrictive && (early === "EA" || early === "REA" || early === "SCEA") });
+    }
+    // A replacement should not inherit a college's automatic early plan.
+    if (Object.hasOwn(KNOWN_RESTRICTIVE, row.name) || known.has(row.name)) {
+      return update(key, { name, round: "RD", restrictive: false });
     }
     update(key, { name });
   }
@@ -106,12 +112,12 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
         <h1 className="mb-6 text-[clamp(28px,8.6vw,40px)] leading-[1.2] font-semibold tracking-[-.035em] text-ink">
           Round checker
         </h1>
-        <div className="grid grid-cols-[minmax(0,1fr)] overflow-clip rounded-[20px] border border-line bg-surface md:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] overflow-clip rounded-[20px] border border-line bg-surface shadow-sm lg:grid-cols-[1.1fr_1fr]">
           <div className="min-w-0 p-4 sm:p-5 lg:p-8">
             <div className="flex min-h-11 items-center gap-3">
               <h2 className="flex-1 text-lg font-semibold tracking-tight">Your plan</h2>
-              <span className="text-caption text-ink-muted tabular-nums">{rows.length} of {MAX_ROWS}</span>
-              <button type="button" onClick={() => addCollege(true)} className="min-h-11 min-w-11 text-body-sm font-medium underline underline-offset-4">
+              <span className="text-caption text-ink-muted tabular-nums">{named} of {MAX_ROWS}</span>
+              <button type="button" onClick={() => addCollege(true)} className="min-h-11 min-w-11 text-body-sm font-medium text-ink-muted hover:text-ink hover:underline">
                 Clear
               </button>
             </div>
@@ -126,78 +132,93 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
                     initial="initial"
                     animate="animate"
                     exit="exit"
-                    className="grid grid-cols-[minmax(0,1fr)_44px] items-center gap-x-1 gap-y-1.5 py-3 sm:grid-cols-[minmax(0,1fr)_104px_44px] sm:gap-x-2"
+                    className="grid grid-cols-[minmax(0,1fr)_44px] items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_108px_44px]"
                   >
-                    <Input
-                      aria-label={`College ${i + 1}`}
-                      id={`college-${r.key}`}
-                      list="college-names"
-                      value={r.name}
-                      maxLength={80}
-                      placeholder="Search colleges"
-                      autoComplete="off"
-                      className="md:h-11"
-                      onChange={(e) => setName(r.key, e.target.value)}
-                    />
-                    <NativeSelect
-                      aria-label={`Round for college ${i + 1}`}
-                      value={r.round}
-                      onChange={(e) => update(r.key, { round: e.target.value as RoundType, restrictive: false })}
-                      wrapperClassName="max-sm:col-span-2 max-sm:col-start-1 max-sm:row-start-2 max-sm:w-[104px]"
-                      className="md:h-11"
-                    >
-                      {ROUNDS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-                    </NativeSelect>
+                    <div className="relative min-w-0 max-[375px]:col-span-full">
+                      {r.name.trim() && (
+                        <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2">
+                          <CollegeLogo key={r.name} name={r.name.trim()} size={28} />
+                        </span>
+                      )}
+                      <Input
+                        aria-label={`College ${i + 1}`}
+                        id={`college-${r.key}`}
+                        list="college-names"
+                        value={r.name}
+                        maxLength={80}
+                        placeholder="Search colleges"
+                        autoComplete="off"
+                        className={`rounded-[12px] md:h-11 ${r.name.trim() ? "pl-11" : ""}`}
+                        onChange={(e) => setName(r, e.target.value)}
+                      />
+                    </div>
+                    <div className="col-span-full flex flex-wrap items-center gap-x-3 max-[375px]:col-span-1 sm:contents">
+                      <div className="relative min-w-[100px] flex-1">
+                        <NativeSelect
+                          aria-label={`Round for college ${i + 1}`}
+                          value={r.round}
+                          onChange={(e) => update(r.key, { round: e.target.value as RoundType, restrictive: false })}
+                          className="rounded-[12px] md:h-11 sm:text-transparent sm:[&_option]:text-ink forced-colors:text-ink"
+                        >
+                          {ROUNDS.map((o) => <option key={o.id} value={o.id}>{ROUND_LABELS[o.id]}</option>)}
+                        </NativeSelect>
+                        <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 hidden -translate-y-1/2 text-sm font-semibold sm:block forced-colors:hidden">
+                          {ROUNDS.find(option => option.id === r.round)?.label}
+                        </span>
+                      </div>
+                      {r.round === "EA" && (
+                        <div className="flex items-center gap-2 max-[375px]:w-full sm:col-span-full">
+                          <Checkbox
+                            className="size-5"
+                            id={`restrictive-${r.key}`}
+                            checked={r.restrictive}
+                            onCheckedChange={(v) => update(r.key, { restrictive: v === true })}
+                          />
+                          <Label htmlFor={`restrictive-${r.key}`} className="flex min-h-11 items-center text-[13px] font-medium text-ink-2">
+                            Restrictive
+                          </Label>
+                          <Tooltip content="Restrictive Early Action limits where else you can apply early.">
+                            <button type="button" aria-label="About restrictive early action" className="-mx-2 grid size-11 shrink-0 place-items-center text-ink-muted">
+                              <Info aria-hidden="true" className="size-4" />
+                            </button>
+                          </Tooltip>
+                        </div>
+                      )}
+                    </div>
                     <button
                       type="button"
-                      className="grid size-11 place-items-center rounded-full text-ink-2 hover:bg-surface-2 disabled:opacity-40"
+                      className="grid size-11 place-items-center rounded-full text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40 col-start-2 row-start-1 max-[375px]:row-start-2 max-[375px]:self-start sm:col-start-3"
                       aria-label={`Remove college ${i + 1}`}
                       disabled={rows.length <= 1}
                       onClick={() => removeCollege(i)}
                     >
                       <Close className="size-5" aria-hidden="true" />
                     </button>
-                    {r.round === "EA" && (
-                      <div className="col-span-full flex items-center gap-2 max-sm:row-start-2 max-sm:ml-[116px]">
-                        <Checkbox
-                          className="size-5"
-                          id={`restrictive-${r.key}`}
-                          checked={r.restrictive}
-                          onCheckedChange={(v) => update(r.key, { restrictive: v === true })}
-                        />
-                        <Label htmlFor={`restrictive-${r.key}`} className="flex min-h-11 items-center text-[13px] font-medium text-ink-2">
-                          Restrictive
-                        </Label>
-                        <Tooltip content="Restrictive Early Action limits where else you can apply early.">
-                          <button type="button" aria-label="About restrictive early action" className="-mx-2 grid size-11 shrink-0 place-items-center text-ink-muted">
-                            <Info aria-hidden="true" className="size-4" />
-                          </button>
-                        </Tooltip>
-                      </div>
-                    )}
                   </motion.li>
                 ))}
               </AnimatePresence>
             </ul>
             <Button variant="secondary" className="min-h-11 max-sm:w-full" disabled={rows.length >= MAX_ROWS} onClick={() => addCollege()}>
+              <Plus aria-hidden="true" className="size-4" />
               Add a college
             </Button>
           </div>
           <div className="min-w-0 bg-surface-2">
-            <div className="relative overflow-hidden p-5 md:sticky md:top-24 lg:p-8">
-              <RoundPaths status={status} />
+            <div className="relative overflow-hidden p-5 lg:sticky lg:top-24 lg:p-8">
               <div className="flex min-h-11 items-center gap-1">
-                <h2 className="text-label font-medium text-ink-2">Plan check</h2>
+                <h2 className="text-body-sm font-semibold text-ink-2">Plan check</h2>
                 <Tooltip content="This checks general round rules. Confirm any exceptions with each college’s admissions office.">
                   <button type="button" aria-label="About round rules" className="grid size-11 place-items-center text-ink-muted">
                     <Info aria-hidden="true" className="size-4" />
                   </button>
                 </Tooltip>
+                <RoundCalendar status={status} />
               </div>
               <div id="round-result" data-testid="round-result" role="status" aria-atomic="true" className="[overflow-wrap:anywhere]">
-                <p className="text-[26px] leading-tight font-semibold tracking-tight lg:text-[32px]">
-                  {status === "empty" ? "Add a college" : errors ? `${errors} conflict${errors === 1 ? "" : "s"}` : warnings ? "Check policies" : "No conflicts"}
+                <p className="mb-5 min-h-10 pr-[30%] text-[clamp(21px,6vw,26px)] leading-tight font-semibold tracking-tight lg:text-[32px]">
+                  {!named ? "Add a college" : named === 1 ? "One college" : errors ? `${errors} conflict${errors === 1 ? "" : "s"}` : warnings ? "Check policies" : "No conflicts"}
                 </p>
+                {named > 1 && <RoundMix rows={rows} />}
                 {conflicts.length ? (
                   <ul className="mt-4 divide-y divide-line">
                     {[...conflicts.filter(c => c.severity === "error"), ...conflicts.filter(c => c.severity === "warning"), ...conflicts.filter(c => c.severity === "info")].map((c) => (
@@ -236,8 +257,8 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
             { href: "/tools/essay-grader", icon: "essay", title: "Essay grader" },
             { href: "/free-sat-test", icon: "sat-check", title: "SAT check" },
           ] as const).map(({ href, icon, title }) => (
-            <Link key={href} href={href} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 text-body-sm font-medium hover:bg-surface-2 lg:flex-row lg:items-center">
-              <ToolIcon name={icon} size="sm" />
+            <Link key={href} href={href} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 text-body-sm font-semibold tracking-tight transition-colors hover:bg-surface-2 lg:flex-row lg:items-center">
+              <ConverterArt name={icon} small />
               {title}
             </Link>
           ))}
@@ -247,35 +268,62 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
   );
 }
 
-function RoundPaths({ status }: { status: "clear" | "review" | "conflict" | "empty" }) {
+function RoundCalendar({ status }: { status: "clear" | "review" | "conflict" | "empty" }) {
   const id = React.useId();
-  const color = { clear: "var(--ok)", review: "var(--warn)", conflict: "var(--bad)", empty: "var(--line-strong)" }[status];
+  const badge = { clear: "var(--ok-ink)", conflict: "var(--bad-ink)", review: "var(--brand-deep)", empty: "var(--ink-2)" };
+  const marks = { clear: "M84 69l7 7 14-16", conflict: "M87 62l14 14m0-14L87 76", review: "M94 59v12m0 8v.1", empty: "M85 69h18" };
   return (
-    <svg aria-hidden="true" viewBox="0 0 168 100" className="pointer-events-none absolute -top-1 -right-1 w-[35%] max-w-44">
+    <svg aria-hidden="true" viewBox="0 0 126 104" className="pointer-events-none absolute top-5 right-5 w-[25%] max-w-[102px] lg:top-8 lg:right-8">
       <defs>
-        <linearGradient id={id} x1="0" x2="1">
-          <stop stopColor="var(--brand)" stopOpacity="0" />
-          <stop offset=".58" stopColor="var(--brand)" />
-          <stop offset="1" stopColor="var(--brand-deep)" />
-        </linearGradient>
-        <linearGradient id={id + "-rim"} x2="0" y2="1">
-          <stop stopColor="var(--surface)" />
-          <stop offset="1" stopColor="var(--line)" />
+        <linearGradient id={id} x2=".25" y2="1">
+          <stop stopColor="#ff9840" />
+          <stop offset="1" stopColor="var(--brand)" />
         </linearGradient>
       </defs>
-      <g fill="none" strokeLinecap="round">
-        <path d="M4 19h44c27 0 19 31 46 31h78M4 81h44c27 0 19-31 46-31M4 50h90" stroke={`url(#${id})`} strokeWidth="6" />
-        <path d="M4 18h44c27 0 19 31 46 31h78M4 80h44c27 0 19-31 46-31M4 49h90" stroke="var(--surface)" opacity=".4" strokeWidth="1.5" />
-        {[19, 50, 81].map((y) => <circle key={y} cx="45" cy={y} r="6" fill="var(--surface)" stroke="var(--brand)" strokeWidth="3" />)}
-        <circle cx="116" cy="54" r="28" fill="var(--ink)" opacity=".09" />
-        <circle cx="116" cy="50" r="28" fill={`url(#${id}-rim)`} stroke="var(--surface)" strokeWidth="2" />
-        <circle cx="116" cy="50" r="22" fill={color} className="motion-safe:transition-[fill]" />
-        <path d="M99 43a19 19 0 0 1 34 0" stroke="var(--surface)" strokeWidth="2" opacity=".23" />
-        <path
-          d={{ clear: "M106 50l7 7 14-15", review: "M116 40v12m0 8v.1", conflict: "M108 42l16 16m0-16-16 16", empty: "M108 50h16" }[status]}
-          stroke="var(--surface)" strokeWidth="5" strokeLinejoin="round"
-        />
+      <ellipse cx="63" cy="96" rx="48" ry="5" fill="var(--ink)" opacity=".08" />
+      <g transform="rotate(-7 55 49)">
+        <rect x="10" y="19" width="86" height="70" rx="17" fill="var(--ink)" />
+        <rect x="10" y="13" width="86" height="70" rx="17" fill="#373633" />
+        <path d="M10 39V30q0-17 17-17h52q17 0 17 17v9Z" fill={`url(#${id})`} />
+        <path d="M30 9v13M76 9v13" fill="none" stroke="#373633" strokeWidth="9" strokeLinecap="round" />
+        {[32, 49, 66].map(x => <circle key={x} cx={x} cy="53" r="4.5" fill="white" />)}
+        <path d="M32 68h17" stroke="white" strokeWidth="8" strokeLinecap="round" />
       </g>
+      <circle cx="94" cy="72" r="25" fill="var(--ink)" />
+      <circle cx="94" cy="69" r="25" fill={badge[status]} stroke="var(--surface-2)" strokeWidth="4" className="motion-safe:transition-colors" />
+      <path d={marks[status]} fill="none" stroke="white" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+const ROUND_LABELS: Record<string, string> = {
+  ED: "Early Decision", ED2: "Early Decision II", EA: "Early Action",
+  REA: "Restrictive Early Action", SCEA: "Single-choice Early Action",
+  RD: "Regular Decision", PRIORITY: "Priority", ROLLING: "Rolling",
+};
+
+function RoundMix({ rows }: { rows: Row[] }) {
+  const plan = rows.filter(row => row.name.trim());
+  return (
+    <dl className="mt-4 space-y-2.5 rounded-2xl bg-surface p-4 shadow-xs">
+      {ROUNDS.map(({ id }) => {
+        const count = plan.filter(row => row.round === id).length;
+        if (!count) return null;
+        const binding = id === "ED" || id === "ED2";
+        return (
+          <div key={id} className="flex items-center gap-2 text-body-sm">
+            <dt className="min-w-0 flex-1 font-medium">{ROUND_LABELS[id]}</dt>
+            <dd className="flex w-[36%] items-center gap-2 tabular-nums">
+              <span aria-hidden="true" className="flex flex-1 gap-0.5">
+                {plan.map(({ key }, index) => (
+                  <span key={key} className={`h-3 flex-1 rounded-[3px] motion-safe:transition-colors ${index >= count ? "bg-surface-2" : binding ? "bg-brand" : "bg-ink-2"}`} />
+                ))}
+              </span>
+              <span className="w-5 text-right font-semibold">{count}</span>
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }

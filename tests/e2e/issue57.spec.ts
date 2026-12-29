@@ -43,11 +43,26 @@ test.describe("free tools", () => {
     expect(await serious(page)).toEqual([]);
   });
 
+  test("round checker waits for a pair and clears inherited restrictions", async ({ page }) => {
+    await page.goto("/tools/round-checker");
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
+    const college = page.getByLabel("College 1", { exact: true });
+    await expect(page.getByLabel("College 2", { exact: true })).toHaveCount(0);
+    await expect(college).toHaveCount(1);
+    await college.fill("Georgetown University");
+    await expect(page.getByTestId("round-result")).toContainText("One college");
+    await expect(page.getByRole("checkbox", { name: "Restrictive" })).toBeChecked();
+    await college.fill("My other college");
+    await expect(page.getByLabel("Round for college 1")).toHaveValue("RD");
+    await expect(page.getByRole("checkbox", { name: "Restrictive" })).toHaveCount(0);
+  });
+
   test("essay grader scores a draft and never sends it", async ({ page }) => {
     const sent: string[] = [];
     page.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
     await page.goto("/tools/essay-grader");
     await expect(page.getByTestId("rubric-total")).toHaveText("—");
+    await expect(page.getByTestId("rubric-parts")).toHaveCount(0);
     const text = Array.from({ length: 8 }, (_, i) => `On day ${i + 1} in Samarkand I realized my grandmother kept every receipt, and I learned why she counted each one twice.`).join("\n\n");
     await page.getByLabel("Draft", { exact: true }).fill(text);
     await expect(page.getByTestId("rubric-total")).not.toHaveText("—");
@@ -208,4 +223,26 @@ test.describe("Cal actions and the essay rubric", () => {
     expect(await serious(page)).toEqual([]);
     await page.close();
   });
+});
+
+test("sample colleges fit on narrow phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/tools/round-checker");
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  for (const index of [1, 2, 3]) {
+    const field = page.getByLabel(`College ${index}`, { exact: true });
+    expect(await field.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("phone score link reaches the rubric and disappears for a short draft", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/tools/essay-grader");
+  await page.getByRole("button", { name: "Load sample" }).click();
+  const jump = page.getByRole("link", { name: /^Score \d+/ });
+  await jump.click();
+  await expect(page.getByTestId("rubric-total")).toBeInViewport();
+  await page.getByLabel("Draft", { exact: true }).fill("A shorter draft.");
+  await expect(jump).toHaveCount(0);
 });
