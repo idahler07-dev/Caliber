@@ -1,6 +1,6 @@
 "use client";
 
-import { Explanation, RoundInfo } from "./college-explanation";
+import { Explanation } from "./college-explanation";
 import Link from "next/link";
 import * as React from "react";
 
@@ -66,29 +66,18 @@ function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
   const rate = raw == null ? null : raw > 1 ? raw / 100 : raw;
   const open = college.facts?.openAdmission === true;
   const percent = rate == null ? null : rate < 0.1 ? Math.round(rate * 1000) / 10 : Math.round(rate * 100);
-  const share = open ? 100 : percent;
+
   const frequency = percent != null && percent > 0 && percent < 1
     ? "Under 1 in 100"
     : `${Math.round(percent ?? 0)} in 100`;
   return (
     <Cell
       label="Admit rate"
-      info={!open && percent != null ? (
-        <Explanation title="Admit rate">
-          <p>{frequency}</p>
-          {fit?.prompt === NOT_ENOUGH ? <p>Too few numbers to judge your fit.</p> : null}
-        </Explanation>
-      ) : null}
       value={open ? "Open" : percent != null ? `${percent}%` : "Not listed"}
       small={!open && percent == null}
-      visual={
-        share != null ? (
-          <div className={track} aria-hidden="true">
-            <span className="absolute inset-y-0 left-0 rounded-full bg-[#375bd4]" style={{ width: `${share}%` }} />
-          </div>
-        ) : null
-      }
+      visual={!open && percent != null ? <Detail>{frequency}</Detail> : null}
     >
+      {fit?.prompt === NOT_ENOUGH && percent != null ? <p>Too few numbers to judge your fit.</p> : null}
       {!isSignedIn ? (
         <Link href={signInUrl} className={action}>
           Sign in to see your fit
@@ -113,11 +102,11 @@ function Sat({ college, studentSat }: Props) {
   const range = lo != null && hi != null ? `${lo}–${hi}` : null;
   return (
     <Cell
-      label={studentSat != null ? "Your SAT" : range ? "SAT · Middle 50%" : "SAT range"}
+      label={studentSat != null ? "Your SAT" : "SAT range"}
       value={studentSat ?? range ?? "Not listed"}
       small={studentSat == null}
       visual={
-        range && lo != null && hi != null ? (
+        range && studentSat != null && lo != null && hi != null ? (
           <div
             className={track}
             role="img"
@@ -131,7 +120,7 @@ function Sat({ college, studentSat }: Props) {
               />
             ) : null}
           </div>
-        ) : null
+        ) : range ? <Detail>Middle 50%</Detail> : null
       }
     >
       {studentSat != null ? <p>{range ? `Middle half: ${range}` : "No SAT range available."}</p> : null}
@@ -145,7 +134,7 @@ function Cost({ college, fit }: Props) {
   const label = tuitionOnly ? (aid ? "Est. tuition" : "Annual tuition") : (aid ? "Est. per year" : "Yearly cost");
   const [headline, line] = aidAnswer(college.aid);
   return (
-    <Cell label={label} info={line || tuitionOnly || (aid && cost != null) ? (
+    <Cell label={label} info={line || tuitionOnly ? (
       <Explanation title={label}>
         {aid && cost != null ? <p>{formatUsd(cost)} before aid</p> : null}
         {tuitionOnly ? <p>Excludes living costs</p> : null}
@@ -175,7 +164,7 @@ function Due({ college }: { college: CollegeDetailProp }) {
       </Cell>
     );
   return (
-    <Cell label="Deadline" info={<RoundInfo round={next} compact />} value={next.dateLabel} visual={<Detail>{daysLeft(next.daysLeft)}</Detail>}>
+    <Cell label="Deadline" value={next.dateLabel} visual={<Detail>{daysLeft(next.daysLeft)}</Detail>}>
       <p>{next.name}{next.isBinding ? " · Binding" : next.isRestrictive ? " · Restrictive" : ""}</p>
     </Cell>
   );

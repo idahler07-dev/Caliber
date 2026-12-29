@@ -4,15 +4,13 @@ Source is Claude’s college branch at 5dc1fb521d6e7f005d76b2ef1354f9a5cdb29da4.
 
 ## Current review standard
 
-Students should be able to decide whether to apply, what to prepare and what they may pay before opening a disclosure. Keep the solid graphite hero, single logo tile and Cal. Use Geist, a cobalt underline for section selection and one illustrated header per tab. Match the sidebar and phone navigation only on this route.
+A review of all three tabs found several places where hiding or combining facts made decisions harder. The comparison baseline is 8aefdd2. Keep the graphite hero, school logo and Cal. The segmented tab control uses a raised light selection. Motion is limited to entry, switching tabs and pressing controls.
 
-- **Applying** pairs requirements with deadlines and admissions benchmarks. Sort open rounds first. Keep the date, countdown and binding status visible. Put the exact time and terms in a tappable explanation. Show the highest reported importance group first, then offer the remaining factors and source. Put profile tips and English minimums below the admissions factors in separate disclosures.
-- **Cost & aid** keeps the calculation intact. Expose aid policy and forms. Keep recipient statistics inside International aid details. Group nearby rent by apartment size in one disclosure. Keep aid information visible even without a cost figure.
-- **Campus** promotes the student's matching major before the eight-item cutoff. Show the first four majors and let students expand the rest. Use the same scale and color for retention and graduation.
+- **Applying** shows the next local deadline in full. Keep binding status visible with the [terms on tap](early-decision.png). Avoid repeating the SAT range or using a standalone scores heading for one GPA.
+- **Cost & aid** distinguishes forms required from forms accepted. Keep aid policies visible without a price. Place the estimated cost after average aid above the calculator and keep the full cost and calculation available together.
+- **Campus** puts a student's matching major first and shows five by default. Expansion includes the entire remaining list. Separate student outcomes from demographics. Keep the college website directly accessible.
 
-Use the same information button for secondary admission, price and deadline explanations. Check touch, Escape, focus return and collisions with the mobile navigation. [Early Decision example](early-decision.png).
-
-Reference observations from the 1609 and Lumisource captures informed column alignment and navigation. The original folder, cash and campus SVGs share a baseline and one restrained entrance motion. Respect reduced motion. Avoid artwork in repeated rows.
+The new vector scenes use a checklist folder, bills and coin, and an open book. Check 320, 390, 768 and 1440 px. Also test the signed-out menu with enlarged text, keyboard focus return, reduced motion, long majors and aid-only records.
 
 Review the [phone](applying-390.png) and [desktop](applying-1440.png) sample captures with the [design checklist](DESIGN-60.md). The local seed has 20 schools. Missing data and saved states use fixtures. The sample deadlines are illustrative. Pending owner approval.
 

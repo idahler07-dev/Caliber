@@ -25,9 +25,9 @@ The Question Bank gives art roughly the right two-fifths of its category banners
 ## 03 · Object design — Duolingo
 Each feature pairs one visual idea with a short message. A coherent silhouette survives even when supporting details get small.
 
-13. Check that the report slides into the folder behind the pencil.
+13. Check that the checklist slides into the folder behind the pencil.
 14. Keep the notes behind the coins during entry.
-15. Check that the campus flag remains attached to the pole.
+15. Check that the bookmark stays attached to the open book.
 16. Inspect all three at phone and desktop sizes.
 17. Check for clipped lines during entry and at 200% zoom.
 18. Use a subtle two-stop wash behind the artwork. Check for shadows or gradients that compete with the subject.
@@ -39,7 +39,7 @@ Each feature pairs one visual idea with a short message. A coherent silhouette s
 21. Use white on #393A40 for secondary hero actions and test the hover state.
 22. Use cobalt for selected navigation and navy and blue for price breakdowns.
 23. Keep dark type on the periwinkle surface.
-24. Check in grayscale. The underline identifies the tab and every chart has visible values.
+24. Check in grayscale. The raised selection identifies the tab and every chart has visible values.
 
 ## 05 · Button construction — SolvePlot
 Use a solid face and restrained press feedback. Leave a gap between the two actions.

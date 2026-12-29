@@ -1,4 +1,5 @@
 import { getC7Weighting } from "@/lib/admissions/cds-c7";
+import { ChevronDown } from "./college-icons";
 import { cn } from "@/lib/utils";
 
 /** The form's long names, in a student's words. */
@@ -44,6 +45,7 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
   const c7 = getC7Weighting(slug, undefined, name);
   if (!c7) return null;
   const groups = c7.byLevel.filter((g) => g.factors.length);
+  const remaining = groups.slice(1).reduce((sum, group) => sum + group.factors.length, 0);
   const factors = (items: typeof groups) => (
       <table role="table" className="mt-2 block w-full text-left">
         <thead className="sr-only">
@@ -86,8 +88,9 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
       {factors(groups.slice(0, 1))}
       <details className="group border-t border-[#e5e8f0]">
         <summary className="flex min-h-12 cursor-pointer list-none items-center text-[15px] font-medium text-[#284cc0] [&::-webkit-details-marker]:hidden">
-          <span className="group-open:hidden">{groups.length > 1 ? "All factors and source" : "Source"}</span>
+          <span className="group-open:hidden">{remaining ? `Show ${remaining} more ${remaining === 1 ? "factor" : "factors"} and source` : "Source"}</span>
           <span className="hidden group-open:inline">Show less</span>
+          <ChevronDown className="ml-auto size-5 group-open:rotate-180" />
         </summary>
         {groups.length > 1 ? factors(groups.slice(1)) : null}
       <p className="mt-3 text-[13px] leading-5 text-ink-muted">

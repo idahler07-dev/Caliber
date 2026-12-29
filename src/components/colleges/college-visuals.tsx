@@ -39,7 +39,7 @@ export function More({ title, hint, children }: { title: string; hint?: React.Re
           <span className="block text-[16px] leading-6 font-semibold text-ink">{title}</span>
           {hint ? <span className="block text-pretty text-[14px] leading-5 text-ink-muted group-open:hidden">{hint}</span> : null}
         </span>
-        <ChevronDown aria-hidden className="size-8 rounded-full bg-[#eff0f4] p-1.5 shrink-0 stroke-[2] text-[#292a32] transition-transform duration-[var(--t-move)] group-open:rotate-180" />
+        <ChevronDown aria-hidden className="size-5 shrink-0 stroke-[2] text-[#292a32] transition-transform duration-[var(--t-move)] group-open:rotate-180" />
       </summary>
       <div className="rounded-2xl bg-[#f7f8fc] px-4 py-5 mb-5 @3xl:p-7">{children}</div>
     </details>

@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./college-controls.module.css";
-import { ChevronDown, ArrowLeft, ExternalLink } from "./college-icons";
+import { SectionIcon, ChevronDown, ArrowLeft, ExternalLink } from "./college-icons";
 import { motion, MotionConfig } from "motion/react";
 import * as React from "react";
 import { toast } from "sonner";
@@ -287,7 +287,7 @@ export function CollegeDetailView({
         />
 
         <section>
-          <div role="tablist" aria-label="College sections" className="mb-5 flex justify-between scroll-mt-20 border-b border-[#e1e5ed] @sm:justify-start @sm:gap-9 @3xl:mb-7">
+          <div role="tablist" aria-label="College sections" className={styles.tabs}>
             {TABS.map((tab, index) => {
               const on = tab.id === activeTab;
               return (
@@ -310,10 +310,11 @@ export function CollegeDetailView({
                     <motion.span
                       layoutId="college-tab"
                       transition={{ duration: .22, ease: [.2, .7, .25, 1] }}
-                      className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#3359d8]"
+                      className={styles.selection}
                       aria-hidden="true"
                     />
                   ) : null}
+                  <SectionIcon kind={tab.id} />
                   {tab.label}
                 </button>
               );
