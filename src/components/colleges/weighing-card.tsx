@@ -67,9 +67,9 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
                   {group.label}
                 </th>
                 <td role="cell" className="block min-w-0 flex-1">
-                  <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[15px] leading-6">
+                  <ul className="flex flex-wrap gap-x-3 gap-y-1.5 text-[15px] leading-6">
                     {group.factors.map((f) => (
-                      <li key={f.id} className={cn("break-words", level === 3 ? "font-semibold text-ink" : level === 0 ? "text-ink-muted" : "text-ink-2")}>
+                      <li key={f.id} className={cn("break-words max-w-full [&:not(:last-child)]:after:content-['·'] after:ml-3 after:text-[#747886]", level === 3 ? "font-semibold text-ink" : level === 0 ? "text-ink-muted" : "text-ink-2")}>
                         {PLAIN[f.id] ?? f.label}
                       </li>
                     ))}

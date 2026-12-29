@@ -4,11 +4,13 @@ Source is Claude’s college branch at 5dc1fb521d6e7f005d76b2ef1354f9a5cdb29da4.
 
 ## Current review standard
 
-[SolvePlot](https://solveplot.com/) uses a five-second light shift behind its practice cards. The college page uses one sweep on entry. The heading and figures stay still. A fan of checked pages, a stack of coins and an opening book identify the three topics. The SVGs are decorative. Reduced motion skips the sweep and the object transitions.
+The owner requested warmer, more playful artwork after the contour study. A single GPT Image study informed three locally drawn SVGs. Use an envelope for requirements, a piggy bank for cost and a book for majors. Each has one short entry gesture and a static reduced-motion state. No gradient, repeating sweep or decorative frame.
 
-Keep the solid graphite hero, single logo tile, local DM Sans and Cal. White and charcoal pills replace the orange ledge. Cobalt marks navigation, teal links the cost header to its chart and violet identifies majors. The desktop price breakdown and calculator share a heading. On mobile the calculator uses the available width.
+Keep the solid graphite hero, single logo tile, DM Sans and Cal. The selected section uses a solid dark background. In the first recording a sliding background briefly obscured the tab labels. The final treatment changes label and fill together. Keep the headline and values still.
 
-[Design checks](DESIGN-60.md) · [Previous audit](AUDIT-60.md). The previous audit documents an earlier button and artwork treatment. The signed-out label still leaves sign-in implicit. Copy and functionality are outside this review. Pending owner approval.
+On wide screens, pair the cost breakdown with a white aid calculation. On phones, put the calculation after the chart. Popular majors now comes first on Campus. The phone admissions criteria have separators. No copy or data changes.
+
+Amherst review includes three tabs at 320, 390, 768 and 1440 px, keyboard navigation, reduced motion and local saved-state fixtures. [Design checks](DESIGN-60.md) · [Earlier audit](AUDIT-60.md). Signed-out sign-in remains implicit. Pending owner approval.
 
 ## Earlier review history
 

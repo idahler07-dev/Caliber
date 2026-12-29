@@ -25,21 +25,21 @@ The Question Bank gives art roughly the right two-fifths of its category banners
 ## 03 · Object design — Duolingo
 Each feature pairs one visual idea with a short message. A coherent silhouette survives even when supporting details get small.
 
-13. Inspect the check on the front sheet as the stack fans out.
-14. Keep the coin distinct from the stack behind it.
+13. Check the letter enters the envelope without clipping its check mark.
+14. Keep the coin centered over the opening of the piggy bank.
 15. Check the central fold and page edges on the open book.
 16. Inspect all three at phone and desktop sizes.
 17. Check for clipped lines during entry and at 200% zoom.
-18. Keep the light away from the heading through its full sweep.
+18. Keep the header and body on a shared solid tint. Check for shadows or gradients that compete with the subject.
 
 ## 04 · Color roles — SolvePlot and OnePrep
 
 19. Sample the hero at both ends. Both should be solid graphite #1C1C1E.
 20. Use #16171C on white for the primary button with at least 4.5 to 1 contrast.
 21. Use white on #393A40 for secondary hero actions and test the hover state.
-22. Use cobalt for selected navigation and teal for price breakdowns.
-23. Keep white text on the dark side of each illustrated header.
-24. Read a grayscale screenshot. Active tabs need an underline and each chart needs visible text values.
+22. Use graphite for selected navigation and navy and coral for price breakdowns.
+23. Keep dark type on the pale periwinkle, apricot and lavender surfaces.
+24. Read a grayscale screenshot. Only the current tab gets a dark fill. Each chart needs visible text values.
 
 ## 05 · Button construction — SolvePlot
 Use a solid face and restrained press feedback. Leave a gap between the two actions.
@@ -76,7 +76,7 @@ Question Bank separates selection from analysis through spacing. The order of in
 
 43. Check summary reading order. Admit rate and SAT precede cost and deadline at all widths.
 44. Verify the summary uses two columns on phones and four on wide desktops with no extra outlines around individual facts.
-45. Switch tabs. All three tab labels and the line beneath them must stay in position.
+45. Switch tabs. Keep every label legible through the full transition.
 46. Applying pairs requirements with English minimums on desktop and places requirements first on phones.
 47. Cost & aid keeps tuition, other costs, aid and the total in a single uninterrupted calculation.
 48. Campus presents outcomes before majors in reading order. Neither list should have an extra enclosing card.

@@ -109,8 +109,8 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
           </Panel>
         ) : null}
         {english.length ? (
-          <Panel className="bg-transparent px-1 py-2 @min-[620px]:pt-10 @3xl:px-2 @3xl:pt-[47px]" title="Minimum English scores" note={r?.englishWaiverAvailable ? "A waiver may be available." : "Choose one accepted test."}>
-            <ul className="flex flex-col gap-6 @3xl:gap-10">
+          <Panel className="bg-transparent px-1 py-2 @min-[620px]:pt-10 @3xl:px-2 @3xl:pt-[58px]" title="Minimum English scores" note={r?.englishWaiverAvailable ? "A waiver may be available." : "Choose one accepted test."}>
+            <ul className="flex flex-col gap-6 @3xl:gap-10 @3xl:pt-5">
               {english.map((t) => (
                 <li key={t.name}>
                   <p className="flex items-baseline justify-between text-[16px] leading-6 text-ink">
@@ -129,7 +129,7 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
         ) : null}
       </div>
       {tips.length ? (
-        <Panel title="Refine your fit estimate" className="bg-[#f5f6fa]" action={(
+        <Panel title="Refine your fit estimate" className="bg-[#f5f6fb]" action={(
           <Link href="/profile" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#3144bd] hover:underline">
             Update profile <ArrowRight aria-hidden="true" className="size-[18px] stroke-2" />
           </Link>
@@ -236,22 +236,23 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
       {total != null || calc ? (
         <Panel
           illustration="cost"
+          className={total != null && (aid || calc) ? styles.split : undefined}
           title={tuitionOnly ? "Annual tuition" : total != null ? "Annual cost before aid" : "Estimate your cost"}
           note={tuitionOnly ? "Living costs are not included." : undefined}
         >
-          <div className={cn(styles.invoice, "grid items-start gap-6 pt-2 @3xl:pt-3", total != null && (aid || calc) && "@3xl:grid-cols-2 @3xl:gap-12")}>
+          <div className={cn(styles.invoice, "grid items-start gap-6 pt-2")}>
             {total != null ? (
               <div className="min-w-0">
                 <p className="font-heading text-[26px] font-[550] leading-none tracking-tight tabular-nums @3xl:text-[32px]">{formatUsd(total)}</p>
                 {breakdown ? (
                   <>
-                    <div aria-hidden="true" className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-[#32bfb7]">
-                      <span className="bg-[#005262]" style={{ width: `${breakdown.percent}%` }} />
+                    <div aria-hidden="true" className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-[#ff825a]">
+                      <span className="bg-[#31355c]" style={{ width: `${breakdown.percent}%` }} />
                     </div>
                     <dl className="mt-3 grid grid-cols-2 gap-2">
                       {[
-                        { label: "Tuition", amount: breakdown.tuition, tone: "bg-[#005262]" },
-                        { label: "Other costs", amount: breakdown.other, tone: "bg-[#32bfb7]" },
+                        { label: "Tuition", amount: breakdown.tuition, tone: "bg-[#31355c]" },
+                        { label: "Other costs", amount: breakdown.other, tone: "bg-[#ff825a]" },
                       ].map(({ label, amount, tone }) => (
                         <div key={label}>
                           <dt className="flex items-center gap-1.5 text-sm text-ink-2">
@@ -266,10 +267,10 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
               </div>
             ) : null}
             {aid || calc ? (
-              <div className={cn("min-w-0", total != null && "border-t border-[#cdd6f4] pt-5 @3xl:border-t-0 @3xl:pt-0")}>
+              <div className={cn("min-w-0", total != null && "border-t border-[#ded7d2] pt-5 @3xl:border-t-0 @3xl:pt-0")}>
                 {aid && pay != null ? (
                   <dl className="grid gap-3 tabular-nums @3xl:gap-5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm @3xl:text-base @3xl:border-b @3xl:border-[#cdd6f4] @3xl:pb-4 @3xl:pt-2">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm @3xl:text-base @3xl:border-b @3xl:border-[#ded7d2] @3xl:pb-4 @3xl:pt-2">
                       <dt className="text-ink-2">Average aid</dt>
                       <dd className="text-base font-medium text-ink">−{formatUsd(aid)}</dd>
                     </div>
@@ -280,7 +281,7 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
                   </dl>
                 ) : null}
                 {calc ? (
-                  <Button asChild variant="secondary" className={cn(styles.key, "min-h-11 w-full @3xl:w-fit @3xl:px-6 @3xl:flex @3xl:ml-auto", aid && "mt-4 @3xl:mt-6")}>
+                  <Button asChild variant="secondary" className={cn(styles.key, "min-h-11 w-full @3xl:px-6", aid && "mt-4 @3xl:mt-6")}>
                     <a href={calc} target="_blank" rel="noopener noreferrer">
                       Net price calculator <ExternalLink aria-hidden="true" className="size-[18px] stroke-2" />
                     </a>
@@ -352,18 +353,6 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
   return (
     <div className="flex flex-col gap-4">
       <div className={PAIR}>
-        <section className="px-1 pt-2 @min-[620px]:pt-0 @3xl:px-2 has-[ul:empty]:hidden">
-          <h2 className="flex items-center font-heading text-[22px] font-[680] tracking-tight @min-[620px]:min-h-[108px] @3xl:min-h-[124px] @3xl:text-[26px]">Life there</h2>
-          <ul aria-label="Life there" className={cn(TILES, "mt-3 [&_li>p:first-child]:text-[19px] [&_li]:min-h-[52px]")}>
-            {finish != null ? <FactTile value={pct(finish)} label="Graduate within six years" /> : null}
-            {stay != null ? <FactTile value={pct(stay)} label="Return for year two" /> : null}
-            {intl != null ? <FactTile value={pct(intl)} label="International students" /> : null}
-            {perTeacher ? <FactTile value={perTeacher} label="Students per teacher" /> : null}
-            {f?.medianEarnings10yr != null ? <FactTile value={formatUsd(f.medianEarnings10yr)} label="Yearly pay, ten years after starting" /> : null}
-            {college.setting ? <FactTile value={SETTING[college.setting]} label="Campus setting" /> : null}
-          </ul>
-        </section>
-
         {majors.length ? (
           <Panel title="Popular majors" illustration="catalog">
             <ul>
@@ -376,6 +365,17 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
             </ul>
           </Panel>
         ) : null}
+        <section className="px-1 pt-2 @min-[620px]:pt-[10px] @3xl:pt-[18px] @3xl:px-2 has-[ul:empty]:hidden">
+          <h2 className="flex items-center font-heading text-[22px] font-[680] tracking-tight @min-[620px]:min-h-[104px] @min-[760px]:min-h-[126px] @min-[620px]:border-b @min-[620px]:border-[#e5e8f0] @3xl:text-[26px]">Life there</h2>
+          <ul aria-label="Life there" className={cn(TILES, "mt-3 [&_li>p:first-child]:text-[19px] [&_li]:min-h-[52px] [&_li]:items-center")}>
+            {finish != null ? <FactTile value={pct(finish)} label="Graduate within six years" /> : null}
+            {stay != null ? <FactTile value={pct(stay)} label="Return for year two" /> : null}
+            {intl != null ? <FactTile value={pct(intl)} label="International students" /> : null}
+            {perTeacher ? <FactTile value={perTeacher} label="Students per teacher" /> : null}
+            {f?.medianEarnings10yr != null ? <FactTile value={formatUsd(f.medianEarnings10yr)} label="Yearly pay, ten years after starting" /> : null}
+            {college.setting ? <FactTile value={SETTING[college.setting]} label="Campus setting" /> : null}
+          </ul>
+        </section>
 
       </div>
 

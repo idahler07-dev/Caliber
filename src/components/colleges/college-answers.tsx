@@ -24,7 +24,7 @@ export function CollegeAnswers(props: Props) {
   return (
     <section
       aria-label="The short answers"
-      className="grid grid-cols-2 gap-x-5 gap-y-6 px-1 py-2 @min-[600px]:grid-cols-4 @min-[600px]:px-3 @min-[600px]:py-3 @3xl:gap-x-10"
+      className="grid grid-cols-2 gap-x-5 gap-y-5 px-1 py-2 @min-[600px]:grid-cols-4 @min-[600px]:px-3 @min-[600px]:py-3 @3xl:gap-x-10"
     >
       <Chances {...props} />
       <Sat {...props} />
@@ -38,10 +38,10 @@ export function CollegeAnswers(props: Props) {
 function Cell({ label, value, small, visual, children }: { label: string; value: React.ReactNode; small?: boolean; visual?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <h2 className="text-sm @3xl:text-[16px] leading-5 font-medium text-[#555963]">{label}</h2>
+      <h2 className="text-sm @3xl:text-[16px] leading-5 font-semibold text-[#484b56]">{label}</h2>
       <p
         className={cn(
-          "mt-1 flex min-h-9 items-center leading-[1.15] font-heading font-[680] tracking-[-0.035em] break-words text-ink tabular-nums @3xl:min-h-10",
+          "mt-0.5 flex min-h-9 items-center leading-[1.15] font-heading font-[680] tracking-[-0.035em] break-words text-ink tabular-nums @3xl:min-h-10",
           small ? "text-[clamp(18px,6.4cqw,24px)] @3xl:text-[clamp(24px,3.2cqw,32px)]" : "text-[clamp(24px,8cqw,30px)] @3xl:text-[36px]",
         )}
       >

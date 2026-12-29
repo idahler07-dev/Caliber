@@ -94,9 +94,9 @@ export function CollegeHero({
         <div className="flex items-start justify-between gap-4 @3xl:block">
           <div className="min-w-0">
             {fitLabel ? (
-              <p className="mb-1.5 text-sm font-medium text-[#d1d1d6]">{fitLabel}</p>
+              <p className="mb-2 text-sm font-semibold tracking-wide text-[#dedee6]">{fitLabel}</p>
             ) : null}
-            <h1 className="text-balance break-words font-heading text-[clamp(23px,calc(14cqw_-_16px),28px)] font-[680] leading-[1.12] tracking-[-0.04em] @3xl:text-[40px] @3xl:leading-[1.06]">
+            <h1 className="text-balance break-words font-heading text-[clamp(23px,calc(14cqw_-_16px),28px)] font-[680] leading-[1.12] tracking-[-0.04em] @3xl:text-[42px] @3xl:leading-[1.06]">
               {college.name}
             </h1>
           </div>
@@ -104,7 +104,7 @@ export function CollegeHero({
             <Mark college={mark} size={56} />
           </LogoTile>
         </div>
-        <div className="mt-4 flex flex-wrap gap-x-3 gap-y-4 pb-1.5 [&_svg]:!size-[20px] [&_svg]:stroke-[2.7] @3xl:mt-6 @max-[328px]:[&>button]:flex-1 @max-[328px]:[&>a]:flex-1 [&>*]:!px-3 @3xl:[&>*]:!px-5">
+        <div className="mt-5 flex flex-wrap gap-x-3 gap-y-2.5 [&_svg]:!size-[20px] [&_svg]:stroke-[2.7] @3xl:mt-6 @max-[328px]:[&>button]:flex-1 @max-[328px]:[&>a]:flex-1 [&>*]:!px-3 @3xl:[&>*]:!px-5">
           {isSignedIn ? (
             <>
               <AddRemoveButton
@@ -146,11 +146,11 @@ export function CollegeHero({
         <Mark college={mark} size={90} />
       </LogoTile>
 
-      <dl className="mt-5 flex justify-between gap-2 border-t border-white/15 pt-4 @3xl:border-white/15 @3xl:mt-0 @3xl:flex-col @3xl:justify-start @3xl:gap-4 @3xl:border-l @3xl:border-t-0 @3xl:py-1 @3xl:pl-6">
+      <dl className="mt-5 flex justify-between gap-2 border-t border-white/15 pt-4 @3xl:border-white/15 @3xl:mt-0 @3xl:flex-col @3xl:justify-start @3xl:gap-3 @3xl:border-l @3xl:border-t-0 @3xl:py-1 @3xl:pl-6">
         {facts.map(([value, label]) => (
           <div key={label} className={cn("flex min-w-0 flex-col-reverse", label !== "Location" && "shrink-0")}>
             <dt className="mt-0.5 text-[13px] text-[#c8c8ce] @3xl:text-sm">{label}</dt>
-            <dd className="font-heading text-[clamp(15px,4.5cqw,19px)] text-balance break-words font-[620] leading-[1.2] tracking-[-0.02em] @3xl:text-[22px]">
+            <dd className="font-heading text-[clamp(15px,4.5cqw,19px)] text-balance break-words font-[620] leading-[1.2] tracking-[-0.02em] @3xl:text-[19px]">
               {value}
             </dd>
           </div>

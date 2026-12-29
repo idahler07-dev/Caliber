@@ -44,84 +44,73 @@
   box-shadow: inset 0 1px 3px #0002;
 }
 .illustrated {
-  background: white;
-  box-shadow: 0 0 0 1px #e0e3ea, 0 5px 18px #181e3708;
+  background: #f5f7ff;
+  color: #171932;
 }
+.illustrated:has([data-art="cost"]) { background: #fff5eb; }
+.illustrated:has([data-art="catalog"]) { background: #f3f0ff; }
+.illustrated li { border-color: #22284f1c; }
 .banner {
-  --night: #101951;
-  --sky: #283cb0;
-  --light: #419bff;
   container-type: inline-size;
-  overflow: hidden;
-  border-radius: 22px 22px 0 0;
-  margin: -20px -20px 0;
-  padding: 0 12px 0 20px;
-  position: relative;
-  isolation: isolate;
-  background: linear-gradient(112deg, var(--night), var(--sky));
-  color: white;
-}
-.banner[data-art="cost"] {
-  --night: #062735;
-  --sky: #004a5c;
-  --light: #12afaa;
-}
-.banner[data-art="catalog"] {
-  --night: #24114f;
-  --sky: #5933b4;
-  --light: #b56ced;
-}
-.banner::before {
-  content: "";
-  position: absolute;
-  inset: -50% -14% -50% auto;
-  width: min(100%, 765px);
-  background: radial-gradient(ellipse 53% 42% at 64% 55%, var(--light), transparent);
-  z-index: -1;
+  margin: -10px 0 0;
+  border-bottom: 1px solid #22284f1c;
 }
 .banner h2 {
   color: inherit;
-  font-size: clamp(21px, 6.7cqw, 28px);
-  font-weight: 620;
-  letter-spacing: -.035em;
-  padding-block: 16px;
+  font-size: clamp(21px, 7.4cqw, 28px);
+  font-weight: 700;
+  letter-spacing: -.036em;
+  padding-block: 18px;
 }
 .object {
   position: relative;
   align-self: stretch;
-  min-height: 108px;
-  width: min(45cqw, 178px);
+  min-height: 104px;
+  width: min(44cqw, 158px);
   flex: none;
 }
 .object svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-@container (min-width: 768px) {
-  .banner { margin: -28px -28px 0; padding: 0 20px 0 28px; }
-}
 @container (min-width: 355px) {
-  .object { min-height: 124px; }
+  .object { min-height: 126px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .object svg { animation: settle .64s cubic-bezier(.19,.8,.23,1) both; }
-  .banner[data-art="catalog"] svg > g > g {
-    transform-origin: 0 0;
-    animation: unfold .75s cubic-bezier(.2,.74,.2,1) both;
-  }
-  .banner[data-art="application"] svg > g > rect {
-    animation: fan .72s ease-out both;
-  }
-  .banner[data-art="cost"] svg > g > g { animation: roll .72s ease-out both; transform-origin: 45px 14px; }
-  .banner::before { animation: light 5s ease-in-out; }
+  .object [data-letter] { animation: post .65s cubic-bezier(.2,.72,.23,1); }
+  .object [data-coin] { animation: deposit .7s cubic-bezier(.24,.7,.36,1); }
+  .object [data-leaves] { transform-origin: 134px 44px; animation: rustle .85s ease-out; }
 }
-@keyframes unfold { from { scale: .64 1; } }
-@keyframes fan { from { translate: 12px 0; } }
-@keyframes roll { from { translate: 12px 0; rotate: 18deg; } }
-@keyframes settle {
-  from { opacity: 0; transform: translateY(6px) rotate(-8deg) scale(.95); }
+@keyframes post {
+  from { translate: 0 14px; }
+  68% { translate: 0 -3px; }
 }
-@keyframes light {
-  0%, 100% { transform: translate(0); }
-  52% { transform: translate(6%, -12%); }
+@keyframes deposit {
+  from { translate: 0 -3px; opacity: 0; }
+  50% { translate: 0 4px; opacity: 1; }
+  78% { translate: 0 -1px; }
+}
+@keyframes rustle {
+  from { rotate: -16deg; }
+  45% { rotate: 6deg; }
+  75% { rotate: -3deg; }
 }
 @media (prefers-reduced-motion: reduce) {
   .key, .key:active:not(:disabled) { transition: none !important; translate: none; }
+}
+
+/* The price and its breakdown stay together when the aid calculation fits alongside. */
+@container (min-width: 768px) {
+  .split {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    column-gap: clamp(26px, 4cqw, 56px);
+    align-items: center;
+  }
+  .split > div:last-child, .split .invoice { display: contents; }
+  .split .invoice > :first-child { grid-column: 1; padding-top: 22px; }
+  .split .invoice > :last-child {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    border-radius: 18px;
+    padding: 24px;
+    background: white;
+  }
 }
