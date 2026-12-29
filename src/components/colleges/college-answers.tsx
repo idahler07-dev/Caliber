@@ -1,5 +1,6 @@
 "use client";
 
+import { Explanation, RoundInfo } from "./college-explanation";
 import Link from "next/link";
 import * as React from "react";
 
@@ -35,10 +36,10 @@ export function CollegeAnswers(props: Props) {
 }
 
 /** Name, big value, one simple visual, one line. Rows line up across cells; an unknown fact drops its visual. */
-function Cell({ label, value, small, visual, children }: { label: string; value: React.ReactNode; small?: boolean; visual?: React.ReactNode; children?: React.ReactNode }) {
+function Cell({ label, value, small, visual, children, info }: { info?: React.ReactNode; label: string; value: React.ReactNode; small?: boolean; visual?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <h2 className="text-sm @3xl:text-[16px] leading-5 font-semibold text-[#484b56]">{label}</h2>
+      <div className="flex min-h-9 items-center gap-0.5"><h2 className="text-sm @3xl:text-[16px] leading-5 font-semibold text-[#484b56]">{label}</h2>{info}</div>
       <p
         className={cn(
           "mt-0.5 flex min-h-9 items-center leading-[1.15] font-heading font-[620] tracking-[-0.035em] break-words text-ink tabular-nums @3xl:min-h-10",
@@ -72,6 +73,12 @@ function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
   return (
     <Cell
       label="Admit rate"
+      info={!open && percent != null ? (
+        <Explanation title="Admit rate">
+          <p>{frequency}</p>
+          {fit?.prompt === NOT_ENOUGH ? <p>Too few numbers to judge your fit.</p> : null}
+        </Explanation>
+      ) : null}
       value={open ? "Open" : percent != null ? `${percent}%` : "Not listed"}
       small={!open && percent == null}
       visual={
@@ -82,19 +89,14 @@ function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
         ) : null
       }
     >
-      <p>{open ? "Open admissions" : percent != null ? frequency : "Rate unavailable"}</p>
       {!isSignedIn ? (
         <Link href={signInUrl} className={action}>
           Sign in to see your fit
         </Link>
-      ) : fit?.prompt ? (
-        fit.prompt === NOT_ENOUGH ? (
-          percent != null ? <p>Too few numbers to judge your fit.</p> : null
-        ) : (
-          <Link href="/profile" className={action}>
-            {fit.prompt}
-          </Link>
-        )
+      ) : fit?.prompt && fit.prompt !== NOT_ENOUGH ? (
+        <Link href="/profile" className={action}>
+          {fit.prompt}
+        </Link>
       ) : null}
     </Cell>
   );
@@ -111,7 +113,7 @@ function Sat({ college, studentSat }: Props) {
   const range = lo != null && hi != null ? `${lo}–${hi}` : null;
   return (
     <Cell
-      label={studentSat != null ? "Your SAT" : "SAT range"}
+      label={studentSat != null ? "Your SAT" : range ? "SAT · Middle 50%" : "SAT range"}
       value={studentSat ?? range ?? "Not listed"}
       small={studentSat == null}
       visual={
@@ -132,7 +134,7 @@ function Sat({ college, studentSat }: Props) {
         ) : null
       }
     >
-      <p>{range ? (studentSat != null ? `Middle half: ${range}` : "Middle 50%") : "No SAT range available."}</p>
+      {studentSat != null ? <p>{range ? `Middle half: ${range}` : "No SAT range available."}</p> : null}
     </Cell>
   );
 }
@@ -140,13 +142,16 @@ function Sat({ college, studentSat }: Props) {
 function Cost({ college, fit }: Props) {
   const { cost, aid, pay, tuition, tuitionOnly } = collegeCost(college);
   const yours = pay ?? cost ?? tuition;
-  const label = tuitionOnly ? (aid ? "Est. tuition" : "Annual tuition") : (aid ? "Est. yearly cost" : "Yearly cost");
+  const label = tuitionOnly ? (aid ? "Est. tuition" : "Annual tuition") : (aid ? "Est. per year" : "Yearly cost");
   const [headline, line] = aidAnswer(college.aid);
   return (
-    <Cell label={label} value={yours != null ? formatUsd(yours) : "Not listed"} small={yours == null} visual={aid ? <Detail>After average aid</Detail> : <Detail>{headline}</Detail>}>
-      {aid && cost != null ? <p>{formatUsd(cost)} before aid</p> : null}
-      {tuitionOnly ? <p>Excludes living costs</p> : null}
-      {line ? <p>{line}</p> : null}
+    <Cell label={label} info={line || tuitionOnly || (aid && cost != null) ? (
+      <Explanation title={label}>
+        {aid && cost != null ? <p>{formatUsd(cost)} before aid</p> : null}
+        {tuitionOnly ? <p>Excludes living costs</p> : null}
+        {line ? <p>{line}</p> : null}
+      </Explanation>
+    ) : null} value={yours != null ? formatUsd(yours) : "Not listed"} small={yours == null} visual={aid ? <Detail>After average aid</Detail> : <Detail>{headline}</Detail>}>
       {!tuitionOnly && yours != null && fit?.affordabilityRisk ? <AffordabilityBadge risk={fit.affordabilityRisk} className="mt-2" /> : null}
     </Cell>
   );
@@ -170,9 +175,8 @@ function Due({ college }: { college: CollegeDetailProp }) {
       </Cell>
     );
   return (
-    <Cell label="Deadline" value={next.dateLabel} visual={<Detail>{daysLeft(next.daysLeft)}</Detail>}>
-      <p>{next.name}</p>
-      {next.isBinding ? <p>You must go if admitted.</p> : next.isRestrictive ? <p>It limits where else you can apply early.</p> : null}
+    <Cell label="Deadline" info={<RoundInfo round={next} compact />} value={next.dateLabel} visual={<Detail>{daysLeft(next.daysLeft)}</Detail>}>
+      <p>{next.name}{next.isBinding ? " · Binding" : next.isRestrictive ? " · Restrictive" : ""}</p>
     </Cell>
   );
 }

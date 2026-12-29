@@ -6,9 +6,11 @@ Source is Claude’s college branch at 5dc1fb521d6e7f005d76b2ef1354f9a5cdb29da4.
 
 Students should be able to decide whether to apply, what to prepare and what they may pay before opening a disclosure. Keep the solid graphite hero, single logo tile and Cal. Use Geist, a cobalt underline for section selection and one illustrated header per tab. Match the sidebar and phone navigation only on this route.
 
-- **Applying** pairs requirements with deadlines and admissions benchmarks. Sort open rounds first. Keep exact times, binding terms and the countdown together. Put profile tips and English minimums below the admissions factors in separate disclosures.
-- **Cost & aid** keeps the calculation intact. Expose aid policy and forms before recipient statistics. Group nearby rent by apartment size in one disclosure. Keep aid information visible even without a cost figure.
-- **Campus** promotes the student's matching major before the eight-item cutoff. Use the same scale and color for retention and graduation.
+- **Applying** pairs requirements with deadlines and admissions benchmarks. Sort open rounds first. Keep the date, countdown and binding status visible. Put the exact time and terms in a tappable explanation. Show the highest reported importance group first, then offer the remaining factors and source. Put profile tips and English minimums below the admissions factors in separate disclosures.
+- **Cost & aid** keeps the calculation intact. Expose aid policy and forms. Keep recipient statistics inside International aid details. Group nearby rent by apartment size in one disclosure. Keep aid information visible even without a cost figure.
+- **Campus** promotes the student's matching major before the eight-item cutoff. Show the first four majors and let students expand the rest. Use the same scale and color for retention and graduation.
+
+Use the same information button for secondary admission, price and deadline explanations. Check touch, Escape, focus return and collisions with the mobile navigation. [Early Decision example](early-decision.png).
 
 Reference observations from the 1609 and Lumisource captures informed column alignment and navigation. The original folder, cash and campus SVGs share a baseline and one restrained entrance motion. Respect reduced motion. Avoid artwork in repeated rows.
 
