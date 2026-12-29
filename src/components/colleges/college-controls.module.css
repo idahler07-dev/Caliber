@@ -14,102 +14,114 @@
   outline-color: #aac1ff;
   outline-offset: 5px;
 }
-/* The sides of a key are solid, so a press shortens its edge by the travel distance. */
 .key {
-  --face: #ff7829;
-  --edge: #c94b0a;
-  --hover: #ff914c;
-  --label: #1c1c1e;
-  --travel: 0px;
-  color: var(--label) !important;
-  background-color: var(--face) !important;
+  background: #fff !important;
+  color: #16171c !important;
   border: 0 !important;
-  font-weight: 740;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 640;
   min-height: 46px;
-  letter-spacing: -.012em;
-  border-radius: 15px;
-  box-shadow: 0 calc(5px - var(--travel)) 0 var(--edge), inset 0 2px 0 #ffffff42;
-  translate: 0 var(--travel);
-  transition: background-color 140ms, translate 105ms, box-shadow 105ms;
+  letter-spacing: -.018em;
+  border-radius: 999px;
+  box-shadow: 0 2px 5px #0002, inset 0 -1px 1px #0002;
+  transition: background-color .2s, translate .16s, box-shadow .16s;
 }
-.secondary {
-  --face: #40424b;
-  --edge: #0a0b0e;
-  --hover: #4a4c57;
-  --label: white;
+.secondary, .invoice .key {
+  color: white !important;
+  background: #393a40 !important;
+  box-shadow: inset 0 1px 1px #ffffff21, 0 2px 4px #0002;
 }
+.invoice .key { background: #16171c !important; }
 .key svg { color: inherit; }
-.key:focus-visible {
-  outline: 3px solid #829bff;
-  outline-offset: 5px;
-}
 .key:disabled { opacity: .72; }
 @media (hover: hover) {
-  .key:hover:not(:disabled) { background-color: var(--hover) !important; }
+  .key:hover:not(:disabled) { background: #eef1ff !important; }
+  .secondary:hover:not(:disabled), .invoice .key:hover { background: #494a52 !important; }
 }
 .key:active:not(:disabled) {
-  --travel: 5px;
+  translate: 0 1px;
   scale: 1 !important;
-  transition-duration: 65ms;
+  box-shadow: inset 0 1px 3px #0002;
 }
-@media (prefers-reduced-motion: reduce) {
-  .key, .key:active:not(:disabled) { transition: none !important; translate: none; }
-}
-
-/* Both the artwork and its baseline belong to the card header. */
-.illustrated, .invoice {
+.illustrated {
   background: white;
-  box-shadow: 0 0 0 1px #dce1ed, 0 3px 0 #e9ecf4;
+  box-shadow: 0 0 0 1px #e0e3ea, 0 5px 18px #181e3708;
 }
-.invoice { overflow: hidden; }
-.invoice .illustrated { box-shadow: none; align-self: stretch; }
-.invoice .banner { border-radius: 0; }
 .banner {
+  --night: #101951;
+  --sky: #283cb0;
+  --light: #419bff;
   container-type: inline-size;
   overflow: hidden;
   border-radius: 22px 22px 0 0;
   margin: -20px -20px 0;
   padding: 0 12px 0 20px;
-  background: #e9eeff;
   position: relative;
-  color: #172039;
+  isolation: isolate;
+  background: linear-gradient(112deg, var(--night), var(--sky));
+  color: white;
 }
-.banner::after {
+.banner[data-art="cost"] {
+  --night: #062735;
+  --sky: #004a5c;
+  --light: #12afaa;
+}
+.banner[data-art="catalog"] {
+  --night: #24114f;
+  --sky: #5933b4;
+  --light: #b56ced;
+}
+.banner::before {
   content: "";
   position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  background: #233a841a;
+  inset: -50% -14% -50% auto;
+  width: min(100%, 765px);
+  background: radial-gradient(ellipse 53% 42% at 64% 55%, var(--light), transparent);
+  z-index: -1;
 }
 .banner h2 {
   color: inherit;
-  font-size: clamp(20px, 6.7cqw, 27px);
+  font-size: clamp(21px, 6.7cqw, 28px);
+  font-weight: 620;
+  letter-spacing: -.035em;
   padding-block: 16px;
 }
 .object {
   position: relative;
   align-self: stretch;
   min-height: 108px;
-  width: min(46cqw, 174px);
+  width: min(45cqw, 178px);
   flex: none;
 }
-.object svg {
-  position: absolute;
-  bottom: -1px;
-  width: 100%;
-  display: block;
-}
+.object svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 @container (min-width: 768px) {
   .banner { margin: -28px -28px 0; padding: 0 20px 0 28px; }
-  .invoice .illustrated { border-right: 1px solid #e2e6ef; }
 }
 @container (min-width: 355px) {
   .object { min-height: 124px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .object svg { animation: lift 390ms cubic-bezier(.2,.8,.25,1) both; }
+  .object svg { animation: settle .64s cubic-bezier(.19,.8,.23,1) both; }
+  .banner[data-art="catalog"] svg > g > g {
+    transform-origin: 0 0;
+    animation: unfold .75s cubic-bezier(.2,.74,.2,1) both;
+  }
+  .banner[data-art="application"] svg > g > rect {
+    animation: fan .72s ease-out both;
+  }
+  .banner[data-art="cost"] svg > g > g { animation: roll .72s ease-out both; transform-origin: 45px 14px; }
+  .banner::before { animation: light 5s ease-in-out; }
 }
-@keyframes lift {
-  from { opacity: 0; transform: translateY(16px); }
+@keyframes unfold { from { scale: .64 1; } }
+@keyframes fan { from { translate: 12px 0; } }
+@keyframes roll { from { translate: 12px 0; rotate: 18deg; } }
+@keyframes settle {
+  from { opacity: 0; transform: translateY(6px) rotate(-8deg) scale(.95); }
+}
+@keyframes light {
+  0%, 100% { transform: translate(0); }
+  52% { transform: translate(6%, -12%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .key, .key:active:not(:disabled) { transition: none !important; translate: none; }
 }

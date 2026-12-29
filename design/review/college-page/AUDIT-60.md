@@ -1,4 +1,4 @@
-# College detail · visual audit
+# College detail · archived visual audit before the SolvePlot pass
 
 Compared with 4894d31. Numbers match [the checklist](DESIGN-60.md). Local Chromium, sample data, 320, 390, 768 and 1440 CSS px. Saved, existing and missing states used local fixture overrides. This is a design review, not production account testing.
 

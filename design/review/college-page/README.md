@@ -4,15 +4,11 @@ Source is Claude’s college branch at 5dc1fb521d6e7f005d76b2ef1354f9a5cdb29da4.
 
 ## Current review standard
 
-Latest pass · The desktop mark sits next to the school name. A local DM Sans variable face separates headings, numbers, labels and controls by weight. The three tab illustrations now have distinct backgrounds and share cobalt #4559D9, tangerine #FF7829 and pale blue #E9EEFF. Requirements lands below the navigation with the first rows visible. The shared app shell and Cal are unchanged.
+[SolvePlot](https://solveplot.com/) uses a five-second light shift behind its practice cards. The college page uses one sweep on entry. The heading and figures stay still. A fan of checked pages, a stack of coins and an opening book identify the three topics. The SVGs are decorative. Reduced motion skips the sweep and the object transitions.
 
-Use the [60 design checks](DESIGN-60.md) for every college detail pass. This section supersedes previous visual proposals. Keep the solid graphite hero, neutral fit text, single logo tile and Cal. Give each tab one paper object in its tinted section. The larger clipboard, wallet and books sit on the same edge as the white facts section. No glare or floating backdrop. Cobalt marks navigation and data. The orange action has a 5 px lower edge that compresses on press.
+Keep the solid graphite hero, single logo tile, local DM Sans and Cal. White and charcoal pills replace the orange ledge. Cobalt marks navigation, teal links the cost header to its chart and violet identifies majors. The desktop price breakdown and calculator share a heading. On mobile the calculator uses the available width.
 
-Reviewed [OnePrep](https://oneprep.xyz/), [Linus Prep](https://linusprep.com/) and [Duolingo](https://www.duolingo.com/) at two viewport sizes, plus the OnePrep app references in design/v3. Keep artwork near a choice, reduce decoration beside numbers and let the product lead on narrow screens.
-
-Amherst review covered all three tabs at 320, 390, 768 and 1440 px. Keyboard selection followed focus, no document overflow appeared, and axe reported no violations in main. Hero faces measure 46 px. Primary label contrast is 6.46 to 1 and secondary is 10.01 to 1. The 320 px hero stacks the actions. At 390 px the unsaved pair shares a row.
-
-See the [current 60-point audit](AUDIT-60.md). Only the heading artwork rises on entry. Motion is disabled when reduced motion is preferred. Added and Remove share a minimum width to prevent a focus shift. Saved, existing and missing states used local fixtures. The signed-out label still leaves sign-in implicit. Pending owner review.
+[Design checks](DESIGN-60.md) · [Previous audit](AUDIT-60.md). The previous audit documents an earlier button and artwork treatment. The signed-out label still leaves sign-in implicit. Copy and functionality are outside this review. Pending owner approval.
 
 ## Earlier review history
 

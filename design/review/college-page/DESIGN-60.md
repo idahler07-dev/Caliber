@@ -8,7 +8,7 @@ The desktop headline and lime action lead into the product. A small mascot sits 
 01. Squint at the page. The school name must be the first readable line inside the graphite area.
 02. Cover the school mark. The name must still identify the institution without truncation.
 03. Count identity marks in the hero. Keep exactly one logo tile, including fallback initials.
-04. Count high-emphasis actions in the hero. Allow one orange face in each saved or unsaved state.
+04. Count high-emphasis actions in the hero. Allow one white face in each saved or unsaved state.
 05. Read the fit label in grayscale. Its wording must carry the meaning without a traffic-light badge.
 06. At 390 px confirm that the four decision facts begin directly after the hero, before secondary content.
 
@@ -18,37 +18,36 @@ The Question Bank gives art roughly the right two-fifths of its category banners
 07. Count illustrations in each active tab. Use at most one, excluding the school mark and app navigation.
 08. Remove the artwork temporarily. The task and all numbers must remain understandable.
 09. Keep the illustration beside its own heading. Its bottom edge must clear the first fact row.
-10. Give the illustration roughly two fifths of the card width on phones. Cap it at 174 px on desktop.
-11. Leave top and right clearance. Crop the base at the white section without clipping identifying details.
+10. Give the illustration roughly two fifths of the card width on phones. Cap it at 178 px on desktop.
+11. Leave top and right clearance. Keep the whole silhouette inside the header.
 12. Scan the numerical summary and disclosures. Remove decorative symbols from both.
 
 ## 03 · Object design — Duolingo
 Each feature pairs one visual idea with a short message. A coherent silhouette survives even when supporting details get small.
 
-13. Check the complete ticks and solid clip of the Applying clipboard.
-14. Make the wallet clasp and coin legible on Cost & aid.
-15. Keep the ribbon distinct on the books above Popular majors.
-16. Inspect the clipboard, wallet and books at 114 px and 174 px.
-17. Check depth at 200% zoom. Put darker faces beneath the object and keep cast shadows close.
-18. Reuse cobalt, paper and orange accents. Avoid glow and sticker backplates.
+13. Inspect the check on the front sheet as the stack fans out.
+14. Keep the coin distinct from the stack behind it.
+15. Check the central fold and page edges on the open book.
+16. Inspect all three at phone and desktop sizes.
+17. Check for clipped lines during entry and at 200% zoom.
+18. Keep the light away from the heading through its full sweep.
 
-## 04 · Color roles — Linus Prep and OnePrep
-Linus concentrates attention with a warm action on a dark field. OnePrep changes color by subject. Caliber keeps the meaning of each color stable across tabs.
+## 04 · Color roles — SolvePlot and OnePrep
 
 19. Sample the hero at both ends. Both should be solid graphite #1C1C1E.
-20. Use #FF7829 for the primary button face. Keep its text graphite, with at least 4.5 to 1 contrast.
-21. Use white on #40424B for secondary hero actions and test the hover state.
-22. Reserve the cobalt family for selected navigation, links, data and paper objects. Check that no blue fill suggests an error.
-23. Use #E9EEFF for the illustrated header, white for the body.
+20. Use #16171C on white for the primary button with at least 4.5 to 1 contrast.
+21. Use white on #393A40 for secondary hero actions and test the hover state.
+22. Use cobalt for selected navigation and teal for price breakdowns.
+23. Keep white text on the dark side of each illustrated header.
 24. Read a grayscale screenshot. Active tabs need an underline and each chart needs visible text values.
 
-## 05 · Button construction — Duolingo
-Duolingo’s raised face and solid lower edge give actions a tactile silhouette. Use the effect only where a press does real work.
+## 05 · Button construction — SolvePlot
+Use a solid face and restrained press feedback. Leave a gap between the two actions.
 
 25. Measure the button face independently of its shadow. Allow at least 44 px height.
-26. Use matching 15 px corners, face heights and label baselines.
+26. Use matching pill corners, face heights and label baselines.
 27. Measure the gap between adjacent button faces. Keep at least 10 px between them.
-28. Verify the 5 px lower edge disappears as the button travels 5 px.
+28. Verify the soft shadow recedes as the button travels 1 px.
 29. Release outside the button. The face must recover without shifting the sibling action or activating the command.
 30. Enable reduced motion. Keep a visible pressed edge change with zero travel and no transition.
 

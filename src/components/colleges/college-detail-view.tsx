@@ -19,7 +19,6 @@ import type {
   TestPolicy,
 } from "@/generated/prisma/client";
 import { COLLEGE_LOGO_SOURCE_LABEL, collegeLogoPath } from "@/lib/college-logos";
-import { SPRING_TACTILE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { CollegeAnswers } from "./college-answers";
 import type { CollegeFactsProp } from "./college-facts";
@@ -317,7 +316,7 @@ export function CollegeDetailView({
                   {on ? (
                     <motion.span
                       layoutId="college-tab"
-                      transition={SPRING_TACTILE}
+                      transition={{ duration: .22, ease: [.2, .7, .25, 1] }}
                       className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#4559d9]"
                       aria-hidden="true"
                     />

@@ -26,7 +26,7 @@ const any = (rows: (Row | null)[]) => rows.some(Boolean);
 function Panel({ title, note, className, children, illustration, action }: { illustration?: "application" | "cost" | "catalog"; action?: React.ReactNode; title: string; note?: string; className?: string; children?: React.ReactNode }) {
   return (
     <section className={cn(CARD, "min-w-0 p-5 @3xl:p-7", illustration && styles.illustrated, className)}>
-      <div className={cn("flex items-center justify-between gap-3", illustration && styles.banner, action && "flex-wrap gap-y-1")}>
+      <div data-art={illustration} className={cn("flex items-center justify-between gap-3", illustration && styles.banner, action && "flex-wrap gap-y-1")}>
         <h2 className="relative z-[1] font-heading text-balance text-[22px] leading-[1.14] font-[680] tracking-[-0.024em] text-ink @3xl:text-[26px]">{title}</h2>
         {action}
         {illustration ? (
@@ -234,24 +234,24 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
   return (
     <div className="flex flex-col gap-4">
       {total != null || calc ? (
-        <section className={cn(CARD, styles.invoice, "grid items-center", total != null && (aid || calc) && "@3xl:grid-cols-[1.12fr_1fr]")}>
-          <Panel
-            illustration="cost"
-            title={tuitionOnly ? "Annual tuition" : total != null ? "Annual cost before aid" : "Estimate your cost"}
-            note={tuitionOnly ? "Living costs are not included." : undefined}
-          >
+        <Panel
+          illustration="cost"
+          title={tuitionOnly ? "Annual tuition" : total != null ? "Annual cost before aid" : "Estimate your cost"}
+          note={tuitionOnly ? "Living costs are not included." : undefined}
+        >
+          <div className={cn(styles.invoice, "grid items-start gap-6 pt-2 @3xl:pt-3", total != null && (aid || calc) && "@3xl:grid-cols-2 @3xl:gap-12")}>
             {total != null ? (
-              <div className="min-w-0 pt-2">
+              <div className="min-w-0">
                 <p className="font-heading text-[26px] font-[550] leading-none tracking-tight tabular-nums @3xl:text-[32px]">{formatUsd(total)}</p>
                 {breakdown ? (
                   <>
-                    <div aria-hidden="true" className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-[#6578ec]">
-                      <span className="bg-[#263777]" style={{ width: `${breakdown.percent}%` }} />
+                    <div aria-hidden="true" className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-[#32bfb7]">
+                      <span className="bg-[#005262]" style={{ width: `${breakdown.percent}%` }} />
                     </div>
                     <dl className="mt-3 grid grid-cols-2 gap-2">
                       {[
-                        { label: "Tuition", amount: breakdown.tuition, tone: "bg-[#263777]" },
-                        { label: "Other costs", amount: breakdown.other, tone: "bg-[#6578ec]" },
+                        { label: "Tuition", amount: breakdown.tuition, tone: "bg-[#005262]" },
+                        { label: "Other costs", amount: breakdown.other, tone: "bg-[#32bfb7]" },
                       ].map(({ label, amount, tone }) => (
                         <div key={label}>
                           <dt className="flex items-center gap-1.5 text-sm text-ink-2">
@@ -265,31 +265,31 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
                 ) : null}
               </div>
             ) : null}
-          </Panel>
-          {aid || calc ? (
-            <div className={cn("min-w-0 mx-5 pb-5 @3xl:mx-7 @3xl:pb-7", total != null && "border-t border-[#cdd6f4] pt-5 @3xl:border-t-0 @3xl:pt-7")}>
-              {aid && pay != null ? (
-                <dl className="grid gap-3 tabular-nums @3xl:gap-5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm @3xl:text-base @3xl:border-b @3xl:border-[#cdd6f4] @3xl:pb-5">
-                    <dt className="text-ink-2">Average aid</dt>
-                    <dd className="text-base font-medium text-ink">−{formatUsd(aid)}</dd>
-                  </div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                    <dt className="text-sm font-semibold @3xl:text-base">{tuitionOnly ? "Est. tuition after aid" : "Est. cost after aid"}</dt>
-                    <dd className="font-heading text-[clamp(26px,8.5cqw,38px)] leading-tight font-[650] tracking-tight">{formatUsd(pay)}</dd>
-                  </div>
-                </dl>
-              ) : null}
-              {calc ? (
-                <Button asChild variant="secondary" className={cn(styles.key, "min-h-11 w-full mb-1", aid && "mt-4 @3xl:mt-6")}>
-                  <a href={calc} target="_blank" rel="noopener noreferrer">
-                    Net price calculator <ExternalLink aria-hidden="true" className="size-[18px] stroke-2" />
-                  </a>
-                </Button>
-              ) : null}
-            </div>
-          ) : null}
-        </section>
+            {aid || calc ? (
+              <div className={cn("min-w-0", total != null && "border-t border-[#cdd6f4] pt-5 @3xl:border-t-0 @3xl:pt-0")}>
+                {aid && pay != null ? (
+                  <dl className="grid gap-3 tabular-nums @3xl:gap-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm @3xl:text-base @3xl:border-b @3xl:border-[#cdd6f4] @3xl:pb-4 @3xl:pt-2">
+                      <dt className="text-ink-2">Average aid</dt>
+                      <dd className="text-base font-medium text-ink">−{formatUsd(aid)}</dd>
+                    </div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                      <dt className="text-sm font-semibold @3xl:text-base">{tuitionOnly ? "Est. tuition after aid" : "Est. cost after aid"}</dt>
+                      <dd className="font-heading text-[clamp(26px,8.5cqw,38px)] leading-tight font-[650] tracking-tight">{formatUsd(pay)}</dd>
+                    </div>
+                  </dl>
+                ) : null}
+                {calc ? (
+                  <Button asChild variant="secondary" className={cn(styles.key, "min-h-11 w-full @3xl:w-fit @3xl:px-6 @3xl:flex @3xl:ml-auto", aid && "mt-4 @3xl:mt-6")}>
+                    <a href={calc} target="_blank" rel="noopener noreferrer">
+                      Net price calculator <ExternalLink aria-hidden="true" className="size-[18px] stroke-2" />
+                    </a>
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </Panel>
       ) : null}
 
       {rent != null || a?.meritAidIntl || recipients || forms.length ? (
