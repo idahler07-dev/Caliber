@@ -44,16 +44,22 @@
   box-shadow: inset 0 1px 3px #0002;
 }
 .illustrated {
-  background: #f5f7ff;
+  --paper: #f5f7ff;
+  --wash: #cadbff;
+  --page: #fbfcff;
+  background: var(--page);
   color: #171932;
+  box-shadow: 0 0 0 1px #22284f12;
 }
-.illustrated:has([data-art="cost"]) { background: #fff5eb; }
-.illustrated:has([data-art="catalog"]) { background: #f3f0ff; }
+.illustrated:has([data-art="cost"]) { --paper: #edf9f7; --wash: #b4e2db; --page: #f8fcfc; }
+.illustrated:has([data-art="catalog"]) { --paper: #f7f4ff; --wash: #dbd3fb; --page: #fcfbff; }
 .illustrated li { border-color: #22284f1c; }
 .banner {
   container-type: inline-size;
-  margin: -10px 0 0;
-  border-bottom: 1px solid #22284f1c;
+  margin: -20px -20px 0;
+  padding: 0 12px 0 20px;
+  background: linear-gradient(110deg, var(--paper) 4%, var(--wash));
+  border-radius: 22px 22px 0 0;
 }
 .banner h2 {
   color: inherit;
@@ -75,20 +81,20 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .object [data-letter] { animation: post .65s cubic-bezier(.2,.72,.23,1); }
-  .object [data-coin] { animation: deposit .7s cubic-bezier(.24,.7,.36,1); }
-  .object [data-leaves] { transform-origin: 134px 44px; animation: rustle .85s ease-out; }
+  .object [data-note] { animation: deposit .7s cubic-bezier(.24,.7,.36,1); }
+  .object [data-ribbon] { transform-origin: 114px 31px; animation: rustle .85s ease-out; }
 }
 @keyframes post {
   from { translate: 0 14px; }
   68% { translate: 0 -3px; }
 }
 @keyframes deposit {
-  from { translate: 0 -3px; opacity: 0; }
-  50% { translate: 0 4px; opacity: 1; }
-  78% { translate: 0 -1px; }
+  from { translate: 0 16px; }
+  50% { translate: 0 -2px; }
+  78% { translate: 0 1px; }
 }
 @keyframes rustle {
-  from { rotate: -16deg; }
+  from { rotate: -9deg; }
   45% { rotate: 6deg; }
   75% { rotate: -3deg; }
 }
@@ -98,12 +104,15 @@
 
 /* The price and its breakdown stay together when the aid calculation fits alongside. */
 @container (min-width: 768px) {
+  .banner { margin: -28px -28px 0; padding: 0 22px 0 28px; }
   .split {
+    background: linear-gradient(115deg, var(--paper), #d4ede8);
     display: grid;
     grid-template-columns: 1.1fr 1fr;
     column-gap: clamp(26px, 4cqw, 56px);
     align-items: center;
   }
+  .split .banner { background: none; margin: -14px 0 0; padding: 0; border-bottom: 1px solid #17324526; }
   .split > div:last-child, .split .invoice { display: contents; }
   .split .invoice > :first-child { grid-column: 1; padding-top: 22px; }
   .split .invoice > :last-child {
@@ -114,3 +123,29 @@
     background: white;
   }
 }
+
+.guide {
+  background: linear-gradient(120deg, #f5f8ff, #e8edff);
+}
+@container (width < 768px) {
+  .guide li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 24px;
+    bottom: -20px;
+    width: 2px;
+    background: #ccd7f2;
+  }
+}
+@container (min-width: 768px) {
+  .guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 24px;
+  }
+  .guide > div:nth-child(2) { grid-column: 1 / -1; }
+  .guide > a { grid-area: 1 / 2; margin-top: 0; }
+}
+.detail details[open] p { max-width: 65ch; text-wrap: pretty; }

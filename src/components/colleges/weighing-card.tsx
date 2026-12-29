@@ -46,7 +46,7 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
   return (
     <section className="px-1 py-3 @3xl:px-2">
       <h2 className="font-heading text-[22px] leading-[1.14] font-[600] tracking-tight @3xl:text-[26px] text-ink">How applications are weighed</h2>
-      <table role="table" className="mt-5 block w-full text-left">
+      <table role="table" className="mt-2 block w-full text-left">
         <thead className="sr-only">
           <tr>
             <th scope="col">How much it counts</th>
@@ -57,7 +57,7 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
           {c7.byLevel.filter((g) => g.factors.length).map((group) => {
             const level = LEVEL[group.level] ?? 0;
             return (
-              <tr role="row" key={group.level} className="flex flex-col gap-2 py-4 @3xl:flex-row @3xl:gap-8">
+              <tr role="row" key={group.level} className="flex flex-col gap-3 py-5 @3xl:flex-row @3xl:gap-8">
                 <th
                   role="rowheader"
                   scope="row"
@@ -67,9 +67,9 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
                   {group.label}
                 </th>
                 <td role="cell" className="block min-w-0 flex-1">
-                  <ul className="flex flex-wrap gap-x-3 gap-y-1.5 text-[15px] leading-6">
+                  <ul className="grid grid-cols-2 gap-x-5 gap-y-2 text-[15px] leading-[22px] @sm:grid-cols-3 @3xl:grid-cols-4">
                     {group.factors.map((f) => (
-                      <li key={f.id} className={cn("break-words max-w-full [&:not(:last-child)]:after:content-['·'] after:ml-3 after:text-[#747886]", level === 3 ? "font-semibold text-ink" : level === 0 ? "text-ink-muted" : "text-ink-2")}>
+                      <li key={f.id} className={cn("break-words min-w-0 text-pretty", level === 3 ? "font-medium text-ink" : level === 0 ? "text-ink-muted" : "text-ink-2")}>
                         {PLAIN[f.id] ?? f.label}
                       </li>
                     ))}
@@ -80,7 +80,7 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
           })}
         </tbody>
       </table>
-      <p className="mt-6 text-[13px] leading-5 text-ink-muted">
+      <p className="mt-3 text-[13px] leading-5 text-ink-muted">
         From the college’s{" "}
         <a href={c7.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-ink-2 underline underline-offset-2 hover:text-ink">
           Common Data Set {c7.year}

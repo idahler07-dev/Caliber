@@ -16,11 +16,16 @@ export const PAGE_INK = {
 export const CARD = "rounded-[22px] bg-[#e9eeff]";
 
 /** One fact in a shared card: the value big, then what it is. */
-export function FactTile({ value, label, className }: { value: React.ReactNode; label: React.ReactNode; className?: string }) {
+export function FactTile({ value, label, className, share }: { share?: number; value: React.ReactNode; label: React.ReactNode; className?: string }) {
   return (
-    <li className={cn("flex min-w-0 flex-row-reverse items-baseline justify-between gap-3 py-3.5", className)}>
+    <li className={cn("flex min-w-0 flex-row-reverse items-baseline justify-between gap-3 py-3.5", share != null && "relative pb-5", className)}>
       <p className="font-heading break-words text-right text-[16px] leading-[1.2] font-[660] tracking-[-0.02em] text-ink tabular-nums @3xl:text-lg">{value}</p>
       <p className="text-[15px] leading-5 text-[#383e50] @3xl:text-[16px] @3xl:leading-6">{label}</p>
+      {share != null ? (
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-2 h-1.5 overflow-hidden rounded-full bg-[#eeecfa]">
+          <span className="block h-full rounded-full bg-[#6557ba]" style={{ width: `${Math.min(1, Math.max(0, share)) * 100}%` }} />
+        </span>
+      ) : null}
     </li>
   );
 }
@@ -36,7 +41,7 @@ export function More({ title, hint, children }: { title: string; hint?: React.Re
         </span>
         <ChevronDown aria-hidden className="size-8 rounded-full bg-[#eff0f4] p-1.5 shrink-0 stroke-[2] text-[#292a32] transition-transform duration-[var(--t-move)] group-open:rotate-180" />
       </summary>
-      <div className="px-4 pt-1 pb-6 @3xl:px-7">{children}</div>
+      <div className="rounded-2xl bg-[#f7f8fc] px-4 py-5 mb-5 @3xl:p-7">{children}</div>
     </details>
   );
 }
@@ -58,11 +63,11 @@ export function Facts({ rows }: { rows: (Row | null)[] }) {
   const kept = rows.filter((r): r is Row => r != null && r[1] != null);
   if (!kept.length) return null;
   return (
-    <dl className="grid grid-cols-2 gap-x-5 gap-y-5 @lg:gap-x-10 @3xl:grid-cols-3">
+    <dl className="grid gap-x-7 gap-y-5 @sm:grid-cols-2 @3xl:grid-cols-3">
       {kept.map(([label, value], i) => (
-        <div key={i} className={cn("min-w-0", typeof value === "string" && value.length > 24 && "col-span-2 @lg:col-span-1")}>
-          <dt className="text-[14px] leading-5 text-ink-muted">{label}</dt>
-          <dd className="mt-0.5 text-[16px] leading-6 font-semibold break-words text-ink tabular-nums">{value}</dd>
+        <div key={i} className={cn("min-w-0", typeof value === "string" && value.length > 24 && "col-span-full @3xl:col-span-2")}>
+          <dt className="text-[14px] leading-5 text-pretty text-ink-muted">{label}</dt>
+          <dd className="mt-1 text-[16px] leading-6 font-semibold text-pretty break-words text-ink tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>

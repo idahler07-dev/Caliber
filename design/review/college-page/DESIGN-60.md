@@ -25,20 +25,20 @@ The Question Bank gives art roughly the right two-fifths of its category banners
 ## 03 · Object design — Duolingo
 Each feature pairs one visual idea with a short message. A coherent silhouette survives even when supporting details get small.
 
-13. Check the letter enters the envelope without clipping its check mark.
-14. Keep the coin centered over the opening of the piggy bank.
+13. Check the letter enters the envelope without clipping the ribbon.
+14. Keep the banknotes behind the front of the wallet throughout entry.
 15. Check the central fold and page edges on the open book.
 16. Inspect all three at phone and desktop sizes.
 17. Check for clipped lines during entry and at 200% zoom.
-18. Keep the header and body on a shared solid tint. Check for shadows or gradients that compete with the subject.
+18. Use a subtle two-stop wash behind the artwork. Check for shadows or gradients that compete with the subject.
 
 ## 04 · Color roles — SolvePlot and OnePrep
 
 19. Sample the hero at both ends. Both should be solid graphite #1C1C1E.
 20. Use #16171C on white for the primary button with at least 4.5 to 1 contrast.
 21. Use white on #393A40 for secondary hero actions and test the hover state.
-22. Use graphite for selected navigation and navy and coral for price breakdowns.
-23. Keep dark type on the pale periwinkle, apricot and lavender surfaces.
+22. Use graphite for selected navigation and navy and teal for price breakdowns.
+23. Keep dark type on the pale periwinkle, seafoam and lavender surfaces.
 24. Read a grayscale screenshot. Only the current tab gets a dark fill. Each chart needs visible text values.
 
 ## 05 · Button construction — SolvePlot

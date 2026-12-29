@@ -4,11 +4,13 @@ Source is Claude’s college branch at 5dc1fb521d6e7f005d76b2ef1354f9a5cdb29da4.
 
 ## Current review standard
 
-The owner requested warmer, more playful artwork after the contour study. A single GPT Image study informed three locally drawn SVGs. Use an envelope for requirements, a piggy bank for cost and a book for majors. Each has one short entry gesture and a static reduced-motion state. No gradient, repeating sweep or decorative frame.
+The current direction is editorial with a small playful detail. OnePrep’s profile introduction reserves artwork for the opening. SolvePlot’s practice cards put the accent beside the title and leave long FAQ rows simple. Use one SVG per topic with a two-stop color wash. The letter, banknotes and bookmark move once. No glow, simulated lighting or looping motion.
+
+Below the introduction, graphics should explain the information. Use the numbered path on narrow screens to connect profile actions. Keep the update link after those actions on phones. Align the factors in each importance group for comparison. Campus shares use a common 0–100% scale with visible labels. Long disclosures get their own surface and readable line lengths.
 
 Keep the solid graphite hero, single logo tile, DM Sans and Cal. The selected section uses a solid dark background. In the first recording a sliding background briefly obscured the tab labels. The final treatment changes label and fill together. Keep the headline and values still.
 
-On wide screens, pair the cost breakdown with a white aid calculation. On phones, put the calculation after the chart. Popular majors now comes first on Campus. The phone admissions criteria have separators. No copy or data changes.
+On wide screens, pair the cost breakdown with a white aid calculation. On phones, put the calculation after the chart. Popular majors now comes first on Campus. No copy or data changes.
 
 Amherst review includes three tabs at 320, 390, 768 and 1440 px, keyboard navigation, reduced motion and local saved-state fixtures. [Design checks](DESIGN-60.md) · [Earlier audit](AUDIT-60.md). Signed-out sign-in remains implicit. Pending owner approval.
 
