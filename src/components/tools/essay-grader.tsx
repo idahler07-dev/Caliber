@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Input, Label, NativeSelect, Textarea } from "@/components/ui/controls";
+import { ArrowDown, ChevronDown, FileText } from "@/components/ui/icons";
 import Link from "next/link";
 import { ConverterArt } from "./converter-art";
 import { Button } from "@/components/ui/button";
@@ -79,7 +80,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
           Essay grader
         </h1>
         <div className="grid grid-cols-[minmax(0,1fr)] overflow-clip rounded-[20px] border border-line bg-surface shadow-sm lg:grid-cols-[minmax(0,1.16fr)_minmax(0,1fr)]">
-          <div className="min-w-0 space-y-3 p-4 sm:p-6 lg:p-7">
+          <div className="flex min-w-0 flex-col gap-3 p-4 sm:p-6 lg:p-7">
             <div className="grid grid-cols-2 gap-3 max-[479px]:grid-cols-1 sm:grid-cols-[1fr_1.2fr_1fr] [&>div]:min-w-0 [&_select]:truncate [&_select]:sm:text-sm">
               <div className="space-y-1.5">
                 <Label htmlFor="grader-app">Application</Label>
@@ -150,14 +151,14 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
                 />
               </div>
             ) : null}
-            <div className="space-y-1.5">
+            <div className="flex flex-1 flex-col gap-1.5">
               <div className="flex items-center justify-between gap-3">
                 <Label htmlFor="grader-text">Draft</Label>
                 <Button type="button" onClick={loadSample} className="h-10 px-3" variant="ghost">
-                  Load sample
+                  <FileText aria-hidden="true" className="size-4" /> Load sample
                 </Button>
               </div>
-              <div className="overflow-hidden rounded-[12px] shadow-[0_0_0_1px_var(--border)] focus-within:shadow-[0_0_0_1.5px_var(--ink)]">
+              <div className="flex flex-1 flex-col overflow-hidden rounded-[16px] shadow-[0_0_0_1px_var(--border)] focus-within:shadow-[0_0_0_1.5px_var(--ink)]">
                 <Textarea
                   id="grader-text"
                   value={content}
@@ -165,10 +166,10 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
                   spellCheck={false}
                   autoComplete="off"
                   onChange={(e) => setContent(e.target.value)}
-                  className="min-h-[300px] resize-y rounded-none border-0 text-base leading-relaxed shadow-none focus-visible:shadow-none focus-visible:outline-none"
+                  className="min-h-[300px] field-sizing-fixed max-h-none flex-1 resize-y p-4 rounded-none border-0 text-base leading-relaxed shadow-none focus-visible:shadow-none focus-visible:outline-none"
                   placeholder="Paste your draft"
                 />
-                <div className="flex items-center justify-end border-t bg-subtle px-3 py-2">
+                <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 border-t border-line bg-subtle px-3">
                   <p
                     className={cn("text-label font-semibold tabular-nums", over ? "text-bad-ink" : "text-ink-2")}
                     data-testid="grader-words"
@@ -176,15 +177,30 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
                   >
                     {over && "Over limit · "}{words}
                     {limit ? ` / ${limit}` : ""} words
-                    <span className="font-normal text-ink-2">{words > 0 && ` · ${Math.max(1, Math.round(words / 200))} min read`}</span>
+                    <span className="hidden font-normal text-ink-2 sm:inline">{words > 0 && ` · ${Math.max(1, Math.round(words / 200))} min read`}</span>
                   </p>
+                  {ready && (
+                    <a href="#essay-score" className="flex min-h-11 items-center gap-1 text-body-sm font-semibold text-brand-deep lg:hidden">
+                      Score {result.total} <ArrowDown aria-hidden="true" className="size-4" />
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
-            <p className="text-caption text-ink-muted">Download your draft before closing this tab.</p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Button size="lg" onClick={downloadDraft} disabled={!words} className="disabled:text-ink-2 transition-transform! motion-reduce:transition-none!">
+                <ArrowDown aria-hidden="true" className="size-4" /> Download draft
+              </Button>
+              <Button asChild size="lg" variant="secondary">
+                <Link href={isSignedIn ? "/essays" : "/sign-in?next=%2Fessays"} target="_blank" rel="noopener noreferrer">
+                  {isSignedIn ? "Open essays" : "Sign in to open essays"}
+                </Link>
+              </Button>
+            </div>
+            <p className="text-caption text-ink-muted">Drafts aren’t saved automatically.</p>
           </div>
 
-          <div className={cn("min-w-0 bg-surface-2 p-5 sm:p-7", !ready && "flex flex-col")} data-testid="rubric">
+          <div id="essay-score" tabIndex={-1} className="min-w-0 scroll-mt-20 bg-surface-2 p-5 sm:p-7" data-testid="rubric">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-semibold tracking-tight">Essay score</h2>
@@ -194,7 +210,7 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
                   </span>
                   <span className="text-sm text-ink-2"> / 100</span>
                 </p>
-                {ready && <p data-testid="rubric-band" className="mt-1 text-sm font-medium">{essayBand(result.total)}</p>}
+                {ready && <p data-testid="rubric-band" className="mt-2 w-fit rounded-full bg-surface px-3 py-1 text-caption font-semibold shadow-xs">{essayBand(result.total)}</p>}
               </div>
               <EssayDial score={ready ? result.total : null} />
             </div>
@@ -221,16 +237,24 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
               </div>
             )}
             {ready && result.priorities.length > 0 && (
-              <div className="mt-5 border-t border-line pt-4">
+              <div className="mt-5 rounded-2xl bg-surface p-4 shadow-xs">
                 <h3 className="text-body-sm font-semibold">Work on next</h3>
-                <ol className="mt-2 list-decimal space-y-2 pl-5 text-body-sm text-ink-2">
-                  {result.priorities.map(tip => <li key={tip}>{tip}</li>)}
+                <ol className="mt-3 space-y-2 text-body-sm text-ink-2">
+                  {result.priorities.map((tip, index) => (
+                    <li key={tip} className="flex items-start gap-2.5">
+                      <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-brand-tint text-caption font-semibold text-brand-deep">{index + 1}</span>
+                      {tip}
+                    </li>
+                  ))}
                 </ol>
               </div>
             )}
             {ready && (
-              <details open className="mt-4 border-t border-line">
-                <summary className="cursor-pointer py-3 text-body-sm font-semibold marker:text-ink-muted">Score breakdown</summary>
+              <details open className="group mt-3">
+                <summary className="flex cursor-pointer list-none items-center justify-between py-3 text-body-sm font-semibold [&::-webkit-details-marker]:hidden">
+                  Score breakdown
+                  <ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180 motion-safe:transition-transform" />
+                </summary>
                 <ul className="space-y-3" data-testid="rubric-parts">
                   {result.dimensions.map(({ name, score, max, tip }) => (
                     <li key={name} className="space-y-1.5">
@@ -251,14 +275,6 @@ export function EssayGrader({ isSignedIn }: { isSignedIn: boolean }) {
               </details>
             )}
           </div>
-        </div>
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-          <Button size="lg" onClick={downloadDraft} disabled={!words} className="disabled:text-ink-2 transition-transform! motion-reduce:transition-none!">Download draft</Button>
-          <Button asChild size="lg" variant="secondary">
-            <Link href={isSignedIn ? "/essays" : "/sign-in?next=%2Fessays"} target="_blank" rel="noopener noreferrer">
-              {isSignedIn ? "Open essays" : "Sign in to open essays"}
-            </Link>
-          </Button>
         </div>
       </section>
       <section>

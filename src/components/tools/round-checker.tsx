@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Close, Info, Plus } from "@/components/ui/icons";
+import { CollegeLogo } from "@/components/ui/data";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Label, NativeSelect } from "@/components/ui/controls";
 import { Tooltip } from "@/components/ui/overlays";
@@ -111,7 +112,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
         <h1 className="mb-6 text-[clamp(28px,8.6vw,40px)] leading-[1.2] font-semibold tracking-[-.035em] text-ink">
           Round checker
         </h1>
-        <div className="grid grid-cols-[minmax(0,1fr)] overflow-clip rounded-[20px] border border-line bg-surface shadow-sm md:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] overflow-clip rounded-[20px] border border-line bg-surface shadow-sm lg:grid-cols-[1.1fr_1fr]">
           <div className="min-w-0 p-4 sm:p-5 lg:p-8">
             <div className="flex min-h-11 items-center gap-3">
               <h2 className="flex-1 text-lg font-semibold tracking-tight">Your plan</h2>
@@ -131,31 +132,42 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
                     initial="initial"
                     animate="animate"
                     exit="exit"
-                    className="grid grid-cols-[minmax(0,1fr)_44px] items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_104px_44px]"
+                    className="grid grid-cols-[minmax(0,1fr)_44px] items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_108px_44px]"
                   >
-                    <Input
-                      aria-label={`College ${i + 1}`}
-                      id={`college-${r.key}`}
-                      list="college-names"
-                      value={r.name}
-                      maxLength={80}
-                      placeholder="Search colleges"
-                      autoComplete="off"
-                      className="rounded-[12px] md:h-11"
-                      onChange={(e) => setName(r, e.target.value)}
-                    />
-                    <div className="col-span-full flex flex-wrap items-center gap-x-3 sm:contents">
-                      <NativeSelect
-                        aria-label={`Round for college ${i + 1}`}
-                        value={r.round}
-                        onChange={(e) => update(r.key, { round: e.target.value as RoundType, restrictive: false })}
-                        wrapperClassName="max-sm:min-w-[100px] max-sm:flex-1"
-                        className="rounded-[12px] md:h-11"
-                      >
-                        {ROUNDS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-                      </NativeSelect>
+                    <div className="relative min-w-0 max-[375px]:col-span-full">
+                      {r.name.trim() && (
+                        <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2">
+                          <CollegeLogo key={r.name} name={r.name.trim()} size={28} />
+                        </span>
+                      )}
+                      <Input
+                        aria-label={`College ${i + 1}`}
+                        id={`college-${r.key}`}
+                        list="college-names"
+                        value={r.name}
+                        maxLength={80}
+                        placeholder="Search colleges"
+                        autoComplete="off"
+                        className={`rounded-[12px] md:h-11 ${r.name.trim() ? "pl-11" : ""}`}
+                        onChange={(e) => setName(r, e.target.value)}
+                      />
+                    </div>
+                    <div className="col-span-full flex flex-wrap items-center gap-x-3 max-[375px]:col-span-1 sm:contents">
+                      <div className="relative min-w-[100px] flex-1">
+                        <NativeSelect
+                          aria-label={`Round for college ${i + 1}`}
+                          value={r.round}
+                          onChange={(e) => update(r.key, { round: e.target.value as RoundType, restrictive: false })}
+                          className="rounded-[12px] md:h-11 sm:text-transparent sm:[&_option]:text-ink forced-colors:text-ink"
+                        >
+                          {ROUNDS.map((o) => <option key={o.id} value={o.id}>{ROUND_LABELS[o.id]}</option>)}
+                        </NativeSelect>
+                        <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 hidden -translate-y-1/2 text-sm font-semibold sm:block forced-colors:hidden">
+                          {ROUNDS.find(option => option.id === r.round)?.label}
+                        </span>
+                      </div>
                       {r.round === "EA" && (
-                        <div className="flex items-center gap-2 sm:col-span-full">
+                        <div className="flex items-center gap-2 max-[375px]:w-full sm:col-span-full">
                           <Checkbox
                             className="size-5"
                             id={`restrictive-${r.key}`}
@@ -175,7 +187,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
                     </div>
                     <button
                       type="button"
-                      className="grid size-11 place-items-center rounded-full text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40 col-start-2 row-start-1 sm:col-start-3"
+                      className="grid size-11 place-items-center rounded-full text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40 col-start-2 row-start-1 max-[375px]:row-start-2 max-[375px]:self-start sm:col-start-3"
                       aria-label={`Remove college ${i + 1}`}
                       disabled={rows.length <= 1}
                       onClick={() => removeCollege(i)}
@@ -192,9 +204,9 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
             </Button>
           </div>
           <div className="min-w-0 bg-surface-2">
-            <div className="relative overflow-hidden p-5 md:sticky md:top-24 lg:p-8">
+            <div className="relative overflow-hidden p-5 lg:sticky lg:top-24 lg:p-8">
               <div className="flex min-h-11 items-center gap-1">
-                <h2 className="text-body-sm font-medium text-ink-2">Plan check</h2>
+                <h2 className="text-body-sm font-semibold text-ink-2">Plan check</h2>
                 <Tooltip content="This checks general round rules. Confirm any exceptions with each college’s admissions office.">
                   <button type="button" aria-label="About round rules" className="grid size-11 place-items-center text-ink-muted">
                     <Info aria-hidden="true" className="size-4" />
@@ -203,7 +215,7 @@ export function RoundChecker({ isSignedIn, colleges = [] }: { isSignedIn: boolea
                 <RoundCalendar status={status} />
               </div>
               <div id="round-result" data-testid="round-result" role="status" aria-atomic="true" className="[overflow-wrap:anywhere]">
-                <p className="mt-3 text-[26px] leading-tight font-semibold tracking-tight lg:text-[32px]">
+                <p className="mb-5 min-h-10 pr-[30%] text-[clamp(21px,6vw,26px)] leading-tight font-semibold tracking-tight lg:text-[32px]">
                   {!named ? "Add a college" : named === 1 ? "One college" : errors ? `${errors} conflict${errors === 1 ? "" : "s"}` : warnings ? "Check policies" : "No conflicts"}
                 </p>
                 {named > 1 && <RoundMix rows={rows} />}
@@ -261,7 +273,7 @@ function RoundCalendar({ status }: { status: "clear" | "review" | "conflict" | "
   const badge = { clear: "var(--ok-ink)", conflict: "var(--bad-ink)", review: "var(--brand-deep)", empty: "var(--ink-2)" };
   const marks = { clear: "M84 69l7 7 14-16", conflict: "M87 62l14 14m0-14L87 76", review: "M94 59v12m0 8v.1", empty: "M85 69h18" };
   return (
-    <svg aria-hidden="true" viewBox="0 0 126 104" className="ml-auto w-[30%] max-w-[112px] shrink-0">
+    <svg aria-hidden="true" viewBox="0 0 126 104" className="pointer-events-none absolute top-5 right-5 w-[25%] max-w-[102px] lg:top-8 lg:right-8">
       <defs>
         <linearGradient id={id} x2=".25" y2="1">
           <stop stopColor="#ff9840" />

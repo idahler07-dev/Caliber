@@ -224,3 +224,25 @@ test.describe("Cal actions and the essay rubric", () => {
     await page.close();
   });
 });
+
+test("sample colleges fit on narrow phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/tools/round-checker");
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  for (const index of [1, 2, 3]) {
+    const field = page.getByLabel(`College ${index}`, { exact: true });
+    expect(await field.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("phone score link reaches the rubric and disappears for a short draft", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/tools/essay-grader");
+  await page.getByRole("button", { name: "Load sample" }).click();
+  const jump = page.getByRole("link", { name: /^Score \d+/ });
+  await jump.click();
+  await expect(page.getByTestId("rubric-total")).toBeInViewport();
+  await page.getByLabel("Draft", { exact: true }).fill("A shorter draft.");
+  await expect(jump).toHaveCount(0);
+});
