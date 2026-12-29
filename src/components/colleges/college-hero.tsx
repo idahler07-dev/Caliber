@@ -96,7 +96,7 @@ export function CollegeHero({
             {fitLabel ? (
               <p className="mb-2 text-sm font-semibold tracking-wide text-[#dedee6]">{fitLabel}</p>
             ) : null}
-            <h1 className="text-balance break-words font-heading text-[clamp(23px,calc(14cqw_-_16px),28px)] font-[680] leading-[1.12] tracking-[-0.04em] @3xl:text-[42px] @3xl:leading-[1.06]">
+            <h1 className="text-balance break-words font-heading text-[clamp(23px,calc(14cqw_-_16px),28px)] font-[610] leading-[1.12] tracking-[-0.04em] @3xl:text-[40px] @3xl:leading-[1.06]">
               {college.name}
             </h1>
           </div>

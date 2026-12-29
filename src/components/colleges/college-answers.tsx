@@ -41,7 +41,7 @@ function Cell({ label, value, small, visual, children }: { label: string; value:
       <h2 className="text-sm @3xl:text-[16px] leading-5 font-semibold text-[#484b56]">{label}</h2>
       <p
         className={cn(
-          "mt-0.5 flex min-h-9 items-center leading-[1.15] font-heading font-[680] tracking-[-0.035em] break-words text-ink tabular-nums @3xl:min-h-10",
+          "mt-0.5 flex min-h-9 items-center leading-[1.15] font-heading font-[620] tracking-[-0.035em] break-words text-ink tabular-nums @3xl:min-h-10",
           small ? "text-[clamp(18px,6.4cqw,24px)] @3xl:text-[clamp(24px,3.2cqw,32px)]" : "text-[clamp(24px,8cqw,30px)] @3xl:text-[36px]",
         )}
       >
@@ -77,7 +77,7 @@ function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
       visual={
         share != null ? (
           <div className={track} aria-hidden="true">
-            <span className="absolute inset-y-0 left-0 rounded-full bg-[#4559d9]" style={{ width: `${share}%` }} />
+            <span className="absolute inset-y-0 left-0 rounded-full bg-[#375bd4]" style={{ width: `${share}%` }} />
           </div>
         ) : null
       }
@@ -121,7 +121,7 @@ function Sat({ college, studentSat }: Props) {
             role="img"
             aria-label={`Half of admitted students scored ${lo} to ${hi} on the SAT.${studentSat != null ? ` You have ${studentSat}.` : ""}`}
           >
-            <span className="absolute inset-y-0 rounded-full bg-[#4559d9]" style={{ left: `${at(lo)}%`, right: `${100 - at(hi)}%` }} />
+            <span className="absolute inset-y-0 rounded-full bg-[#375bd4]" style={{ left: `${at(lo)}%`, right: `${100 - at(hi)}%` }} />
             {studentSat != null ? (
               <span
                 className="absolute top-1/2 size-4 -translate-1/2 rounded-full border-2 border-white bg-brand-deep shadow-[0_1px_3px_rgb(25_24_22/.35)]"
@@ -152,7 +152,7 @@ function Cost({ college, fit }: Props) {
   );
 }
 
-const daysLeft = (n: number) => (n === 0 ? "Today" : n === 1 ? "Tomorrow" : `${n} days left`);
+export const daysLeft = (n: number) => (n === 0 ? "Today" : n === 1 ? "Tomorrow" : `${n} days left`);
 
 function Due({ college }: { college: CollegeDetailProp }) {
   const rounds: CollegeDetailRound[] = [...college.rounds].sort((a, b) => a.daysLeft - b.daysLeft);

@@ -25,9 +25,9 @@ The Question Bank gives art roughly the right two-fifths of its category banners
 ## 03 · Object design — Duolingo
 Each feature pairs one visual idea with a short message. A coherent silhouette survives even when supporting details get small.
 
-13. Check the letter enters the envelope without clipping the ribbon.
-14. Keep the banknotes behind the front of the wallet throughout entry.
-15. Check the central fold and page edges on the open book.
+13. Check that the report slides into the folder behind the pencil.
+14. Keep the notes behind the coins during entry.
+15. Check that the campus flag remains attached to the pole.
 16. Inspect all three at phone and desktop sizes.
 17. Check for clipped lines during entry and at 200% zoom.
 18. Use a subtle two-stop wash behind the artwork. Check for shadows or gradients that compete with the subject.
@@ -37,9 +37,9 @@ Each feature pairs one visual idea with a short message. A coherent silhouette s
 19. Sample the hero at both ends. Both should be solid graphite #1C1C1E.
 20. Use #16171C on white for the primary button with at least 4.5 to 1 contrast.
 21. Use white on #393A40 for secondary hero actions and test the hover state.
-22. Use graphite for selected navigation and navy and teal for price breakdowns.
-23. Keep dark type on the pale periwinkle, seafoam and lavender surfaces.
-24. Read a grayscale screenshot. Only the current tab gets a dark fill. Each chart needs visible text values.
+22. Use cobalt for selected navigation and navy and blue for price breakdowns.
+23. Keep dark type on the periwinkle surface.
+24. Check in grayscale. The underline identifies the tab and every chart has visible values.
 
 ## 05 · Button construction — SolvePlot
 Use a solid face and restrained press feedback. Leave a gap between the two actions.
@@ -64,7 +64,7 @@ OnePrep puts a short action beside the item it affects. Review labels against ac
 ## 07 · Type and numerical hierarchy — Linus Prep
 A short headline dominates the frame. Smaller copy explains it. Apply the same ordering to figures and their qualifiers.
 
-37. Compare the computed fonts. Use the local DM Sans variable face for both headings and controls.
+37. Verify Geist on headings, controls and figures.
 38. Render the longest school name available. Allow balanced line breaks without touching the logo.
 39. At 320 px inspect the three hero captions. Their baselines should align when the town wraps.
 40. Compare the four summary values. Keep currency symbols, percent signs and score ranges attached to their numbers.
@@ -77,9 +77,9 @@ Question Bank separates selection from analysis through spacing. The order of in
 43. Check summary reading order. Admit rate and SAT precede cost and deadline at all widths.
 44. Verify the summary uses two columns on phones and four on wide desktops with no extra outlines around individual facts.
 45. Switch tabs. Keep every label legible through the full transition.
-46. Applying pairs requirements with English minimums on desktop and places requirements first on phones.
+46. Pair requirements with rounds on desktop. Keep English scores discoverable in a disclosure below admissions factors.
 47. Cost & aid keeps tuition, other costs, aid and the total in a single uninterrupted calculation.
-48. Campus presents outcomes before majors in reading order. Neither list should have an extra enclosing card.
+48. Show popular majors before campus outcomes. Bring a matching major into the visible list.
 
 ## 09 · Precision and accessibility — Caliber
 Screenshots show placement. Keyboard, focus, data and motion require separate checks on the running page.

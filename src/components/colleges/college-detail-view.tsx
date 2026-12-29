@@ -1,6 +1,5 @@
 "use client";
 
-import localFont from "next/font/local";
 import styles from "./college-controls.module.css";
 import { ChevronDown, ArrowLeft, ExternalLink } from "./college-icons";
 import { motion, MotionConfig } from "motion/react";
@@ -27,12 +26,6 @@ import { CollegeHero } from "./college-hero";
 import { ApplyingSection, CampusSection, MoneySection } from "./college-sections";
 import type { TileCollege } from "./college-tiles";
 
-const detailFont = localFont({
-  src: "./dm-sans.woff2",
-  weight: "100 900",
-  variable: "--detail-face",
-  display: "swap",
-});
 
 export type CollegeDetailRound = {
   id: string;
@@ -254,7 +247,7 @@ export function CollegeDetailView({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cn(detailFont.variable, styles.detail, "@container flex flex-col gap-4 @3xl:gap-5")}>
+      <div className={cn(styles.detail, "@container flex flex-col gap-4 @3xl:gap-5")}>
         {/* Signed in, the app's own top bar already leads back. */}
         {!isSignedIn ? (
           <Link
@@ -294,7 +287,7 @@ export function CollegeDetailView({
         />
 
         <section>
-          <div role="tablist" aria-label="College sections" className="mb-5 grid grid-cols-3 scroll-mt-20 rounded-full bg-[#eff0f4] p-1 @sm:w-fit @3xl:mb-6">
+          <div role="tablist" aria-label="College sections" className="mb-5 flex justify-between scroll-mt-20 border-b border-[#e1e5ed] @sm:justify-start @sm:gap-9 @3xl:mb-7">
             {TABS.map((tab, index) => {
               const on = tab.id === activeTab;
               return (
@@ -309,16 +302,15 @@ export function CollegeDetailView({
                   onClick={() => setActiveTab(tab.id)}
                   onKeyDown={(e) => onTabKey(e, index)}
                   className={cn(
-                    "relative isolate min-h-11 rounded-full px-1 font-heading text-[clamp(13px,4.3cqw,16px)] font-[650] tracking-[-0.02em] whitespace-nowrap @sm:px-6",
-                    on ? "text-white" : "text-[#484954] hover:text-ink",
+                    "relative min-h-12 px-1 font-heading text-[clamp(14px,4.1cqw,16px)] font-[600] tracking-[-0.02em] whitespace-nowrap",
+                    on ? "text-[#294cca]" : "text-[#566077] hover:text-ink",
                   )}
                 >
                   {on ? (
                     <motion.span
-                      initial={{ scale: .94 }}
-                      animate={{ scale: 1 }}
+                      layoutId="college-tab"
                       transition={{ duration: .22, ease: [.2, .7, .25, 1] }}
-                      className="absolute inset-0 -z-10 rounded-full bg-[#212127] shadow-sm"
+                      className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#3359d8]"
                       aria-hidden="true"
                     />
                   ) : null}

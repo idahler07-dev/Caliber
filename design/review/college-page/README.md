@@ -4,15 +4,15 @@ Source is Claude’s college branch at 5dc1fb521d6e7f005d76b2ef1354f9a5cdb29da4.
 
 ## Current review standard
 
-The current direction is editorial with a small playful detail. OnePrep’s profile introduction reserves artwork for the opening. SolvePlot’s practice cards put the accent beside the title and leave long FAQ rows simple. Use one SVG per topic with a two-stop color wash. The letter, banknotes and bookmark move once. No glow, simulated lighting or looping motion.
+Students should be able to decide whether to apply, what to prepare and what they may pay before opening a disclosure. Keep the solid graphite hero, single logo tile and Cal. Use Geist, a cobalt underline for section selection and one illustrated header per tab. Match the sidebar and phone navigation only on this route.
 
-Below the introduction, graphics should explain the information. Use the numbered path on narrow screens to connect profile actions. Keep the update link after those actions on phones. Align the factors in each importance group for comparison. Campus shares use a common 0–100% scale with visible labels. Long disclosures get their own surface and readable line lengths.
+- **Applying** pairs requirements with deadlines and admissions benchmarks. Sort open rounds first. Keep exact times, binding terms and the countdown together. Put profile tips and English minimums below the admissions factors in separate disclosures.
+- **Cost & aid** keeps the calculation intact. Expose aid policy and forms before recipient statistics. Group nearby rent by apartment size in one disclosure. Keep aid information visible even without a cost figure.
+- **Campus** promotes the student's matching major before the eight-item cutoff. Use the same scale and color for retention and graduation.
 
-Keep the solid graphite hero, single logo tile, DM Sans and Cal. The selected section uses a solid dark background. In the first recording a sliding background briefly obscured the tab labels. The final treatment changes label and fill together. Keep the headline and values still.
+Reference observations from the 1609 and Lumisource captures informed column alignment and navigation. The original folder, cash and campus SVGs share a baseline and one restrained entrance motion. Respect reduced motion. Avoid artwork in repeated rows.
 
-On wide screens, pair the cost breakdown with a white aid calculation. On phones, put the calculation after the chart. Popular majors now comes first on Campus. No copy or data changes.
-
-Amherst review includes three tabs at 320, 390, 768 and 1440 px, keyboard navigation, reduced motion and local saved-state fixtures. [Design checks](DESIGN-60.md) · [Earlier audit](AUDIT-60.md). Signed-out sign-in remains implicit. Pending owner approval.
+Review the [phone](applying-390.png) and [desktop](applying-1440.png) sample captures with the [design checklist](DESIGN-60.md). The local seed has 20 schools. Missing data and saved states use fixtures. The sample deadlines are illustrative. Pending owner approval.
 
 ## Earlier review history
 

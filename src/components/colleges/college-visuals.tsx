@@ -15,15 +15,15 @@ export const PAGE_INK = {
 
 export const CARD = "rounded-[22px] bg-[#e9eeff]";
 
-/** One fact in a shared card: the value big, then what it is. */
+/** Keep values right aligned across comparable rows. */
 export function FactTile({ value, label, className, share }: { share?: number; value: React.ReactNode; label: React.ReactNode; className?: string }) {
   return (
     <li className={cn("flex min-w-0 flex-row-reverse items-baseline justify-between gap-3 py-3.5", share != null && "relative pb-5", className)}>
       <p className="font-heading break-words text-right text-[16px] leading-[1.2] font-[660] tracking-[-0.02em] text-ink tabular-nums @3xl:text-lg">{value}</p>
       <p className="text-[15px] leading-5 text-[#383e50] @3xl:text-[16px] @3xl:leading-6">{label}</p>
       {share != null ? (
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-2 h-1.5 overflow-hidden rounded-full bg-[#eeecfa]">
-          <span className="block h-full rounded-full bg-[#6557ba]" style={{ width: `${Math.min(1, Math.max(0, share)) * 100}%` }} />
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-2 h-1.5 overflow-hidden rounded-full bg-[#e7ebff]">
+          <span className="block h-full rounded-full bg-[#375bd4]" style={{ width: `${Math.min(1, Math.max(0, share)) * 100}%` }} />
         </span>
       ) : null}
     </li>
