@@ -24,11 +24,13 @@ const range = (a: number | null | undefined, b: number | null | undefined) => (a
 const row = (label: string, value: React.ReactNode): Row | null => (value == null || value === "" ? null : [label, value]);
 const any = (rows: (Row | null)[]) => rows.some(Boolean);
 
-function Panel({ title, note, className, children, illustration }: { illustration?: "application" | "cost" | "catalog"; title: string; note?: string; className?: string; children?: React.ReactNode }) {
+function Panel({ title, note, className, children, illustration, amount }: { amount?: string; illustration?: "application" | "cost" | "catalog"; title: string; note?: string; className?: string; children?: React.ReactNode }) {
   return (
     <section className={cn(CARD, "min-w-0 p-5 @3xl:p-7", illustration && styles.illustrated, className)}>
       <div data-art={illustration} className={cn("flex items-center justify-between gap-3", illustration && styles.banner)}>
-        <h2 className="relative z-[1] font-heading text-balance text-[22px] leading-[1.14] font-[610] tracking-[-0.024em] text-ink @3xl:text-[26px]">{title}</h2>
+        <h2 className="relative z-[1] font-heading text-balance text-[22px] leading-[1.14] font-[610] tracking-[-0.024em] text-ink @3xl:text-[26px]">
+          {amount ? <><span className={styles.amountLabel}>{title}</span>{" "}<span className={styles.amount}>{amount}</span></> : title}
+        </h2>
         {illustration ? (
           <div aria-hidden="true" className={styles.object}>
             <CollegePaper kind={illustration} />
@@ -246,38 +248,34 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
       {total != null || calc ? (
         <Panel
           illustration="cost"
+          amount={total != null ? formatUsd(total) : undefined}
           className={total != null && (aid || calc) ? styles.split : undefined}
           title={tuitionOnly ? "Annual tuition" : total != null ? "Annual cost before aid" : "Estimate your cost"}
           note={tuitionOnly ? "Living costs are not included." : undefined}
         >
           <div className={cn(styles.invoice, "grid items-start gap-6 pt-2")}>
-            {total != null ? (
+            {breakdown ? (
               <div className="min-w-0">
-                <p className="font-heading text-[23px] font-[560] leading-none tracking-tight tabular-nums @3xl:text-[28px]">{formatUsd(total)}</p>
-                {breakdown ? (
-                  <>
-                    <div aria-hidden="true" className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-[#ff7426]">
-                      <span className="bg-[#202023]" style={{ width: `${breakdown.percent}%` }} />
+                <div aria-hidden="true" className="flex h-2.5 overflow-hidden rounded-full bg-[#ff7426]">
+                  <span className="bg-[#202023]" style={{ width: `${breakdown.percent}%` }} />
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-2">
+                  {[
+                    { label: "Tuition", amount: breakdown.tuition, tone: "bg-[#202023]" },
+                    { label: "Other costs", amount: breakdown.other, tone: "bg-[#ff7426]" },
+                  ].map(({ label, amount, tone }) => (
+                    <div key={label}>
+                      <dt className="flex items-center gap-1.5 text-sm text-ink-2">
+                        <span aria-hidden="true" className={cn("h-2 w-3 rounded-sm", tone)} />{label}
+                      </dt>
+                      <dd className="mt-1 font-heading text-xl font-[610] tracking-tight tabular-nums">{formatUsd(amount)}</dd>
                     </div>
-                    <dl className="mt-3 grid grid-cols-2 gap-2">
-                      {[
-                        { label: "Tuition", amount: breakdown.tuition, tone: "bg-[#202023]" },
-                        { label: "Other costs", amount: breakdown.other, tone: "bg-[#ff7426]" },
-                      ].map(({ label, amount, tone }) => (
-                        <div key={label}>
-                          <dt className="flex items-center gap-1.5 text-sm text-ink-2">
-                            <span aria-hidden="true" className={cn("h-2 w-3 rounded-sm", tone)} />{label}
-                          </dt>
-                          <dd className="mt-1 font-heading text-xl font-[610] tracking-tight tabular-nums">{formatUsd(amount)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </>
-                ) : null}
+                  ))}
+                </dl>
               </div>
             ) : null}
             {aid || calc ? (
-              <div className={cn("min-w-0", total != null && "border-t border-[#e6e5e3] pt-5 @3xl:border-t-0 @3xl:pt-0")}>
+              <div className={cn("min-w-0", breakdown && "border-t border-[#e6e5e3] pt-5 @3xl:border-t-0 @3xl:pt-0")}>
                 {aid && pay != null ? (
                   <dl className="grid gap-3 tabular-nums @3xl:gap-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm @3xl:text-base @3xl:border-b @3xl:border-[#e6e5e3] @3xl:pb-4 @3xl:pt-2">

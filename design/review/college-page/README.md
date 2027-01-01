@@ -4,13 +4,9 @@ Source is Claude’s college branch at 5dc1fb521d6e7f005d76b2ef1354f9a5cdb29da4.
 
 ## Current review standard
 
-The baseline is 6975227. The first review rated each tab 6/10. Three critics reviewed the rendered phone and desktop samples again. The qualitative scores below describe this review, not user testing.
+This pass builds on af7a0fd. The tab header is one continuous landscape. A paper plane approaches a lake in Applying and the college appears across the same water in Campus. The building is fictional. Cost & aid pairs a cropped engraving with the pre-aid figure so the calculation reads from top to bottom on a phone.
 
-- **Applying · 8/10**. The full local time is visible once, binding terms remain [available on tap](early-decision.png), and the academic profile separates GPA from deadlines. Check spacing when only one score exists.
-- **Cost & aid · 8.5/10**. The estimate uses average aid and can differ from the actual award. Group the fee waiver under CSS Profile. Keep required and accepted forms distinct. Name the international cohort.
-- **Campus · 8/10**. Retention and graduation are separate figures, not task progress. The site link belongs with the campus profile. Show the first five majors and prioritize the student's major.
-
-Graphite #202023 anchors type, primary actions and selection. Tangerine #FF792B identifies the active tab illustration. Use warm white under the drawings. Preserve the solid hero, one logo and Cal. The selected face changes with the label to avoid low contrast during a slide. Only the icon settles.
+Keep graphite and tangerine for controls. Limit the plum and apricot sunset to the header and keep all data on white beneath it. Leave the hero, logo and Cal intact. Motion plays on entry and respects reduced motion.
 
 Review the [phone](applying-390.png) and [desktop](applying-1440.png) sample captures with the [design checklist](DESIGN-60.md). The local seed has 20 schools. Missing data and saved states use fixtures. The sample deadlines are illustrative. Pending owner approval.
 

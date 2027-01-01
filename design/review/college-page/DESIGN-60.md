@@ -18,19 +18,19 @@ The Question Bank gives art roughly the right two-fifths of its category banners
 07. Count illustrations in each active tab. Use at most one, excluding the school mark and app navigation.
 08. Remove the artwork temporarily. The task and all numbers must remain understandable.
 09. Keep the illustration beside its own heading. Its bottom edge must clear the first fact row.
-10. Give the illustration roughly two fifths of the card width on phones. Cap it at 178 px on desktop.
-11. Leave top and right clearance. Keep the whole silhouette inside the header.
+10. Keep the focal subject on the right and reserve the darker left side for the title.
+11. Check the cropped engraving at both edges. Leave breathing room around the plane and flag.
 12. Scan the numerical summary and disclosures. Remove decorative symbols from both.
 
 ## 03 · Object design — Duolingo
 Each feature pairs one visual idea with a short message. A coherent silhouette survives even when supporting details get small.
 
-13. Check that the checklist slides into the folder behind the pencil.
-14. Check the statement slides into the folio without crossing the coin.
-15. Check that the bookmark stays attached to the open book.
+13. Trace the flight path all the way to the plane.
+14. Check the pre-aid amount against the engraving at narrow widths.
+15. Keep the flag attached to the tower when it moves.
 16. Inspect all three at phone and desktop sizes.
 17. Check for clipped lines during entry and at 200% zoom.
-18. Use a subtle two-stop wash behind the artwork. Check for shadows or gradients that compete with the subject.
+18. Check the sunset for abrupt edges and glare behind the heading.
 
 ## 04 · Color roles — SolvePlot and OnePrep
 
@@ -38,7 +38,7 @@ Each feature pairs one visual idea with a short message. A coherent silhouette s
 20. Use #16171C on white for the primary button with at least 4.5 to 1 contrast.
 21. Use white on #393A40 for secondary hero actions and test the hover state.
 22. Use a graphite selection and a tangerine symbol. Label both price segments.
-23. Keep dark type on the warm white surface.
+23. Use white type over the dark sky and graphite type on white below.
 24. Check in grayscale. The graphite selection identifies the tab and every chart has visible values.
 
 ## 05 · Button construction — SolvePlot

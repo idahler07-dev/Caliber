@@ -1,107 +1,104 @@
 import { useId } from "react";
 
-/** Shared light from the upper left. Each scene has one animated detail. */
+/** A single horizon anchors the drawing to the bottom of the heading. */
 export function CollegePaper({ kind }: { kind: "application" | "cost" | "catalog" }) {
   const id = useId();
   const paint = (name: string) => `url(#${id}-${name})`;
   return (
-    <svg viewBox="0 0 180 120" preserveAspectRatio="xMidYMax meet" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 240 150" preserveAspectRatio="xMaxYMax meet" fill="none" aria-hidden="true">
       <defs>
-        <radialGradient id={`${id}-shade`}>
-          <stop stopColor="#141417" stopOpacity=".32" />
-          <stop offset="1" stopColor="#141417" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`${id}-graphite`} x2=".35" y2="1">
-          <stop stopColor="#72727a" />
-          <stop offset=".48" stopColor="#404047" />
-          <stop offset="1" stopColor="#202024" />
+        <linearGradient id={`${id}-sun`} x2="0" y2="1">
+          <stop stopColor="#fffbcf" />
+          <stop offset="1" stopColor="#ff9652" />
         </linearGradient>
-        <linearGradient id={`${id}-gold`} x2=".55" y2="1">
-          <stop stopColor="#ffd277" />
-          <stop offset=".54" stopColor="#ff9d23" />
-          <stop offset="1" stopColor="#f2620a" />
+        <linearGradient id={`${id}-ridge`} x2=".2" y2="1">
+          <stop stopColor="#c36a9a" />
+          <stop offset="1" stopColor="#48306b" />
         </linearGradient>
-        <linearGradient id={`${id}-paper`}>
-          <stop stopColor="#fff6e5" />
-          <stop offset=".7" stopColor="#fffdf6" />
-          <stop offset="1" stopColor="#e5e2dc" />
+        <linearGradient id={`${id}-water`} x2="0" y2="1">
+          <stop stopColor="#ffc3a0" />
+          <stop offset=".36" stopColor="#b679b8" />
+          <stop offset="1" stopColor="#46326e" />
+        </linearGradient>
+        <linearGradient id={`${id}-copper`} x2=".55" y2="1">
+          <stop stopColor="#ffb049" />
+          <stop offset=".52" stopColor="#e35427" />
+          <stop offset="1" stopColor="#a72c47" />
+        </linearGradient>
+        <linearGradient id={`${id}-paper`} x2="1" y2=".3">
+          <stop stopColor="#ffffff" />
+          <stop offset="1" stopColor="#ffe2c5" />
         </linearGradient>
       </defs>
-      <ellipse cx="90" cy="107" rx="87" ry="12" fill={paint("shade")} />
+      {kind !== "cost" && (
+        <>
+          <path d="M40 62h52m-35-4h23m101-29h48m-38-4h20" stroke="#ffdcc6" opacity=".4" strokeLinecap="round" />
+          <circle cx={kind === "application" ? 176 : 139} cy="90" r="36" fill={paint("sun")} />
+          <path fill={paint("ridge")} d="M0 112 51 91q9-5 18-2l25 8 26-13q6-3 13 1l39 19 47-36q10-7 21-4v86H0Z" />
+          <path fill="#53316a" d="M0 96q15-16 38-9l43 12 36-7 46 18 77-27v67H0Z" />
+          <path fill={paint("water")} d="M0 111h240v39H0z" />
+          <path d="M117 113h83m-58 4h51m-65 3h45m6 0h15m-54 4h45m-37 4h29m-19 4h25m-20 4h13m-22 5h18" stroke="#ffe3c8" opacity=".8" strokeLinecap="round" />
+          <path fill="#2b2152" d="M0 65q30 1 58 26t76 24L0 121Zm240 14q-14-6-24 8-16 27-34 30l58 4Z" />
+          <path fill="#1b193e" d="M0 85q36 2 64 24t69 31L0 150Zm240 20q-15-1-29 17t-34 28h63Z" />
+        </>
+      )}
       {kind === "application" ? (
         <>
-          <path fill="#141417" d="M26 98 20 36q0-7 7-7h39q4 0 7 4l6 7h61q7 0 6 7l-9 52q-1 7-9 7H35q-8 0-9-8Z" />
-          <path fill="#b9b9bf" d="m36 66 9-38 83 3 15 14-15 44Z" />
+          <path data-route="" d="M15 108C89 110 130 74 95 67 67 61 55 110 136 59" stroke="#fff4dc" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="4 5" />
           <g data-letter="">
-            <g transform="matrix(1 .068 -.15 1 55 10)">
-              <path fill="#b9b9bf" d="M0 8q0-5 5-5h63l14 14v59H0Z" />
-              <path fill={paint("paper")} d="M0 5q0-5 5-5h63l14 14v58H0Z" />
-              <path fill="#b9b9bf" d="M68 0v10q0 4 4 4h10Z" />
-              <path stroke="#b9b9bf" strokeWidth="4" strokeLinecap="round" d="M28 15h28M28 31h37" />
-              <path stroke="#ff7426" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" d="m10 14 3 3 6-7m-9 20 3 3 6-7" />
-            </g>
-          </g>
-          <path fill="#141417" d="M25 98 13 54q-2-7 5-7h40q5 0 9 5l7 8h64q8 0 6 8l-6 30q-1 9-10 9H35q-8 0-10-9Z" />
-          <path fill={paint("graphite")} d="M25 96 13 51q-2-7 5-7h40q5 0 9 5l7 8h64q8 0 6 8l-6 31q-1 8-10 8H35q-8 0-10-8Z" />
-          <path stroke="#e5e2dc" strokeWidth="2" d="M14 49q0-4 5-4h39q5 0 8 5l7 8h65q5 0 5 4" />
-          <path fill="#141417" opacity=".42" d="m89 104 12-18 43-25-6 35q-1 8-10 8Z" />
-          <g transform="translate(88 106) rotate(-39)">
-            <path fill="#ffd497" d="M0 0 19-9v18Z" />
-            <path fill="#f3a65f" d="M0 0 19 3v6Z" />
-            <path fill="#141417" d="m0 0 7-3v6Z" />
-            <path fill={paint("gold")} d="M19-9h65V9H19Q15 6 19 3q-4-3 0-6-4-3 0-6Z" />
-            <path fill="#ffcb64" d="M19-9h65v6H19q-4-3 0-6Z" />
-            <path fill="#e6520b" d="M19 3h65v6H19q-4-3 0-6Z" />
-            <path fill="#141417" d="M80-9h7V9h-7Z" />
-            <path fill="#ff975a" d="M87-9h4q5 0 5 5v8q0 5-5 5h-4Z" />
+            <path fill="#ff7125" d="m110 43 100-27-47 74-18-26-10 13-3-23Z" />
+            <path fill="#ffebc2" d="m110 43 100-27-78 38Z" />
+            <path fill="#c53a21" d="m132 54 78-38-69 43-6 18Z" />
+            <path fill={paint("paper")} d="m141 59 69-43-47 74Z" />
+            <path fill="#fc9b48" d="m141 59 22 31-18-26-10 13Z" />
           </g>
         </>
       ) : kind === "cost" ? (
         <>
-          <g transform="rotate(-7 83 65)">
-            <rect x="34" y="24" width="99" height="80" rx="9" fill="#19191c" />
-            <rect x="34" y="20" width="99" height="81" rx="9" fill={paint("graphite")} />
-            <g data-note="">
-              <path fill="#c6c4bd" d="M47 16q0-5 5-5h52l16 16v65H47Z" />
-              <path fill={paint("paper")} d="M47 13q0-5 5-5h52l16 16v65H47Z" />
-              <path fill="#d6d5ce" d="M104 8v12q0 4 4 4h12Z" />
-              <path stroke="#37373c" strokeWidth="5" strokeLinecap="round" d="M58 24h26" />
-              <path stroke="#aaa9a6" strokeWidth="3" strokeLinecap="round" d="M58 38h18m15 0h16M58 48h22m11 0h16M58 58h13m20 0h16" />
-              <path stroke="#d0ccc6" d="M56 67h54" />
-              <path stroke="#f56614" strokeWidth="5" strokeLinecap="round" d="M58 77h16" />
-            </g>
+          {/* Engraved curves recall the fine print on a banknote. */}
+          <g fill="none" stroke="#ffdb96" strokeWidth=".85">
+            {Array.from({ length: 26 }, (_, i) => (
+              <path key={i} opacity={.32 + i * .016} d={`M-10 ${92+i*3} C78 ${170-i*2} 112 ${-12+i*8} 250 ${11+i*5}`} />
+            ))}
           </g>
-          <ellipse cx="126" cy="106" rx="37" ry="7" fill={paint("shade")} />
-          <g transform="translate(36 29) scale(.72) rotate(-14 129 72)">
-            <ellipse cx="121" cy="71" rx="30" ry="36" fill="#d7550b" />
-            <path fill="#ff9d1e" d="M121 35h8v72h-8q-30 0-30-36t30-36Z" />
-            <path stroke="#cc5611" opacity=".6" strokeWidth="2" d="m92 63 9 1m-10 7h9m-8 8 9-1m-6 9 8-2m-4 9 7-3" />
-            <ellipse cx="130" cy="71" rx="30" ry="36" fill={paint("gold")} stroke="#ffe1a1" strokeWidth="1.5" />
-            <ellipse cx="130" cy="71" rx="24" ry="29" fill={paint("gold")} stroke="#ffdf87" strokeWidth="2.5" />
-            <path stroke="#fff7de" strokeWidth="4" strokeLinecap="round" d="M140 63c-3-10-23-9-20 1 2 8 20 6 20 15 0 10-19 10-21 0m11-28v40" />
+          <g transform="translate(182 110) rotate(-15)">
+            <g data-note="">
+              <circle r="91" fill="#47213d" stroke="#ffc490" strokeWidth="2" />
+              <circle r="84" stroke="#f88f58" strokeWidth="5" strokeDasharray="1.3 3.3" />
+              <circle r="77" fill={paint("copper")} stroke="#ffdc99" />
+              {Array.from({length: 48}, (_, i) => (
+                <ellipse key={i} cy="-53" rx="12" ry="22" transform={`rotate(${i*7.5})`} stroke="#fff2b2" strokeWidth=".85" opacity=".78" />
+              ))}
+              <circle r="51" fill={paint("copper")} stroke="#ffe8b3" strokeWidth="2"/>
+              <circle r="46" stroke="#ffebb8" strokeWidth=".8"/>
+              <path d="M18-20C3-35-26-23-16-7-11 1 17-2 18 12 19 27-6 32-19 20M0-34v69" stroke="#fff1be" strokeWidth="7" strokeLinecap="round"/>
+            </g>
           </g>
         </>
       ) : (
         <>
-          <path fill="#141417" d="M8 95 20 38l70 8 70-8 12 57q1 5-5 5-40-7-67 6-10 6-20 0-27-13-67-6-6 0-5-5Z" />
-          {[false, true].map((right) => (
-            <g key={String(right)} transform={right ? "translate(180) scale(-1 1)" : undefined}>
-              <path fill={paint("graphite")} d="M8 91 20 33q36-8 70 10v61q-29-17-77-8-6 1-5-5Z" />
-              <path fill="#b9b9bf" d="M17 89 28 29q36-8 62 10v60q-30-17-73-10Z" />
-              <path stroke="#fff8df" strokeWidth="2" d="M18 85q38-8 70 9" />
-              <path fill="#ece2cb" d="M20 81 31 25q31-10 59 11v56Q63 73 20 81Z" />
-              <path fill={paint("paper")} d="M22 77 33 21q32-10 57 11v60Q66 69 22 77Z" />
-              <path stroke="#e2c89d" strokeWidth="1.5" d="M22 77q44-8 68 15" />
-              {[0, 1, 2, 3].map((i) => (
-                <path key={i} transform={`translate(${-i * 1.7} ${i * 10})`} stroke={i ? "#b9b9bf" : "#72727a"} strokeWidth={i ? 2.6 : 4} strokeLinecap="round" d={i === 3 ? "M43 33q12-2 24 0" : "M43 33q19-3 34 4"} />
-              ))}
-            </g>
+          {/* A distant campus across the lake, not a depiction of a specific school. */}
+          <path fill="#302452" d="m89 86 9-13h133l9 13v27H89Z" />
+          <path fill="#af5b68" d="M94 86h140v24H94Z" />
+          {[101,112,123,199,210,221].map(x => (
+            <path key={x} fill="#ffcf8f" d={`M${x} 90h5v6h-5zm0 10h5v7h-5z`} />
           ))}
-          <path fill="#c96924" d="m111 80 14-4-2 23-7 4-7-1Z" />
-          <g data-ribbon="">
-            <path fill={paint("gold")} d="M110 79q8-3 17-4l4 33-10-6-8 9Z" />
-            <path fill="#ffd58a" d="M110 79q8-3 17-4v3q-9 1-17 4Z" />
-          </g>
+          <path fill="#231d3d" d="M147 66v-7h3q0-14 13-21 14 7 14 21h3v7Z" />
+          <path stroke="#271f43" strokeWidth="2" d="M163 41V13" />
+          <path data-ribbon="" fill="#ff7421" d="M164 13c13-6 16 8 30 3-10 15-19 3-30 9Z" />
+          <path fill="#f8ad74" d="M149 64h29v11h-29Z" />
+          <path stroke="#382344" strokeWidth="3" d="M154 66v7m6-7v7m7-7v7m6-7v7" />
+          <path fill="#3a2243" d="m126 82 37-16 37 16v29h-74Z" />
+          <path fill="#ffe3ad" d="m128 82 35-14 35 14v4h-70Z" />
+          <path fill="#ee8863" d="m139 81 24-10 24 10Z" />
+          {[133,144,155,166,177,188].map(x => (
+            <path key={x} fill="#ffdea6" d={`M${x} 86h6v3h-1v17h1v3h-6v-3h1V89h-1Z`} />
+          ))}
+          <path stroke="#ffdfa4" strokeWidth="2" d="M128 109h70m-75 3h80" />
+          <path fill="#211b40" d="M68 116q12-17 33-12t29 11Zm128 0q15-18 44-15v14Z" />
+          {[85,95,222,233].map((x,i) => (
+            <path key={x} transform={`translate(${x} 111) scale(1 ${i%2 ? 1.1 : .8})`} fill="#231c40" d="M0 0q-12-4 0-40Q12-3 0 0" />
+          ))}
         </>
       )}
     </svg>
