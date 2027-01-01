@@ -22,8 +22,8 @@ export const Close = glyph("M5 5l14 14M19 5 5 19");
 export function Info() {
   return (
     <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="10" cy="10.7" r="9" fill="#223884" />
-      <circle cx="10" cy="9.5" r="9" fill="#4162cc" />
+      <circle cx="10" cy="10.7" r="9" fill="#141417" />
+      <circle cx="10" cy="9.5" r="9" fill="#202023" />
       <path d="M10 9v5" stroke="white" strokeWidth="2" strokeLinecap="round" />
       <circle cx="10" cy="5.9" r="1.15" fill="white" />
     </svg>

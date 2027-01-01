@@ -86,8 +86,8 @@ export function WeighingCard({ slug, name }: { slug: string; name?: string | nul
     <section className="px-1 py-3 @3xl:px-2">
       <h2 className="font-heading text-[22px] leading-[1.14] font-[600] tracking-tight @3xl:text-[26px] text-ink">How applications are weighed</h2>
       {factors(groups.slice(0, 1))}
-      <details className="group border-t border-[#e5e8f0]">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center text-[15px] font-medium text-[#284cc0] [&::-webkit-details-marker]:hidden">
+      <details className="group border-t border-[#e6e5e3]">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center text-[15px] font-medium text-[#202023] [&::-webkit-details-marker]:hidden">
           <span className="group-open:hidden">{remaining ? `Show ${remaining} more ${remaining === 1 ? "factor" : "factors"} and source` : "Source"}</span>
           <span className="hidden group-open:inline">Show less</span>
           <ChevronDown className="ml-auto size-5 group-open:rotate-180" />

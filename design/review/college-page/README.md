@@ -4,13 +4,13 @@ Source is Claude’s college branch at 5dc1fb521d6e7f005d76b2ef1354f9a5cdb29da4.
 
 ## Current review standard
 
-A review of all three tabs found several places where hiding or combining facts made decisions harder. The comparison baseline is 8aefdd2. Keep the graphite hero, school logo and Cal. The segmented tab control uses a raised light selection. Motion is limited to entry, switching tabs and pressing controls.
+The baseline is 6975227. The first review rated each tab 6/10. Three critics reviewed the rendered phone and desktop samples again. The qualitative scores below describe this review, not user testing.
 
-- **Applying** shows the next local deadline in full. Keep binding status visible with the [terms on tap](early-decision.png). Avoid repeating the SAT range or using a standalone scores heading for one GPA.
-- **Cost & aid** distinguishes forms required from forms accepted. Keep aid policies visible without a price. Place the estimated cost after average aid above the calculator and keep the full cost and calculation available together.
-- **Campus** puts a student's matching major first and shows five by default. Expansion includes the entire remaining list. Separate student outcomes from demographics. Keep the college website directly accessible.
+- **Applying · 8/10**. The full local time is visible once, binding terms remain [available on tap](early-decision.png), and the academic profile separates GPA from deadlines. Check spacing when only one score exists.
+- **Cost & aid · 8.5/10**. The estimate uses average aid and can differ from the actual award. Group the fee waiver under CSS Profile. Keep required and accepted forms distinct. Name the international cohort.
+- **Campus · 8/10**. Retention and graduation are separate figures, not task progress. The site link belongs with the campus profile. Show the first five majors and prioritize the student's major.
 
-The new vector scenes use a checklist folder, bills and coin, and an open book. Check 320, 390, 768 and 1440 px. Also test the signed-out menu with enlarged text, keyboard focus return, reduced motion, long majors and aid-only records.
+Graphite #202023 anchors type, primary actions and selection. Tangerine #FF792B identifies the active tab illustration. Use warm white under the drawings. Preserve the solid hero, one logo and Cal. The selected face changes with the label to avoid low contrast during a slide. Only the icon settles.
 
 Review the [phone](applying-390.png) and [desktop](applying-1440.png) sample captures with the [design checklist](DESIGN-60.md). The local seed has 20 schools. Missing data and saved states use fixtures. The sample deadlines are illustrative. Pending owner approval.
 

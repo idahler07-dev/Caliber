@@ -26,7 +26,7 @@ The Question Bank gives art roughly the right two-fifths of its category banners
 Each feature pairs one visual idea with a short message. A coherent silhouette survives even when supporting details get small.
 
 13. Check that the checklist slides into the folder behind the pencil.
-14. Keep the notes behind the coins during entry.
+14. Check the statement slides into the folio without crossing the coin.
 15. Check that the bookmark stays attached to the open book.
 16. Inspect all three at phone and desktop sizes.
 17. Check for clipped lines during entry and at 200% zoom.
@@ -37,9 +37,9 @@ Each feature pairs one visual idea with a short message. A coherent silhouette s
 19. Sample the hero at both ends. Both should be solid graphite #1C1C1E.
 20. Use #16171C on white for the primary button with at least 4.5 to 1 contrast.
 21. Use white on #393A40 for secondary hero actions and test the hover state.
-22. Use cobalt for selected navigation and navy and blue for price breakdowns.
-23. Keep dark type on the periwinkle surface.
-24. Check in grayscale. The raised selection identifies the tab and every chart has visible values.
+22. Use a graphite selection and a tangerine symbol. Label both price segments.
+23. Keep dark type on the warm white surface.
+24. Check in grayscale. The graphite selection identifies the tab and every chart has visible values.
 
 ## 05 · Button construction — SolvePlot
 Use a solid face and restrained press feedback. Leave a gap between the two actions.

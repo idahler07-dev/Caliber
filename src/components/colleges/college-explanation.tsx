@@ -10,7 +10,7 @@ export function Explanation({ title, label, children }: { title: string; label?:
     <Popover.Root>
       <Popover.Trigger
         aria-label={`${label ? label + " · " : ""}${title} details`}
-        className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-lg px-1 align-middle text-[13px] font-medium text-[#405375] hover:bg-[#eef3ff] focus-visible:outline-2 focus-visible:outline-[#3056cc] data-[state=open]:bg-[#eaf0ff] data-[state=open]:text-[#2446bf]"
+        className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-lg px-1 align-middle text-[13px] font-medium text-[#38383c] hover:bg-[#fff5ed] focus-visible:outline-2 focus-visible:outline-[#a63700] data-[state=open]:bg-[#ffede0] data-[state=open]:text-[#202023]"
       >
         {label}
         <Info />
@@ -20,11 +20,11 @@ export function Explanation({ title, label, children }: { title: string; label?:
           aria-label={title}
           sideOffset={5}
           collisionPadding={{ top: 68, left: 16, right: 16, bottom: 88 }}
-          className="z-[150] w-72 max-w-[calc(100vw-32px)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-2xl bg-white p-4 text-left text-[15px] leading-6 text-[#38425a] shadow-[0_6px_28px_#15234722] ring-1 ring-[#17234414]"
+          className="z-[150] w-72 max-w-[calc(100vw-32px)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-2xl bg-white p-4 text-left text-[15px] leading-6 text-[#38383c] shadow-[0_6px_28px_#20202322] ring-1 ring-[#20202314]"
         >
-          <div className="mb-1 flex items-center justify-between gap-2 font-semibold text-[#171932]">
+          <div className="mb-1 flex items-center justify-between gap-2 font-semibold text-[#202023]">
             {title}
-            <Popover.Close aria-label="Close explanation" className="-mr-2 -my-1 grid size-9 shrink-0 place-items-center rounded-full text-[#465371] hover:bg-[#edf1fa] focus-visible:outline-2 focus-visible:outline-[#3056cc]">
+            <Popover.Close aria-label="Close explanation" className="-mr-2 -my-1 grid size-9 shrink-0 place-items-center rounded-full text-[#38383c] hover:bg-[#f1f0ee] focus-visible:outline-2 focus-visible:outline-[#a63700]">
               <Close className="size-4" />
             </Popover.Close>
           </div>

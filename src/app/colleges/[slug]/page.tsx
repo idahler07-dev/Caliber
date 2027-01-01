@@ -181,7 +181,7 @@ export default async function CollegeDetailPage({
         roundType: r.roundType,
         isBinding: r.isBinding,
         isRestrictive: r.isRestrictive,
-        deadlineDisplay: resolved.display,
+        deadlineDisplay: resolved.display.replace("your time (applicant local)", "your time"),
         dateLabel: formatInTimeZone(resolved.at, user ? studentTimeZone : resolved.effectiveTimeZone, "MMM d"),
         daysLeft: dLeft,
         urgency: urgency(dLeft),

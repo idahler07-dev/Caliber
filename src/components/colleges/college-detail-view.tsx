@@ -2,7 +2,7 @@
 
 import styles from "./college-controls.module.css";
 import { SectionIcon, ChevronDown, ArrowLeft, ExternalLink } from "./college-icons";
-import { motion, MotionConfig } from "motion/react";
+import { MotionConfig } from "motion/react";
 import * as React from "react";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -303,17 +303,9 @@ export function CollegeDetailView({
                   onKeyDown={(e) => onTabKey(e, index)}
                   className={cn(
                     "relative min-h-12 px-1 font-heading text-[clamp(14px,4.1cqw,16px)] font-[600] tracking-[-0.02em] whitespace-nowrap",
-                    on ? "text-[#294cca]" : "text-[#566077] hover:text-ink",
+                    on ? "text-[#202023]" : "text-[#59595e] hover:text-ink",
                   )}
                 >
-                  {on ? (
-                    <motion.span
-                      layoutId="college-tab"
-                      transition={{ duration: .22, ease: [.2, .7, .25, 1] }}
-                      className={styles.selection}
-                      aria-hidden="true"
-                    />
-                  ) : null}
                   <SectionIcon kind={tab.id} />
                   {tab.label}
                 </button>
