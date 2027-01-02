@@ -13,6 +13,8 @@ Inspect the SAT rulers and application rounds on [desktop](details-1440.png) and
 
 The featured card leads with school identity and keeps the school-wide admit rate apart from the estimated fit badge. Cropped campus silhouettes meet the bottom edge. They are decorative architectural motifs, not depictions of specific buildings. Purdue and ASU now resolve their bundled logos on this page. The smaller cards retain each school’s colors and swap into the featured slot. On phones they scroll horizontally so the list starts higher up. A CSS grid reserves the right space before hydration.
 
+The comparison has larger two-line headings and five unframed illustrations. Phone rows pair admission rate and cost above the SAT range. The buildings use clean silhouettes without the stepped background.
+
 Annual costs are shown before aid. Each SAT ruler shows the middle 50% in blue and the student’s score as a dark mark. All schools use the same scale. Fit colors stay in the group headers. Narrow rows show the price separately from the location and give the round picker a full line. Empty and incomplete lists offer an exploration action without promising admission.
 
 ## Local checks

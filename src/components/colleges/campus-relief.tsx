@@ -6,7 +6,8 @@ export function CampusRelief({ name, compact = false }: { name: string; compact?
   const id = useId();
   const metal = `url(#${id}-stone)`;
   const shade = `url(#${id}-shade)`;
-  const tower = /Purdue|Michigan State|Cornell/.test(name);
+  const bell = /Purdue/.test(name);
+  const tower = /Michigan State|Cornell/.test(name);
   const spire = /Amherst College/.test(name);
   const library = /University of Rochester/.test(name);
   const dome = !name || /Massachusetts Institute of Technology/.test(name);
@@ -30,7 +31,6 @@ export function CampusRelief({ name, compact = false }: { name: string; compact?
           <stop offset="1" stopColor="#172d4d" stopOpacity=".1" />
         </linearGradient>
       </defs>
-      <path fill="#fff" opacity=".16" d="M0 144v-27h37V95h129V77h34v67Z" />
       {library ? (
         <g>
           <path fill={metal} d="M76 49a34 34 0 0 1 68 0v50H76Z" />
@@ -42,20 +42,36 @@ export function CampusRelief({ name, compact = false }: { name: string; compact?
           <path fill={shade} d="M27 96h166v18H27z" />
           {[36, 68, 100, 132, 164].map(x => <rect key={x} x={x} y="106" width="19" height="52" rx="9" fill="#26365a" />)}
         </g>
+      ) : bell ? (
+        <g>
+          <path fill="#8e4d3f" d="M71 144V45h71v99Z" />
+          <path fill="#673936" d="M124 45h18v99h-18z" />
+          <path fill={metal} d="M66 45 98 14l48 31v7H66Z" />
+          <path fill="#263348" opacity=".36" d="m98 14 26 31h22Z" />
+          <path fill={metal} d="M96 15 99 0l3 15ZM66 45V25l5-9 5 9v20Zm52 0V25l5-9 5 9v20Zm19 0V25l5-9 5 9v20Z" />
+          <path fill={shade} d="M71 52h71v12H71Zm0 48h71v13H71Z" />
+          <circle cx="98" cy="76" r="17" fill="#fff9eb" stroke="#533130" strokeWidth="3" />
+          <path d="M98 65v11l-7 5" stroke="#482c2b" strokeLinecap="round" strokeWidth="3" fill="none" />
+          <rect x="66" y="96" width="81" height="6" rx="2" fill={metal} />
+          <path fill="#36232b" d="M81 144v-16a17 17 0 0 1 34 0v16Z" />
+          <path d="M81 144v-16a17 17 0 0 1 34 0v16" fill="none" stroke="#f7e4c3" strokeWidth="4" />
+        </g>
       ) : tower || spire ? (
         <g>
-          <path fill={metal} d="M85 39h52v105H85z" />
-          <path fill="#13213a" opacity=".34" d="M123 39h14v105h-14z" />
-          <path fill={shade} d="M85 40h52v13H85zM85 85h52v18H85z" />
+          <path fill={metal} d="M80 39h62v105H80z" />
+          <path fill="#13213a" opacity=".34" d="M126 39h16v105h-16z" />
+          <path fill={shade} d="M80 40h62v13H80zM80 85h62v18H80z" />
           <path fill={metal} d={spire ? "M82 40 105 0l35 40Z" : "M79 39 98 14h23l22 25Z"} />
           <path fill="#243959" opacity=".36" d={spire ? "M105 0 123 40h17Z" : "M121 14 124 39h19Z"} />
-          {[90,102,114,127].map(x => <rect key={x} x={x} y="52" width="6" height="23" rx="3" fill="#283650" />)}
-          <rect x="79" y="38" width="64" height="6" rx="2" fill={metal} />
-          <rect x="80" y="80" width="62" height="7" rx="2" fill={metal} />
-          <circle cx="104" cy="108" r="13" fill="#f7f9ff" stroke="#465571" strokeWidth="3" />
-          <path d="M104 100v8l6 3" fill="none" stroke="#283650" strokeWidth="2.5" strokeLinecap="round" />
-          <path fill={metal} d="M26 116h56v28H26zM141 104h64v40h-64z" />
-          {[33,50,67,149,166,183].map(x => <rect key={x} x={x} y="123" width="9" height="35" rx="4" fill="#334158" />)}
+          {[86,100,114,131].map(x => <rect key={x} x={x} y="52" width="6" height="23" rx="3" fill="#283650" />)}
+          <rect x="74" y="38" width="74" height="6" rx="2" fill={metal} />
+          <rect x="74" y="80" width="74" height="7" rx="2" fill={metal} />
+          <circle cx="103" cy="110" r="16" fill="#19253c" opacity=".3" />
+          <circle cx="103" cy="108" r="15" fill="#f7f9ff" stroke="#465571" strokeWidth="3" />
+          <path d="M103 99v9l7 4" fill="none" stroke="#283650" strokeWidth="2.5" strokeLinecap="round" />
+          <path fill={metal} d="M33 144v-27l52-16v43Zm104 0v-43l51 16v27Z" />
+          <path d="m31 117 54-17m52 0 53 17" stroke="#d7e0f1" strokeWidth="5" strokeLinecap="round" />
+          {[39,55,71,143,159,175].map(x => <rect key={x} x={x} y="121" width="9" height="34" rx="4.5" fill="#334158" />)}
         </g>
       ) : arches ? (
         <g>
@@ -83,7 +99,8 @@ export function CampusRelief({ name, compact = false }: { name: string; compact?
           <rect x="28" y="78" width="157" height="78" fill="#41526c" />
           <path d="M28 84h157v60H28z" fill={shade} />
           {[29,55,81,107,133,159].map(x => <rect key={x} x={x} y="89" width="17" height="65" fill={metal} />)}
-          <rect x="22" y="89" width="168" height="11" fill={shade} />
+          {[26,52,78,104,130,156].map(x => <rect key={x} x={x} y="91" width="23" height="6" rx="2" fill={metal} />)}
+          <rect x="26" y="96" width="153" height="9" fill={shade} />
           <rect x="21" y="78" width="170" height="13" rx="2" fill={metal} />
           <rect x="16" y="72" width="180" height="8" rx="3" fill={metal} />
           <path stroke="#fff" strokeOpacity=".68" strokeWidth="2" d="M20 73h171" />

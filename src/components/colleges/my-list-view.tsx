@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/layout";
 import { PageActions } from "@/components/ui/page-actions";
 import { affordabilityLabel, type AffordabilityRiskKind, type FitCategoryKind } from "@/components/ui/states";
 import { CollegeTiles, EmptyTiles, ListMark, percent, type TileCollege } from "@/components/colleges/college-tiles";
+import { ListSymbol } from "./list-symbol";
 import { FitPrompt } from "@/components/colleges/fit-prompt";
 import { satScale, type SatScale } from "@/components/colleges/sat-range";
 import { checkRoundConflicts, type RoundType } from "@/lib/admissions/round-conflicts";
@@ -59,7 +60,7 @@ const MAX_COMPARE = 4;
 
 /* Measure available list width after the sidebar, including room for comparison controls. */
 const GRID =
-  "grid grid-cols-1 gap-x-4 px-4 @min-[824px]:grid-cols-[minmax(0,1fr)_72px_minmax(154px,21%)_124px_170px] @min-[1000px]:gap-x-7 @min-[824px]:px-6";
+  "grid grid-cols-1 gap-x-4 px-4 @min-[824px]:grid-cols-[minmax(0,1fr)_118px_minmax(148px,20%)_132px_156px] @min-[1000px]:gap-x-6 @min-[824px]:px-6";
 
 const dollars = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 
@@ -184,34 +185,36 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
         ) : null}
 
         <section aria-label="Colleges on your list" className="@container rounded-[20px] bg-white shadow-[0_0_0_1px_var(--line)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-4 @min-[824px]:px-6">
-            <h2 className="font-heading text-[21px] font-semibold tracking-tight">{items.length} {items.length === 1 ? "college" : "colleges"}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 px-4 py-4 @min-[824px]:px-6 @min-[824px]:py-5">
+            <h2 className="font-heading text-[20px] @min-[300px]:text-[22px] leading-7 font-bold tracking-[-0.03em] @min-[824px]:text-[27px]">
+              {items.length} {items.length === 1 ? "college" : "colleges"}
+            </h2>
             {satScore == null ? (
-              <Link href="/profile" className="text-[14px] font-semibold underline underline-offset-4">Add SAT score</Link>
+              <Link href="/profile" className="text-[15px] font-semibold underline underline-offset-4">Add SAT score</Link>
             ) : (
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#f2f4f8] px-3 py-1.5 text-[13px] font-medium text-[#343c51]">
-                <span className="h-3.5 w-[3px] rounded-full bg-[#192340]" />
-                Your SAT <strong className="tabular-nums">{satScore}</strong>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#edf2ff] px-2.5 py-1.5 text-[14px] font-medium text-[#334a80] @min-[824px]:px-4 @min-[824px]:text-[15px]">
+                <span aria-hidden="true" className="h-4 w-[3px] rounded-full bg-[#192340]" />
+                <span><span className="@max-[300px]:sr-only">Your </span>SAT</span> <strong className="font-heading text-[18px] leading-6 font-bold text-[#192340] tabular-nums">{satScore}</strong>
               </span>
             )}
           </div>
-          <div className={cn(GRID, "items-center pb-3 text-[13px] leading-5 font-medium text-ink-muted @max-[824px]:hidden")}>
-            <span>Colleges by estimated fit</span>
-            <span>Admit rate</span>
-            <span>SAT · Middle 50%</span>
-            <span className="text-right">Yearly cost<span className="block text-[12px] leading-4">before aid</span></span>
-            <span className={cn(editing && "text-right")}>{editing ? "Order" : "Application round"}</span>
+          <div className={cn(GRID, "items-center pb-4 font-heading text-[16px] leading-5 font-semibold tracking-[-0.015em] text-ink @max-[824px]:hidden @min-[1000px]:text-[17px]")}>
+            <ColumnHeading kind="college" title="College" detail="By estimated fit" />
+            <ColumnHeading kind="admit" title="Admit rate" detail="Overall" />
+            <ColumnHeading kind="sat" title="SAT range" detail="Middle 50%" />
+            <ColumnHeading kind="cost" title="Yearly cost" detail="Before aid" />
+            {editing ? <span className="text-right">Order</span> : <ColumnHeading kind="round" title="Application" detail="Round & date" />}
           </div>
 
           {groups.map((group) => (
             <div key={group.key} role="group" aria-label={group.label}>
-              <div className="border-y border-line bg-[#f8f8f9] px-4 @min-[824px]:px-6">
-                <span className="flex items-center gap-2 py-2.5 text-[14px] leading-5 text-ink-muted">
-                  <span aria-hidden="true" className={cn("size-2.5 rounded-full shadow-[inset_0_-1px_2px_#0002]", group.tone)} />
-                  <span className="font-semibold text-ink">{group.label}</span>
-                  <span className="text-[13px] tabular-nums">{group.rows.length} {group.rows.length === 1 ? "college" : "colleges"}</span>
-                  {group.key !== "NONE" && <span className="ml-auto text-[12px] @min-[824px]:hidden">Estimated fit</span>}
-                </span>
+              <div className="border-y border-line bg-[#f8f8fa] px-4 @min-[824px]:px-6">
+                <h3 className="flex items-center gap-2.5 py-2.5">
+                  <span aria-hidden="true" className={cn("h-5 w-[5px] rounded-full shadow-[inset_0_-2px_1px_#0002]", group.tone)} />
+                  <span className="font-heading text-[18px] leading-6 font-bold tracking-[-0.02em] text-ink">{group.label}</span>
+                  <span className="text-[15px] font-medium text-ink-2 tabular-nums">{group.rows.length} {group.rows.length === 1 ? "college" : "colleges"}</span>
+                  {group.key !== "NONE" && <span className="ml-auto text-[14px] font-medium text-ink-muted @min-[824px]:hidden">Estimated fit</span>}
+                </h3>
               </div>
               <ul>
                 <AnimatePresence initial={false}>
@@ -266,10 +269,16 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
                           {item.admitRate != null ? percent(item.admitRate) : "–"}
                         </span>
 
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[13px] text-ink-2 tabular-nums @min-[824px]:hidden">
-                          <span><strong>{item.admitRate == null ? "—" : percent(item.admitRate)}</strong> admit rate</span>
-                          <span><strong>{item.cost == null ? "—" : dollars(item.cost)}</strong>/yr before aid</span>
-                        </div>
+                        <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-[14px] font-medium text-ink-2 @min-[824px]:hidden">
+                          <div>
+                            <dt className="flex items-center gap-1.5"><ListSymbol kind="admit" className="size-[18px]" />Admit rate</dt>
+                            <dd className="mt-0.5 font-heading text-[19px] font-bold text-ink tabular-nums">{item.admitRate == null ? "—" : percent(item.admitRate)}</dd>
+                          </div>
+                          <div className="text-right">
+                            <dt className="flex items-center justify-end gap-1.5"><ListSymbol kind="cost" className="size-[18px]" />Yearly cost</dt>
+                            <dd className="mt-0.5 tabular-nums"><strong className="font-heading text-[19px] text-ink">{item.cost == null ? "—" : dollars(item.cost)}</strong> before aid</dd>
+                          </div>
+                        </dl>
 
                         <ListRange item={item} score={satScore} scale={scale} />
 
@@ -336,6 +345,18 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
   );
 }
 
+function ColumnHeading({ kind, title, detail }: { kind: React.ComponentProps<typeof ListSymbol>["kind"]; title: string; detail: string }) {
+  return (
+    <span className={cn("flex items-center gap-2", kind === "cost" && "justify-end text-right")}>
+      <ListSymbol kind={kind} />
+      <span>
+        {title}
+        <span className="block font-sans text-[14px] font-medium tracking-normal text-ink-2">{detail}</span>
+      </span>
+    </span>
+  );
+}
+
 /** The same endpoints on every row, independent of a college's estimated fit. */
 function ListRange({ item, score, scale }: { item: ListItemProp; score: number | null; scale: SatScale }) {
   const { sat25, sat75, testBlind } = item;
@@ -354,8 +375,8 @@ function ListRange({ item, score, scale }: { item: ListItemProp; score: number |
 
   return (
     <div role="img" aria-label={label} className="flex min-w-0 flex-col gap-1.5">
-      <span className="flex items-baseline justify-between text-[14px] leading-5 font-semibold tabular-nums">
-        <span className="text-[13px] font-medium text-ink-muted @min-[824px]:hidden">SAT · Middle 50%</span>
+      <span className="flex items-baseline justify-between text-[15px] leading-5 font-semibold tabular-nums">
+        <span className="flex items-center gap-1.5 text-[14px] font-medium text-ink-2 @min-[824px]:hidden"><ListSymbol kind="sat" className="size-[18px]" />SAT · Middle 50%</span>
         {sat25}–{sat75}
       </span>
       <span aria-hidden="true" className="relative flex h-4 items-center">
