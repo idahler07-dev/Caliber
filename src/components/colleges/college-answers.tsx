@@ -14,7 +14,7 @@ import type { CollegeDetailFitProp, CollegeDetailProp, CollegeDetailRound } from
 import { satScale } from "./sat-range";
 
 type Props = {
-  jumpTo: (id: "applying" | "aid") => void;
+  jumpTo: (id: "applying" | "aid", section?: "academics" | "requirements") => void;
   college: CollegeDetailProp;
   fit: CollegeDetailFitProp | null;
   isSignedIn: boolean;
@@ -46,7 +46,7 @@ function Cell({ onOpen, label, value, small, visual, children, info }: { onOpen:
         className={cn(
           styles.metricValue,
           "flex text-left min-h-11 items-center leading-[1.15] font-heading font-[660] tracking-[-0.035em] break-words text-ink tabular-nums @3xl:min-h-10",
-          small ? "text-[clamp(16px,5.75cqw,24px)] @3xl:text-[clamp(23px,2.95cqw,32px)]" : "text-[clamp(21px,7.25cqw,30px)] @3xl:text-[33px]",
+          small ? "text-[clamp(17px,6.35cqw,25px)] @3xl:text-[clamp(23px,2.95cqw,32px)]" : "text-[clamp(21px,7.25cqw,30px)] @3xl:text-[33px]",
         )}
       >
         {value}
@@ -82,7 +82,7 @@ function Chances({ jumpTo, college, fit, isSignedIn, signInUrl }: Props) {
     >
       {fit?.prompt === NOT_ENOUGH && percent != null ? <p>Too few numbers to judge your fit.</p> : null}
       {!isSignedIn ? (
-        <Link href={signInUrl} className="inline-flex min-h-6 items-center font-medium underline decoration-[#c6c7ce] underline-offset-4 hover:decoration-current">
+        <Link href={signInUrl} className="inline-flex min-h-6 items-center font-medium text-[#075c78] underline decoration-[#a3c3cb] underline-offset-4 hover:decoration-current">
           Sign in to see your fit
         </Link>
       ) : fit?.prompt && fit.prompt !== NOT_ENOUGH ? (
@@ -98,13 +98,13 @@ function Sat({ jumpTo, college, studentSat }: Props) {
   const lo = college.sat25 ?? college.facts?.sat25 ?? null;
   const hi = college.sat75 ?? college.facts?.sat75 ?? null;
   const blind = college.testPolicy === "TEST_BLIND" || college.facts?.testPolicy2027 === "TEST_BLIND";
-  if (blind) return <Cell onOpen={() => jumpTo("applying")} label="SAT" value="Not used" small visual={<Detail>Don’t send it</Detail>} />;
+  if (blind) return <Cell onOpen={() => jumpTo("applying", "requirements")} label="SAT" value="Not used" small visual={<Detail>Don’t send it</Detail>} />;
 
   const scale = lo != null && hi != null ? satScale([{ sat25: lo, sat75: hi }], studentSat) : null;
   const at = (n: number) => (scale ? ((Math.min(Math.max(n, scale.lo), scale.hi) - scale.lo) / (scale.hi - scale.lo)) * 100 : 0);
   const range = lo != null && hi != null ? `${lo}–${hi}` : null;
   return (
-    <Cell onOpen={() => jumpTo("applying")}
+    <Cell onOpen={() => jumpTo("applying", range ? "academics" : "requirements")}
       label={studentSat != null ? "Your SAT" : "SAT range"}
       value={studentSat ?? range ?? "Not listed"}
       small={studentSat == null}

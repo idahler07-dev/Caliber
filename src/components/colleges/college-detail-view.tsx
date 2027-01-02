@@ -236,11 +236,14 @@ export function CollegeDetailView({
     if (res.ok) setOnList(false);
   };
 
-  const jumpTo = (id: TabId) => {
+  const jumpTo = (id: TabId, section?: "academics" | "requirements") => {
     setActiveTab(id);
-    const tab = document.getElementById(`tab-${id}`);
-    tab?.focus({ preventScroll: true });
-    tab?.scrollIntoView({ block: "start" });
+    // Let the new panel become visible before focusing a deep link.
+    requestAnimationFrame(() => {
+      const target = (section && document.getElementById(`college-${section}`)) || document.getElementById(`tab-${id}`);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "start" });
+    });
   };
 
   const onTabKey = (e: React.KeyboardEvent, index: number) => {
@@ -278,7 +281,7 @@ export function CollegeDetailView({
               applicationId={applicationId}
               signInUrl={signInReturnUrl}
               onToggle={() => void handleToggleList()}
-              onRequirements={() => jumpTo("applying")}
+              onRequirements={() => jumpTo("applying", "requirements")}
             />
 
             <CollegeAnswers
@@ -327,7 +330,7 @@ export function CollegeDetailView({
                 hidden={tab.id !== activeTab}
                 className="rounded-[20px]"
               >
-                {tab.id === "applying" ? <ApplyingSection college={college} fit={fit} /> : null}
+                {tab.id === "applying" ? <ApplyingSection college={college} fit={fit} studentSat={studentSat} /> : null}
                 {tab.id === "aid" ? <MoneySection college={college} /> : null}
                 {tab.id === "campus" ? <CampusSection college={college} major={studentMajor} /> : null}
               </div>

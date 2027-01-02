@@ -38,7 +38,7 @@
 .key:disabled { opacity: .72; }
 @media (hover: hover) {
   .key:hover:not(:disabled) { background: #f1f0ee !important; }
-  .visit:hover:not(:disabled), .invoice .key:hover { background: #37373a !important; }
+  .invoice .key:hover { background: #37373a !important; }
   .secondary:hover:not(:disabled) { background: #494a52 !important; }
 }
 .key:active:not(:disabled) {
@@ -57,7 +57,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .metrics > div {
-  padding: 14px clamp(12px, 5cqw, 20px);
+  padding: 11px clamp(12px, 4cqw, 20px);
   position: relative;
 }
 .metrics > div:nth-child(n+3) { border-top: 1px solid #e9eaed; }
@@ -73,7 +73,7 @@
 .metricValue::after {
   content: "";
   position: absolute;
-  top: 23px;
+  top: 20px;
   right: clamp(10px, 3.2cqw, 18px);
   width: 6px;
   height: 6px;
@@ -247,7 +247,6 @@
   from { transform: translateY(2px) scale(.9); }
   65% { transform: translateY(-1px); }
 }
-.visit { color: #fff !important; background: #202023 !important; box-shadow: 0 2px 0 #ceced0, inset 0 1px 0 #fff; }
 @container (max-width: 465px) {
   .tabs button { min-height: 44px; font-size: 14px; }
   .tabs button svg { display: none; }
@@ -268,3 +267,63 @@
 }
 
 .tabs button[aria-selected="true"] svg { color: #c94608; }
+
+.detailRows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 14px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.detailRows > div + div { border-top: 1px solid #e5e6e9; }
+.detailRows dt { color: #494b54; text-wrap: pretty; }
+.detailRows dd {
+  max-width: 60%;
+  text-align: right;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.outcomes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 16px;
+}
+.outcomes > div {
+  display: flex;
+  flex: 1 1 120px;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.outcomes dt {
+  font-size: 14px;
+  color: #494b54;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.outcomes dd {
+  font-size: clamp(26px, 3cqw, 30px);
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+.outcomeTrack {
+  display: block;
+  background: #d8e3e8;
+  border-radius: 4px;
+  height: 5px;
+  margin: 9px 0 3px;
+}
+.outcomeTrack > span {
+  display: block;
+  border-radius: inherit;
+  height: 100%;
+  background: #096781;
+}
+.subhead { scroll-margin-top: 88px; }
+.illustrated:only-child { max-width: 580px; }

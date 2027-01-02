@@ -15,28 +15,18 @@ export const PAGE_INK = {
 
 export const CARD = "rounded-[22px] bg-[#f1f0ee]";
 
-/** Keep values right aligned across comparable rows. */
-export function FactTile({ value, label, className }: { value: React.ReactNode; label: React.ReactNode; className?: string }) {
-  return (
-    <li className={cn("flex min-w-0 flex-row-reverse items-baseline justify-between gap-3 py-3.5", className)}>
-      <p className="font-heading break-words text-right text-[16px] leading-[1.2] font-[660] tracking-[-0.02em] text-ink tabular-nums @3xl:text-lg">{value}</p>
-      <p className="text-[15px] leading-5 text-[#38383c] @3xl:text-[16px] @3xl:leading-6">{label}</p>
-    </li>
-  );
-}
-
 /** One more thing to know, folded away until it is wanted. */
 export function More({ title, hint, children }: { title: string; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
     <details className="group">
-      <summary className="flex min-h-[72px] cursor-pointer list-none items-center gap-4 px-1 py-3 transition-colors duration-[var(--t-press)] rounded-xl hover:bg-[#faf9f7] @3xl:px-2 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-4 px-1 py-3 transition-colors duration-[var(--t-press)] rounded-xl hover:bg-[#faf9f7] @3xl:px-2 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1 @3xl:flex @3xl:items-baseline @3xl:justify-between @3xl:gap-6">
           <span className="block text-[16px] leading-6 font-semibold text-ink">{title}</span>
           {hint ? <span className="block text-pretty text-[14px] leading-5 text-ink-muted group-open:hidden">{hint}</span> : null}
         </span>
         <ChevronDown aria-hidden className="size-5 shrink-0 stroke-[2] text-[#292a32] transition-transform duration-[var(--t-move)] group-open:rotate-180" />
       </summary>
-      <div className="rounded-2xl bg-[#faf9f7] px-4 py-5 mb-5 @3xl:p-7">{children}</div>
+      <div className="px-1 pb-5 @3xl:px-2">{children}</div>
     </details>
   );
 }
