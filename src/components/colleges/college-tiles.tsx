@@ -3,15 +3,16 @@
 import Link from "next/link";
 import * as React from "react";
 import { motion } from "motion/react";
+import { CampusRelief } from "./campus-relief";
 import { CollegeLogo } from "@/components/ui/data";
 import { ArrowRight, Plus } from "@/components/ui/icons";
 import type { FitCategoryKind } from "@/components/ui/states";
 import { useReducedMotion } from "@/components/ui/use-reduced-motion";
-import { EASE_EDITORIAL } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type TileCollege = {
   slug: string;
+  logoSlug?: string;
   name: string;
   shortName: string | null;
   location: string;
@@ -25,36 +26,7 @@ const FIT = { SAFETY: "Safety", MATCH: "Match", REACH: "Reach" } as const;
 const WANTED = ["SAFETY", "MATCH", "REACH"] as const;
 
 /** Most tiles that stay easy to read; past this the last one stands for the rest. */
-const MOST = 8;
-const GAP = 10;
-const WIDE = { height: 392, rows: { 1: [1], 2: [1, 1], 3: [1, 2], 4: [2, 2], 5: [2, 3], 6: [2, 4], 7: [3, 4] } } as const;
-const SLIM = { big: 264, small: 100, rows: { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [2, 3], 6: [3, 3], 7: [3, 4] } } as const;
-
-type Rect = { x: number; y: number; width: number; height: number };
-
-const slimHeight = (count: number) => {
-  const rows = count > 1 ? SLIM.rows[(count - 1) as 1].length : 0;
-  return SLIM.big + rows * (SLIM.small + GAP);
-};
-
-/** Slot 0 is the big tile; the rest fill the space beside it, or under it on a phone. */
-function slots(count: number, width: number): Rect[] {
-  const slim = width < 680;
-  const rest = count - 1;
-  const height = slim ? SLIM.big : WIDE.height;
-  if (rest < 1) return [{ x: 0, y: 0, width, height }];
-  const big = slim ? width : Math.round((width - GAP) * (rest < 3 ? 0.5 : 0.385));
-  const left = slim ? 0 : big + GAP;
-  const top = slim ? SLIM.big + GAP : 0;
-  const rows: readonly number[] = (slim ? SLIM.rows : WIDE.rows)[rest as 1];
-  const tall = slim ? SLIM.small : (WIDE.height - GAP * (rows.length - 1)) / rows.length;
-  const out: Rect[] = [{ x: 0, y: 0, width: big, height }];
-  rows.forEach((n, r) => {
-    const w = (width - left - GAP * (n - 1)) / n;
-    for (let i = 0; i < n; i++) out.push({ x: left + i * (w + GAP), y: top + r * (tall + GAP), width: w, height: tall });
-  });
-  return out;
-}
+const MOST = 7;
 
 export const percent = (rate: number) => `${rate < 0.1 ? Number((rate * 100).toFixed(1)) : Math.round(rate * 100)}%`;
 
@@ -68,20 +40,9 @@ export function CollegeTiles({
   active?: string | null;
   onActive?: (slug: string | null) => void;
 }) {
-  const box = React.useRef<HTMLElement>(null);
-  const [width, setWidth] = React.useState(0);
   const [order, setOrder] = React.useState<string[]>([]);
   const [opened, setOpened] = React.useState<string | null>(null);
   const reduced = useReducedMotion();
-
-  React.useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    setWidth(el.clientWidth);
-    const seen = new ResizeObserver(() => setWidth(el.clientWidth));
-    seen.observe(el);
-    return () => seen.disconnect();
-  }, []);
 
   /* Keep the places the student has swapped, then add whatever is new. */
   const bySlug = new Map(colleges.map((c) => [c.slug, c]));
@@ -95,7 +56,6 @@ export function CollegeTiles({
   const shown = all.length > room ? all.slice(0, room - 1) : all;
   const hidden = all.slice(shown.length);
   const count = shown.length + (missing ? 1 : 0) + (hidden.length ? 1 : 0);
-  const place = slots(count, width);
 
   function open(slug: string) {
     const next = [...all];
@@ -106,75 +66,58 @@ export function CollegeTiles({
   }
 
   function toList(slug: string) {
-    document.getElementById(`college-${slug}`)?.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+    const row = document.getElementById(`college-${slug}`);
+    row?.querySelector<HTMLElement>("input:enabled, a")?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
     onActive?.(slug);
   }
 
-  const tile = (i: number) => ({
-    initial: { ...place[i], opacity: 0 },
-    animate: { ...place[i], opacity: 1 },
-    transition: reduced
-      ? { duration: 0 }
-      : { type: "spring" as const, stiffness: 340, damping: 36, mass: 0.9, opacity: { duration: 0.35, delay: i * 0.035, ease: EASE_EDITORIAL } },
-  });
+  const featured = bySlug.get(shown[0]);
+  if (!featured) return null;
+  const rest = count - 1;
+  const rail = rest > 2
+    ? "@max-[500px]:min-w-[calc(50%_-_24px)] @min-[500px]:@max-[740px]:min-w-[calc(33.333%_-_18px)]"
+    : "";
+  // Six tracks allow two or three equally sized cards on each row.
+  function span(index: number) {
+    if (rest <= 2) return "col-span-6";
+    if (rest === 3 && index === 0) return "col-span-6";
+    if (rest <= 4 || (rest === 5 && index < 2)) return "col-span-3";
+    return "col-span-2";
+  }
 
   return (
-    <section
-      ref={box}
-      aria-label="Your colleges, tap one to open it"
-      className="@container relative"
-      onPointerLeave={() => onActive?.(null)}
-    >
-      <div className="h-(--slim) @min-[680px]:h-(--wide)" style={{ "--slim": `${slimHeight(count)}px`, "--wide": `${WIDE.height}px` } as React.CSSProperties} />
-      {width > 0 ? (
-        <>
-          {/* Drawn in list order, so keyboard order holds still while tiles trade places. */}
-          {colleges.filter((c) => shown.includes(c.slug)).map((c) => {
-            const i = shown.indexOf(c.slug);
-            return (
-              <motion.div key={c.slug} {...tile(i)} className="absolute top-0 left-0" style={{ zIndex: i === 0 ? 2 : 1 }}>
-                {i === 0 ? (
-                  <BigTile college={c} narrow={width < 680} focus={opened === c.slug} reduced={reduced} onActive={onActive} />
-                ) : (
-                  <SmallTile college={c} rect={place[i]} lit={active === c.slug} onOpen={() => open(c.slug)} onActive={onActive} />
-                )}
-              </motion.div>
-            );
-          })}
-          {missing ? (
-            <motion.div {...tile(shown.length)} className="absolute top-0 left-0">
-              <Link
-                href="/colleges/explore"
-                className="group flex size-full flex-col justify-between rounded-[20px] border-[1.5px] border-dashed border-[#bdb7ab] p-3.5 text-ink transition-colors duration-200 hover:border-brand hover:bg-brand-tint @min-[680px]:p-[18px]"
-              >
-                <span className="grid size-9 place-items-center rounded-full bg-ink text-white transition-transform duration-300 ease-(--ease-app) group-hover:rotate-90 group-hover:bg-brand-deep">
-                  <Plus size={18} />
+    <section aria-label="College previews" className="@container" onPointerLeave={() => onActive?.(null)}>
+      <div className={cn("grid gap-2.5", rest === 1 ? "@min-[740px]:grid-cols-2" : rest > 1 && "@min-[740px]:grid-cols-[minmax(300px,2fr)_3fr]")}>
+        <BigTile key={featured.slug} college={featured} focus={opened === featured.slug} onActive={onActive} />
+        {rest > 0 && (
+          <div className="flex snap-x gap-2.5 overflow-x-auto overscroll-x-contain @min-[740px]:grid @min-[740px]:grid-cols-6 @min-[740px]:auto-rows-fr @min-[740px]:overflow-visible">
+            {shown.slice(1).map((slug, i) => (
+              <div key={slug} className={cn(span(i), rail, "min-w-0 flex-1 snap-start")}>
+                <SmallTile college={bySlug.get(slug)!} lit={active === slug} onOpen={() => open(slug)} onActive={onActive} />
+              </div>
+            ))}
+            {missing && (
+              <Link href="/colleges/explore" className={cn(span(shown.length - 1), rail, "group flex min-w-0 flex-1 snap-start flex-col items-center justify-center gap-3 rounded-[18px] border border-dashed border-[#bbb9b4] bg-paper p-4 text-ink transition-colors hover:bg-brand-tint focus-visible:-outline-offset-4 @min-[740px]:items-center")}>
+                <span className="grid size-10 place-items-center rounded-full bg-ink text-white shadow-[0_3px_0_#0002] transition-colors group-hover:bg-brand-deep">
+                  <Plus size={20} />
                 </span>
-                <span className="text-[15px] leading-5 font-semibold text-balance">Add a {FIT[missing]}</span>
+                <span className="font-heading text-[16px] leading-5 font-semibold">Add a {FIT[missing]}</span>
+                {rest === 1 && <span className="max-w-[26ch] text-center text-[14px] leading-5 text-ink-muted @max-[740px]:hidden">Explore schools where your profile looks strong.</span>}
               </Link>
-            </motion.div>
-          ) : null}
-          {hidden.length ? (
-            <motion.div {...tile(count - 1)} className="absolute top-0 left-0">
-              <button
-                type="button"
-                onClick={() => toList(hidden[0])}
-                aria-label={`${hidden.length} more, see them in the list`}
-                className="group flex size-full cursor-pointer flex-col items-start justify-between rounded-[20px] bg-surface-3 p-3 text-left text-ink transition-colors duration-200 hover:bg-[#ddd8cc] @min-[680px]:p-[18px]"
-              >
-                <span className="flex gap-1.5">
-                  {hidden.slice(0, 2).map((s) => (
-                    <span key={s} className="overflow-hidden rounded-[10px] bg-white">
-                      <CollegeLogo name={bySlug.get(s)!.name} slug={s} size={place[count - 1].width < 90 ? 26 : 32} className="!bg-white" />
-                    </span>
-                  ))}
+            )}
+            {hidden.length > 0 && (
+              <button type="button" onClick={() => toList(hidden[0])} aria-label={`${hidden.length} more, see them in the list`}
+                className={cn(span(rest - 1), rail, "flex min-w-0 flex-1 snap-start cursor-pointer flex-col justify-between gap-2 rounded-[18px] bg-surface-2 p-4 text-left text-ink hover:bg-surface-3 focus-visible:-outline-offset-4")}>
+                <span className="flex -space-x-2">
+                  {hidden.slice(0, 3).map((s) => <ListMark key={s} college={bySlug.get(s)!} size={32} line />)}
                 </span>
-                <span className="text-[26px] leading-none font-semibold tracking-[-0.03em] tabular-nums @min-[680px]:text-[30px]">+{hidden.length}</span>
+                <span className="font-heading text-[18px] font-semibold">+{hidden.length} more</span>
               </button>
-            </motion.div>
-          ) : null}
-        </>
-      ) : null}
+            )}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -214,17 +157,23 @@ export function Panes({ fg, low = false }: { fg: string; low?: boolean }) {
   );
 }
 
-function BigTile({
-  college: c,
-  narrow,
-  focus,
-  reduced,
-  onActive,
-}: {
+/** Keep route slugs independent of campus-specific logo names. */
+export function ListMark({ college, ...props }: React.ComponentProps<typeof Mark>) {
+  return <Mark college={college.logoSlug ? { ...college, slug: college.logoSlug } : college} {...props} />;
+}
+
+function cardStyle(c: TileCollege) {
+  const { bg, fg } = c.tile;
+  const base = bg === "#ffc627" ? "#f3c665" : bg;
+  return {
+    ...surface(base, fg),
+    boxShadow: `${RIM}, inset 0 -3px 0 #00000012, 0 2px 4px #1517260d`,
+  };
+}
+
+function BigTile({ college: c, focus, onActive }: {
   college: TileCollege;
-  narrow: boolean;
   focus: boolean;
-  reduced: boolean;
   onActive?: (slug: string | null) => void;
 }) {
   const link = React.useRef<HTMLAnchorElement>(null);
@@ -239,66 +188,37 @@ function BigTile({
       onPointerEnter={(e) => e.pointerType === "mouse" && onActive?.(c.slug)}
       onFocus={() => onActive?.(c.slug)}
       onBlur={() => onActive?.(null)}
-      aria-label={[c.name, c.category ? FIT[c.category] : null, c.admitRate == null ? null : `${percent(c.admitRate)} get in`, "open"].filter(Boolean).join(", ")}
-      onPointerMove={(e) => {
-        if (reduced || e.pointerType !== "mouse") return;
-        const box = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--px", String(((e.clientX - box.left) / box.width - 0.5) * 2));
-        e.currentTarget.style.setProperty("--py", String(((e.clientY - box.top) / box.height - 0.5) * 2));
-      }}
-      onPointerLeave={(e) => {
-        e.currentTarget.style.removeProperty("--px");
-        e.currentTarget.style.removeProperty("--py");
-      }}
-      className="group relative isolate block size-full overflow-hidden rounded-[24px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink"
-      style={{ ...surface(c.tile.bg, c.tile.fg), boxShadow: RIM }}
+      className="group relative flex min-h-[244px] flex-col items-start justify-between gap-4 overflow-hidden rounded-[24px] p-5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink @min-[740px]:min-h-[334px] @min-[740px]:p-6"
+      style={cardStyle(c)}
     >
-      <Panes fg={c.tile.fg} low />
-      <motion.span
-        className="relative flex size-full flex-col p-2.5 @min-[680px]:p-3"
-        initial={reduced ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3, delay: 0.08 }}
-      >
-        <span className="flex items-start justify-between gap-3 p-2.5 pb-0 @min-[680px]:p-3 @min-[680px]:pb-0">
-          <Mark college={c} size={narrow ? 44 : 60} />
-          <Fit category={c.category} fg={c.tile.fg} />
+      <CampusRelief name={c.name} />
+      <span className="relative flex w-full items-center gap-3">
+        <span className="rounded-[15px] shadow-[0_3px_0_#0002,0_5px_10px_#0002]"><ListMark college={c} size={54} /></span>
+        <Fit category={c.category} fg={c.tile.fg} />
+        <span className="ml-auto grid size-10 shrink-0 place-items-center rounded-full bg-white text-ink shadow-[0_3px_0_#0002] transition-transform motion-safe:group-hover:translate-x-0.5">
+          <ArrowRight size={21} />
         </span>
-        {c.admitRate == null ? null : <Dots rate={c.admitRate} total={narrow ? 50 : 100} rows={narrow ? 2 : 5} size={narrow ? 9 : 11} reduced={reduced} className="mx-2.5 mt-3.5 @min-[680px]:mx-3 @min-[680px]:mt-7" />}
-        {c.admitRate == null ? null : (
-          <span className="mt-auto flex items-baseline gap-2 px-2.5 @min-[680px]:px-3">
-            <span className="text-[44px] leading-none font-semibold tracking-[-0.045em] tabular-nums @min-[680px]:text-[68px]">{percent(c.admitRate)}</span>
-            <span className="text-[16px] font-medium">get in</span>
-          </span>
-        )}
-        <span className={cn("flex items-center justify-between gap-3 rounded-[16px] py-2.5 pr-2.5 pl-3.5 backdrop-blur-[10px] backdrop-saturate-150", c.admitRate == null ? "mt-auto" : "mt-3")} style={glass(c.tile.fg)}>
-          <span className="min-w-0">
-            <span className="line-clamp-2 block text-[16px] leading-5 font-semibold tracking-[-0.01em] text-balance">{c.name}</span>
-            <span className="mt-0.5 block truncate text-[14px] leading-5">{c.location}</span>
-          </span>
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-[#191816] shadow-[0_6px_14px_-6px_rgb(25_24_22/.45)] transition-transform duration-300 ease-(--ease-app) group-hover:scale-105">
-            <ArrowRight size={20} className="transition-transform duration-300 ease-(--ease-app) group-hover:translate-x-0.5" />
-          </span>
+      </span>
+      <span className={cn("relative", focus && "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200")}>
+        <span className="block font-heading text-[21px] @min-[324px]:text-[24px] leading-[1.08] font-semibold tracking-[-0.035em] text-balance [overflow-wrap:anywhere] @min-[940px]:text-[30px]">{c.name}</span>
+        <span className="mt-1.5 block text-[14px] leading-5">{c.location}</span>
+      </span>
+      <span className="relative flex min-h-[68px] items-end pt-3">
+        <span className="flex flex-col">
+          <span className="text-[14px] font-medium">Admit rate</span>
+          <span className="font-heading text-[34px] leading-none font-semibold tracking-[-0.035em] @min-[740px]:text-[40px]">{c.admitRate == null ? "—" : percent(c.admitRate)}</span>
         </span>
-      </motion.span>
+      </span>
     </Link>
   );
 }
 
-function SmallTile({
-  college: c,
-  rect,
-  lit,
-  onOpen,
-  onActive,
-}: {
+function SmallTile({ college: c, lit, onOpen, onActive }: {
   college: TileCollege;
-  rect: Rect;
   lit: boolean;
   onOpen: () => void;
   onActive?: (slug: string | null) => void;
 }) {
-  const low = rect.height < 140;
   return (
     <button
       type="button"
@@ -306,23 +226,18 @@ function SmallTile({
       onPointerEnter={(e) => e.pointerType === "mouse" && onActive?.(c.slug)}
       onFocus={() => onActive?.(c.slug)}
       onBlur={() => onActive?.(null)}
-      aria-label={["Show " + c.name, c.category ? FIT[c.category] : null, c.admitRate == null ? null : `${percent(c.admitRate)} get in`].filter(Boolean).join(", ")}
-      className={cn(
-        "flex size-full cursor-pointer flex-col overflow-hidden rounded-[20px] text-left transition-[translate,scale,box-shadow] duration-300 ease-(--ease-app) hover:-translate-y-1 active:scale-[.97] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink",
-        low ? "px-2 py-2.5" : "p-4",
-        lit && "-translate-y-1",
-      )}
-      style={{ ...surface(c.tile.bg, c.tile.fg), boxShadow: lit ? `${RIM}, 0 14px 24px -14px rgb(25 24 22 / .55)` : RIM }}
+      aria-label={["Show " + c.name, c.category ? FIT[c.category] : null, c.admitRate == null ? null : `${percent(c.admitRate)} admit rate`].filter(Boolean).join(", ")}
+      className={cn("relative flex size-full cursor-pointer flex-col items-start justify-between gap-2 overflow-hidden rounded-[18px] p-3 text-left transition-transform focus-visible:outline-2 focus-visible:-outline-offset-4 motion-safe:active:scale-[.98] @min-[740px]:gap-4 @min-[740px]:p-4 @min-[740px]:motion-safe:hover:-translate-y-0.5", lit && "outline-2 outline-offset-2 outline-ink")}
+      style={cardStyle(c)}
     >
-      <Mark college={c} size={low ? 32 : 44} />
-      <span className="mt-auto block w-full min-w-0">
-        <span className={cn("block font-medium", low ? "mb-0.5 truncate text-[13px] leading-4 tracking-[-0.03em]" : "mb-1.5 line-clamp-2 text-[14px] leading-[18px] text-balance")}>{c.shortName ?? c.name}</span>
-        {c.admitRate == null ? null : (
-          <>
-            <span className={cn("block leading-none font-semibold tracking-[-0.035em] tabular-nums", low ? "text-[22px]" : "text-[36px]")}>{percent(c.admitRate)}</span>
-            {low ? null : <Dots rate={c.admitRate} total={10} rows={1} size={7} reduced className="mt-3 w-[106px]" />}
-          </>
-        )}
+      <CampusRelief name={c.name} compact />
+      <span className="relative rounded-[10px] shadow-[0_2px_0_#0002]"><ListMark college={c} size={36} /></span>
+      <span className="relative block w-full">
+        <span className="line-clamp-2 font-heading [overflow-wrap:anywhere] text-[15px] leading-[1.12] font-semibold tracking-[-0.02em] @min-[740px]:text-[19px]">{c.shortName ?? c.name}</span>
+        {c.admitRate != null &&
+          <span className="mt-1 flex flex-wrap items-baseline gap-x-1 text-[12px] @max-[330px]:text-[11px] font-medium">
+            <span className="text-[15px] leading-none font-semibold tracking-[-0.02em] @min-[740px]:text-[18px]">{percent(c.admitRate)}</span> admitted
+          </span>}
       </span>
     </button>
   );
@@ -384,9 +299,9 @@ export function Dots({ rate, total, rows, size, reduced, className }: { rate: nu
 const KNOWN = ["Harvard University", "Yale University", "Stanford University", "Princeton University", "Duke University"];
 
 const KINDS = [
-  { fit: "Safety", line: "You should get in", bg: "#17663f", fg: "#ffffff" },
-  { fit: "Match", line: "You have a fair shot", bg: "#ffc93d", fg: "#191816" },
-  { fit: "Reach", line: "Hard, worth a try", bg: "#c2301f", fg: "#ffffff" },
+  { fit: "Safety", line: "Your profile looks strong here", bg: "#e0efe9", fg: "#134736" },
+  { fit: "Match", line: "Your profile fits the typical range", bg: "#f5ebd6", fg: "#63451c" },
+  { fit: "Reach", line: "Admission may be a stretch", bg: "#eee9fa", fg: "#4a3676" },
 ];
 
 /** Before the first college: one tile to start, and the three kinds a good list needs. */
@@ -395,19 +310,19 @@ export function EmptyTiles({ children }: { children: React.ReactNode }) {
     <section aria-label="Start your list" className="@container">
       <div className="grid gap-[10px] @min-[680px]:h-[392px] @min-[680px]:grid-cols-[1.25fr_1fr]">
         <div className="flex min-h-[316px] flex-col items-start justify-between gap-8 overflow-hidden rounded-[24px] p-6 @min-[680px]:p-8 relative isolate" style={{ ...surface("#1b1a18", "#ffffff"), boxShadow: RIM }}>
-          <Panes fg="#ffffff" />
-          <div aria-hidden="true" className="relative flex gap-2 @min-[680px]:gap-2.5">
+          <CampusRelief name="" compact />
+          <div aria-hidden="true" className="relative flex -space-x-2 @min-[960px]:space-x-2">
             {KNOWN.map((name) => (
-              <span key={name} className="grid size-[52px] place-items-center overflow-hidden rounded-[14px] bg-white @min-[680px]:size-[60px]">
+              <span key={name} className="grid size-[46px] shadow-[0_3px_10px_#0003] place-items-center overflow-hidden rounded-[14px] bg-white @min-[680px]:size-[60px]">
                 <CollegeLogo name={name} size={48} className="!bg-white" />
               </span>
             ))}
           </div>
           <div className="relative">{children}</div>
         </div>
-        <ul className="grid grid-cols-3 gap-[10px] @min-[680px]:grid-cols-1">
+        <ul className="grid gap-[10px]">
           {KINDS.map((k) => (
-            <li key={k.fit} className="flex min-h-[132px] flex-col justify-between gap-3 rounded-[20px] p-3.5 @min-[680px]:min-h-0 @min-[680px]:p-5" style={{ ...surface(k.bg, k.fg), boxShadow: RIM }}>
+            <li key={k.fit} className="flex flex-col justify-center gap-1 rounded-[20px] p-3.5 @min-[680px]:min-h-0 @min-[680px]:p-5" style={{ ...surface(k.bg, k.fg), boxShadow: RIM }}>
               <span className="text-[20px] leading-none font-semibold tracking-[-0.02em] @min-[680px]:text-[28px]">{k.fit}</span>
               <span className="text-[14px] leading-5">{k.line}</span>
             </li>
