@@ -114,7 +114,7 @@
   background: #092139 center / 100% 100% no-repeat;
   color: white;
 }
-.banner[data-art="catalog"] { background-image: url("/college-detail/overview.svg"); }
+.banner[data-art="catalog"] { width: 100%; background-image: url("/college-detail/overview.svg"); }
 .banner[data-art="application"] { background-image: url("/college-detail/admissions.svg"); }
 .banner[data-art="cost"] { background-image: url("/college-detail/cost.svg"); }
 .banner h2 {
