@@ -15,7 +15,7 @@
 <stop offset="1" stop-color="#fff8ed"/>
 </linearGradient>
 <filter id="lift" x="-40%" y="-50%" width="190%" height="210%">
-<feDropShadow dx="1" dy="7" stdDeviation="8" flood-color="#26163f" flood-opacity=".2"/>
+<feDropShadow dx="1" dy="7" stdDeviation="8" flood-color="#08263f" flood-opacity=".2"/>
 </filter>
 <linearGradient id="field" x2="1" y2="0.22">
 <stop offset="0" stop-color="#091c32"/>
@@ -36,26 +36,18 @@
 <ellipse cx="500" cy="40" rx="310" ry="260" fill="url(#light)"/>
 <path d="M115 250Q310 217 412-33H680V270Z" fill="#fff" opacity=".055"/>
 <path d="M115 250Q310 217 412-33" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width="1.6"/>
-<g transform="rotate(-13 500 120)">
-<rect x="318" y="19" width="422" height="330" rx="16" fill="#ff8633" filter="url(#lift)"/>
-<rect x="339" y="6" width="422" height="330" rx="15" fill="url(#sheet)" filter="url(#lift)"/>
-
+<g transform="rotate(-12 500 120)" filter="url(#lift)">
+  <rect x="314" y="24" width="410" height="310" rx="22" fill="#ff7922"/>
+  <rect x="336" y="7" width="410" height="310" rx="20" fill="url(#sheet)"/>
 </g>
-<g filter="url(#lift)" transform="translate(-15 -8)">
-<path d="M386 205C425 191 431 141 400 159S399 220 473 165" stroke="#163b5c" stroke-width="7" stroke-linecap="round" fill="none" pathLength="1" class="trace"/>
-<g class="quill">
-<g transform="translate(473 165) rotate(43)">
-<path fill="#73201529" d="M0 0L-27-60L-5-133H69L47-48Z"/>
-<path fill="url(#tip)" d="M0 1Q-13-29-39-57L-21-91H21L39-57Q13-29 0 1"/>
-<path fill="#fff6d5" d="M0 1Q-13-29-39-57L-21-91H-12L-27-58Z"/>
-<path stroke="#301632" stroke-width="4" d="M0 0V-47"/>
-<circle cy="-47" r="7.5" fill="#301632"/>
-<path stroke="#fff2d1" stroke-opacity=".54" stroke-width="2" fill="url(#shaft)" d="M-43-320H43V-94Q43-84 33-84H-33Q-43-84-43-94Z"/>
-<path stroke="#b2d6f1" stroke-width="4" stroke-linecap="round" d="M-26-109V-249"/>
-<g fill="none" stroke="#ffd684" stroke-linecap="round">
-<path d="M-39-96H39" stroke-width="5" opacity="0.91"/>
-</g>
-</g>
-</g>
+<path d="M371 201C419 184 426 138 398 148C362 161 384 214 459 158"
+      stroke="#103653" stroke-width="10" stroke-linecap="round" fill="none"/>
+<g transform="translate(459 158) rotate(43)" filter="url(#lift)">
+  <path fill="url(#tip)" d="M0 1Q-15-33-48-61L-29-100H29L48-61Q15-33 0 1Z"/>
+  <path fill="#fff5cf" d="M0 1Q-15-33-48-61L-29-100H-14L-34-62Z"/>
+  <path stroke="#0c2b45" stroke-width="6" d="M0 0V-51"/>
+  <circle cy="-51" r="10" fill="#0c2b45"/>
+  <path fill="url(#shaft)" d="M-51-320H51V-103Q51-92 40-92H-40Q-51-92-51-103Z"/>
+  <rect x="-51" y="-111" width="102" height="10" rx="4" fill="#ffcd6d"/>
 </g>
 </svg>
