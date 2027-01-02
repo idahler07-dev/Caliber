@@ -105,7 +105,7 @@
 .illustrated li { border-color: #1c172221; }
 .illustrated { container-type: inline-size; }
 .banner {
-  --font-heading: var(--font-instrument), var(--font-geist), sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro", var(--font-instrument), var(--font-geist), sans-serif;
   font-family: var(--font-heading);
   width: 100%;
   display: flex;
