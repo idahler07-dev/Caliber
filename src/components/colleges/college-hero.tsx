@@ -8,7 +8,7 @@ import * as React from "react";
 
 import { AddRemoveButton } from "@/components/ui/add-remove-button";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Plus } from "./college-icons";
+import { ArrowRight, ExternalLink, Plus } from "./college-icons";
 import { cn } from "@/lib/utils";
 
 import type { CollegeDetailFitProp, CollegeDetailProp } from "./college-detail-view";
@@ -45,6 +45,7 @@ export function CollegeHero({
   onRequirements: () => void;
   onToggle: () => void;
 }) {
+  const website = college.websiteUrl ?? college.facts?.websiteUrl;
   const router = useRouter();
   const [starting, setStarting] = React.useState(false);
   async function start() {
@@ -139,6 +140,13 @@ export function CollegeHero({
               </Link>
             </Button>
           )}
+          {website ? (
+            <Button asChild className={cn("!h-11 px-4", clear)}>
+              <a href={website} target="_blank" rel="noopener noreferrer">
+                Website <ExternalLink aria-hidden="true" className="size-4" />
+              </a>
+            </Button>
+          ) : null}
         </div>
       </div>
 

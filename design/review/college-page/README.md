@@ -2,7 +2,15 @@
 
 Source is Claude’s college branch at 5dc1fb521d6e7f005d76b2ef1354f9a5cdb29da4. This work stays on codex/college-page-review until Daler reviews the previews.
 
-## Current review standard
+## Overview, Admissions and Cost & aid
+
+The college detail route opens on Overview. It groups popular majors, campus facts and outcomes. Admissions puts deadlines first and keeps test details and exceptions accessible. Cost & aid shows a yearly estimate after average aid only when an award is available. The four summary values link into the tabs. Header artwork retains the prototype building, pen and wallet with layered navy, teal and tangerine colors.
+
+Preview data comes from a local copy of the sample PostgreSQL database. All 20 records have majors and requirements, 19 have SAT ranges and 17 have average international awards. The 3,856-entry directory is separate from the detail query. Production coverage is unverified. The sample dates, prices and outcomes are illustrative.
+
+Checked the Amherst sample at 320, 390, 768 and 1440 pixels, and the UC Davis sample for absent aid, summary links and keyboard navigation. Awaiting Daler’s approval.
+
+## Earlier landscape review
 
 This pass builds on af7a0fd. The tab header is one continuous landscape. A paper plane approaches a lake in Applying and the college appears across the same water in Campus. The building is fictional. Cost & aid pairs a cropped engraving with the pre-aid figure so the calculation reads from top to bottom on a phone.
 

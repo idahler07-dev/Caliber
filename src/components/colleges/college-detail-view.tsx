@@ -128,16 +128,16 @@ export type CollegeDetailFitProp = {
 } | null;
 
 const TABS = [
-  { id: "applying", label: "Applying" },
+  { id: "campus", label: "Overview" },
+  { id: "applying", label: "Admissions" },
   { id: "aid", label: "Cost & aid" },
-  { id: "campus", label: "Campus" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
 
 /*
- * One college. Top to bottom: who it is, three answers (Can I get in? Can I afford it? When is it due?),
- * then the detail under three tabs. Each fact stands in one place, and a missing fact isn't shown.
+ * One college. Top to bottom: who it is, four answers (Can I get in? Can I afford it? When is it due?),
+ * then the detail under three tabs. Unavailable details are omitted.
  */
 export function CollegeDetailView({
   college,
@@ -158,7 +158,7 @@ export function CollegeDetailView({
   studentMajor: string | null;
   studentSat?: number | null;
 }) {
-  const [activeTab, setActiveTab] = React.useState<TabId>("applying");
+  const [activeTab, setActiveTab] = React.useState<TabId>("campus");
   const [onList, setOnList] = React.useState(initiallyOnList);
   const [listBusy, setListBusy] = React.useState(false);
 
@@ -236,6 +236,13 @@ export function CollegeDetailView({
     if (res.ok) setOnList(false);
   };
 
+  const jumpTo = (id: TabId) => {
+    setActiveTab(id);
+    const tab = document.getElementById(`tab-${id}`);
+    tab?.focus({ preventScroll: true });
+    tab?.scrollIntoView({ block: "start" });
+  };
+
   const onTabKey = (e: React.KeyboardEvent, index: number) => {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!step && e.key !== "Home" && e.key !== "End") return;
@@ -269,16 +276,12 @@ export function CollegeDetailView({
           applicationId={applicationId}
           signInUrl={signInReturnUrl}
           onToggle={() => void handleToggleList()}
-          onRequirements={() => {
-            setActiveTab("applying");
-            const tab = document.getElementById("tab-applying");
-            tab?.focus({ preventScroll: true });
-            tab?.scrollIntoView({ block: "start" });
-          }}
+          onRequirements={() => jumpTo("applying")}
         />
 
         <div style={PAGE_INK} className="flex flex-col gap-3 @3xl:gap-4">
         <CollegeAnswers
+          jumpTo={jumpTo}
           college={college}
           fit={fit}
           isSignedIn={isSignedIn}

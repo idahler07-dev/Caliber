@@ -13,6 +13,7 @@ import type { CollegeDetailFitProp, CollegeDetailProp, CollegeDetailRound } from
 import { satScale } from "./sat-range";
 
 type Props = {
+  jumpTo: (id: "applying" | "aid") => void;
   college: CollegeDetailProp;
   fit: CollegeDetailFitProp | null;
   isSignedIn: boolean;
@@ -25,31 +26,31 @@ export function CollegeAnswers(props: Props) {
   return (
     <section
       aria-label="The short answers"
-      className="grid grid-cols-2 gap-x-5 gap-y-2 px-1 py-2 @min-[600px]:grid-cols-4 @min-[600px]:px-3 @min-[600px]:py-3 @3xl:gap-x-10"
+      className="grid grid-cols-2 gap-x-4 gap-y-3 px-1 py-0 @min-[600px]:grid-cols-4 @min-[600px]:px-3 @min-[600px]:py-3 @3xl:gap-x-10"
     >
       <Chances {...props} />
       <Sat {...props} />
       <Cost {...props} />
-      <Due college={props.college} />
+      <Due jumpTo={props.jumpTo} college={props.college} />
     </section>
   );
 }
 
 /** Name, big value, one simple visual, one line. Rows line up across cells; an unknown fact drops its visual. */
-function Cell({ label, value, small, visual, children, info }: { info?: React.ReactNode; label: string; value: React.ReactNode; small?: boolean; visual?: React.ReactNode; children?: React.ReactNode }) {
+function Cell({ onOpen, label, value, small, visual, children, info }: { onOpen: () => void; info?: React.ReactNode; label: string; value: React.ReactNode; small?: boolean; visual?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <div className="flex min-h-9 items-center gap-0.5"><h2 className="text-sm @3xl:text-[16px] leading-5 font-semibold text-[#38383c]">{label}</h2>{info}</div>
-      <p
+      <div className="flex min-h-6 items-center gap-0.5"><h2 className="text-sm @3xl:text-[16px] leading-5 font-semibold text-[#38383c]">{label}</h2>{info}</div>
+      <button type="button" onClick={onOpen} aria-label={`${label}: ${value}. View details`}
         className={cn(
-          "mt-0.5 flex min-h-9 items-center leading-[1.15] font-heading font-[620] tracking-[-0.035em] break-words text-ink tabular-nums @3xl:min-h-10",
+          "flex text-left min-h-11 hover:underline underline-offset-4 items-center leading-[1.15] font-heading font-[620] tracking-[-0.035em] break-words text-ink tabular-nums @3xl:min-h-10",
           small ? "text-[clamp(18px,6.4cqw,24px)] @3xl:text-[clamp(24px,3.2cqw,32px)]" : "text-[clamp(24px,8cqw,30px)] @3xl:text-[36px]",
         )}
       >
         {value}
-      </p>
-      {visual ? <div className="mt-1.5 flex min-h-5 items-center">{visual}</div> : null}
-      {children ? <div className="mt-1 text-[13px] @3xl:text-sm leading-[18px] text-ink-2">{children}</div> : null}
+      </button>
+      {visual ? <div className="flex min-h-5 items-center">{visual}</div> : null}
+      {children ? <div className="text-[13px] @3xl:text-sm leading-[18px] text-ink-2">{children}</div> : null}
     </div>
   );
 }
@@ -61,7 +62,7 @@ function Detail({ children }: { children: React.ReactNode }) {
 const track = "relative h-1.5 w-full rounded-full bg-[#f1f0ee]";
 const action = "font-medium text-[#202023] hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center";
 
-function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
+function Chances({ jumpTo, college, fit, isSignedIn, signInUrl }: Props) {
   const raw = college.admitRate ?? college.facts?.admitRate ?? null;
   const rate = raw == null ? null : raw > 1 ? raw / 100 : raw;
   const open = college.facts?.openAdmission === true;
@@ -71,15 +72,15 @@ function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
     ? "Under 1 in 100"
     : `${Math.round(percent ?? 0)} in 100`;
   return (
-    <Cell
+    <Cell onOpen={() => jumpTo("applying")}
       label="Admit rate"
       value={open ? "Open" : percent != null ? `${percent}%` : "Not listed"}
       small={!open && percent == null}
-      visual={!open && percent != null ? <Detail>{frequency}</Detail> : null}
+      visual={isSignedIn && !open && percent != null ? <Detail>{frequency}</Detail> : null}
     >
       {fit?.prompt === NOT_ENOUGH && percent != null ? <p>Too few numbers to judge your fit.</p> : null}
       {!isSignedIn ? (
-        <Link href={signInUrl} className={action}>
+        <Link href={signInUrl} className="inline-flex min-h-7 items-center font-medium hover:underline">
           Sign in to see your fit
         </Link>
       ) : fit?.prompt && fit.prompt !== NOT_ENOUGH ? (
@@ -91,17 +92,17 @@ function Chances({ college, fit, isSignedIn, signInUrl }: Props) {
   );
 }
 
-function Sat({ college, studentSat }: Props) {
+function Sat({ jumpTo, college, studentSat }: Props) {
   const lo = college.sat25 ?? college.facts?.sat25 ?? null;
   const hi = college.sat75 ?? college.facts?.sat75 ?? null;
   const blind = college.testPolicy === "TEST_BLIND" || college.facts?.testPolicy2027 === "TEST_BLIND";
-  if (blind) return <Cell label="SAT" value="Not used" small visual={<Detail>Don’t send it</Detail>} />;
+  if (blind) return <Cell onOpen={() => jumpTo("applying")} label="SAT" value="Not used" small visual={<Detail>Don’t send it</Detail>} />;
 
   const scale = lo != null && hi != null ? satScale([{ sat25: lo, sat75: hi }], studentSat) : null;
   const at = (n: number) => (scale ? ((Math.min(Math.max(n, scale.lo), scale.hi) - scale.lo) / (scale.hi - scale.lo)) * 100 : 0);
   const range = lo != null && hi != null ? `${lo}–${hi}` : null;
   return (
-    <Cell
+    <Cell onOpen={() => jumpTo("applying")}
       label={studentSat != null ? "Your SAT" : "SAT range"}
       value={studentSat ?? range ?? "Not listed"}
       small={studentSat == null}
@@ -128,13 +129,13 @@ function Sat({ college, studentSat }: Props) {
   );
 }
 
-function Cost({ college, fit }: Props) {
+function Cost({ jumpTo, college, fit }: Props) {
   const { cost, aid, pay, tuition, tuitionOnly } = collegeCost(college);
   const yours = pay ?? cost ?? tuition;
   const label = tuitionOnly ? (aid ? "Est. tuition" : "Annual tuition") : (aid ? "Est. per year" : "Yearly cost");
   const [headline, line] = aidAnswer(college.aid);
   return (
-    <Cell label={label} info={line || tuitionOnly ? (
+    <Cell onOpen={() => jumpTo("aid")} label={label} info={line || tuitionOnly ? (
       <Explanation title={label}>
         {aid && cost != null ? <p>{formatUsd(cost)} before aid</p> : null}
         {tuitionOnly ? <p>Excludes living costs</p> : null}
@@ -148,13 +149,13 @@ function Cost({ college, fit }: Props) {
 
 export const daysLeft = (n: number) => (n === 0 ? "Today" : n === 1 ? "Tomorrow" : `${n} days left`);
 
-function Due({ college }: { college: CollegeDetailProp }) {
+function Due({ jumpTo, college }: Pick<Props, "college" | "jumpTo">) {
   const rounds: CollegeDetailRound[] = [...college.rounds].sort((a, b) => a.daysLeft - b.daysLeft);
   const next = rounds.find((r) => r.daysLeft >= 0);
   const site = college.websiteUrl ?? college.facts?.websiteUrl ?? null;
   if (!next)
     return (
-      <Cell label="Deadline" value={rounds.length ? "Closed" : "Not listed"} small>
+      <Cell onOpen={() => jumpTo("applying")} label="Deadline" value={rounds.length ? "Closed" : "Not listed"} small>
         {site ? (
           <a href={site} target="_blank" rel="noopener noreferrer" className={cn(action, "inline-flex items-center gap-1.5")}>
             Check the college’s site
@@ -164,7 +165,7 @@ function Due({ college }: { college: CollegeDetailProp }) {
       </Cell>
     );
   return (
-    <Cell label="Deadline" value={next.dateLabel} visual={<Detail>{daysLeft(next.daysLeft)}</Detail>}>
+    <Cell onOpen={() => jumpTo("applying")} label="Deadline" value={next.dateLabel} visual={<Detail>{daysLeft(next.daysLeft)}</Detail>}>
       <p>{next.name}{next.isBinding ? " · Binding" : next.isRestrictive ? " · Restrictive" : ""}</p>
     </Cell>
   );

@@ -52,100 +52,43 @@
   box-shadow: 0 0 0 1px #1c17221a, 0 9px 22px -16px #24112633;
 }
 .illustrated li { border-color: #1c172221; }
+.illustrated { container-type: inline-size; }
 .banner {
-  --night: #22192f;
-  container-type: inline-size;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin: -20px -20px 0;
-  padding-left: 20px;
-  min-height: clamp(122px, 36cqw, 180px);
-  border-radius: 22px 22px 0 0;
-  background: linear-gradient(90deg, var(--night) 0%, transparent 95%),
-    linear-gradient(170deg, #48274a 14%, #da5268 45%, #ff913e 69%, #ffc971 82%);
-}
-.banner[data-art="cost"] {
-  --night: #301727;
-  background: linear-gradient(115deg, var(--night) 20%, #952943 62%, #ff7426);
-}
-.banner[data-art="catalog"] {
-  --night: #201c37;
-  background: linear-gradient(90deg, var(--night), transparent 86%),
-    linear-gradient(170deg, #473062 16%, #c26288 49%, #ff9759 70%, #feda94 80%);
-}
-.banner h2 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  aspect-ratio: 8 / 3;
+  min-height: 116px;
+  padding: 12px 49% 12px 6.5%;
+  background: #092139 center / 100% 100% no-repeat;
   color: white;
-  max-width: 50cqw;
-  font-size: clamp(21px, 6.7cqw, 30px);
-  font-weight: 610;
-  letter-spacing: -.038em;
-  padding-block: 20px;
 }
-.amountLabel {
-  display: block;
-  font-size: clamp(15px, 4.6cqw, 18px);
-  font-weight: 540;
-  letter-spacing: -.01em;
-  line-height: 1.24;
-  color: #fff3ed;
+.banner[data-art="catalog"] { background-image: url("/college-detail/overview.svg"); }
+.banner[data-art="application"] { background-image: url("/college-detail/admissions.svg"); }
+.banner[data-art="cost"] { background-image: url("/college-detail/cost.svg"); }
+.banner h2 {
+  font-size: clamp(18px, 6.7cqw, 36px);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  color: white;
 }
+.banner:has(.amount) h2 { font-size: clamp(15px, 4.95cqw, 25px); }
 .amount {
-  display: block;
-  margin-top: 6px;
-  font-size: clamp(24px, 8cqw, 38px);
-  font-weight: 640;
-  letter-spacing: -.042em;
-  font-variant-numeric: tabular-nums;
+  margin: 1.5cqw 0;
+  font-size: clamp(22px, 8.4cqw, 44px);
+  font-weight: 720;
+  line-height: 1.1;
+  letter-spacing: -.045em;
 }
-.object {
-  container-type: size;
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  mask-image: linear-gradient(90deg, transparent 35%, black 61%);
-}
-.object::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, var(--night) 5%, color-mix(in srgb, var(--night) 86%, transparent) 39%, transparent 65%);
-}
-.object svg { position: absolute; right: 0; bottom: 0; height: 100%; width: min(100%, 160cqh); mask-image: linear-gradient(90deg, transparent, black 24%); }
+.caption { font-size: clamp(12px, 3.85cqw, 18px); line-height: 1.25; font-weight: 500; }
 @media (prefers-reduced-motion: no-preference) {
-  .object [data-letter] { animation: soar .8s cubic-bezier(.2,.72,.23,1); }
-  .object [data-route] { animation: trace .85s ease-out; }
-  .object [data-note] { animation: engrave .9s cubic-bezier(.24,.7,.36,1); }
-  .object [data-ribbon] { transform-origin: 163px 18px; animation: rustle .85s ease-out; }
+  .banner { animation: arrive .32s ease-out; }
 }
-@keyframes soar {
-  from { translate: -40px 23px; opacity: 0; }
-  72% { translate: 2px -1px; }
-}
-@keyframes trace { from { stroke-dashoffset: 36; opacity: 0; } }
-@keyframes engrave { from { rotate: -18deg; } }
-@keyframes rustle {
-  from { rotate: -9deg; }
-  45% { rotate: 6deg; }
-  75% { rotate: -3deg; }
-}
+@keyframes arrive { from { background-size: 104% 104%; } }
 @media (prefers-reduced-motion: reduce) {
   .key, .key:active:not(:disabled) { transition: none !important; translate: none; }
-}
-
-/* The price and its breakdown stay together when the aid calculation fits alongside. */
-@container (min-width: 768px) {
-  .banner { margin: -28px -28px 0; padding: 0 22px 0 28px; }
-  .split {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: clamp(26px, 4cqw, 56px);
-    align-items: center;
-  }
-  .split .banner { margin: -28px 0 0 -28px; border-radius: 22px 0 0 0; }
-  .split > div:last-child, .split .invoice { display: contents; }
-  .split .invoice > :first-child:not(:last-child) { grid-column: 1; padding-top: 22px; }
-  .split .invoice > :last-child { grid-column: 2; grid-row: 1 / 4; padding-right: 8px; }
 }
 
 .subhead {
@@ -249,8 +192,10 @@
   65% { transform: translateY(-1px); }
 }
 .visit { color: #fff !important; background: #202023 !important; box-shadow: 0 2px 0 #ceced0, inset 0 1px 0 #fff; }
-@container (max-width: 409px) {
-  .tabs button { flex-direction: column; gap: 3px; min-height: 63px; font-size: 14px; }
+@container (max-width: 465px) {
+  .tabs button { min-height: 44px; font-size: 14px; }
+  .tabs button svg { display: none; }
+  .tabs { margin: 4px 0 18px; }
 }
 @container (max-width: 300px) {
   .tabs button { font-size: 13px; }
@@ -268,5 +213,5 @@
 
 .tabs button[aria-selected="true"] svg { color: var(--college-accent); }
 @container (min-width: 768px) {
-  .tabs { width: max(calc(50% - 1rem), 422px); }
+  .tabs { width: max(calc(50% - 1rem), 476px); }
 }

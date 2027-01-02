@@ -1,6 +1,5 @@
 import { RoundInfo } from "./college-explanation";
 import styles from "./college-controls.module.css";
-import { CollegePaper } from "./college-paper";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ChevronDown, ExternalLink } from "./college-icons";
@@ -24,26 +23,25 @@ const range = (a: number | null | undefined, b: number | null | undefined) => (a
 const row = (label: string, value: React.ReactNode): Row | null => (value == null || value === "" ? null : [label, value]);
 const any = (rows: (Row | null)[]) => rows.some(Boolean);
 
-function Panel({ title, note, className, children, illustration, amount }: { amount?: string; illustration?: "application" | "cost" | "catalog"; title: string; note?: string; className?: string; children?: React.ReactNode }) {
+function Panel({ title, caption, children, illustration, amount }: {
+  amount?: string;
+  caption?: string;
+  illustration?: "application" | "cost" | "catalog";
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section className={cn(CARD, "min-w-0 p-5 @3xl:p-7", illustration && styles.illustrated, className)}>
-      <div data-art={illustration} className={cn("flex items-center justify-between gap-3", illustration && styles.banner)}>
-        <h2 className="relative z-[1] font-heading text-balance text-[22px] leading-[1.14] font-[610] tracking-[-0.024em] text-ink @3xl:text-[26px]">
-          {amount ? <><span className={styles.amountLabel}>{title}</span>{" "}<span className={styles.amount}>{amount}</span></> : title}
-        </h2>
-        {illustration ? (
-          <div aria-hidden="true" className={styles.object}>
-            <CollegePaper kind={illustration} />
-          </div>
-        ) : null}
+    <section className={cn(CARD, styles.illustrated, "min-w-0 overflow-hidden")}>
+      <div data-art={illustration} className={illustration ? styles.banner : "px-5 pt-5 text-xl font-semibold"}>
+        <h2 className="font-heading">{title}</h2>
+        {amount ? <p className={styles.amount}>{amount}</p> : null}
+        {caption ? <p className={styles.caption}>{caption}</p> : null}
       </div>
-      {note ? <p className="mt-2 text-[14px] leading-5 text-ink-muted">{note}</p> : null}
-      {children ? <div className="mt-3">{children}</div> : null}
+      <div className="px-[6.5%] py-2">{children}</div>
     </section>
   );
 }
 
-/** One plain card when a college shares nothing for a tab, so the tab is never blank. */
 function Unlisted({ title, site }: { title: string; site: string | null }) {
   return (
     <Panel title={title}>
@@ -110,38 +108,38 @@ export function ApplyingSection({ college, fit }: { college: CollegeDetailProp; 
   return (
     <div className="flex flex-col gap-6">
       <div className={PAIR}>
-        {hasRequirements ? (
-          <Panel title="What they ask for" illustration="application">
-            <ul aria-label="What they ask for" className={TILES}>
-              {platform ? <FactTile value={platform} label="Apply on" /> : null}
-              {policy ? <FactTile value={policy === "REQUIRED" ? "Needed" : policy === "TEST_BLIND" ? "Not used" : "Optional"} label="SAT or ACT" /> : null}
-              {essays ? <FactTile value={essays} label={essays === 1 ? "Essay" : "Essays"} /> : null}
-              {r?.recCount ? <FactTile value={r.recCount} label={r.recCount === 1 ? "Teacher letter" : "Teacher letters"} /> : null}
-              {r?.appFeeUsd != null ? <FactTile value={r.appFeeUsd === 0 ? "Free" : formatUsd(r.appFeeUsd)} label={r.appFeeUsd > 0 && r.feeWaiverAvailable ? <>Application fee<span className="block text-[13px] text-[#59595e]">Waiver available</span></> : "Application fee"} /> : null}
-              {r?.interviewPolicy ? <FactTile value={INTERVIEW[r.interviewPolicy] ?? r.interviewPolicy} label="Interview" /> : null}
+        {rounds.length ? (
+          <Panel title="Deadlines" illustration="application">
+            <ul className={TILES}>
+              {rounds.map((d) => (
+                <li key={d.id} className="py-3.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="min-w-0 break-words text-[15px] font-semibold">{d.name}</p>
+                    <span className={cn("shrink-0 text-sm font-medium tabular-nums", d.daysLeft < 0 ? "text-[#59595e]" : "text-[#202023]")}>
+                      {d.daysLeft < 0 ? "Closed" : daysLeft(d.daysLeft)}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[14px] leading-5 text-[#59595e]">
+                    <span className="text-pretty">{d === next ? d.deadlineDisplay : d.dateLabel}</span>
+                    {d !== next || d.isBinding || d.isRestrictive ? <RoundInfo round={d} /> : null}
+                  </div>
+                </li>
+              ))}
             </ul>
           </Panel>
         ) : null}
-        {rounds.length || any(scores) ? (
-          <div className="grid min-w-0 content-start gap-4 px-1 @min-[620px]:gap-7 @min-[620px]:pt-4 @3xl:px-2">
-            {rounds.length ? (
+        {hasRequirements || any(scores) ? (
+          <div className="grid min-w-0 content-start gap-5 px-1">
+            {hasRequirements ? (
               <section>
-                <h2 className={styles.subhead}>Every deadline</h2>
-                <ul className={TILES}>
-                  {rounds.map((d) => (
-                    <li key={d.id} className="py-3.5">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <p className="min-w-0 break-words text-[15px] font-semibold">{d.name}</p>
-                        <span className={cn("shrink-0 text-sm font-medium tabular-nums", d.daysLeft < 0 ? "text-[#59595e]" : "text-[#202023]")}>
-                          {d.daysLeft < 0 ? "Closed" : daysLeft(d.daysLeft)}
-                        </span>
-                      </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[14px] leading-5 text-[#59595e]">
-                        <span className="text-pretty">{d === next ? d.deadlineDisplay : d.dateLabel}</span>
-                        {d !== next || d.isBinding || d.isRestrictive ? <RoundInfo round={d} /> : null}
-                      </div>
-                    </li>
-                  ))}
+                <h2 className={styles.subhead}>Requirements</h2>
+                <ul aria-label="Requirements" className={TILES}>
+                  {platform ? <FactTile value={platform} label="Apply on" /> : null}
+                  {policy ? <FactTile value={policy === "REQUIRED" ? "Needed" : policy === "TEST_BLIND" ? "Not used" : "Optional"} label="SAT or ACT" /> : null}
+                  {essays ? <FactTile value={essays} label={essays === 1 ? "Essay" : "Essays"} /> : null}
+                  {r?.recCount ? <FactTile value={r.recCount} label={r.recCount === 1 ? "Teacher letter" : "Teacher letters"} /> : null}
+                  {r?.appFeeUsd != null ? <FactTile value={r.appFeeUsd === 0 ? "Free" : formatUsd(r.appFeeUsd)} label={r.appFeeUsd > 0 && r.feeWaiverAvailable ? <>Application fee<span className="block text-[13px] text-[#59595e]">Waiver available</span></> : "Application fee"} /> : null}
+                  {r?.interviewPolicy ? <FactTile value={INTERVIEW[r.interviewPolicy] ?? r.interviewPolicy} label="Interview" /> : null}
                 </ul>
               </section>
             ) : null}
@@ -224,7 +222,7 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
           a.intlAidPolicy === "NEED_BLIND" ? "No" : a.intlAidPolicy === "NEED_AWARE" ? "Yes, it can" : null,
         ),
         row("Meets full need", a.intlAidPolicy === "NEED_BLIND" || a.intlAidPolicy === "NEED_AWARE" ? (a.meetsFullNeedIntl ? "Yes" : "Not promised") : null),
-        row("Scholarships for good grades", a.meritAidIntl ? "Yes" : null),
+        row("Merit scholarships", a.meritAidIntl ? "Yes" : null),
         row("Need-based aid", a.intlAidPolicy === "NONE" ? "None" : a.intlAidPolicy === "LIMITED" ? "Limited" : null),
         row("International aid recipients", recipients?.toLocaleString("en-US")),
         row("Average award", award != null && award !== aid ? usd(award) : null),
@@ -245,81 +243,72 @@ export function MoneySection({ college }: { college: CollegeDetailProp }) {
 
   return (
     <div className="flex flex-col gap-4">
-      {total != null || calc ? (
-        <Panel
-          illustration="cost"
-          amount={total != null ? formatUsd(total) : undefined}
-          className={total != null && (aid || calc) ? styles.split : undefined}
-          title={tuitionOnly ? "Annual tuition" : total != null ? "Annual cost before aid" : "Estimate your cost"}
-          note={tuitionOnly ? "Living costs are not included." : undefined}
-        >
-          <div className={cn(styles.invoice, "grid items-start gap-6 pt-2")}>
-            {breakdown ? (
-              <div className="min-w-0">
-                <div aria-hidden="true" className="flex h-2.5 overflow-hidden rounded-full bg-[#ff7426]">
-                  <span className="bg-[#202023]" style={{ width: `${breakdown.percent}%` }} />
-                </div>
-                <dl className="mt-3 grid grid-cols-2 gap-2">
-                  {[
-                    { label: "Tuition", amount: breakdown.tuition, tone: "bg-[#202023]" },
-                    { label: "Other costs", amount: breakdown.other, tone: "bg-[#ff7426]" },
-                  ].map(({ label, amount, tone }) => (
-                    <div key={label}>
-                      <dt className="flex items-center gap-1.5 text-sm text-ink-2">
-                        <span aria-hidden="true" className={cn("h-2 w-3 rounded-sm", tone)} />{label}
-                      </dt>
-                      <dd className="mt-1 font-heading text-xl font-[610] tracking-tight tabular-nums">{formatUsd(amount)}</dd>
-                    </div>
-                  ))}
+      <div className={cn(PAIR, "[&>:has(+div:empty)]:col-span-full")}>
+        {total != null || calc ? (
+          <Panel
+            illustration="cost"
+            amount={total != null ? formatUsd(aid && pay != null ? pay : total) : undefined}
+            title={tuitionOnly ? "Annual tuition" : total == null ? "Estimate costs" : aid ? "Est. yearly cost" : "Annual cost"}
+            caption={aid ? "After average aid" : total != null ? "Before aid" : undefined}
+          >
+            <div className={cn(styles.invoice, "py-3")}>
+              {aid && pay != null && total != null ? (
+                <dl className="mb-5 grid gap-3 text-[15px] tabular-nums">
+                  <div className="flex justify-between gap-2"><dt>{tuitionOnly ? "Tuition before aid" : "Cost before aid"}</dt><dd className="font-semibold">{formatUsd(total)}</dd></div>
+                  <div className="flex justify-between gap-2"><dt>Average international aid</dt><dd className="font-semibold">−{formatUsd(aid)}</dd></div>
                 </dl>
-              </div>
-            ) : null}
-            {aid || calc ? (
-              <div className={cn("min-w-0", breakdown && "border-t border-[#e6e5e3] pt-5 @3xl:border-t-0 @3xl:pt-0")}>
-                {aid && pay != null ? (
-                  <dl className="grid gap-3 tabular-nums @3xl:gap-5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm @3xl:text-base @3xl:border-b @3xl:border-[#e6e5e3] @3xl:pb-4 @3xl:pt-2">
-                      <dt className="text-ink-2">Average international aid</dt>
-                      <dd className="text-base font-medium text-ink">−{formatUsd(aid)}</dd>
-                    </div>
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                      <dt className="text-sm font-semibold @3xl:text-base">{tuitionOnly ? "Tuition after aid" : "After average aid"}</dt>
-                      <dd className="font-heading text-[#202023] text-[clamp(30px,9cqw,40px)] leading-tight font-[650] tracking-tight">{formatUsd(pay)}</dd>
-                    </div>
+              ) : null}
+              {breakdown ? (
+                <div className="min-w-0">
+                  <div aria-hidden="true" className="flex h-2.5 overflow-hidden rounded-full bg-[#ff7426]">
+                    <span className="bg-[#202023]" style={{ width: `${breakdown.percent}%` }} />
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-2">
+                    {[
+                      { label: "Tuition", amount: breakdown.tuition, tone: "bg-[#202023]" },
+                      { label: "Other costs", amount: breakdown.other, tone: "bg-[#ff7426]" },
+                    ].map(({ label, amount, tone }) => (
+                      <div key={label}>
+                        <dt className="flex items-center gap-1.5 text-sm text-ink-2">
+                          <span aria-hidden="true" className={cn("h-2 w-3 rounded-sm", tone)} />{label}
+                        </dt>
+                        <dd className="mt-1 font-heading text-xl font-[610] tracking-tight tabular-nums">{formatUsd(amount)}</dd>
+                      </div>
+                    ))}
                   </dl>
-                ) : null}
-                {aid && pay != null ? <p className="mt-2 text-pretty text-[14px] leading-5 text-[#59595e]">Your actual award may differ.</p> : null}
-                {calc ? (
-                  <Button asChild variant="secondary" className={cn(styles.key, "min-h-11 w-full @3xl:px-6", aid && "mt-4 @3xl:mt-6")}>
-                    <a href={calc} target="_blank" rel="noopener noreferrer">
-                      Net price calculator <ExternalLink aria-hidden="true" className="size-[18px] stroke-2" />
-                    </a>
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        </Panel>
-      ) : null}
-
-      <div className={PAIR}>
-        {any(priorityAid) ? (
-          <section className="px-1 pt-3">
-            <h2 className={styles.subhead}>International aid</h2>
-            <ul className={TILES}>
-              {priorityAid.map((entry, i) => entry && <FactTile key={i} label={entry[0]} value={entry[1]} />)}
-            </ul>
-          </section>
+                </div>
+              ) : null}
+              {tuitionOnly ? <p className="mt-3 text-sm">Living costs are not included.</p> : null}
+              {aid ? <p className="mt-3 text-sm text-ink-muted">Your actual award may differ.</p> : null}
+              {calc ? (
+                <Button asChild variant="secondary" className={cn(styles.key, "min-h-11 w-full @3xl:px-6", total != null && "mt-4")}>
+                  <a href={calc} target="_blank" rel="noopener noreferrer">
+                    Net price calculator <ExternalLink aria-hidden="true" className="size-[18px] stroke-2" />
+                  </a>
+                </Button>
+              ) : null}
+            </div>
+          </Panel>
         ) : null}
-        {any(forms) || a?.aidDeadlineNote ? (
-          <section className="px-1 pt-3">
-            <h2 className={styles.subhead}>Aid application</h2>
-            <ul className={TILES}>
-              {forms.map((entry, i) => entry && <FactTile key={i} label={entry[0]} value={entry[1]} />)}
-            </ul>
-            {a?.aidDeadlineNote ? <p className="mt-2 max-w-prose text-[15px] leading-6 break-words">{a.aidDeadlineNote}</p> : null}
-          </section>
-        ) : null}
+        <div className="grid min-w-0 content-start gap-5 empty:hidden">
+          {any(priorityAid) ? (
+            <section className="px-1">
+              <h2 className={styles.subhead}>International aid</h2>
+              <ul className={TILES}>
+                {priorityAid.map((entry, i) => entry && <FactTile key={i} label={entry[0]} value={entry[1]} />)}
+              </ul>
+            </section>
+          ) : null}
+          {any(forms) || a?.aidDeadlineNote ? (
+            <section className="px-1">
+              <h2 className={styles.subhead}>Aid application</h2>
+              <ul className={TILES}>
+                {forms.map((entry, i) => entry && <FactTile key={i} label={entry[0]} value={entry[1]} />)}
+              </ul>
+              {a?.aidDeadlineNote ? <p className="mt-2 max-w-prose text-[15px] leading-6 break-words">{a.aidDeadlineNote}</p> : null}
+            </section>
+          ) : null}
+        </div>
       </div>
       <MoreGroup label="More about money">
         {any(priceRows) ? (
@@ -376,7 +365,8 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
     <div className="flex flex-col gap-4">
       <div className={PAIR}>
         {majors.length ? (
-          <Panel title="Popular majors" illustration="catalog">
+          <Panel title="At a glance" illustration="catalog">
+            <h3 className="pt-3 text-lg font-semibold">Popular majors</h3>
             <ul>
               {majors.slice(0, 5).map((m) => (
                 <li key={m} className="flex min-h-[52px] items-center justify-between gap-2 border-b border-[#e6e5e3] py-2 text-[16px] font-[560] last:border-0">
@@ -400,7 +390,15 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
           </Panel>
         ) : null}
         {hasOutcomes || any(profile) || site ? (
-          <div className="flex flex-col gap-6 px-1 @min-[620px]:pt-4">
+          <div className="flex flex-col gap-6 px-1 @min-[620px]:pt-2">
+            {any(profile) ? (
+              <section>
+                <h2 className={styles.subhead}>Campus profile</h2>
+                <ul className={TILES}>
+                  {profile.map((entry, i) => entry && <FactTile key={i} label={entry[0]} value={entry[1]} />)}
+                </ul>
+              </section>
+            ) : null}
             {hasOutcomes ? (
               <section>
                 <h2 className={styles.subhead}>Student outcomes</h2>
@@ -416,14 +414,6 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
                     </div>
                   ))}
                 </dl>
-              </section>
-            ) : null}
-            {any(profile) ? (
-              <section>
-                <h2 className={styles.subhead}>Campus profile</h2>
-                <ul className={TILES}>
-                  {profile.map((entry, i) => entry && <FactTile key={i} label={entry[0]} value={entry[1]} />)}
-                </ul>
               </section>
             ) : null}
             {site ? (

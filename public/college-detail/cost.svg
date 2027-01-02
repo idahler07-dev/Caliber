@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<filter id="lift" x="-50%" y="-50%" width="200%" height="210%">
+<feDropShadow dx="1" dy="9" stdDeviation="8" flood-color="#092139" flood-opacity=".31"/>
+</filter>
+<linearGradient id="field" x2="1" y2="0.22">
+<stop offset="0" stop-color="#091c32"/>
+<stop offset="0.5" stop-color="#115565"/>
+<stop offset="1" stop-color="#ff5926"/>
+</linearGradient>
+<radialGradient id="light">
+<stop stop-color="#ff893c"/>
+<stop offset="1" stop-color="#ff812c" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="paper" x2="0.18" y2="1">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset="0.5" stop-color="#fff6eb"/>
+<stop offset="1" stop-color="#ffc394"/>
+</linearGradient>
+<linearGradient id="orange" x2="0.15" y2="1">
+<stop offset="0" stop-color="#ff9c32"/>
+<stop offset="0.5" stop-color="#ff520e"/>
+<stop offset="1" stop-color="#d72807"/>
+</linearGradient>
+<linearGradient id="shade" x1="0" y1="1" x2=".76" y2=".1">
+<stop stop-color="#041326" stop-opacity=".42"/>
+<stop offset="1" stop-color="#041326" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<rect width="640" height="240" fill="url(#field)"/>
+<rect width="640" height="240" fill="url(#shade)"/>
+<ellipse cx="550" cy="12" rx="310" ry="260" fill="url(#light)"/>
+<path d="M145 270Q343 207 449-20H680V270Z" fill="#fff" opacity=".055"/>
+<path d="M145 270Q343 207 449-20" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width="1.6"/>
+<g transform="translate(16 0) rotate(-7 500 150)">
+<rect x="337" y="69" width="350" height="260" rx="34" fill="#a62b0a"/>
+<path d="M337 200V102Q337 69 371 69H690" fill="none" stroke="#ff9d53" stroke-width="6"/>
+<g transform="rotate(14 490 120)" filter="url(#lift)">
+<path fill="url(#paper)" d="M401 22l15 9 15-9 15 9 15-9 15 9 15-9 15 9 15-9 15 9 15-9 15 9 15-9V210H401Z"/>
+<path fill="none" stroke="#143757" stroke-width="11" stroke-linecap="round" d="M431 61H478"/>
+<path fill="none" stroke="#748ba0" stroke-linecap="round" stroke-width="7" d="M431 89H486M528 89H550M431 112H463M519 112H550"/>
+</g>
+<path d="M337 275V169Q337 138 370 138H658V310Z" fill="url(#orange)" filter="url(#lift)"/>
+<path d="M337 270V169Q337 138 370 138H658" fill="none" stroke="#ffcb81" stroke-width="3"/>
+</g>
+</svg>

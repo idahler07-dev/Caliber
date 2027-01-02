@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="shaft" x2="1" y2="0">
+<stop stop-color="#0a2036" offset="0"/>
+<stop stop-color="#38688a" offset="0.5"/>
+<stop stop-color="#07162b" offset="1"/>
+</linearGradient>
+<linearGradient id="tip" x2="1" y2="1">
+<stop stop-color="#fff7de" offset="0"/>
+<stop stop-color="#ffd575" offset="0.5"/>
+<stop stop-color="#ff9b37" offset="1"/>
+</linearGradient>
+<linearGradient id="sheet" x2="0.18" y2="1">
+<stop offset="0" stop-color="#fffdf9"/>
+<stop offset="1" stop-color="#fff8ed"/>
+</linearGradient>
+<filter id="lift" x="-40%" y="-50%" width="190%" height="210%">
+<feDropShadow dx="1" dy="7" stdDeviation="8" flood-color="#26163f" flood-opacity=".2"/>
+</filter>
+<linearGradient id="field" x2="1" y2="0.22">
+<stop offset="0" stop-color="#091c32"/>
+<stop offset="0.5" stop-color="#10487b"/>
+<stop offset="1" stop-color="#ff7334"/>
+</linearGradient>
+<radialGradient id="light">
+<stop stop-color="#ffb345"/>
+<stop offset="1" stop-color="#ff902f" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="shade" x1="0" y1="1" x2=".76" y2=".1">
+<stop stop-color="#041326" stop-opacity=".42"/>
+<stop offset="1" stop-color="#041326" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<rect width="640" height="240" fill="url(#field)"/>
+<rect width="640" height="240" fill="url(#shade)"/>
+<ellipse cx="500" cy="40" rx="310" ry="260" fill="url(#light)"/>
+<path d="M115 250Q310 217 412-33H680V270Z" fill="#fff" opacity=".055"/>
+<path d="M115 250Q310 217 412-33" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width="1.6"/>
+<g transform="rotate(-13 500 120)">
+<rect x="318" y="19" width="422" height="330" rx="16" fill="#ff8633" filter="url(#lift)"/>
+<rect x="339" y="6" width="422" height="330" rx="15" fill="url(#sheet)" filter="url(#lift)"/>
+
+</g>
+<g filter="url(#lift)" transform="translate(-15 -8)">
+<path d="M386 205C425 191 431 141 400 159S399 220 473 165" stroke="#163b5c" stroke-width="7" stroke-linecap="round" fill="none" pathLength="1" class="trace"/>
+<g class="quill">
+<g transform="translate(473 165) rotate(43)">
+<path fill="#73201529" d="M0 0L-27-60L-5-133H69L47-48Z"/>
+<path fill="url(#tip)" d="M0 1Q-13-29-39-57L-21-91H21L39-57Q13-29 0 1"/>
+<path fill="#fff6d5" d="M0 1Q-13-29-39-57L-21-91H-12L-27-58Z"/>
+<path stroke="#301632" stroke-width="4" d="M0 0V-47"/>
+<circle cy="-47" r="7.5" fill="#301632"/>
+<path stroke="#fff2d1" stroke-opacity=".54" stroke-width="2" fill="url(#shaft)" d="M-43-320H43V-94Q43-84 33-84H-33Q-43-84-43-94Z"/>
+<path stroke="#b2d6f1" stroke-width="4" stroke-linecap="round" d="M-26-109V-249"/>
+<g fill="none" stroke="#ffd684" stroke-linecap="round">
+<path d="M-39-96H39" stroke-width="5" opacity="0.91"/>
+</g>
+</g>
+</g>
+</g>
+</svg>
