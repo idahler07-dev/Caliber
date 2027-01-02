@@ -32,7 +32,7 @@
 <ellipse cx="590" cy="12" rx="310" ry="260" fill="url(#light)"/>
 <path d="M145 270Q343 207 449-20H680V270Z" fill="#fff" opacity=".055"/>
 <path d="M145 270Q343 207 449-20" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width="1.6"/>
-<g transform="translate(134 48) scale(.80)">
+<g transform="translate(67 24) scale(.90)">
 <g transform="rotate(-6 500 150)">
   <rect x="341" y="64" width="360" height="235" rx="38" fill="#ae340f"/>
   <path d="M341 192V102Q341 64 379 64H700" fill="none" stroke="#ff9953" stroke-width="6"/>
