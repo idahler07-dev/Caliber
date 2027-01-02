@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My List · Caliber design review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5f2;color:#191816;font:15px system-ui}
+header,div,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header{justify-content:space-between;padding:16px 4%;gap:12px;border-bottom:1px solid #deddd9;background:white}
+strong{font-size:19px;letter-spacing:-.6px}
+nav,div{padding:4px;background:#f4f3f0;border-radius:30px}
+button{background:transparent;color:inherit;border:0;border-radius:20px;padding:9px 15px;font:600 14px system-ui;cursor:pointer}
+button[aria-pressed=true]{background:#201e1b;color:white}
+button:focus-visible{outline:3px solid #ce4600}
+main{display:flex;justify-content:center;align-items:start;margin:24px auto;gap:20px;padding:0 20px}
+figure{margin:0;min-width:0}
+img{width:100%;height:auto;display:block;box-shadow:0 2px 14px #241b1010,0 0 0 1px #241b1012;border-radius:14px}
+figcaption{margin:0 0 12px;font-weight:650}
+.current figcaption{color:#ad4100}
+@media(max-width:720px){main{flex-direction:column;align-items:center}header{justify-content:center}button{padding:9px 12px}}
+</style>
+<header><strong>Caliber · My List</strong>
+<nav aria-label="Screen"><button value="1440">Desktop</button><button value="390">Mobile</button></nav>
+<div role="group" aria-label="Version"><button value="before">Previous</button><button value="both">Side by side</button><button value="after">After</button></div></header>
+<main></main>
+<script>
+const files={"before-1440": "before-1440.png", "after-1440": "after-1440.png", "before-390": "before-390.png", "after-390": "after-390.png"}
+let size=innerWidth<700?'390':'1440', view='both'
+function show(){
+ const main=document.querySelector('main')
+ main.replaceChildren()
+ for (const v of ['before','after']){
+  if(view!=='both' && v!==view)continue
+  const fig=document.createElement('figure'), caption=document.createElement('figcaption'), img=new Image()
+  caption.textContent=(v==='before'?'Before':'After')+' · '+size+'px'
+  if(v==='after')fig.className='current'
+  img.alt='My college list, '+caption.textContent
+  img.src=files[v+'-'+size]
+  fig.style.maxWidth=size+'px'
+  fig.append(caption,img)
+  main.append(fig)
+ }
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.value===size||b.value===view))
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.closest('nav'))size=b.value;else view=b.value;show()})
+show()
+</script></html>

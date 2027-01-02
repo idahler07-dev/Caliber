@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
 import { PageActions } from "@/components/ui/page-actions";
 import { affordabilityLabel, type AffordabilityRiskKind, type FitCategoryKind } from "@/components/ui/states";
-import { CollegeTiles, EmptyTiles, Mark, type TileCollege } from "@/components/colleges/college-tiles";
+import { CollegeTiles, EmptyTiles, Mark, percent, type TileCollege } from "@/components/colleges/college-tiles";
 import { FitPrompt } from "@/components/colleges/fit-prompt";
 import { SatRange, satScale, ScoreChip, ScoreLine } from "@/components/colleges/sat-range";
 import { checkRoundConflicts, type RoundType } from "@/lib/admissions/round-conflicts";
@@ -56,11 +56,10 @@ const KINDS = [
 
 const MAX_COMPARE = 4;
 
-/* Laptop: one row per college in five columns. Phone: the name beside the round, then the SAT chart across the row. */
+/* Measure available list width after the sidebar, including room for comparison controls. */
 const GRID =
-  "grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-4 @3xl:grid-cols-[minmax(0,1fr)_64px_248px_120px_176px] @3xl:gap-x-7 @3xl:px-6";
+  "grid grid-cols-1 gap-x-4 px-4 @min-[824px]:grid-cols-[minmax(0,1fr)_72px_minmax(154px,21%)_124px_170px] @min-[1000px]:gap-x-7 @min-[824px]:px-6";
 
-const percent = (rate: number) => `${rate < 0.1 ? Number((rate * 100).toFixed(1)) : Math.round(rate * 100)}%`;
 const dollars = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 
 async function api(method: string, body: unknown) {
@@ -68,15 +67,15 @@ async function api(method: string, body: unknown) {
     method,
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
-  });
-  return res.ok;
+  }).catch(() => null);
+  return res?.ok ?? false;
 }
 
 export function MyListView({ initialItems, satScore }: { initialItems: ListItemProp[]; satScore: number | null }) {
   const [items, setItems] = React.useState(initialItems);
   const [mode, setMode] = React.useState<"view" | "edit" | "compare">("view");
   const [picked, setPicked] = React.useState<string[]>([]);
-  /* The college under the pointer, shared by its row and its flag on the trail. */
+  /* Highlight the same college in the table and preview. */
   const [active, setActive] = React.useState<string | null>(null);
   const ticked = items.filter((i) => picked.includes(i.slug)).map((i) => i.slug);
 
@@ -94,7 +93,7 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
       : [];
   });
   const conflicts = checkRoundConflicts(chosen);
-  const scale = satScale(items, satScore);
+  const scale = satScale(items.filter((item) => !item.testBlind), satScore);
 
   /* Up and down swap a college with its neighbour in the same group; the whole order is saved. */
   async function move(from: ListItemProp, to: ListItemProp) {
@@ -160,7 +159,7 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
                   {editing ? "Done" : "Edit"}
                 </Tool>
               </div>
-              <Button asChild className="max-md:flex-1 max-md:px-3 md:h-9 md:min-h-9 md:pr-4 md:pl-3">
+              <Button asChild className="max-md:flex-1 max-md:px-3 max-[365px]:px-2 max-[365px]:text-[13px] max-[365px]:[&_svg]:hidden md:h-9 md:min-h-9 md:pr-4 md:pl-3">
                 <Link href="/colleges/explore">
                   <Plus className="size-4" aria-hidden="true" />
                   Add college
@@ -184,20 +183,27 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
         ) : null}
 
         <section aria-label="Colleges on your list" className="@container rounded-[20px] bg-white shadow-[0_0_0_1px_var(--line)]">
-          {/* column heads on a laptop, the score chip alone on a phone */}
-          <div className={cn(GRID, "items-end pt-4 pb-3 text-[13px] leading-6 font-medium text-ink-muted")}>
-            <span className="@max-3xl:hidden">College</span>
-            <span className="@max-3xl:hidden">Accepts</span>
-            <span className="relative h-6 @max-3xl:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 pt-4 @max-[824px]:pb-3 @min-[824px]:px-6">
+            <h2 className="font-heading text-[21px] font-semibold tracking-tight">{items.length} {items.length === 1 ? "college" : "colleges"}</h2>
+            <span className="relative h-6 w-[124px] @min-[824px]:hidden">
               <ScoreChip score={satScore} scale={scale} />
             </span>
-            <span className="text-right @max-3xl:hidden">Cost a year</span>
-            <span className={cn("@max-3xl:hidden", editing && "text-right")}>{editing ? "Order" : "Round"}</span>
+            <p className="text-[13px] text-ink-muted @max-[824px]:w-full">Fit is estimated · SAT ranges show the middle 50%</p>
+          </div>
+          {/* The score chip sits over the shared scale on wide screens. */}
+          <div className={cn(GRID, "items-center pt-2 pb-3 @max-[824px]:hidden text-[13px] leading-6 font-medium text-ink-muted")}>
+            <span className="@max-[824px]:hidden">College</span>
+            <span className="@max-[824px]:hidden">Admit rate</span>
+            <span className="relative h-6">
+              <ScoreChip score={satScore} scale={scale} />
+            </span>
+            <span className="text-right @max-[824px]:hidden">Yearly cost<span className="block leading-4">before aid</span></span>
+            <span className={cn("@max-[824px]:hidden", editing && "text-right")}>{editing ? "Order" : "Round"}</span>
           </div>
 
           {groups.map((group) => (
             <div key={group.key} role="group" aria-label={group.label}>
-              <div className="border-t border-line bg-paper px-4 @3xl:px-6">
+              <div className="border-t border-line bg-paper px-4 @min-[824px]:px-6">
                 <span className="flex items-center gap-2 py-2.5 text-[14px] leading-5 text-ink-muted">
                   <span aria-hidden="true" className={cn("size-2 rounded-full", group.tone)} />
                   <span className="font-semibold text-ink">{group.label}</span>
@@ -219,9 +225,9 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
                         transition={{ duration: DURATION.ui, ease: EASE_EDITORIAL }}
                         onPointerEnter={(e) => e.pointerType === "mouse" && setActive(item.slug)}
                         onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
-                        className={cn(GRID, "group/row relative scroll-mt-24 items-center gap-y-2.5 border-t border-line py-3.5 @3xl:min-h-[81px] transition-colors duration-200", active === item.slug ? "bg-(--row) [--row:#fff9f4]" : "[--row:#fff]", comparing && full && "opacity-50")}
+                        className={cn(GRID, "group/row relative scroll-mt-24 items-center gap-y-2.5 border-t border-line py-3.5 @min-[824px]:min-h-[81px] transition-colors duration-200", active === item.slug ? "bg-(--row) [--row:#fff9f4]" : "[--row:#fff]", comparing && full && "opacity-50")}
                       >
-                        <div className={cn("flex min-w-0 items-center", (editing || comparing) && "@max-3xl:col-span-2")}>
+                        <div className="flex min-w-0 items-center">
                           <span className={cn("shrink-0 overflow-hidden transition-[width] duration-200 ease-[var(--ease-app)]", comparing ? "w-9" : "w-0")}>
                             {comparing ? (
                               <label className="cursor-pointer has-disabled:cursor-not-allowed">
@@ -243,45 +249,49 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
                           </span>
                           <Mark college={item} size={44} line />
                           <div className="ml-3.5 min-w-0 flex-1">
-                            <Link href={`/colleges/${item.slug}`} className="block truncate text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-ink no-underline underline-offset-4 hover:underline" title={item.name} aria-label={item.name}>
+                            <Link tabIndex={comparing ? -1 : undefined} href={`/colleges/${item.slug}`} className="block font-heading text-[17px] [overflow-wrap:anywhere] leading-[22px] font-semibold tracking-[-0.01em] text-ink no-underline underline-offset-4 hover:underline" title={item.name} aria-label={item.name}>
                               {item.shortName ?? item.name}
                             </Link>
-                            <p className="truncate text-[14px] leading-5 text-ink-muted tabular-nums">
-                              <span className="@3xl:hidden">{[item.admitRate != null && `${percent(item.admitRate)} accepted`, item.cost != null && dollars(item.cost)].filter(Boolean).join(" · ") || item.location}</span>
-                              <span className="@max-3xl:hidden">{item.location}</span>
-                            </p>
+                            <p className="text-[14px] leading-5 text-ink-muted tabular-nums">
+                              {item.location}
+                                                        </p>
                             {!item.category && item.prompt ? <FitPrompt prompt={item.prompt} /> : null}
                           </div>
                         </div>
 
-                        <span className="text-[16px] leading-6 font-semibold text-ink tabular-nums @max-3xl:hidden">
+                        <span className="text-[16px] leading-6 font-semibold text-ink tabular-nums @max-[824px]:hidden">
                           {item.admitRate != null ? percent(item.admitRate) : "–"}
                         </span>
 
-                        <div className={cn("relative flex items-center self-stretch @3xl:min-h-10", !editing && "@max-3xl:order-last @max-3xl:col-span-2")}>
-                          {satScore != null && !item.testBlind && item.sat25 != null && item.sat75 != null ? <ScoreLine score={satScore} scale={scale} className="-inset-y-3.5 @max-3xl:hidden" /> : null}
-                          <SatRange sat25={item.sat25} sat75={item.sat75} testBlind={item.testBlind} score={satScore} scale={scale} tone={group.tone} delay={step * 0.05} />
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[13px] text-ink-2 tabular-nums @min-[824px]:hidden">
+                          <span><strong>{item.admitRate == null ? "—" : percent(item.admitRate)}</strong> admit rate</span>
+                          <span><strong>{item.cost == null ? "—" : dollars(item.cost)}</strong>/yr before aid</span>
                         </div>
 
-                        <span className="text-right tabular-nums @max-3xl:hidden">
+                        <div className="relative flex items-center self-stretch @min-[824px]:min-h-10">
+                          {satScore != null && !item.testBlind && item.sat25 != null && item.sat75 != null ? <ScoreLine score={satScore} scale={scale} className="-inset-y-3.5 @max-[824px]:hidden" /> : null}
+                          <SatRange sat25={item.sat25} sat75={item.sat75} testBlind={item.testBlind} score={satScore} scale={scale} tone={group.tone} delay={Math.min(step, 6) * 0.04} />
+                        </div>
+
+                        <span className="text-right tabular-nums @max-[824px]:hidden">
                           <span className="block text-[16px] leading-6 font-semibold text-ink">{item.cost != null ? dollars(item.cost) : "–"}</span>
-                          {item.affordabilityRisk ? <span className="block text-[13px] leading-5 whitespace-nowrap text-ink-muted">{affordabilityLabel(item.affordabilityRisk)}</span> : null}
+                          {item.affordabilityRisk ? <span className="block text-[13px] leading-5 text-ink-muted">{affordabilityLabel(item.affordabilityRisk)}</span> : null}
                         </span>
 
                         {editing ? (
                           <div className="flex justify-end">
-                            <Button variant="ghost" size="icon" aria-label={`Move ${item.name} up`} disabled={index === 0} onClick={() => move(item, group.rows[index - 1])} className="@max-3xl:w-10">
+                            <Button variant="ghost" size="icon" aria-label={`Move ${item.name} up`} disabled={index === 0} onClick={() => move(item, group.rows[index - 1])} className="@max-[824px]:w-10">
                               <ArrowUp className="size-4" aria-hidden="true" />
                             </Button>
-                            <Button variant="ghost" size="icon" aria-label={`Move ${item.name} down`} disabled={index === group.rows.length - 1} onClick={() => move(item, group.rows[index + 1])} className="@max-3xl:w-10">
+                            <Button variant="ghost" size="icon" aria-label={`Move ${item.name} down`} disabled={index === group.rows.length - 1} onClick={() => move(item, group.rows[index + 1])} className="@max-[824px]:w-10">
                               <ArrowDown className="size-4" aria-hidden="true" />
                             </Button>
-                            <Button variant="ghost" size="icon" aria-label={`Remove ${item.name}`} onClick={() => remove(item.collegeId)} className="text-bad-dark @max-3xl:w-10">
+                            <Button variant="ghost" size="icon" aria-label={`Remove ${item.name}`} onClick={() => remove(item.collegeId)} className="text-bad-dark @max-[824px]:w-10">
                               <Trash className="size-4" aria-hidden="true" />
                             </Button>
                           </div>
                         ) : (
-                          <div className={cn(comparing && "@max-3xl:hidden")}>
+                          <div inert={comparing} className={cn("@max-[824px]:border-t @max-[824px]:border-line @max-[824px]:pt-1.5", comparing && "@max-[824px]:hidden")}>
                             <RoundPicker item={item} onChoose={(value) => chooseRound(item.collegeId, value)} />
                           </div>
                         )}
@@ -301,7 +311,7 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 24 }}
               transition={{ duration: DURATION.ui, ease: EASE_EDITORIAL }}
-              className="sticky bottom-6 z-20 mx-auto flex w-full max-w-[440px] items-center gap-3 rounded-full bg-night py-2 pr-2 pl-5 text-on-night shadow-[0_12px_32px_-8px_rgb(27_26_24/.45)] max-md:bottom-[calc(88px+env(safe-area-inset-bottom))]"
+              className="sticky bottom-6 z-20 mx-auto flex w-full max-w-[440px] items-center gap-1 rounded-full bg-night py-2 pr-2 pl-4 text-on-night shadow-[0_12px_32px_-8px_rgb(27_26_24/.45)] max-md:bottom-[calc(88px+env(safe-area-inset-bottom))]"
             >
               <p className="flex-1 text-[14px] leading-5 font-medium" role="status">
                 {ticked.length === 0 ? `Pick 2 to ${MAX_COMPARE} colleges` : ticked.length === 1 ? "Pick one more" : `${ticked.length} picked`}
@@ -312,11 +322,11 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
                 </button>
               ) : null}
               {ticked.length > 1 ? (
-                <Button asChild>
+                <Button variant="night" asChild>
                   <Link href={`/colleges/compare?c=${ticked.join(",")}`}>Compare {ticked.length}</Link>
                 </Button>
               ) : (
-                <Button disabled>Compare</Button>
+                <Button variant="night" disabled>Compare</Button>
               )}
             </motion.div>
           ) : null}
@@ -334,7 +344,7 @@ function Tool({ icon: Icon, on, onClick, children }: { icon: typeof X; on: boole
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "nav-press inline-flex h-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[14px] leading-5 font-semibold whitespace-nowrap transition-colors max-md:flex-1 max-md:px-2",
+        "nav-press inline-flex h-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[14px] leading-5 font-semibold whitespace-nowrap transition-colors max-md:flex-1 max-md:px-2 max-[365px]:[&_svg]:hidden",
         on ? "bg-night text-on-night" : "text-ink hover:bg-surface-2",
       )}
     >
@@ -370,18 +380,16 @@ function RoundPicker({ item, onChoose }: { item: ListItemProp; onChoose: (value:
   const [month, date] = shown ? shown.day.split(" ") : [];
   const due = round && !round.passed;
   return (
-    <label className="group/pick relative -mx-2 flex cursor-pointer items-center rounded-[12px] px-2 py-1 transition-colors duration-200 hover:bg-surface-2 has-focus-visible:outline-2 has-focus-visible:outline-brand @max-3xl:min-w-[80px] @max-3xl:flex-col @max-3xl:gap-0.5 @3xl:min-h-[52px] @3xl:gap-3">
+    <label className="group/pick relative -mx-2 flex cursor-pointer items-center rounded-[12px] px-2 py-1 transition-colors duration-200 hover:bg-surface-2 has-focus-visible:outline-2 has-focus-visible:outline-brand min-h-[52px] gap-3">
       <DateTile month={month} date={date} tone={due ? "due" : round?.passed || !shown ? "closed" : "next"} />
-      {/* A phone has room for the date and one word under it. */}
-      <span aria-hidden="true" className="text-[13px] leading-[18px] font-medium text-ink-2 @3xl:hidden">{due ? "Due" : round ? "Closed" : shown ? "Pick round" : "All closed"}</span>
-      <span aria-hidden="true" className="min-w-0 flex-1 @max-3xl:hidden">
+      <span aria-hidden="true" className="min-w-0 flex-1">
         <span className={cn("flex items-center gap-1 text-[14px] leading-5", shown ? "font-semibold text-ink" : "text-ink-muted")}>
-          <span className="truncate">{round ? round.name : shown ? "Pick a round" : "All closed"}</span>
+          <span className="flex-1 [overflow-wrap:anywhere]">{round ? round.name : shown ? "Pick a round" : "All closed"}</span>
           {shown ? <ChevronDown className="size-3.5 shrink-0 text-ink-muted" /> : null}
         </span>
         {round ? <span className="block text-[13px] leading-[18px] text-ink-muted">{due ? "Due" : "Closed"}</span> : null}
       </span>
-      <select aria-label="Application round" value={item.roundId ?? ""} onChange={(e) => onChoose(e.target.value)} className="absolute inset-0 size-full cursor-pointer text-[16px] opacity-0">
+      <select aria-label={`Application round for ${item.name}`} value={item.roundId ?? ""} onChange={(e) => onChoose(e.target.value)} className="absolute inset-0 size-full cursor-pointer text-[16px] opacity-0">
         <option value="">Choose a round</option>
         {item.rounds.map((r) => (
           <option key={r.id} value={r.id} disabled={r.passed && r.id !== item.roundId}>
@@ -403,7 +411,7 @@ function EmptyList() {
         <PageHeader title="My college list" />
         <EmptyTiles>
           <h2 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-balance">Build your list</h2>
-          <p className="mt-2 text-[16px] leading-6 text-(--on-night-muted)">Add colleges you can count on, a few that fit, and a few to aim for.</p>
+          <p className="mt-2 text-[16px] leading-6 text-(--on-night-muted)">Save colleges to compare costs, SAT ranges and deadlines. Fit is an estimate, even for a safety.</p>
           <Button asChild size="lg" className="mt-5 bg-white text-ink hover:bg-surface-3">
             <Link href="/colleges/explore">Explore colleges</Link>
           </Button>
