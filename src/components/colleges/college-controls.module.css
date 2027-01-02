@@ -105,6 +105,8 @@
 .illustrated li { border-color: #1c172221; }
 .illustrated { container-type: inline-size; }
 .banner {
+  --font-heading: var(--font-instrument), var(--font-geist), sans-serif;
+  font-family: var(--font-heading);
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -120,10 +122,10 @@
 .banner[data-art="application"] { background-image: url("/college-detail/admissions.svg"); }
 .banner[data-art="cost"] { background-image: url("/college-detail/cost.svg"); }
 .banner h2 {
-  font-size: clamp(22px, 8.1cqw, 43px);
+  font-size: clamp(22px, 7.75cqw, 40px);
   font-weight: 700;
   line-height: 1.14;
-  letter-spacing: -.035em;
+  letter-spacing: -.022em;
   text-wrap: balance;
   color: white;
 }
@@ -131,11 +133,11 @@
 .amount {
   margin: 1.1cqw 0;
   font-size: clamp(26px, 9.6cqw, 51px);
-  font-weight: 720;
+  font-weight: 700;
   line-height: 1.1;
-  letter-spacing: -.045em;
+  letter-spacing: -.027em;
 }
-.caption { font-size: clamp(13px, 4.1cqw, 20px); line-height: 1.25; font-weight: 500; }
+.caption { font-size: clamp(13px, 4.1cqw, 20px); line-height: 1.25; font-weight: 550; }
 @media (prefers-reduced-motion: no-preference) {
   .banner { animation: arrive .32s ease-out; }
 }
