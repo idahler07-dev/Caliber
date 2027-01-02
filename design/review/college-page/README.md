@@ -2,7 +2,27 @@
 
 Source is Claude’s college branch at 5dc1fb521d6e7f005d76b2ef1354f9a5cdb29da4. This work stays on codex/college-page-review until Daler reviews the previews.
 
-## Overview, Admissions and Cost & aid
+## Current handoff · 016e3bf
+
+Review only. Awaiting Daler’s approval before merge. Keep work scoped to `/colleges/[slug]` on `codex/college-page-review`. Older review sections and screenshots are historical.
+
+| Section | Phone | Desktop |
+| --- | --- | --- |
+| Overview | [390](current/overview390.png) | [1440](current/overview1440.png) |
+| Admissions | [390](current/admissions390.png) | [1440](current/admissions1440.png) |
+| Cost & aid | [390](current/cost390.png) | [1440](current/cost1440.png) |
+
+Keep the graphite hero, logo, Cal and three illustrated banners from e85ce39. The campus, pen and wallet SVGs retain their scale, layered gradients and native Apple type preference. The captures use Chromium on Linux with Instrument Sans fallback.
+
+Follow OnePrep’s syllabus grouping and 1609’s aligned list rows. Use one illustrated header per tab when data exists, restrained rules, prominent values and generous touch targets. Keep the supporting column unboxed on desktop and stack it on phones.
+
+- Overview puts campus facts under the building, shows outcome percentages with proportional bars and keeps popular majors scannable. The hero already supplies the website and enrollment.
+- Admissions puts upcoming deadlines before closed rounds. The SAT shortcut opens the academic profile when a range is available. The signed-in Requirements action targets its heading. Keep binding restrictions and waivers visible, with English scores and additional criteria expandable.
+- Cost & aid itemizes tuition and other costs, subtracts average international aid where available, and separates forms from eligibility. Keep the estimate caveat visible.
+
+Review the implementation in `src/components/colleges/college-sections.tsx`, `college-controls.module.css`, `college-detail-view.tsx`, `college-answers.tsx` and `college-visuals.tsx`. The six captures show the signed-out Amherst sample ending at Sources. These are illustrative local data. Verified tab switching, disclosures, SAT jump and horizontal fit at 320, 390, 768 and 1440 px. Before production review, check signed-in personalization, Apple rendering, and sparse live records. No production or schema changes.
+
+## Previous layout
 
 The college detail route opens on Overview. It groups popular majors, campus facts and outcomes. Admissions puts deadlines first and keeps test details and exceptions accessible. Cost & aid shows a yearly estimate after average aid only when an award is available. The four summary values link into the tabs. Header artwork retains the prototype building, pen and wallet with layered navy, teal and tangerine colors.
 
