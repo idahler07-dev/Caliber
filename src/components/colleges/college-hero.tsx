@@ -81,89 +81,84 @@ export function CollegeHero({
   const started = applicationId || onList;
   const filled = styles.key;
   const clear = cn(styles.key, styles.secondary);
-  const facts: [string, string][] = [];
-  if (college.city || college.state) facts.push([[college.city, college.state].filter(Boolean).join(", "), "Location"]);
-  if (college.control) facts.push([college.control === "PUBLIC" ? "Public" : "Private", "Type"]);
-  if (undergrads != null) facts.push([undergrads.toLocaleString("en-US"), "Undergrads"]);
+  const location = [college.city, college.state].filter(Boolean).join(", ");
+  const type = college.control ? (college.control === "PUBLIC" ? "Public" : "Private") : null;
+  const enrollment = undergrads != null ? `${undergrads.toLocaleString("en-US")} undergrads` : null;
+  const details = [type, enrollment].filter(Boolean).join(" · ");
 
   return (
     <section
       aria-label="At a glance"
-      className="relative rounded-[24px] bg-[#1c1c1e] p-4 @sm:p-6 text-white @3xl:grid @3xl:grid-cols-[auto_minmax(0,1fr)_minmax(170px,22%)] @3xl:items-center @3xl:gap-7 @3xl:p-8"
+      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-5 rounded-[24px] bg-[#1c1c1e] p-5 text-white @max-[320px]:gap-x-3 @max-[320px]:p-4 @3xl:grid-cols-[auto_minmax(0,1fr)_auto] @3xl:gap-6 @3xl:p-8"
     >
+      <LogoTile className="rounded-[17px] p-2 @3xl:hidden">
+        <Mark college={mark} size={48} />
+      </LogoTile>
+      <LogoTile className="rounded-[25px] p-3 @max-3xl:hidden">
+        <Mark college={mark} size={78} />
+      </LogoTile>
       <div className="min-w-0">
-        <div className="flex items-start justify-between gap-4 @3xl:block">
-          <div className="min-w-0">
-            {fitLabel ? (
-              <p className="mb-2 text-sm font-semibold tracking-wide text-[#dedee6]">{fitLabel}</p>
-            ) : null}
-            <h1 className="text-balance break-words font-heading text-[clamp(23px,calc(14cqw_-_16px),28px)] font-[610] leading-[1.12] tracking-[-0.04em] @3xl:text-[40px] @3xl:leading-[1.06]">
-              {college.name}
-            </h1>
-          </div>
-          <LogoTile className="rounded-[20px] p-2 @3xl:hidden">
-            <Mark college={mark} size={56} />
-          </LogoTile>
-        </div>
-        <div className="mt-5 flex flex-wrap gap-x-3 gap-y-2.5 [&_svg]:!size-[20px] [&_svg]:stroke-[2.7] @3xl:mt-6 @max-[328px]:[&>button]:flex-1 @max-[328px]:[&>a]:flex-1 [&>*]:!px-3 @3xl:[&>*]:!px-5">
-          {isSignedIn ? (
-            <>
-              <AddRemoveButton
-                added={onList}
-                pending={listBusy || starting}
-                addLabel="Add to list"
-                onAdd={onToggle}
-                onRemove={onToggle}
-                className={cn("!h-11 px-4 @3xl:px-5", started ? clear : filled, onList && "min-w-[114px] @3xl:min-w-[130px]")}
-              />
-              {applicationId ? (
-                <Button asChild className={cn("!h-11 px-4", filled)}>
-                  <Link href={`/applications/${encodeURIComponent(applicationId)}`}>
-                    Open application <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-              ) : onList ? (
-                <Button className={cn("!h-11 px-4", filled)} disabled={listBusy || starting} loading={starting} onClick={start}>
-                  Start application <ArrowRight className="size-4" aria-hidden="true" />
-                </Button>
-              ) : (
-                <Button className={cn("!h-11 px-4", clear)} onClick={onRequirements}>
-                  Requirements
-                </Button>
-              )}
-            </>
-          ) : (
-            <Button asChild className={cn("!h-11 px-4 @3xl:px-5", filled)}>
-              <Link href={signInUrl}>
-                <Plus className="size-4" aria-hidden="true" />
-                Add to list
-              </Link>
-            </Button>
-          )}
-          {website ? (
-            <Button asChild className={cn("!h-11 px-4", clear)}>
-              <a href={website} target="_blank" rel="noopener noreferrer">
-                Website <ExternalLink aria-hidden="true" className="size-4" />
-              </a>
-            </Button>
-          ) : null}
+        {fitLabel ? <p className="mb-1 text-sm font-semibold text-[#ffd0ab]">{fitLabel}</p> : null}
+        <h1 className="text-balance font-heading text-[clamp(21px,6.7cqw,30px)] font-[650] leading-[1.1] tracking-[-0.035em] [overflow-wrap:anywhere] @3xl:text-[clamp(30px,3.6cqw,40px)]">
+          {isSignedIn && website ? (
+            <a href={website} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4">
+              {college.name}{"\u202f"}<ExternalLink aria-hidden="true" className="inline-block size-[0.55em] align-middle text-[#d5d5db]" />
+              <span className="sr-only"> website</span>
+            </a>
+          ) : college.name}
+        </h1>
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm leading-5 text-[#d5d5db] @max-[320px]:text-[13px] @3xl:text-base">
+          {location && <span className="break-words">{location}</span>}
+          {details && <span className="basis-full @lg:basis-auto">{location && <span aria-hidden="true" className="mr-2 hidden @lg:inline">·</span>}{details}</span>}
         </div>
       </div>
-
-      <LogoTile className="order-first rounded-[30px] p-4 @max-3xl:hidden">
-        <Mark college={mark} size={90} />
-      </LogoTile>
-
-      <dl className="mt-5 flex justify-between gap-2 border-t border-white/15 pt-4 @3xl:border-white/15 @3xl:mt-0 @3xl:flex-col @3xl:justify-start @3xl:gap-3 @3xl:border-l @3xl:border-t-0 @3xl:py-1 @3xl:pl-6">
-        {facts.map(([value, label]) => (
-          <div key={label} className={cn("flex min-w-0 flex-col-reverse", label !== "Location" && "shrink-0")}>
-            <dt className="mt-0.5 text-[13px] text-[#c8c8ce] @3xl:text-sm">{label}</dt>
-            <dd className="font-heading text-[clamp(15px,4.5cqw,19px)] text-balance break-words font-[620] leading-[1.2] tracking-[-0.02em] @3xl:text-[19px]">
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div className="col-span-full flex flex-wrap items-center gap-2 @lg:gap-3 @max-[355px]:[&>*]:!px-2.5 @max-[355px]:[&>*]:!text-sm [&_svg]:!size-[18px] @3xl:col-span-1 @3xl:justify-end">
+        {isSignedIn ? (
+          <>
+            <AddRemoveButton
+              added={onList}
+              pending={listBusy || starting}
+              addLabel="Add to list"
+              onAdd={onToggle}
+              onRemove={onToggle}
+              className={cn("!h-11 px-4 @3xl:px-5", started ? clear : filled, onList && "min-w-[94px] @3xl:min-w-[114px]")}
+            />
+            {applicationId ? (
+              <Button asChild className={cn("!h-11 px-4", filled)}>
+                <Link href={`/applications/${encodeURIComponent(applicationId)}`}>
+                  Open application <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            ) : onList ? (
+              <Button className={cn("!h-11 px-4", filled)} disabled={listBusy || starting} loading={starting} onClick={start}>
+                Start application <ArrowRight className="size-4" aria-hidden="true" />
+              </Button>
+            ) : (
+              <Button className={cn("!h-11 px-4", clear)} onClick={onRequirements}>
+                Requirements
+              </Button>
+            )}
+          </>
+        ) : (
+          <Button asChild className={cn("!h-11 px-4 @3xl:px-5", filled)}>
+            <Link href={signInUrl}>
+              <Plus className="size-4" aria-hidden="true" />
+              Add to list
+            </Link>
+          </Button>
+        )}
+        {!isSignedIn && website && (
+          <a
+            href={website}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="College website"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-medium text-white hover:bg-white/10"
+          >
+            Website <ExternalLink aria-hidden="true" />
+          </a>
+        )}
+      </div>
     </section>
   );
 }
