@@ -33,21 +33,23 @@
 </defs>
 <rect width="640" height="240" fill="url(#field)"/>
 <rect width="640" height="240" fill="url(#shade)"/>
-<ellipse cx="500" cy="40" rx="310" ry="260" fill="url(#light)"/>
+<ellipse cx="551" cy="40" rx="310" ry="260" fill="url(#light)"/>
 <path d="M115 250Q310 217 412-33H680V270Z" fill="#fff" opacity=".055"/>
 <path d="M115 250Q310 217 412-33" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width="1.6"/>
+<g transform="translate(142 42) scale(.78)">
 <g transform="rotate(-12 500 120)" filter="url(#lift)">
   <rect x="314" y="24" width="410" height="310" rx="22" fill="#ff7922"/>
   <rect x="336" y="7" width="410" height="310" rx="20" fill="url(#sheet)"/>
 </g>
 <path d="M371 201C419 184 426 138 398 148C362 161 384 214 459 158"
-      stroke="#103653" stroke-width="10" stroke-linecap="round" fill="none"/>
-<g transform="translate(459 158) rotate(43)" filter="url(#lift)">
+      stroke="#103653" stroke-width="7" stroke-linecap="round" fill="none"/>
+<g transform="translate(459 158) rotate(35) scale(.89 1)" filter="url(#lift)">
   <path fill="url(#tip)" d="M0 1Q-15-33-48-61L-29-100H29L48-61Q15-33 0 1Z"/>
   <path fill="#fff5cf" d="M0 1Q-15-33-48-61L-29-100H-14L-34-62Z"/>
   <path stroke="#0c2b45" stroke-width="6" d="M0 0V-51"/>
-  <circle cy="-51" r="10" fill="#0c2b45"/>
-  <path fill="url(#shaft)" d="M-51-320H51V-103Q51-92 40-92H-40Q-51-92-51-103Z"/>
+  <circle cy="-51" r="8" fill="#0c2b45"/>
+  <path fill="url(#shaft)" d="M-51-370H51V-103Q51-92 40-92H-40Q-51-92-51-103Z"/>
   <rect x="-51" y="-111" width="102" height="10" rx="4" fill="#ffcd6d"/>
+</g>
 </g>
 </svg>

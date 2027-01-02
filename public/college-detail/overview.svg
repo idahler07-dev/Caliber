@@ -43,6 +43,7 @@
 <path d="M0 249Q277 247 470-20H680V270Z" fill="#fff" opacity=".055"/>
 <path d="M0 249Q277 247 470-20" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width="1.6"/>
 
+<g transform="translate(110 48) scale(.80)">
 <g filter="url(#lift)">
   <path stroke="#fff2d4" stroke-width="5" stroke-linecap="round" d="M471 20V76"/>
   <path fill="url(#orange)" d="M473 18C498 6 517 34 545 19V49C518 64 498 36 473 48Z"/>
@@ -56,5 +57,6 @@
   <path fill="url(#stone)" d="M321 159Q321 156 325 155L467 97Q471 95 475 97L617 155Q621 156 621 159V166Q621 170 617 170H325Q321 170 321 166Z"/>
   <path fill="#226282" d="M365 154L471 111L577 154Z"/>
   <circle cx="471" cy="136" r="12" fill="#fff4da"/>
+</g>
 </g>
 </svg>
