@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/layout";
 import { PageActions } from "@/components/ui/page-actions";
 import { affordabilityLabel, type AffordabilityRiskKind, type FitCategoryKind } from "@/components/ui/states";
-import { CollegeTiles, EmptyTiles, Mark, percent, type TileCollege } from "@/components/colleges/college-tiles";
+import { CollegeTiles, EmptyTiles, ListMark, percent, type TileCollege } from "@/components/colleges/college-tiles";
 import { FitPrompt } from "@/components/colleges/fit-prompt";
-import { SatRange, satScale, ScoreChip, ScoreLine } from "@/components/colleges/sat-range";
+import { satScale, type SatScale } from "@/components/colleges/sat-range";
 import { checkRoundConflicts, type RoundType } from "@/lib/admissions/round-conflicts";
 import { DURATION, EASE_EDITORIAL } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -30,6 +30,7 @@ export type ListRoundProp = {
 export type ListItemProp = {
   collegeId: string;
   slug: string;
+  logoSlug?: string;
   name: string;
   shortName: string | null;
   tile: TileCollege["tile"];
@@ -130,7 +131,7 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
   const groups = [...KINDS.map((k) => ({ ...k, rows: items.filter((i) => i.category === k.key) })), { key: "NONE", label: "Not sorted yet", tone: "bg-ink-muted", tag: "bg-surface-3 text-ink", rows: items.filter((i) => !i.category) }].filter((g) => g.rows.length);
   const editing = mode === "edit";
   const comparing = mode === "compare";
-  let step = 0;
+
 
   return (
     <MotionConfig reducedMotion="user">
@@ -183,37 +184,39 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
         ) : null}
 
         <section aria-label="Colleges on your list" className="@container rounded-[20px] bg-white shadow-[0_0_0_1px_var(--line)]">
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 pt-4 @max-[824px]:pb-3 @min-[824px]:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-4 @min-[824px]:px-6">
             <h2 className="font-heading text-[21px] font-semibold tracking-tight">{items.length} {items.length === 1 ? "college" : "colleges"}</h2>
-            <span className="relative h-6 w-[124px] @min-[824px]:hidden">
-              <ScoreChip score={satScore} scale={scale} />
-            </span>
-            <p className="text-[13px] text-ink-muted @max-[824px]:w-full">Fit is estimated · SAT ranges show the middle 50%</p>
+            {satScore == null ? (
+              <Link href="/profile" className="text-[14px] font-semibold underline underline-offset-4">Add SAT score</Link>
+            ) : (
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#f2f4f8] px-3 py-1.5 text-[13px] font-medium text-[#343c51]">
+                <span className="h-3.5 w-[3px] rounded-full bg-[#192340]" />
+                Your SAT <strong className="tabular-nums">{satScore}</strong>
+              </span>
+            )}
           </div>
-          {/* The score chip sits over the shared scale on wide screens. */}
-          <div className={cn(GRID, "items-center pt-2 pb-3 @max-[824px]:hidden text-[13px] leading-6 font-medium text-ink-muted")}>
-            <span className="@max-[824px]:hidden">College</span>
-            <span className="@max-[824px]:hidden">Admit rate</span>
-            <span className="relative h-6">
-              <ScoreChip score={satScore} scale={scale} />
-            </span>
-            <span className="text-right @max-[824px]:hidden">Yearly cost<span className="block leading-4">before aid</span></span>
-            <span className={cn("@max-[824px]:hidden", editing && "text-right")}>{editing ? "Order" : "Round"}</span>
+          <div className={cn(GRID, "items-center pb-3 text-[13px] leading-5 font-medium text-ink-muted @max-[824px]:hidden")}>
+            <span>Colleges by estimated fit</span>
+            <span>Admit rate</span>
+            <span>SAT · Middle 50%</span>
+            <span className="text-right">Yearly cost<span className="block text-[12px] leading-4">before aid</span></span>
+            <span className={cn(editing && "text-right")}>{editing ? "Order" : "Application round"}</span>
           </div>
 
           {groups.map((group) => (
             <div key={group.key} role="group" aria-label={group.label}>
-              <div className="border-t border-line bg-paper px-4 @min-[824px]:px-6">
+              <div className="border-y border-line bg-[#f8f8f9] px-4 @min-[824px]:px-6">
                 <span className="flex items-center gap-2 py-2.5 text-[14px] leading-5 text-ink-muted">
-                  <span aria-hidden="true" className={cn("size-2 rounded-full", group.tone)} />
+                  <span aria-hidden="true" className={cn("size-2.5 rounded-full shadow-[inset_0_-1px_2px_#0002]", group.tone)} />
                   <span className="font-semibold text-ink">{group.label}</span>
-                  {group.rows.length} {group.rows.length === 1 ? "college" : "colleges"}
+                  <span className="text-[13px] tabular-nums">{group.rows.length} {group.rows.length === 1 ? "college" : "colleges"}</span>
+                  {group.key !== "NONE" && <span className="ml-auto text-[12px] @min-[824px]:hidden">Estimated fit</span>}
                 </span>
               </div>
               <ul>
                 <AnimatePresence initial={false}>
                   {group.rows.map((item, index) => {
-                    step += 1;
+
                     const on = picked.includes(item.slug);
                     const full = !on && ticked.length >= MAX_COMPARE;
                     return (
@@ -225,7 +228,7 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
                         transition={{ duration: DURATION.ui, ease: EASE_EDITORIAL }}
                         onPointerEnter={(e) => e.pointerType === "mouse" && setActive(item.slug)}
                         onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
-                        className={cn(GRID, "group/row relative scroll-mt-24 items-center gap-y-2.5 border-t border-line py-3.5 @min-[824px]:min-h-[81px] transition-colors duration-200", active === item.slug ? "bg-(--row) [--row:#fff9f4]" : "[--row:#fff]", comparing && full && "opacity-50")}
+                        className={cn(GRID, "group/row relative scroll-mt-24 items-center gap-y-3 border-line py-4 not-first:border-t @min-[824px]:min-h-[81px] transition-colors duration-200", active === item.slug ? "bg-(--row) [--row:#fff9f4]" : "[--row:#fff]", comparing && full && "opacity-50")}
                       >
                         <div className="flex min-w-0 items-center">
                           <span className={cn("shrink-0 overflow-hidden transition-[width] duration-200 ease-[var(--ease-app)]", comparing ? "w-9" : "w-0")}>
@@ -247,14 +250,14 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
                               </label>
                             ) : null}
                           </span>
-                          <Mark college={item} size={44} line />
+                          <ListMark college={item} size={44} line />
                           <div className="ml-3.5 min-w-0 flex-1">
-                            <Link tabIndex={comparing ? -1 : undefined} href={`/colleges/${item.slug}`} className="block font-heading text-[17px] [overflow-wrap:anywhere] leading-[22px] font-semibold tracking-[-0.01em] text-ink no-underline underline-offset-4 hover:underline" title={item.name} aria-label={item.name}>
+                            <Link tabIndex={comparing ? -1 : undefined} href={`/colleges/${item.slug}`} className="block font-heading text-[18px] [overflow-wrap:anywhere] leading-[22px] font-semibold tracking-[-0.01em] text-ink no-underline underline-offset-4 hover:underline" title={item.name} aria-label={item.name}>
                               {item.shortName ?? item.name}
                             </Link>
                             <p className="text-[14px] leading-5 text-ink-muted tabular-nums">
                               {item.location}
-                                                        </p>
+                            </p>
                             {!item.category && item.prompt ? <FitPrompt prompt={item.prompt} /> : null}
                           </div>
                         </div>
@@ -268,10 +271,7 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
                           <span><strong>{item.cost == null ? "—" : dollars(item.cost)}</strong>/yr before aid</span>
                         </div>
 
-                        <div className="relative flex items-center self-stretch @min-[824px]:min-h-10">
-                          {satScore != null && !item.testBlind && item.sat25 != null && item.sat75 != null ? <ScoreLine score={satScore} scale={scale} className="-inset-y-3.5 @max-[824px]:hidden" /> : null}
-                          <SatRange sat25={item.sat25} sat75={item.sat75} testBlind={item.testBlind} score={satScore} scale={scale} tone={group.tone} delay={Math.min(step, 6) * 0.04} />
-                        </div>
+                        <ListRange item={item} score={satScore} scale={scale} />
 
                         <span className="text-right tabular-nums @max-[824px]:hidden">
                           <span className="block text-[16px] leading-6 font-semibold text-ink">{item.cost != null ? dollars(item.cost) : "–"}</span>
@@ -336,6 +336,38 @@ export function MyListView({ initialItems, satScore }: { initialItems: ListItemP
   );
 }
 
+/** The same endpoints on every row, independent of a college's estimated fit. */
+function ListRange({ item, score, scale }: { item: ListItemProp; score: number | null; scale: SatScale }) {
+  const { sat25, sat75, testBlind } = item;
+  if (testBlind || sat25 == null || sat75 == null) {
+    return <span className="text-[13px] text-ink-muted">{testBlind ? "Doesn’t use the SAT" : "SAT range not listed"}</span>;
+  }
+
+  const span = scale.hi - scale.lo;
+  // Keep the ticks on round scores and leave visible gaps at the narrowest table width.
+  const tick = span <= 350 ? 10 : span <= 850 ? 25 : 50;
+  const position = (n: number) => 100 * (Math.max(scale.lo, Math.min(n, scale.hi)) - scale.lo) / span;
+  const from = position(sat25);
+  const to = position(sat75);
+  const relation = score == null ? "" : score < sat25 ? "below" : score > sat75 ? "above" : "within";
+  const label = `SAT middle 50%, ${sat25} to ${sat75}${score == null ? "" : `. Your score of ${score} is ${relation} this range.`}`;
+
+  return (
+    <div role="img" aria-label={label} className="flex min-w-0 flex-col gap-1.5">
+      <span className="flex items-baseline justify-between text-[14px] leading-5 font-semibold tabular-nums">
+        <span className="text-[13px] font-medium text-ink-muted @min-[824px]:hidden">SAT · Middle 50%</span>
+        {sat25}–{sat75}
+      </span>
+      <span aria-hidden="true" className="relative flex h-4 items-center">
+        <span className="absolute inset-x-0 h-2.5 rounded-sm bg-[linear-gradient(90deg,#d9dfe9_2px,transparent_2px)]"
+          style={{ backgroundSize: `${100 * tick / span}% 100%` }} />
+        <span className="absolute h-3 rounded-[4px] bg-gradient-to-b from-[#657fd2] to-[#485eb0] shadow-[inset_0_1px_0_#ffffff45,0_1px_2px_#23347526]" style={{ left: `${from}%`, width: `${to - from}%`, minWidth: 2 }} />
+        {score != null && <span className="absolute h-[18px] w-[3px] -translate-x-1/2 rounded-full bg-[#192340] ring-[1.5px] ring-white" style={{ left: `${position(score)}%` }} />}
+      </span>
+    </div>
+  );
+}
+
 /** One half of the Compare and Edit pair in the top bar. */
 function Tool({ icon: Icon, on, onClick, children }: { icon: typeof X; on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -356,14 +388,14 @@ function Tool({ icon: Icon, on, onClick, children }: { icon: typeof X; on: boole
 
 const DATE_BAND = {
   due: "bg-brand-deep text-white",
-  next: "bg-ink text-white",
+  next: "bg-[#eaedf4] text-[#35405c]",
   closed: "bg-surface-3 text-ink-muted",
 };
 
-/** A calendar date: orange once a round is picked, black until then, grey when it is over. */
+/** A calendar date: orange once a round is picked, slate until then, grey when it is over. */
 function DateTile({ month, date, tone }: { month?: string; date?: string; tone: keyof typeof DATE_BAND }) {
   return (
-    <span aria-hidden="true" className="block w-10 shrink-0 overflow-hidden rounded-[12px] bg-white text-center shadow-[inset_0_0_0_1px_var(--line)]">
+    <span aria-hidden="true" className="block w-10 shrink-0 overflow-hidden rounded-[11px] bg-white text-center shadow-[0_1px_2px_#171b2810,inset_0_0_0_1px_var(--line)]">
       <span className={cn("block h-[18px] text-[13px] leading-[18px] font-semibold", DATE_BAND[tone])}>{month}</span>
       <span className={cn("grid h-[26px] place-items-center text-[18px] leading-none font-semibold tracking-[-0.02em] tabular-nums", tone === "closed" ? "text-ink-muted" : "text-ink")}>
         {date ?? <X className="size-4" />}
@@ -384,8 +416,8 @@ function RoundPicker({ item, onChoose }: { item: ListItemProp; onChoose: (value:
       <DateTile month={month} date={date} tone={due ? "due" : round?.passed || !shown ? "closed" : "next"} />
       <span aria-hidden="true" className="min-w-0 flex-1">
         <span className={cn("flex items-center gap-1 text-[14px] leading-5", shown ? "font-semibold text-ink" : "text-ink-muted")}>
-          <span className="flex-1 [overflow-wrap:anywhere]">{round ? round.name : shown ? "Pick a round" : "All closed"}</span>
-          {shown ? <ChevronDown className="size-3.5 shrink-0 text-ink-muted" /> : null}
+          <span className="[overflow-wrap:anywhere]">{round ? round.name : shown ? "Pick a round" : "All closed"}</span>
+          {shown ? <ChevronDown className="size-3.5 shrink-0 text-ink-muted @max-[824px]:ml-auto" /> : null}
         </span>
         {round ? <span className="block text-[13px] leading-[18px] text-ink-muted">{due ? "Due" : "Closed"}</span> : null}
       </span>

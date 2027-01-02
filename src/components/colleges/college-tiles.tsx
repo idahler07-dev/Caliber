@@ -3,6 +3,7 @@
 import Link from "next/link";
 import * as React from "react";
 import { motion } from "motion/react";
+import { CampusRelief } from "./campus-relief";
 import { CollegeLogo } from "@/components/ui/data";
 import { ArrowRight, Plus } from "@/components/ui/icons";
 import type { FitCategoryKind } from "@/components/ui/states";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 export type TileCollege = {
   slug: string;
+  logoSlug?: string;
   name: string;
   shortName: string | null;
   location: string;
@@ -96,7 +98,7 @@ export function CollegeTiles({
               </div>
             ))}
             {missing && (
-              <Link href="/colleges/explore" className={cn(span(shown.length - 1), rail, "group flex min-w-0 flex-1 snap-start flex-col items-start justify-center gap-3 rounded-[18px] border border-dashed border-ink-muted bg-paper p-4 text-ink transition-colors hover:bg-brand-tint focus-visible:-outline-offset-4 @min-[740px]:items-center")}>
+              <Link href="/colleges/explore" className={cn(span(shown.length - 1), rail, "group flex min-w-0 flex-1 snap-start flex-col items-center justify-center gap-3 rounded-[18px] border border-dashed border-[#bbb9b4] bg-paper p-4 text-ink transition-colors hover:bg-brand-tint focus-visible:-outline-offset-4 @min-[740px]:items-center")}>
                 <span className="grid size-10 place-items-center rounded-full bg-ink text-white shadow-[0_3px_0_#0002] transition-colors group-hover:bg-brand-deep">
                   <Plus size={20} />
                 </span>
@@ -108,7 +110,7 @@ export function CollegeTiles({
               <button type="button" onClick={() => toList(hidden[0])} aria-label={`${hidden.length} more, see them in the list`}
                 className={cn(span(rest - 1), rail, "flex min-w-0 flex-1 snap-start cursor-pointer flex-col justify-between gap-2 rounded-[18px] bg-surface-2 p-4 text-left text-ink hover:bg-surface-3 focus-visible:-outline-offset-4")}>
                 <span className="flex -space-x-2">
-                  {hidden.slice(0, 3).map((s) => <Mark key={s} college={bySlug.get(s)!} size={32} line />)}
+                  {hidden.slice(0, 3).map((s) => <ListMark key={s} college={bySlug.get(s)!} size={32} line />)}
                 </span>
                 <span className="font-heading text-[18px] font-semibold">+{hidden.length} more</span>
               </button>
@@ -155,27 +157,18 @@ export function Panes({ fg, low = false }: { fg: string; low?: boolean }) {
   );
 }
 
-/** Tone-on-tone campus relief, kept above the text. */
-function Campus() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 156 98" className="pointer-events-none absolute top-3 right-4 w-[30%] max-w-[108px] -rotate-6 opacity-40 drop-shadow-[0_4px_1px_#0004] @min-[940px]:top-4 @min-[940px]:right-6 @min-[940px]:max-w-[122px]">
-      <g fill="currentColor">
-        <path fill="#000" opacity=".5" d="M12 35h132v7H12zM7 90h142v8H7z" />
-        <path d="M9 32 75 4q3-1 6 0l66 28q5 6-3 7H12q-8-1-3-7Z" />
-        <path d="M25 30 78 9l53 21Z" fill="#000" opacity=".38" />
-        <circle cx="78" cy="22" r="6" fill="#ff792e" />
-        <path d="M11 32 76 5q2-1 5 0l64 27" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-        {[22, 54, 86, 118].map(x => (
-          <g key={x} transform={`translate(${x} 42)`}>
-            <rect width="16" height="40" rx="4" />
-            <rect width="6" height="40" x="10" rx="3" fill="#000" opacity=".38" />
-          </g>
-        ))}
-        <rect x="12" y="85" width="132" height="6" rx="3" />
-        <rect x="4" y="93" width="148" height="5" rx="2" />
-      </g>
-    </svg>
-  );
+/** Keep route slugs independent of campus-specific logo names. */
+export function ListMark({ college, ...props }: React.ComponentProps<typeof Mark>) {
+  return <Mark college={college.logoSlug ? { ...college, slug: college.logoSlug } : college} {...props} />;
+}
+
+function cardStyle(c: TileCollege) {
+  const { bg, fg } = c.tile;
+  const base = bg === "#ffc627" ? "#f3c665" : bg;
+  return {
+    ...surface(base, fg),
+    boxShadow: `${RIM}, inset 0 -3px 0 #00000012, 0 2px 4px #1517260d`,
+  };
 }
 
 function BigTile({ college: c, focus, onActive }: {
@@ -196,25 +189,24 @@ function BigTile({ college: c, focus, onActive }: {
       onFocus={() => onActive?.(c.slug)}
       onBlur={() => onActive?.(null)}
       className="group relative flex min-h-[244px] flex-col items-start justify-between gap-4 overflow-hidden rounded-[24px] p-5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ink @min-[740px]:min-h-[334px] @min-[740px]:p-6"
-      style={{ ...surface(c.tile.bg, c.tile.fg), boxShadow: RIM }}
+      style={cardStyle(c)}
     >
-      <Campus />
-      <span className="relative flex items-center gap-3">
-        <span className="rounded-[15px] shadow-[0_3px_0_#0002,0_5px_10px_#0002]"><Mark college={c} size={54} /></span>
+      <CampusRelief name={c.name} />
+      <span className="relative flex w-full items-center gap-3">
+        <span className="rounded-[15px] shadow-[0_3px_0_#0002,0_5px_10px_#0002]"><ListMark college={c} size={54} /></span>
         <Fit category={c.category} fg={c.tile.fg} />
+        <span className="ml-auto grid size-10 shrink-0 place-items-center rounded-full bg-white text-ink shadow-[0_3px_0_#0002] transition-transform motion-safe:group-hover:translate-x-0.5">
+          <ArrowRight size={21} />
+        </span>
       </span>
       <span className={cn("relative", focus && "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200")}>
         <span className="block font-heading text-[21px] @min-[324px]:text-[24px] leading-[1.08] font-semibold tracking-[-0.035em] text-balance [overflow-wrap:anywhere] @min-[940px]:text-[30px]">{c.name}</span>
         <span className="mt-1.5 block text-[14px] leading-5">{c.location}</span>
       </span>
-      <span className="flex w-full items-center justify-between gap-2 border-t border-current/20 pt-3">
+      <span className="relative flex min-h-[68px] items-end pt-3">
         <span className="flex flex-col">
-          <span className="text-[13px] font-medium">Admit rate</span>
+          <span className="text-[14px] font-medium">Admit rate</span>
           <span className="font-heading text-[34px] leading-none font-semibold tracking-[-0.035em] @min-[740px]:text-[40px]">{c.admitRate == null ? "—" : percent(c.admitRate)}</span>
-        </span>
-        {c.admitRate != null && <Dots rate={c.admitRate} total={100} rows={5} size={4} reduced className="w-[39%] max-w-[162px] @max-[308px]:hidden" />}
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink shadow-[0_3px_0_#0002] transition-transform motion-safe:group-hover:translate-x-0.5">
-          <ArrowRight size={21} />
         </span>
       </span>
     </Link>
@@ -235,15 +227,16 @@ function SmallTile({ college: c, lit, onOpen, onActive }: {
       onFocus={() => onActive?.(c.slug)}
       onBlur={() => onActive?.(null)}
       aria-label={["Show " + c.name, c.category ? FIT[c.category] : null, c.admitRate == null ? null : `${percent(c.admitRate)} admit rate`].filter(Boolean).join(", ")}
-      className={cn("flex size-full cursor-pointer flex-col items-start justify-between gap-2 rounded-[18px] p-3 text-left transition-transform focus-visible:outline-2 focus-visible:-outline-offset-4 motion-safe:active:scale-[.98] @min-[740px]:gap-4 @min-[740px]:p-4 @min-[740px]:motion-safe:hover:-translate-y-0.5", lit && "outline-2 outline-offset-2 outline-ink")}
-      style={{ ...surface(c.tile.bg, c.tile.fg), boxShadow: RIM }}
+      className={cn("relative flex size-full cursor-pointer flex-col items-start justify-between gap-2 overflow-hidden rounded-[18px] p-3 text-left transition-transform focus-visible:outline-2 focus-visible:-outline-offset-4 motion-safe:active:scale-[.98] @min-[740px]:gap-4 @min-[740px]:p-4 @min-[740px]:motion-safe:hover:-translate-y-0.5", lit && "outline-2 outline-offset-2 outline-ink")}
+      style={cardStyle(c)}
     >
-      <span className="rounded-[10px] shadow-[0_2px_0_#0002]"><Mark college={c} size={36} /></span>
-      <span className="block w-full">
-        <span className="line-clamp-2 [overflow-wrap:anywhere] text-[14px] leading-[17px] font-semibold tracking-[-0.02em] @min-[740px]:text-[16px]">{c.shortName ?? c.name}</span>
+      <CampusRelief name={c.name} compact />
+      <span className="relative rounded-[10px] shadow-[0_2px_0_#0002]"><ListMark college={c} size={36} /></span>
+      <span className="relative block w-full">
+        <span className="line-clamp-2 font-heading [overflow-wrap:anywhere] text-[15px] leading-[1.12] font-semibold tracking-[-0.02em] @min-[740px]:text-[19px]">{c.shortName ?? c.name}</span>
         {c.admitRate != null &&
           <span className="mt-1 flex flex-wrap items-baseline gap-x-1 text-[12px] @max-[330px]:text-[11px] font-medium">
-            <span className="font-heading text-[20px] leading-none font-semibold tracking-[-0.03em] @min-[740px]:text-[26px]">{percent(c.admitRate)}</span> admitted
+            <span className="text-[15px] leading-none font-semibold tracking-[-0.02em] @min-[740px]:text-[18px]">{percent(c.admitRate)}</span> admitted
           </span>}
       </span>
     </button>
@@ -306,9 +299,9 @@ export function Dots({ rate, total, rows, size, reduced, className }: { rate: nu
 const KNOWN = ["Harvard University", "Yale University", "Stanford University", "Princeton University", "Duke University"];
 
 const KINDS = [
-  { fit: "Safety", line: "Your profile looks strong here", bg: "#17663f", fg: "#ffffff" },
-  { fit: "Match", line: "Your profile fits the typical range", bg: "#ffc93d", fg: "#191816" },
-  { fit: "Reach", line: "Admission may be a stretch", bg: "#c2301f", fg: "#ffffff" },
+  { fit: "Safety", line: "Your profile looks strong here", bg: "#e0efe9", fg: "#134736" },
+  { fit: "Match", line: "Your profile fits the typical range", bg: "#f5ebd6", fg: "#63451c" },
+  { fit: "Reach", line: "Admission may be a stretch", bg: "#eee9fa", fg: "#4a3676" },
 ];
 
 /** Before the first college: one tile to start, and the three kinds a good list needs. */
@@ -317,7 +310,7 @@ export function EmptyTiles({ children }: { children: React.ReactNode }) {
     <section aria-label="Start your list" className="@container">
       <div className="grid gap-[10px] @min-[680px]:h-[392px] @min-[680px]:grid-cols-[1.25fr_1fr]">
         <div className="flex min-h-[316px] flex-col items-start justify-between gap-8 overflow-hidden rounded-[24px] p-6 @min-[680px]:p-8 relative isolate" style={{ ...surface("#1b1a18", "#ffffff"), boxShadow: RIM }}>
-          <Panes fg="#ffffff" />
+          <CampusRelief name="" compact />
           <div aria-hidden="true" className="relative flex -space-x-2 @min-[960px]:space-x-2">
             {KNOWN.map((name) => (
               <span key={name} className="grid size-[46px] shadow-[0_3px_10px_#0003] place-items-center overflow-hidden rounded-[14px] bg-white @min-[680px]:size-[60px]">

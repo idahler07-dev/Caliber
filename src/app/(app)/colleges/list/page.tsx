@@ -9,6 +9,12 @@ import { requireCurrentUser } from "@/server/session";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "My college list" };
 
+// These catalog names omit the campus suffix used by the bundled logo files.
+const logoAliases: Record<string, string> = {
+  "Purdue University": "purdue-university-main-campus",
+  "Arizona State University": "arizona-state-university-campus-immersion",
+};
+
 export default async function MyCollegeListPage() {
   const user = await requireCurrentUser("/colleges/list");
   const tz = user.timeZone || "UTC";
@@ -20,7 +26,8 @@ export default async function MyCollegeListPage() {
     slug: e.college.slug,
     name: e.college.name,
     shortName: e.college.shortName,
-    tile: collegeTile(e.college.slug, e.college.name),
+    logoSlug: logoAliases[e.college.name],
+    tile: collegeTile(logoAliases[e.college.name] ?? e.college.slug, e.college.name),
     location: `${e.college.city}, ${e.college.state}`,
     category: e.category,
     affordabilityRisk: e.affordabilityRisk,
