@@ -259,78 +259,80 @@ export function CollegeDetailView({
         {!isSignedIn ? (
           <Link
             href="/colleges/explore"
-            className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-medium text-ink-muted transition-colors duration-[var(--t-press)] hover:text-ink"
+            className="-mb-2 inline-flex min-h-11 items-center gap-1 self-start text-sm font-medium text-ink-muted transition-colors duration-[var(--t-press)] hover:text-ink"
           >
             <ArrowLeft className="size-[18px] stroke-2" aria-hidden="true" />
             Colleges
           </Link>
         ) : null}
 
-        <CollegeHero
-          college={college}
-          tile={tile}
-          fit={fit}
-          isSignedIn={isSignedIn}
-          onList={onList}
-          listBusy={listBusy}
-          applicationId={applicationId}
-          signInUrl={signInReturnUrl}
-          onToggle={() => void handleToggleList()}
-          onRequirements={() => jumpTo("applying")}
-        />
+        <div style={PAGE_INK} className="flex flex-col gap-4 @3xl:gap-6">
+          <div className={styles.identity}>
+            <CollegeHero
+              college={college}
+              tile={tile}
+              fit={fit}
+              isSignedIn={isSignedIn}
+              onList={onList}
+              listBusy={listBusy}
+              applicationId={applicationId}
+              signInUrl={signInReturnUrl}
+              onToggle={() => void handleToggleList()}
+              onRequirements={() => jumpTo("applying")}
+            />
 
-        <div style={PAGE_INK} className="flex flex-col gap-3 @3xl:gap-4">
-        <CollegeAnswers
-          jumpTo={jumpTo}
-          college={college}
-          fit={fit}
-          isSignedIn={isSignedIn}
-          signInUrl={signInReturnUrl}
-          studentSat={studentSat ?? null}
-        />
-
-        <section>
-          <div role="tablist" aria-label="College sections" className={styles.tabs}>
-            {TABS.map((tab, index) => {
-              const on = tab.id === activeTab;
-              return (
-                <button
-                  key={tab.id}
-                  id={`tab-${tab.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  aria-controls={`panel-${tab.id}`}
-                  tabIndex={on ? 0 : -1}
-                  onClick={() => setActiveTab(tab.id)}
-                  onKeyDown={(e) => onTabKey(e, index)}
-                  className={cn(
-                    "relative min-h-12 px-1 font-heading text-[clamp(14px,4.1cqw,16px)] font-[600] tracking-[-0.02em] whitespace-nowrap",
-                    on ? "text-[#202023]" : "text-[#59595e] hover:text-ink",
-                  )}
-                >
-                  <SectionIcon kind={tab.id} />
-                  {tab.label}
-                </button>
-              );
-            })}
+            <CollegeAnswers
+              jumpTo={jumpTo}
+              college={college}
+              fit={fit}
+              isSignedIn={isSignedIn}
+              signInUrl={signInReturnUrl}
+              studentSat={studentSat ?? null}
+            />
           </div>
-          {TABS.map((tab) => (
-            <div
-              key={tab.id}
-              id={`panel-${tab.id}`}
-              role="tabpanel"
-              aria-labelledby={`tab-${tab.id}`}
-              tabIndex={0}
-              hidden={tab.id !== activeTab}
-              className="rounded-[20px]"
-            >
-              {tab.id === "applying" ? <ApplyingSection college={college} fit={fit} /> : null}
-              {tab.id === "aid" ? <MoneySection college={college} /> : null}
-              {tab.id === "campus" ? <CampusSection college={college} major={studentMajor} /> : null}
+
+          <section>
+            <div role="tablist" aria-label="College sections" className={styles.tabs}>
+              {TABS.map((tab, index) => {
+                const on = tab.id === activeTab;
+                return (
+                  <button
+                    key={tab.id}
+                    id={`tab-${tab.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    aria-controls={`panel-${tab.id}`}
+                    tabIndex={on ? 0 : -1}
+                    onClick={() => setActiveTab(tab.id)}
+                    onKeyDown={(e) => onTabKey(e, index)}
+                    className={cn(
+                      "relative min-h-12 px-1 font-heading text-[clamp(14px,4.1cqw,16px)] font-[600] tracking-[-0.02em] whitespace-nowrap",
+                      on ? "text-[#202023]" : "text-[#59595e] hover:text-ink",
+                    )}
+                  >
+                    <SectionIcon kind={tab.id} />
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
-          ))}
-        </section>
+            {TABS.map((tab) => (
+              <div
+                key={tab.id}
+                id={`panel-${tab.id}`}
+                role="tabpanel"
+                aria-labelledby={`tab-${tab.id}`}
+                tabIndex={0}
+                hidden={tab.id !== activeTab}
+                className="rounded-[20px]"
+              >
+                {tab.id === "applying" ? <ApplyingSection college={college} fit={fit} /> : null}
+                {tab.id === "aid" ? <MoneySection college={college} /> : null}
+                {tab.id === "campus" ? <CampusSection college={college} major={studentMajor} /> : null}
+              </div>
+            ))}
+          </section>
         </div>
 
         <Sources college={college} />

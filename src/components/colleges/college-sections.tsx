@@ -366,10 +366,10 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
       <div className={PAIR}>
         {majors.length ? (
           <Panel title="At a glance" illustration="catalog">
-            <h3 className="pt-3 text-lg font-semibold">Popular majors</h3>
+            <h3 className="pt-3 pb-1 font-heading text-[19px] font-[650] tracking-tight">Popular majors</h3>
             <ul>
               {majors.slice(0, 5).map((m) => (
-                <li key={m} className="flex min-h-[52px] items-center justify-between gap-2 border-b border-[#e6e5e3] py-2 text-[16px] font-[560] last:border-0">
+                <li key={m} className="flex min-h-12 items-center justify-between gap-2 border-b border-[#e6e5e3] py-2 text-[16px] font-medium last:border-0">
                   <span className="min-w-0 break-words">{m}</span>
                   {mine(m) ? <span className="shrink-0 rounded-full bg-[#f1f0ee] px-2.5 py-1 text-xs font-semibold text-[#202023]">Your major</span> : null}
                 </li>
@@ -383,14 +383,14 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
                   <ChevronDown className="ml-auto size-5 group-open:rotate-180" />
                 </summary>
                 <ul className="divide-y divide-[#e6e5e3]">
-                  {majors.slice(5).map((m) => <li key={m} className="py-3 text-[16px] font-[560] break-words">{m}</li>)}
+                  {majors.slice(5).map((m) => <li key={m} className="py-3 text-[16px] font-medium break-words">{m}</li>)}
                 </ul>
               </details>
             ) : null}
           </Panel>
         ) : null}
         {hasOutcomes || any(profile) || site ? (
-          <div className="flex flex-col gap-6 px-1 @min-[620px]:pt-2">
+          <div className="flex flex-col gap-6 px-1 @min-[620px]:pt-1">
             {any(profile) ? (
               <section>
                 <h2 className={styles.subhead}>Campus profile</h2>
@@ -402,7 +402,7 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
             {hasOutcomes ? (
               <section>
                 <h2 className={styles.subhead}>Student outcomes</h2>
-                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5">
+                <dl className="mt-4 grid grid-cols-2 gap-y-5 [&>div:nth-child(2)]:border-l [&>div:nth-child(2)]:border-line [&>div:nth-child(2)]:pl-2 @sm:[&>div:nth-child(2)]:pl-5 [&>div:first-child]:pr-2">
                   {[
                     { label: "Return for year two", value: pct(stay) },
                     { label: "Graduate within 6 years", value: pct(finish) },
@@ -410,7 +410,7 @@ export function CampusSection({ college, major }: { college: CollegeDetailProp; 
                   ].map(({ label, value }) => value != null && (
                     <div key={label} className="flex flex-col-reverse justify-end gap-1 last:odd:col-span-full">
                       <dt className="text-pretty text-[15px] leading-5 text-[#59595e]">{label}</dt>
-                      <dd className="font-heading text-[30px] leading-tight font-semibold tracking-tight tabular-nums">{value}</dd>
+                      <dd className="font-heading text-[30px] leading-tight font-[650] tracking-tight tabular-nums">{value}</dd>
                     </div>
                   ))}
                 </dl>

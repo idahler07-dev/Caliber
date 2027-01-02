@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./college-controls.module.css";
 import { Explanation } from "./college-explanation";
 import Link from "next/link";
 import * as React from "react";
@@ -26,7 +27,7 @@ export function CollegeAnswers(props: Props) {
   return (
     <section
       aria-label="The short answers"
-      className="grid grid-cols-2 gap-x-4 gap-y-3 px-1 py-0 @min-[600px]:grid-cols-4 @min-[600px]:px-3 @min-[600px]:py-3 @3xl:gap-x-10"
+      className={styles.metrics}
     >
       <Chances {...props} />
       <Sat {...props} />
@@ -40,11 +41,12 @@ export function CollegeAnswers(props: Props) {
 function Cell({ onOpen, label, value, small, visual, children, info }: { onOpen: () => void; info?: React.ReactNode; label: string; value: React.ReactNode; small?: boolean; visual?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <div className="flex min-h-6 items-center gap-0.5"><h2 className="text-sm @3xl:text-[16px] leading-5 font-semibold text-[#38383c]">{label}</h2>{info}</div>
+      <div className="flex min-h-6 items-center gap-0.5"><h2 className="text-[13px] @3xl:text-[15px] leading-5 font-medium text-[#52535b]">{label}</h2>{info}</div>
       <button type="button" onClick={onOpen} aria-label={`${label}: ${value}. View details`}
         className={cn(
-          "flex text-left min-h-11 hover:underline underline-offset-4 items-center leading-[1.15] font-heading font-[620] tracking-[-0.035em] break-words text-ink tabular-nums @3xl:min-h-10",
-          small ? "text-[clamp(18px,6.4cqw,24px)] @3xl:text-[clamp(24px,3.2cqw,32px)]" : "text-[clamp(24px,8cqw,30px)] @3xl:text-[36px]",
+          styles.metricValue,
+          "flex text-left min-h-11 items-center leading-[1.15] font-heading font-[660] tracking-[-0.035em] break-words text-ink tabular-nums @3xl:min-h-10",
+          small ? "text-[clamp(16px,5.75cqw,24px)] @3xl:text-[clamp(23px,2.95cqw,32px)]" : "text-[clamp(21px,7.25cqw,30px)] @3xl:text-[33px]",
         )}
       >
         {value}
@@ -56,7 +58,7 @@ function Cell({ onOpen, label, value, small, visual, children, info }: { onOpen:
 }
 
 function Detail({ children }: { children: React.ReactNode }) {
-  return <span className="text-[13px] font-[600] text-[#202023] @3xl:text-sm">{children}</span>;
+  return <span className="text-[13px] font-medium text-[#494b54] @3xl:text-sm">{children}</span>;
 }
 
 const track = "relative h-1.5 w-full rounded-full bg-[#f1f0ee]";
@@ -80,7 +82,7 @@ function Chances({ jumpTo, college, fit, isSignedIn, signInUrl }: Props) {
     >
       {fit?.prompt === NOT_ENOUGH && percent != null ? <p>Too few numbers to judge your fit.</p> : null}
       {!isSignedIn ? (
-        <Link href={signInUrl} className="inline-flex min-h-7 items-center font-medium hover:underline">
+        <Link href={signInUrl} className="inline-flex min-h-6 items-center font-medium underline decoration-[#c6c7ce] underline-offset-4 hover:decoration-current">
           Sign in to see your fit
         </Link>
       ) : fit?.prompt && fit.prompt !== NOT_ENOUGH ? (
