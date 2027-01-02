@@ -312,35 +312,6 @@ export function ProfileEditor({
   const [earlyInterest, setEarlyInterest] = React.useState(initial.preferences.earlyInterest);
   const [savingPrefs, setSavingPrefs] = React.useState(false);
 
-  const resetUnsaved = React.useCallback(() => {
-    setSchoolName(initial.academics.schoolName);
-    setCurriculum(initial.academics.curriculum);
-    setGpaScale(initial.academics.gpaScale);
-    setGpaRaw(initial.academics.gpaRaw);
-    setManualGpa4(
-      initial.academics.gpaNormalized4 !== null ? String(initial.academics.gpaNormalized4) : "",
-    );
-    setIntendedMajor(initial.academics.intendedMajor);
-    setBudgetText(formatBudget(initial.academics.budgetUsd));
-    setBudgetError("");
-    setGpaError("");
-    setSatStatus(initial.academics.satStatus);
-    setSatTakenScore(initial.academics.satTakenScore);
-    setSatTargetScore(initial.academics.satTargetScore);
-    setSatTestDate(initial.academics.satTestDate);
-    setStudyWindow(initial.academics.studyWindow);
-    setEnglishTestType(initial.academics.englishTestType);
-    setEnglishTestScore(initial.academics.englishTestScore);
-    setEnglishTestDate(initial.academics.englishTestDate);
-    setEnglishWaiverNote(initial.academics.englishWaiverNote);
-    setPreferredSize(initial.preferences.preferredSize);
-    setPreferredSetting(initial.preferences.preferredSetting);
-    setPreferredRegions(initial.preferences.preferredRegions);
-    setNeedAid(initial.preferences.needAid);
-    setTestOptionalOnly(initial.preferences.testOptionalOnly);
-    setEarlyInterest(initial.preferences.earlyInterest);
-  }, [initial]);
-
   const parsedManualGpa = manualGpa4.trim() ? Number(manualGpa4) : NaN;
   const previewGpa =
     gpaScale === "OTHER"
@@ -667,7 +638,6 @@ export function ProfileEditor({
             data-step-link
             className="inline-flex min-h-11 items-center"
             href="#sections"
-            onClick={resetUnsaved}
           >
             Back to profile
           </a>
@@ -1033,7 +1003,6 @@ export function ProfileEditor({
               <a
                 className="inline-flex min-h-11 items-center px-2 text-sm font-medium"
                 href={"#" + (steps[step + 1]?.id ?? "sections")}
-                onClick={resetUnsaved}
               >
                 Skip
               </a>
@@ -1426,7 +1395,6 @@ export function ProfileEditor({
               <a
                 className="inline-flex min-h-11 items-center px-2 text-sm font-medium"
                 href={"#" + (steps[step + 1]?.id ?? "sections")}
-                onClick={resetUnsaved}
               >
                 Skip
               </a>

@@ -363,7 +363,7 @@ export function EssayEditor({
           {tools}
         </aside>
       </div>
-      <Sheet open={panel !== null} title={panel ?? "More"} onOpenChange={open => { if (!open && !busy) setPanel(null); }}>
+      <Sheet open={panel !== null} title={panel ?? "More"} onOpenChange={open => { if (!open) setPanel(null); }}>
         {panel === "Feedback" ? <div className="space-y-4">{getFeedback}{tools}</div> :
           panel === "Version history" ? <div className="space-y-3">
             <Button variant="ghost" disabled={busy} onClick={() => setPanel("More")}>Back</Button>

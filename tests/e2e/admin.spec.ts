@@ -167,7 +167,7 @@ test.describe("an administrator", () => {
     // Text with no H6 numbers: the extractor must not invent any.
     await page.locator("#h6-text").fill("This page has nothing from the Common Data Set in it.");
     await page.getByRole("button", { name: "Extract Section H6" }).click();
-    await expect(page.locator("li.text-warn, ul.text-warn li").first()).toBeVisible();
+    await expect(page.locator("li.text-warn-ink, ul.text-warn-ink li, li.text-warn, ul.text-warn li").first()).toBeVisible();
 
     await page.locator("#h6-text").fill(`
       H6. Aid to Undergraduate Degree-Seeking Nonresidents

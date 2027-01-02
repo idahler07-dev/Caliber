@@ -875,7 +875,7 @@ export function QuestionPlayer({
             </button>
             <Button onClick={result ? advance : check} disabled={!chosen || checking || timerPaused} aria-busy={checking}
               className="h-12 rounded-xl px-5 max-sm:flex-1">
-              {!result ? "Check" : last ? "See results" : "Next question"}
+              {!result ? (onReturnToReview ? "Try again" : "Check") : last ? "See results" : "Next question"}
             </Button>
           </div>
         }

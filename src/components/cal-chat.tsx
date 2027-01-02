@@ -165,7 +165,7 @@ export function CalChat({
           setMessages(d.conversation.messages);
           setConvoId(d.conversation.id);
         }
-        setLeft((current) => current ?? d.status?.left ?? null);
+        setLeft(d.status?.left ?? null);
         setAi(Boolean(d.status?.ai));
       })
       .catch(() => {
@@ -515,7 +515,7 @@ export function CalChat({
         ) : null}
         {capped ? (
           <div role="status" className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-2 px-3.5 text-[13px] text-ink" data-testid="cal-capped">
-            <span>AI answers pause until tomorrow. Commands still work.</span>
+            <span>Back tomorrow for more AI answers. Commands still work.</span>
             <Link href="/settings/plan" className="inline-flex min-h-10 items-center font-medium underline underline-offset-4">
               See plans
             </Link>
